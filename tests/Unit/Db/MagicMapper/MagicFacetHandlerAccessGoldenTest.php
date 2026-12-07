@@ -75,6 +75,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  */
 class MagicFacetHandlerAccessGoldenTest extends TestCase {
 

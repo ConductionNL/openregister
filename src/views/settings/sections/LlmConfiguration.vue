@@ -1,7 +1,7 @@
 <template>
 	<SettingsSection
 		id="section-llm"
-		:name="t('openregister', 'LLM Configuration')"
+		:name="t('openregister', 'LLM configuration')"
 		:description="t('openregister', 'Configure Large Language Model settings for AI features')"
 		:loading="loadingStats"
 		:loadingMessage="t('openregister', 'Loading LLM configuration…')">
@@ -19,7 +19,7 @@
 					<template #icon>
 						<Robot :size="20" />
 					</template>
-					{{ t('openregister', 'LLM Configuration') }}
+					{{ t('openregister', 'LLM configuration') }}
 				</NcActionButton>
 
 				<!-- File Management -->
@@ -27,7 +27,7 @@
 					<template #icon>
 						<FileDocument :size="20" />
 					</template>
-					{{ t('openregister', 'File Management') }}
+					{{ t('openregister', 'File management') }}
 				</NcActionButton>
 
 				<!-- Object Management -->
@@ -35,7 +35,7 @@
 					<template #icon>
 						<CubeOutline :size="20" />
 					</template>
-					{{ t('openregister', 'Object Management') }}
+					{{ t('openregister', 'Object management') }}
 				</NcActionButton>
 
 				<!-- Separator -->
@@ -48,7 +48,7 @@
 					<template #icon>
 						<VectorSquare :size="20" />
 					</template>
-					{{ t('openregister', 'Vectorize All Objects') }}
+					{{ t('openregister', 'Vectorize all objects') }}
 				</NcActionButton>
 
 				<!-- Vectorize All Files -->
@@ -58,7 +58,7 @@
 					<template #icon>
 						<FileVectorOutline :size="20" />
 					</template>
-					{{ t('openregister', 'Vectorize All Files') }}
+					{{ t('openregister', 'Vectorize all files') }}
 				</NcActionButton>
 			</NcActions>
 		</template>
@@ -115,7 +115,7 @@
 		<!-- Provider Configuration Info -->
 		<div class="provider-info-grid">
 			<div class="provider-info-card">
-				<h5>{{ t('openregister', 'Embedding Provider') }}</h5>
+				<h5>{{ t('openregister', 'Embedding provider') }}</h5>
 				<p v-if="providerConfig.embeddingProvider" class="provider-name">
 					{{ getProviderDisplayName(providerConfig.embeddingProvider) }}
 				</p>
@@ -126,7 +126,7 @@
 			</div>
 
 			<div class="provider-info-card">
-				<h5>{{ t('openregister', 'Chat Provider (RAG)') }}</h5>
+				<h5>{{ t('openregister', 'Chat provider (RAG)') }}</h5>
 				<p v-if="providerConfig.chatProvider" class="provider-name">
 					{{ getProviderDisplayName(providerConfig.chatProvider) }}
 				</p>
@@ -140,7 +140,7 @@
 				class="provider-info-card"
 				:class="{ 'warning-card': !databaseInfo.vectorSupport }">
 				<div class="card-header">
-					<h5>{{ t('openregister', 'Vector Storage') }}</h5>
+					<h5>{{ t('openregister', 'Vector storage') }}</h5>
 					<NcButton
 						variant="tertiary"
 						:disabled="refreshingDatabase"
@@ -298,19 +298,19 @@
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.totalVectors) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'Total Vectors') }}</div>
+				<div class="stat-label">{{ t('openregister', 'Total vectors') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.objectVectors) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'Object Embeddings') }}</div>
+				<div class="stat-label">{{ t('openregister', 'Object embeddings') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.fileVectors) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'File Embeddings') }}</div>
+				<div class="stat-label">{{ t('openregister', 'File embeddings') }}</div>
 			</div>
 		</div>
 
@@ -329,7 +329,7 @@
 					<template #icon>
 						<Refresh :size="20" />
 					</template>
-					{{ t('openregister', 'Retry Connection') }}
+					{{ t('openregister', 'Retry connection') }}
 				</NcButton>
 			</div>
 
@@ -342,7 +342,7 @@
 						<template #icon>
 							<Refresh :size="16" />
 						</template>
-						{{ t('openregister', 'Test Connection') }}
+						{{ t('openregister', 'Test connection') }}
 					</NcButton>
 				</div>
 			</div>
@@ -389,6 +389,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcActionButton,
@@ -556,8 +557,8 @@ function nativeVectorInfo(db) {
  */
 function databaseInfoOf(db, vector) {
 	return {
-		type: db.type || 'Unknown',
-		version: db.version || 'Unknown',
+		type: db.type || t('openregister', 'Unknown'),
+		version: db.version || t('openregister', 'Unknown'),
 		vectorSupport: vector.vectorSupport,
 		recommendedPlugin: vector.recommendedPlugin || null,
 		performanceNote: vector.performanceNote,

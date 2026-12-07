@@ -265,4 +265,19 @@ class SystemEntityNotificationListenerTest extends TestCase {
 
 		$this->listener->handle(new SchemaUpdatedEvent(newSchema: $new, oldSchema: $old));
 	}//end testASchemaWithANewPropertyStillNotifies()
+	/**
+	 * A system slug the rule registry builds no schema for dispatches nothing.
+	 */
+	public function testASlugWithoutASystemSchemaDispatchesNothing(): void {
+		$rules = $this->createMock(SystemSchemaRules::class);
+		$rules->expects($this->once())->method('buildSchema')->with(SystemSchemaRules::SLUG_SOURCE)->willReturn(null);
+		$listener = new SystemEntityNotificationListener(dispatcher: $this->dispatcher, rules: $rules);
+		$source = new Source();
+		$source->setUuid('src-uuid-02');
+
+		$this->dispatcher->expects($this->never())->method('dispatchWithSchema');
+
+		$listener->handle(new SourceCreatedEvent(source: $source));
+	}//end testASlugWithoutASystemSchemaDispatchesNothing()
+
 }//end class

@@ -28,7 +28,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * Neither mapper had a test that built it: the services that use them mock them.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FlowMomentMapper
+ * @covers \OCA\OpenRegister\Db\UploadSessionMapper
+ * @uses   \OCA\OpenRegister\Db\FlowMoment
+ * @uses   \OCA\OpenRegister\Db\UploadSession
  */
 final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 	use RecordsQueries;
@@ -78,7 +81,7 @@ final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 		$this->outcomes = [1, 0];
 		$mapper = new FlowMomentMapper($this->recordingDb());
 
-		$this->assertTrue($mapper->claim($this->moment(9), $now, skip: true));
+		$this->assertTrue($mapper->claimSkipped($this->moment(9), $now));
 		$this->assertFalse($mapper->claim($this->moment(9), $now), 'another worker fired it first');
 
 		$this->assertSame(

@@ -156,6 +156,170 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       SchemaChangeNoticeService (SchemaNoticeLookup), FlowWebhookController (Controller/Support/FlowWebhookCallReaders),
       RecordImportController (Controller/Support/RecordImportTargets). Component-map rows added; the unit tests of each class and
       ControllerServicesWiringTest green; ComponentDependencyRulesTest only main's existing red, no edge from these.
+      Progress (or-x14, 6 Dec run 2): measured on main c9e7a3fa over all of lib (9,020 files, 8 chunks): the unused-params leg had 28
+      findings past the baseline, all interface- or base-mandated signatures (recorded-job `runRecorded($argument)`, flow node
+      `validateConfig`/`requiredRight`, tool providers' `$toolId`, null GDPR providers, example-set row contracts, AnonymisationTarget).
+      Each now carries a reasoned method-level `@SuppressWarnings(PHPMD.UnusedFormalParameter)`; the leg reports 0. The last
+      LongVariable baseline entry is gone (`BackendState::$recognitionEnabled`, JSON key unchanged): baseline 64 -> 63. The main
+      leg is still red past the baseline (~1,700: StaticAccess ~930, CouplingBetweenObjects ~280, BooleanArgumentFlag 170,
+      ExcessiveClassComplexity ~140, TooManyMethods ~110); a burn-down per rule of its own.
+      Progress (or-x14, 6 Dec run 3): LongVariable past the baseline 23 -> 13. The constructor-bundle fields renamed to the
+      name of what they hold (SaveObjectValueHandlers `sourceLanguages`/`translationStatus`/`fieldEncryption`, RenderTranslations
+      `translationStatus`, RenderReadExtensions `fieldEncryption`, DocumentRedactionServices `anonymisationLogs`,
+      EntityRecognitionBackends `anonymiser`, CompanyLookupControllerServices `openCorporates`, ViewsControllerServices
+      `viewPresentation`) and KeywordChunkSearch `unrankedFallback`. All are in-process DTOs autowired by type; no JSON or
+      route key changes. Left (13): the sanitization report value objects and PdfRedaction, whose property names are the
+      report's JSON keys.
+      Progress (or-x14, 6 Dec run 3): BooleanArgumentFlag past the baseline 170 -> 133. The 37 findings on constructors of
+      parameter objects (26 classes: *Options, *Request, *Filter, SearchTermLiteral, ImportMapping, NoteEdit, KeywordChunkSearch,
+      TranslationSearch) carry a reasoned method-level `@SuppressWarnings(PHPMD.BooleanArgumentFlag)`: a parameter object whose
+      flags are named readonly fields is the remedy the rule asks for. Left (133): flags on interface and service method
+      signatures; each needs a split method or a parameter object.
+      Then 133 -> 97: the 20 interface methods (9 interfaces: MagicMapper's readers/finders/search, permission check and
+      enforcement, RenderObject, RegisterService, ObjectTree) whose flags are the query-scope `$_rbac` / `$_multitenancy`
+      (with `$includeDeleted` where present) carry the reasoned suppression SchemaMapperInterface already used for the same
+      flags. Then 97 -> 69: 26 more value objects whose flagged constructor params are promoted `readonly bool` fields
+      (checked per param) get the parameter-object suppression. Then 69 -> 57: five parameter objects with promoted public
+      (not readonly) bool fields (DictionaryStopwords, CodedValueRules, HealthResponsePolicy, AggregationLayout,
+      ViewAudience), OpenConnectorHttpProvider::flags(), whose four flags are the fields of the outcome row it builds, and
+      TranslationSettingsController::update's bound request field: 69 -> 56. Left (56): service, controller and interface method flags (`$hardDelete`, `$force`, `$dryRun`, `$sharedFilesOnly`,
+      `$includeDeleted`, ...); each needs a split method or a parameter object, one cluster per PR.
+      Progress (or-x14, 6 Dec run 4): BooleanArgumentFlag 56 -> 42. Two flags split away: `FlowMomentMapper::claim($skip)` became
+      `claim()` and `claimSkipped()` over one private writer; `FormSubmitter::rescoped($keepOwner)` lost the flag, which changed nothing
+      (its only `false` came with an owner reference, and a reference replaces the owner anyway; the test that set it alone is gone).
+      Eleven query-scope flags (`$includeDeleted` on the cross-table and row readers, `$includeNullOrg`, `$adminBypassEnabled`,
+      `$bypassRbac`, `$systemContext`, RelativeTimeSweep's `$rbac`/`$multitenancy`) carry the query-scope suppression; the
+      AllErrorsSchemaParser override keeps opis/json-schema's `$hasRef` signature. Left (42): deletion/write/lock mode flags on the
+      MagicMapper interfaces, `$force`/`$dryRun` on import and migration services, request pass-through flags (`$refresh`, `$cascade`,
+      `$replace`, `$done`).
+      Then 42 -> 29: request and progress values that their one production caller always passes lose their default and become
+      plain required arguments (`ImportProgress::report($done)`, `BaseImportRun::queue($trial, $views)`,
+      `ExternalRegisterLookup(Interface)::read($refresh)`, `CascadeRestoreService::restore($cascade)`; tests pass them explicitly).
+      The Kernel ports and their implementations (`TablePdfRendererInterface`/ExportService `$wholeCells`,
+      `PortalPropertyPolicyInterface`/PortalPropertyPolicy `$replace`, StoredFileReader `$sharedFilesOnly`, ObjectFileWriter `$share`,
+      UrlFileFetch `$strict`) keep their defaults with a reasoned suppression: other components call them without the flag.
+      Then 29 -> 25, the same way: `SyncRecordResolver::resolve($bulk)` (recorded on the resolution row; the controller always
+      says), `MigrationService(Interface)::migrateToMagicTable`/`migrateToBlobStorage($batchSize, $dryRun)` (controller and
+      command always pass both) and `TimeTrackerLinkService(Interface)::reconcileAllLinks($objectUuid, $dryRun)` (the command
+      always passes both) take them as required arguments. Left (25): the MagicMapper storage interfaces' mode flags
+      (`$hardDelete`, `$dispatchEvents`, `$failIfExists`, `$break`, `$force`, `$_partialMatch`, `$needsPreUpdateState`; 12, each
+      wants a split method across its implementations and callers), configuration import/export `$force`/`$includeObjects` (4),
+      `FlowService::run($sync)`, `HandoffService::execute($deferred)`, `OasService::createOas($strict)`, unique-constraint
+      `$includeLegacy`, `FileFolderService::getFilesForEntity($sharedFilesOnly)`, `TranslationMapper::search($isOutOfDate)`, BRP
+      `lookupFamily($sameAddressOnly)` (2), `ExampleSetInstance::ensure($active)`.
+      Then 25 -> 24: `FileService`/`FileFolderServiceInterface::getFilesForEntity($sharedFilesOnly)` is required (FilesProvider now
+      says `false`). Then `OasService::createOas($strict)` (a suppressed flag) split into `createOas()` (lenient) and `createStrictOas()`
+      (refuses validation errors); `OasController` picks one from `?strict=`, the strict-rejection mocks moved with it.
+      Whole-lib count 23 -> 22 (measured): `ExampleSetInstance::ensure($declared, $made, $active)` takes all three (the only caller,
+      ExampleSetPrerequisites, already passed them; the tests now say `false`).
+      Then `BrpPersonProvider(Interface)::lookupFamily($bsn, $relations, $sameAddressOnly)` (2),
+      `TranslationMapper(Interface)::search(...)` and `UniqueConstraintEvaluator(Interface)::constraints(..., $includeLegacy)`
+      take every argument explicitly (each production caller already did or now says `false`); the implementations' suppressions
+      are gone with the defaults.
+      Then MagicMapper: `unlockObjectEntity($entity, $register, $schema, $runUuid, $break)` takes both explicitly;
+      `findByRelation($uuid)` lost its two never-read parameters (`$_search`, `$_partialMatch`);
+      `ensureTableForRegisterSchema($register, $schema)` plus `rebuildTableForRegisterSchema()` for the one forced caller
+      (bulk-upsert recovery of a missing table).
+      `deleteObjectsByUuids(..., $hardDelete)` takes the flag explicitly.
+      Then 14 -> 0 (or-x14, 7 Dec run 6; measured over every lib/*/ with a one-rule ruleset): `deleteObjectEntity($hardDelete,
+      $dispatchEvents)`, `insertObjectEntity($dispatchEvents, $failIfExists)` and `deleteObjectsBySchema($hardDelete)` take every
+      flag explicitly on MagicObjectDeletionInterface/MagicObjectWriterInterface and MagicMapper (the production callers already
+      did; 93 test calls now say the old defaults). `insert`, `ultraFastBulkSave` and `deleteObjects` keep their optional flags
+      with a reasoned suppression (they override QBMapper::insert / AbstractObjectMapper). The configuration import/export `$force`
+      and `$includeObjects`, `FlowServiceInterface::run($sync)` and `HandoffServiceInterface::execute($deferred)` carry the same
+      reasoned suppression their implementations have (published signatures, passed by name). BooleanArgumentFlag is zero over lib.
+      Then (or-x14, 7 Dec run 6; full phpmd.xml over every lib/*/ on main af9713c4: StaticAccess 926, CouplingBetweenObjects 269,
+      ExcessiveClassComplexity 144, TooManyMethods 113, TooManyPublicMethods 28, ExcessiveClassLength 20, BooleanArgumentFlag 14,
+      LongVariable 13, TooManyFields 2, CyclomaticComplexity 1): CyclomaticComplexity 1 -> 0
+      (`RedactionIrreversibilityVerifier::withResiduals` hands its route list to `routesWithTextUnderMark()`); LongVariable 13 -> 0
+      (the five sanitisation/redaction report value objects carry a reasoned class suppression: their promoted properties are the
+      stored audit result's JSON keys, passed by name). Left outside the baseline: the class-size and coupling rules, StaticAccess,
+      and TooManyFields on SaveObject (21) and ObjectService (33).
+      Then (or-x14, 7 Dec run 7): ObjectService keeps `ObjectCallerServices` whole instead of unpacking it into four fields
+      (user session, user and group managers, token grant source; the user manager was never read): TooManyFields 33 -> 30
+      and the `ObjectService::$userManager` phpstan baseline entry is gone. Eight tests that set those fields by reflection
+      now set the bundle. ObjectService (30) and SaveObject (21) stay over the limit of 15: each further bundle moves the
+      reflection-based setup of dozens of tests.
+      Then (or-x14, 7 Dec run 8): StaticAccess 926 -> 400 over lib. phpmd.xml lists 150 stateless function classes (no
+      constructor, no property of any kind, only static functions taking every collaborator as an argument, no container,
+      global, clock or random lookup; checked per file, five lookalikes and the two classes with static state left out) and
+      `\DateTime` (`createFromInterface`/`createFromImmutable`, same terms as the core date classes already listed). The 400
+      left are calls into classes with state or a constructor (named constructors on value objects not yet verified, the
+      static-state WriteCause and WritePhaseProbe) and vendor statics.
+      Then 400 -> 359: fifteen value objects with a private constructor and only readonly state join the named-constructor
+      list (BulkActionResult, BrokerIdentity, DraftOwner, the Odt font/logo, the reference/search/team declarations, ...).
+      Then 359 -> 297: 25 readonly value objects whose constructor takes only scalar/array readonly fields and whose
+      statics are named constructors or argument validators (ListQuery, the break-glass and relationship grant declarations,
+      RuleTrace, ...). Left out on purpose: ExpiryDeclaration (a static stamps an entity), the exception classes, and
+      static helpers that return a scalar (BaseTable, SearchProviderIdentity, MagicColumnSql).
+      Then 297 -> 255 by refactor and two more value objects: LinkedSourceActions' search/optionalString/unlink became
+      instance methods (-19, #13656); ReportRowReader's pure field/filter helpers moved to the stateless ReportRowFields
+      (-10); CaseCascadeStep (readonly, named constructors) and ExportRequest (with-ers return a clone) join the
+      value-object list (-13). Next: WriteCause and SystemOperationContext hold static state by design (a request-scoped
+      cause stack); the rest are vendor statics (Uuid, Opis, LLPhant, Sabre) and one-to-three-call classes.
+      Then 255 -> 214 (run 9): exception named constructors get their own reasoned block (ODataRefusal,
+      CodeRunFailedException, RegisterNotFoundException, ActingHumanRefusedException: each static only builds its own
+      instance, so the message and status live in one place; CascadeRestoreRefusedException too), plus eleven readonly
+      value objects whose statics are named constructors (GuardResult, MetadataMask, ClassificationLimits, ReindexSelection,
+      VtodoSelection, CaseSentryOccasion, AutomationRecordFilter, RegisterExpansion, PublicExportResult, RevertOptions,
+      OdtHouseStyle). Left out: FlowTimerAct::of (reads the clock when no moment is passed), GeneratedIdentifierDeclaration
+      (one mutable field), DependencyUnavailableException::classOf (returns a string, not an instance).
+      Then 214 -> 208: the breaker key format (and its reader classOf) moved out of BreakerRegistry (shared breaker, cache, config) into the
+      stateless BreakerKeys; the registry's own key statics delegate, so tests and callers keep working. Tried and dropped:
+      the same split for BagAddressLookup's normalisers, which pushes BagBulkLoader to CouplingBetweenObjects 13.
+      Then 208 -> 203: SchemaSlugRename's plan readers (isSlugRename, problems, slugOf) moved to the stateless
+      SchemaSlugRenamePlan; the rename service's statics delegate. Next: SurveyRecords::placeIn would move to an instance
+      call but every caller test mocks SurveyRecords.
+      Then 203 -> 200: TextSearchConfiguration's SQL builders (vector, metadataVector, metadataIndexSql, query) moved to
+      the stateless TextSearchSql with every caller (SearchIndexStore, MagicSearchHandler, MagicTableIndexer, the GIN
+      migration); three method-level StaticAccess suppressions dropped, and TextSearchConfiguration goes from 11 to 7
+      public methods (TooManyPublicMethods 28 -> 27).
+      Then 200 -> 198: HarvestPipelineService's pure source reads (maxItemsPerRun, guarded, protectedFieldsOf) moved
+      to the stateless HarvestSourceRules; HarvestPipelineService 13 -> 10 public methods (TooManyPublicMethods 27 -> 26).
+      Cost: SyncRecordResolver's coupling 18 -> 19 (it was already over 13).
+      Then ExampleSetViews::uuidFor moved to the stateless ExampleSetViewIds: ExampleSetViews 11 -> 10 public methods
+      (TooManyPublicMethods 26 -> 25). Tried and dropped: HardeningPolicy (parseOrigins/isKnown out leaves 11, since
+      PHPMD does not count is* methods and baseline/comparator are interface API).
+      Then OoxmlPackage's part-name helpers (relsName, resolve) moved to the stateless OoxmlPartNames: OoxmlPackage
+      11 -> 9 public methods (TooManyPublicMethods 25 -> 24).
+      Then 198 -> 194: SearchFolding and RandomSequenceCode join the value-object list (readonly, scalar constructor,
+      statics only read or validate their own arguments).
+      Then 194 -> 190: PartyRoleSlotResolver's pure slot readers (slotOf, slotEntriesOf, slotsNamedIn) moved to the
+      stateless PartyRoleSlots; the resolver keeps only rolesHeldBy over its injected link reader.
+      Then 190 -> 187: OAuth2InstanceHost's host-lock rules moved to the stateless OAuth2InstanceOrigin (static on
+      purpose: no caller can inject a host-lock that says yes); OAuth2InstanceHost keeps the interface's origin().
+      OAuth2InstanceClient's suppression is gone; CredentialBrokerService's now names what it actually covers
+      (OutsideCustody::isOutside, WriteCause).
+      Then 187 -> 183: EmailLink::storableMessageId moved off the entity to the stateless Db\RfcMessageIdColumn
+      (::storable, MAX_LENGTH; EmailLink::RFC_MESSAGE_ID_LENGTH stays as its alias).
+      Then 183 -> 179: ExactMultipleOfKeywordParser::swapInto moved to the stateless ExactMultipleOfParsers (the four
+      drafts of ExactDecimalSchemaParser make the swap through it).
+      Then 179 -> 176: BaseTable::viewNames moved off the value object to the stateless BaseViewNames::of (the
+      Airtable, Baserow and NocoDB readers fill BaseTable::$views through it).
+      Then 176 -> 173 (full scan): FlowRunCommit::streamIdFor and ::normaliseMarking moved to the stateless
+      FlowRunValues (the commit path, stream walk and marking store reach the same id and marking through it).
+      Then 173 -> 171: TaskLeafGuard::notFound is an instance method; TaskNotesController asks the guard it holds.
+      Then 171 -> 169: ImportProgress::key is an instance method; RecordImportController asks the store it holds.
+      Then 169 -> 167: DetectionPatternValidator::compiled and ::matchAllBounded are instance methods (the second sets
+      an ini value, so it is not a pure function); DetectionPatternRunner takes the validator in its constructor.
+      Then 167 -> 165: SecretAtRest::isSealed moved to the stateless Db\Support\SealedSecret (with PREFIX; SecretAtRest::PREFIX
+      stays as its alias): the webhook delivery and the sealing repair ask it without the crypto service.
+      Then (or-x14 run 11) 165 -> 152 (StaticAccess-only scan over lib): ObjectActionDefinition and
+      ExpiryDeclaration listed as value objects (private ctor, readonly, no static state); ExplicitReveal's pure readers
+      moved to the stateless ExplicitRevealRules (ExplicitReveal keeps the grants and the trusted scope and delegates);
+      ExplicitRevealChangeMask listed; InstanceFileCollector::uuidOf to ExportedObjectUuid::of; ObjectSharingEndpoint::notFound
+      to HiddenObjectAnswer. Then 152 -> 150: BaseImportFiles::declared to BaseAttachments::declaredIn. Left: FormsAppRows (reads the clock
+      and the database), OoxmlPackage::read and BaseExportDocuments::read (read a file), TransferContext::now (the clock).
+      Then 150 -> 148: OfficeMediaBurner::handles is an instance method; ImageRedactionService asks the burner it holds.
+      Then 148 -> 146: PersonalTokenGrantStore::actorId moved to the stateless PersonalTokenActor::idOf (ACTOR_PREFIX stays as
+      its alias); the grants controller and the grant binder name the token without the config-backed store.
+      Then 146 -> 145: ProcessDeclarationValidators builds ExpressionDefaultDeclarations itself (what the static
+      ExpressionDefaultResolver::validateDeclarations did) instead of reaching it through the evaluator-backed resolver.
+      Then 145 -> 144: RecordFileReader::formatOf is an instance method; RecordImportController asks the reader it holds.
+      Then 144 -> 143: TokenGrantNarrower::declaresNoRules moved to the stateless NarrowedAuthorization (the narrower
+      delegates); PermissionHandler and MagicRbacHandler ask it directly.
+      Then 143 -> 142: RelationAnnotationValidator::declarationOf and ::isReferenceProperty moved to the stateless
+      RelationPropertyShape (the validator delegates); RelationTypeResolver's class-level StaticAccess suppression is gone.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
@@ -192,7 +356,7 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       pass re-adds it). Tried and kept: Register/Schema `$this->id ??` (OCP types Entity::$id int, it is null before insert; an
       inline @var is refused by phpcs, isset() by phpstan), ObjectService::$userManager (ObjectServiceCollaboratorsWiringTest pins
       every bundle leaf to a property), the vectorization stubs (`never` comes from the Kernel ObjectOperationsInterface).
-      Progress (or-x14, 6 Dec): `phpstan-baseline.neon` 21 -> 16. The six audit-row writes that handed an object's string register/schema ids to the row's integer columns now go through `AuditTrail::stampObjectScope` (same int conversion the entity setter applied, now typed; AuditTrailStampObjectScopeTest 2), 4 entries gone; the `McpProviderBridge::$agent` entry matched nothing any more (#13426 reads it). Measured with every baseline file dropped: 43 findings, 16 + 5 + 19 + 8 entries cover them. Left in this file on purpose: the `Entity::$id ??` fallbacks in `__toString` (an unsaved entity has no id; `getId()` would throw), the copy of Nextcloud's CORS `SecurityException`, Sabre `Document` magic properties, the container type of the two registrar factories, the empty extended-endpoint whitelist, `ObjectService::$userManager` (wiring test).
+      Progress (or-x14, 6 Dec): `phpstan-baseline.neon` 21 -> 16. The six audit-row writes that handed an object's string register/schema ids to the row's integer columns now go through `AuditTrail::stampObjectScope` (same int conversion the entity setter applied, now typed; AuditTrailStampObjectScopeTest 2), 4 entries gone; the `McpProviderBridge::$agent` entry matched nothing any more (#13426 reads it). Measured with every baseline file dropped: 43 findings, 16 + 5 + 19 + 8 entries cover them. Left in this file on purpose: the `Entity::$id ??` fallbacks in `__toString` (an unsaved entity has no id; `getId()` would throw), the copy of Nextcloud's CORS `SecurityException`, Sabre `Document` magic properties, the container type of the two registrar factories, the empty extended-endpoint whitelist, `ObjectService::$userManager` (wiring test). Then (or-x14, 6 Dec) 18 entries across the baseline files matched no finding any more and are dropped: `phpstan-baseline.neon` 16 -> 15 (ObjectsController unreachable statement), `phpstan-baseline-nc34-ocp.neon` 19 -> 7, `phpstan-baseline-jsonresponse-invariance.neon` 5 -> 0 and deleted with its include, `phpstan-baseline-nc35-ocp.neon` 8 -> 4 (SourcesController return types x3, FileSharingHandler setShareType). Full phpstan still no errors; 26 entries in 3 files left (15 + 7 + 4). `MergeController` dead catch 2 -> 1: `reverseMerge` reads objects with RBAC outside any catch, so its `NotAuthorizedException` catch is live; the merge contract now declares it. The preview's catch stays baselined (preview reads wrap every failure into RuntimeException). `RateLimitMiddleware::isPublicPage` guards `reflect()` with `method_exists` like PublicApiCorsMiddleware (with a reflector built from the interface a public page was rate-limited; test red on the old code), nc34 baseline 7 -> 6, then 6 -> 4 once #13473 fixed the tag-event payload (getTags() holds ids since NC 32).
 - [ ] 4.3 Once `phpstan-baseline.neon` reaches 0 lines: delete the file. **Gated on 4.2 reaching zero.** Tracked alongside 4.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

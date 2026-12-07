@@ -34,6 +34,8 @@ use stdClass;
 /**
  * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver
  * @covers \OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Gdpr\Seam\ProviderFallback
  */
 final class ErasureHoldAndProviderSetTest extends TestCase {
 

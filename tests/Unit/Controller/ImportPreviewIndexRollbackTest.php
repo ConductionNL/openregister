@@ -49,6 +49,12 @@ use PHPUnit\Framework\TestCase;
  * The caller's own previews, paged and filtered; a whole-base rollback for administrators only.
  *
  * @covers \OCA\OpenRegister\Controller\ImportPreviewController
+ * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewDomain
+ * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewMappers
+ * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ImportPreviewIndexRollbackTest extends TestCase {
 	/**

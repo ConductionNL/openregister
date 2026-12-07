@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
 use OCA\OpenRegister\Controller\Support\OwnMailReverseLookup;
 use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
@@ -47,6 +48,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\OwnMailReverseLookup
  * @covers \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
  * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 class ControllerSupportLookupsDirectTest extends TestCase {
 	public function testOnlyMailTypesAreHandled(): void {
@@ -181,7 +184,7 @@ class ControllerSupportLookupsDirectTest extends TestCase {
 		$this->assertSame(201, $endpoint->answerCreated(static fn () => [], 'ctx')->getStatus());
 		$this->assertSame(204, $endpoint->answerRemoved(static fn () => null, 'ctx')->getStatus());
 
-		$given = ObjectSharingEndpoint::notFound();
+		$given = HiddenObjectAnswer::notFound();
 		$this->assertSame($given, $endpoint->answerRemoved(static fn () => $given, 'ctx'));
 	}
 

@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @uses   \OCA\OpenRegister\Service\Object\ReadScope
  */
 final class SearchSnippetWiringTest extends TestCase {
 

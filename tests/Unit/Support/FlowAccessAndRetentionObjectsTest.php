@@ -48,6 +48,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateStep
  * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate
  * @covers \OCA\OpenRegister\Service\Rbac\LinkInvitation
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
+ * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
  */
 final class FlowAccessAndRetentionObjectsTest extends TestCase {
 

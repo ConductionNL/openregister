@@ -169,6 +169,14 @@ test.describe('parties on an object over HTTP', () => {
 		).toBeTruthy()
 		caseSchemaId = String((await caseSchema.json()).id)
 
+		// The register holds both schemas, as a configured party register does.
+		// Resolving an address searches the party tables of the registers that
+		// hold the party schema; a register that lists none holds no table to search.
+		const linked = await admin.patch(`${API}/registers/${registerId}`, {
+			data: { schemas: [Number(partySchemaId), Number(caseSchemaId)] },
+		})
+		expect(linked.ok(), `linking the schemas failed: ${await linked.text()}`).toBeTruthy()
+
 		const a = await admin.post(`${API}/objects/${registerId}/${partySchemaId}`, {
 			data: {
 				naam: `Jan Jansen ${RUN}`,

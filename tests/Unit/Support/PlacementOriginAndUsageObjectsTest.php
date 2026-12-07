@@ -40,6 +40,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
  * @covers \OCA\OpenRegister\Db\UsageMeasurement
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\TenantUsage
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
+ * @uses \OCA\OpenRegister\Db\GdprEntity
  */
 final class PlacementOriginAndUsageObjectsTest extends TestCase {
 

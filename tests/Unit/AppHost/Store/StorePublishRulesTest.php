@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * `beStrictAboutCoverageMetadata`.
  *
  * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
  */
 class StorePublishRulesTest extends TestCase {
 	/**

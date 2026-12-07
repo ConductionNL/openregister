@@ -161,6 +161,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetMockRegisterImportTest extends ExampleSetTestCase {
 	/** @var array<string, string> Registers on the fake instance, slug to version. */
@@ -295,5 +297,31 @@ class ExampleSetMockRegisterImportTest extends ExampleSetTestCase {
 		$this->assertSame(['brp' => 'imported'], $report['registers']);
 		$this->assertSame(1, $this->registers->imports);
 		$this->assertSame(1, $this->remover->remove(set: 'demo')['removed']['register imports']);
+	}
+
+	/**
+	 * An import job that cannot be removed is reported, stays recorded, and is removed by the next remove.
+	 *
+	 * @return void
+	 */
+	public function testAnImportThatCannotBeRemovedStaysRecordedForTheNextRemove(): void {
+		$this->store->offer(register: 'brp', schema: 'person');
+		$this->registers->mockImportable['brp'] = true;
+		$cast             = $this->castFile(objects: [['key' => 'brp-sanne', 'register' => 'brp', 'schema' => 'person', 'data' => ['bsn' => '{{cast:sanne.bsn}}']]]);
+		$cast['requires'] = [['register' => 'brp', 'mock' => true]];
+		$this->app(app: 'openregister', fragment: $cast);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$job = array_key_first($this->registers->jobs);
+
+		$this->registers->refuseRemoval = true;
+		$first = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(0, $first['removed']['register imports']);
+		$this->assertContains('register brp import job '.$job, $first['failed']);
+		$this->assertArrayHasKey($job, $this->registers->jobs);
+
+		$this->registers->refuseRemoval = false;
+		$this->assertSame(1, $this->remover->remove(set: 'demo')['removed']['register imports']);
+		$this->assertSame([], $this->registers->jobs);
 	}
 }

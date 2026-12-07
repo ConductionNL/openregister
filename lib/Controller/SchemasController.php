@@ -2304,7 +2304,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 				return null;
 			}
 
-			return $counter->warningFor(schema: $schema, previousConfiguration: $oldConfiguration);
+			return $counter->warningFor(schema: $schema, priorConfig: $oldConfiguration);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemasController] The new identity could not be checked against the existing objects',

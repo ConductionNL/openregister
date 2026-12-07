@@ -84,6 +84,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
+ * @uses   \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
+ * @uses   \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
  */
 class ZuidwaardCastTest extends ExampleSetTestCase {
 

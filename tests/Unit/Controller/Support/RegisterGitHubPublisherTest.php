@@ -58,6 +58,18 @@ use Psr\Log\LoggerInterface;
  * The OAS lands at the asked path and branch; the answer says whether that branch is the one GitHub indexes.
  *
  * @covers \OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
+ * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite
+ * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
  */
 class RegisterGitHubPublisherTest extends TestCase {
 	/**

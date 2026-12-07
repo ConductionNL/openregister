@@ -259,6 +259,75 @@ class PartyRoleServiceTest extends TestCase {
 	}//end testImportNamesTheLinkerAndAddDoesNot()
 
 	/**
+	 * A link without a role is listed under "other", and the primary party is named.
+	 *
+	 * @return void
+	 */
+	public function testALinkWithoutARoleIsListedAsOtherAndThePrimaryIsNamed(): void {
+		$this->rows = [
+			$this->storedLink(partyUuid: 'party-a', role: null),
+			$this->storedLink(partyUuid: 'party-b', role: 'aanvrager', primary: true),
+		];
+
+		$listing = $this->service->listForObject(objectUuid: 'case-1', schemaId: null);
+
+		$this->assertSame(['other', 'aanvrager'], array_keys($listing['byRole']));
+		$this->assertSame('party-a', $listing['byRole']['other'][0]['partyUuid']);
+		$this->assertSame('party-b', $listing['primary']);
+	}//end testALinkWithoutARoleIsListedAsOtherAndThePrimaryIsNamed()
+
+	/**
+	 * A link that names no party is refused with a 400 before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testALinkNamingNoPartyIsRefused(): void {
+		$this->parties->expects($this->never())->method('find');
+		$this->writer->expects($this->never())->method('write');
+
+		try {
+			$this->service->addParty(objectUuid: 'case-1', registerId: 3, schemaId: null, payload: ['partyUuid' => '   ', 'role' => 'aanvrager']);
+			$this->fail('expected a refusal');
+		} catch (\Exception $e) {
+			$this->assertSame('partyUuid is required', $e->getMessage());
+			$this->assertSame(400, $e->getCode());
+		}
+	}//end testALinkNamingNoPartyIsRefused()
+
+	/**
+	 * An empty or unreadable date clears the period end, and a note that is no text clears the note.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOrUnreadableValueClearsThePeriodAndTheNote(): void {
+		$this->writer->method('write')->willReturnCallback(
+			function (PartyLinkRequest $request): ContactLink {
+				$link = $this->storedLink(partyUuid: $request->partyUuid, role: (string) $request->role);
+				$link->setValidFrom(new \DateTime('2026-01-01'));
+				$link->setValidUntil(new \DateTime('2026-12-31'));
+				$link->setNote('was set');
+				return $link;
+			}
+		);
+
+		$link = $this->service->importParty(
+			object: $this->objectOn(uuid: 'case-1', registerId: 3, schemaId: null),
+			payload: [
+				'partyUuid' => 'party-a',
+				'role' => 'gemachtigde',
+				'validFrom' => '  ',
+				'validUntil' => 'the end of next year',
+				'note' => ['not', 'text'],
+			],
+			linkedBy: 'dossiq'
+		);
+
+		$this->assertNull($link->getValidFrom(), 'an empty date clears');
+		$this->assertNull($link->getValidUntil(), 'an unreadable date clears rather than guessing');
+		$this->assertNull($link->getNote(), 'a note that is not text clears');
+	}//end testAnEmptyOrUnreadableValueClearsThePeriodAndTheNote()
+
+	/**
 	 * The trusted import (an occ example-set install, no user) finds the party
 	 * without RBAC; a request's addParty still reads it with the caller's rights.
 	 *

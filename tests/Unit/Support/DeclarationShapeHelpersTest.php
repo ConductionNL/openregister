@@ -9,7 +9,7 @@
  * part), OasExtendedTypes::referenceFor, ReferenceFilterDeclaration::
  * targetSchemaOf ($ref before schema, items followed down), FileSettingsHandler::
  * withCeiling (the ceiling read from the source, legacy keys dropped),
- * ErasureBucket::emptyCounts and PartyRoleSlotResolver::slotEntriesOf.
+ * ErasureBucket::emptyCounts and PartyRoleSlots::slotEntriesOf.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
-use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  */
 final class DeclarationShapeHelpersTest extends TestCase {
 
@@ -157,10 +158,10 @@ final class DeclarationShapeHelpersTest extends TestCase {
 
 		$this->assertSame(
 			[['partyRole' => 'applicant', 'person' => 'p1'], ['partyRole' => ' witness ']],
-			PartyRoleSlotResolver::slotEntriesOf($entries)
+			PartyRoleSlots::slotEntriesOf($entries)
 		);
-		$this->assertSame([], PartyRoleSlotResolver::slotEntriesOf(null));
-		$this->assertSame([], PartyRoleSlotResolver::slotEntriesOf('applicant'));
-		$this->assertSame([], PartyRoleSlotResolver::slotEntriesOf([]));
+		$this->assertSame([], PartyRoleSlots::slotEntriesOf(null));
+		$this->assertSame([], PartyRoleSlots::slotEntriesOf('applicant'));
+		$this->assertSame([], PartyRoleSlots::slotEntriesOf([]));
 	}
 }

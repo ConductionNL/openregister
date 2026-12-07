@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
  */
 final class StructureMeasurementTest extends TestCase {
 

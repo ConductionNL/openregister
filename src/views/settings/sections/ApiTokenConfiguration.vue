@@ -5,7 +5,7 @@ import { translate as t } from '@nextcloud/l10n'
 <template>
 	<SettingsSection
 		id="api-tokens"
-		:name="t('openregister', 'API Token Configuration')"
+		:name="t('openregister', 'API token configuration')"
 		:description="
 			t(
 				'openregister',
@@ -27,7 +27,7 @@ import { translate as t } from '@nextcloud/l10n'
 
 		<!-- Required Scopes Info -->
 		<SettingsCard
-			:title="t('openregister', 'Required Token Scopes')"
+			:title="t('openregister', 'Required token scopes')"
 			icon="📋"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -296,7 +296,7 @@ async function postTokenTest(provider, body) {
  * @return {string} The reason
  */
 function failureMessage(error) {
-	return error.response?.data?.message || error.message || 'Unknown error'
+	return error.response?.data?.message || error.message || t('openregister', 'Unknown error')
 }
 
 /**
@@ -365,7 +365,7 @@ export default {
 					key: 'github',
 					id: 'github-token',
 					label: this.t('openregister', 'GitHub token'),
-					title: this.t('openregister', 'GitHub Personal Access Token'),
+					title: this.t('openregister', 'GitHub personal access token'),
 					icon: Github,
 					placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
 					...this.tokenState('github', 'GitHub'),
@@ -374,7 +374,7 @@ export default {
 					key: 'gitlab',
 					id: 'gitlab-token',
 					label: this.t('openregister', 'GitLab token'),
-					title: this.t('openregister', 'GitLab Personal Access Token'),
+					title: this.t('openregister', 'GitLab personal access token'),
 					icon: Gitlab,
 					placeholder: 'glpat-xxxxxxxxxxxxxxxxxxxx',
 					...this.tokenState('gitlab', 'GitLab'),

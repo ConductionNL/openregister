@@ -725,7 +725,7 @@ class ContentSearchHandlerTest extends TestCase {
 	public function testAlwaysRequestsUnrankedFallbackFromChunkMapper(): void {
 		$this->chunkMapper->expects($this->once())
 			->method('searchByKeyword')
-			->with($this->callback(static fn (KeywordChunkSearch $search): bool => $search->query === 'quarterly report' && $search->allowUnrankedFallback === true))
+			->with($this->callback(static fn (KeywordChunkSearch $search): bool => $search->query === 'quarterly report' && $search->unrankedFallback === true))
 			->willReturn([]);
 
 		$this->handler->widen(

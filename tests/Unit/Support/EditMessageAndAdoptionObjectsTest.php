@@ -47,6 +47,15 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
  * @covers \OCA\OpenRegister\Dto\BulkRowCount
  * @covers \OCA\OpenRegister\Files\Service\PendingExtractionWalk
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
+ * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowReader
+ * @uses \OCA\OpenRegister\Event\WriteVetoState
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
  */
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 

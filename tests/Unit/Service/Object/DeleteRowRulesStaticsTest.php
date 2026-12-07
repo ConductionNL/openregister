@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AppendOnlyException;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/retention-management/spec.md
  */
 #[CoversClass(DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
 final class DeleteRowRulesStaticsTest extends TestCase {
 
 	private static function object(?array $retention): ObjectEntity {

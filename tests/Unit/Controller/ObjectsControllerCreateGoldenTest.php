@@ -101,6 +101,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\OpenRegister\Exception\DatabaseErrorChain
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Event\ObjectWriteRequestEvent
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ObjectsControllerCreateGoldenTest extends TestCase {
 	use AdminFollowsGroups;

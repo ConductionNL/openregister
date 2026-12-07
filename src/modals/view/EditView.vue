@@ -1,6 +1,6 @@
 <template>
 	<CnDialog
-		:name="t('openregister', 'Edit View')"
+		:name="t('openregister', 'Edit view')"
 		size="large"
 		@closing="handleClose">
 		<NcNoteCard v-if="success" type="success">
@@ -19,7 +19,7 @@
 							<NcTextField
 								v-model="viewData.name"
 								:disabled="loading"
-								:label="t('openregister', 'View Name') + ' *'"
+								:label="t('openregister', 'View name') + ' *'"
 								:placeholder="
 									t('openregister', 'Enter view name...')
 								"
@@ -46,7 +46,7 @@
 								v-model="viewData.isPublic"
 								:disabled="loading"
 								type="switch">
-								{{ t('openregister', 'Public View') }}
+								{{ t('openregister', 'Public view') }}
 							</NcCheckboxRadioSwitch>
 							<p class="field-hint">
 								{{
@@ -82,7 +82,7 @@
 						<div class="form-editor">
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Share with Groups')"
+								:label="t('openregister', 'Share with groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -103,11 +103,11 @@
 
 							<div class="groups-select-container">
 								<label class="groups-label">{{
-									t('openregister', 'Share with Users')
+									t('openregister', 'Share with users')
 								}}</label>
 								<NcSelect
 									v-model="selectedUsers"
-									:inputLabel="t('openregister', 'Share with Users')"
+									:inputLabel="t('openregister', 'Share with users')"
 									:disabled="loading || loadingUsers"
 									:options="availableUsers"
 									label="name"

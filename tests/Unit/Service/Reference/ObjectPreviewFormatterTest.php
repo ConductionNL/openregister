@@ -526,7 +526,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 */
 	public function testResolveSchemaNameFallsBackOnException(): void {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->assertSame('Unknown Schema', $this->formatter->resolveSchemaName(999));
+		$this->assertSame('Unknown schema', $this->formatter->resolveSchemaName(999));
 	}//end testResolveSchemaNameFallsBackOnException()
 
 	/**
@@ -537,6 +537,6 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 */
 	public function testResolveRegisterNameFallsBackOnException(): void {
 		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->assertSame('Unknown Register', $this->formatter->resolveRegisterName(999));
+		$this->assertSame('Unknown register', $this->formatter->resolveRegisterName(999));
 	}//end testResolveRegisterNameFallsBackOnException()
 }//end class

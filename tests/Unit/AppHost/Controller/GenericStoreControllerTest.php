@@ -81,6 +81,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
  */
 class GenericStoreControllerTest extends TestCase {
 	/** @var ManifestLoader&MockObject */

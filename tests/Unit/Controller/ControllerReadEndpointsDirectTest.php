@@ -48,6 +48,12 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Controller\FederatedConfigController
  * @covers \OCA\OpenRegister\Controller\CalculationsController
+ * @uses \OCA\OpenRegister\Controller\Support\CalculationsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Calculation\OperatorCatalogue
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigAccess
  */
 class ControllerReadEndpointsDirectTest extends TestCase {
 	public function testTheShareableTypesAreAnsweredAsTheServiceReadsThem(): void {

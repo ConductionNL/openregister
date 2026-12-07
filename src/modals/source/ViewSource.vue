@@ -10,7 +10,7 @@ import {
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'viewSource'"
-		:name="`View Source: ${sourceStore.sourceItem?.title || 'Unknown'}`"
+		:name="t('openregister', 'View source: {title}', { title: sourceStore.sourceItem?.title || t('openregister', 'Unknown') })"
 		size="large"
 		noClose>
 		<div class="formContainer viewSourceDialog">
@@ -106,13 +106,13 @@ import {
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				{{ t('openregister', 'Edit Source') }}
+				{{ t('openregister', 'Edit source') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="deleteSource">
 				<template #icon>
 					<TrashCanOutline :size="20" />
 				</template>
-				{{ t('openregister', 'Delete Source') }}
+				{{ t('openregister', 'Delete source') }}
 			</NcActionButton>
 			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>

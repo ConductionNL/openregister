@@ -51,7 +51,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 * @return array<int, mixed> The keyword parsers.
 				 */
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 			'07' => new class($extraVocabulary) extends Draft07 {
@@ -61,7 +61,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 * @return array<int, mixed> The keyword parsers.
 				 */
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 			'2019-09' => new class($extraVocabulary) extends Draft201909 {
@@ -71,7 +71,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 * @return array<int, mixed> The keyword parsers.
 				 */
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 			'2020-12' => new class($extraVocabulary) extends Draft202012 {
@@ -81,7 +81,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 * @return array<int, mixed> The keyword parsers.
 				 */
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 		];

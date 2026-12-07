@@ -60,6 +60,7 @@ final class NotificationReminderValidatorTest extends TestCase {
 				'receivedAt' => ['type' => 'string', 'format' => 'date-time'],
 				'title' => ['type' => 'string'],
 				'status' => ['type' => 'string'],
+				'legacyDate' => 'date',
 			],
 			'x-openregister-notifications' => [
 				'chase' => [
@@ -192,4 +193,23 @@ final class NotificationReminderValidatorTest extends TestCase {
 		$this->assertSame(['reminder'], self::fields(self::errorsFor(reminder: 'soon')));
 		$this->assertSame(['reminder'], self::fields(self::errorsFor(reminder: ['hearingDate'])));
 	}//end testNoReminderIsNoErrorAndAMalformedOneIsRefused()
-}//end class
+
+	public function testAnAnchorThatIsNotANonEmptyNameIsRefused(): void {
+		$this->assertSame(['reminder.anchor'], self::fields(self::errorsFor(reminder: ['anchor' => '', 'offset' => ['value' => 1, 'unit' => 'hours']])));
+		$numeric = self::errorsFor(reminder: ['anchor' => 42, 'offset' => ['value' => 1, 'unit' => 'hours']]);
+		$this->assertSame(['reminder.anchor'], self::fields($numeric));
+		$this->assertStringContainsString('reminder.anchor must name a date property', $numeric[0]['message']);
+	}
+
+	public function testAPropertyDeclaredWithoutASchemaIsNotADate(): void {
+		$errors = self::errorsFor(reminder: ['anchor' => 'legacyDate', 'offset' => ['value' => 1, 'unit' => 'hours']]);
+
+		$this->assertSame('Notification "chase": reminder.anchor "legacyDate" is not a date property.', $errors[0]['message']);
+	}
+
+	public function testARepeatThatIsNotAnObjectIsRefused(): void {
+		$errors = self::errorsFor(reminder: ['anchor' => 'hearingDate', 'offset' => ['value' => 1, 'unit' => 'hours'], 'repeat' => 'weekly']);
+
+		$this->assertSame(['reminder.repeat'], self::fields($errors));
+	}
+}

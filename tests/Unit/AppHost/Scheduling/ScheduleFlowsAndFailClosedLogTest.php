@@ -48,6 +48,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 class ScheduleFlowsAndFailClosedLogTest extends TestCase {
 

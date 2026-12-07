@@ -135,7 +135,7 @@ final class FileHitSearch {
 		}
 
 		$chunkHits = $this->chunks->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: $limit, filters: ['source_type' => 'file'], allowUnrankedFallback: true)
+			search: new KeywordChunkSearch(query: $term, limit: $limit, filters: ['source_type' => 'file'], unrankedFallback: true)
 		);
 
 		$allowed = array_flip(array_map('intval', $schemaIds));

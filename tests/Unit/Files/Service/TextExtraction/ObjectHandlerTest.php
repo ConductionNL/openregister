@@ -70,47 +70,24 @@ class ObjectHandlerTest extends TestCase {
 	// ── Helper ───────────────────────────────────────────────────────────
 
 	/**
-	 * Build a minimal ObjectEntity stub.
-	 *
-	 * getObject() is a real method → onlyMethods().
-	 * All other getters are Nextcloud __call magic → addMethods().
+	 * Build a real ObjectEntity from the given values.
 	 *
 	 * @param array<string, mixed> $attrs Values for the object.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function buildObjectMock(array $attrs = []): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			// getOrganisation is REAL (ObjectEntity::getOrganisation), so it belongs
-			// in onlyMethods. It used to sit in addMethods as `getOrganization` —
-			// with a z — and addMethods INVENTS a method that does not exist on the
-			// class, so the double manufactured exactly the accessor the production
-			// code was wrongly calling. That is why the suite stayed green while
-			// every ObjectTextExtractionJob run threw "organization is not a valid
-			// attribute" out of Entity::__call.
-			->onlyMethods(['getObject', 'getUuid', 'getSchema', 'getRegister', 'getOwner', 'getOrganisation'])
-			->addMethods([
-				'getVersion',
-				'getUpdated',
-				'getId',
-			])
-			->getMock();
-
-		$object->method('getUuid')->willReturn($attrs['uuid'] ?? 'test-uuid');
-		$object->method('getVersion')->willReturn($attrs['version'] ?? '1.0.0');
-		// Cast to string: `schema` and `register` are `addType(…, 'string')`
-		// fields backed by `?string` properties, so the int literals these
-		// tests pass are values the entity cannot hold. Casting here keeps the
-		// call sites readable while making the double honest — the mismatch was
-		// invisible for as long as these getters were magic and untyped.
-		$object->method('getSchema')->willReturn(isset($attrs['schema']) ? (string)$attrs['schema'] : null);
-		$object->method('getRegister')->willReturn(isset($attrs['register']) ? (string)$attrs['register'] : null);
-		$object->method('getObject')->willReturn($attrs['object'] ?? ['name' => 'Test Object']);
-		$object->method('getOrganisation')->willReturn($attrs['organisation'] ?? null);
-		$object->method('getOwner')->willReturn($attrs['owner'] ?? null);
-		$object->method('getUpdated')->willReturn($attrs['updated'] ?? null);
-		$object->method('getId')->willReturn($attrs['id'] ?? 1);
+	private function buildObjectMock(array $attrs = []): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setId($attrs['id'] ?? 1);
+		$object->setUuid($attrs['uuid'] ?? 'test-uuid');
+		$object->setVersion($attrs['version'] ?? '1.0.0');
+		// `schema` and `register` are string fields; the tests pass ints.
+		$object->setSchema(isset($attrs['schema']) ? (string)$attrs['schema'] : null);
+		$object->setRegister(isset($attrs['register']) ? (string)$attrs['register'] : null);
+		$object->setObject($attrs['object'] ?? ['name' => 'Test Object']);
+		$object->setOrganisation($attrs['organisation'] ?? null);
+		$object->setOwner($attrs['owner'] ?? null);
+		$object->setUpdated($attrs['updated'] ?? null);
 
 		return $object;
 	}//end buildObjectMock()
@@ -312,23 +289,7 @@ class ObjectHandlerTest extends TestCase {
 		// verify the flow when object data is empty array (Content: part absent).
 		// Actually the UUID line is always added, so we need a NULL uuid to get empty text.
 		// Use an object whose getUuid returns null and no other fields.
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getObject', 'getUuid', 'getSchema', 'getRegister', 'getOwner', 'getOrganisation'])
-			->addMethods([
-				'getVersion', 'getUpdated', 'getId',
-			])
-			->getMock();
-
-		$object->method('getUuid')->willReturn('some-uuid');
-		$object->method('getVersion')->willReturn(null);
-		$object->method('getSchema')->willReturn(null);
-		$object->method('getRegister')->willReturn(null);
-		$object->method('getObject')->willReturn([]);   // empty → no Content: line
-		$object->method('getOrganisation')->willReturn(null);
-		$object->method('getOwner')->willReturn(null);
-		$object->method('getUpdated')->willReturn(null);
-		$object->method('getId')->willReturn(1);
+		$object = $this->buildObjectMock(['uuid' => 'some-uuid', 'version' => null, 'object' => []]);
 
 		$this->objectMapper->method('find')->willReturn($object);
 

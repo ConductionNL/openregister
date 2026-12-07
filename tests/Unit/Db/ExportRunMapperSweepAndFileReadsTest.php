@@ -28,7 +28,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * findByUuid(), findDueForSweep() and findOpenForFile(); the actor listing has its own tests.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ExportRunMapper
+ * @uses   \OCA\OpenRegister\Db\ExportRun
  */
 final class ExportRunMapperSweepAndFileReadsTest extends TestCase {
 	use RecordsQueries;

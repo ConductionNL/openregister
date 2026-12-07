@@ -36,6 +36,8 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\Controller\ConfigurationBundleController
  * @uses   \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
+ * @uses \OCA\OpenRegister\Db\ConfigurationBinding
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 final class ConfigurationBundleControllerTest extends TestCase {
 

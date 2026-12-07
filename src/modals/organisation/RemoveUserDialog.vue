@@ -7,8 +7,8 @@
 		class="remove-user-dialog"
 		:loading="removing"
 		:cancelDisabled="removing"
-		closeLabel="Cancel"
-		confirmLabel="Remove User"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Remove user')"
 		showConfirm
 		@cancel="$emit('cancel')"
 		@confirm="$emit('confirm')">

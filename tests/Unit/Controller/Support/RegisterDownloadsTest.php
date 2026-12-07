@@ -61,6 +61,21 @@ use Psr\Log\LoggerInterface;
  * Each download asks the exporter for the register (and schema) as the signed-in user, and is named by slug and time.
  *
  * @covers \OCA\OpenRegister\Controller\Support\RegisterDownloads
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
+ * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Exception\ExportTooLargeException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
+ * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
+ * @uses \OCA\OpenRegister\Exception\OfficeServerRequiredException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RegisterDownloadsTest extends TestCase {
 	/**

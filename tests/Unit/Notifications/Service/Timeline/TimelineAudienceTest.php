@@ -44,6 +44,11 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
  * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService
  * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntry
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
  */
 class TimelineAudienceTest extends TestCase {
 

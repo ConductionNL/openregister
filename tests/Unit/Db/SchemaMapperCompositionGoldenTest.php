@@ -108,6 +108,18 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
  * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  */
 class SchemaMapperCompositionGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

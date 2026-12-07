@@ -58,6 +58,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
  */
 class ValidateObjectFlowGoldenTest extends TestCase {
 

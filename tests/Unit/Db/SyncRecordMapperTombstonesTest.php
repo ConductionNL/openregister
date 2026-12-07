@@ -26,7 +26,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * markTombstones(), objectUuidsTombstonedAt() and findByExternalId(); the other reads have their own tests.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\SyncRecordMapper
+ * @uses   \OCA\OpenRegister\Db\SyncRecord
  */
 final class SyncRecordMapperTombstonesTest extends TestCase {
 	use RecordsQueries;

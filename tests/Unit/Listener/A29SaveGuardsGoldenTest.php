@@ -86,6 +86,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Listener\Support\EventSchemaLookup
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal
  */
 final class A29SaveGuardsGoldenTest extends TestCase {
 

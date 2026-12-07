@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * Integrations contributes the hand-off checks in their own slots.
  *
  * @covers \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
  */
 class HandoffDeclarationChecksListenerTest extends TestCase {
 

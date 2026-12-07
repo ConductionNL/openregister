@@ -62,6 +62,11 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
  * @covers \OCA\OpenRegister\Service\Flow\StoredFlowWriter
  * @covers \OCA\OpenRegister\Service\Registers\EntityEventPublisher
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses \OCA\OpenRegister\Db\FlowRun
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate
  */
 class KernelContractMethodsDirectTest extends TestCase {
 

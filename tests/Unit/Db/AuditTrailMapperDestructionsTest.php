@@ -39,6 +39,10 @@ use Psr\Log\NullLogger;
  *
  * @coversDefaultClass \OCA\OpenRegister\Db\AuditTrailMapper
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 class AuditTrailMapperDestructionsTest extends TestCase {
 

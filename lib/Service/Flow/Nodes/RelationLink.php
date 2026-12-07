@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 /**
  * The relation a link step writes.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 final class RelationLink {
 	/**

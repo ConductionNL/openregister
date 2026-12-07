@@ -54,6 +54,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\BulkAction\BulkActionResult
  * @uses   \OCA\OpenRegister\BulkAction\BulkObjectAccess
  * @uses   \OCA\OpenRegister\BulkAction\BulkStep
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class TransitionActionTest extends TestCase {
 

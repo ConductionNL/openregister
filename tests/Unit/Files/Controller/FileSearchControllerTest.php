@@ -248,7 +248,7 @@ class FileSearchControllerTest extends TestCase {
 					fn (KeywordChunkSearch $search): bool => $search->query === 'quarterly report'
 						&& $search->limit === 20
 						&& ($search->filters['source_type'] ?? null) === 'file'
-						&& $search->allowUnrankedFallback === false
+						&& $search->unrankedFallback === false
 				)
 			)
 			->willReturn($keywordResults);

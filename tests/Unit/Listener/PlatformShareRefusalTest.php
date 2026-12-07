@@ -43,6 +43,13 @@ use RuntimeException;
  * A record whose schema is unknown or not offered is refused as such; a share granting a bit an object has no verb for is refused by name.
  *
  * @covers \OCA\OpenRegister\Listener\PlatformShareRoutingListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Service\Sharing\PlatformShareGate
+ * @uses \OCA\OpenRegister\Service\Sharing\PlatformSharePermissions
  */
 class PlatformShareRefusalTest extends TestCase {
 	private function listener(?Schema $schema, bool $fails = false): PlatformShareRoutingListener {

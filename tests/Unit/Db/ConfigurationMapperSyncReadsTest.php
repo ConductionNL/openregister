@@ -34,7 +34,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * findBySourceUrl(), findBySyncEnabled() and updateSyncStatus().
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ConfigurationMapper
+ * @uses   \OCA\OpenRegister\Db\Configuration
+ * @uses   \OCA\OpenRegister\Db\ConfigurationSyncResult
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
 final class ConfigurationMapperSyncReadsTest extends TestCase {
 	use RecordsQueries;

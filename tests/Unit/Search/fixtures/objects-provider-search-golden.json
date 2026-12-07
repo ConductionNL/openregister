@@ -189,7 +189,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -198,7 +198,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -207,7 +207,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/2",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-2",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -216,7 +216,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -225,7 +225,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -234,7 +234,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/2",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-2",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -387,7 +387,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -396,7 +396,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -405,7 +405,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -414,7 +414,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -572,7 +572,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -581,7 +581,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -590,7 +590,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -599,7 +599,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -752,7 +752,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -761,7 +761,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -770,7 +770,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -779,7 +779,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1082,7 +1082,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 3/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=102&id=uuid-102-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1091,7 +1091,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 2/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=51&id=uuid-51-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1100,7 +1100,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 2/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=52&id=uuid-52-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1109,7 +1109,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1489,7 +1489,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 3/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=101&id=uuid-101-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1498,7 +1498,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 3/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=102&id=uuid-102-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1507,7 +1507,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1516,7 +1516,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1525,7 +1525,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 3/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=101&id=uuid-101-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1678,7 +1678,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1687,7 +1687,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1696,7 +1696,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1705,7 +1705,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1829,7 +1829,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=5&id=uuid-5-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1838,7 +1838,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=5&id=uuid-5-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1945,7 +1945,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=3&id=uuid-3-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -1954,7 +1954,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=3&id=uuid-3-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2081,7 +2081,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2090,7 +2090,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2179,7 +2179,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register",
+                        "subline": "Open Register \u00b7 Unknown register",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=0&id=uuid-nope-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2188,7 +2188,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register",
+                        "subline": "Open Register \u00b7 Unknown register",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=0&id=uuid-nope-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2341,7 +2341,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2350,7 +2350,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2359,7 +2359,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2368,7 +2368,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2520,7 +2520,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2529,7 +2529,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2538,7 +2538,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=3&id=uuid-3-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2547,7 +2547,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=3&id=uuid-3-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2661,7 +2661,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2670,7 +2670,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2823,7 +2823,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2832,7 +2832,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2841,7 +2841,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -2850,7 +2850,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3031,7 +3031,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3040,7 +3040,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3049,7 +3049,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3058,7 +3058,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3286,7 +3286,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3295,7 +3295,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3304,7 +3304,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3313,7 +3313,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3475,7 +3475,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3484,7 +3484,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=1&id=uuid-1-1",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3493,7 +3493,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/0",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-0",
                         "icon": "icon-openregister",
                         "rounded": false,
@@ -3502,7 +3502,7 @@
                     {
                         "thumbnailUrl": "",
                         "title": "row 1/1",
-                        "subline": "Open Register \u00b7 Unknown Register \u00b7 Unknown Schema",
+                        "subline": "Open Register \u00b7 Unknown register \u00b7 Unknown schema",
                         "resourceUrl": "openregister.ui.objectDetail?register=1&schema=2&id=uuid-2-1",
                         "icon": "icon-openregister",
                         "rounded": false,

@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Middleware\PrincipalBarMiddleware
  * @covers \OCA\OpenRegister\Middleware\PrincipalBarredException
+ * @uses \OCA\OpenRegister\Middleware\InboundCall
  */
 class PrincipalBarMiddlewareTest extends TestCase {
 

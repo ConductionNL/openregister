@@ -32,6 +32,10 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk
  * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Dto\DeletionAnalysis
+ * @uses \OCA\OpenRegister\Dto\DeletionEffects
+ * @uses \OCA\OpenRegister\Service\Gdpr\SubjectMatch
  */
 final class DeletionWalkAndCoSubjectTest extends TestCase {
 

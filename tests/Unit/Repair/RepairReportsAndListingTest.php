@@ -56,6 +56,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\ArchiveListing
  * @covers \OCA\OpenRegister\Service\Federation\ShareCreatorCheck
  * @uses   \OCA\OpenRegister\Db\FederatedShare
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class RepairReportsAndListingTest extends TestCase {
 

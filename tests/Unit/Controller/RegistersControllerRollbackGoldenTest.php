@@ -63,6 +63,10 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
+ * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
  */
 class RegistersControllerRollbackGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-rollback-golden.json';

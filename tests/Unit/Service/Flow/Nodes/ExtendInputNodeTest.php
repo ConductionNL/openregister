@@ -55,6 +55,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExtendInputNodeTest extends TestCase {
 

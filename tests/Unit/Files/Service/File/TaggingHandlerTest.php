@@ -41,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
  * @covers \OCA\OpenRegister\Files\Service\File\TagColour
+ * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
  *
  * @spec openspec/specs/flow-engine/spec.md
  */

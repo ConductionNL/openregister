@@ -38,6 +38,11 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
  * @covers \OCA\OpenRegister\Service\BookmarkDraft
  * @covers \OCA\OpenRegister\Service\Calculation\RecomputeResult
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  */
 final class PresentationSlotAndDraftObjectsTest extends TestCase {
 

@@ -70,6 +70,7 @@ use RuntimeException;
 #[UsesClass(PermissionCheckOptions::class)]
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectFileAccessFailClosedTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */

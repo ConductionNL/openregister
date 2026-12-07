@@ -557,7 +557,7 @@
 						</AppTab>
 						<AppTab
 							v-if="objectStore.auditTrails"
-							:title="t('openregister', 'Audit Trails')">
+							:title="t('openregister', 'Audit trails')">
 							<!--
 								The flow runs that changed this object
 								(flow-object-attribution), from its audit rows. A
@@ -621,7 +621,7 @@
 											<template #icon>
 												<Eye :size="20" />
 											</template>
-											{{ t('openregister', 'View Details') }}
+											{{ t('openregister', 'View details') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>

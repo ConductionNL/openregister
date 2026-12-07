@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Mapping
  * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 

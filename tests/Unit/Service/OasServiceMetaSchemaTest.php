@@ -176,7 +176,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 
 		$this->expectException(OasValidationException::class);
 
-		$this->service()->createOas(null, true);
+		$this->service()->createStrictOas(null);
 
 	}//end testAStrictRunFailsOnAViolation()
 
@@ -195,7 +195,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 		);
 
 		$service = $this->service();
-		$oas     = $service->createOas(null, true);
+		$oas     = $service->createStrictOas(null);
 
 		$this->assertArrayHasKey('openapi', $oas);
 		$this->assertContains('[OasService] meta-schema validation pass errored: schema too deep', $warnings);
@@ -293,7 +293,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$this->assertContains('meta-schema-violation', array_column($service->getLastValidationReport()->getErrors(), 'code'));
 
 		$this->expectException(OasValidationException::class);
-		$service->createOas(null, true);
+		$service->createStrictOas(null);
 
 	}//end testTheVerdictIsRememberedAcrossGenerations()
 }//end class

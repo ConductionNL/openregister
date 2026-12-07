@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Service\ContactLinkRoleOccupants;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -34,6 +35,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  * @uses \OCA\OpenRegister\Service\ContactLinkRoleOccupants
+ * @uses   \OCA\OpenRegister\Db\ContactLink
  */
 class PartyRoleSlotResolverTest extends TestCase {
 
@@ -86,8 +88,8 @@ class PartyRoleSlotResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlotOfReadsOnlyAWellFormedRole(): void {
-		$this->assertSame('behandelaar', PartyRoleSlotResolver::slotOf(['partyRole' => 'behandelaar']));
-		$this->assertSame('behandelaar', PartyRoleSlotResolver::slotOf(['partyRole' => '  behandelaar ', 'match' => []]));
+		$this->assertSame('behandelaar', PartyRoleSlots::slotOf(['partyRole' => 'behandelaar']));
+		$this->assertSame('behandelaar', PartyRoleSlots::slotOf(['partyRole' => '  behandelaar ', 'match' => []]));
 
 		foreach ([
 			'behandelaar',
@@ -102,7 +104,7 @@ class PartyRoleSlotResolverTest extends TestCase {
 			null,
 			42,
 		] as $entry) {
-			$this->assertNull(PartyRoleSlotResolver::slotOf($entry), var_export($entry, true) . ' named a slot');
+			$this->assertNull(PartyRoleSlots::slotOf($entry), var_export($entry, true) . ' named a slot');
 		}
 	}//end testSlotOfReadsOnlyAWellFormedRole()
 
@@ -120,9 +122,9 @@ class PartyRoleSlotResolverTest extends TestCase {
 			'deny' => ['update' => [['partyRole' => 'aanvrager']]],
 		];
 
-		$this->assertSame(['read' => ['adviseur'], 'update' => ['behandelaar']], PartyRoleSlotResolver::slotsNamedIn($block));
-		$this->assertSame([], PartyRoleSlotResolver::slotsNamedIn(null));
-		$this->assertSame([], PartyRoleSlotResolver::slotsNamedIn(['update' => ['behandelaars']]));
+		$this->assertSame(['read' => ['adviseur'], 'update' => ['behandelaar']], PartyRoleSlots::slotsNamedIn($block));
+		$this->assertSame([], PartyRoleSlots::slotsNamedIn(null));
+		$this->assertSame([], PartyRoleSlots::slotsNamedIn(['update' => ['behandelaars']]));
 	}//end testSlotsNamedInReadsTheRuleListsOnly()
 
 	/**

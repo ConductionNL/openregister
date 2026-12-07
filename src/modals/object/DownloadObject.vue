@@ -7,8 +7,11 @@ import { navigationStore, objectStore } from '../../store/store.js'
 	<CnDialog
 		v-if="navigationStore.modal === 'downloadObject'"
 		:name="
-			'Download '
-			+ (objectName(objectStore.objectItem) || 'Object')
+			objectName(objectStore.objectItem)
+				? t('openregister', 'Download {name}', {
+					name: objectName(objectStore.objectItem),
+				})
+				: t('openregister', 'Download object')
 		"
 		size="normal"
 		noClose>
@@ -20,7 +23,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeDialog" />
+			<CloseCancelButton :success="success" @click="closeDialog" />
 		</template>
 
 		<div v-if="!success" class="formContainer">

@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\ExportRightInterface;
@@ -83,13 +84,14 @@ class ExportRightService implements ExportRightInterface {
 	/**
 	 * The refusal for the session's caller, or null when they may export.
 	 *
-	 * @param Schema|null $schema The schema being exported, when it resolves.
+	 * @param Schema|null       $schema The schema being exported, when it resolves.
+	 * @param ObjectEntity|null $object The one object the export is about, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	public function refusalFor(?Schema $schema): ?ExportRefusedException {
+	public function refusalFor(?Schema $schema, ?ObjectEntity $object = null): ?ExportRefusedException {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new ExportRefusedException(
@@ -99,7 +101,7 @@ class ExportRightService implements ExportRightInterface {
 			);
 		}
 
-		return $this->refusalForUid(schema: $schema, userId: $user->getUID());
+		return $this->refusalForUid(schema: $schema, userId: $user->getUID(), object: $object);
 	}//end refusalFor()
 
 	/**
@@ -194,14 +196,21 @@ class ExportRightService implements ExportRightInterface {
 	 * that only held on the interactive path would be the hidden-button control
 	 * this change exists to replace.
 	 *
-	 * @param Schema|null $schema The schema being exported, when it resolves.
-	 * @param string      $userId The principal the export runs as.
+	 * A named object is what a row grant (a rule with a `match` condition) is
+	 * evaluated against. Without one, such a grant cannot be decided and
+	 * refuses: a schema-level export of every row stays with the holders of an
+	 * unconditional grant.
+	 *
+	 * @param Schema|null       $schema The schema being exported, when it resolves.
+	 * @param string            $userId The principal the export runs as.
+	 * @param ObjectEntity|null $object The one object the export is about, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
 	 */
-	public function refusalForUid(?Schema $schema, string $userId): ?ExportRefusedException {
+	public function refusalForUid(?Schema $schema, string $userId, ?ObjectEntity $object = null): ?ExportRefusedException {
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return null;
 		}
@@ -218,7 +227,7 @@ class ExportRightService implements ExportRightInterface {
 			);
 		}
 
-		return $this->refusalUnlessHeld(schema: $schema, userId: $userId);
+		return $this->refusalUnlessHeld(schema: $schema, userId: $userId, object: $object);
 	}//end refusalForUid()
 
 	/**
@@ -256,12 +265,13 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * A check that throws refuses: an unreadable verdict is not a grant.
 	 *
-	 * @param Schema $schema The schema.
-	 * @param string $userId The principal the export runs as.
+	 * @param Schema            $schema The schema.
+	 * @param string            $userId The principal the export runs as.
+	 * @param ObjectEntity|null $object The object a row grant is evaluated against, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when they hold it.
 	 */
-	private function refusalUnlessHeld(Schema $schema, string $userId): ?ExportRefusedException {
+	private function refusalUnlessHeld(Schema $schema, string $userId, ?ObjectEntity $object): ?ExportRefusedException {
 		$action = self::ACTION;
 		if ($this->declaresExport(schema: $schema) === false) {
 			// Nobody has narrowed the verb on this schema yet, so it is held
@@ -272,8 +282,8 @@ class ExportRightService implements ExportRightInterface {
 		try {
 			$held = $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: $action))
-					->askedBy(userId: $userId, objectOwner: null)
-					->about(object: null, register: null),
+					->askedBy(userId: $userId, objectOwner: $object?->getOwner())
+					->about(object: $object, register: null),
 				_rbac: true
 			);
 		} catch (Throwable $e) {

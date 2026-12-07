@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTime;
+use OCA\OpenRegister\Exception\FlowStepRefusedException;
 use OCA\OpenRegister\Service\Flow\FlowHopPlan;
 use OCA\OpenRegister\Service\Flow\FlowStateDelta;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
@@ -37,6 +38,7 @@ use Symfony\Component\Workflow\Workflow;
  * @uses \OCA\OpenRegister\Service\Flow\FlowStop
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
  * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
+ * @uses   \OCA\OpenRegister\Exception\FlowStepRefusedException
  */
 final class FlowWalkHopEntriesTest extends TestCase {
 
@@ -134,6 +136,29 @@ final class FlowWalkHopEntriesTest extends TestCase {
 		$this->assertSame('SMTP weigert', $entry['error']);
 		$this->assertSame(['sent' => 0], $entry['report']);
 		$this->assertArrayHasKey('durationMs', $entry);
+	}
+
+	/**
+	 * A refusal with details keeps them on the failed entry, also when wrapped; a plain failure carries none.
+	 *
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 *
+	 * @return void
+	 */
+	public function testFailedEntryKeepsARefusalsDetails(): void {
+		$details = ['blockers' => [['code' => 'lesson-licence-not-open', 'id' => 'l-1', 'name' => 'Les 1']]];
+		$refusal = new FlowStepRefusedException('Deze cursus kan nog niet gedeeld worden.', $details);
+
+		$entry   = $this->hop($this->pass(), [])->failedEntry($refusal);
+		$wrapped = $this->hop($this->pass(), [])->failedEntry(new RuntimeException('Stap mislukt', 0, $refusal));
+		$plain   = $this->hop($this->pass(), [])->failedEntry(new RuntimeException('SMTP weigert'));
+		$empty   = $this->hop($this->pass(), [])->failedEntry(new FlowStepRefusedException('Geweigerd'));
+
+		$this->assertSame('Deze cursus kan nog niet gedeeld worden.', $entry['error']);
+		$this->assertSame($details, $entry['details']);
+		$this->assertSame($details, $wrapped['details']);
+		$this->assertArrayNotHasKey('details', $plain);
+		$this->assertArrayNotHasKey('details', $empty);
 	}
 
 	/**

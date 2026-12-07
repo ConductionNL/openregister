@@ -220,6 +220,13 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var array<string, Organisation> OpenRegister organisations by uuid. */
 	protected array $organisations = [];
 
+	/**
+	 * Whether deleting an organisation fails, as when its table is locked.
+	 *
+	 * @var bool
+	 */
+	protected bool $organisationDeleteFails = false;
+
 	/** @var array<string, array<string, array{name: string, shared: bool, content: string}>> Files by object id, then file id. */
 	protected array $files = [];
 
@@ -1592,6 +1599,10 @@ abstract class ExampleSetTestCase extends TestCase {
 			return $organisation;
 		});
 		$mapper->method('delete')->willReturnCallback(function (Organisation $organisation): Organisation {
+			if ($this->organisationDeleteFails === true) {
+				throw new \RuntimeException('organisation table locked');
+			}
+
 			unset($this->organisations[(string) $organisation->getUuid()]);
 			return $organisation;
 		});

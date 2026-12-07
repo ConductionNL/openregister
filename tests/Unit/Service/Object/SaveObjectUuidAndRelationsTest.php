@@ -108,8 +108,8 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 	/** @var Register */
 	private Register $mockRegister;
 
-	/** @var Schema|MockObject */
-	private $mockSchema;
+	/** @var Schema */
+	private Schema $mockSchema;
 
 	/** @var MockObject|IUser */
 	private $mockUser;
@@ -142,13 +142,9 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 		$this->mockRegister = new Register();
 		$this->mockRegister->setId(1);
 
-		// Create partial mock for Schema: magic methods via addMethods, real methods via onlyMethods.
-		$this->mockSchema = $this->getMockBuilder(Schema::class)
-			->addMethods(['getId'])
-			->onlyMethods(['getSchemaObject', 'getProperties', 'getConfiguration', 'hasPropertyAuthorization'])
-			->getMock();
-		$this->mockSchema->method('getId')->willReturn(1);
-		$this->mockSchema->method('hasPropertyAuthorization')->willReturn(false);
+		// A real schema; each test gives it the properties it declares.
+		$this->mockSchema = new Schema();
+		$this->mockSchema->setId(1);
 
 		$this->mockUser = $this->createMock(IUser::class);
 
@@ -205,8 +201,8 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translationHandler,
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -234,9 +230,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 		$data = ['name' => 'Test Object'];
 
 		// Configure schema mock for saveObject flow.
-		$this->mockSchema->method('getSchemaObject')->willReturn((object)['properties' => new \stdClass()]);
-		$this->mockSchema->method('getProperties')->willReturn([]);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties([]);
 
 		// Mock that UUID doesn't exist in database.
 		$this->objectEntityMapper
@@ -287,9 +281,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 		$data = ['name' => 'Updated Object'];
 
 		// Configure schema mock for saveObject flow.
-		$this->mockSchema->method('getSchemaObject')->willReturn((object)['properties' => new \stdClass()]);
-		$this->mockSchema->method('getProperties')->willReturn([]);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties([]);
 
 		// Mock existing object.
 		$existingObject = new ObjectEntity();
@@ -332,9 +324,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 		$data = ['name' => 'New Object'];
 
 		// Configure schema mock for saveObject flow.
-		$this->mockSchema->method('getSchemaObject')->willReturn((object)['properties' => new \stdClass()]);
-		$this->mockSchema->method('getProperties')->willReturn([]);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties([]);
 
 		// Mock insert to return entity as-is (UUID is set before insert).
 		$this->unifiedObjectMapper
@@ -396,17 +386,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$childProp = new \stdClass();
-		foreach ($schemaProperties['child'] as $k => $v) {
-			$childProp->{$k} = $v;
-		}
-		$schemaObj->properties->child = $childProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -504,17 +484,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$childrenProp = new \stdClass();
-		foreach ($schemaProperties['children'] as $k => $v) {
-			$childrenProp->{$k} = $v;
-		}
-		$schemaObj->properties->children = $childrenProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -594,17 +564,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$childProp = new \stdClass();
-		foreach ($schemaProperties['child'] as $k => $v) {
-			$childProp->{$k} = $v;
-		}
-		$schemaObj->properties->child = $childProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -688,17 +648,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$childrenProp = new \stdClass();
-		foreach ($schemaProperties['children'] as $k => $v) {
-			$childrenProp->{$k} = $v;
-		}
-		$schemaObj->properties->children = $childrenProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -792,19 +742,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		foreach ($schemaProperties as $propName => $propDef) {
-			$prop = new \stdClass();
-			foreach ($propDef as $k => $v) {
-				$prop->{$k} = $v;
-			}
-			$schemaObj->properties->{$propName} = $prop;
-		}
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -884,17 +822,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$invalidProp = new \stdClass();
-		foreach ($schemaProperties['invalid'] as $k => $v) {
-			$invalidProp->{$k} = $v;
-		}
-		$schemaObj->properties->invalid = $invalidProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -970,19 +898,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		foreach ($schemaProperties as $propName => $propDef) {
-			$prop = new \stdClass();
-			foreach ($propDef as $k => $v) {
-				$prop->{$k} = $v;
-			}
-			$schemaObj->properties->{$propName} = $prop;
-		}
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -1048,17 +964,7 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 			]
 		];
 
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$childProp = new \stdClass();
-		foreach ($schemaProperties['child'] as $k => $v) {
-			$childProp->{$k} = $v;
-		}
-		$schemaObj->properties->child = $childProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn($schemaProperties);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
+		$this->mockSchema->setProperties($schemaProperties);
 
 		// Mock parent object.
 		$parentObject = new ObjectEntity();
@@ -1118,23 +1024,11 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyPropertyDefaultsAppliesDefaults(): void {
-		// Configure schema mock with default values.
-		$schemaObj = new \stdClass();
-		$schemaObj->properties = new \stdClass();
-		$titleProp = new \stdClass();
-		$titleProp->type = 'string';
-		$statusProp = new \stdClass();
-		$statusProp->type = 'string';
-		$statusProp->default = 'draft';
-		$schemaObj->properties->title = $titleProp;
-		$schemaObj->properties->status = $statusProp;
-
-		$this->mockSchema->method('getSchemaObject')->willReturn($schemaObj);
-		$this->mockSchema->method('getProperties')->willReturn([
+		// The schema declares a default value.
+		$this->mockSchema->setProperties([
 			'title' => ['type' => 'string'],
 			'status' => ['type' => 'string', 'default' => 'draft']
 		]);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
 
 		$data = [
 			'title' => 'Test Object Title'
@@ -1155,13 +1049,10 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testScanForRelationsWithSimpleData(): void {
-		// Configure schema mock.
-		$this->mockSchema->method('getSchemaObject')->willReturn((object)['properties' => new \stdClass()]);
-		$this->mockSchema->method('getProperties')->willReturn([
+		$this->mockSchema->setProperties([
 			'name' => ['type' => 'string'],
 			'description' => ['type' => 'string']
 		]);
-		$this->mockSchema->method('getConfiguration')->willReturn(null);
 
 		$data = [
 			'name' => 'Test Object',

@@ -461,12 +461,10 @@ class GdprEntitiesControllerTest extends TestCase {
 		$entity->setType('EMAIL');
 		$entity->setValue('test@example.com');
 
-		$relation = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
-		$relation->method('jsonSerialize')->willReturn([
-			'id' => 10,
-			'entityId' => 1,
-			'objectId' => 42,
-		]);
+		$relation = new \OCA\OpenRegister\Db\EntityRelation();
+		$relation->setId(10);
+		$relation->setEntityId(1);
+		$relation->setObjectId(42);
 
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->willReturn([$relation]);
@@ -477,7 +475,9 @@ class GdprEntitiesControllerTest extends TestCase {
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
 		$this->assertCount(1, $data['relations']);
-		$this->assertEquals(10, $data['relations'][0]['id']);
+		$this->assertSame(10, $data['relations'][0]['id']);
+		$this->assertSame(1, $data['relations'][0]['entityId']);
+		$this->assertSame(42, $data['relations'][0]['objectId']);
 	}
 
 	public function testShowSuccessWithMultipleRelations(): void {

@@ -50,6 +50,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RecipientAudience
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  *
  * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */

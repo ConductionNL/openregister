@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The declarations a schema's action block holds, and the ones that parse into definitions.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md
  */
 class ObjectActionDeclarationsDirectTest extends TestCase {
 	private const LIFECYCLE = ['field' => 'status', 'transitions' => ['finish' => ['from' => ['open'], 'to' => 'done']]];

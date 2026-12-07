@@ -72,6 +72,9 @@ final class ODataQueryTranslatorTest extends TestCase {
 			'eq twice' => ["status eq 'a' and status eq 'b'", 'cannot be combined'],
 			'same bound twice' => ['bedrag gt 1 and bedrag gt 2', 'given twice'],
 			'stray character' => ["status eq 'a' ; drop", 'unexpected ";"'],
+			'bracket closed by a value' => ["(status eq 'a' 'b')", '$filter: missing ")"'],
+			'a value where a name belongs' => ["'a' eq status", '$filter: expected a property name, got "a"'],
+			'a range after eq' => ['bedrag eq 1 and bedrag gt 2', '$filter: bedrag eq cannot be combined with another comparison on bedrag'],
 		];
 	}
 

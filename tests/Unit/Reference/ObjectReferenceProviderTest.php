@@ -59,6 +59,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
  */
 class ObjectReferenceProviderTest extends TestCase {
 
@@ -230,7 +233,7 @@ class ObjectReferenceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetTitleReturnsTranslatedString(): void {
-		$this->assertSame('Register Objects', $this->provider->getTitle());
+		$this->assertSame('Register objects', $this->provider->getTitle());
 	}//end testGetTitleReturnsTranslatedString()
 
 	/**

@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerCallerSwitchCacheTest extends TestCase {
 

@@ -594,6 +594,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function renderRowsToPdf(string $title, array $columns, array $rows, bool $wholeCells=false): string {
 		return $this->renderTableToPdf(table: new RowsTable(title: $title, columns: $columns, rows: $rows, wholeCells: $wholeCells));

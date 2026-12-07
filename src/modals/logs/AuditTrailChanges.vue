@@ -6,7 +6,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.dialog === 'auditTrailChanges'"
-		:name="t('openregister', 'Audit Trail Changes')"
+		:name="t('openregister', 'Audit trail changes')"
 		size="large"
 		@close="closeDialog">
 		<div v-if="auditTrailStore.auditTrailItem" class="audit-trail-changes">
@@ -14,7 +14,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			<div class="changes-header">
 				<h3>
 					{{
-						t('openregister', 'Changes for Audit Trail #{id}', {
+						t('openregister', 'Changes for audit trail #{id}', {
 							id: auditTrailStore.auditTrailItem.id,
 						})
 					}}
@@ -29,7 +29,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 						{{
 							auditTrailStore.auditTrailItem.userName
 							|| auditTrailStore.auditTrailItem.user
-							|| 'Unknown User'
+							|| t('openregister', 'Unknown user')
 						}}
 					</span>
 				</div>
@@ -45,13 +45,13 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 									{{ t('openregister', 'Field') }}
 								</th>
 								<th scope="col">
-									{{ t('openregister', 'Old Value') }}
+									{{ t('openregister', 'Old value') }}
 								</th>
 								<th scope="col">
-									{{ t('openregister', 'New Value') }}
+									{{ t('openregister', 'New value') }}
 								</th>
 								<th scope="col">
-									{{ t('openregister', 'Change Type') }}
+									{{ t('openregister', 'Change type') }}
 								</th>
 							</tr>
 						</thead>
@@ -89,7 +89,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 				<!-- Raw changes view for non-standard formats -->
 				<div v-else class="raw-changes-container">
-					<h4>{{ t('openregister', 'Raw Changes Data') }}</h4>
+					<h4>{{ t('openregister', 'Raw changes data') }}</h4>
 					<pre>{{
 						formatChanges(auditTrailStore.auditTrailItem.changed)
 					}}</pre>
@@ -118,13 +118,13 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 				<template #icon>
 					<ContentCopy :size="20" />
 				</template>
-				{{ t('openregister', 'Copy Changes') }}
+				{{ t('openregister', 'Copy changes') }}
 			</NcButton>
 			<NcButton @click="viewFullDetails">
 				<template #icon>
 					<Eye :size="20" />
 				</template>
-				{{ t('openregister', 'View Full Details') }}
+				{{ t('openregister', 'View full details') }}
 			</NcButton>
 			<NcButton @click="closeDialog">
 				<template #icon>

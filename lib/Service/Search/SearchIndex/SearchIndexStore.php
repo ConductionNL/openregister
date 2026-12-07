@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -210,8 +211,8 @@ class SearchIndexStore {
 
 		$stemming = $this->stemming();
 		if ($stemming !== null) {
-			$sql     .= ' OR ' . TextSearchConfiguration::vector(config: $stemming, column: 'search_text')
-				. ' @@ ' . TextSearchConfiguration::query(config: $stemming, quotedTerm: '?');
+			$sql     .= ' OR ' . TextSearchSql::vector(config: $stemming, column: 'search_text')
+				. ' @@ ' . TextSearchSql::query(config: $stemming, quotedTerm: '?');
 			$params[] = $term;
 		}
 
@@ -241,7 +242,7 @@ class SearchIndexStore {
 
 		$stemming = $this->stemming();
 		if ($stemming !== null) {
-			$vector = TextSearchConfiguration::vector(config: $stemming, column: 'search_text');
+			$vector = TextSearchSql::vector(config: $stemming, column: 'search_text');
 			$this->createIndex(sql: "CREATE INDEX IF NOT EXISTS {$table}_fts_{$stemming}_idx ON {$table} USING GIN (({$vector}))");
 		}
 	}//end ensureIndexes()

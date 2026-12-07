@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectFavouriteControllerTest extends TestCase {
 

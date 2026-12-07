@@ -132,6 +132,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class MoveObjectUpdateGuardsTest extends TestCase {
 

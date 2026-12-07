@@ -33,7 +33,7 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		$this->listener = new NativeFlowTriggerListener($this->triggers, $session);
+		$this->listener = new NativeFlowTriggerListener($this->triggers, $session, $this->createMock(\OCP\SystemTag\ISystemTagManager::class));
 	}
 
 	private function node(): Node {
@@ -134,7 +134,7 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$user->method('getUID')->willReturn('bob');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$listener = new NativeFlowTriggerListener($this->triggers, $session);
+		$listener = new NativeFlowTriggerListener($this->triggers, $session, $this->createMock(\OCP\SystemTag\ISystemTagManager::class));
 
 		$this->triggers->expects($this->once())->method('fire')
 			->with('user.created', [], 'bob', $this->anything())

@@ -59,6 +59,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
+ * @uses   \OCA\OpenRegister\Db\FlowTimer
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  */
 class FlowTimerLedgerTimeZoneTest extends TestCase {
 

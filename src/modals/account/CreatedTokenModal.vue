@@ -1,5 +1,5 @@
 <template>
-	<CnDialog :name="t('openregister', 'Token Created')" @closing="$emit('close')">
+	<CnDialog :name="t('openregister', 'Token created')" @closing="$emit('close')">
 		<div class="tokens-section__modal">
 			<p class="tokens-section__warning">
 				{{

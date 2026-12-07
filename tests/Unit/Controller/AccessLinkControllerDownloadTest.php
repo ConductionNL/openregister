@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\StoredEntity
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkUse
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkAct
+ * @uses \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
  */
 class AccessLinkControllerDownloadTest extends TestCase {
 
@@ -239,6 +240,32 @@ class AccessLinkControllerDownloadTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->download(anchor: 'AnchorValueThatIsOpaque')->getStatus());
 	}//end testAFileThatCannotBeOpenedIs404AndRecordsNoUse()
+
+	public function testAFileWhoseOpenThrowsIs404AndRecordsNoUse(): void {
+		$this->admitted(link: $this->link());
+		$file = $this->createMock(File::class);
+		$file->method('fopen')->willThrowException(new \RuntimeException('storage offline'));
+		$this->reader->method('file')->willReturn($file);
+		$this->links->expects($this->never())->method('recordUse');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->download(anchor: 'AnchorValueThatIsOpaque')->getStatus());
+	}//end testAFileWhoseOpenThrowsIs404AndRecordsNoUse()
+
+	public function testAFileWithoutAMimeTypeDownloadsAsOpaqueBytes(): void {
+		$this->admitted(link: $this->link());
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, 'x');
+		rewind($stream);
+		$file = $this->createMock(File::class);
+		$file->method('fopen')->willReturn($stream);
+		$file->method('getName')->willReturn('bijlage');
+		$file->method('getMimeType')->willReturn('');
+		$this->reader->method('file')->willReturn($file);
+
+		$response = $this->controller()->download(anchor: 'AnchorValueThatIsOpaque');
+
+		$this->assertSame('application/octet-stream', $response->getHeaders()['Content-Type']);
+	}//end testAFileWithoutAMimeTypeDownloadsAsOpaqueBytes()
 
 	public function testOpenPointsTheFilesDownloadAtTheLinkAndDropsTheAccountRoutesAndThePath(): void {
 		$this->admitted(link: $this->link());

@@ -40,6 +40,8 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\OpenRegister\Service\ContactLinkRoleOccupants
  * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarRecords
  * @covers \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
+ * @uses \OCA\OpenRegister\Db\ContactLink
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class RoleOccupantsAndRecordSourcesTest extends TestCase {
 

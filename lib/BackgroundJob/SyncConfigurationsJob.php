@@ -410,7 +410,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @throws Exception When a schema declares `elevate`.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function refuseElevation(array $configData): void {
 		$schemas = ($configData['components']['schemas'] ?? []);

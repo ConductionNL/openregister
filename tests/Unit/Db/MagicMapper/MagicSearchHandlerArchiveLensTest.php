@@ -56,6 +56,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 final class MagicSearchHandlerArchiveLensTest extends TestCase {
 

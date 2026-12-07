@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
  * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class ObjectEntityRunLockTest extends TestCase {
 

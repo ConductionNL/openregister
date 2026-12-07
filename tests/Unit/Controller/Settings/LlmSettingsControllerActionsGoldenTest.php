@@ -53,6 +53,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsDomain
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe
  */
 class LlmSettingsControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/llm-actions-golden.json';

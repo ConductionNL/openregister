@@ -41,6 +41,11 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\WriteConstraintCheck
  * @covers \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
  * @covers \OCA\OpenRegister\Service\Object\RelationLookup
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 final class ObjectWriteShapeObjectsTest extends TestCase {
 

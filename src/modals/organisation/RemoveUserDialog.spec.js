@@ -51,7 +51,7 @@ describe('RemoveUserDialog', () => {
 		const attrs = frame(open()).vm.$attrs
 
 		expect(attrs.name).toBe('Remove user')
-		expect(attrs.confirmLabel).toBe('Remove User')
+		expect(attrs.confirmLabel).toBe('Remove user')
 		expect(attrs.closeLabel).toBe('Cancel')
 		expect(attrs.closable).toBe(true)
 		expect(attrs.loading).toBe(false)

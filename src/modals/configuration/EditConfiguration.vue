@@ -13,8 +13,8 @@ import {
 		v-if="navigationStore.modal === 'editConfiguration'"
 		:name="
 			configurationStore.configurationItem?.id
-				? t('openregister', 'Edit Configuration')
-				: t('openregister', 'New Configuration')
+				? t('openregister', 'Edit configuration')
+				: t('openregister', 'New configuration')
 		"
 		size="large"
 		:open="true"
@@ -216,8 +216,8 @@ import {
 						<FormSelectField
 							id="sources-select"
 							v-model="selectedSources"
-							:title="t('openregister', 'Data Sources')"
-							:inputLabel="t('openregister', 'Data Sources')"
+							:title="t('openregister', 'Data sources')"
+							:inputLabel="t('openregister', 'Data sources')"
 							:options="sourceOptions"
 							:loading="loadingSources"
 							:multiple="true"
@@ -412,7 +412,7 @@ import {
 						</FormSelectField>
 
 						<NcTextField
-							:label="t('openregister', 'Local Version')"
+							:label="t('openregister', 'Local version')"
 							placeholder="1.0.0"
 							:modelValue="
 								configurationStore.configurationItem?.localVersion
@@ -430,7 +430,7 @@ import {
 							v-if="
 								configurationStore.configurationItem?.remoteVersion
 							"
-							:label="t('openregister', 'Remote Version')"
+							:label="t('openregister', 'Remote version')"
 							:modelValue="
 								configurationStore.configurationItem?.remoteVersion
 								|| '-'
@@ -446,7 +446,7 @@ import {
 								configurationStore.configurationItem?.autoUpdate
 								|| false
 							"
-							hint="Automatically import updates when a new version is detected"
+							:hint="t('openregister', 'Automatically import updates when a new version is detected')"
 							@update:modelValue="updateAutoUpdate">
 							{{ t('openregister', 'Enable auto-update') }}
 						</FormCheckboxField>
@@ -857,8 +857,8 @@ export default {
 			// In a real implementation, this would fetch from Nextcloud groups API
 			// For now, return common groups
 			return [
-				{ value: 'admin', label: 'Administrators' },
-				{ value: 'users', label: 'All Users' },
+				{ value: 'admin', label: t('openregister', 'Administrators') },
+				{ value: 'users', label: t('openregister', 'All users') },
 			]
 		},
 	},
@@ -1315,7 +1315,7 @@ export default {
 				)
 				this.closeModal()
 			} catch (error) {
-				this.error = error.message || 'Failed to save configuration'
+				this.error = error.message || t('openregister', 'Failed to save configuration')
 			} finally {
 				this.loading = false
 			}

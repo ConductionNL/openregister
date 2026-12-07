@@ -33,7 +33,10 @@ use Psr\Log\LoggerInterface;
 /**
  * find(), findChangesForObject(), findByObjectUntil() with a moment and findObjectActions().
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  */
 final class AuditTrailMapperObjectHistoryReadsTest extends TestCase {
 	use RecordsQueries;

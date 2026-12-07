@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use Symfony\Component\Uid\Uuid;
@@ -888,11 +889,11 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function decryptRedactedRow(RowRedaction $pass, array $data): array {
 		if ($pass->decrypt === true
-			&& $this->runtime->extensions->fieldEncryptionHandler !== null
+			&& $this->runtime->extensions->fieldEncryption !== null
 			&& $pass->schema !== null
 			&& $pass->schema->hasEncryptedProperties() === true
 		) {
-			return $this->runtime->extensions->fieldEncryptionHandler->decryptInScope(
+			return $this->runtime->extensions->fieldEncryption->decryptInScope(
 				data: $data,
 				scope: new FieldDecryptionScope(schema: $pass->schema, throwOnFailure: false)
 			);
@@ -1115,7 +1116,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function masksReveals(?Schema $schema): bool {
 		return $schema !== null
-			&& ExplicitReveal::explicitProperties(schema: $schema) !== []
+			&& ExplicitRevealRules::explicitProperties(schema: $schema) !== []
 			&& $this->revealMasker() !== null;
 	}//end masksReveals()
 
@@ -3169,11 +3170,11 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function decryptRenderedProperties(?Schema $schema, array $objectData): array {
-		if ($this->runtime->extensions->fieldEncryptionHandler === null || $schema === null || $schema->hasEncryptedProperties() === false) {
+		if ($this->runtime->extensions->fieldEncryption === null || $schema === null || $schema->hasEncryptedProperties() === false) {
 			return $objectData;
 		}
 
-		return $this->runtime->extensions->fieldEncryptionHandler->decryptInScope(
+		return $this->runtime->extensions->fieldEncryption->decryptInScope(
 			data: $objectData,
 			scope: new FieldDecryptionScope(schema: $schema, throwOnFailure: false)
 		);
@@ -3370,7 +3371,7 @@ class RenderObject implements RenderObjectInterface {
 		$primed = ($this->memo()->completeness[(string) $entity->getUuid()] ?? null);
 		$completeness = match (true) {
 			$primed !== null && $primed['schema'] === $schema->getId() => $primed['completeness'],
-			default => $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema),
+			default => $this->enrichers->translations->translationStatus->completenessForObject((string) $entity->getUuid(), $schema),
 		};
 
 		if (count($completeness) > 0) {
@@ -5335,7 +5336,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function prefetchPageTranslationCompleteness(array $entities): void {
-		$service = $this->enrichers->translations->translationStatusService;
+		$service = $this->enrichers->translations->translationStatus;
 		if ($service instanceof TranslationCompletenessBatchInterface === false) {
 			return;
 		}

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
+ * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  */
 class PublicTimelineTest extends TestCase {
 
@@ -367,16 +368,41 @@ class PublicTimelineTest extends TestCase {
 	}//end object()
 
 	/**
-	 * A record that serialises to the given row.
+	 * A real record holding the given fields (`id` is its uuid, `created` an ATOM date).
 	 *
-	 * @param array<string, mixed> $row The serialised fields.
+	 * @param array<string, mixed> $row The record's fields.
 	 *
 	 * @return TimelineEntry The record.
 	 */
 	private function record(array $row): TimelineEntry {
-		$record = $this->createMock(TimelineEntry::class);
-		$record->method('jsonSerialize')->willReturn($row);
+		$record = new TimelineEntry();
+		foreach ($row as $field => $value) {
+			match ($field) {
+				'id' => $record->setUuid($value),
+				'created' => $record->setCreated(new \DateTime($value)),
+				'withdrawn' => $this->withdraw(record: $record, withdrawal: $value),
+				default => $record->{'set' . ucfirst($field)}($value),
+			};
+		}
 
 		return $record;
 	}//end record()
+
+	/**
+	 * Withdraw a record as `{by, at, reason}` says; null leaves it in place.
+	 *
+	 * @param TimelineEntry             $record     The record.
+	 * @param array<string, string>|null $withdrawal Who, when and why.
+	 *
+	 * @return void
+	 */
+	private function withdraw(TimelineEntry $record, ?array $withdrawal): void {
+		if ($withdrawal === null) {
+			return;
+		}
+
+		$record->setWithdrawnBy($withdrawal['by']);
+		$record->setWithdrawnAt(new \DateTime($withdrawal['at']));
+		$record->setWithdrawnReason($withdrawal['reason']);
+	}//end withdraw()
 }//end class

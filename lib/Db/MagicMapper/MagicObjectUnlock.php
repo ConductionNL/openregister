@@ -35,6 +35,8 @@ final class MagicObjectUnlock {
 	 * @param bool         $break   Whether to break a lock held by someone else (authorised at the call site).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ObjectEntity $entity,

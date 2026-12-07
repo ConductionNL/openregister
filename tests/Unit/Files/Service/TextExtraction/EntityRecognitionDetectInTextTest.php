@@ -26,6 +26,10 @@ use Psr\Log\LoggerInterface;
  * It returns a list, filtered by the organisation's confidence threshold (0.5 when none is set).
  *
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
+ * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -113,7 +117,7 @@ class EntityRecognitionDetectInTextTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->createMock(SettingsService::class),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
 			fileSettings: $fileSettings

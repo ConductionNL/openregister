@@ -182,7 +182,7 @@ class CascadeRestoreService {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	public function restore(ObjectEntity $root, bool $cascade=true): CascadeRestoreResult {
+	public function restore(ObjectEntity $root, bool $cascade): CascadeRestoreResult {
 		if ($cascade === false) {
 			$this->objects->restoreObject(uuid: (string)$root->getUuid());
 

@@ -7,8 +7,8 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 	<CnDialog
 		:name="
 			organisationStore.organisationItem?.uuid && !createAnother
-				? t('openregister', 'Edit Organisation')
-				: t('openregister', 'Create Organisation')
+				? t('openregister', 'Edit organisation')
+				: t('openregister', 'Create organisation')
 		"
 		size="large"
 		@update:open="handleDialogOpen">
@@ -68,7 +68,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Nextcloud Groups')"
+								:label="t('openregister', 'Nextcloud groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -117,7 +117,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						<div class="form-editor">
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Storage Quota (MB)')"
+								:label="t('openregister', 'Storage quota (MB)')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="storageQuotaMB"
@@ -126,7 +126,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 							<NcTextField
 								:disabled="loading"
 								:label="
-									t('openregister', 'Bandwidth Quota (MB/month)')
+									t('openregister', 'Bandwidth quota (MB/month)')
 								"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
@@ -138,7 +138,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 								:label="
 									t(
 										'openregister',
-										'API Request Quota (requests/day)',
+										'API request quota (requests/day)',
 									)
 								"
 								type="number"
@@ -148,7 +148,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'User Quota')"
+								:label="t('openregister', 'User quota')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="organisationItem.quota?.users || 0"
@@ -156,7 +156,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Group Quota')"
+								:label="t('openregister', 'Group quota')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="organisationItem.quota?.groups || 0"
@@ -210,7 +210,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 									<!-- Special Rights -->
 									<AppTab
-										:title="t('openregister', 'Special Rights')">
+										:title="t('openregister', 'Special rights')">
 										<SpecialRightsTable
 											:selected="selectedSpecialRights"
 											:narrowed="narrowedSpecialRights"

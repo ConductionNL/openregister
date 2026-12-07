@@ -45,6 +45,12 @@ use RuntimeException;
  * The isolation report names every organisation by uuid; the metrics count them per lifecycle status.
  *
  * @covers \OCA\OpenRegister\Controller\OrganisationController
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationAuditing
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationDomain
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationMappers
+ * @uses \OCA\OpenRegister\Db\Organisation
  */
 class OrganisationControllerIsolationTest extends TestCase {
 	/**

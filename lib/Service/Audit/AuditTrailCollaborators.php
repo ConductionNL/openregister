@@ -80,6 +80,15 @@ final class AuditTrailCollaborators {
 	}//end organisationContextAttribution()
 
 	/**
+	 * The acting-agent attribution of the open MCP agent frame.
+	 *
+	 * @return ActingAgentAttribution
+	 */
+	public static function actingAgentAttribution(): ActingAgentAttribution {
+		return new ActingAgentAttribution();
+	}//end actingAgentAttribution()
+
+	/**
 	 * A fresh audit aggregation service over the given app config.
 	 *
 	 * @param IAppConfig $appConfig The app config the window is read from.

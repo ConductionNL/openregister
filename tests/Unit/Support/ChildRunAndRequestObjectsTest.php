@@ -43,6 +43,15 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamClosure
  * @covers \OCA\OpenRegister\Service\Export\ExportRequest
+ * @uses \OCA\OpenRegister\Db\FlowRun
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\StoredEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
+ * @uses \OCA\OpenRegister\Service\Flow\FlowToken
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget
  */
 final class ChildRunAndRequestObjectsTest extends TestCase {
 

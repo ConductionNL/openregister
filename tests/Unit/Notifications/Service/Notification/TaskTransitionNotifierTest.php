@@ -32,6 +32,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice
  */
 final class TaskTransitionNotifierTest extends TestCase {
 	private function task(): Task {

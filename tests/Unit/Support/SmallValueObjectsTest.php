@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamVisits
  * @covers \OCA\OpenRegister\Service\ShareDraft
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class SmallValueObjectsTest extends TestCase {
 
@@ -61,13 +62,26 @@ final class SmallValueObjectsTest extends TestCase {
 	 * @return Schema The schema.
 	 */
 	private function schema(?array $configuration): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties'])
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
-		$schema->method('getSlug')->willReturn('zaak');
+		// The configuration is returned as given, past the setter's validation.
+		$schema = new class($configuration) extends Schema {
+			/**
+			 * @param array<string, mixed>|null $givenConfiguration The configuration.
+			 */
+			public function __construct(private readonly ?array $givenConfiguration) {
+				parent::__construct();
+			}
+
+			/**
+			 * The configuration this test pins.
+			 *
+			 * @return ?array
+			 */
+			public function getConfiguration(): ?array {
+				return $this->givenConfiguration;
+			}
+		};
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$schema->setSlug('zaak');
 		return $schema;
 	}
 

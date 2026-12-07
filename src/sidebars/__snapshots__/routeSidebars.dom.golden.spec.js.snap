@@ -85,7 +85,7 @@ exports[`route sidebar auditTrail picks a register, then a schema 1`] = `
 
 exports[`route sidebar auditTrail renders the filters without and with a register 1`] = `
 "<div class="filterSection">
-  <h3>t:Filter Audit Trails</h3>
+  <h3>t:Filter audit trails</h3>
   <div class="filterGroup"><label for="registerSelect">t:Register</label>
     <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="null" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
   </div>
@@ -102,7 +102,7 @@ exports[`route sidebar auditTrail renders the filters without and with a registe
       <slot-option></slot-option>
     </x-ncselect>
   </div>
-  <div class="filterGroup"><label>t:Date Range</label>
+  <div class="filterGroup"><label>t:Date range</label>
     <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="datetime-local"></x-ncdatetimepickernative>
     <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="datetime-local"></x-ncdatetimepickernative>
   </div>
@@ -119,7 +119,7 @@ exports[`route sidebar auditTrail renders the filters without and with a registe
 
 exports[`route sidebar auditTrail renders the filters without and with a register 2`] = `
 "<div class="filterSection">
-  <h3>t:Filter Audit Trails</h3>
+  <h3>t:Filter audit trails</h3>
   <div class="filterGroup"><label for="registerSelect">t:Register</label>
     <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
   </div>
@@ -136,7 +136,7 @@ exports[`route sidebar auditTrail renders the filters without and with a registe
       <slot-option></slot-option>
     </x-ncselect>
   </div>
-  <div class="filterGroup"><label>t:Date Range</label>
+  <div class="filterGroup"><label>t:Date range</label>
     <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="datetime-local"></x-ncdatetimepickernative>
     <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="datetime-local"></x-ncdatetimepickernative>
   </div>
@@ -155,7 +155,7 @@ exports[`route sidebar auditTrail renders the whole filters tab: fields, clear b
 "<x-ncappsidebartab id="filters-tab" name="t:Filters" order="1">
   <slot-default>
     <div class="filterSection">
-      <h3>t:Filter Audit Trails</h3>
+      <h3>t:Filter audit trails</h3>
       <div class="filterGroup"><label for="registerSelect">t:Register</label>
         <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="null" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
       </div>
@@ -172,7 +172,7 @@ exports[`route sidebar auditTrail renders the whole filters tab: fields, clear b
           <slot-option></slot-option>
         </x-ncselect>
       </div>
-      <div class="filterGroup"><label>t:Date Range</label>
+      <div class="filterGroup"><label>t:Date range</label>
         <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="datetime-local"></x-ncdatetimepickernative>
         <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="datetime-local"></x-ncdatetimepickernative>
       </div>
@@ -302,19 +302,19 @@ exports[`route sidebar deleted picks a register, then a schema 1`] = `
 
 exports[`route sidebar deleted renders the filters without and with a register 1`] = `
 "<div class="filterSection">
-  <h3>t:Filter Deleted Items</h3>
+  <h3>t:Filter deleted items</h3>
   <div class="filterGroup"><label for="registerSelect">t:Register</label>
     <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="null" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
   </div>
   <div class="filterGroup"><label for="schemaSelect">t:Schema</label>
     <x-ncselect id="schemaSelect" options="[]" modelvalue="null" placeholder="t:All schemas" inputlabel="t:Schema" disabled="true" clearable="true"></x-ncselect>
   </div>
-  <div class="filterGroup"><label for="deletedBySelect">t:Deleted By</label>
-    <x-ncselect id="deletedBySelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Admin&quot;,&quot;value&quot;:&quot;admin&quot;}]" placeholder="t:Any user" inputlabel="t:Deleted By" clearable="true">
+  <div class="filterGroup"><label for="deletedBySelect">t:Deleted by</label>
+    <x-ncselect id="deletedBySelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Admin&quot;,&quot;value&quot;:&quot;admin&quot;}]" placeholder="t:Any user" inputlabel="t:Deleted by" clearable="true">
       <slot-option></slot-option>
     </x-ncselect>
   </div>
-  <div class="filterGroup"><label>t:Deletion Date Range</label>
+  <div class="filterGroup"><label>t:Deletion date range</label>
     <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="date"></x-ncdatetimepickernative>
     <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="date"></x-ncdatetimepickernative>
   </div>
@@ -323,19 +323,19 @@ exports[`route sidebar deleted renders the filters without and with a register 1
 
 exports[`route sidebar deleted renders the filters without and with a register 2`] = `
 "<div class="filterSection">
-  <h3>t:Filter Deleted Items</h3>
+  <h3>t:Filter deleted items</h3>
   <div class="filterGroup"><label for="registerSelect">t:Register</label>
     <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
   </div>
   <div class="filterGroup"><label for="schemaSelect">t:Schema</label>
     <x-ncselect id="schemaSelect" options="[{&quot;value&quot;:2,&quot;label&quot;:&quot;S&quot;,&quot;title&quot;:&quot;S&quot;,&quot;schema&quot;:{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}}]" modelvalue="null" placeholder="t:All schemas" inputlabel="t:Schema" disabled="false" clearable="true" label="title"></x-ncselect>
   </div>
-  <div class="filterGroup"><label for="deletedBySelect">t:Deleted By</label>
-    <x-ncselect id="deletedBySelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Admin&quot;,&quot;value&quot;:&quot;admin&quot;}]" placeholder="t:Any user" inputlabel="t:Deleted By" clearable="true">
+  <div class="filterGroup"><label for="deletedBySelect">t:Deleted by</label>
+    <x-ncselect id="deletedBySelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Admin&quot;,&quot;value&quot;:&quot;admin&quot;}]" placeholder="t:Any user" inputlabel="t:Deleted by" clearable="true">
       <slot-option></slot-option>
     </x-ncselect>
   </div>
-  <div class="filterGroup"><label>t:Deletion Date Range</label>
+  <div class="filterGroup"><label>t:Deletion date range</label>
     <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="date"></x-ncdatetimepickernative>
     <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="date"></x-ncdatetimepickernative>
   </div>
@@ -346,19 +346,19 @@ exports[`route sidebar deleted renders the whole filters tab: fields, clear butt
 "<x-ncappsidebartab id="filters-tab" name="t:Filters" order="1">
   <slot-default>
     <div class="filterSection">
-      <h3>t:Filter Deleted Items</h3>
+      <h3>t:Filter deleted items</h3>
       <div class="filterGroup"><label for="registerSelect">t:Register</label>
         <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="null" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
       </div>
       <div class="filterGroup"><label for="schemaSelect">t:Schema</label>
         <x-ncselect id="schemaSelect" options="[]" modelvalue="null" placeholder="t:All schemas" inputlabel="t:Schema" disabled="true" clearable="true"></x-ncselect>
       </div>
-      <div class="filterGroup"><label for="deletedBySelect">t:Deleted By</label>
-        <x-ncselect id="deletedBySelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Admin&quot;,&quot;value&quot;:&quot;admin&quot;}]" placeholder="t:Any user" inputlabel="t:Deleted By" clearable="true">
+      <div class="filterGroup"><label for="deletedBySelect">t:Deleted by</label>
+        <x-ncselect id="deletedBySelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Admin&quot;,&quot;value&quot;:&quot;admin&quot;}]" placeholder="t:Any user" inputlabel="t:Deleted by" clearable="true">
           <slot-option></slot-option>
         </x-ncselect>
       </div>
-      <div class="filterGroup"><label>t:Deletion Date Range</label>
+      <div class="filterGroup"><label>t:Deletion date range</label>
         <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="date"></x-ncdatetimepickernative>
         <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="date"></x-ncdatetimepickernative>
       </div>
@@ -472,15 +472,15 @@ exports[`route sidebar searchTrail picks a register, then a schema 1`] = `
 
 exports[`route sidebar searchTrail renders the filters without and with a register 1`] = `
 "<div class="filterSection">
-  <h3>t:Filter Search Trails</h3>
+  <h3>t:Filter search trails</h3>
   <div class="filterGroup"><label for="registerSelect">t:Register</label>
     <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="null" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
   </div>
   <div class="filterGroup"><label for="schemaSelect">t:Schema</label>
     <x-ncselect id="schemaSelect" options="[]" modelvalue="null" placeholder="t:All schemas" inputlabel="t:Schema" disabled="true" clearable="true"></x-ncselect>
   </div>
-  <div class="filterGroup"><label for="successSelect">t:Success Status</label>
-    <x-ncselect id="successSelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Successful&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;label&quot;:&quot;t:Failed&quot;,&quot;value&quot;:&quot;false&quot;}]" placeholder="t:All searches" inputlabel="t:Success Status" clearable="true">
+  <div class="filterGroup"><label for="successSelect">t:Success status</label>
+    <x-ncselect id="successSelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Successful&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;label&quot;:&quot;t:Failed&quot;,&quot;value&quot;:&quot;false&quot;}]" placeholder="t:All searches" inputlabel="t:Success status" clearable="true">
       <slot-option>
         <div class="statusOption"></div>
       </slot-option>
@@ -491,20 +491,20 @@ exports[`route sidebar searchTrail renders the filters without and with a regist
       <slot-option></slot-option>
     </x-ncselect>
   </div>
-  <div class="filterGroup"><label>t:Date Range</label>
+  <div class="filterGroup"><label>t:Date range</label>
     <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="datetime-local"></x-ncdatetimepickernative>
     <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="datetime-local"></x-ncdatetimepickernative>
   </div>
-  <div class="filterGroup"><label for="searchTermFilter">t:Search Term</label>
+  <div class="filterGroup"><label for="searchTermFilter">t:Search term</label>
     <x-nctextfield id="searchTermFilter" modelvalue="" label="t:Filter by search term" placeholder="t:Enter search term"></x-nctextfield>
   </div>
-  <div class="filterGroup"><label for="executionTimeFilter">t:Execution Time Range</label>
+  <div class="filterGroup"><label for="executionTimeFilter">t:Execution time range</label>
     <div class="rangeFilter">
       <x-nctextfield id="executionTimeFrom" modelvalue="" label="t:Min execution time (ms)" placeholder="t:Min ms" type="number"></x-nctextfield>
       <x-nctextfield id="executionTimeTo" modelvalue="" label="t:Max execution time (ms)" placeholder="t:Max ms" type="number"></x-nctextfield>
     </div>
   </div>
-  <div class="filterGroup"><label for="resultCountFilter">t:Result Count Range</label>
+  <div class="filterGroup"><label for="resultCountFilter">t:Result count range</label>
     <div class="rangeFilter">
       <x-nctextfield id="resultCountFrom" modelvalue="" label="t:Min result count" placeholder="t:Min results" type="number"></x-nctextfield>
       <x-nctextfield id="resultCountTo" modelvalue="" label="t:Max result count" placeholder="t:Max results" type="number"></x-nctextfield>
@@ -515,15 +515,15 @@ exports[`route sidebar searchTrail renders the filters without and with a regist
 
 exports[`route sidebar searchTrail renders the filters without and with a register 2`] = `
 "<div class="filterSection">
-  <h3>t:Filter Search Trails</h3>
+  <h3>t:Filter search trails</h3>
   <div class="filterGroup"><label for="registerSelect">t:Register</label>
     <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
   </div>
   <div class="filterGroup"><label for="schemaSelect">t:Schema</label>
     <x-ncselect id="schemaSelect" options="[{&quot;value&quot;:2,&quot;label&quot;:&quot;S&quot;,&quot;title&quot;:&quot;S&quot;,&quot;schema&quot;:{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}}]" modelvalue="null" placeholder="t:All schemas" inputlabel="t:Schema" disabled="false" clearable="true" label="title"></x-ncselect>
   </div>
-  <div class="filterGroup"><label for="successSelect">t:Success Status</label>
-    <x-ncselect id="successSelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Successful&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;label&quot;:&quot;t:Failed&quot;,&quot;value&quot;:&quot;false&quot;}]" placeholder="t:All searches" inputlabel="t:Success Status" clearable="true">
+  <div class="filterGroup"><label for="successSelect">t:Success status</label>
+    <x-ncselect id="successSelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Successful&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;label&quot;:&quot;t:Failed&quot;,&quot;value&quot;:&quot;false&quot;}]" placeholder="t:All searches" inputlabel="t:Success status" clearable="true">
       <slot-option>
         <div class="statusOption"></div>
       </slot-option>
@@ -534,20 +534,20 @@ exports[`route sidebar searchTrail renders the filters without and with a regist
       <slot-option></slot-option>
     </x-ncselect>
   </div>
-  <div class="filterGroup"><label>t:Date Range</label>
+  <div class="filterGroup"><label>t:Date range</label>
     <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="datetime-local"></x-ncdatetimepickernative>
     <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="datetime-local"></x-ncdatetimepickernative>
   </div>
-  <div class="filterGroup"><label for="searchTermFilter">t:Search Term</label>
+  <div class="filterGroup"><label for="searchTermFilter">t:Search term</label>
     <x-nctextfield id="searchTermFilter" modelvalue="" label="t:Filter by search term" placeholder="t:Enter search term"></x-nctextfield>
   </div>
-  <div class="filterGroup"><label for="executionTimeFilter">t:Execution Time Range</label>
+  <div class="filterGroup"><label for="executionTimeFilter">t:Execution time range</label>
     <div class="rangeFilter">
       <x-nctextfield id="executionTimeFrom" modelvalue="" label="t:Min execution time (ms)" placeholder="t:Min ms" type="number"></x-nctextfield>
       <x-nctextfield id="executionTimeTo" modelvalue="" label="t:Max execution time (ms)" placeholder="t:Max ms" type="number"></x-nctextfield>
     </div>
   </div>
-  <div class="filterGroup"><label for="resultCountFilter">t:Result Count Range</label>
+  <div class="filterGroup"><label for="resultCountFilter">t:Result count range</label>
     <div class="rangeFilter">
       <x-nctextfield id="resultCountFrom" modelvalue="" label="t:Min result count" placeholder="t:Min results" type="number"></x-nctextfield>
       <x-nctextfield id="resultCountTo" modelvalue="" label="t:Max result count" placeholder="t:Max results" type="number"></x-nctextfield>
@@ -560,15 +560,15 @@ exports[`route sidebar searchTrail renders the whole filters tab: fields, clear 
 "<x-ncappsidebartab id="filters-tab" name="t:Filters" order="1">
   <slot-default>
     <div class="filterSection">
-      <h3>t:Filter Search Trails</h3>
+      <h3>t:Filter search trails</h3>
       <div class="filterGroup"><label for="registerSelect">t:Register</label>
         <x-ncselect id="registerSelect" options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;,&quot;schemas&quot;:[{&quot;id&quot;:2,&quot;title&quot;:&quot;S&quot;}]}}]" label="title" modelvalue="null" placeholder="t:All registers" inputlabel="t:Register" clearable="true"></x-ncselect>
       </div>
       <div class="filterGroup"><label for="schemaSelect">t:Schema</label>
         <x-ncselect id="schemaSelect" options="[]" modelvalue="null" placeholder="t:All schemas" inputlabel="t:Schema" disabled="true" clearable="true"></x-ncselect>
       </div>
-      <div class="filterGroup"><label for="successSelect">t:Success Status</label>
-        <x-ncselect id="successSelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Successful&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;label&quot;:&quot;t:Failed&quot;,&quot;value&quot;:&quot;false&quot;}]" placeholder="t:All searches" inputlabel="t:Success Status" clearable="true">
+      <div class="filterGroup"><label for="successSelect">t:Success status</label>
+        <x-ncselect id="successSelect" modelvalue="null" options="[{&quot;label&quot;:&quot;t:Successful&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;label&quot;:&quot;t:Failed&quot;,&quot;value&quot;:&quot;false&quot;}]" placeholder="t:All searches" inputlabel="t:Success status" clearable="true">
           <slot-option>
             <div class="statusOption"></div>
           </slot-option>
@@ -579,20 +579,20 @@ exports[`route sidebar searchTrail renders the whole filters tab: fields, clear 
           <slot-option></slot-option>
         </x-ncselect>
       </div>
-      <div class="filterGroup"><label>t:Date Range</label>
+      <div class="filterGroup"><label>t:Date range</label>
         <x-ncdatetimepickernative modelvalue="null" label="t:From date" type="datetime-local"></x-ncdatetimepickernative>
         <x-ncdatetimepickernative modelvalue="null" label="t:To date" type="datetime-local"></x-ncdatetimepickernative>
       </div>
-      <div class="filterGroup"><label for="searchTermFilter">t:Search Term</label>
+      <div class="filterGroup"><label for="searchTermFilter">t:Search term</label>
         <x-nctextfield id="searchTermFilter" modelvalue="" label="t:Filter by search term" placeholder="t:Enter search term"></x-nctextfield>
       </div>
-      <div class="filterGroup"><label for="executionTimeFilter">t:Execution Time Range</label>
+      <div class="filterGroup"><label for="executionTimeFilter">t:Execution time range</label>
         <div class="rangeFilter">
           <x-nctextfield id="executionTimeFrom" modelvalue="" label="t:Min execution time (ms)" placeholder="t:Min ms" type="number"></x-nctextfield>
           <x-nctextfield id="executionTimeTo" modelvalue="" label="t:Max execution time (ms)" placeholder="t:Max ms" type="number"></x-nctextfield>
         </div>
       </div>
-      <div class="filterGroup"><label for="resultCountFilter">t:Result Count Range</label>
+      <div class="filterGroup"><label for="resultCountFilter">t:Result count range</label>
         <div class="rangeFilter">
           <x-nctextfield id="resultCountFrom" modelvalue="" label="t:Min result count" placeholder="t:Min results" type="number"></x-nctextfield>
           <x-nctextfield id="resultCountTo" modelvalue="" label="t:Max result count" placeholder="t:Max results" type="number"></x-nctextfield>

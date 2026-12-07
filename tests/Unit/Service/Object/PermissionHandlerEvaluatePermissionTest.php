@@ -110,6 +110,9 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  */
 class PermissionHandlerEvaluatePermissionTest extends TestCase {
 

@@ -130,6 +130,20 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses \OCA\OpenRegister\Service\Object\WithheldProperties
+ * @uses \OCA\OpenRegister\Controller\Support\DraftKeysOnList
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\ListingSyncParams
+ * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait
+ * @uses \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\MagicMappingConfig
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
 class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -274,7 +288,7 @@ class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: new \OCA\OpenRegister\Service\Object\TranslationHandler($languageService, $this->createMock(LoggerInterface::class)),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $languageService
 				),
@@ -307,18 +321,10 @@ class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($asAdmin === true ? ['admin'] : ['users']);
 
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'isMagicMappingEnabledForSchema', 'getConfiguration'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$register->method('getId')->willReturn(1);
-		$register->method('getSlug')->willReturn('integrations');
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'slug' => 'integrations']);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(true);
-		$register->method('getConfiguration')->willReturn(
-			['enableMagicMapping' => true, 'magicMappingSchemas' => ['213', 'source']]
-		);
+		$register = new Register();
+		$register->setId(1);
+		$register->setSlug('integrations');
+		$register->enableMagicMappingForSchema(213);
 
 		$schemaEntity = new Schema();
 		$schemaEntity->setId(213);

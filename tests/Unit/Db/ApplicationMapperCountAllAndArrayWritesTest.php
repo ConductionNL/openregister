@@ -32,7 +32,12 @@ use RuntimeException;
 /**
  * countAll(), createFromArray() and updateFromArray(); the reads have ApplicationMapperReadsGoldenTest.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ApplicationMapper
+ * @uses   \OCA\OpenRegister\Db\Application
+ * @uses   \OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses   \OCA\OpenRegister\Db\JsonFieldsTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
 final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 	use RecordsQueries;

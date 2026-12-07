@@ -23,6 +23,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
+ * @uses   \OCA\OpenRegister\Db\FlowVersion
  */
 final class FlowRunPublishedVersionOfTest extends TestCase {
 

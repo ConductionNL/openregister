@@ -7,7 +7,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'uploadFiles'"
-		:name="t('openregister', 'Add Attachment')"
+		:name="t('openregister', 'Add attachment')"
 		size="normal"
 		@closing="closeModal()">
 		<div class="modal__content TestMappingMainModal">
@@ -582,7 +582,7 @@ export default {
 		 */
 		async addAttachments(specificFile) {
 			if (!this.hasObjectContext()) {
-				this.error = 'Missing object context'
+				this.error = t('openregister', 'No object selected')
 				return
 			}
 			this.loading = true

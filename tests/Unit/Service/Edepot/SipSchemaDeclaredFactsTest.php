@@ -244,22 +244,15 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 	 * @return ObjectEntity The object.
 	 */
 	private function object(): ObjectEntity {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'getUuid', 'getObject', 'getSchema'])
-			->addMethods(['getRetention', 'getTmlo', 'getCreated'])
-			->getMock();
-		$object->method('getUuid')->willReturn('decl-uuid');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'decl-uuid']);
-		$object->method('getObject')->willReturn(
-			['title' => 'Besluit', 'startdatum' => '2021-01-01', 'einddatum' => '2021-12-31']
-		);
-		$object->method('getSchema')->willReturn('22');
-		$object->method('getCreated')->willReturn(new DateTime('2026-01-01T00:00:00+00:00'));
+		$object = new ObjectEntity();
+		$object->setUuid('decl-uuid');
+		$object->setObject(['title' => 'Besluit', 'startdatum' => '2021-01-01', 'einddatum' => '2021-12-31']);
+		$object->setSchema('22');
+		$object->setCreated(new DateTime('2026-01-01T00:00:00+00:00'));
 		// Only the facts RetentionService writes. Nothing here declares an
 		// aggregation level, a use restriction or a coverage: the schema does.
-		$object->method('getRetention')->willReturn(['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P10Y']);
-		$object->method('getTmlo')->willReturn([]);
+		$object->setRetention(['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P10Y']);
+		$object->setTmlo([]);
 
 		return $object;
 	}//end object()

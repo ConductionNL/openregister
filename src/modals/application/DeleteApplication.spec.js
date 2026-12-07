@@ -35,7 +35,7 @@ describe('DeleteApplication', () => {
 	it('asks about the application by name', () => {
 		const wrapper = mount(DeleteApplication)
 		expect(frame(wrapper).vm.$attrs.message).toBe('Are you sure you want to delete the application "Zaken"? This action cannot be undone.')
-		expect(frame(wrapper).vm.$attrs.name).toBe('Delete Application')
+		expect(frame(wrapper).vm.$attrs.name).toBe('Delete application')
 	})
 
 	it('falls back to a generic name when the application has none', () => {

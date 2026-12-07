@@ -30,6 +30,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Listener\WebhookRequestInterceptionListener
+ * @uses \OCA\OpenRegister\Event\ObjectWriteRequestEvent
  */
 class WebhookRequestInterceptionListenerTest extends TestCase {
 

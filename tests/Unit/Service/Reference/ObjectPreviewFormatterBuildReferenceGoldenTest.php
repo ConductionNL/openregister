@@ -133,9 +133,7 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(ObjectEntity::class);
-				$entity->method('jsonSerialize')->willReturn($object);
-				return $entity;
+				return $this->serialized(data: $object);
 			}
 		);
 
@@ -242,4 +240,31 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 		$this->assertNull($golden['object absent']['reference']);
 		$this->assertNotNull($golden['self name']['reference']);
 	}
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }

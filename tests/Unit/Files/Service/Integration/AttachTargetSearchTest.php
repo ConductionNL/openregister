@@ -59,6 +59,12 @@ use RuntimeException;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(SchemaWriteRights::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 class AttachTargetSearchTest extends TestCase {
 
 	/**

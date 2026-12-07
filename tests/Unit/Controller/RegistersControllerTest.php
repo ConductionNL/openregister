@@ -982,10 +982,12 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
-		$schema2 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema2->method('jsonSerialize')->willReturn(['id' => 20, 'title' => 'Schema B']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
+		$schema2 = new \OCA\OpenRegister\Db\Schema();
+		$schema2->setId(20);
+		$schema2->setTitle('Schema B');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1, $schema2) {
@@ -1012,8 +1014,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1) {
@@ -1032,7 +1035,8 @@ class RegistersControllerTest extends TestCase {
 		// than dropping it), so typed JSON clients still see the reference.
 		// Expect both entries: the expanded object (10) and the orphan ID (999).
 		$this->assertCount(2, $data['results'][0]['schemas']);
-		$this->assertSame(['id' => 10, 'title' => 'Schema A'], $data['results'][0]['schemas'][0]);
+		$this->assertSame(10, $data['results'][0]['schemas'][0]['id']);
+		$this->assertSame('Schema A', $data['results'][0]['schemas'][0]['title']);
 		$this->assertSame(999, $data['results'][0]['schemas'][1]);
 	}
 
@@ -1065,8 +1069,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(10);
+		$schema->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->registerService->method('getSchemaObjectCounts')->willReturn([
@@ -2709,6 +2714,45 @@ class RegistersControllerTest extends TestCase {
 	}//end testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored()
 
 	/**
+	 * A role the register's stored block already assigns reaches every schema the register decides,
+	 * so an action its definition gains is judged there even when the request sends no block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides()
+
+	/**
+	 * A configuration whose role definitions gain nothing is not judged.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testRoleDefinitionsThatGainNothingAreNotJudged(): void {
+		$this->editorHolds(actions: []);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => []]]);
+		$this->registerService->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame([], $this->askedAbout);
+	}//end testRoleDefinitionsThatGainNothingAreNotJudged()
+
+	/**
 	 * A signed-in non-administrator who holds these actions, through a real GrantCeiling.
 	 *
 	 * @param array<int, string> $actions The actions the editor holds on every schema.
@@ -2729,14 +2773,15 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The stored register `woo`, which the editor manages through group `admin`, holding these schemas.
 	 *
-	 * @param array<int, Schema> $schemas The schemas.
+	 * @param array<int, Schema>   $schemas       The schemas.
+	 * @param array<string, mixed> $authorization The register's stored block.
 	 *
 	 * @return void
 	 */
-	private function managedRegister(array $schemas): void {
+	private function managedRegister(array $schemas, array $authorization = ['manage' => ['admin'], 'read' => ['redactie']]): void {
 		$register = $this->createRealRegister(1, 'Woo');
 		$register->setSlug('woo');
-		$register->setAuthorization(['manage' => ['admin'], 'read' => ['redactie']]);
+		$register->setAuthorization($authorization);
 		$this->setRegisterSchemas($register, array_map(static fn (Schema $schema): int => $schema->getId(), $schemas));
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('findMultiple')->willReturn($schemas);

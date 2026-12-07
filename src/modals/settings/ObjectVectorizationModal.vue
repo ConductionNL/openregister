@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'Object Vectorization')"
+		:name="t('openregister', 'Object vectorization')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="vectorization-config-content">
@@ -27,13 +27,13 @@
 				" />
 
 			<VectorizationPrediction
-				:title="t('openregister', 'Object Count Prediction')"
+				:title="t('openregister', 'Object count prediction')"
 				:batches="estimatedBatches"
 				:duration="estimatedDuration"
 				:cost="estimatedCost">
 				<div class="stat">
 					<span class="label">{{
-						t('openregister', 'Total Objects in Database:')
+						t('openregister', 'Total objects in database:')
 					}}</span>
 					<span class="value">{{
 						stats.totalObjects.toLocaleString()
@@ -41,7 +41,7 @@
 				</div>
 				<div class="stat">
 					<span class="label">{{
-						t('openregister', 'Objects to Process:')
+						t('openregister', 'Objects to process:')
 					}}</span>
 					<span class="value">{{
 						stats.objectsToProcess.toLocaleString()
@@ -49,12 +49,12 @@
 				</div>
 			</VectorizationPrediction>
 
-			<h3>{{ t('openregister', 'Processing Limits') }}</h3>
+			<h3>{{ t('openregister', 'Processing limits') }}</h3>
 			<VectorizationNumberField
 				id="max-objects"
 				v-model="maxObjects"
 				min="0"
-				:label="t('openregister', 'Max Objects (0 = all)')"
+				:label="t('openregister', 'Max objects (0 = all)')"
 				:hint="
 					t(
 						'openregister',
@@ -66,7 +66,7 @@
 				v-model="batchSize"
 				max="5000"
 				min="1"
-				:label="t('openregister', 'Batch Size')"
+				:label="t('openregister', 'Batch size')"
 				:hint="
 					t(
 						'openregister',
@@ -76,7 +76,7 @@
 
 			<VectorizationScope
 				v-model="vectorizeAllViews"
-				:title="t('openregister', 'View Selection')"
+				:title="t('openregister', 'View selection')"
 				:info="
 					t(
 						'openregister',
@@ -88,7 +88,7 @@
 					v-if="!vectorizeAllViews && views.length > 0"
 					class="view-selection">
 					<label>{{
-						t('openregister', 'Select Views to Vectorize:')
+						t('openregister', 'Select views to vectorize:')
 					}}</label>
 					<div class="view-list">
 						<NcCheckboxRadioSwitch

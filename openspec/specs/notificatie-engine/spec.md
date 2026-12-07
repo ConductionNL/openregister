@@ -1724,6 +1724,14 @@ came from the same event can be read together.
 - **THEN** the in-app notification is delivered and the outbound outcome is recorded as failed
 - @e2e exclude {transport failure, covered by unit tests}
 
+#### Scenario: an outbound transport without a handler is refused at save
+
+- **GIVEN** a rule declaring `transports: [{"kind": "outbound"}]` with no `handler`
+- **WHEN** the schema is saved
+- **THEN** the save fails with HTTP 422 naming the transport, because a transport naming no handler is an integration that silently never runs
+- **AND** a configuration import logs it as a warning instead, so one rule does not abort the import
+- `@e2e tests/e2e/ci/notification-routing.spec.ts` and NotificationDeclarationRefusalTest
+
 ### Requirement: A broadcast reaches every user once, recorded (REQ-NRG-005)
 
 An administrator SHALL be able to send one message to every user, with a

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\UploadSession
  * @covers \OCA\OpenRegister\Files\Controller\Support\FileTransfer
  * @covers \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
  */
 final class UploadPartsAndFileTransferTest extends TestCase {
 

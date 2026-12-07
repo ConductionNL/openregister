@@ -487,7 +487,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['key' => $key]);
 		$entity->setOwner($this->uid('owner'));
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		if ($private === true) {
 			$qb = $this->db->getQueryBuilder();

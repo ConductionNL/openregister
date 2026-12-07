@@ -219,4 +219,73 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 		$this->assertSame(2, $data['total']);
 		$this->assertSame(['u-b'], array_column($data['results'], 'id'));
 	}//end testTheLimitCutsTheRowsNotTheTotal()
+
+	/**
+	 * A batch lookup that fails answers 500 with a plain message, nothing about the cause.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupIsAServerErrorWithoutItsCause(): void {
+		$session = $this->createMock(IUserSession::class);
+		$user    = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('bram');
+		$session->method('getUser')->willReturn($user);
+		$grants = $this->createMock(ObjectGrantResolverInterface::class);
+		$grants->method('grantedObjectUuidsFor')->willReturn(['u-a' => 1]);
+		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects->method('findMultipleAcrossAllMagicTables')->willThrowException(new \RuntimeException('table gone: oc_secret'));
+
+		$response = (new ObjectsSharedWithMeController(
+			request: $this->createMock(IRequest::class),
+			session: $session,
+			grants: $grants,
+			objects: $objects,
+			logger: $this->createMock(LoggerInterface::class)
+		))->index();
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['message' => 'Unable to list shared objects'], $response->getData());
+	}//end testAFailedLookupIsAServerErrorWithoutItsCause()
+
+	/**
+	 * A located hit without a uuid is skipped; an unnamed object is listed under its uuid.
+	 *
+	 * @return void
+	 */
+	public function testAHitWithoutAUuidIsSkippedAndAnUnnamedObjectShowsItsUuid(): void {
+		$nameless = $this->object(uuid: 'u-nameless', name: 'x', updated: '2026-12-01T10:00:00+00:00');
+		$nameless->setName(null);
+		$blank = new ObjectEntity();
+		$blank->setRegister('7');
+
+		$data = $this->controller(
+			granted: ['u-nameless' => 1],
+			located: [$blank, $nameless],
+			readable: ['u-nameless']
+		)->index()->getData();
+
+		$this->assertSame(1, $data['total']);
+		$this->assertSame('u-nameless', $data['results'][0]['name']);
+	}//end testAHitWithoutAUuidIsSkippedAndAnUnnamedObjectShowsItsUuid()
+
+	/**
+	 * `_limit` below one still lists one row; a granted object without a recorded permission lists 0.
+	 *
+	 * @return void
+	 */
+	public function testALimitBelowOneListsOneRow(): void {
+		$a = $this->object(uuid: 'u-a', name: 'A', updated: '2026-12-01T10:00:00+00:00');
+		$b = $this->object(uuid: 'u-b', name: 'B', updated: '2026-12-02T10:00:00+00:00');
+
+		$data = $this->controller(
+			granted: ['u-a' => 1, 'u-b' => 2],
+			located: [$a, $b],
+			readable: ['u-a', 'u-b'],
+			params: ['_limit' => '0']
+		)->index()->getData();
+
+		$this->assertSame(2, $data['total']);
+		$this->assertSame(['u-b'], array_column($data['results'], 'id'));
+		$this->assertSame(2, $data['results'][0]['permissions']);
+	}//end testALimitBelowOneListsOneRow()
 }//end class

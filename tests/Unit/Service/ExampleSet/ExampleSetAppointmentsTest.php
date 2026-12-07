@@ -139,6 +139,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 	/**
@@ -228,6 +230,36 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 		$this->assertSame([], $this->calendarObjects);
 		$this->assertSame([], $this->calendarLinks);
 	}//end testAnAppointmentIsWrittenLinkedOnceAndTakenAway()
+
+	/**
+	 * A `public` block puts the words the person the case is about reads on the
+	 * link; without one the link carries none and stays internal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
+	 */
+	public function testAPublicAppointmentCarriesItsPublicWords(): void {
+		$this->caseWithAppointments(rows: [
+			['key' => 'public', 'data' => self::appointment(extra: ['public' => ['summary' => 'Identiteitscontrole', 'location' => 'Stadskantoor, balie 3']])],
+			['key' => 'internal', 'data' => self::appointment(extra: ['summary' => 'Voorbereiding', 'start' => '2026-10-14T09:00:00+02:00', 'end' => ''])],
+		]);
+		$plan = $this->catalogue->gather(set: 'demo');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+
+		$bySummary = [];
+		foreach ($this->calendarLinks as $link) {
+			$bySummary[$link->getSummary()] = $link;
+		}
+
+		$this->assertSame('Identiteitscontrole', $bySummary['Toelichting stukken aan de verzoeker']->getPublicSummary());
+		$this->assertSame('Stadskantoor, balie 3', $bySummary['Toelichting stukken aan de verzoeker']->getPublicLocation());
+		$this->assertNull($bySummary['Voorbereiding']->getPublicSummary(), 'without a public block the link stays internal');
+		$this->assertNull($bySummary['Voorbereiding']->getPublicLocation());
+	}//end testAPublicAppointmentCarriesItsPublicWords()
 
 	/**
 	 * An existing calendar of the owner is used.
@@ -322,6 +354,10 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 			'no invitee address' => [self::appointment(extra: ['attendees' => [['name' => 'Sanne']]]), 'needs an e-mail address'],
 			'an unknown status' => [self::appointment(extra: ['attendees' => [['email' => 'a@b.nl', 'status' => 'maybe']]]), 'status is one of'],
 			'an unknown field'  => [self::appointment(extra: ['rrule' => 'FREQ=DAILY']), 'field "rrule"'],
+			'public is a list'  => [self::appointment(extra: ['public' => ['Afspraak']]), '"public" is an object'],
+			'public no summary' => [self::appointment(extra: ['public' => ['location' => 'balie 2']]), '"public" needs a "summary"'],
+			'public odd field'  => [self::appointment(extra: ['public' => ['summary' => 'A', 'attendees' => []]]), 'unknown field "attendees"'],
+			'public odd place'  => [self::appointment(extra: ['public' => ['summary' => 'A', 'location' => 3]]), '"location" is text'],
 		];
 	}//end refusedAppointments()
 }//end class

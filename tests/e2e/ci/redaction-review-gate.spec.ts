@@ -143,7 +143,7 @@ test.describe.serial('anonymised output waits for a person\'s check (redaction-r
 		test('on the file configuration page, which names the unattended pipelines', async ({ page }) => {
 			await page.goto('/index.php/settings/admin/openregister#search', { waitUntil: 'domcontentloaded' })
 
-			const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity Recognition' })
+			const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity recognition' })
 			await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
 			await header.click()
 

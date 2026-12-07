@@ -291,6 +291,7 @@ class DeletedController extends Controller {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
 	public function index(): JSONResponse {
 		// REQ-SYNC-004: taken before the query, so a write during the read is in the next run.
@@ -321,18 +322,16 @@ class DeletedController extends Controller {
 			// single table for searchObjectsPaginated() to query without a
 			// register/schema context — it always fell through to an empty
 			// result. Scan every magic table for soft-deleted rows directly.
-			$deletedObjects = $this->services->store->objectEntityMapper->findDeletedAcrossAllMagicTables(
+			// The page and its total from one walk over the magic tables.
+			$deleted = $this->services->store->objectEntityMapper->findDeletedPageAcrossAllMagicTables(
 				limit: $params['limit'],
 				offset: $params['offset'],
 				_rbac: $scoped,
 				_multitenancy: $scoped,
 				filter: $filter
 			);
-			$total = $this->services->store->objectEntityMapper->countDeletedAcrossAllMagicTables(
-				_rbac: $scoped,
-				_multitenancy: $scoped,
-				filter: $filter
-			);
+			$deletedObjects = $deleted['objects'];
+			$total          = $deleted['total'];
 
 			// Same render boundary as a live row: no write-only or unreadable property leaves.
 			$deletedObjects = array_values($deletedObjects);
@@ -533,6 +532,7 @@ class DeletedController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 */
 	public function statistics(): JSONResponse {
 		try {
@@ -540,33 +540,17 @@ class DeletedController extends Controller {
 			// no register/schema context returns 0 (it cannot pick a table), so
 			// the dedicated cross-table count is required, read-scoped (#4078).
 			$scoped  = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
-			$objects = $this->services->store->objectEntityMapper;
-			$totalDeleted = $objects->countDeletedAcrossAllMagicTables(_rbac: $scoped, _multitenancy: $scoped);
-
-			// Deleted today and in the last seven days: the same trash scan with a
-			// deletion window, so they count the rows totalDeleted counts.
-			// A filtered countAll() read one count per register/schema pair and,
-			// like every normal count, left the deleted rows out: always 0.
-			// The week's rows are among the total and today's among the week's, so a
-			// window inside an empty one is 0 without another walk over every table.
-			$today = new DateTimeImmutable('today');
-			$deletedThisWeek = 0;
-			if ($totalDeleted > 0) {
-				$deletedThisWeek = $objects->countDeletedAcrossAllMagicTables(
-					_rbac: $scoped,
-					_multitenancy: $scoped,
-					filter: new DeletedFilter(deletedSince: $today->modify('-7 days'))
-				);
-			}
-
-			$deletedToday = 0;
-			if ($deletedThisWeek > 0) {
-				$deletedToday = $objects->countDeletedAcrossAllMagicTables(
-					_rbac: $scoped,
-					_multitenancy: $scoped,
-					filter: new DeletedFilter(deletedSince: $today)
-				);
-			}
+			// The total, the last seven days and today from one walk over the
+			// magic tables: each table's deleted markers are read once.
+			$today  = new DateTimeImmutable('today');
+			$counts = $this->services->store->objectEntityMapper->countDeletedSinceAcrossAllMagicTables(
+				since: ['week' => $today->modify('-7 days'), 'today' => $today],
+				_rbac: $scoped,
+				_multitenancy: $scoped
+			);
+			$totalDeleted    = $counts['total'];
+			$deletedThisWeek = $counts['since']['week'];
+			$deletedToday    = $counts['since']['today'];
 
 			// Calculate oldest deletion (placeholder for now).
 			$oldestDays = 0;

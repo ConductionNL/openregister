@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
  * @covers \OCA\OpenRegister\Service\Archival\ApprovalChoice
  * @covers \OCA\OpenRegister\Service\Archival\AnonymisationPlan
+ * @uses \OCA\OpenRegister\Service\Archival\AnonymisedPayload
  */
 final class PagingAndPlanObjectsTest extends TestCase {
 

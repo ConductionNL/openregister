@@ -284,7 +284,7 @@ describe('SchemaDetails statistics table', () => {
 
 		expect(grid.props('chartData')).toBe(dashboardStore.chartData)
 		expect(grid.props('distributionKey')).toBe('objectsByRegister')
-		expect(grid.props('distributionTitle')).toBe('Objects by Register')
+		expect(grid.props('distributionTitle')).toBe('Objects by register')
 	})
 })
 
@@ -371,7 +371,7 @@ describe('SchemaDetails actions', () => {
 	it('adds a property with no property selected', async () => {
 		const wrapper = await mountPage()
 
-		await action(wrapper, 'Add Property').trigger('click')
+		await action(wrapper, 'Add property').trigger('click')
 
 		expect(schemaStore.setSchemaPropertyKey).toHaveBeenCalledWith(null)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchemaProperty')

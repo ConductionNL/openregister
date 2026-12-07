@@ -54,6 +54,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\DottedParamTree
  * @covers \OCA\OpenRegister\Service\Rbac\LapseWindow
  * @covers \OCA\OpenRegister\Service\MappingKeyRewrite
+ * @uses \OCA\OpenRegister\Db\Webhook
+ * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
  */
 final class BucketWindowAndBoundObjectsTest extends TestCase {
 

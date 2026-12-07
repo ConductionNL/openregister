@@ -87,13 +87,13 @@ import {
 							<template #icon>
 								<ApiIcon :size="20" />
 							</template>
-							{{ t('openregister', 'View API Documentation') }}
+							{{ t('openregister', 'View API documentation') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="downloadOas">
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							{{ t('openregister', 'Download API Specification') }}
+							{{ t('openregister', 'Download API specification') }}
 						</NcActionButton>
 					</template>
 					<NcActionButton
@@ -114,7 +114,7 @@ import {
 						<template #icon>
 							<InformationOutline :size="20" />
 						</template>
-						{{ t('openregister', 'View Details') }}
+						{{ t('openregister', 'View details') }}
 					</NcActionButton>
 				</NcActions>
 			</div>
@@ -184,7 +184,7 @@ import {
 					<thead>
 						<tr>
 							<th scope="col">
-								{{ t('openregister', 'Schema Name') }}
+								{{ t('openregister', 'Schema name') }}
 							</th>
 							<th scope="col">
 								{{ t('openregister', 'Objects') }}
@@ -300,7 +300,7 @@ import {
 										<template #icon>
 											<Sync :size="20" />
 										</template>
-										{{ t('openregister', 'Sync Table') }}
+										{{ t('openregister', 'Sync table') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -358,7 +358,7 @@ import {
 										<template #icon>
 											<DeleteOutline :size="20" />
 										</template>
-										{{ t('openregister', 'Delete Objects') }}
+										{{ t('openregister', 'Delete objects') }}
 									</NcActionButton>
 									<NcActionButton
 										v-if="deletedCount(schema) > 0"
@@ -377,7 +377,7 @@ import {
 										{{
 											t(
 												'openregister',
-												'Permanently Delete ({count})',
+												'Permanently delete ({count})',
 												{ count: deletedCount(schema) },
 											)
 										}}
@@ -474,7 +474,6 @@ import {
 		<EditRegisterFormDialog
 			v-if="type === 'register' && showEditRegisterDialog"
 			:item="item"
-			schemasLabel="Schemas"
 			:afterSave="emitRefresh"
 			@close="showEditRegisterDialog = false" />
 	</div>
@@ -538,7 +537,7 @@ function apiUrl(path) {
  * @return {string} The message
  */
 function errorText(error) {
-	return error.response?.data?.message || error.response?.data?.error || error.message || 'Unknown error'
+	return error.response?.data?.message || error.response?.data?.error || error.message || t('openregister', 'Unknown error')
 }
 
 /**
@@ -943,7 +942,7 @@ function softDeletionPrompt(counts) {
 		showError(
 			t(
 				'openregister',
-				'No active objects to soft-delete for schema {schema}. Use "Permanently Delete" to remove soft-deleted objects.',
+				'No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects.',
 				{ schema: counts.schema },
 			),
 		)

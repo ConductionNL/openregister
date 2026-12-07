@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\SearchPeriod
  * @uses \OCA\OpenRegister\Service\Object\SearchLenses
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  */
 class SearchQueryHandlerAnonymousOwnerTest extends TestCase {
 

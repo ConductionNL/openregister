@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`confirm dialog clear asks 1`] = `
-"<x-ncdialog name="t:Clear Filtered Audit Trails" size="normal" noclose="true">
+"<x-ncdialog name="t:Clear filtered audit trails" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -10,7 +10,7 @@ exports[`confirm dialog clear asks 1`] = `
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> t:Clear Entries</slot-default>
+      <slot-default> t:Clear entries</slot-default>
       <slot-icon>
         <x-deleteoutline size="20"></x-deleteoutline>
       </slot-icon>
@@ -40,7 +40,7 @@ exports[`confirm dialog clear cancels 1`] = `
 `;
 
 exports[`confirm dialog clear closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="t:Clear Filtered Audit Trails" size="normal" noclose="true">
+"<x-ncdialog name="t:Clear filtered audit trails" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -49,7 +49,7 @@ exports[`confirm dialog clear closed by hand after a success, stops its timer an
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> t:Clear Entries</slot-default>
+      <slot-default> t:Clear entries</slot-default>
       <slot-icon>
         <x-deleteoutline size="20"></x-deleteoutline>
       </slot-icon>
@@ -70,7 +70,7 @@ exports[`confirm dialog clear closed by hand after a success, stops its timer an
 `;
 
 exports[`confirm dialog clear confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="t:Clear Filtered Audit Trails" size="normal" noclose="true">
+"<x-ncdialog name="t:Clear filtered audit trails" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Close</slot-default>
@@ -99,7 +99,7 @@ exports[`confirm dialog clear confirms, reports success and closes by itself 2`]
 `;
 
 exports[`confirm dialog clear reports a refusal 1`] = `
-"<x-ncdialog name="t:Clear Filtered Audit Trails" size="normal" noclose="true">
+"<x-ncdialog name="t:Clear filtered audit trails" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Close</slot-default>
@@ -117,7 +117,7 @@ exports[`confirm dialog clear reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog clear shows the busy state 1`] = `
-"<x-ncdialog name="t:Clear Filtered Audit Trails" size="normal" noclose="true">
+"<x-ncdialog name="t:Clear filtered audit trails" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -126,7 +126,7 @@ exports[`confirm dialog clear shows the busy state 1`] = `
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> t:Clear Entries</slot-default>
+      <slot-default> t:Clear entries</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
@@ -147,16 +147,16 @@ exports[`confirm dialog clear shows the busy state 1`] = `
 `;
 
 exports[`confirm dialog object asks 1`] = `
-"<x-ncdialog name="Delete Book — Dune" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete {name}" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -177,16 +177,16 @@ exports[`confirm dialog object cancels 1`] = `
 `;
 
 exports[`confirm dialog object closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="Delete Book — Dune" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete {name}" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -198,10 +198,10 @@ exports[`confirm dialog object closed by hand after a success, stops its timer a
 `;
 
 exports[`confirm dialog object confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="Delete Book — Dune" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete {name}" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -249,10 +249,10 @@ exports[`confirm dialog object confirms, reports success and closes by itself 2`
 `;
 
 exports[`confirm dialog object reports a refusal 1`] = `
-"<x-ncdialog name="Delete Book — Dune" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete {name}" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -267,16 +267,16 @@ exports[`confirm dialog object reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog object shows the busy state 1`] = `
-"<x-ncdialog name="Delete Book — Dune" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete {name}" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
@@ -746,16 +746,16 @@ exports[`confirm dialog schema shows the busy state 1`] = `
 `;
 
 exports[`confirm dialog source asks 1`] = `
-"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -776,16 +776,16 @@ exports[`confirm dialog source cancels 1`] = `
 `;
 
 exports[`confirm dialog source closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -797,10 +797,10 @@ exports[`confirm dialog source closed by hand after a success, stops its timer a
 `;
 
 exports[`confirm dialog source confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -838,16 +838,16 @@ exports[`confirm dialog source confirms, reports success and closes by itself 2`
 `;
 
 exports[`confirm dialog source reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -863,16 +863,16 @@ exports[`confirm dialog source reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog source shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>

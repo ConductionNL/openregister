@@ -74,6 +74,7 @@ interface ObjectMergerInterface {
 	 *
 	 * @throws \RuntimeException When the operation is missing or no longer reversible.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
 	 */
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array;
 }//end interface

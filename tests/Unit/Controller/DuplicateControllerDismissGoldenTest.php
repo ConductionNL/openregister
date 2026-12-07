@@ -248,4 +248,24 @@ final class DuplicateControllerDismissGoldenTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testUndismissByAMemberReversesTheDismissal()
+
+	public function testAReversalWithoutBothObjectsIsABadRequestBeforeTheGate(): void {
+		$this->params = ['objectA' => 'uuid-a'];
+		$this->dismissals->expects($this->never())->method('undismiss');
+
+		$response = $this->controller()->undismiss('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'A reversal needs two objects.'], $response->getData());
+		$this->assertSame([], $this->asked);
+	}//end testAReversalWithoutBothObjectsIsABadRequestBeforeTheGate()
+
+	public function testReversingAPairThatWasNeverDismissedIsNotFound(): void {
+		$this->dismissals->expects($this->once())->method('undismiss')->willReturn(null);
+
+		$response = $this->controller()->undismiss('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'This pair has no dismissal to undo.'], $response->getData());
+	}//end testReversingAPairThatWasNeverDismissedIsNotFound()
 }//end class

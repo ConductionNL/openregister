@@ -194,7 +194,7 @@ class PersonalStateMigrator implements IMigrator {
 				notes: count($notes),
 				timelineEntries: count($timeline),
 				recents: count($recents),
-				notificationPreferences: count($preferences)
+				preferenceCount: count($preferences)
 			);
 			$exportDestination->addFileContents(self::MANIFEST, self::json(data: $manifest));
 		} catch (Throwable $e) {
@@ -328,7 +328,7 @@ class PersonalStateMigrator implements IMigrator {
 	 * @param int $notes           The number of the user's notes in the archive.
 	 * @param int $timelineEntries The number of the user's timeline entries in the archive.
 	 * @param int $recents         The number of recently opened objects listed.
-	 * @param int $notificationPreferences The number of the user's own notification preferences exported.
+	 * @param int $preferenceCount The number of the user's own notification preferences exported.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -342,7 +342,7 @@ class PersonalStateMigrator implements IMigrator {
 		int $notes=0,
 		int $timelineEntries=0,
 		int $recents=0,
-		int $notificationPreferences=0,
+		int $preferenceCount=0,
 	): array {
 		return [
 			'contains' => [
@@ -352,7 +352,7 @@ class PersonalStateMigrator implements IMigrator {
 				'notes' => $notes,
 				'timelineEntries' => $timelineEntries,
 				'recents' => $recents,
-				'notificationPreferences' => $notificationPreferences,
+				'notificationPreferences' => $preferenceCount,
 			],
 			'objectsIncluded' => false,
 			'secretsIncluded' => false,

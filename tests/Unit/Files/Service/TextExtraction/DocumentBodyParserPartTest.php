@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentContentReader
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\InlineReadRun
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */

@@ -922,6 +922,7 @@ class MagicStatisticsHandler {
 			$objectEntity = $this->entityInContext(register: $table->register, schema: $table->schema);
 
 			[$metadata, $objectData] = $this->splitRow(row: $row, propertyMap: $this->propertyColumnMap(schema: $table->schema));
+			[$metadata, $objectData] = (new MagicNotSuppliedColumn())->intoBody(metadata: $metadata, objectData: $objectData);
 
 			$this->applyMetadata(objectEntity: $objectEntity, metadata: $metadata);
 			$objectEntity->setObject($objectData);

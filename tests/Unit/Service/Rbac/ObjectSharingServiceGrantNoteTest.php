@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class ObjectSharingServiceGrantNoteTest extends TestCase {
 

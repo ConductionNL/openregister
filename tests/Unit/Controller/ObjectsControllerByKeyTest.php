@@ -51,6 +51,27 @@ use Psr\Log\LoggerInterface;
  * A schema without identity, a key with a part missing, no match and more than one match are refused the same way by all four.
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\GeoServices
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectReadOptions
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRequestParams
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
+ * @uses \OCA\OpenRegister\Controller\Support\ShowServices
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Service\WritePhaseProbe
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
 class ObjectsControllerByKeyTest extends TestCase {
 	/**
@@ -214,5 +235,74 @@ class ObjectsControllerByKeyTest extends TestCase {
 		$response = $this->controller->showByKey('zaken', 'zaak', $this->objects, $this->keys);
 		$this->assertNotContains($response->getData()['message'] ?? '', ['No object has this key.', 'More than one object has this key.']);
 		$this->assertContains('u-1', $asked);
+	}
+
+	/**
+	 * A register that does not resolve is a 404 naming it on every by-key action, before any key is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterIsNotFoundOnEveryAction(): void {
+		$unknown = $this->createMock(ObjectService::class);
+		$unknown->method('setRegister')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no register'));
+		$this->keys->expects($this->never())->method('identityOf');
+
+		$answers = [
+			$this->controller->showByKey('nergens', 'zaak', $unknown, $this->keys),
+			$this->controller->updateByKey('nergens', 'zaak', $unknown, $this->keys),
+			$this->controller->patchByKey('nergens', 'zaak', $unknown, $this->keys),
+			$this->controller->destroyByKey('nergens', 'zaak', $unknown, $this->keys),
+		];
+
+		foreach ($answers as $response) {
+			$this->assertSame(404, $response->getStatus());
+			$this->assertArrayHasKey('message', $response->getData());
+		}
+	}
+
+	/**
+	 * One match sends update, patch and destroy on to their action with its uuid.
+	 *
+	 * @return void
+	 */
+	public function testOneMatchSendsEveryWriteOnWithItsUuid(): void {
+		$this->keys->method('identityOf')->willReturn(['gemeentecode']);
+		$this->keys->method('missing')->willReturn([]);
+		$this->keys->method('resolve')->willReturn(['u-1']);
+		$asked = [];
+		$record = function (mixed $id) use (&$asked) {
+			$asked[] = $id;
+			return null;
+		};
+		$this->objects->method('find')->willReturnCallback($record);
+		$this->objects->method('findSilent')->willReturnCallback(
+			function (mixed $id) use (&$asked) {
+				$asked[] = $id;
+				throw new \OCP\AppFramework\Db\DoesNotExistException('gone since');
+			}
+		);
+		$this->objects->method('setObject')->willReturnCallback(
+			function (mixed $object) use (&$asked) {
+				$asked[] = $object;
+				return $this->objects;
+			}
+		);
+		$this->objects->method('deleteObject')->willReturnCallback(
+			function (\OCA\OpenRegister\Contract\ObjectDeletion $deletion) use (&$asked): bool {
+				$asked[] = $deletion->uuid;
+				return false;
+			}
+		);
+
+		foreach (['updateByKey', 'patchByKey', 'destroyByKey'] as $action) {
+			$asked    = [];
+			$response = $this->controller->{$action}('zaken', 'zaak', $this->objects, $this->keys);
+			$this->assertNotContains(
+				$response->getData()['message'] ?? '',
+				['No object has this key.', 'More than one object has this key.'],
+				$action
+			);
+			$this->assertContains('u-1', $asked, $action.' did not go on with the matched uuid');
+		}
 	}
 }

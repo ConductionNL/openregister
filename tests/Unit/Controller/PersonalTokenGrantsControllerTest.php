@@ -55,6 +55,15 @@ use ReflectionMethod;
 #[UsesClass(TokenGrantIssue::class)]
 #[UsesClass(TokenGrantSource::class)]
 #[UsesClass(TokenGrantValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\TokenGrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
 class PersonalTokenGrantsControllerTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key".

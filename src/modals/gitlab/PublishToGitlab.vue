@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === modalName"
-		:name="t('openregister', 'Publish Configuration to GitLab')"
+		:name="t('openregister', 'Publish configuration to GitLab')"
 		size="normal"
 		:noClose="loading"
 		@update:open="closeModal">
@@ -154,7 +154,7 @@ export default {
 					: data.message
 				await configurationStore.refreshConfigurationList()
 			} catch (e) {
-				this.error = e.message || 'Failed to publish configuration'
+				this.error = e.message || t('openregister', 'Failed to publish configuration')
 			} finally {
 				this.loading = false
 			}

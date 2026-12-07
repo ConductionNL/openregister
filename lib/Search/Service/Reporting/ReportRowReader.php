@@ -61,13 +61,6 @@ class ReportRowReader {
 	public const PAGE = 500;
 
 	/**
-	 * The metadata names a filter or field may use without `@self.`.
-	 *
-	 * @var list<string>
-	 */
-	private const METADATA = ['created', 'updated', 'owner', 'organisation', 'uuid', 'name'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface      $registers    Finds the register.
@@ -133,7 +126,7 @@ class ReportRowReader {
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->assertReadable(schema: $schema, fields: $fields);
-		$params = self::searchParams(filter: $filter);
+		$params = ReportRowFields::searchParams(filter: $filter);
 
 		$offset = 0;
 		do {
@@ -168,80 +161,6 @@ class ReportRowReader {
 	}//end rows()
 
 	/**
-	 * A field's value on a rendered object: `@self.<x>` or `_<x>` from its metadata, else the property.
-	 *
-	 * @param array<string, mixed> $row   The object.
-	 * @param string               $field The field.
-	 *
-	 * @return mixed
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
-	 */
-	public static function valueOf(array $row, string $field): mixed {
-		$column = self::metadataColumn(name: $field);
-		if ($column !== null) {
-			return ($row['@self'][$column] ?? null);
-		}
-
-		return ($row[$field] ?? null);
-	}//end valueOf()
-
-	/**
-	 * A filter in the object search's spelling: metadata under `@self`.
-	 *
-	 * @param array<string, mixed> $filter The filter, metadata as `_created` or `@self.created`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When one field has both an exact value and a range.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
-	 */
-	public static function searchParams(array $filter): array {
-		$params = [];
-		foreach ($filter as $key => $value) {
-			if (is_array($value) === true && array_key_exists('eq', $value) === true) {
-				if (count($value) > 1) {
-					throw new InvalidArgumentException('The filter on '.$key.' has an exact value and a range');
-				}
-
-				$value = $value['eq'];
-			}
-
-			$column = self::metadataColumn(name: (string)$key);
-			if ($column === null) {
-				$params[(string)$key] = $value;
-				continue;
-			}
-
-			$params['@self'][$column] = $value;
-		}
-
-		return $params;
-	}//end searchParams()
-
-	/**
-	 * The `@self` column a name addresses, or null for a property.
-	 *
-	 * @param string $name `@self.created`, `_created` or a property name.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
-	 */
-	public static function metadataColumn(string $name): ?string {
-		if (str_starts_with($name, '@self.') === true) {
-			return substr($name, 6);
-		}
-
-		if (str_starts_with($name, '_') === true && in_array(substr($name, 1), self::METADATA, true) === true) {
-			return substr($name, 1);
-		}
-
-		return null;
-	}//end metadataColumn()
-
-	/**
 	 * Refuse a schema or property the caller may not read.
 	 *
 	 * @param Schema       $schema The schema.
@@ -261,7 +180,7 @@ class ReportRowReader {
 		}
 
 		foreach ($fields as $field) {
-			if (self::metadataColumn(name: $field) === null && $this->propertyRbac->couldReadProperty($schema, $field) === false) {
+			if (ReportRowFields::metadataColumn(name: $field) === null && $this->propertyRbac->couldReadProperty($schema, $field) === false) {
 				throw new NotAuthorizedException(
 					message: sprintf('This figure reads %s, which you may not read, so it cannot be computed for you.', $field)
 				);

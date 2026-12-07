@@ -93,7 +93,7 @@
 							<NcSelect
 								v-model="rbacOptions.anonymousGroup"
 								:options="groupOptions"
-								:inputLabel="t('openregister', 'Anonymous Group')"
+								:inputLabel="t('openregister', 'Anonymous group')"
 								:disabled="loading || saving" />
 						</div>
 					</div>
@@ -109,7 +109,7 @@
 							<NcSelect
 								v-model="rbacOptions.defaultNewUserGroup"
 								:options="groupOptions"
-								:inputLabel="t('openregister', 'New User Group')"
+								:inputLabel="t('openregister', 'New user group')"
 								:disabled="loading || saving" />
 						</div>
 					</div>
@@ -125,7 +125,7 @@
 							<NcSelect
 								v-model="rbacOptions.defaultObjectOwner"
 								:options="userOptions"
-								:inputLabel="t('openregister', 'Default Owner')"
+								:inputLabel="t('openregister', 'Default owner')"
 								:disabled="loading || saving" />
 						</div>
 					</div>

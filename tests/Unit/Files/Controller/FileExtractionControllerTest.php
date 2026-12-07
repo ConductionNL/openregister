@@ -811,21 +811,17 @@ class FileExtractionControllerTest extends TestCase {
 	// ─── show() ─────────────────────────────────────────────────────
 
 	public function testShowSuccess(): void {
-		$chunk1 = $this->createMock(\OCA\OpenRegister\Files\Db\Chunk::class);
-		$chunk1->method('jsonSerialize')->willReturn([
-			'id' => 1,
-			'sourceType' => 'file',
-			'sourceId' => 42,
-			'chunkIndex' => 0,
-		]);
+		$chunk1 = new \OCA\OpenRegister\Files\Db\Chunk();
+		$chunk1->setId(1);
+		$chunk1->setSourceType('file');
+		$chunk1->setSourceId(42);
+		$chunk1->setChunkIndex(0);
 
-		$chunk2 = $this->createMock(\OCA\OpenRegister\Files\Db\Chunk::class);
-		$chunk2->method('jsonSerialize')->willReturn([
-			'id' => 2,
-			'sourceType' => 'file',
-			'sourceId' => 42,
-			'chunkIndex' => 1,
-		]);
+		$chunk2 = new \OCA\OpenRegister\Files\Db\Chunk();
+		$chunk2->setId(2);
+		$chunk2->setSourceType('file');
+		$chunk2->setSourceId(42);
+		$chunk2->setChunkIndex(1);
 
 		$this->chunkMapper->method('findBySource')
 			->with('file', 42)
@@ -837,8 +833,9 @@ class FileExtractionControllerTest extends TestCase {
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
 		$this->assertCount(2, $data['data']);
-		$this->assertEquals(0, $data['data'][0]['chunkIndex']);
-		$this->assertEquals(1, $data['data'][1]['chunkIndex']);
+		$this->assertSame(0, $data['data'][0]['chunkIndex']);
+		$this->assertSame(1, $data['data'][1]['chunkIndex']);
+		$this->assertSame(42, $data['data'][0]['sourceId']);
 	}
 
 	public function testShowNotFoundEmpty(): void {

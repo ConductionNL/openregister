@@ -176,9 +176,9 @@ class SaveObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
-						fieldEncryptionHandler: null
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+						fieldEncryption: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -1026,10 +1026,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->handler->applyAlwaysDefaults($schema, $data);
@@ -1094,10 +1091,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->handler->applyPropertyDefaults($schema, $data);
@@ -1657,8 +1651,8 @@ class SaveObjectTest extends TestCase {
 		// member arm of the gate is closed and this test isolates the ADMIN arm.
 		//
 		// Named arguments: this lineage's SaveObject constructor grew several
-		// required dependencies (translationProjectionService,
-		// translationStatusService, folderManagementHandler) after wave-12 was
+		// required dependencies (sourceLanguages,
+		// translationStatus, folderManagementHandler) after wave-12 was
 		// branched, so the positional list wave-12 shipped would now bind
 		// arguments to the wrong parameters. Binding by name keeps this fixture
 		// correct regardless of constructor order.
@@ -1698,8 +1692,8 @@ class SaveObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -2141,10 +2135,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testSanitizeEmptyStringsReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->invokePrivateMethod('sanitizeEmptyStringsForObjectProperties', [$data, $schema]);
@@ -2471,10 +2462,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testSetDefaultValuesReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -2490,13 +2478,8 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [
 			'name' => ['type' => 'string'],
 		];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn(['objectSlugField' => 'name']);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = $this->createSchemaWithSchemaObject($schemaObject);
+		$schema->setConfiguration(['objectSlugField' => 'name']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -2513,13 +2496,8 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [
 			'name' => ['type' => 'string'],
 		];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn(['objectSlugField' => 'name']);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = $this->createSchemaWithSchemaObject($schemaObject);
+		$schema->setConfiguration(['objectSlugField' => 'name']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -3088,10 +3066,7 @@ class SaveObjectTest extends TestCase {
 	public function testCascadeObjectsReturnsDataOnSchemaException(): void {
 		$entity = new ObjectEntity();
 
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->invokePrivateMethod('cascadeObjects', [self::cascadeRun(parent: $entity, data: $data), $schema]);
@@ -3167,10 +3142,7 @@ class SaveObjectTest extends TestCase {
 	public function testHandleInverseRelationsWriteBackReturnsDataOnSchemaException(): void {
 		$entity = new ObjectEntity();
 
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->invokePrivateMethod('handleInverseRelationsWriteBack', [$entity, $schema, $data]);
@@ -4342,10 +4314,7 @@ class SaveObjectTest extends TestCase {
 	// =========================================================================
 
 	public function testScanForRelationsWithSchemaExceptionReturnsEmpty(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Bad schema'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Bad schema');
 
 		$data = ['ref' => 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4'];
 
@@ -4921,4 +4890,35 @@ class SaveObjectTest extends TestCase {
 
 		$this->assertNull($updated->getSlug(), 'updateObject() leaves the decision alone');
 	}
+
+	/**
+	 * A real Schema whose JSON Schema object cannot be built.
+	 *
+	 * @param string $message The failure the schema reports.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWhoseObjectCannotBeBuilt(string $message): Schema {
+		return new class($message) extends Schema {
+			/**
+			 * Keeps what the overrides answer.
+			 *
+			 * @param string $failure What the override reads.
+			 */
+			public function __construct(private readonly string $failure) {
+				parent::__construct();
+			}
+
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @param \OCP\IURLGenerator $urlGenerator What the override reads.
+			 *
+			 * @return \stdClass
+			 */
+			public function getSchemaObject(\OCP\IURLGenerator $urlGenerator): \stdClass {
+				throw new Exception($this->failure);
+			}
+		};
+	}//end schemaWhoseObjectCannotBeBuilt()
 }

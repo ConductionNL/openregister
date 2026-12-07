@@ -1,17 +1,17 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`DeleteSchemaObjects object count counts the objects of the schema on mount 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true">
 <slot-actions>
 <x-ncbutton>
-<slot-default>Cancel</slot-default>
+<slot-default>t:Cancel</slot-default>
 <slot-icon>
 <x-cancel size="20">
 </x-cancel>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton disabled="false" variant="error">
-<slot-default>Delete All Objects</slot-default>
+<slot-default>t:Delete objects</slot-default>
 <slot-icon>
 <x-deletesweep size="20">
 </x-deletesweep>
@@ -36,10 +36,10 @@ exports[`DeleteSchemaObjects object count counts the objects of the schema on mo
 `;
 
 exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true">
 <slot-actions>
 <x-ncbutton>
-<slot-default>Cancel</slot-default>
+<slot-default>t:Cancel</slot-default>
 <slot-icon>
 <x-cancel size="20">
 </x-cancel>
@@ -59,7 +59,7 @@ exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] =
 `;
 
 exports[`ValidateSchema object count counts the objects of the schema on mount 1`] = `
-"<x-ncdialog name="t:Validate Objects" size="large" noclose="">
+"<x-ncdialog name="t:Validate objects" size="large" noclose="">
 <slot-actions>
 <x-ncbutton>
 <slot-default>t:Cancel</slot-default>
@@ -91,7 +91,7 @@ exports[`ValidateSchema object count counts the objects of the schema on mount 1
 `;
 
 exports[`ValidateSchema object count marks a failed count and logs it 1`] = `
-"<x-ncdialog name="t:Validate Objects" size="large" noclose="">
+"<x-ncdialog name="t:Validate objects" size="large" noclose="">
 <slot-actions>
 <x-ncbutton>
 <slot-default>t:Cancel</slot-default>

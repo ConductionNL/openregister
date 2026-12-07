@@ -42,7 +42,7 @@
 						value="all"
 						name="entity_type_radio"
 						@update:modelValue="updateType(null)">
-						{{ t('openregister', 'All Types') }}
+						{{ t('openregister', 'All types') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						:modelValue="selectedType === 'PERSON'"
@@ -89,7 +89,7 @@
 						value="all"
 						name="entity_category_radio"
 						@update:modelValue="updateCategory(null)">
-						{{ t('openregister', 'All Categories') }}
+						{{ t('openregister', 'All categories') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						:modelValue="selectedCategory === 'personal_data'"
@@ -97,7 +97,7 @@
 						value="personal_data"
 						name="entity_category_radio"
 						@update:modelValue="updateCategory('personal_data')">
-						{{ t('openregister', 'Personal Data') }}
+						{{ t('openregister', 'Personal data') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						:modelValue="selectedCategory === 'sensitive_pii'"
@@ -113,7 +113,7 @@
 						value="business_data"
 						name="entity_category_radio"
 						@update:modelValue="updateCategory('business_data')">
-						{{ t('openregister', 'Business Data') }}
+						{{ t('openregister', 'Business data') }}
 					</NcCheckboxRadioSwitch>
 				</div>
 			</div>

@@ -127,7 +127,7 @@ describe('WebhooksIndex row actions', () => {
 		const handlers = { editWebhook: jest.fn(), testWebhook: jest.fn(), viewLogs: jest.fn(), toggleWebhook: jest.fn(), deleteWebhook: jest.fn() }
 		const vm = list(handlers)
 		const actions = vm.webhookActions(HOOKS[0])
-		expect(actions.map((a) => a.label).slice(1)).toEqual(['Test', 'View Logs', 'Disable', 'Delete'])
+		expect(actions.map((a) => a.label).slice(1)).toEqual(['Test', 'View logs', 'Disable', 'Delete'])
 		actions.forEach((action) => action.run())
 		expect(handlers.editWebhook).toHaveBeenCalledWith(HOOKS[0])
 		expect(handlers.testWebhook).toHaveBeenCalledWith(1)
