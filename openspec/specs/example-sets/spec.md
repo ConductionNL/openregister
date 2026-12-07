@@ -473,7 +473,17 @@ A fragment MAY declare `views`, each entry a `key` unique in the fragment and `d
 is written, a field outside that list, a view without a name, an owner that is not an account the set creates or adopts,
 and a `query`, `presentation` or `alert` that is not an object. Install SHALL write each view once through the view
 service, which validates its presentation and alert, SHALL record its uuid, and SHALL report a recorded view that is no
-longer there as missing. An OpenRegister that cannot write views SHALL refuse a fragment that declares them.
+longer there as missing. An OpenRegister that cannot write views SHALL refuse a fragment that declares them. Where the
+set may act as an account (occ or the daily refresh), it SHALL write, refresh and remove each view as its owner, so the
+view sits in the owner's active organisation as a view the owner saved would, not in the installing context's; a
+refresh SHALL write a view an earlier install left in another organisation again in the owner's, under the same uuid.
+
+#### Scenario: A seeded view is in its owner's organisation
+- **GIVEN** the Zuiddrecht set declares Pieter's view "Termijn deze week" and his active organisation is Gemeente
+  Zuiddrecht
+- **WHEN** the set is installed from occ, or refreshed after an install that stamped the view with the default
+  organisation
+- **THEN** the view SHALL belong to Gemeente Zuiddrecht under its uuid, and Pieter's views list SHALL hold it
 
 #### Scenario: A saved search with a count alert
 - **GIVEN** dossiq's fragment declares a public view owned by `{{cast:thomas.uid}}` with query `search: "Lindelaan"` and
