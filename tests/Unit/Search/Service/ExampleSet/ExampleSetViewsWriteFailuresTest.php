@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
 
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -74,7 +75,7 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 	}//end row()
 
 	public function testWritingAViewThatAlreadyExistsRevisesItUnderItsUuid(): void {
-		$uuid = ExampleSetViews::uuidFor(app: 'dossiq', key: 'open-cases');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'dossiq', key: 'open-cases');
 		$this->stored = [$uuid];
 		$this->service->expects($this->never())->method('create');
 		$this->service->expects($this->once())->method('revise')->with($uuid, $this->anything())->willReturn(new View());
@@ -90,7 +91,7 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 	}//end testAWriteTheServiceRefusesAnswersItsReason()
 
 	public function testAnUpdateWhoseViewIsGoneWritesItAgain(): void {
-		$uuid = ExampleSetViews::uuidFor(app: 'dossiq', key: 'open-cases');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'dossiq', key: 'open-cases');
 		$created = new View();
 		$this->service->expects($this->never())->method('revise');
 		$this->service->expects($this->once())->method('create')->willReturn($created);
