@@ -77,3 +77,4 @@
 - 2026-12-07T17:54:38Z START dossiq sub-cases-table-names branch app-lane/cov-pw-2/sub-cases-table-names (gate-19 before: covered 740 of 6672)
 - 2026-12-07T17:55:01Z MERGED dossiq#9053 sub-cases-table-names (case-page::two-sub-cases; 1/1 live green twice; gate-19 740 -> 741 of 6672)
 - 2026-12-07T17:57:48Z START dossiq grant-advances-stage branch app-lane/cov-pw-2/grant-advances-stage
+- 2026-12-07T17:58:12Z MERGED dossiq#9054 grant-advances-stage (case-page::a-granted-case-with-advances; 1/1 live green three times; gate-19 741 -> 742 of 6672)
