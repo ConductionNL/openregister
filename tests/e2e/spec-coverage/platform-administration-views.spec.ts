@@ -44,6 +44,19 @@ const CACHE_STATS = {
 }
 
 /**
+ * A toast with exactly this message. @nextcloud/dialogs 8 styles toasts with
+ * CSS-module classes (no `.toast-success` / `.toast-error`), and its live
+ * region repeats the text with a "Success: " / "Error: " prefix, so the exact
+ * message picks the toast itself.
+ *
+ * @param page The page.
+ * @param message The toast's message.
+ */
+function toast(page: Page, message: string) {
+	return page.getByText(message, { exact: true })
+}
+
+/**
  * Open one tab of the OpenRegister admin page.
  *
  * @param page The page.
@@ -125,16 +138,16 @@ test.describe('platform administration dialogs', () => {
 
 		const save = dialog.getByRole('button', { name: 'Save configuration' })
 		await save.click()
-		await expect(page.locator('.toast-error', { hasText: 'Failed to save configuration: Settings store is read-only' })).toBeVisible({ timeout: 15_000 })
+		await expect(toast(page, 'Failed to save configuration: Settings store is read-only')).toBeVisible({ timeout: 15_000 })
 		await expect(dialog).toBeVisible()
 		await expect(dialog.locator('#openai-org'), 'the edit is still in the form').toHaveValue('org-e2e-edited')
 		await expect(save).toBeEnabled()
-		await expect(page.locator('.toast-success', { hasText: 'LLM configuration saved successfully' })).toHaveCount(0)
+		await expect(toast(page, 'LLM configuration saved successfully')).toHaveCount(0)
 		expect(writes).toHaveLength(1)
 
 		await save.click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
-		await expect(page.locator('.toast-success', { hasText: 'LLM configuration saved successfully' })).toBeVisible()
+		await expect(toast(page, 'LLM configuration saved successfully')).toBeVisible()
 		expect(writes).toHaveLength(2)
 		expect(writes[1], 'the retry sends the same settings').toEqual(writes[0])
 		expect((writes[1].openaiConfig as Record<string, unknown>).organizationId).toBe('org-e2e-edited')
@@ -173,9 +186,10 @@ test.describe('platform administration dialogs', () => {
 		await dialog.getByText('Schema cache only').click()
 		await dialog.getByRole('button', { name: 'Clear cache' }).click()
 
-		await expect(page.locator('.toast-success', { hasText: 'Cache cleared successfully' })).toBeVisible({ timeout: 15_000 })
+		await expect(toast(page, 'Cache cleared successfully')).toBeVisible({ timeout: 15_000 })
 		await expect(dialog).toBeHidden()
 		expect(clears).toEqual([{ type: 'schema' }])
+		await expect(toast(page, 'Cache cleared successfully')).toBeHidden({ timeout: 20_000 })
 
 		await open.click()
 		await expect(dialog).toBeVisible()
@@ -184,8 +198,8 @@ test.describe('platform administration dialogs', () => {
 		await expect(dialog.getByRole('button', { name: 'Clearing…' })).toHaveCount(0)
 
 		await confirm.click()
-		await expect(page.locator('.toast-error', { hasText: 'Failed to clear cache: Distributed cache is not reachable' })).toBeVisible({ timeout: 15_000 })
-		await expect(page.locator('.toast-success', { hasText: 'Cache cleared successfully' })).toHaveCount(1)
+		await expect(toast(page, 'Failed to clear cache: Distributed cache is not reachable')).toBeVisible({ timeout: 15_000 })
+		await expect(toast(page, 'Cache cleared successfully'), 'a refusal claims no success').toHaveCount(0)
 		expect(clears).toHaveLength(2)
 	})
 })
