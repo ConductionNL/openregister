@@ -1115,6 +1115,16 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 				);
 			}
 
+			// The insert half of an upsert creates the object UNDER the uuid it
+			// matched on, as the bulk path already does (bulkRowId()). A caller
+			// that decided the uuid beforehand, such as a synchronization that
+			// records it in a contract before the write, must find the object
+			// back under it; a random uuid would make the next run create it again.
+			$insertUuid = '';
+			if ($operation === self::OP_UPSERT && $matched === null) {
+				$insertUuid = $this->upsertInsertUuid(pairs: $pairs, json: $json);
+			}
+
 			$this->guardCap(writes: $writes, cap: $cap);
 			$saved = $this->persist(
 				payload: $payload,
@@ -1123,7 +1133,8 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 				schema: $schema,
 				owner: $owner,
 				replace: $replace,
-				onConflict: $onConflict
+				onConflict: $onConflict,
+				insertUuid: $insertUuid
 			);
 			$writes++;
 			if ($matched === null) {
@@ -1282,6 +1293,42 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 		$this->reportBulkCounts(context: $context, result: $result);
 		return $out;
 	}//end writeBulk()
+
+	/**
+	 * The uuid the insert half of a per-item upsert creates its object under.
+	 *
+	 * Only an upsert matched on exactly one pair, on `uuid` or `@self.uuid`,
+	 * names an identity; its resolved value is that uuid. An empty or non-uuid
+	 * value (the caller has none yet) or any other match leaves the choice to
+	 * saveObject().
+	 *
+	 * @param array $pairs The match pairs.
+	 * @param array $json  The item's record.
+	 *
+	 * @return string The uuid, or '' when the match names none.
+	 */
+	private function upsertInsertUuid(array $pairs, array $json): string {
+		if (count($pairs) !== 1) {
+			return '';
+		}
+
+		$property = (string)($pairs[0]['property'] ?? '');
+		if (in_array($property, ['uuid', self::SELF_PREFIX.'uuid'], true) === false) {
+			return '';
+		}
+
+		$resolved = $this->resolveTemplate(value: ($pairs[0]['value'] ?? null), json: $json);
+		if ($resolved['resolved'] !== true || is_scalar($resolved['value']) === false) {
+			return '';
+		}
+
+		$uuid = trim((string)$resolved['value']);
+		if (Uuid::isValid($uuid) === false) {
+			return '';
+		}
+
+		return $uuid;
+	}//end upsertInsertUuid()
 
 	/**
 	 * The uuid one bulk row is written under.
@@ -1684,6 +1731,7 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 		IUser $owner,
 		bool $replace,
 		string $onConflict = self::ON_CONFLICT_OVERWRITE,
+		string $insertUuid = '',
 	): ObjectEntity {
 		if ($matched === null) {
 			// `matched === null` means the node's own lookup found nothing —
@@ -1694,6 +1742,7 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 				object: $payload,
 				register: $register,
 				schema: $schema,
+				uuid: ($insertUuid !== '' ? $insertUuid : null),
 				currentUser: $owner,
 				failIfExists: ($onConflict === self::ON_CONFLICT_FAIL)
 			);

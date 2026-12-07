@@ -674,6 +674,53 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testUpsertInsertsWhenNothingMatches()
 
+	/**
+	 * The insert half of an upsert matched on the uuid creates the object under
+	 * that uuid, so a caller that decided it beforehand finds the object back.
+	 */
+	public function testAnUpsertOnAUuidInsertsUnderThatUuid(): void {
+		$this->tableOf([]);
+		$uuid = '0b8d6c1e-5f0a-4b7e-9c2d-3e4f5a6b7c8d';
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $uuid)
+			->willReturn($this->entity($uuid, []));
+
+		$this->node->execute(
+			$this->items([['target' => $uuid]]),
+			$this->config(
+				[
+					'operation' => 'upsert',
+					'fields' => ['title' => 'x'],
+					'match' => [['property' => 'uuid', 'value' => '{{target}}']],
+				]
+			),
+			$this->registerContext
+		);
+
+	}//end testAnUpsertOnAUuidInsertsUnderThatUuid()
+
+	public function testAnUpsertOnAnyOtherPropertyLeavesTheUuidToSaveObject(): void {
+		$this->tableOf([]);
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), null)
+			->willReturn($this->entity('new', []));
+
+		$this->node->execute(
+			$this->items([['id' => 'x']]),
+			$this->config(
+				[
+					'operation' => 'upsert',
+					'fields' => ['sourceId' => '{{id}}'],
+					'match' => [['property' => 'sourceId', 'value' => '{{id}}']],
+				]
+			),
+			$this->registerContext
+		);
+
+	}//end testAnUpsertOnAnyOtherPropertyLeavesTheUuidToSaveObject()
+
 	public function testUpsertPatchesWhenAMatchExists(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'x', 'title' => 'Alpha']]]);
 
