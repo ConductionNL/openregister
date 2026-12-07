@@ -8,8 +8,8 @@ From or-flow-engine 4.4 (Ruben, 7 Dec 2026: BUILD the DMN/CMMN interchange).
   > 7 Dec 2026 (integriq-p1): `lib/Service/Dmn/Interchange/DmnExport.php`, pure (DOMDocument), FEEL literals for outputs, `-` for an empty unary test, `outputValues` from a column's `values`. PHPUnit `DmnExportTest` 11/11, phpcs and phpstan clean.
 - [x] 1.2 `GET /api/decision-tables/{id}/dmn`, read access only
   > 7 Dec 2026 (integriq-p1): `DecisionTableInterchangeController::exportDmn`, the table found with the caller's RBAC and multitenancy (`DecisionTableStore::findReadable`, no validation: an export copies what is stored); 404 for a table out of reach, 409 for two readable tables with one key, the file named by the key made safe. PHPUnit: controller 4, store +5; phpcs, phpmd, phpstan clean; route and component gates green on the new files.
-- [ ] 1.3 Unit tests: every hit policy, typed inputs and outputs, the output validates against the OMG DMN 1.3 XSD
-  > 7 Dec 2026: every hit policy, typed columns, child order and the round-trip copy are tested (`DmnExportTest`); the XSD check is still open (bring DMN13.xsd next to the BPMN schemas, as `BpmnSchemaValidator` does).
+- [x] 1.3 Unit tests: every hit policy, typed inputs and outputs, the output validates against the OMG DMN 1.3 XSD
+  > 7 Dec 2026: every hit policy, typed columns, child order and the round-trip copy (`DmnExportTest`); `DmnExportSchemaTest` validates seven exports (five hit policies, no rules, a key starting with a digit) against the OMG DMN 1.3 set vendored in `tests/Unit/Service/Dmn/Interchange/schema/` (from camunda-dmn-model 7.22.0, sums pinned; omg.org is unreachable from the sandbox). A hand-broken hitPolicy is refused by the schema.
 
 ## 2. DMN import
 
