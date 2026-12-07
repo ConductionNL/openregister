@@ -29,3 +29,11 @@ Fix rules:
 - Test: a portal-intake case of a type with a team can be moved by a member of that team; a non-member still gets 403.
 - Verify on a runner with the kvk movie flow (step 'register' plus the move): Sanne's "Verhuizing inschrijven" takes, there are no 403s in the record log, and Fenna's status page shows the move as registered (Ingeschreven or Verhuisd, steps done). Check Zuiddrecht's case flow is unchanged.
 - Then write `FOR workspace-demo: kvk DOSSIQ_REF=<sha> OPENREGISTER_REF=<sha> [PORTALIQ_REF=<sha>]` with full SHAs, then DONE as the LAST line.
+
+### Item 2, Ruben's decision (7 Dec ~11:45): Sanne CLAIMS the case in the film. No access-rule change.
+dossiq#8876 (teamHandlesUnclaimed) is CLOSED unmerged. REQ-ACC-10 'claim before acting' stays as it is. portaliq#3964 (the proposals 403, the kvk review-proposal config) stays merged.
+Do now:
+1. In workspace-demo `movies/kvk/movie.js` (and captions.nl/en.json), Sanne picks up Fenna's move case 2026-4833 from her work queue with the product's own claim control (a visible click: "Oppakken" or whatever dossiq's claim action is called in her queue or on the case header), then registers the move. Calm pacing, visible mouse travel, no URL jump. Add a short caption for the claim, in the house style: sentence case, no full stop, no em-dash.
+2. If dossiq has no claim control a team member can use on an unclaimed portal case, say so in your log as NEEDS-COORDINATOR (decision). Do not build an access change.
+3. Verify on a runner (movie kvk): no 403 on case f71e... after the claim, the move registers, Fenna's status page shows it registered, and the header actions on HR-2026-0412 still show.
+4. Then write `FOR workspace-demo: kvk WORKSPACE_DEMO_REF=<sha> DOSSIQ_REF=24745a57d4affc6acfa89feafb099ca45cbf407b OPENREGISTER_REF=8979f3cde6cbda5286da1493c30e8c406e4bdc52 PORTALIQ_REF=<sha with #3964>` (full SHAs), then DONE as the LAST line.
