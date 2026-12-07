@@ -14,3 +14,4 @@
 - 2026-12-07T09:01:19Z MERGED stackiq#2467 phpunit-stackiq-contactpersoon: unit lines 95.47% -> 95.59%, .coverage-baseline 95.09
 - 2026-12-07T09:03:24Z START phpunit-stackiq-load-settings branch app-lane/cov-unit-1/phpunit-stackiq-load-settings
 - 2026-12-07T09:04:04Z MERGED stackiq#2468 phpunit-stackiq-load-settings: unit lines 95.59% -> 95.83%, .coverage-baseline 95.33
+- 2026-12-07T09:05:48Z START phpunit-stackiq-sbom-access branch app-lane/cov-unit-1/phpunit-stackiq-itsm-import (holds the SBOM access test; ITSM xlsx path skipped: needs OpenRegister's PhpSpreadsheet, absent in unit CI)
