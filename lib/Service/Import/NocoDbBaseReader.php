@@ -201,7 +201,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		$views = BaseTable::viewNames(views: self::views(raw: ($table['views'] ?? [])));
+		$views = BaseViewNames::of(views: self::views(raw: ($table['views'] ?? [])));
 
 		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows, views: $views);
 	}//end table()

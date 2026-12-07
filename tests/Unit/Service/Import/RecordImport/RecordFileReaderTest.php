@@ -146,14 +146,15 @@ class RecordFileReaderTest extends TestCase {
 	}
 
 	public function testTheFormatComesFromTheExtension(): void {
-		$this->assertSame(RecordFileReader::CSV, RecordFileReader::formatOf('adressen.CSV'));
-		$this->assertSame(RecordFileReader::TSV, RecordFileReader::formatOf('a.tab'));
-		$this->assertSame(RecordFileReader::XLSX, RecordFileReader::formatOf('a.xlsx'));
-		$this->assertSame(RecordFileReader::JSONL, RecordFileReader::formatOf('a.ndjson'));
+		$reader = new RecordFileReader();
+		$this->assertSame(RecordFileReader::CSV, $reader->formatOf('adressen.CSV'));
+		$this->assertSame(RecordFileReader::TSV, $reader->formatOf('a.tab'));
+		$this->assertSame(RecordFileReader::XLSX, $reader->formatOf('a.xlsx'));
+		$this->assertSame(RecordFileReader::JSONL, $reader->formatOf('a.ndjson'));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('"besluit.pdf" is not a record file: use CSV, TSV, XLSX or JSON lines.');
-		RecordFileReader::formatOf('besluit.pdf');
+		$reader->formatOf('besluit.pdf');
 	}
 
 	public function testAnUnknownFormatAndAnUnreadableFileAreRefused(): void {

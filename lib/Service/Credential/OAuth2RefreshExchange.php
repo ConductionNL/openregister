@@ -174,7 +174,7 @@ class OAuth2RefreshExchange {
 	 */
 	private function instanceOrigin(array $credential, string $credentialId): string {
 		try {
-			return OAuth2InstanceHost::normalise(candidate: (string)($credential['instanceBaseUrl'] ?? ''));
+			return OAuth2InstanceOrigin::normalise(candidate: (string)($credential['instanceBaseUrl'] ?? ''));
 		} catch (InvalidArgumentException $badHost) {
 			throw new CredentialAccessDeniedException(
 				message: 'credential ' . $credentialId . ' has no usable instance host: ' . $badHost->getMessage(),

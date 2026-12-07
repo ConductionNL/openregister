@@ -274,6 +274,52 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       the stateless TextSearchSql with every caller (SearchIndexStore, MagicSearchHandler, MagicTableIndexer, the GIN
       migration); three method-level StaticAccess suppressions dropped, and TextSearchConfiguration goes from 11 to 7
       public methods (TooManyPublicMethods 28 -> 27).
+      Then 200 -> 198: HarvestPipelineService's pure source reads (maxItemsPerRun, guarded, protectedFieldsOf) moved
+      to the stateless HarvestSourceRules; HarvestPipelineService 13 -> 10 public methods (TooManyPublicMethods 27 -> 26).
+      Cost: SyncRecordResolver's coupling 18 -> 19 (it was already over 13).
+      Then ExampleSetViews::uuidFor moved to the stateless ExampleSetViewIds: ExampleSetViews 11 -> 10 public methods
+      (TooManyPublicMethods 26 -> 25). Tried and dropped: HardeningPolicy (parseOrigins/isKnown out leaves 11, since
+      PHPMD does not count is* methods and baseline/comparator are interface API).
+      Then OoxmlPackage's part-name helpers (relsName, resolve) moved to the stateless OoxmlPartNames: OoxmlPackage
+      11 -> 9 public methods (TooManyPublicMethods 25 -> 24).
+      Then 198 -> 194: SearchFolding and RandomSequenceCode join the value-object list (readonly, scalar constructor,
+      statics only read or validate their own arguments).
+      Then 194 -> 190: PartyRoleSlotResolver's pure slot readers (slotOf, slotEntriesOf, slotsNamedIn) moved to the
+      stateless PartyRoleSlots; the resolver keeps only rolesHeldBy over its injected link reader.
+      Then 190 -> 187: OAuth2InstanceHost's host-lock rules moved to the stateless OAuth2InstanceOrigin (static on
+      purpose: no caller can inject a host-lock that says yes); OAuth2InstanceHost keeps the interface's origin().
+      OAuth2InstanceClient's suppression is gone; CredentialBrokerService's now names what it actually covers
+      (OutsideCustody::isOutside, WriteCause).
+      Then 187 -> 183: EmailLink::storableMessageId moved off the entity to the stateless Db\RfcMessageIdColumn
+      (::storable, MAX_LENGTH; EmailLink::RFC_MESSAGE_ID_LENGTH stays as its alias).
+      Then 183 -> 179: ExactMultipleOfKeywordParser::swapInto moved to the stateless ExactMultipleOfParsers (the four
+      drafts of ExactDecimalSchemaParser make the swap through it).
+      Then 179 -> 176: BaseTable::viewNames moved off the value object to the stateless BaseViewNames::of (the
+      Airtable, Baserow and NocoDB readers fill BaseTable::$views through it).
+      Then 176 -> 173 (full scan): FlowRunCommit::streamIdFor and ::normaliseMarking moved to the stateless
+      FlowRunValues (the commit path, stream walk and marking store reach the same id and marking through it).
+      Then 173 -> 171: TaskLeafGuard::notFound is an instance method; TaskNotesController asks the guard it holds.
+      Then 171 -> 169: ImportProgress::key is an instance method; RecordImportController asks the store it holds.
+      Then 169 -> 167: DetectionPatternValidator::compiled and ::matchAllBounded are instance methods (the second sets
+      an ini value, so it is not a pure function); DetectionPatternRunner takes the validator in its constructor.
+      Then 167 -> 165: SecretAtRest::isSealed moved to the stateless Db\Support\SealedSecret (with PREFIX; SecretAtRest::PREFIX
+      stays as its alias): the webhook delivery and the sealing repair ask it without the crypto service.
+      Then (or-x14 run 11) 165 -> 152 (StaticAccess-only scan over lib): ObjectActionDefinition and
+      ExpiryDeclaration listed as value objects (private ctor, readonly, no static state); ExplicitReveal's pure readers
+      moved to the stateless ExplicitRevealRules (ExplicitReveal keeps the grants and the trusted scope and delegates);
+      ExplicitRevealChangeMask listed; InstanceFileCollector::uuidOf to ExportedObjectUuid::of; ObjectSharingEndpoint::notFound
+      to HiddenObjectAnswer. Then 152 -> 150: BaseImportFiles::declared to BaseAttachments::declaredIn. Left: FormsAppRows (reads the clock
+      and the database), OoxmlPackage::read and BaseExportDocuments::read (read a file), TransferContext::now (the clock).
+      Then 150 -> 148: OfficeMediaBurner::handles is an instance method; ImageRedactionService asks the burner it holds.
+      Then 148 -> 146: PersonalTokenGrantStore::actorId moved to the stateless PersonalTokenActor::idOf (ACTOR_PREFIX stays as
+      its alias); the grants controller and the grant binder name the token without the config-backed store.
+      Then 146 -> 145: ProcessDeclarationValidators builds ExpressionDefaultDeclarations itself (what the static
+      ExpressionDefaultResolver::validateDeclarations did) instead of reaching it through the evaluator-backed resolver.
+      Then 145 -> 144: RecordFileReader::formatOf is an instance method; RecordImportController asks the reader it holds.
+      Then 144 -> 143: TokenGrantNarrower::declaresNoRules moved to the stateless NarrowedAuthorization (the narrower
+      delegates); PermissionHandler and MagicRbacHandler ask it directly.
+      Then 143 -> 142: RelationAnnotationValidator::declarationOf and ::isReferenceProperty moved to the stateless
+      RelationPropertyShape (the validator delegates); RelationTypeResolver's class-level StaticAccess suppression is gone.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
