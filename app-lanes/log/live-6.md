@@ -58,3 +58,4 @@
 - 2026-12-06T23:56:03Z END run 8: slice i..z swept green, no PRs needed; leases released
 - 2026-12-07T00:10:16Z START live-6 run 9 (session-20261207T001008-e83d9c6b): repos openregister dossiq
 - 2026-12-07T00:11:35Z OVERFLOW survey: openregister/dossiq open tasks all external, demo-host, release-gated or leased (dossiq a..h sweep live-dossiq-1, buildiq reds b-buildiq); taking an OpenRegister top-level e2e sweep (26 specs, never swept by a live lane) under e2e-openregister-sweep-top
+- 2026-12-07T00:26:08Z LIVE stack up: NC 34.0.6 + PG 16.16 (embedded, :54329), php -S :8095, OR main a315052f; OR top-level e2e (24 specs, screenshots excluded) first pass: 70 passed, 19 failed, 15 skipped, 9 not run. Reds: integriq/stackiq absent (connections 5, migration-pack 1) and unseeded accounts (3) are sandbox; triaging archival-retention, case-plan, flow-engine, object-metadata-archival, schema-catalogue-metadata, schema-rename
