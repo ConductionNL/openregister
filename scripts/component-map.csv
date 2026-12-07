@@ -5527,3 +5527,8 @@ Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
 Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
 Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
+Kernel/Contracts/Core/ApiVersionsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ProblemDetailsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ViewAlertsInterface.php,,Kernel,,,,,Core
+Service/ApiVersion/ApiVersions.php,,Service,,,,,Core
+Service/View/ViewAlertDeclarations.php,,Service,,,,,Core
