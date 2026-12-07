@@ -35,3 +35,4 @@
 - 2026-12-07T10:00:51Z MERGED stackiq#2478 phpunit-stackiq-deelnemers: unit lines 96.28% -> 96.35%, .coverage-baseline 95.85
 - 2026-12-07T10:03:33Z START phpunit-stackiq-gebruik-sync-failures branch app-lane/cov-unit-1/phpunit-stackiq-gebruik-sync-failures
 - 2026-12-07T10:03:55Z MERGED stackiq#2479 phpunit-stackiq-gebruik-sync-failures: unit lines 96.35% -> 96.41%, .coverage-baseline 95.91
+- 2026-12-07T10:06:04Z START phpunit-stackiq-group-handler branch app-lane/cov-unit-1/phpunit-stackiq-group-handler
