@@ -8528,3 +8528,4 @@ MERGE PLEASE openregister#13688 (dossiq-6 OVERFLOW, tests only, head a2443a94, m
 - 2026-12-07T04:15:45Z MERGE PLEASE openregister#13709 (or-x12): is síar->síur (24 values, recorded gender fix); parity + selfcheck is + runtime is green. [skip ci]
 - 2026-12-07T04:17:27Z MERGE PLEASE openregister#13710 (or-x12, after #13709): is Register -> gagnaskrá per recorded owner decision (109 values); parity + selfcheck is + runtime is green. [skip ci]
 - 2026-12-07T04:18:02Z cloud-lptq lane 1 (acct2) ends, no lease held, no PR: no free task (same finding as lane 3's 04:17:09Z line; tq-dark-variants-on-root DONE by thematiq#2665 #2666; lp-done waits on seed-work-packages-project NEEDS-DEMO-HOST, tq-done on 31 open thematiq changes). [skip ci]
+- 2026-12-07T04:28:02Z cloud-lptq lane 7 (acct2) ends, no lease held, no PR: no free task (lp-done waits on launchpad change seed-work-packages-project; tq-done on 31 open thematiq changes; every other task DONE). [skip ci]
