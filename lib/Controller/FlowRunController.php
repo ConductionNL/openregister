@@ -146,7 +146,9 @@ class FlowRunController extends Controller {
 	 *
 	 * `flowIds` (comma separated) narrows to any of several flows and `since`
 	 * (ISO 8601) to runs created at or after that moment; an unreadable
-	 * `since` is a 400 rather than an unfiltered list.
+	 * `since` is a 400 rather than an unfiltered list. A `flowIds` list is
+	 * served as light rows (no marking, placeItems, items, context or log)
+	 * with an `outcome`; the run itself still serves everything.
 	 *
 	 * @return JSONResponse The runs plus the paging window.
 	 *
@@ -208,6 +210,13 @@ class FlowRunController extends Controller {
 			return $this->badSince();
 		}
 
+		// A cross-flow list (`flowIds`, the "runs this week" page) is served as
+		// LIGHT rows: a run's log holds every step's full input and output, and
+		// 200 whole runs of a synchronization flow exhausted the memory limit.
+		// The single-flow history keeps whole runs; its canvas reads their logs.
+		$flowIds = $this->flowIdsParam();
+		$light = ($flowIds !== []);
+
 		$runs = $this->mapper->findAllRuns(
 			flowId: $flowFilter,
 			status: $statusFilter,
@@ -216,18 +225,40 @@ class FlowRunController extends Controller {
 			requesterUid: $requesterUid,
 			ownedFlowIds: $ownedFlowIds,
 			since: $since,
-			flowIds: $this->flowIdsParam()
+			flowIds: $flowIds,
+			light: $light
 		);
+
+		$serialise = static fn (FlowRun $r): array => $r->jsonSerialize();
+		if ($light === true) {
+			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->outcomeOf(run: $r));
+		}
 
 		return new JSONResponse(
 			[
-				'results' => array_map(static fn (FlowRun $r): array => $r->jsonSerialize(), $runs),
+				'results' => array_map($serialise, $runs),
 				'limit' => $limit,
 				'offset' => $offset,
 			]
 		);
 
 	}//end index()
+
+	/**
+	 * How a run ended: `completed` for a run that stopped at an End step.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return string The status to show.
+	 */
+	private function outcomeOf(FlowRun $run): string {
+		$status = (string)$run->getStatus();
+		if ($status === 'stopped' && $this->mapper->stoppedAtEnd(runId: (int)$run->getId()) === true) {
+			return 'completed';
+		}
+
+		return $status;
+	}//end outcomeOf()
 
 	/**
 	 * Per flow: the newest run and the number of runs since a moment.

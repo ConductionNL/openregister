@@ -219,6 +219,10 @@ class FlowRunMapper extends QBMapper {
 	 *                                         are visible regardless of who triggered them.
 	 * @param DateTime|null $since Only runs created at or after this moment.
 	 * @param array<int, string> $flowIds Restrict to any of these flows; empty means no restriction.
+	 * @param boolean $light Leave out the run's working state (`marking`, `placeItems`,
+	 *                       `items`, `context`, `log`). A list needs none of it, and a
+	 *                       run's log holds every step's full input and output: megabytes
+	 *                       per run, so a page of 200 whole runs exhausted the memory limit.
 	 *
 	 * @return array<int, FlowRun> The runs.
 	 *
@@ -235,9 +239,10 @@ class FlowRunMapper extends QBMapper {
 		array $ownedFlowIds = [],
 		?DateTime $since = null,
 		array $flowIds = [],
+		bool $light = false,
 	): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
+		$qb->select(...$this->runColumns(light: $light))
 			->from($this->getTableName())
 			->orderBy('id', 'DESC')
 			->setMaxResults($limit)
@@ -263,6 +268,82 @@ class FlowRunMapper extends QBMapper {
 
 		return $this->findEntities(query: $qb);
 	}//end findAllRuns()
+
+	/**
+	 * The columns a run read selects: all of them, or all but the working state.
+	 *
+	 * @param boolean $light Whether to leave out `marking`, `place_items`, `items`, `context` and `log`.
+	 *
+	 * @return array<int, string> The column names.
+	 */
+	private function runColumns(bool $light): array {
+		if ($light === false) {
+			return ['*'];
+		}
+
+		return [
+			'id', 'uuid', 'flow_id', 'flow_version', 'status', 'firings',
+			'subject_uuid', 'subjects', 'subject_register', 'subject_schema',
+			'triggered_by', 'run_as', 'trigger', 'organisation', 'error',
+			'resume_at', 'parent_run_uuid', 'correlation_key', 'created', 'updated',
+		];
+	}//end runColumns()
+
+	/**
+	 * Whether a `stopped` run stopped at an End step rather than at a check.
+	 *
+	 * The engine stores `stopped` for both: a clean End, which is how a
+	 * well-formed flow finishes, and an oversight check closing the gate. The
+	 * log tells them apart: a check's stop entry carries its `checkId`. Read
+	 * here, one run at a time, so a light list can still say how a run ended
+	 * without loading every run's log at once.
+	 *
+	 * @param integer $runId The run's database id.
+	 *
+	 * @return boolean True when every stop in the log is an End step's.
+	 *
+	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 */
+	public function stoppedAtEnd(int $runId): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('log')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($runId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$raw = $result->fetchOne();
+		$result->closeCursor();
+
+		$log = json_decode((string)$raw, true);
+		if (is_array($log) === false) {
+			return false;
+		}
+
+		return self::logStopsAtEnd(log: $log);
+	}//end stoppedAtEnd()
+
+	/**
+	 * Whether a run log has at least one stop and every stop is an End step's.
+	 *
+	 * @param array $log The run's log entries.
+	 *
+	 * @return boolean True when no stop carries a `checkId`.
+	 *
+	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 */
+	public static function logStopsAtEnd(array $log): bool {
+		$stops = array_filter(
+			$log,
+			static fn ($entry): bool => is_array($entry) === true && ($entry['status'] ?? null) === 'stopped'
+		);
+		foreach ($stops as $stop) {
+			if (empty($stop['checkId']) === false) {
+				return false;
+			}
+		}
+
+		return $stops !== [];
+	}//end logStopsAtEnd()
 
 	/**
 	 * Per flow: its most recent run and how many runs started since a moment.

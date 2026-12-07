@@ -102,4 +102,20 @@ class FlowRunMapperSummaryTest extends TestCase {
 
 		$this->assertSame([], $mapper->summarizeByFlow([], new DateTime()));
 	}
+
+	/**
+	 * A stop at an End step is a finished run; a check's stop is not.
+	 *
+	 * @return void
+	 */
+	public function testOnlyEndStopsCountAsAFinishedRun(): void {
+		$end = ['transition' => 'end', 'status' => 'stopped', 'checkId' => null];
+		$check = ['transition' => 'gate', 'status' => 'stopped', 'checkId' => 'four-eyes'];
+		$step = ['transition' => 'write', 'status' => 'completed'];
+
+		$this->assertTrue(FlowRunMapper::logStopsAtEnd([$step, $end]));
+		$this->assertFalse(FlowRunMapper::logStopsAtEnd([$step, $check]));
+		$this->assertFalse(FlowRunMapper::logStopsAtEnd([$end, $check]));
+		$this->assertFalse(FlowRunMapper::logStopsAtEnd([$step]));
+	}//end testOnlyEndStopsCountAsAFinishedRun()
 }

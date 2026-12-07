@@ -491,4 +491,32 @@ class FlowRun extends Entity implements JsonSerializable {
 		];
 
 	}//end jsonSerialize()
+
+	/**
+	 * Serialise for a run LIST: everything but the working state, plus how it ended.
+	 *
+	 * `marking`, `placeItems`, `items`, `context` and `log` are left out — a list
+	 * row shows none of them, and the log alone holds megabytes per run. The run
+	 * itself (`GET /api/flow-runs/{uuid}`) still serves them whole.
+	 *
+	 * `outcome` is the status to show: the engine stores `stopped` both for a
+	 * clean End step and for an oversight check closing the gate, and a client
+	 * without the log cannot tell them apart.
+	 *
+	 * @param string|null $outcome How the run ended; null means its status.
+	 *
+	 * @return array<string, mixed> The run as plain data.
+	 *
+	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 */
+	public function jsonSerializeSummary(?string $outcome=null): array {
+		$data = array_diff_key(
+			$this->jsonSerialize(),
+			array_flip(['marking', 'placeItems', 'items', 'context', 'log'])
+		);
+		$data['outcome'] = ($outcome ?? $this->status);
+
+		return $data;
+
+	}//end jsonSerializeSummary()
 }//end class
