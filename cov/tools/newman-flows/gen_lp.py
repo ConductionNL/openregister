@@ -1,0 +1,269 @@
+"""launchpad-api-flows: seeded success paths (cov-newman-1 run 8, 7 Dec 2026). Usage: python3 gen_lp.py <launchpad repo>"""
+import json, sys, uuid
+sys.path.insert(0, sys.argv[2] if len(sys.argv) > 2 else '.')
+from flowlib import t, status
+import flowlib
+
+repo = sys.argv[1]
+read = json.load(open(f'{repo}/tests/integration/launchpad-api-reach-read.postman_collection.json'))
+setup, teardown = read['item'][0], read['item'][-1]
+assert setup['name'] == '00 setup' and teardown['name'] == '99 teardown'
+ADMIN = ("{{adminUser}}", "{{admin_token}}")
+USER = ("{{reach_user}}", "{{user_token}}")
+A = '/index.php/apps/launchpad'
+OR = '/index.php/apps/openregister/api/objects/launchpad'
+DASH = A + '/embed/dashboard/{{flow_dash_uuid}}'
+
+
+def req(name, method, path, tests, who=ADMIN, body=None, pre=None, headers=None):
+    r = flowlib.req(name, method, path, tests, who=who, body=body, pre=pre)
+    r['request']['url']['raw'] = r['request']['url']['raw'].replace('{{base_url}}', '{{baseUrl}}')
+    r['request']['url']['host'] = ['{{baseUrl}}']
+    for k, v in (headers or {}).items():
+        r['request']['header'].append({'key': k, 'value': v})
+    return r
+
+
+def keep(var, expr):
+    return f"pm.collectionVariables.set('{var}', {expr});"
+
+
+def bearer(var):
+    return {'Authorization': 'Bearer {{%s}}' % var}
+
+
+ADMIN_ONLY = status(403) + t('the refusal says why', "pm.expect(pm.response.json().message).to.be.a('string').and.not.empty;")
+ANON = status(401) + t('no data', "pm.expect(pm.response.json()).to.not.have.property('results');")
+TOKEN = {'name': 'Newman embed', 'subject': {'type': 'dashboard', 'id': '{{flow_dash_uuid}}'},
+         'scope': {'mode': 'read'}, 'hostOrigins': ['https://intranet.example.org'], 'tenantThemeId': '{{flow_theme_id}}'}
+
+
+def tok_body(**over):
+    b = dict(TOKEN); b.update(over)
+    return json.dumps(b)
+
+
+def err(code, field=None):
+    lines = [f"pm.expect(pm.response.json().error).to.eql('{code}');"]
+    if field:
+        lines.append(f"pm.expect(pm.response.json().fieldErrors).to.have.property('{field}');")
+    return status(400) + t(f'refused as {code}', *lines)
+
+
+def css_is(colour):
+    return t(f'the embed carries the theme colour {colour}', f"pm.expect(pm.response.json().themeCss).to.include('--color-primary: {colour};');")
+
+
+def renders(var='flow_jwt'):
+    return status(200) + t('the dashboard data under the token scope',
+        "const b = pm.response.json();", "pm.expect(b.subjectType).to.eql('dashboard');",
+        "pm.expect(b.dashboard.uuid).to.eql(pm.collectionVariables.get('flow_dash_uuid'));",
+        "pm.expect(b.scope.mode).to.eql('read');")
+
+
+def refused401(code):
+    return status(401) + t(f'refused as {code}', f"pm.expect(pm.response.json().error).to.eql('{code}');")
+
+
+# ---- 10 embed token + tenant theme
+e = []
+e.append(req('create a dashboard to embed', 'POST', A + '/api/dashboard',
+    status(201) + t('a dashboard with a uuid', "const d = pm.response.json().dashboard;", "pm.expect(d.uuid).to.be.a('string').and.not.empty;",
+        keep('flow_dash_uuid', 'd.uuid'), keep('flow_dash_id', 'd.id')), body={'name': 'Newman embed flow'}))
+e.append(req('theme with a CSS value that breaks out -> 400', 'POST', A + '/api/tenant-themes', err('invalid_cssVariables', 'cssVariables.--color-primary'),
+    body={'name': 'Newman theme', 'cssVariables': {'--color-primary': 'red;}body{x:y'}}))
+e.append(req('theme with custom CSS outside :root -> 400', 'POST', A + '/api/tenant-themes', err('invalid_customCss', 'customCss'),
+    body={'name': 'Newman theme', 'cssVariables': {}, 'customCss': 'body{color:red}'}))
+e.append(req('theme with an http logo -> 400', 'POST', A + '/api/tenant-themes', err('invalid_logoUrl', 'logoUrl'),
+    body={'name': 'Newman theme', 'cssVariables': {}, 'logoUrl': 'http://intranet.example.org/logo.png'}))
+e.append(req('theme as non-admin -> 403', 'POST', A + '/api/tenant-themes', ADMIN_ONLY, who=USER, body={'name': 'Newman theme', 'cssVariables': {}}))
+e.append(req('theme anonymous -> 401', 'POST', A + '/api/tenant-themes', status(401), who=None, body={'name': 'Newman theme', 'cssVariables': {}}))
+e.append(req('create a tenant theme -> 201', 'POST', A + '/api/tenant-themes',
+    status(201) + t('stored as sent, by the admin', "const b = pm.response.json();", "pm.expect(b.name).to.eql('Newman theme');",
+        "pm.expect(b.cssVariables).to.eql({'--color-primary': '#0a5c8a'});", "pm.expect(b.createdBy).to.eql(pm.collectionVariables.get('adminUser'));",
+        keep('flow_theme_id', 'b.id')),
+    body={'name': 'Newman theme', 'cssVariables': {'--color-primary': '#0a5c8a'}}))
+e.append(req('token without a name -> 400', 'POST', A + '/api/embed-tokens', err('invalid_name', 'name'), body=tok_body(name='')))
+e.append(req('token for a page that is neither widget nor dashboard -> 400', 'POST', A + '/api/embed-tokens', err('invalid_subject', 'subject'),
+    body=tok_body(subject={'type': 'file', 'id': 'x'})))
+e.append(req('token with an origin without scheme -> 400', 'POST', A + '/api/embed-tokens', err('invalid_hostOrigins', 'hostOrigins[0]'),
+    body=tok_body(hostOrigins=['intranet.example.org'])))
+e.append(req('token as non-admin -> 403', 'POST', A + '/api/embed-tokens', ADMIN_ONLY, who=USER, body=tok_body()))
+e.append(req('issue a themed embed token -> 201 with the JWT once', 'POST', A + '/api/embed-tokens',
+    status(201) + t('a signed JWT and the keep-safe warning', "const b = pm.response.json();",
+        "pm.expect(b.jwt.split('.')).to.have.lengthOf(3);", "pm.expect(b.warning).to.include('shown only once');",
+        "pm.expect(b.name).to.eql('Newman embed');", keep('flow_token_id', 'b.id'), keep('flow_jwt', 'b.jwt')),
+    body=tok_body()))
+e.append(req('the token reads back without its JWT', 'GET', A + '/api/embed-tokens/{{flow_token_id}}',
+    status(200) + t('metadata as issued, no secret', "const b = pm.response.json();", "pm.expect(b).to.not.have.property('jwt');",
+        "pm.expect(b.subject).to.eql({type: 'dashboard', id: pm.collectionVariables.get('flow_dash_uuid')});",
+        "pm.expect(b.hostOrigins).to.eql(['https://intranet.example.org']);",
+        "pm.expect(b.tenantThemeId).to.eql(pm.collectionVariables.get('flow_theme_id'));",
+        "pm.expect(b.revokedAt).to.eql(null);", "pm.expect(b.actions.map(a => a.id)).to.include('revoke');")))
+e.append(req('the token read as non-admin -> 403', 'GET', A + '/api/embed-tokens/{{flow_token_id}}', ADMIN_ONLY, who=USER))
+e.append(req('the token list holds it, without JWTs', 'GET', A + '/api/embed-tokens',
+    status(200) + t('listed, no secret', "const r = pm.response.json().results;",
+        "const mine = r.find(x => x.id === pm.collectionVariables.get('flow_token_id'));", "pm.expect(mine, 'listed').to.be.an('object');",
+        "r.forEach(x => pm.expect(x).to.not.have.property('jwt'));")))
+e.append(req('rename the token; the signed subject cannot change', 'PUT', A + '/api/embed-tokens/{{flow_token_id}}',
+    status(200) + t('name changed, subject kept', "const b = pm.response.json();", "pm.expect(b.name).to.eql('Newman embed renamed');",
+        "pm.expect(b.description).to.eql('for the intranet');", "pm.expect(b.subject.id).to.eql(pm.collectionVariables.get('flow_dash_uuid'));",
+        "pm.expect(b.updatedAt).to.be.a('string').and.not.empty;"),
+    body='{"name": "Newman embed renamed", "description": "for the intranet", "subject": {"type": "widget", "id": "other"}}'))
+e.append(req('the embed data renders with the Bearer token', 'GET', DASH + '/data', renders() + css_is('#0a5c8a'), who=None, headers=bearer('flow_jwt')))
+e.append(req('the embed page renders with ?token= and may be framed by the host origin', 'GET', DASH + '?token={{flow_jwt}}',
+    status(200) + t('an HTML page', "pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');") +
+    t('frame-ancestors names the host origin', "pm.expect(pm.response.headers.get('Content-Security-Policy')).to.include('frame-ancestors').and.include('https://intranet.example.org');"),
+    who=None))
+e.append(req('the embed data without a token -> 401 missing_token', 'GET', DASH + '/data', refused401('missing_token'), who=None))
+e.append(req('the token on another dashboard -> 403 scope_mismatch', 'GET', A + '/embed/dashboard/{{missing_id}}/data',
+    status(403) + t('refused as scope_mismatch', "pm.expect(pm.response.json().error).to.eql('scope_mismatch');"), who=None, headers=bearer('flow_jwt')))
+e.append(req('the token framed on another site -> 403 origin_mismatch', 'GET', DASH + '/data',
+    status(403) + t('refused as origin_mismatch', "pm.expect(pm.response.json().error).to.eql('origin_mismatch');"), who=None,
+    headers=dict(bearer('flow_jwt'), **{'Referer': 'https://elsewhere.example.com/page', 'Sec-Fetch-Site': 'cross-site'})))
+e.append(req('the token framed on its host origin renders', 'GET', DASH + '/data', renders(), who=None,
+    headers=dict(bearer('flow_jwt'), **{'Referer': 'https://intranet.example.org/start', 'Sec-Fetch-Site': 'cross-site'})))
+e.append(req('change the theme colour', 'PUT', A + '/api/tenant-themes/{{flow_theme_id}}',
+    status(200) + t('stored', "pm.expect(pm.response.json().cssVariables).to.eql({'--color-primary': '#112233'});"),
+    body={'name': 'Newman theme', 'cssVariables': {'--color-primary': '#112233'}}))
+e.append(req('the embed follows the new theme colour', 'GET', DASH + '/data', renders() + css_is('#112233'), who=None, headers=bearer('flow_jwt')))
+e.append(req('the theme list counts the token using it', 'GET', A + '/api/tenant-themes',
+    status(200) + t('tokenCount 1', "const th = pm.response.json().results.find(x => x.id === pm.collectionVariables.get('flow_theme_id'));",
+        "pm.expect(th, 'listed').to.be.an('object');", "pm.expect(th.tokenCount).to.eql(1);")))
+e.append(req('delete the theme a token uses -> 409 theme_in_use', 'DELETE', A + '/api/tenant-themes/{{flow_theme_id}}',
+    status(409) + t('names the token count', "pm.expect(pm.response.json().error).to.eql('theme_in_use');", "pm.expect(pm.response.json().tokenCount).to.eql(1);")))
+e.append(req('delete the theme as non-admin -> 403', 'DELETE', A + '/api/tenant-themes/{{flow_theme_id}}?force=true', ADMIN_ONLY, who=USER))
+e.append(req('the usage report knows the renders', 'GET', A + '/api/embed-tokens/{{flow_token_id}}/usage',
+    status(200) + t('a 7-day report for this token', "const b = pm.response.json();",
+        "pm.expect(b.tokenId).to.eql(pm.collectionVariables.get('flow_token_id'));", "pm.expect(b.byDate).to.have.lengthOf(b.days);",
+        "pm.expect(b.summary.lastActivity).to.be.a('string').and.not.empty;")))
+e.append(req('revoke without a reason -> 400', 'POST', A + '/api/embed-tokens/{{flow_token_id}}/revoke', err('invalid_reason', 'reason'), body={}))
+e.append(req('revoke as non-admin -> 403', 'POST', A + '/api/embed-tokens/{{flow_token_id}}/revoke', ADMIN_ONLY, who=USER, body={'reason': 'compromised'}))
+e.append(req('the token still renders after the refused revokes', 'GET', DASH + '/data', renders(), who=None, headers=bearer('flow_jwt')))
+e.append(req('revoke the token as compromised', 'POST', A + '/api/embed-tokens/{{flow_token_id}}/revoke',
+    status(200) + t('revoked by the admin with reason and notes', "const b = pm.response.json();",
+        "pm.expect(b.revocationReason).to.eql('compromised');", "pm.expect(b.revocationNotes).to.eql('newman');",
+        "pm.expect(b.revokedBy).to.eql(pm.collectionVariables.get('adminUser'));", "pm.expect(b.revokedAt).to.be.a('string').and.not.empty;",
+        "pm.expect(b.actions.map(a => a.id)).to.include('unrevoke');"),
+    body={'reason': 'compromised', 'notes': 'newman'}))
+e.append(req('the revoked token no longer renders -> 401 token_revoked', 'GET', DASH + '/data', refused401('token_revoked'), who=None, headers=bearer('flow_jwt')))
+e.append(req('unrevoke the token', 'POST', A + '/api/embed-tokens/{{flow_token_id}}/unrevoke',
+    status(200) + t('no longer revoked', "const b = pm.response.json();", "pm.expect(b.revokedAt).to.eql(null);", "pm.expect(b.revocationReason).to.eql(null);")))
+e.append(req('the unrevoked token renders again', 'GET', DASH + '/data', renders(), who=None, headers=bearer('flow_jwt')))
+e.append(req('re-issue the token -> 201, a new token and JWT', 'POST', A + '/api/embed-tokens/{{flow_token_id}}/re-issue',
+    status(201) + t('another id and JWT, same name', "const b = pm.response.json();",
+        "pm.expect(b.id).to.not.eql(pm.collectionVariables.get('flow_token_id'));", "pm.expect(b.jwt).to.not.eql(pm.collectionVariables.get('flow_jwt'));",
+        "pm.expect(b.name).to.eql('Newman embed renamed');", keep('flow_token2_id', 'b.id'), keep('flow_jwt2', 'b.jwt'))))
+e.append(req('the old token is revoked as re-issued', 'GET', A + '/api/embed-tokens/{{flow_token_id}}',
+    status(200) + t('reason re-issued', "pm.expect(pm.response.json().revocationReason).to.eql('re-issued');")))
+e.append(req('the old JWT -> 401 token_revoked', 'GET', DASH + '/data', refused401('token_revoked'), who=None, headers=bearer('flow_jwt')))
+e.append(req('the new JWT renders with the same theme', 'GET', DASH + '/data', renders() + css_is('#112233'), who=None, headers=bearer('flow_jwt2')))
+e.append(req('purge the new token from the render cache', 'POST', A + '/api/embed-tokens/{{flow_token2_id}}/purge-cache',
+    status(200) + t('says when', "pm.expect(pm.response.json().purgedAt).to.be.a('string').and.not.empty;")))
+e.append(req('force-delete the theme the tokens use', 'DELETE', A + '/api/tenant-themes/{{flow_theme_id}}?force=true', status(200, 204)))
+e.append(req('the theme list no longer holds it', 'GET', A + '/api/tenant-themes',
+    status(200) + t('gone', "pm.expect(pm.response.json().results.map(x => x.id)).to.not.include(pm.collectionVariables.get('flow_theme_id'));")))
+e.append(req('the embed falls back to the default theme', 'GET', DASH + '/data',
+    renders('flow_jwt2') + t('no theme CSS', "pm.expect(pm.response.json().themeCss).to.eql('');"), who=None, headers=bearer('flow_jwt2')))
+e.append(req('update the deleted theme -> 404', 'PUT', A + '/api/tenant-themes/{{flow_theme_id}}',
+    status(404) + t('not_found', "pm.expect(pm.response.json().error).to.eql('not_found');"), body={'name': 'x', 'cssVariables': {}}))
+e.append(req('cleanup: delete the old token (no app route; OpenRegister object)', 'DELETE', OR + '/embed_token/{{flow_token_id}}', status(200, 204)))
+e.append(req('cleanup: delete the new token', 'DELETE', OR + '/embed_token/{{flow_token2_id}}', status(200, 204)))
+e.append(req('the deleted token -> 404', 'GET', A + '/api/embed-tokens/{{flow_token2_id}}',
+    status(404) + t('not_found', "pm.expect(pm.response.json().error).to.eql('not_found');")))
+e.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{flow_dash_id}}', status(200, 204)))
+
+# ---- 11 kiosk playlist
+K = A + '/api/kiosk/playlists'
+k = []
+k.append(req('create a dashboard for the lobby screen', 'POST', A + '/api/dashboard',
+    status(201) + t('a dashboard', "const d = pm.response.json().dashboard;", keep('kiosk_dash_uuid', 'd.uuid'), keep('kiosk_dash_id', 'd.id')),
+    body={'name': 'Newman lobby dashboard'}))
+entries = [{'dashboardUuid': '{{kiosk_dash_uuid}}', 'dwellSeconds': 30}]
+k.append(req('playlist anonymous -> 401', 'POST', K, status(401), who=None, body={'name': 'x', 'entries': entries}))
+k.append(req("playlist of the admin's dashboard by another user -> 403", 'POST', K,
+    status(403) + t('Not authorized', "pm.expect(pm.response.json().error).to.eql('Not authorized');"), who=USER, body={'name': 'x', 'entries': entries}))
+k.append(req('playlist with an unknown transition -> 400', 'POST', K,
+    status(400) + t('names the transitions', "pm.expect(pm.response.json().error).to.include('instant, fade, scroll, build');"),
+    body={'name': 'x', 'entries': entries, 'transition': 'explode'}))
+k.append(req('create the lobby playlist -> 201', 'POST', K,
+    status(201) + t('stored with a public token', "const b = pm.response.json();", "pm.expect(b.name).to.eql('Newman lobby');",
+        "pm.expect(b.entries).to.eql([{dashboardUuid: pm.collectionVariables.get('kiosk_dash_uuid'), dwellSeconds: 30, title: 'Newman lobby dashboard'}]);",
+        "pm.expect(b.refreshSeconds).to.eql(120);", "pm.expect(b.transition).to.eql('scroll');", "pm.expect(b.revokedAt).to.eql(null);",
+        "pm.expect(b.token).to.match(/^[A-Za-z0-9]{32,}$/);", "pm.expect(b.url).to.include('/kiosk/' + b.token);",
+        keep('kiosk_id', 'b.id'), keep('kiosk_token', 'b.token')),
+    body={'name': 'Newman lobby', 'entries': entries, 'refreshSeconds': 120, 'transition': 'scroll'}))
+k.append(req('the admin list holds it', 'GET', K, status(200) + t('listed', "pm.expect(pm.response.json().map(p => p.id)).to.include(pm.collectionVariables.get('kiosk_id'));")))
+k.append(req("another user's list does not", 'GET', K, status(200) + t('not listed', "pm.expect(pm.response.json().map(p => p.id)).to.not.include(pm.collectionVariables.get('kiosk_id'));"), who=USER))
+k.append(req('the screen opens the playlist without signing in', 'GET', A + '/kiosk/{{kiosk_token}}',
+    status(200) + t('playlist and its dashboard', "const b = pm.response.json();", "pm.expect(b.playlist.id).to.eql(pm.collectionVariables.get('kiosk_id'));",
+        "pm.expect(b.playlist.transition).to.eql('scroll');", "pm.expect(b.entries[0].dashboard.uuid).to.eql(pm.collectionVariables.get('kiosk_dash_uuid'));",
+        "pm.expect(b.playlist).to.not.have.property('createdBy');"), who=None))
+k.append(req('the screen opens one entry', 'GET', A + '/kiosk/{{kiosk_token}}/dashboards/{{kiosk_dash_uuid}}',
+    status(200) + t('dwell and dashboard', "const b = pm.response.json();", "pm.expect(b.dwellSeconds).to.eql(30);",
+        "pm.expect(b.dashboard.uuid).to.eql(pm.collectionVariables.get('kiosk_dash_uuid'));"), who=None))
+k.append(req('a dashboard not in the playlist -> 404', 'GET', A + '/kiosk/{{kiosk_token}}/dashboards/{{missing_id}}',
+    status(404) + t('Not found', "pm.expect(pm.response.json().error).to.eql('Not found');"), who=None))
+k.append(req('another user edits the playlist -> 403', 'PUT', K + '/{{kiosk_id}}', status(403), who=USER, body={'name': 'hijack', 'entries': []}))
+k.append(req('another user deletes the playlist -> 403', 'DELETE', K + '/{{kiosk_id}}', status(403), who=USER))
+k.append(req('edit the playlist: name, refresh, transition', 'PUT', K + '/{{kiosk_id}}',
+    status(200) + t('stored', "const b = pm.response.json();", "pm.expect(b.name).to.eql('Newman lobby 2');", "pm.expect(b.refreshSeconds).to.eql(60);",
+        "pm.expect(b.transition).to.eql('instant');", "pm.expect(b.entries.map(x => x.dwellSeconds)).to.eql([45]);",
+        "pm.expect(b.token).to.eql(pm.collectionVariables.get('kiosk_token'));"),
+    body={'name': 'Newman lobby 2', 'entries': [{'dashboardUuid': '{{kiosk_dash_uuid}}', 'dwellSeconds': 45}], 'refreshSeconds': 60, 'transition': 'instant'}))
+k.append(req('the screen shows the edit', 'GET', A + '/kiosk/{{kiosk_token}}',
+    status(200) + t('new name and transition', "const b = pm.response.json();", "pm.expect(b.playlist.name).to.eql('Newman lobby 2');",
+        "pm.expect(b.playlist.transition).to.eql('instant');", "pm.expect(b.entries[0].dwellSeconds).to.eql(45);"), who=None))
+k.append(req('revoke the playlist -> 204', 'DELETE', K + '/{{kiosk_id}}', status(204)))
+k.append(req('the screen link is dead -> 404', 'GET', A + '/kiosk/{{kiosk_token}}', status(404), who=None))
+k.append(req('the admin list no longer holds it', 'GET', K, status(200) + t('not listed', "pm.expect(pm.response.json().map(p => p.id)).to.not.include(pm.collectionVariables.get('kiosk_id'));")))
+k.append(req('revoke it again -> 404', 'DELETE', K + '/{{kiosk_id}}', status(404)))
+k.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{kiosk_dash_id}}', status(200, 204)))
+
+# ---- 12 per-user settings
+P = A + '/api/preferences/newman-flow-pref'
+s = []
+def val(v):
+    return t(f'value {json.dumps(v)}', f"pm.expect(pm.response.json().value).to.eql({json.dumps(v)});")
+s.append(req('preference unset for the user', 'PUT', P, status(200) + val(None), who=USER, body={'value': ''}))
+s.append(req('the user stores a preference', 'PUT', P, status(200) + val('compact'), who=USER, body={'value': 'compact'}))
+s.append(req('the user reads it back', 'GET', P, status(200) + val('compact'), who=USER))
+s.append(req("the admin does not see the user's preference", 'GET', P, status(200) + val(None)))
+s.append(req('a key with nothing usable -> 400', 'PUT', A + '/api/preferences/!!!', status(400) + t('Invalid key', "pm.expect(pm.response.json().message).to.eql('Invalid key');"), who=USER, body={'value': 'x'}))
+s.append(req('a value over 8192 bytes -> 400', 'PUT', P, status(400) + t('names the limit', "pm.expect(pm.response.json().message).to.include('8192');"), who=USER,
+    body={'value': 'x' * 8193}))
+s.append(req('the refused value left the preference as it was', 'GET', P, status(200) + val('compact'), who=USER))
+s.append(req('preference anonymous -> 401', 'PUT', P, status(401), who=None, body={'value': 'x'}))
+s.append(req('the user clears the preference', 'PUT', P, status(200) + val(None), who=USER, body={'value': ''}))
+s.append(req('the admin analytics choice before', 'GET', A + '/api/analytics/me',
+    status(200) + t('a boolean', "pm.expect(pm.response.json().optedOut).to.be.a('boolean');", keep('admin_optout', 'pm.response.json().optedOut'))))
+s.append(req('the user opts out of analytics', 'PUT', A + '/api/analytics/me', status(200) + t('opted out', "pm.expect(pm.response.json().optedOut).to.eql(true);"), who=USER, body={'optedOut': True}))
+s.append(req('the user reads the opt-out back', 'GET', A + '/api/analytics/me', status(200) + t('opted out', "pm.expect(pm.response.json().optedOut).to.eql(true);"), who=USER))
+s.append(req("the admin's choice is untouched", 'GET', A + '/api/analytics/me', status(200) + t('unchanged', "pm.expect(pm.response.json().optedOut).to.eql(pm.collectionVariables.get('admin_optout'));")))
+s.append(req('opt-out anonymous -> 401', 'PUT', A + '/api/analytics/me', status(401), who=None, body={'optedOut': True}))
+s.append(req('the user opts back in', 'PUT', A + '/api/analytics/me', status(200) + t('opted in', "pm.expect(pm.response.json().optedOut).to.eql(false);"), who=USER, body={'optedOut': False}))
+s.append(req('the admin summary mail before', 'GET', A + '/api/summary-mail/me',
+    status(200) + t('a frequency', "pm.expect(pm.response.json().frequency).to.be.a('string');", keep('admin_freq', 'pm.response.json().frequency'))))
+s.append(req('the user asks for a weekly summary mail', 'PUT', A + '/api/summary-mail/me', status(200) + t('weekly', "pm.expect(pm.response.json().frequency).to.eql('weekly');"), who=USER, body={'frequency': 'weekly'}))
+s.append(req('an unknown frequency -> 400', 'PUT', A + '/api/summary-mail/me', status(400) + t('Unknown frequency', "pm.expect(pm.response.json().message).to.eql('Unknown frequency');"), who=USER, body={'frequency': 'hourly'}))
+s.append(req('the refused frequency left it weekly', 'GET', A + '/api/summary-mail/me', status(200) + t('weekly, no mail address', "pm.expect(pm.response.json().frequency).to.eql('weekly');", "pm.expect(pm.response.json().hasEmail).to.eql(false);"), who=USER))
+s.append(req("the admin's summary mail is untouched", 'GET', A + '/api/summary-mail/me', status(200) + t('unchanged', "pm.expect(pm.response.json().frequency).to.eql(pm.collectionVariables.get('admin_freq'));")))
+s.append(req('summary mail anonymous -> 401', 'PUT', A + '/api/summary-mail/me', status(401), who=None, body={'frequency': 'weekly'}))
+s.append(req('the user turns the summary mail off', 'PUT', A + '/api/summary-mail/me', status(200) + t('off', "pm.expect(pm.response.json().frequency).to.eql('off');"), who=USER, body={'frequency': 'off'}))
+
+VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq']
+col = {
+    'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
+             'name': 'LaunchPad API: seeded success paths',
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
+    'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
+    'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
+             {'name': '11 seeded: kiosk playlist', 'item': k},
+             {'name': '12 seeded: per-user settings', 'item': s}, teardown],
+}
+out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
+json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
+open(out, 'a').write('\n')
+print(out, sum(len(f['item']) for f in col['item']))
