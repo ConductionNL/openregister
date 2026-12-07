@@ -112,6 +112,7 @@
 ## 9. Verify
 
 - [ ] 9.1 `composer check:strict` clean (run in the container — host PHP is too old)
+  - 7 Dec 2026, laptop lane localhost-1: on the laptop's PHP 8.4.28 psalm 7.16 installs and runs (the PHP 8.3.16 toolchain gap is gone), but on main 9b45fde8 it crashes in taint analysis ('Undefined array key -2', TaintFlowResolution.php:3026) with 4 threads and 6G, and runs out of the script's 2G limit with --threads=1; check:strict is further red on check:migration-version, check:modularity (newly exposed interfaces) and phpcs (line length), none of them this change's files. Open on whole-tree debt and the psalm crash, not on the toolchain.
 
       > 5 Dec 2026 (or-03, TESTING): blocked, `composer check:strict` is red on main for reasons outside this change (NC 34 + PG 16 sandbox: modularity baseline stale, phpcs errors in ~35 files, ~2000 phpmd findings past the baseline, psalm out of memory at 2G, a phpstan internal error on ScheduledReport, test:all fatal in tests/Unit/Db/ArrayCacheDouble against NC 34's ICache). None of them is in this change's files.
 - [x] 9.2 The full parity matrix green, and re-checked after the last change to either path

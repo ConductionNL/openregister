@@ -267,6 +267,20 @@ class RegisterConfigurationLocatorTest extends TestCase {
 	}//end testSkipsDocumentsUntilOneDescribesTheRegister()
 
 	/**
+	 * A register entry that is not a map is passed over, not read as the register.
+	 *
+	 * @return void
+	 */
+	public function testARegisterEntryThatIsNoMapIsPassedOver(): void {
+		$this->write(
+			relative: 'myapp_register.json',
+			content: ['components' => ['registers' => ['mine' => 'not-an-array', 'second' => ['slug' => 'mine', 'schemas' => ['a']]], 'schemas' => ['a' => ['title' => 'A']]]]
+		);
+
+		$this->assertSame(['a' => ['title' => 'A']], $this->locator()->schemasFor($this->register(app: 'myapp', slug: 'mine')));
+	}//end testARegisterEntryThatIsNoMapIsPassedOver()
+
+	/**
 	 * When no document names the register, nothing is attributed.
 	 *
 	 * @return void

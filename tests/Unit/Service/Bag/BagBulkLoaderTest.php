@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
 #[UsesClass(AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(AuditEntryWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 final class BagBulkLoaderTest extends TestCase {
@@ -49,7 +50,7 @@ final class BagBulkLoaderTest extends TestCase {
 	/**
 	 * The stored addresses the register answers, by identificatie.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<string, mixed>
 	 */
 	private array $stored = [];
 
@@ -280,5 +281,38 @@ final class BagBulkLoaderTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->loader($source)->loadFrom('https://bag.example/extract.csv');
+	}
+
+	public function testAChunkWithNothingChangedSavesNothing(): void {
+		$this->store('0599200000000001');
+		$this->store('0599200000000002');
+
+		$counts = $this->loader()->load([self::row('0599200000000001'), self::row('0599200000000002')], 'x.csv');
+
+		$this->assertSame(['created' => 0, 'updated' => 0, 'withdrawn' => 0, 'unchanged' => 2, 'invalid' => 0, 'failed' => 0], $counts);
+		$this->assertSame([], $this->saved);
+	}
+
+	public function testStoredRowsAreReadAsEntitiesOrByTheirRowIdAndRowsWithoutAnIdAreNew(): void {
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$entity->setUuid('entity-uuid');
+		$entity->setObject(BagBulkLoader::normalise(self::row('0599200000000001')));
+		$this->stored['0599200000000001'] = $entity;
+		$this->stored['0599200000000002'] = ['@self' => 'broken', 'id' => 'row-uuid'] + BagBulkLoader::normalise(self::row('0599200000000002'));
+		$this->stored['0599200000000003'] = 'not a row';
+
+		$counts = $this->loader()->load(
+			[
+				self::row('0599200000000001', ['woonplaatsNaam' => 'Noordkoog']),
+				self::row('0599200000000002', ['woonplaatsNaam' => 'Noordkoog']),
+				self::row('0599200000000003'),
+			],
+			'x.csv'
+		);
+
+		$this->assertSame(['created' => 1, 'updated' => 2, 'withdrawn' => 0, 'unchanged' => 0, 'invalid' => 0, 'failed' => 0], $counts);
+		$ids = array_column(array_column($this->saved[0]['objects'], '@self'), 'id');
+		$this->assertSame(['entity-uuid', 'row-uuid'], array_slice($ids, 0, 2));
+		$this->assertNotSame('not a row', $ids[2]);
 	}
 }
