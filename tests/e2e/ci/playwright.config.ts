@@ -174,6 +174,12 @@ export default defineConfig({
 		// with a fixed envelope, so it needs no pipelinq seed; read-only, and
 		// each test fails if a page sends anything but GET.
 		'spec-coverage/mdm-frontend-views.spec.ts',
+		// Admitted 2026-12-07. The MDM merge wizard (preview, mandatory reason,
+		// execute, refused preview), the Merge operations page with its reverse
+		// window, and the register/schema selection in the address. Every MDM
+		// request, writes included, is answered by `page.route()` and its body
+		// asserted; nothing reaches the database.
+		'spec-coverage/mdm-merge-ui-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
