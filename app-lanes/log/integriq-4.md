@@ -161,3 +161,4 @@ DONE
 - 2026-12-07T02:25:00Z PR OVERFLOW learniq#3186 (plural-lookup-keys pass 4: ru pl + pluralForm, stacked on #3185; local green; MERGE PLEASE queued). Left: bg ga hr is lt lv mt ro.
 - 2026-12-07T02:27:19Z PR OVERFLOW learniq#3187 (plural-lookup-keys pass 5: hr ro bg, stacked on #3186; local green; MERGE PLEASE queued). Left: ga is lt lv mt.
 - 2026-12-07T02:29:39Z PR OVERFLOW learniq#3188 (plural-lookup-keys pass 6: lt lv is, top of the #3183..#3188 stack; local green; MERGE PLEASE queued). learniq now lacks the 45 keys only in ga and mt (not attempted).
+- 2026-12-07T02:32:28Z START OVERFLOW shillinq/plural-lookup-keys (21 '_<singular>_::_<plural>_' keys exist only in en and nl) branch app-lane/integriq-4/plural-lookup-keys-shillinq (lease overflow-shillinq-plural-lookup-keys)
