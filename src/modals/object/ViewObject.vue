@@ -675,10 +675,14 @@ import {
 														:title="
 															selectedAttachments.length
 															=== 0
-																? 'Select one or more files to use mass actions'
-																: `Mass actions (${selectedAttachments.length} selected)`
+																? t('openregister', 'Select one or more files to use mass actions')
+																: t('openregister', '{count} selected', { count: selectedAttachments.length })
 														"
-														:menuName="`Mass Actions (${selectedAttachments.length})`">
+														:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedAttachments.length,
+						})
+					">
 														<template #icon>
 															<FormatListChecks
 																:size="20" />
@@ -925,8 +929,8 @@ import {
 									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
-											? 'Save the object first to attach files'
-											: 'No files have been attached to this object'
+											? t('openregister', 'Save the object first to attach files')
+											: t('openregister', 'No files have been attached to this object')
 									">
 									<template #icon>
 										<FileOutline :size="64" />

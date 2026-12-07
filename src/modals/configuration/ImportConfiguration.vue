@@ -181,8 +181,8 @@ import {
 							v-model="repoName"
 							:label="
 								repoSource === 'GitHub'
-									? 'Repository Name'
-									: 'Project Name'
+									? t('openregister', 'Repository name')
+									: t('openregister', 'Project name')
 							"
 							placeholder="e.g., openregister" />
 

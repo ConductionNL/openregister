@@ -42,10 +42,14 @@ import {
 					:disabled="selectedItems.length === 0"
 					:title="
 						selectedItems.length === 0
-							? 'Select one or more objects to use mass actions'
-							: `Mass actions (${selectedItems.length} selected)`
+							? t('openregister', 'Select one or more objects to use mass actions')
+							: t('openregister', '{count} selected', { count: selectedItems.length })
 					"
-					:menuName="`Mass Actions (${selectedItems.length})`">
+					:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedItems.length,
+						})
+					">
 					<template #icon>
 						<FormatListChecks :size="20" />
 					</template>

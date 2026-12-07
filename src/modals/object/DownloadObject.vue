@@ -7,8 +7,11 @@ import { navigationStore, objectStore } from '../../store/store.js'
 	<CnDialog
 		v-if="navigationStore.modal === 'downloadObject'"
 		:name="
-			'Download '
-			+ (objectName(objectStore.objectItem) || 'Object')
+			objectName(objectStore.objectItem)
+				? t('openregister', 'Download {name}', {
+					name: objectName(objectStore.objectItem),
+				})
+				: t('openregister', 'Download object')
 		"
 		size="normal"
 		noClose>
