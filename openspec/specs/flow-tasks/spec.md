@@ -742,8 +742,9 @@ in `OCA\OpenRegister\Contract`, answering every task on that object, open and
 finished, oldest first, as `ObjectTaskRecord` values carrying the task's uuid,
 title, workflow step, state, whether it is finished, its outcome, its current
 assignee, who finished it, the original performer of a delegated task
-(`onBehalfOf`), the mandate the delegation relied on, and when it was finished
-and created. The read SHALL apply no rights of its own (its caller checks the
+(`onBehalfOf`), the mandate the delegation relied on, when it was finished
+and created, its kind (null for an unkinded task), when it is due, and the
+metadata its creator stored, handed back as stored (an empty list when none). The read SHALL apply no rights of its own (its caller checks the
 object), and an object without tasks, or a blank uuid, SHALL answer an empty
 list.
 
@@ -757,6 +758,18 @@ list.
 
 - **GIVEN** an open step held by Lars
 - **THEN** its record is not terminal, names Lars as assignee and has no `decidedBy`, `decidedAt` or outcome
+
+#### Scenario: An app picks out one kind of work
+
+- **GIVEN** a case with an advice task due 20 November and an unkinded task
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record has `kind` advice and `dueAt` 20 November, and the other has neither
+
+#### Scenario: An app finds its own record again
+
+- **GIVEN** an advice task whose creator stored `legacyRef` `adviesAanvraag/a-1` and `externalParty` Welstandscommissie, and a task created without metadata
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record carries that metadata as stored, and the other carries an empty list
 
 ### Requirement: The task subject context carries the subject's identifier
 
@@ -1002,3 +1015,59 @@ A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::ass
 - **WHEN** its requester or an administrator lists it
 - **THEN** the row's `can` is `[]`
 - @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+### Requirement: Who may answer a task is decided by resolving its performers
+
+The task service SHALL decide whether a caller may answer a task by resolving
+the task's performer references through the principal resolvers and asking
+whether the caller is among the resulting user ids.
+
+It SHALL NOT decide this by string comparison against the stored assignee,
+and SHALL NOT decide it by group membership inferred from the assignee's
+spelling. Those two rules are the whole of the current decision, and together
+they mean a performer is authorised only when somebody happened to name a
+group exactly right.
+
+The five sanctioned visibility relationships are unchanged. Only the
+resolution of *performer* changes: `requester`, `watcher`, administrator and
+subject-anchored visibility all keep their present meaning.
+
+A task naming no performer SHALL keep whatever behaviour it has today. This
+change narrows nothing and widens nothing about unassigned tasks.
+
+#### Scenario: A resolved performer may answer
+
+- **GIVEN** a task assigned to `{type: 'group', id: 'behandelaars'}`
+- **AND** alice is a member of that group
+- **WHEN** alice completes the task
+- **THEN** the completion MUST be accepted
+
+#### Scenario: A caller outside every resolution may not answer
+
+- **GIVEN** the same task
+- **AND** bob is in no group and is not the requester or a watcher
+- **WHEN** bob attempts to complete it
+- **THEN** the attempt MUST be refused
+
+### Requirement: A task records both the reference and the resolution that created it
+
+A task SHALL store the performer reference as authored, and SHALL
+additionally record the user ids that reference resolved to at the moment the
+task was created.
+
+The stored reference is what authorises: it is re-resolved on every answer,
+so a task follows the role rather than the roster.
+
+The recorded resolution is evidence, not authority. It answers "who was this
+in front of when it was raised", which is the question an audit asks after a
+committee has been re-composed and the reference alone can no longer say. It
+SHALL NOT be consulted by the answer guard.
+
+#### Scenario: The recorded resolution does not authorise a former member
+
+- **GIVEN** a task created while alice was in `juristen`
+- **AND** alice has since left that group
+- **WHEN** alice attempts to answer
+- **THEN** the attempt MUST be refused
+- **AND** the recorded resolution MUST still show alice, as evidence of who
+  was asked

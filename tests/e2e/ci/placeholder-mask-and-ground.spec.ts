@@ -93,7 +93,7 @@ test.describe.serial('the anonymised copy shows the chosen mask and the ground (
 		test('IBANs keep their last four characters', async ({ page }) => {
 			await page.goto('/index.php/settings/admin/openregister#search', { waitUntil: 'domcontentloaded' })
 
-			const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity Recognition' })
+			const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity recognition' })
 			await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
 			await header.click()
 

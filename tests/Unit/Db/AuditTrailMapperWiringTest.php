@@ -42,7 +42,21 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
+ * @uses   \OCA\OpenRegister\Service\OrganisationContext
  */
 final class AuditTrailMapperWiringTest extends TestCase {
 

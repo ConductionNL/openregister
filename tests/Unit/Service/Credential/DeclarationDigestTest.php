@@ -39,8 +39,8 @@ class DeclarationDigestTest extends TestCase {
 		$entry = ['b' => 1, 'a' => 'x/y', 'c' => 1.0];
 
 		self::assertSame(
-			expected: 'sha256:' . hash(algo: 'sha256', data: '{"a":"x/y","b":1,"c":1.0}'),
-			actual: (new DeclarationDigest())->digest(entry: $entry)
+			'sha256:' . hash(algo: 'sha256', data: '{"a":"x/y","b":1,"c":1.0}'),
+			(new DeclarationDigest())->digest(entry: $entry)
 		);
 	}//end testDigestIsSha256OfCanonicalJson()
 
@@ -54,7 +54,7 @@ class DeclarationDigestTest extends TestCase {
 		$one = ['baseUrl' => 'https://a', 'rules' => [['method' => 'GET', 'path' => '/x']], 'meta' => ['z' => 1, 'y' => 2]];
 		$two = ['meta' => ['y' => 2, 'z' => 1], 'rules' => [['path' => '/x', 'method' => 'GET']], 'baseUrl' => 'https://a'];
 
-		self::assertSame(expected: $digest->digest(entry: $one), actual: $digest->digest(entry: $two));
+		self::assertSame($digest->digest(entry: $one), $digest->digest(entry: $two));
 	}//end testKeyOrderDoesNotMatter()
 
 	/**
@@ -66,8 +66,8 @@ class DeclarationDigestTest extends TestCase {
 		$digest = new DeclarationDigest();
 
 		self::assertNotSame(
-			expected: $digest->digest(entry: ['rules' => ['/a', '/b']]),
-			actual: $digest->digest(entry: ['rules' => ['/b', '/a']])
+			$digest->digest(entry: ['rules' => ['/a', '/b']]),
+			$digest->digest(entry: ['rules' => ['/b', '/a']])
 		);
 	}//end testListOrderMatters()
 
@@ -80,8 +80,8 @@ class DeclarationDigestTest extends TestCase {
 		$digest = new DeclarationDigest();
 		$base = $digest->digest(entry: ['baseUrl' => 'https://a', 'limit' => 1]);
 
-		self::assertNotSame(expected: $base, actual: $digest->digest(entry: ['baseUrl' => 'https://b', 'limit' => 1]));
-		self::assertNotSame(expected: $base, actual: $digest->digest(entry: ['baseUrl' => 'https://a', 'limit' => 1.0]));
+		self::assertNotSame($base, $digest->digest(entry: ['baseUrl' => 'https://b', 'limit' => 1]));
+		self::assertNotSame($base, $digest->digest(entry: ['baseUrl' => 'https://a', 'limit' => 1.0]));
 	}//end testValueChangesChangeTheDigest()
 
 	/**
@@ -91,8 +91,8 @@ class DeclarationDigestTest extends TestCase {
 	 */
 	public function testUnicodeAndSlashesAreUnescaped(): void {
 		self::assertSame(
-			expected: 'sha256:' . hash(algo: 'sha256', data: '{"name":"Gemeente Zuiddrecht é/ü"}'),
-			actual: (new DeclarationDigest())->digest(entry: ['name' => 'Gemeente Zuiddrecht é/ü'])
+			'sha256:' . hash(algo: 'sha256', data: '{"name":"Gemeente Zuiddrecht é/ü"}'),
+			(new DeclarationDigest())->digest(entry: ['name' => 'Gemeente Zuiddrecht é/ü'])
 		);
 	}//end testUnicodeAndSlashesAreUnescaped()
 }//end class

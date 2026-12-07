@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 
 /**
  * Each method hands its arguments, unchanged, to the ExplicitReveal method of
@@ -33,7 +36,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
-final class ExplicitRevealMasks {
+final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 
 	/**
 	 * Whether a property definition makes the property explicit-reveal.
@@ -45,7 +48,7 @@ final class ExplicitRevealMasks {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicit(mixed $definition): bool {
-		return ExplicitReveal::isExplicit(definition: $definition);
+		return ExplicitRevealRules::isExplicit(definition: $definition);
 	}//end isExplicit()
 
 	/**
@@ -58,7 +61,7 @@ final class ExplicitRevealMasks {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
-		return ExplicitReveal::explicitProperties(schema: $schema);
+		return ExplicitRevealRules::explicitProperties(schema: $schema);
 	}//end explicitProperties()
 
 	/**
@@ -72,6 +75,26 @@ final class ExplicitRevealMasks {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskAll(?Schema $schema, array $object): array {
-		return ExplicitReveal::maskAll(schema: $schema, object: $object);
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
 	}//end maskAll()
+
+	/**
+	 * Mask every explicit-reveal value of an object, with no grant (the contract's instance form of maskAll()).
+	 *
+	 * @param SchemaInterface|null $schema The object's schema.
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return array<string, mixed> The object, masked.
+	 *
+	 * @throws InvalidArgumentException When the schema is not a stored schema.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function masked(?SchemaInterface $schema, array $object): array {
+		if ($schema !== null && $schema instanceof Schema === false) {
+			throw new InvalidArgumentException('Only a stored schema can be masked.');
+		}
+
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
+	}//end masked()
 }//end class

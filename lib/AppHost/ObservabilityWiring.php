@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\AppHost;
 
 use OCA\OpenRegister\AppHost\Controller\GenericHealthController;
 use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
+use OCA\OpenRegister\AppHost\Controller\GenericReadinessController;
 use OCA\OpenRegister\AppHost\Observability\AppProviderResolver;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\LocalHealthChecks;
@@ -31,6 +32,7 @@ use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
+use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
@@ -116,6 +118,7 @@ final class ObservabilityWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) registerService() passes the container to the renderer factory, which needs nothing from it.
 	 */
 	private static function registerEngineServices(IRegistrationContext $context): void {
 		$context->registerService(ManifestLoader::class, self::manifestLoader(...));
@@ -153,8 +156,8 @@ final class ObservabilityWiring {
 	 * (dashboard/preferences/settings) is bound this same way, per
 	 * controller, by \OCA\OpenRegister\AppHost\Bootstrap for LEAF apps
 	 * that call Bootstrap::register(); OpenRegister's own self-adoption
-	 * never calls Bootstrap::register() and must bind these two
-	 * controllers directly.
+	 * never calls Bootstrap::register() and must bind these three
+	 * controllers (health, metrics, readiness) directly.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 * @param string               $appId   The id of the hosting app.
@@ -173,6 +176,15 @@ final class ObservabilityWiring {
 			'AppHost\\Controller\\GenericMetricsController',
 			function (ContainerInterface $container) use ($appId) {
 				return self::metricsController(container: $container, appId: $appId);
+			}
+		);
+
+		// GET /api/ready ('AppHost\Controller\GenericReadiness#index') needs the
+		// same literal key, or it answers the 503 described above.
+		$context->registerService(
+			'AppHost\\Controller\\GenericReadinessController',
+			function (ContainerInterface $container) use ($appId) {
+				return self::readinessController(container: $container, appId: $appId);
 			}
 		);
 	}//end registerControllers()
@@ -226,11 +238,14 @@ final class ObservabilityWiring {
 	 * @param ContainerInterface $container The DI container.
 	 *
 	 * @return TableMetricSource
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
 	 */
 	private static function tableMetricSource(ContainerInterface $container): TableMetricSource {
 		return new TableMetricSource(
 			db: $container->get('OCP\IDBConnection'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			cacheFactory: $container->get('OCP\ICacheFactory')
 		);
 	}//end tableMetricSource()
 
@@ -321,4 +336,21 @@ final class ObservabilityWiring {
 			accessGuard: $container->get(MetricsAccessGuard::class)
 		);
 	}//end metricsController()
+
+	/**
+	 * Build the generic readiness controller for the hosting app.
+	 *
+	 * @param ContainerInterface $container The DI container.
+	 * @param string             $appId     The id of the hosting app.
+	 *
+	 * @return GenericReadinessController
+	 */
+	private static function readinessController(ContainerInterface $container, string $appId): GenericReadinessController {
+		return new GenericReadinessController(
+			appName: $appId,
+			request: $container->get('OCP\IRequest'),
+			appManager: $container->get('OCP\App\IAppManager'),
+			storage: $container->get(StorageHealthChecks::class)
+		);
+	}//end readinessController()
 }//end class

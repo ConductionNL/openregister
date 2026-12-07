@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -139,9 +140,8 @@ final class TaskObjectAdapterGoldenTest extends TestCase {
 	 * @param string $name The scenario name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testAdapterMatchesGolden(string $name): void {
 		[$task, $row, $extra] = self::scenarios()[$name];
 		$adapter = new TaskObjectAdapter($task, $row, $extra);

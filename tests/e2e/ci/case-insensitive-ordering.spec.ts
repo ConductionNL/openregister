@@ -71,6 +71,10 @@ async function shownTitles(page: Page): Promise<string[]> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('object list ordered by a column header', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,

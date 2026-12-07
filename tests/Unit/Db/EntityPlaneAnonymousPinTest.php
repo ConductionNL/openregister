@@ -42,6 +42,7 @@ use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -50,6 +51,11 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Db\ApplicationMapper
+ * @uses \OCA\OpenRegister\Db\EndpointMapper
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Db\SchemaMapper
+ * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
 class EntityPlaneAnonymousPinTest extends TestCase {
 
@@ -96,11 +102,11 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	}//end decide()
 
 	/**
-	 * @dataProvider mappers
 	 *
 	 * @param class-string $class The mapper.
 	 * @param string $entityType The entity type.
 	 */
+	#[DataProvider('mappers')]
 	public function testAnAnonymousCallerIsRefusedEveryVerb(string $class, string $entityType): void {
 		foreach (self::VERBS as $verb) {
 			$decision = AnonymousEvaluationContext::run(static fn (): bool => self::decide(class: $class, verb: $verb, entityType: $entityType));
@@ -114,11 +120,11 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	 * refused even inside a system operation, because the anonymous scope
 	 * makes SystemOperationContext answer inactive.
 	 *
-	 * @dataProvider mappers
 	 *
 	 * @param class-string $class The mapper.
 	 * @param string $entityType The entity type.
 	 */
+	#[DataProvider('mappers')]
 	public function testAnAnonymousEvaluationIsRefusedEvenInsideASystemOperation(string $class, string $entityType): void {
 		foreach (self::VERBS as $verb) {
 			$decision = SystemOperationContext::run(
@@ -130,11 +136,11 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	}//end testAnAnonymousEvaluationIsRefusedEvenInsideASystemOperation()
 
 	/**
-	 * @dataProvider mappers
 	 *
 	 * @param class-string $class The mapper.
 	 * @param string $entityType The entity type.
 	 */
+	#[DataProvider('mappers')]
 	public function testTheCliIsTrustedWhenNotJudgedAsAnonymous(string $class, string $entityType): void {
 		$this->assertSame('cli', PHP_SAPI);
 
@@ -144,11 +150,11 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	}//end testTheCliIsTrustedWhenNotJudgedAsAnonymous()
 
 	/**
-	 * @dataProvider mappers
 	 *
 	 * @param class-string $class The mapper.
 	 * @param string $entityType The entity type.
 	 */
+	#[DataProvider('mappers')]
 	public function testNoMapperDecidesOnItsOwn(string $class, string $entityType): void {
 		$traitFile = (new ReflectionClass(EntityRbacTrait::class))->getFileName();
 

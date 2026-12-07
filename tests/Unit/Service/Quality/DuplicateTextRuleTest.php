@@ -84,6 +84,11 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupConfig
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class DuplicateTextRuleTest extends TestCase {
 
@@ -100,6 +105,20 @@ final class DuplicateTextRuleTest extends TestCase {
 	 * @var array<string, list<int>>
 	 */
 	private array $objectFiles = [];
+
+	/**
+	 * Whether reading the stored signatures fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $signaturesFail = false;
+
+	/**
+	 * The warnings the service logged.
+	 *
+	 * @var list<string>
+	 */
+	private array $warnings = [];
 
 	/**
 	 * Store the signature row of a text for a file.
@@ -147,8 +166,8 @@ final class DuplicateTextRuleTest extends TestCase {
 		$register->setSchemas([1]);
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-dedup' => ['matchRules' => $rules, 'threshold' => 0.9]]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-dedup' => ['matchRules' => $rules, 'threshold' => 0.9]]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findInIds')->willReturn($schema);
 
@@ -158,8 +177,28 @@ final class DuplicateTextRuleTest extends TestCase {
 		);
 		$signatures = $this->createMock(TextSignatureMapper::class);
 		$signatures->method('findByFileIds')->willReturnCallback(
-			fn (array $fileIds): array => array_intersect_key($this->rows, array_flip($fileIds))
+			function (array $fileIds): array {
+				if ($this->signaturesFail === true) {
+					throw new \RuntimeException('signature table unreadable');
+				}
+
+				return array_intersect_key($this->rows, array_flip($fileIds));
+			}
 		);
+		$warnings = &$this->warnings;
+		$logger = new class ($warnings) extends \Psr\Log\AbstractLogger {
+			/**
+			 * @param list<string> $warnings The warnings, by reference.
+			 */
+			public function __construct(private array &$warnings) {
+			}
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				if ($level === 'warning') {
+					$this->warnings[] = (string) $message;
+				}
+			}
+		};
 
 		$dismissals = $this->createMock(DismissedPairStore::class);
 		$dismissals->method('activeFor')->willReturn([]);
@@ -171,7 +210,7 @@ final class DuplicateTextRuleTest extends TestCase {
 				new SimilarityCalculator()
 			),
 			$dismissals,
-			new NullLogger(),
+			$logger,
 			$this->createMock(TextGroupFinder::class),
 			new ObjectTextSimilarity(new FileScopeReader($files, $this->createMock(FileReadScope::class)), $signatures)
 		);
@@ -238,6 +277,27 @@ final class DuplicateTextRuleTest extends TestCase {
 	}//end testAnObjectWithoutFilesScoresZero()
 
 	/**
+	 * Signatures that cannot be read are logged and score the text rule zero; the review still answers.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableSignaturesAreLoggedAndScoreTheTextRuleZero(): void {
+		$letter = NearDuplicateTexts::letter(seed: 7);
+		$this->store(fileId: 1, text: $letter);
+		$this->store(fileId: 3, text: NearDuplicateTexts::edited(text: $letter, positions: [3]));
+		$this->objectFiles  = ['a' => [1], 'b' => [3]];
+		$this->signaturesFail = true;
+
+		$data = $this->review(
+			rules: [['method' => 'text']],
+			objects: [self::object(uuid: 'a', payload: ['title' => 'Besluit']), self::object(uuid: 'b', payload: ['title' => 'Besluit'])]
+		);
+
+		$this->assertSame(0, $data['total']);
+		$this->assertSame(['Duplicate detection could not read the text signatures: signature table unreadable'], $this->warnings);
+	}//end testUnreadableSignaturesAreLoggedAndScoreTheTextRuleZero()
+
+	/**
 	 * The annotation validator accepts a text rule without a field, and still refuses other rules without one.
 	 *
 	 * @return void
@@ -250,4 +310,24 @@ final class DuplicateTextRuleTest extends TestCase {
 		$this->assertSame('dedup.bad-weight', $heavy[0]['code']);
 		$this->assertSame('dedup.missing-field', $validator->validate(['x-openregister-dedup' => ['matchRules' => [['method' => 'exact']]]])[0]['code']);
 	}//end testTheValidatorAcceptsATextRuleWithoutAField()
+
+	/**
+	 * A text rule's weight counts: near-identical files under different titles reach the cut-off only when text weighs more.
+	 *
+	 * @return void
+	 */
+	public function testTheTextRuleWeightCounts(): void {
+		$letter = NearDuplicateTexts::letter(seed: 7);
+		$this->store(fileId: 1, text: $letter);
+		$this->store(fileId: 2, text: NearDuplicateTexts::edited(text: $letter, positions: [3]));
+		$this->objectFiles = ['a' => [1], 'b' => [2]];
+		$objects           = [self::object(uuid: 'a', payload: ['title' => 'Besluit']), self::object(uuid: 'b', payload: ['title' => 'Anders'])];
+
+		$even = $this->review(rules: [['field' => 'title', 'method' => 'exact'], ['method' => 'text']], objects: $objects);
+		$this->assertSame(0, $even['total']);
+
+		$heavy = $this->review(rules: [['field' => 'title', 'method' => 'exact'], ['method' => 'text', 'weight' => 19]], objects: $objects);
+		$this->assertSame(1, $heavy['total']);
+		$this->assertSame(['text'], $heavy['items'][0]['matchedOn']);
+	}//end testTheTextRuleWeightCounts()
 }//end class

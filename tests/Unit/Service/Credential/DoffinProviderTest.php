@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;

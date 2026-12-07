@@ -45,6 +45,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -138,6 +139,16 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperUnionBatchGoldenTest extends TestCase {
 
@@ -238,16 +249,12 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertSame(['u-1', 'u-1', 'u-2', 'u-2'], $this->converted);
 	}//end testTheMergeOfManyBatchesLeavesOutAPropertyUnderAnotherSpelling()
 
-	/**
-	 * @dataProvider encryptedOrders
-	 */
+	#[DataProvider('encryptedOrders')]
 	public function testASortEncryptedInOneSchemaIsRefusedOnTheUnionPath(mixed $order): void {
 		$this->assertRefused(order: $order, pairs: [$this->pair(name: 'a'), $this->encryptedPair()]);
 	}//end testASortEncryptedInOneSchemaIsRefusedOnTheUnionPath()
 
-	/**
-	 * @dataProvider encryptedOrders
-	 */
+	#[DataProvider('encryptedOrders')]
 	public function testASortEncryptedIsRefusedOnTheSequentialPath(mixed $order): void {
 		$this->assertRefused(order: $order, pairs: [$this->encryptedPair()]);
 	}//end testASortEncryptedIsRefusedOnTheSequentialPath()

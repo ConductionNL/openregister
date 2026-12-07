@@ -96,7 +96,7 @@ class BsnDetectionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settingsWithTheDutchSet(),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

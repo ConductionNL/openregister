@@ -2609,254 +2609,6 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
 }
 `;
 
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): 404 with error 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 404",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 404",
-    "thrown": "Failed to upload configuration: HTTP error! status: 404",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): 500 without error 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 500",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 500",
-    "thrown": "Failed to upload configuration: HTTP error! status: 500",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): network failure 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Network down",
-    ],
-  ],
-  "outcome": {
-    "cause": "Network down",
-    "thrown": "Failed to upload configuration: Network down",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): ok null 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "srv",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "Server",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "response": "<response 200>",
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/v1/configurations",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "application": "",
-      "created": "",
-      "description": null,
-      "githubBranch": null,
-      "githubPath": null,
-      "githubRepo": null,
-      "id": "srv",
-      "lastSyncDate": null,
-      "localVersion": null,
-      "organisation": null,
-      "owner": "",
-      "registers": [],
-      "remoteVersion": null,
-      "schemas": [],
-      "sourceUrl": null,
-      "title": "Server",
-      "type": "",
-      "updated": "",
-      "version": null,
-    },
-  },
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): ok text 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): unreadable body 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Unexpected token",
-    ],
-  ],
-  "outcome": {
-    "cause": "Unexpected token",
-    "thrown": "Failed to upload configuration: Unexpected token",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
 exports[`admin store requests golden register.cleanRegisterForSave 1`] = `
 {
   "active": {
@@ -4271,240 +4023,6 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): u
 }
 `;
 
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): 404 with error 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "HTTP error! status: 404",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): 500 without error 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "HTTP error! status: 500",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): network failure 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Network down",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): ok null 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "created": "",
-        "groups": [],
-        "id": "srv",
-        "languages": [],
-        "quota": {
-          "bandwidth": null,
-          "groups": null,
-          "requests": null,
-          "storage": null,
-          "users": null,
-        },
-        "schemas": [],
-        "slug": "",
-        "source": "",
-        "tablePrefix": "",
-        "title": "Server",
-        "updated": "",
-        "usage": {
-          "bandwidth": 0,
-          "groups": 0,
-          "requests": 0,
-          "storage": 0,
-          "users": 0,
-        },
-      },
-      "response": "<response 200>",
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
-      {
-        "method": "GET",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/v1/schemas",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "registerItem": {
-      "created": "",
-      "groups": [],
-      "id": "srv",
-      "languages": [],
-      "quota": {
-        "bandwidth": null,
-        "groups": null,
-        "requests": null,
-        "storage": null,
-        "users": null,
-      },
-      "schemas": [],
-      "slug": "",
-      "source": "",
-      "tablePrefix": "",
-      "title": "Server",
-      "updated": "",
-      "usage": {
-        "bandwidth": 0,
-        "groups": 0,
-        "requests": 0,
-        "storage": 0,
-        "users": 0,
-      },
-    },
-  },
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): ok text 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): unreadable body 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Unexpected token",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/v1/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
 exports[`admin store requests golden schema.cleanSchemaForSave 1`] = `
 {
   "active": {
@@ -4734,6 +4252,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4783,6 +4303,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4885,6 +4407,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4934,6 +4458,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -5410,6 +4936,8 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
       "data": {
         "archive": {},
         "authorization": {},
+        "catalogue": null,
+        "classification": null,
         "configuration": {
           "allowFiles": false,
           "allowedTags": [],
@@ -5463,6 +4991,8 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],

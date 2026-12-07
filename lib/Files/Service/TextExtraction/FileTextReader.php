@@ -31,7 +31,7 @@ use OCP\Files\File;
 /**
  * Reads a file's text through the reader its type needs.
  *
- * @spec openspec/changes/a-file-text-read-for-consuming-apps/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 class FileTextReader implements FileTextReaderInterface {
 
@@ -81,7 +81,7 @@ class FileTextReader implements FileTextReaderInterface {
 	 *
 	 * @throws \Exception When the reader the type needs cannot read the file.
 	 *
-	 * @spec openspec/changes/a-file-text-read-for-consuming-apps/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function readFileText(File $file): ?string {
 		$mimeType  = strtolower((string)$file->getMimeType());

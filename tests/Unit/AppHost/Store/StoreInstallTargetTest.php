@@ -66,9 +66,9 @@ class StoreInstallTargetTest extends TestCase {
 	public function testTheManifestDeclaresThePropertyAndSchemas(): void {
 		$target = $this->worldStore()->installTarget;
 
-		$this->assertTrue(condition: $target->isDeclared());
-		$this->assertSame(expected: 'setting', actual: $target->property);
-		$this->assertSame(expected: ['larping_skill', 'condition'], actual: $target->schemas);
+		$this->assertTrue($target->isDeclared());
+		$this->assertSame('setting', $target->property);
+		$this->assertSame(['larping_skill', 'condition'], $target->schemas);
 	}//end testTheManifestDeclaresThePropertyAndSchemas()
 
 	/**
@@ -91,7 +91,7 @@ class StoreInstallTargetTest extends TestCase {
 			}
 
 			$manifest = StoreManifest::fromManifest(appId: 'larpinq', manifest: ['store' => $store]);
-			$this->assertFalse(condition: $manifest->installTarget->isDeclared(), message: json_encode(value: $block));
+			$this->assertFalse($manifest->installTarget->isDeclared(), json_encode(value: $block));
 		}
 	}//end testAnAbsentOrMalformedBlockDeclaresNoTarget()
 
@@ -101,13 +101,14 @@ class StoreInstallTargetTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyIdsAreWellFormedTargets(): void {
-		$this->assertTrue(condition: (new StoreInstallTarget())->isWellFormed(target: '0b6f1c3e-2c3a-4f7e-9d1a-5c2e8a1b4d6f'));
-		$this->assertTrue(condition: (new StoreInstallTarget())->isWellFormed(target: '42'));
-		$this->assertTrue(condition: (new StoreInstallTarget())->isWellFormed(target: 'aldmoor_valley'));
-		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: ''));
-		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: '../other'));
-		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: 'a?b=c'));
-		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: str_repeat(string: 'a', times: 65)));
+		$this->assertTrue((new StoreInstallTarget())->isWellFormed(target: '0b6f1c3e-2c3a-4f7e-9d1a-5c2e8a1b4d6f'));
+		$this->assertTrue((new StoreInstallTarget())->isWellFormed(target: '42'));
+		$this->assertTrue((new StoreInstallTarget())->isWellFormed(target: 'aldmoor_valley'));
+		$this->assertFalse((new StoreInstallTarget())->isWellFormed(target: ''));
+		$this->assertFalse((new StoreInstallTarget())->isWellFormed(target: '../other'));
+		$this->assertFalse((new StoreInstallTarget())->isWellFormed(target: 'a?b=c'));
+		$this->assertFalse((new StoreInstallTarget())->isWellFormed(target: "aldmoor_valley\n"));
+		$this->assertFalse((new StoreInstallTarget())->isWellFormed(target: str_repeat(string: 'a', times: 65)));
 	}//end testOnlyIdsAreWellFormedTargets()
 
 	/**
@@ -118,8 +119,8 @@ class StoreInstallTargetTest extends TestCase {
 	public function testAnUndeclaredTargetStampsNothing(): void {
 		$stamp = (new StoreInstallTarget())->stampFor(target: 'world-1');
 
-		$this->assertTrue(condition: $stamp->isEmpty());
-		$this->assertSame(expected: ['name' => 'x'], actual: $stamp->applyToObject(schema: 'larping_skill', object: ['name' => 'x']));
+		$this->assertTrue($stamp->isEmpty());
+		$this->assertSame(['name' => 'x'], $stamp->applyToObject(schema: 'larping_skill', object: ['name' => 'x']));
 	}//end testAnUndeclaredTargetStampsNothing()
 
 	/**
@@ -129,8 +130,8 @@ class StoreInstallTargetTest extends TestCase {
 	 */
 	public function testTheInstallerStampsEachObjectOfADeclaredSchema(): void {
 		$saved   = [];
-		$entity  = $this->createMock(originalClassName: ObjectEntity::class);
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$entity  = new ObjectEntity();
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			callback: static function (array $object) use (&$saved, $entity) {
 				$saved[] = $object;
@@ -140,8 +141,8 @@ class StoreInstallTargetTest extends TestCase {
 
 		$installer = new GenericStoreInstaller(
 			objectService: $objects,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$report = $installer->install(
@@ -155,10 +156,10 @@ class StoreInstallTargetTest extends TestCase {
 			target: 'world-1'
 		);
 
-		$this->assertTrue(condition: $report['success']);
-		$this->assertCount(expectedCount: 2, haystack: $saved);
-		$this->assertSame(expected: 'world-1', actual: $saved[0]['setting']);
-		$this->assertSame(expected: 'world-1', actual: $saved[1]['setting'], message: 'the chosen target wins over what the item carried');
+		$this->assertTrue($report['success']);
+		$this->assertCount(2, $saved);
+		$this->assertSame('world-1', $saved[0]['setting']);
+		$this->assertSame('world-1', $saved[1]['setting'], 'the chosen target wins over what the item carried');
 	}//end testTheInstallerStampsEachObjectOfADeclaredSchema()
 
 	/**
@@ -168,8 +169,8 @@ class StoreInstallTargetTest extends TestCase {
 	 */
 	public function testAnInstallWithoutATargetIsUnchanged(): void {
 		$saved   = [];
-		$entity  = $this->createMock(originalClassName: ObjectEntity::class);
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$entity  = new ObjectEntity();
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			callback: static function (array $object) use (&$saved, $entity) {
 				$saved[] = $object;
@@ -179,13 +180,13 @@ class StoreInstallTargetTest extends TestCase {
 
 		$installer = new GenericStoreInstaller(
 			objectService: $objects,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$installer->install(store: $this->worldStore(), item: ['components' => [['schema' => 'larping_skill', 'object' => ['name' => 'Herbalism']]]]);
 
-		$this->assertArrayNotHasKey(key: 'setting', array: $saved[0]);
+		$this->assertArrayNotHasKey('setting', $saved[0]);
 	}//end testAnInstallWithoutATargetIsUnchanged()
 
 	/**
@@ -209,11 +210,11 @@ class StoreInstallTargetTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: 'world-1', actual: $bundle['components']['objects'][0]['setting']);
-		$this->assertArrayNotHasKey(key: 'setting', array: $bundle['components']['objects'][1]);
-		$this->assertSame(expected: 'not an object', actual: $bundle['components']['objects'][2]);
-		$this->assertSame(expected: 'world-1', actual: $bundle['objects'][0]['setting']);
-		$this->assertSame(expected: ['version' => '1.0.0'], actual: $bundle['info']);
+		$this->assertSame('world-1', $bundle['components']['objects'][0]['setting']);
+		$this->assertArrayNotHasKey('setting', $bundle['components']['objects'][1]);
+		$this->assertSame('not an object', $bundle['components']['objects'][2]);
+		$this->assertSame('world-1', $bundle['objects'][0]['setting']);
+		$this->assertSame(['version' => '1.0.0'], $bundle['info']);
 	}//end testTheStampReachesBothObjectListsOfABundle()
 
 	/**
@@ -226,6 +227,6 @@ class StoreInstallTargetTest extends TestCase {
 
 		$stamp  = new BundleObjectStamp(property: 'setting', schemas: ['larping_skill'], value: '');
 
-		$this->assertSame(expected: $bundle, actual: $stamp->applyTo(bundle: $bundle));
+		$this->assertSame($bundle, $stamp->applyTo(bundle: $bundle));
 	}//end testAnEmptyStampLeavesTheBundleAlone()
 }//end class

@@ -294,7 +294,7 @@ describe('PermissionMatrix bulk role assignment', () => {
 		expect(wrapper.find('.bulk-actions').exists()).toBe(false)
 		wrapper.vm.toggleRegister(1)
 		await flushPromises()
-		expect(wrapper.find('.bulk-actions h4').text()).toBe('t:Bulk Role Assignment: Reg One')
+		expect(wrapper.find('.bulk-actions h4').text()).toBe('t:Bulk role assignment: Reg One')
 		const [roles, groups] = wrapper.find('.bulk-actions').findAllComponents({ name: 'NcSelect' })
 		expect(roles.vm.$attrs.options).toEqual([
 			{ label: 'viewer (read)', value: 'viewer' },

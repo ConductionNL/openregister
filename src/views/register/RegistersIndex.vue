@@ -34,7 +34,7 @@ import {
 			:schema="registerSchema"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Register')"
+			:addLabel="t('openregister', 'Add register')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"
@@ -82,7 +82,7 @@ import {
 					<template #icon>
 						<CloudUploadOutline :size="20" />
 					</template>
-					{{ t('openregister', 'Warmup Names Cache') }}
+					{{ t('openregister', 'Warmup names cache') }}
 				</NcActionButton>
 			</template>
 
@@ -184,18 +184,18 @@ import { timestampColumns } from '../indexPageOptions.js'
  */
 function cacheChangeText(oldSize, newSize) {
 	if (newSize > oldSize) {
-		return t('openregister', 'Cache grew from {old} to {new} entries.', {
+		return n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', newSize, {
 			old: oldSize,
 			new: newSize,
 		})
 	}
 	if (newSize < oldSize) {
-		return t('openregister', 'Cache shrunk from {old} to {new} entries.', {
+		return n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', newSize, {
 			old: oldSize,
 			new: newSize,
 		})
 	}
-	return t('openregister', 'Cache stayed the same at {size} entries.', {
+	return n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', newSize, {
 		size: newSize,
 	})
 }
@@ -264,7 +264,7 @@ function postNamesWarmup() {
  * @return {string} The reason
  */
 function failureText(error) {
-	return error.response?.data?.message || error.message || 'Unknown error'
+	return error.response?.data?.message || error.message || t('openregister', 'Unknown error')
 }
 
 /**
@@ -491,12 +491,12 @@ export default {
 		apiActions(register, selected) {
 			return [
 				{
-					label: t('openregister', 'View API Documentation'),
+					label: t('openregister', 'View API documentation'),
 					icon: ApiIcon,
 					run: selected(() => this.viewOasDoc(register)),
 				},
 				{
-					label: t('openregister', 'Download API Specification'),
+					label: t('openregister', 'Download API specification'),
 					icon: Download,
 					run: selected(() => this.downloadOas(register)),
 				},
@@ -517,7 +517,7 @@ export default {
 		 */
 		detailsAction(register) {
 			return {
-				label: t('openregister', 'View Details'),
+				label: t('openregister', 'View details'),
 				icon: InformationOutline,
 				run: () => this.viewRegisterDetails(register),
 			}

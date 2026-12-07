@@ -70,6 +70,7 @@ use RuntimeException;
 #[UsesClass(PermissionCheckOptions::class)]
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectFileAccessFailClosedTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */
@@ -115,7 +116,7 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function schemaSeven(): Schema {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemas->method('find')->with('7', [], false, false)->willReturn($schema);
 
 		return $schema;

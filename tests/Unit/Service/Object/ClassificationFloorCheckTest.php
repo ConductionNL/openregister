@@ -36,8 +36,17 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Object\ClassificationFloorCheck
  * @covers \OCA\OpenRegister\Service\Object\ObjectSaveChecks
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
  *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Exception\ValidationException
  */
 final class ClassificationFloorCheckTest extends TestCase {
 

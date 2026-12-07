@@ -77,6 +77,20 @@ final class RunFlowOperationTest extends TestCase {
 	private array $warnings = [];
 
 	/**
+	 * What listing the flows throws, when set.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $listFailure = null;
+
+	/**
+	 * What queueing a run throws, when set.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $queueFailure = null;
+
+	/**
 	 * Build the operation over the fixture.
 	 *
 	 * @return RunFlowOperation The operation.
@@ -89,11 +103,23 @@ final class RunFlowOperationTest extends TestCase {
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => '/' . $app . '/' . $file);
 
 		$mapper = $this->createMock(FlowMapperInterface::class);
-		$mapper->method('findAllFlows')->willReturnCallback(fn (): array => $this->flows);
+		$mapper->method('findAllFlows')->willReturnCallback(
+			function (): array {
+				if ($this->listFailure !== null) {
+					throw $this->listFailure;
+				}
+
+				return $this->flows;
+			}
+		);
 
 		$runner = $this->createMock(FlowRunServiceInterface::class);
 		$runner->method('queueRun')->willReturnCallback(
 			function (string $flowId, FlowRunQueueOptions $options) {
+				if ($this->queueFailure !== null) {
+					throw $this->queueFailure;
+				}
+
 				$this->queued[] = ['flowId' => $flowId, 'subject' => $options->subject, 'trigger' => $options->trigger, 'user' => $options->user];
 
 				return new \OCA\OpenRegister\Db\FlowRun();
@@ -208,6 +234,38 @@ final class RunFlowOperationTest extends TestCase {
 		$this->assertSame([], $this->queued);
 		$this->assertSame(['RunFlowOperation: flow "Intake" resolved to 2 flows; refusing to guess which one the rule meant.'], $this->warnings);
 	}//end testAnAmbiguousNameIsRefused()
+
+	/**
+	 * Flows that cannot be listed resolve nothing; the rule's flow is skipped with a warning.
+	 *
+	 * @return void
+	 */
+	public function testFlowsThatCannotBeListedQueueNothing(): void {
+		$this->listFailure = new \RuntimeException('table missing');
+		$this->fire(['Intake']);
+
+		$this->assertSame([], $this->queued);
+		$this->assertSame(['RunFlowOperation: could not resolve flow "Intake": table missing'], $this->warnings);
+	}//end testFlowsThatCannotBeListedQueueNothing()
+
+	/**
+	 * A run that cannot be queued is a warning, and the next rule still runs.
+	 *
+	 * @return void
+	 */
+	public function testARunThatCannotBeQueuedIsAWarning(): void {
+		$this->flows = [$this->flow('u-1', 'Intake'), $this->flow('u-2', 'Archive')];
+		$this->queueFailure = new \RuntimeException('queue full');
+		$this->fire(['Intake', 'Archive']);
+
+		$this->assertSame(
+			[
+				'RunFlowOperation: could not queue flow "Intake": queue full',
+				'RunFlowOperation: could not queue flow "Archive": queue full',
+			],
+			$this->warnings
+		);
+	}//end testARunThatCannotBeQueuedIsAWarning()
 
 	/**
 	 * A disabled or ownerless flow is not dispatched.

@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Sharing\PlatformSharePermissions;
 use OCP\Constants;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,9 +54,7 @@ final class PlatformSharePermissionsTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedBits
-	 */
+	#[DataProvider('refusedBits')]
 	public function testAMeaninglessBitIsRefusedNamingIt(int $bit, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

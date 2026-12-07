@@ -87,6 +87,20 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 
 	private int $nextTaskId = 1;
 
+	/**
+	 * Running-sequence duplicates the database reports regardless of what the migration wrote, when set.
+	 *
+	 * @var list<array<string, mixed>>|null
+	 */
+	private ?array $strayRunningRows = null;
+
+	/**
+	 * Enabled migrated tasks the database holds beyond the ones this run wrote.
+	 *
+	 * @var int
+	 */
+	private int $strayEnabledTasks = 0;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->chains = [
@@ -127,9 +141,9 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 			} elseif (str_contains($sql, 'approval_steps') === true) {
 				$rows = $this->steps;
 			} elseif (str_contains($sql, 'task_sequences') === true) {
-				$rows = $this->duplicateRunningRows();
+				$rows = ($this->strayRunningRows ?? $this->duplicateRunningRows());
 			} elseif (str_contains($sql, 'openregister_tasks') === true) {
-				$rows = [['n' => $this->enabledMigratedCount()]];
+				$rows = [['n' => $this->enabledMigratedCount() + $this->strayEnabledTasks]];
 			}
 
 			$result = $this->createMock(IResult::class);
@@ -300,6 +314,23 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 		self::assertSame(TaskSequence::STATUS_REJECTED, $sequenceB->getStatus(), 'a rejected set migrates terminal, never as work');
 	}//end testEveryInFlightApprovalSurvivesAtItsOrdinal()
 
+	/**
+	 * A chain every step of which was approved migrates as a completed sequence, not as running work.
+	 */
+	public function testAFullyApprovedChainMigratesAsACompletedSequence(): void {
+		foreach ([1 => 'clerks', 2 => 'managers', 3 => 'directors'] as $order => $role) {
+			$this->steps[] = ['id' => (10 + $order), 'chain_id' => 10, 'object_uuid' => 'obj-c', 'step_order' => $order, 'role' => $role, 'status' => 'approved', 'decided_by' => 'alice', 'comment' => null, 'decided_at' => '2026-08-03 09:00:00', 'created' => '2026-08-01 08:00:00', 'requester_id' => 'dirk', 'migrated_task_uuid' => null];
+		}
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		$sequenceC = $this->sequences[(string)$this->taskForStep(13)->getSequenceUuid()];
+		self::assertSame(TaskSequence::STATUS_COMPLETED, $sequenceC->getStatus());
+		foreach ([11, 12, 13] as $stepId) {
+			self::assertSame(Task::STATE_COMPLETED, $this->taskForStep($stepId)->getState());
+		}
+	}//end testAFullyApprovedChainMigratesAsACompletedSequence()
+
 	public function testADepartedDeciderKeepsItsRecordedIdentity(): void {
 		$this->step()->run($this->createMock(IOutput::class));
 
@@ -381,6 +412,34 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 		}
 	}//end testAnUnreconcilableStepFailsLoudlyNamingIt()
 
+	public function testTwoRunningSequencesForOneObjectFailTheMigrationNamingThem(): void {
+		$this->strayRunningRows = [['anchor_object_uuid' => 'obj-a', 'template_id' => 'submit-approval', 'n' => 2]];
+
+		try {
+			$this->step()->run($this->createMock(IOutput::class));
+			self::fail('the verification must stop the migration');
+		} catch (RuntimeException $failure) {
+			self::assertSame(
+				'Approval migration failed: object obj-a holds 2 running sequences for template submit-approval. The migration did NOT succeed.',
+				$failure->getMessage()
+			);
+		}
+	}//end testTwoRunningSequencesForOneObjectFailTheMigrationNamingThem()
+
+	public function testMoreEnabledTasksThanPendingStepsFailTheMigration(): void {
+		$this->strayEnabledTasks = 1;
+
+		try {
+			$this->step()->run($this->createMock(IOutput::class));
+			self::fail('the verification must stop the migration');
+		} catch (RuntimeException $failure) {
+			self::assertSame(
+				'Approval migration failed: 2 enabled migrated task(s) against 1 pending step(s). The migration did NOT succeed.',
+				$failure->getMessage()
+			);
+		}
+	}//end testMoreEnabledTasksThanPendingStepsFailTheMigration()
+
 	public function testAMissingLegacyTableMeansNothingToMigrate(): void {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willThrowException(new RuntimeException('no such table'));
@@ -393,4 +452,72 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 		);
 		$step->run($output);
 	}//end testAMissingLegacyTableMeansNothingToMigrate()
+	/**
+	 * A step whose task was never recorded (a run that stopped before marking it)
+	 * joins the sequence its already-migrated siblings opened, not a second one.
+	 *
+	 * @return void
+	 */
+	public function testAStepLeftUnmarkedByAnEarlierRunJoinsItsSiblingsSequence(): void {
+		$this->step()->run($this->createMock(IOutput::class));
+		$sequenceA = (string)$this->taskForStep(2)->getSequenceUuid();
+		$this->steps[2]['migrated_task_uuid'] = null;
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		self::assertCount(2, $this->sequences, 'no second sequence for obj-a');
+		self::assertSame($sequenceA, (string)$this->taskForStep(3)->getSequenceUuid(), 'step 3 joins the recovered sequence');
+		self::assertSame(3, $this->taskForStep(3)->getSequencePosition());
+	}//end testAStepLeftUnmarkedByAnEarlierRunJoinsItsSiblingsSequence()
+
+	/**
+	 * A set with nothing open and not everything approved closes as terminated.
+	 *
+	 * @return void
+	 */
+	public function testASetWithNothingOpenAndNotAllApprovedClosesAsTerminated(): void {
+		$this->steps[] = ['id' => 21, 'chain_id' => 10, 'object_uuid' => 'obj-d', 'step_order' => 1, 'role' => 'clerks', 'status' => 'approved', 'decided_by' => 'alice', 'comment' => null, 'decided_at' => '2026-08-03 09:00:00', 'created' => '2026-08-01 08:00:00', 'requester_id' => 'dirk', 'migrated_task_uuid' => null];
+		$this->steps[] = ['id' => 22, 'chain_id' => 10, 'object_uuid' => 'obj-d', 'step_order' => 2, 'role' => 'managers', 'status' => 'expired', 'decided_by' => null, 'comment' => null, 'decided_at' => null, 'created' => '2026-08-01 08:00:00', 'requester_id' => 'dirk', 'migrated_task_uuid' => null];
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		$sequenceD = $this->sequences[(string)$this->taskForStep(21)->getSequenceUuid()];
+		self::assertSame(TaskSequence::STATUS_TERMINATED, $sequenceD->getStatus());
+		self::assertSame('terminated', $sequenceD->getOutcome());
+		self::assertNotNull($sequenceD->getClosedAt(), 'a terminated sequence is closed, never left running');
+	}//end testASetWithNothingOpenAndNotAllApprovedClosesAsTerminated()
+
+	/**
+	 * A set without any recorded requester migrates with no requester rather than an empty one.
+	 *
+	 * @return void
+	 */
+	public function testASetWithoutARecordedRequesterMigratesWithoutOne(): void {
+		$this->steps[3]['requester_id'] = '  ';
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		$rejected = $this->taskForStep(4);
+		self::assertNull($this->sequences[(string)$rejected->getSequenceUuid()]->getRequesterId());
+		self::assertNull($rejected->getRequester());
+		self::assertSame('bob', $this->taskForStep(2)->getRequester(), 'the other set keeps its requester');
+	}//end testASetWithoutARecordedRequesterMigratesWithoutOne()
+
+	/**
+	 * An empty creation time and an unparsable decision time read as no time, not as a failure.
+	 *
+	 * @return void
+	 */
+	public function testEmptyAndUnparsableTimesReadAsNoTime(): void {
+		$this->steps[3]['created'] = '';
+		$this->steps[3]['decided_at'] = 'not a date';
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		$rejected = $this->taskForStep(4);
+		self::assertNull($rejected->getCreated());
+		self::assertNull($rejected->getCompletedAt());
+		self::assertSame('ghost-user', $rejected->getCompletedBy(), 'the decider survives a missing decision time');
+		self::assertNotNull($this->sequences[(string)$rejected->getSequenceUuid()]->getOpenedAt(), 'the sequence opens now when no creation time is known');
+	}//end testEmptyAndUnparsableTimesReadAsNoTime()
 }//end class

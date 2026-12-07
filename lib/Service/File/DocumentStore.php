@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Owns the document store root and describes the storage it is on.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStore {
 
@@ -78,7 +78,7 @@ class DocumentStore {
 	 * @param IAppConfig  $appConfig  Holds `document_store_root`.
 	 * @param IRootFolder $rootFolder Reaches the openregister account's home.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -94,7 +94,7 @@ class DocumentStore {
 	 *
 	 * @return bool True once the move has left no managed folder behind.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function movedIntoTheAccount(): bool {
 		return $this->appConfig->getValueBool('openregister', self::MOVE_DONE_KEY, false);
@@ -107,7 +107,7 @@ class DocumentStore {
 	 *
 	 * @return string The root, without leading or trailing slashes.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function root(): string {
 		$root = trim($this->appConfig->getValueString('openregister', self::ROOT_KEY, self::DEFAULT_ROOT), " \t/");
@@ -125,7 +125,7 @@ class DocumentStore {
 	 *
 	 * @throws RuntimeException When the root exists and is not a folder.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rootFolder(): Folder {
 		$home = $this->home();
@@ -152,23 +152,22 @@ class DocumentStore {
 	 *
 	 * @return array{root: string, storageId: string, backend: string, backendName: string, mountPoint: string, separate: bool, freeBytes: int|null}
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function describe(): array {
 		$folder = $this->rootFolder();
 		$storage = $folder->getStorage();
 		$mount = $folder->getMountPoint();
+		$storageId = (string)$storage->getId();
+		$onObjectStore = str_starts_with($storageId, self::OBJECT_STORE_PREFIX);
 
 		return [
 			'root' => $this->root(),
-			'storageId' => (string)$storage->getId(),
-			'backend' => self::backend(
-				mountType: (string)$mount->getMountType(),
-				objectStore: str_starts_with((string)$storage->getId(), self::OBJECT_STORE_PREFIX)
-			),
+			'storageId' => $storageId,
+			'backend' => self::backend(mountType: (string)$mount->getMountType(), objectStore: $onObjectStore),
 			'backendName' => self::shortName(class: get_class($storage)),
 			'mountPoint' => (string)$mount->getMountPoint(),
-			'separate' => ((string)$storage->getId() !== (string)$this->home()->getStorage()->getId()),
+			'separate' => ($storageId !== (string)$this->home()->getStorage()->getId()),
 			'freeBytes' => self::freeBytes(node: $folder),
 		];
 	}//end describe()

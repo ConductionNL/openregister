@@ -123,6 +123,13 @@ class ComputedFieldHandler {
 	private ?Environment $twig = null;
 
 	/**
+	 * The loader the Twig environment renders from; render() adds each expression to it.
+	 *
+	 * @var ArrayLoader|null
+	 */
+	private ?ArrayLoader $loader = null;
+
+	/**
 	 * The fields in a dependency cycle, memoised per schema definition.
 	 *
 	 * @var array<string, array<string, true>>
@@ -175,7 +182,8 @@ class ComputedFieldHandler {
 		}
 
 		// Autoescape disabled: see the docblock.
-		$this->twig = new Environment(new ArrayLoader(), ['autoescape' => false]);
+		$this->loader = new ArrayLoader();
+		$this->twig = new Environment($this->loader, ['autoescape' => false]);
 
 		// Add the mapping extension for custom filters and functions.
 		$this->mappingTwig->installOn(twig: $this->twig);
@@ -410,13 +418,7 @@ class ComputedFieldHandler {
 	private function render(ComputedExpression $computed, array $context): string {
 		$name = $computed->templateName();
 		$twig = $this->getTwig();
-
-		/*
-		 * @var \Twig\Loader\ArrayLoader $loader
-		 */
-
-		$loader = $twig->getLoader();
-		$loader->setTemplate($name, $computed->expression);
+		$this->loader?->setTemplate($name, $computed->expression);
 
 		return trim($twig->render($name, $context));
 	}//end render()

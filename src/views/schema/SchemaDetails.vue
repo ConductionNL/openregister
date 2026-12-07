@@ -10,15 +10,15 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 		<!-- Loading and error states -->
 		<div v-if="dashboardStore.loading" class="error">
 			<NcEmptyContent
-				name="Loading"
-				description="Loading schema statistics...">
+				:name="t('openregister', 'Loading…')"
+				:description="t('openregister', 'Loading schema statistics…')">
 				<template #icon>
 					<NcLoadingIcon :size="64" />
 				</template>
 			</NcEmptyContent>
 		</div>
 		<div v-else-if="dashboardStore.error" class="error">
-			<NcEmptyContent name="Error" :description="dashboardStore.error">
+			<NcEmptyContent :name="t('openregister', 'Error')" :description="dashboardStore.error">
 				<template #icon>
 					<AlertCircle :size="64" />
 				</template>
@@ -61,7 +61,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<PlusCircleOutline />
 							</template>
-							{{ t('openregister', 'Add Property') }}
+							{{ t('openregister', 'Add property') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -221,7 +221,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 
 				<!-- Schema Statistics -->
 				<div v-if="schemaStats" class="statsContainer">
-					<h3>{{ t('openregister', 'Schema Statistics') }}</h3>
+					<h3>{{ t('openregister', 'Schema statistics') }}</h3>
 					<table class="statisticsTable schemaStats">
 						<thead>
 							<tr>
@@ -284,7 +284,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 				<DetailChartGrid
 					:chartData="dashboardStore.chartData"
 					distributionKey="objectsByRegister"
-					distributionTitle="Objects by Register"
+					distributionTitle="Objects by register"
 					:auditOptions="auditTrailChartOptions"
 					:distributionOptions="registerChartOptions"
 					:sizeOptions="sizeChartOptions" />
@@ -330,9 +330,9 @@ import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
 import { catalogueRows } from '../../services/schemaCatalogue.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from '../register/detailChartOptions.js'
 
 export default {
@@ -398,7 +398,7 @@ export default {
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData?.auditTrailActions?.labels || [],
 				'light',
 			)
@@ -423,7 +423,7 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData?.objectsBySize?.labels || [],
 			)
 		},

@@ -20,7 +20,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -146,6 +146,10 @@ class LifecycleStateValidatorGoldenTest extends TestCase {
 					),
 				],
 			],
+			'state name list' => ['annotation' => ['states' => ['open', 'closed']]],
+			'state name list outside enum' => ['annotation' => ['states' => ['open', 'gone']]],
+			'state name list without enum set' => ['annotation' => ['states' => ['open', 'gone']], 'enumSet' => null],
+			'state name list with a non-name' => ['annotation' => ['states' => ['open', 5]]],
 			'two states in order' => ['annotation' => ['states' => ['closed' => ['entry' => ['var' => 'zip']], 'gone' => [], 'open' => 'x']]],
 		];
 

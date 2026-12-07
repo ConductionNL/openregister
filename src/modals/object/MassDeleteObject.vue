@@ -15,7 +15,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 			)
 		"
 		stepClass="delete-step"
-		:title="t('openregister', 'Confirm Object Deletion')"
+		:title="t('openregister', 'Confirm object deletion')"
 		:objects="selectedObjects"
 		:emptyDescription="
 			t('openregister', 'No objects are currently selected for deletion.')

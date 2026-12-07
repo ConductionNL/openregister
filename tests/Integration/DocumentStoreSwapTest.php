@@ -69,7 +69,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * The swap scenario of REQ-RDS-005, end to end.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
+ * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
  */
 class DocumentStoreSwapTest extends TestCase {
 
@@ -235,7 +235,7 @@ class DocumentStoreSwapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
+	 * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
 	 */
 	public function testTheStoreIsSwappedAndNothingAReaderHoldsBreaks(): void {
 		// GIVEN a published file with an earlier version and a tag in a register on the default store.
@@ -337,7 +337,7 @@ class DocumentStoreSwapTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['title' => 'Swapped ' . $this->suffix]);
 		$entity->setOwner($this->officer?->getUID());
-		$object = $mapper->insertObjectEntity($entity, $register, $schema, false);
+		$object = $mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		return [$register, $schema, $object];
 	}//end objectInANewRegister()

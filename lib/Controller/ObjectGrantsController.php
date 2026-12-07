@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Rbac\GrantRowsQuery;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -129,7 +129,7 @@ class ObjectGrantsController extends Controller {
 	private function indexForObject(ObjectRef $ref, ?string $principalTypes = null): JSONResponse {
 		$object = $this->gate->resolve(ref: $ref);
 		if ($object === null) {
-			return ObjectSharingEndpoint::notFound();
+			return HiddenObjectAnswer::notFound();
 		}
 
 		if ($this->gate->mayReadGrants(object: $object) === false) {

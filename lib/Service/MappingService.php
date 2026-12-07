@@ -101,11 +101,11 @@ class MappingService implements MappingServiceInterface {
 	];
 
 	/**
-	 * Twig templating environment
+	 * Twig templating environment, built on first use by twig().
 	 *
-	 * @var Environment
+	 * @var Environment|null
 	 */
-	private Environment $twig;
+	private ?Environment $twig = null;
 
 	/**
 	 * In-memory cache for compiled Twig templates, keyed by template string hash
@@ -151,7 +151,6 @@ class MappingService implements MappingServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?IEventDispatcher $events = null,
 	) {
-		$this->twig         = $this->createTwig();
 		$this->mappingCache = $this->createMappingCache(cacheFactory: $cacheFactory);
 	}//end __construct()
 
@@ -165,6 +164,21 @@ class MappingService implements MappingServiceInterface {
 	 * lookups its contract service — are collected BEFORE the sandbox policy
 	 * is built, because a contributed function that is not allowlisted fails
 	 * as "unknown function" inside a mapping, nowhere near its registration.
+	 *
+	 * @return Environment The sandboxed environment.
+	 */
+	private function twig(): Environment {
+		// Built lazily: createTwig() dispatches RegisterMappingFunctionsEvent, and a listener
+		// that resolves services depending on this one would otherwise recurse during construction.
+		if ($this->twig === null) {
+			$this->twig = $this->createTwig();
+		}
+
+		return $this->twig;
+	}//end twig()
+
+	/**
+	 * Build the sandboxed environment with the built-in and contributed functions.
 	 *
 	 * @return Environment The sandboxed environment.
 	 */
@@ -282,7 +296,7 @@ class MappingService implements MappingServiceInterface {
 	 *
 	 * @throws \Twig\Error\Error When the template does not parse or render
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
 	 */
 	public function renderTemplateString(string $template, array $context = []): string {
 		return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($context));
@@ -772,7 +786,7 @@ class MappingService implements MappingServiceInterface {
 		$cacheKey = hash('sha256', $templateString);
 
 		if (isset($this->templateCache[$cacheKey]) === false) {
-			$this->templateCache[$cacheKey] = $this->twig->createTemplate($templateString);
+			$this->templateCache[$cacheKey] = $this->twig()->createTemplate($templateString);
 		}
 
 		return $this->templateCache[$cacheKey];
@@ -873,7 +887,7 @@ class MappingService implements MappingServiceInterface {
 	 * @return array{functions: array<int, \Twig\TwigFunction>, names: array<int, string>}
 	 *                                                                                     The contributed functions and the names to allowlist.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
 		if ($this->events === null) {

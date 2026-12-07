@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -124,9 +125,45 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 			request: $request,
 			objects: $this->objects,
 			schemas: $schemas,
-			gate: new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class)),
+			container: new OneServiceContainer(PlatformShareGate::class, new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class))),
 			logger: $this->createMock(LoggerInterface::class)
 		);
+	}
+
+	public function testAShareOutsideThePlatformApiNeverBuildsTheGate(): void {
+		$request = $this->createMock(\OCP\IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/files_sharing/api/v1/shares');
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$listener = new PlatformShareRoutingListener(
+			request: $request,
+			objects: $this->objects,
+			schemas: $this->createMock(SchemaMapperInterface::class),
+			container: $container,
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$event = $this->createMock(\OCP\Share\Events\BeforeShareCreatedEvent::class);
+		$event->expects($this->never())->method('setError');
+
+		$listener->handle($event);
+	}
+
+	public function testAnUnreadableRequestPathIsNotThePlatformApi(): void {
+		$request = $this->createMock(\OCP\IRequest::class);
+		$request->method('getPathInfo')->willThrowException(new \RuntimeException('no path info'));
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$listener = new PlatformShareRoutingListener(
+			request: $request,
+			objects: $this->objects,
+			schemas: $this->createMock(SchemaMapperInterface::class),
+			container: $container,
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$event = $this->createMock(\OCP\Share\Events\BeforeShareCreatedEvent::class);
+		$event->expects($this->never())->method('setError');
+
+		$listener->handle($event);
 	}
 
 	private function folder(string $name, int $id = self::FOLDER_ID): Folder {

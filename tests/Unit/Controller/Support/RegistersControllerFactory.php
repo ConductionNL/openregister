@@ -94,10 +94,10 @@ final class RegistersControllerFactory {
 					oasService: $oasService,
 					container: $container,
 				),
-				transfer: new \OCA\OpenRegister\Controller\Support\ObjectTransfer(
+				transfer: \OCA\OpenRegister\Controller\Support\LazyObjectTransfer::holding(transfer: new \OCA\OpenRegister\Controller\Support\ObjectTransfer(
 					exportService: $exportService,
 					importService: $importService,
-				),
+				)),
 			),
 		];
 	}

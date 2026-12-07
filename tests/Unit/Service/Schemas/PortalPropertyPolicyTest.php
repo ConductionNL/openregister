@@ -60,12 +60,12 @@ class PortalPropertyPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLevelOfAPropertyDefaultsToNone(): void {
-		$this->assertSame(expected: 'none', actual: PortalPropertyPolicy::levelOf(definition: ['type' => 'string']));
-		$this->assertSame(expected: 'none', actual: PortalPropertyPolicy::levelOf(definition: ['portal' => 'none']));
-		$this->assertSame(expected: 'none', actual: PortalPropertyPolicy::levelOf(definition: ['portal' => 'write']));
-		$this->assertSame(expected: 'none', actual: PortalPropertyPolicy::levelOf(definition: null));
-		$this->assertSame(expected: 'read', actual: PortalPropertyPolicy::levelOf(definition: ['portal' => 'read']));
-		$this->assertSame(expected: 'edit', actual: PortalPropertyPolicy::levelOf(definition: ['portal' => ' EDIT ']));
+		$this->assertSame('none', PortalPropertyPolicy::levelOf(definition: ['type' => 'string']));
+		$this->assertSame('none', PortalPropertyPolicy::levelOf(definition: ['portal' => 'none']));
+		$this->assertSame('none', PortalPropertyPolicy::levelOf(definition: ['portal' => 'write']));
+		$this->assertSame('none', PortalPropertyPolicy::levelOf(definition: null));
+		$this->assertSame('read', PortalPropertyPolicy::levelOf(definition: ['portal' => 'read']));
+		$this->assertSame('edit', PortalPropertyPolicy::levelOf(definition: ['portal' => ' EDIT ']));
 	}//end testTheLevelOfAPropertyDefaultsToNone()
 
 	/**
@@ -86,8 +86,8 @@ class PortalPropertyPolicyTest extends TestCase {
 		];
 
 		$this->assertSame(
-			expected: ['id' => 'case-1', 'subject' => 'Bin not collected', 'phone' => '0612345678', '@self' => ['id' => 'case-1']],
-			actual: (new PortalPropertyPolicy())->readable(properties: $props, object: $object)
+			['id' => 'case-1', 'subject' => 'Bin not collected', 'phone' => '0612345678', '@self' => ['id' => 'case-1']],
+			(new PortalPropertyPolicy())->readable(properties: $props, object: $object)
 		);
 	}//end testAnInternalNoteStaysOffThePortal()
 
@@ -102,13 +102,13 @@ class PortalPropertyPolicyTest extends TestCase {
 		$stored = ['subject' => 'Bin not collected', 'phone' => '0612345678', 'internalNote' => 'caller was rude'];
 
 		$this->assertSame(
-			expected: ['subject'],
-			actual: $policy->refusedChanges(properties: $props, incoming: ['subject' => 'changed'], existing: $stored)
+			['subject'],
+			$policy->refusedChanges(properties: $props, incoming: ['subject' => 'changed'], existing: $stored)
 		);
-		$this->assertSame(expected: [], actual: $policy->refusedChanges(properties: $props, incoming: ['phone' => '0699999999'], existing: $stored));
+		$this->assertSame([], $policy->refusedChanges(properties: $props, incoming: ['phone' => '0699999999'], existing: $stored));
 		$this->assertSame(
-			expected: ['subject', 'internalNote'],
-			actual: $policy->refusedChanges(properties: $props, incoming: ['phone' => '1', 'subject' => 'x', 'internalNote' => 'y'], existing: $stored)
+			['subject', 'internalNote'],
+			$policy->refusedChanges(properties: $props, incoming: ['phone' => '1', 'subject' => 'x', 'internalNote' => 'y'], existing: $stored)
 		);
 	}//end testTheResidentChangesOnlyWhatTheyMayChange()
 
@@ -121,8 +121,8 @@ class PortalPropertyPolicyTest extends TestCase {
 		$stored = ['subject' => 'Bin not collected', 'phone' => '0612345678'];
 
 		$this->assertSame(
-			expected: [],
-			actual: (new PortalPropertyPolicy())->refusedChanges(
+			[],
+			(new PortalPropertyPolicy())->refusedChanges(
 				properties: $this->caseSchema()->getProperties(),
 				incoming: ['subject' => 'Bin not collected', 'phone' => '1', '_extend' => ['x'], '@self' => ['status' => 'x'], 'id' => 'case-1'],
 				existing: $stored
@@ -140,10 +140,10 @@ class PortalPropertyPolicyTest extends TestCase {
 		$policy = new PortalPropertyPolicy();
 
 		$this->assertSame(
-			expected: ['subject'],
-			actual: $policy->refusedChanges(properties: $props, incoming: ['subject' => 'new', 'phone' => '1'], existing: null)
+			['subject'],
+			$policy->refusedChanges(properties: $props, incoming: ['subject' => 'new', 'phone' => '1'], existing: null)
 		);
-		$this->assertSame(expected: [], actual: $policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: null));
+		$this->assertSame([], $policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: null));
 	}//end testACreateMaySetOnlyEditableProperties()
 
 	/**
@@ -157,16 +157,16 @@ class PortalPropertyPolicyTest extends TestCase {
 		$stored = ['subject' => 'Bin not collected', 'phone' => '0612345678', 'internalNote' => 'caller was rude'];
 
 		$this->assertSame(
-			expected: ['subject', 'internalNote'],
-			actual: $policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored, replace: true)
+			['subject', 'internalNote'],
+			$policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored, replace: true)
 		);
 		$this->assertSame(
-			expected: [],
-			actual: $policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored, replace: false)
+			[],
+			$policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored, replace: false)
 		);
 		$this->assertSame(
-			expected: [],
-			actual: $policy->refusedChanges(properties: $props, incoming: $stored + ['phone' => '1'], existing: $stored, replace: true)
+			[],
+			$policy->refusedChanges(properties: $props, incoming: $stored + ['phone' => '1'], existing: $stored, replace: true)
 		);
 	}//end testAReplaceThatDropsAStoredValueIsAChange()
 
@@ -179,8 +179,8 @@ class PortalPropertyPolicyTest extends TestCase {
 		$properties = ['address' => ['type' => 'object', 'portal' => 'read']];
 
 		$this->assertSame(
-			expected: [],
-			actual: (new PortalPropertyPolicy())->refusedChanges(
+			[],
+			(new PortalPropertyPolicy())->refusedChanges(
 				properties: $properties,
 				incoming: ['address' => ['city' => 'Utrecht', 'street' => 'Plein']],
 				existing: ['address' => ['street' => 'Plein', 'city' => 'Utrecht']]

@@ -154,6 +154,40 @@ class FlowLifecycleGuard {
 	}//end refusePublishOnDeadEnd()
 
 	/**
+	 * Refuse to publish a graph with a step the preflight blocks.
+	 *
+	 * A draft stays saveable with such a step (an author may save half-done
+	 * work); the published version is what runs, so it must be runnable. For
+	 * example a decision-table step whose `tableRef` names no stored table.
+	 *
+	 * @param string               $flowId The flow.
+	 * @param array<string, mixed> $graph  The nodes and edges being published.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowLifecycleRefused When the graph has a blocking finding.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md
+	 */
+	public function refusePublishOnBlockingFindings(string $flowId, array $graph): void {
+		$flow     = ['nodes' => (array)($graph['nodes'] ?? []), 'edges' => (array)($graph['edges'] ?? [])];
+		$blocking = ($this->preflight->inspect(flow: $flow)['blocking'] ?? []);
+		if ($blocking === []) {
+			return;
+		}
+
+		$this->refuse(
+			refusal: new FlowLifecycleRefused(
+				reason: FlowLifecycleRefused::REASON_BLOCKING_FINDINGS,
+				flowId: $flowId,
+				state: FlowVersion::STATUS_DRAFT,
+				detail: $this->preflight->describe(flow: $flowId, blocking: $blocking)
+			)
+		);
+
+	}//end refusePublishOnBlockingFindings()
+
+	/**
 	 * Log the refusal, then throw it.
 	 *
 	 * Both, always. The throw is what stops the transition; the log is what

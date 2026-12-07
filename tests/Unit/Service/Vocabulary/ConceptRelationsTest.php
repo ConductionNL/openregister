@@ -131,4 +131,27 @@ class ConceptRelationsTest extends TestCase {
 		$this->assertCount(2, $fresh);
 
 	}//end testUnseenChildrenIsAList()
+
+	/**
+	 * A concept linked by the other concept's object uuid is under it, as one
+	 * linked by uri is: a concept saved through the objects API stores the uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	public function testABroaderLinkByObjectUuidReachesTheConcept(): void {
+		$relations = new ConceptRelations(
+			conceptsByUri: [
+				'urn:vergunning' => ['uri' => 'urn:vergunning', '@uuid' => 'uuid-vergunning'],
+				'urn:kap' => ['uri' => 'urn:kap', '@uuid' => 'uuid-kap', 'broader' => ['uuid-vergunning']],
+				'urn:bouw' => ['uri' => 'urn:bouw', '@uuid' => 'uuid-bouw', 'broader' => ['urn:vergunning']],
+			]
+		);
+
+		$under = $relations->narrowerOf(uri: 'urn:vergunning');
+		sort($under);
+		$this->assertSame(['urn:bouw', 'urn:kap'], $under);
+		$this->assertSame([], $relations->narrowerOf(uri: 'urn:kap'));
+	}//end testABroaderLinkByObjectUuidReachesTheConcept()
 }//end class

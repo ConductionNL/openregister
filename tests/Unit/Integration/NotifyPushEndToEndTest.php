@@ -12,7 +12,7 @@
  * be resolved from the container).
  *
  * @category Test
- * @package  Unit\Integration
+ * @package  OCA\OpenRegister\Tests\Unit\Integration
  *
  * @author    Conduction Development Team <dev@conductio.nl>
  * @copyright 2024 Conduction B.V.
@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Integration;
+namespace OCA\OpenRegister\Tests\Unit\Integration;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -110,10 +110,8 @@ class NotifyPushEndToEndTest extends TestCase {
 		 */
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		// Register::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$register = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$register->method('getSlug')->willReturn('e2e-register');
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setSlug('e2e-register');
 		$registerMapper->method('find')->willReturn($register);
 
 		/*
@@ -121,10 +119,8 @@ class NotifyPushEndToEndTest extends TestCase {
 		 */
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		// Schema::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$schema = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getSlug')->willReturn('e2e-schema');
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setSlug('e2e-schema');
 		$schemaMapper->method('find')->willReturn($schema);
 
 		NotifyPushListener::resetStaticState();

@@ -61,6 +61,10 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
  */
 class AutoTransitionSelectorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/auto-transition-golden.json';

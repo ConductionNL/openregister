@@ -42,6 +42,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Flow\FlowMessagingChannels;
@@ -88,6 +89,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
  * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
  * @uses \OCA\OpenRegister\Service\Flow\MessageSend
  * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
  */
 class FlowMessagingServiceGoldenTest extends TestCase {
 
@@ -170,9 +172,8 @@ class FlowMessagingServiceGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testSendMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 

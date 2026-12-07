@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  * @uses   \OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class EntityRelationDecisionTest extends TestCase {
 

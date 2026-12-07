@@ -28,6 +28,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\OpenRegister\Db\Source
  * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class SourceHydrateGoldenTest extends TestCase {
 

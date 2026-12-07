@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Survey\SurveyRules;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
 class SurveyInvitationsTest extends TestCase {
 
 	/**
@@ -332,9 +334,8 @@ class SurveyInvitationsTest extends TestCase {
 	 * @param string                  $reason  A fragment of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unsendable
 	 */
+	#[DataProvider('unsendable')]
 	public function testAnUnsendableRequestIsRefusedBeforeAnyWrite(SurveyInvitationRequest $request, string $reason): void {
 		$this->links->expects($this->never())->method('mintObjectLink');
 

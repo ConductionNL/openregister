@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Configuration;
 /**
  * The outcome of one seed run, as the repair step reports it.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 interface SeedOutcomeInterface {
 
@@ -37,7 +37,7 @@ interface SeedOutcomeInterface {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function status(): string;
 
@@ -46,7 +46,7 @@ interface SeedOutcomeInterface {
 	 *
 	 * @return string The summary.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function summary(): string;
 
@@ -55,7 +55,7 @@ interface SeedOutcomeInterface {
 	 *
 	 * @return list<array{file: string, entity: string, slug: string, reason: string}>
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function failures(): array;
 }//end interface

@@ -5,14 +5,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
-		name="Analyze Schema Properties"
+	<CnDialog
+		:name="t('openregister', 'Analyze schema properties')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
 			<p>
-				Schema successfully updated with
-				{{ selectedProperties.length }} properties
+				{{ t('openregister', 'Schema successfully updated') }}.
+				{{ t('openregister', 'Properties') }}: {{ selectedProperties.length }}
 			</p>
 		</NcNoteCard>
 
@@ -114,7 +114,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<template #icon>
 						<DatabaseSearch :size="20" />
 					</template>
-					Analyze Objects
+					{{ t('openregister', 'Analyze objects') }}
 				</NcButton>
 
 				<NcButton
@@ -124,19 +124,19 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<template #icon>
 						<Refresh :size="20" />
 					</template>
-					Re-analyze
+					{{ t('openregister', 'Re-analyze') }}
 				</NcButton>
 			</div>
 
 			<!-- Discovered Properties -->
 			<div v-if="explorationData && !loading" class="discovered-properties">
-				<h3>{{ t('openregister', 'Discovered Properties') }}</h3>
+				<h3>{{ t('openregister', 'Discovered properties') }}</h3>
 
 				<!-- Filter Controls -->
 				<div class="property-filters">
 					<div class="filter-section">
 						<label class="filter-label">{{
-							t('openregister', 'Filter Properties')
+							t('openregister', 'Filter properties')
 						}}</label>
 						<NcTextField
 							v-model="propertyFilter"
@@ -150,21 +150,21 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 					<div class="filter-section">
 						<label class="filter-label">{{
-							t('openregister', 'Confidence Level')
+							t('openregister', 'Confidence level')
 						}}</label>
 						<NcSelect
 							v-model="confidenceFilter"
-							inputLabel="Confidence Filter"
+							:inputLabel="t('openregister', 'Confidence level')"
 							:options="confidenceFilterOptions" />
 					</div>
 
 					<div class="filter-section">
 						<label class="filter-label">{{
-							t('openregister', 'Property Type')
+							t('openregister', 'Property type')
 						}}</label>
 						<NcSelect
 							v-model="typeFilter"
-							inputLabel="Type Filter"
+							:inputLabel="t('openregister', 'Property type')"
 							:options="typeFilterOptions" />
 					</div>
 				</div>
@@ -223,7 +223,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 												!== 'existing'
 										"
 										class="new-property-status">
-										{{ t('openregister', 'New Property') }}
+										{{ t('openregister', 'New property') }}
 									</span>
 									<!-- Existing Property Improvement Status -->
 									<span
@@ -232,7 +232,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 											=== 'existing'
 										"
 										class="improvement-status">
-										{{ t('openregister', 'Improved Property') }}
+										{{ t('openregister', 'Improved property') }}
 									</span>
 									<!-- Issues Badge -->
 									<span
@@ -242,7 +242,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										"
 										class="issues-badge">
 										{{
-											t('openregister', '{count} issues', {
+											n('openregister', '{count} issue', '{count} issues', suggestion.issues.length, {
 												count: suggestion.issues.length,
 											})
 										}}
@@ -268,7 +268,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						<div class="property-details">
 							<div class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Recommended Type:')
+									t('openregister', 'Recommended type:')
 								}}</span>
 								<span class="detail-value">{{
 									suggestion.recommended_type
@@ -279,7 +279,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								v-if="suggestion.detected_format"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Detected Format:')
+									t('openregister', 'Detected format:')
 								}}</span>
 								<span class="detail-value format-badge">{{
 									suggestion.detected_format
@@ -293,7 +293,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Type Variations:')
+									t('openregister', 'Type variations:')
 								}}</span>
 								<span class="detail-value">{{
 									suggestion.type_variations.join(', ')
@@ -302,7 +302,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 							<div v-if="suggestion.numeric_range" class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Numeric Range:')
+									t('openregister', 'Numeric range:')
 								}}</span>
 								<span class="detail-value"
 									>{{ suggestion.numeric_range.min }} -
@@ -319,18 +319,18 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Length Range:')
+									t('openregister', 'Length range:')
 								}}</span>
 								<span class="detail-value"
 									>{{ suggestion.min_length }} -
-									{{ suggestion.max_length }} characters</span
+									{{ suggestion.max_length }}</span
 								>
 							</div>
 							<div
 								v-else-if="suggestion.max_length > 0"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Max Length:')
+									t('openregister', 'Max length:')
 								}}</span>
 								<span class="detail-value">{{
 									suggestion.max_length
@@ -376,7 +376,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Current Type:')
+									t('openregister', 'Current type:')
 								}}</span>
 								<span class="detail-value type-warning">{{
 									suggestion.current_type
@@ -392,7 +392,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								&& suggestion.issues.length > 0
 							"
 							class="improvement-details">
-							<h5>{{ t('openregister', 'Detected Issues:') }}</h5>
+							<h5>{{ t('openregister', 'Detected issues:') }}</h5>
 							<div class="issues-list">
 								<div
 									v-for="(issue, issueIndex) in getIssueDetails(
@@ -445,7 +445,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							"
 							class="property-examples">
 							<div class="examples-header">
-								<h5>{{ t('openregister', 'Sample Values:') }}</h5>
+								<h5>{{ t('openregister', 'Sample values:') }}</h5>
 							</div>
 							<div class="example-values">
 								<span
@@ -464,19 +464,19 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							v-if="isPropertySelected(suggestion.property_name)"
 							class="property-config">
 							<h5>
-								{{ t('openregister', 'Property Configuration:') }}
+								{{ t('openregister', 'Property configuration:') }}
 							</h5>
 
 							<div class="config-fields">
 								<NcTextField
 									v-model="propertyConfig(suggestion).title"
-									:label="t('openregister', 'Property Title')"
+									:label="t('openregister', 'Property title')"
 									:placeholder="suggestion.property_name" />
 
 								<NcTextField
 									v-model="propertyConfig(suggestion).technicalDescription"
 									:label="
-										t('openregister', 'Technical Description')
+										t('openregister', 'Technical description')
 									"
 									:placeholder="
 										t(
@@ -492,7 +492,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									"
 									v-model="propertyConfig(suggestion).type"
 									:options="typeOptions"
-									:inputLabel="t('openregister', 'Property Type')"
+									:inputLabel="t('openregister', 'Property type')"
 									:labelOutside="true" />
 
 								<NcSelect
@@ -509,11 +509,11 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									"
 									class="constraints-section">
 									<h5>
-										{{ t('openregister', 'String Constraints') }}
+										{{ t('openregister', 'String constraints') }}
 									</h5>
 									<NcTextField
 										v-model="propertyConfig(suggestion).maxLength"
-										:label="t('openregister', 'Max Length')"
+										:label="t('openregister', 'Max length')"
 										type="number"
 										:placeholder="
 											suggestion.max_length
@@ -523,7 +523,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 									<NcTextField
 										v-model="propertyConfig(suggestion).minLength"
-										:label="t('openregister', 'Min Length')"
+										:label="t('openregister', 'Min length')"
 										type="number"
 										:placeholder="
 											suggestion.min_length
@@ -546,7 +546,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									"
 									class="constraints-section">
 									<h5>
-										{{ t('openregister', 'Number Constraints') }}
+										{{ t('openregister', 'Number constraints') }}
 									</h5>
 									<NcTextField
 										v-model="propertyConfig(suggestion).minimum"
@@ -560,24 +560,24 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 									<NcTextField
 										v-model="propertyConfig(suggestion).multipleOf"
-										:label="t('openregister', 'Multiple Of')"
+										:label="t('openregister', 'Multiple of')"
 										type="number" />
 
 									<NcCheckboxRadioSwitch
 										v-model="propertyConfig(suggestion).exclusiveMin">
-										{{ t('openregister', 'Exclusive Minimum') }}
+										{{ t('openregister', 'Exclusive minimum') }}
 									</NcCheckboxRadioSwitch>
 
 									<NcCheckboxRadioSwitch
 										v-model="propertyConfig(suggestion).exclusiveMax">
-										{{ t('openregister', 'Exclusive Maximum') }}
+										{{ t('openregister', 'Exclusive maximum') }}
 									</NcCheckboxRadioSwitch>
 								</div>
 
 								<!-- Property Behaviors - Compact Two Column Layout -->
 								<div class="behaviors-section">
 									<h5>
-										{{ t('openregister', 'Property Behaviors') }}
+										{{ t('openregister', 'Property behaviors') }}
 									</h5>
 									<div class="behaviors-grid">
 										<div
@@ -607,7 +607,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 								<NcTextArea
 									v-model="propertyConfig(suggestion).userDescription"
-									:label="t('openregister', 'User Description')"
+									:label="t('openregister', 'User description')"
 									:placeholder="
 										t(
 											'openregister',
@@ -617,7 +617,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 								<NcTextField
 									v-model="propertyConfig(suggestion).example"
-									:label="t('openregister', 'Example Value')"
+									:label="t('openregister', 'Example value')"
 									:placeholder="
 										t(
 											'openregister',
@@ -688,10 +688,10 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 					<div class="summary-actions">
 						<NcButton variant="secondary" @click="clearSelection">
-							{{ t('openregister', 'Clear Selection') }}
+							{{ t('openregister', 'Clear selection') }}
 						</NcButton>
 						<NcButton variant="secondary" @click="selectAll">
-							{{ t('openregister', 'Select All') }}
+							{{ t('openregister', 'Select all') }}
 						</NcButton>
 						<NcButton
 							variant="primary"
@@ -700,7 +700,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							<template #icon>
 								<Check :size="20" />
 							</template>
-							{{ t('openregister', 'Apply Changes') }}
+							{{ t('openregister', 'Apply changes') }}
 						</NcButton>
 					</div>
 				</div>
@@ -718,7 +718,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						{{
 							analysisStarted
 								? t('openregister', 'Analyzing...')
-								: t('openregister', 'Analyze Objects')
+								: t('openregister', 'Analyze objects')
 						}}
 					</NcButton>
 				</div>
@@ -733,14 +733,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcProgressBar,
@@ -867,13 +867,13 @@ function issueDescriptions() {
  */
 function dateTimeFormatOptions() {
 	return [
-		{ label: 'Date (YYYY-MM-DD)', value: 'date', key: 'date' },
+		{ label: t('openregister', 'Date (YYYY-MM-DD)'), value: 'date', key: 'date' },
 		{
-			label: 'Date Time (ISO 8601)',
+			label: t('openregister', 'Date and time (ISO 8601)'),
 			value: 'date-time',
 			key: 'date-time',
 		},
-		{ label: 'Time (HH:MM:SS)', value: 'time', key: 'time' },
+		{ label: t('openregister', 'Time (HH:MM:SS)'), value: 'time', key: 'time' },
 	]
 }
 
@@ -884,13 +884,13 @@ function dateTimeFormatOptions() {
  */
 function commonFormatOptions() {
 	return [
-		{ label: 'None', value: '', key: 'none' },
+		{ label: t('openregister', 'None'), value: '', key: 'none' },
 		...dateTimeFormatOptions(),
-		{ label: 'Email', value: 'email', key: 'email' },
-		{ label: 'URL', value: 'url', key: 'url' },
+		{ label: t('openregister', 'Email'), value: 'email', key: 'email' },
+		{ label: t('openregister', 'URL'), value: 'url', key: 'url' },
 		{ label: 'UUID', value: 'uuid', key: 'uuid' },
-		{ label: 'Hostname', value: 'hostname', key: 'hostname' },
-		{ label: 'Color (Hex)', value: 'color', key: 'color' },
+		{ label: t('openregister', 'Hostname'), value: 'hostname', key: 'hostname' },
+		{ label: t('openregister', 'Colour (hex)'), value: 'color', key: 'color' },
 	]
 }
 
@@ -949,7 +949,7 @@ async function postPropertyUpdates(propertyUpdates) {
 export default {
 	name: 'ExploreSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcButton,
 		NcProgressBar,
@@ -1022,9 +1022,9 @@ export default {
 			const summary = data.analysis_summary
 			const discovered = Object.keys(data.discovered_properties || {}).length
 			return [
-				{ label: this.t('openregister', 'Objects Analyzed'), value: data.total_objects },
-				{ label: this.t('openregister', 'New Properties'), value: summary?.new_properties_count || discovered },
-				{ label: this.t('openregister', 'Existing Improvements'), value: summary?.existing_properties_improvements || 0 },
+				{ label: this.t('openregister', 'Objects analyzed'), value: data.total_objects },
+				{ label: this.t('openregister', 'New properties'), value: summary?.new_properties_count || discovered },
+				{ label: this.t('openregister', 'Existing improvements'), value: summary?.existing_properties_improvements || 0 },
 				{ label: this.t('openregister', 'Selected'), value: this.selectedProperties.length },
 			]
 		},
@@ -1056,10 +1056,10 @@ export default {
 			return [
 				{ label: 'String', value: 'string', key: 'string' },
 				{ label: 'Integer', value: 'integer', key: 'integer' },
-				{ label: 'Number', value: 'number', key: 'number' },
+				{ label: t('openregister', 'Number'), value: 'number', key: 'number' },
 				{ label: 'Boolean', value: 'boolean', key: 'boolean' },
 				{ label: 'Array', value: 'array', key: 'array' },
-				{ label: 'Object', value: 'object', key: 'object' },
+				{ label: t('openregister', 'Object'), value: 'object', key: 'object' },
 			]
 		},
 
@@ -1089,22 +1089,22 @@ export default {
 		confidenceFilterOptions() {
 			return [
 				{
-					label: this.t('openregister', 'All Confidence Levels'),
+					label: this.t('openregister', 'All confidence levels'),
 					value: 'all',
 					key: 'all',
 				},
 				{
-					label: this.t('openregister', 'High Confidence'),
+					label: this.t('openregister', 'High confidence'),
 					value: 'high',
 					key: 'high',
 				},
 				{
-					label: this.t('openregister', 'Medium Confidence'),
+					label: this.t('openregister', 'Medium confidence'),
 					value: 'medium',
 					key: 'medium',
 				},
 				{
-					label: this.t('openregister', 'Low Confidence'),
+					label: this.t('openregister', 'Low confidence'),
 					value: 'low',
 					key: 'low',
 				},
@@ -1118,12 +1118,12 @@ export default {
 			return [
 				{ label: this.t('openregister', 'All'), value: 'all', key: 'all' },
 				{
-					label: this.t('openregister', 'New Properties'),
+					label: this.t('openregister', 'New properties'),
 					value: 'new',
 					key: 'new',
 				},
 				{
-					label: this.t('openregister', 'Existing Improvements'),
+					label: this.t('openregister', 'Existing improvements'),
 					value: 'existing',
 					key: 'existing',
 				},
@@ -1513,13 +1513,13 @@ export default {
 		getIssueLabel(issueType) {
 			// Get UI-friendly labels for issue types
 			const labelMap = {
-				type: this.t('openregister', 'Type Issue'),
-				constraint: this.t('openregister', 'Constraint Issue'),
-				format: this.t('openregister', 'Format Issue'),
-				pattern: this.t('openregister', 'Pattern Issue'),
-				behavior: this.t('openregister', 'Behavior Issue'),
-				enum: this.t('openregister', 'Enum Issue'),
-				general: this.t('openregister', 'General Issue'),
+				type: this.t('openregister', 'Type issue'),
+				constraint: this.t('openregister', 'Constraint issue'),
+				format: this.t('openregister', 'Format issue'),
+				pattern: this.t('openregister', 'Pattern issue'),
+				behavior: this.t('openregister', 'Behavior issue'),
+				enum: this.t('openregister', 'Enum issue'),
+				general: this.t('openregister', 'General issue'),
 			}
 			return labelMap[issueType] || this.t('openregister', 'Issue')
 		},

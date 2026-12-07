@@ -41,7 +41,7 @@ final class ProvidedTextRequest {
 	 * @param array<string, mixed>    $policyContext The redaction policy context (`requestRef` scopes request rules).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function __construct(
 		public readonly int $fileId,

@@ -41,7 +41,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Contract;
+namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;

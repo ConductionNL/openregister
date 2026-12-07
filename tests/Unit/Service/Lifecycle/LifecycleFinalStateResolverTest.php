@@ -20,7 +20,7 @@ declare(strict_types=1);
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;

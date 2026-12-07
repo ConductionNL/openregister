@@ -67,6 +67,11 @@ class ExampleSetValues {
 	public const PLANNED = '@planned';
 
 	/**
+	 * The fill-context key that lets `{{runtime:...}}` placeholders through; only a flow's rows set it.
+	 */
+	public const RUNTIME = '@runtime';
+
+	/**
 	 * One placeholder anywhere in a string.
 	 */
 	private const ANY = '/\{\{([^{}]+)\}\}/';
@@ -398,7 +403,8 @@ class ExampleSetValues {
 	}//end partsOf()
 
 	/**
-	 * What a placeholder of a kind that is neither a path nor a name stands for: an object field, a file id or a day.
+	 * What a placeholder of a kind that is neither a path nor a name stands for: an object field, a file id, a day,
+	 * or, in a flow, a template the flow fills when it runs.
 	 *
 	 * @param array{kind: string, rest: string} $parts   The placeholder's kind and reference.
 	 * @param array<string, mixed>              $context See fill().
@@ -410,9 +416,29 @@ class ExampleSetValues {
 			'object' => $this->objectField(objects: $this->entries(context: $context, key: 'objects'), reference: $parts['rest']),
 			'file'   => $this->fileId(files: $this->entries(context: $context, key: 'files'), reference: $parts['rest']),
 			'date', 'datetime' => $this->moment->dayOrMoment(parts: $parts, today: ($context['today'] ?? null)),
+			'runtime' => $this->runtimeTemplate(expression: $parts['rest'], context: $context),
 			default  => null,
 		};
 	}//end otherValue()
+
+	/**
+	 * `{{runtime:assignee}}` in a flow becomes the flow's own template `{{ assignee }}`, which the flow fills per item
+	 * when it runs. Only a flow's rows may write one (its fill context sets RUNTIME); anywhere else it stays a gap.
+	 *
+	 * @param string               $expression What the flow template reads, such as `assignee`.
+	 * @param array<string, mixed> $context    See fill().
+	 *
+	 * @return string|null The flow template, or null outside a flow or for an empty expression.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-the-templates-it-fills-when-it-runs
+	 */
+	private function runtimeTemplate(string $expression, array $context): ?string {
+		if (($context[self::RUNTIME] ?? false) !== true || $expression === '') {
+			return null;
+		}
+
+		return '{{ '.$expression.' }}';
+	}//end runtimeTemplate()
 
 	/**
 	 * One map of entries of the context, empty when it has none.

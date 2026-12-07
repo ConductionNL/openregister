@@ -53,6 +53,16 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Authorization\GrantCeiling
  * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
  * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantTerms
+ * @uses \OCA\OpenRegister\Service\Rbac\LinkInvitation
+ * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
  */
 final class ObjectShareGrantCeilingTest extends TestCase {
 

@@ -142,4 +142,56 @@ final class AfterCommitQueueTest extends TestCase {
 
 		$this->assertSame(['first', 'nested'], $this->ran);
 	}
+	/**
+	 * Settled work survives the rollback that drops deferred work (a write held for approval).
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 *
+	 * @return void
+	 */
+	public function testSettledWorkRunsAfterTheOutermostRollback(): void {
+		AfterCommitQueue::open();
+		AfterCommitQueue::defer($this->work('job'));
+		AfterCommitQueue::afterSettle($this->work('pending change'));
+		$this->assertSame([], $this->ran);
+
+		AfterCommitQueue::rollBack();
+
+		$this->assertSame(['pending change'], $this->ran);
+		$this->assertFalse(AfterCommitQueue::isOpen());
+	}
+
+	/**
+	 * An inner rollback hands settled work to the enclosing frame, which runs it on its own end.
+	 *
+	 * @return void
+	 */
+	public function testSettledWorkWaitsForTheOutermostFrame(): void {
+		AfterCommitQueue::open();
+		AfterCommitQueue::open();
+		AfterCommitQueue::afterSettle($this->work('pending change'));
+		AfterCommitQueue::rollBack();
+		$this->assertSame([], $this->ran);
+
+		AfterCommitQueue::commit();
+
+		$this->assertSame(['pending change'], $this->ran);
+	}
+
+	/**
+	 * Settled work runs after a commit too, after the deferred work, and at once outside a frame.
+	 *
+	 * @return void
+	 */
+	public function testSettledWorkRunsOnCommitAndOutsideAFrame(): void {
+		AfterCommitQueue::afterSettle($this->work('now'));
+		$this->assertSame(['now'], $this->ran);
+
+		AfterCommitQueue::open();
+		AfterCommitQueue::afterSettle($this->work('settled'));
+		AfterCommitQueue::defer($this->work('job'));
+		AfterCommitQueue::commit();
+
+		$this->assertSame(['now', 'job', 'settled'], $this->ran);
+	}
 }//end class

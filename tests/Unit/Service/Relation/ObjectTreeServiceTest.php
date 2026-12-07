@@ -26,7 +26,7 @@ declare(strict_types=1);
  * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Relation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -75,6 +75,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeSources
  * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
  * @uses \OCA\OpenRegister\Service\Relation\TreeDescentRun
+ * @uses \OCA\OpenRegister\Service\Party\PartyParent
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ObjectTreeServiceTest extends TestCase {
 
@@ -105,6 +108,13 @@ class ObjectTreeServiceTest extends TestCase {
 	 * @var boolean
 	 */
 	private bool $unnamed = false;
+
+	/**
+	 * Whether the register of the root can no longer be read (deleted, or the catalog fails).
+	 *
+	 * @var boolean
+	 */
+	private bool $registerGone = false;
 
 	/**
 	 * An organisation schema fragment, as a register file declares it.
@@ -220,7 +230,11 @@ class ObjectTreeServiceTest extends TestCase {
 		$register = new Register();
 		$register->setId(1);
 		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('find')->willReturn($register);
+		if ($this->registerGone === true) {
+			$registerMapper->method('find')->willThrowException(new \RuntimeException('Register 1 no longer exists'));
+		} else {
+			$registerMapper->method('find')->willReturn($register);
+		}
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($this->schema(fragment: ($fragment ?? self::fragment())));
@@ -340,8 +354,8 @@ class ObjectTreeServiceTest extends TestCase {
 
 		$names = array_column($tree['nodes'], 'name', 'uuid');
 		$this->assertSame(
-			expected: ['holding' => 'Org holding', 'sub-a' => 'Org sub-a', 'sub-b' => 'Org sub-b', 'sub-a1' => 'Org sub-a1'],
-			actual: $names
+			['holding' => 'Org holding', 'sub-a' => 'Org sub-a', 'sub-b' => 'Org sub-b', 'sub-a1' => 'Org sub-a1'],
+			$names
 		);
 	}//end testANodeWithoutANameIsCalledByTheDeclaredPartyName()
 
@@ -359,7 +373,7 @@ class ObjectTreeServiceTest extends TestCase {
 	public function testTheDeclaredNameIsReadThroughTheRedaction(): void {
 		$this->unnamed = true;
 		$redactions    = 0;
-		$renderer      = $this->createMock(originalClassName: RenderObject::class);
+		$renderer      = $this->createMock(RenderObject::class);
 		$renderer->method('redactWriteOnlyFromRows')->willReturnCallback(
 			function (array &$rows, bool $_rbac = true) use (&$redactions): void {
 				foreach ($rows as $row) {
@@ -375,15 +389,15 @@ class ObjectTreeServiceTest extends TestCase {
 		$root = $this->organisation(uuid: 'holding', parent: null);
 		$tree = $this->service(parentOf: self::group())->tree(query: new ObjectTreeQuery(root: $root));
 
-		$this->assertSame(expected: 4, actual: $redactions);
+		$this->assertSame(4, $redactions);
 		$this->assertSame(
-			expected: ['holding' => 'holding', 'sub-a' => 'sub-a', 'sub-b' => 'sub-b', 'sub-a1' => 'sub-a1'],
-			actual: array_column(array: $tree['nodes'], column_key: 'name', index_key: 'uuid')
+			['holding' => 'holding', 'sub-a' => 'sub-a', 'sub-b' => 'sub-b', 'sub-a1' => 'sub-a1'],
+			array_column(array: $tree['nodes'], column_key: 'name', index_key: 'uuid')
 		);
 		$this->assertSame(
-			expected: 'Org holding',
-			actual: $root->getObject()['tradeName'],
-			message: 'The entity the caller passed in is not changed.'
+			'Org holding',
+			$root->getObject()['tradeName'],
+			'The entity the caller passed in is not changed.'
 		);
 	}//end testTheDeclaredNameIsReadThroughTheRedaction()
 
@@ -525,6 +539,22 @@ class ObjectTreeServiceTest extends TestCase {
 		$this->assertNull($tree['parentProperty']);
 		$this->assertFalse($tree['truncated']);
 	}//end testASchemaWithoutAParentAnswersWithTheRootAlone()
+
+	/**
+	 * A root whose register can no longer be read answers with the root alone, never an error.
+	 *
+	 * @return void
+	 */
+	public function testARootWhoseRegisterCannotBeReadAnswersWithTheRootAlone(): void {
+		$this->registerGone = true;
+
+		$tree = $this->service(parentOf: self::group())->tree(query: new ObjectTreeQuery(root: $this->organisation(uuid: 'holding', parent: null)));
+
+		$this->assertSame(['holding' => 0], self::levels(tree: $tree));
+		$this->assertNull($tree['parentProperty']);
+		$this->assertFalse($tree['truncated']);
+		$this->assertSame([], $this->askedLimits);
+	}//end testARootWhoseRegisterCannotBeReadAnswersWithTheRootAlone()
 
 	/**
 	 * The hierarchy declaration is read the same way and wins over the party one.

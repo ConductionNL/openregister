@@ -30,6 +30,10 @@ use PHPUnit\Framework\TestCase;
  * Reading and checking `x-openregister-break-glass`.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class BreakGlassDeclarationTest extends TestCase {
 

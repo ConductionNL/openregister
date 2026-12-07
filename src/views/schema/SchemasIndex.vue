@@ -28,7 +28,7 @@ import {
 			:selectedIds="selectedSchemas"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Schema')"
+			:addLabel="t('openregister', 'Add schema')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"

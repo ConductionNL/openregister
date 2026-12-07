@@ -1,0 +1,156 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Direct tests for methods no test named: OwnershipReassignment::handover,
+ * SchemaSplitRun::oldId, MagicObjectLookup::lookingFor, RuleReplaySelection
+ * (scope, forBulkJob), ObjectDeleteRequest::actingUserId,
+ * RenderContext::withExtend, ReferenceMove::toSnapshot, EntityDetectionQuery
+ * (wants, hasEntityFilter) and ScheduledReportRun::bytes.
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Support;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCA\OpenRegister\Service\Merge\ReferenceMove;
+use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
+use OCA\OpenRegister\Service\Object\RenderContext;
+use OCA\OpenRegister\Service\Object\RenderPath;
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Service\Rules\RuleReplaySelection;
+use OCA\OpenRegister\Service\ScheduledReportRun;
+use OCA\OpenRegister\Service\SchemaSplitRun;
+use OCP\IUser;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
+ * @covers \OCA\OpenRegister\Service\SchemaSplitRun
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup
+ * @covers \OCA\OpenRegister\Service\Rules\RuleReplaySelection
+ * @covers \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
+ * @covers \OCA\OpenRegister\Service\Object\RenderContext
+ * @covers \OCA\OpenRegister\Service\Merge\ReferenceMove
+ * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
+ * @covers \OCA\OpenRegister\Service\ScheduledReportRun
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
+ * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
+ * @uses \OCA\OpenRegister\Service\Object\RenderPath
+ * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
+ * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
+ * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobSelection
+ */
+final class HandoverSelectionAndRequestObjectsTest extends TestCase {
+
+	public function testOwnershipReassignmentHandover(): void {
+		$handover = (new OwnershipReassignment(newOwner: 'bram', cascade: true))->handover();
+
+		$this->assertSame('bram', $handover->newOwner);
+		$this->assertTrue($handover->cascade);
+		$this->assertFalse((new OwnershipReassignment(newOwner: 'bram', cascade: false))->handover()->cascade);
+	}//end testOwnershipReassignmentHandover()
+
+	public function testSchemaSplitRunOldId(): void {
+		$this->assertSame(12, (new SchemaSplitRun(entry: ['schemaId' => '12'], target: 3))->oldId());
+		$this->assertSame(4, (new SchemaSplitRun(entry: ['schemaId' => 4], target: 3))->oldId());
+	}//end testSchemaSplitRunOldId()
+
+	public function testMagicObjectLookupLookingForReturnsItself(): void {
+		$lookup = new MagicObjectLookup(register: new Register(), schema: new Schema());
+
+		$this->assertSame($lookup, $lookup->lookingFor('u-1', 'oc_or_1_2'));
+		$this->assertSame('u-1', $lookup->identifier);
+		$this->assertSame('oc_or_1_2', $lookup->tableName);
+		$lookup->lookingFor(42, 'oc_or_3_4');
+		$this->assertSame(42, $lookup->identifier);
+		$this->assertSame('oc_or_3_4', $lookup->tableName);
+	}//end testMagicObjectLookupLookingForReturnsItself()
+
+	public function testRuleReplaySelectionScopeAndBulkJob(): void {
+		$schema = new Schema();
+		$schema->setId(9);
+		$selection = new RuleReplaySelection(schema: $schema, registerId: 2, criteria: ['status' => 'open']);
+
+		$this->assertSame(['register' => 2, 'schema' => 9], $selection->scope());
+
+		$job = $selection->forBulkJob();
+		$this->assertSame(['status' => 'open'], $job->criteria);
+		$this->assertSame(2, $job->registerId);
+		$this->assertSame(9, $job->schemaId);
+	}//end testRuleReplaySelectionScopeAndBulkJob()
+
+	public function testObjectDeleteRequestActingUserId(): void {
+		$user = $this->createStub(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+
+		$this->assertSame('anna', (new ObjectDeleteRequest('u-1', true, true, false, $user, false))->actingUserId());
+		$this->assertNull((new ObjectDeleteRequest('u-1', true, true, false, null, false))->actingUserId());
+	}//end testObjectDeleteRequestActingUserId()
+
+	public function testRenderContextWithExtendKeepsTheRest(): void {
+		$preloads = new RenderPreloads(registers: [], schemas: null, objects: null);
+		$path     = new RenderPath(depth: 2, visitedIds: ['a']);
+		$context  = new RenderContext(
+			selection: new RenderSelection(extend: null, filter: ['f'], fields: ['name'], unset: ['secret']),
+			preloads: $preloads,
+			path: $path,
+			rbac: false
+		);
+
+		$extended = $context->withExtend(['owner']);
+
+		$this->assertNull($context->selection->extend);
+		$this->assertSame(['owner'], $extended->selection->extend);
+		$this->assertSame(['f'], $extended->selection->filter);
+		$this->assertSame(['name'], $extended->selection->fields);
+		$this->assertSame(['secret'], $extended->selection->unset);
+		$this->assertSame($preloads, $extended->preloads);
+		$this->assertSame($path, $extended->path);
+		$this->assertFalse($extended->rbac);
+	}//end testRenderContextWithExtendKeepsTheRest()
+
+	public function testReferenceMoveSnapshot(): void {
+		$move = new ReferenceMove(objectUuid: 'u-1', register: '1', schema: '2', path: 'owner', before: 'old', after: 'new');
+
+		$this->assertSame(['object' => 'u-1', 'path' => 'owner', 'before' => 'old', 'after' => 'new'], $move->toSnapshot());
+	}//end testReferenceMoveSnapshot()
+
+	public function testEntityDetectionQueryFilter(): void {
+		$all   = new EntityDetectionQuery(text: 't', entityTypes: null, confidenceThreshold: 0.5);
+		$none  = new EntityDetectionQuery(text: 't', entityTypes: [], confidenceThreshold: 0.5);
+		$some  = new EntityDetectionQuery(text: 't', entityTypes: ['SSN'], confidenceThreshold: 0.5);
+
+		$this->assertTrue($all->wants('EMAIL'));
+		$this->assertFalse($all->hasEntityFilter());
+		$this->assertFalse($none->wants('EMAIL'));
+		$this->assertFalse($none->hasEntityFilter());
+		$this->assertTrue($some->wants('SSN'));
+		$this->assertFalse($some->wants('ssn'));
+		$this->assertTrue($some->hasEntityFilter());
+	}//end testEntityDetectionQueryFilter()
+
+	public function testScheduledReportRunBytes(): void {
+		$run = new ScheduledReportRun(report: new ScheduledReport(), owner: $this->createStub(IUser::class));
+
+		$this->assertSame('', $run->bytes());
+		$run->export = ['bytes' => "id,name\n1,a\n", 'rowCount' => 1];
+		$this->assertSame("id,name\n1,a\n", $run->bytes());
+	}//end testScheduledReportRunBytes()
+}//end class

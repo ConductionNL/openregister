@@ -368,9 +368,9 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->expectApp(appId: 'fixtureapp');
 		$this->registerMapper->method('findAll')->willReturn([$this->register(slug: 'flows', version: '1.0.0')]);
 
-		$this->assertTrue(condition: $this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: true));
-		$this->assertFalse(condition: $this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: false));
-		$this->assertFalse(condition: $this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'other'), mock: true));
+		$this->assertTrue($this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: true));
+		$this->assertFalse($this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: false));
+		$this->assertFalse($this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'other'), mock: true));
 	}//end testARegisterIsBehindOnlyWhenItsDescriptorIsNewer()
 
 	/**

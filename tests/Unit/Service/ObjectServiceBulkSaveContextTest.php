@@ -21,6 +21,9 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -36,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses \OCA\OpenRegister\Service\Object\AccessFlags
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
  */
 class ObjectServiceBulkSaveContextTest extends TestCase {
 
@@ -66,9 +70,12 @@ class ObjectServiceBulkSaveContextTest extends TestCase {
 		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
 		$values  = [
 			'saveObjectsHandler' => $bulk,
-			'fileService'        => $files,
 			'currentSchema'      => $schema,
-			'cacheHandler'       => $this->createMock(CacheHandlerInterface::class),
+			'storage'            => new ObjectStorageServices(
+				fileService: $files,
+				cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
+				objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+			),
 			'logger'             => $this->createMock(LoggerInterface::class),
 			'currentSchemaRef'   => 'a-schema-of-an-earlier-caller',
 		];

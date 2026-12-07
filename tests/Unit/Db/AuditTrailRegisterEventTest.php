@@ -176,6 +176,7 @@ class AuditTrailRegisterEventTest extends TestCase {
 			'plain object action' => [5, 'update'],
 			'no area'             => [5, '.requested'],
 			'no register'         => [0, 'compliance.export_requested'],
+			'trailing newline'    => [5, "compliance.export_requested\n"],
 		];
 
 	}//end invalidEvents()

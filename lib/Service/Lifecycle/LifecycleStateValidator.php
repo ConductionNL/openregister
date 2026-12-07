@@ -87,7 +87,7 @@ final class LifecycleStateValidator {
 	 */
 	public function validateStates(array $annotation, StateDeclarationScope $scope): array {
 		$states = ($annotation['states'] ?? null);
-		return (self::statesShapeErrors(states: $states) ?? $this->validateStateMap(states: $states, scope: $scope));
+		return (self::statesShapeErrors(states: $states, enumSet: $scope->enumSet) ?? $this->validateStateMap(states: $states, scope: $scope));
 	}//end validateStates()
 
 	/**
@@ -124,13 +124,21 @@ final class LifecycleStateValidator {
 	}//end validateStateMap()
 
 	/**
-	 * No errors for an absent `states` block, the refusal for a malformed one, or null for a usable map.
+	 * No errors for an absent `states` block, the refusal for a malformed one, the unknown names of a
+	 * list of state names, or null for a usable map.
 	 *
-	 * @param mixed $states The declared `states` block.
+	 * Shipped schemas (decidiq's register among them) declare `states` as the
+	 * plain list of names the lifecycle knows, with no per-state block. Read as
+	 * a map, its keys are the list positions 0, 1, 2 and every one of them is
+	 * "not in the field's enum", which refuses the schema at import. A name
+	 * carries no block, so only the name itself is checked against the enum.
+	 *
+	 * @param mixed                   $states  The declared `states` block.
+	 * @param array<string, int>|null $enumSet The declared states, or null when the mode does not publish them.
 	 *
 	 * @return array<int, array{code: string, message: string}>|null The errors, or null to go on validating.
 	 */
-	private static function statesShapeErrors(mixed $states): ?array {
+	private static function statesShapeErrors(mixed $states, ?array $enumSet): ?array {
 		if ($states === null) {
 			return [];
 		}
@@ -140,7 +148,17 @@ final class LifecycleStateValidator {
 			return [self::error(code: 'lifecycle-states-malformed', message: $message)];
 		}
 
-		return null;
+		$names = array_filter($states, static fn (mixed $state): bool => is_string($state) === true && $state !== '');
+		if (array_is_list($states) === false || count($names) !== count($states)) {
+			return null;
+		}
+
+		$errors = [];
+		foreach ($names as $name) {
+			$errors = array_merge($errors, (self::unknownStateErrors(state: $name, enumSet: $enumSet) ?? []));
+		}
+
+		return $errors;
 	}//end statesShapeErrors()
 
 	/**
@@ -213,7 +231,7 @@ final class LifecycleStateValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private static function freezesObjectErrors(array $block, string $state): array {
 		if (array_key_exists('freezesObject', $block) === false || is_bool($block['freezesObject']) === true) {

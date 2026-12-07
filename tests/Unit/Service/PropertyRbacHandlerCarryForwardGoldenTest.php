@@ -76,10 +76,14 @@ class PropertyRbacHandlerCarryForwardGoldenTest extends TestCase {
 			'secret' => ['read' => ['readers'], 'update' => ['readers']],
 			'frozen' => ['update' => ['editors']],
 		];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('hasPropertyAuthorization')->willReturn(true);
-		$schema->method('getPropertiesWithAuthorization')->willReturn($rules);
-		$schema->method('getPropertyAuthorization')->willReturnCallback(fn (string $p) => $rules[$p] ?? null);
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'secret' => ['type' => 'string', 'authorization' => $rules['secret']],
+				'frozen' => ['type' => 'string', 'authorization' => $rules['frozen']],
+				'open' => ['type' => 'string'],
+			]
+		);
 
 		return $schema;
 	}

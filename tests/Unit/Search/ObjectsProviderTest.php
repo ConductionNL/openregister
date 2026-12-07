@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -667,8 +668,7 @@ class ObjectsProviderTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
 
-		$objectEntity = $this->createMock(ObjectEntity::class);
-		$objectEntity->method('jsonSerialize')->willReturn([
+		$objectEntity = RealObjectEntity::fromSerialised([
 			'title' => 'Entity Object',
 			'@self' => ['id' => 'uuid-456', 'register' => 1, 'schema' => 2],
 		]);
@@ -1047,6 +1047,83 @@ class ObjectsProviderTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$this->assertSame(['relevant', 'new', 'old', 'undated', 'other'], $this->titlesOf($provider($declarations)->search($user, $this->mockQuery(['term' => 'x'], 10))));
 		$this->assertSame(['relevant', 'undated', 'old', 'new', 'other'], $this->titlesOf($provider(null)->search($user, $this->mockQuery(['term' => 'x'], 10))));
+	}
+
+	/**
+	 * Rows of every shape order the same way across chunks: an entity row is
+	 * ordered on its own relevance, uuid and declared date, a row whose
+	 * `@self` is not an array or names no numeric schema has no date and
+	 * sorts after the dated ones, its uuid read from the row itself.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	public function testEntityRowsAndRowsWithoutAUsableSelfOrderAcrossChunks(): void {
+		$declaring = new Schema();
+		$declaring->setConfiguration([SearchResultDeclaration::ANNOTATION => ['orderDateProperty' => 'receivedAt']]);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('findNonSearchableIds')->willReturn([]);
+		$schemaMapper->method('findSearchableIds')->willReturn(range(1, 60));
+		$schemaMapper->method('find')->willReturnCallback(static fn (int|string $id): Schema => ((int)$id === 1) ? $declaring : new Schema());
+
+		$entity = static function (string $uuid, string $name, ?string $date, ?float $relevance=null): ObjectEntity {
+			$object = new ObjectEntity();
+			$object->setUuid($uuid);
+			$object->setName($name);
+			$object->setSchema('1');
+			$object->setRegister('1');
+			$object->setObject(array_filter(['title' => $name, 'receivedAt' => $date]));
+			if ($relevance !== null) {
+				$object->setRelevance($relevance);
+			}
+
+			return $object;
+		};
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsPaginated')->willReturnCallback(
+			static function (array $q) use ($entity): array {
+				if (in_array(1, $q['@self']['schema'], true) === true) {
+					return [
+						'results' => [
+							$entity('e-old', 'entity old', '2026-01-01'),
+							$entity('e-new', 'entity new', '2026-06-01'),
+							$entity('e-top', 'entity relevant', null, 9.0),
+						],
+						'total' => 3,
+					];
+				}
+
+				return [
+					'results' => [
+						['title' => 'self is text', 'id' => 'b-row', '@self' => 'broken'],
+						['title' => 'schema is a slug', 'receivedAt' => '2030-01-01', '@self' => ['id' => 'a-row', 'register' => 1, 'schema' => 'zaak']],
+					],
+					'total' => 2,
+				];
+			}
+		);
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
+
+		$preview = new ObjectPreviewFormatter(
+			$this->urlGenerator,
+			$this->l10n,
+			new ObjectPreviewSources(objectService: $objectService, deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			$this->logger
+		);
+		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
+		$provider = new ObjectsProvider(
+			$objectService,
+			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $declarations), $this->logger, $declarations)
+		);
+
+		$this->assertSame(
+			['entity relevant', 'entity new', 'entity old', 'schema is a slug', 'self is text'],
+			$this->titlesOf($provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'x'], 10)))
+		);
 	}
 
 	/**

@@ -127,6 +127,12 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetInstallerTest extends ExampleSetTestCase {
 	protected function setUp(): void {
@@ -197,11 +203,11 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$installed = array_values(array: $this->installAnnouncements());
-		$this->assertCount(expectedCount: 1, haystack: $installed);
-		$this->assertSame(expected: 'demo', actual: $installed[0]->getSet());
-		$this->assertTrue(condition: $installed[0]->isComplete());
-		$this->assertNotSame(expected: [], actual: $installed[0]->getApps());
-		$this->assertTrue(condition: $installed[0]->brought(app: $installed[0]->getApps()[0]));
+		$this->assertCount(1, $installed);
+		$this->assertSame('demo', $installed[0]->getSet());
+		$this->assertTrue($installed[0]->isComplete());
+		$this->assertNotSame([], $installed[0]->getApps());
+		$this->assertTrue($installed[0]->brought(app: $installed[0]->getApps()[0]));
 	}
 
 	public function testAReadErrorOnAKeptObjectWritesNothingAndKeepsTheRecordedId(): void {
@@ -257,7 +263,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->assertCount(1, $report['refusals']);
 		$this->assertSame(0, $this->store->creates, 'a refused set writes nothing');
-		$this->assertSame(expected: [], actual: $this->installAnnouncements(), message: 'a refused set is not announced');
+		$this->assertSame([], $this->installAnnouncements(), 'a refused set is not announced');
 	}
 
 	public function testASecondInstallWritesNothingAndSaysAlreadyThere(): void {
@@ -297,12 +303,12 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()->modify('+5 days')));
 
-		$this->assertGreaterThan(expected: 3, actual: count($this->store->causes));
+		$this->assertGreaterThan(3, count($this->store->causes));
 		foreach ($this->store->causes as $cause) {
-			$this->assertSame(expected: ['cause' => 'import', 'run' => 'example-set:demo'], actual: $cause);
+			$this->assertSame(['cause' => 'import', 'run' => 'example-set:demo'], $cause);
 		}
 
-		$this->assertSame(expected: 'person', actual: \OCA\OpenRegister\Service\WriteCause::current()['cause'], message: 'the cause ends with the run');
+		$this->assertSame('person', \OCA\OpenRegister\Service\WriteCause::current()['cause'], 'the cause ends with the run');
 	}//end testEveryWriteOfAnInstallAndARefreshIsCausedByTheSet()
 
 	public function testARefreshRewritesTheDeclaredObjectsToTodaysValues(): void {

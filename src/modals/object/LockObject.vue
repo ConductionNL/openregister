@@ -5,9 +5,9 @@ import { objectName } from './objectName.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'lockObject'"
-		:name="'Lock ' + (objectName(objectStore.objectItem) || 'Object')"
+		:name="t('openregister', 'Lock {name}', { name: objectName(objectStore.objectItem) || t('openregister', 'Object') })"
 		size="normal"
 		noClose>
 		<p v-if="success === null">
@@ -21,7 +21,7 @@ import { objectName } from './objectName.js'
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				:disabled="loading || success"
 				variant="primary"
@@ -37,7 +37,7 @@ import { objectName } from './objectName.js'
 		<div v-if="!success" class="formContainer">
 			<NcTextField
 				v-model="process"
-				:label="t('openregister', 'Process Name (optional)')"
+				:label="t('openregister', 'Process name (optional)')"
 				:disabled="loading" />
 			<NcTextField
 				v-model="duration"
@@ -45,13 +45,13 @@ import { objectName } from './objectName.js'
 				:label="t('openregister', 'Duration in seconds (optional)')"
 				:disabled="loading" />
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -62,7 +62,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 export default {
 	name: 'LockObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcLoadingIcon,
@@ -108,7 +108,7 @@ export default {
 				this.error = null
 				this.closeModalTimeout = setTimeout(this.closeModal, 2000)
 			} catch (error) {
-				this.error = error.message || 'Failed to lock object'
+				this.error = error.message || t('openregister', 'Failed to lock object')
 			} finally {
 				this.loading = false
 			}

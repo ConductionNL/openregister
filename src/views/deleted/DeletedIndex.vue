@@ -15,7 +15,7 @@ import {
 			<!-- Header -->
 			<div class="viewHeader">
 				<h1 class="viewHeaderTitleIndented">
-					{{ t('openregister', 'Soft Deleted Items') }}
+					{{ t('openregister', 'Soft deleted items') }}
 				</h1>
 				<p>
 					{{
@@ -42,10 +42,14 @@ import {
 					:disabled="selectedItems.length === 0"
 					:title="
 						selectedItems.length === 0
-							? 'Select one or more objects to use mass actions'
-							: `Mass actions (${selectedItems.length} selected)`
+							? t('openregister', 'Select one or more objects to use mass actions')
+							: t('openregister', '{count} selected', { count: selectedItems.length })
 					"
-					:menuName="`Mass Actions (${selectedItems.length})`">
+					:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedItems.length,
+						})
+					">
 					<template #icon>
 						<FormatListChecks :size="20" />
 					</template>
@@ -88,7 +92,7 @@ import {
 				:rows="paginatedItems"
 				selectable
 				:selectedIds="selectedItems"
-				:selectAllLabel="t('openregister', 'Select All')"
+				:selectAllLabel="t('openregister', 'Select all')"
 				@select="selectedItems = $event">
 				<template #column-title="{ row: item }">
 					<div class="titleContent">
@@ -254,8 +258,8 @@ export default {
 				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
 				{ key: 'register', label: t('openregister', 'Register'), class: 'tableColumnConstrained' },
 				{ key: 'schema', label: t('openregister', 'Schema'), class: 'tableColumnConstrained' },
-				{ key: 'deleted', label: t('openregister', 'Deleted Date') },
-				{ key: 'deletedBy', label: t('openregister', 'Deleted By') },
+				{ key: 'deleted', label: t('openregister', 'Deleted date') },
+				{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
 				{ key: 'destroyableFrom', label: t('openregister', 'Destroyable from') },
 				{ key: 'daysLeft', label: t('openregister', 'Days left'), class: 'tableColumnConstrained' },
 			]
@@ -397,7 +401,7 @@ export default {
 					run: () => this.restoreItem(item),
 				},
 				{
-					label: t('openregister', 'Permanently Delete'),
+					label: t('openregister', 'Permanently delete'),
 					icon: Delete,
 					run: () => this.permanentlyDelete(item),
 				},
@@ -545,7 +549,7 @@ export default {
 		 * @return {string} The register name
 		 */
 		getRegisterName(registerId) {
-			if (!registerId) return t('openregister', 'Unknown Register')
+			if (!registerId) return t('openregister', 'Unknown register')
 
 			const register = registerStore.registerList.find(
 				(r) => r.id === parseInt(registerId),
@@ -561,7 +565,7 @@ export default {
 		 * @return {string} The schema name
 		 */
 		getSchemaName(schemaId) {
-			if (!schemaId) return t('openregister', 'Unknown Schema')
+			if (!schemaId) return t('openregister', 'Unknown schema')
 
 			const schema = schemaStore.schemaList.find(
 				(s) => s.id === parseInt(schemaId),

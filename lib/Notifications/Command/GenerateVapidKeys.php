@@ -94,6 +94,8 @@ class GenerateVapidKeys extends Command {
 	 * @return int Symfony command exit code.
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) minishlink/web-push only offers VAPID key creation as a static call.
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$force = (bool)$input->getOption('force');

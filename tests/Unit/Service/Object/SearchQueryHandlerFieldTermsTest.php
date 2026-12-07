@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
+use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
@@ -57,6 +58,33 @@ final class SearchQueryHandlerFieldTermsTest extends TestCase {
 	}//end testLangParameterWinsAndAnEmptyRemainderIsDropped()
 
 	/**
+	 * The language the request asked for (Accept-Language) names the field over the account's own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
+	 */
+	public function testTheRequestedLanguageWinsOverTheAccountLanguage(): void {
+		$query = $this->handler(language: 'en', uid: 'jan', requested: ['nl', 'header'])->buildSearchQuery(['_search' => 'behandelaar:me'], 5, 11);
+
+		$this->assertSame('jan', ($query['assignee'] ?? null));
+	}//end testTheRequestedLanguageWinsOverTheAccountLanguage()
+
+	/**
+	 * A language the request did not ask for (the negotiation default) leaves the account language in charge.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
+	 */
+	public function testTheNegotiationDefaultDoesNotNameTheLanguage(): void {
+		$query = $this->handler(language: 'en', uid: 'jan', requested: ['nl', 'default'])->buildSearchQuery(['_search' => 'behandelaar:me'], 5, 11);
+
+		$this->assertArrayNotHasKey('assignee', $query);
+		$this->assertSame('behandelaar:me', ($query['_search'] ?? null));
+	}//end testTheNegotiationDefaultDoesNotNameTheLanguage()
+
+	/**
 	 * Without a caller, `me` matches nobody rather than dropping the filter.
 	 *
 	 * @return void
@@ -94,15 +122,15 @@ final class SearchQueryHandlerFieldTermsTest extends TestCase {
 	 *
 	 * @param string      $language The caller's language.
 	 * @param string|null $uid      The caller, or null for none.
+	 * @param array{0: string, 1: string}|null $requested The language the request asked for and its source, or null for no negotiation.
 	 *
 	 * @return SearchQueryHandler
 	 */
-	private function handler(string $language, ?string $uid): SearchQueryHandler {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+	private function handler(string $language, ?string $uid, ?array $requested = null): SearchQueryHandler {
+		$schema = new Schema();
+		$schema->setProperties(
 			['assignee' => ['type' => 'string', 'titles' => ['nl' => 'behandelaar']], 'title' => ['type' => 'string']]
 		);
-		$schema->method('getObjectSource')->willReturn(null);
 
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
@@ -123,6 +151,13 @@ final class SearchQueryHandlerFieldTermsTest extends TestCase {
 		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn($language);
 
+		$languages = null;
+		if ($requested !== null) {
+			$languages = $this->createMock(LanguageServiceInterface::class);
+			$languages->method('getPreferredLanguage')->willReturn($requested[0]);
+			$languages->method('getRequestedLanguageSource')->willReturn($requested[1]);
+		}
+
 		return new SearchQueryHandler(
 			viewScope: $this->createMock(ViewScopeApplier::class),
 			schemaMapper: $schemas,
@@ -131,7 +166,8 @@ final class SearchQueryHandlerFieldTermsTest extends TestCase {
 			searchTrailService: $this->createMock(SearchTrailService::class),
 			userSession: $session,
 			referenceResolver: $references,
-			l10nFactory: $l10n
+			l10nFactory: $l10n,
+			requestLanguages: $languages
 		);
 	}//end handler()
 }//end class

@@ -18,11 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
  * @uses   \OCA\OpenRegister\Service\Oas\OasNames
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
  */
 class OasPropertySanitizerTest extends TestCase {
 
@@ -61,13 +63,13 @@ class OasPropertySanitizerTest extends TestCase {
 	/**
 	 * Each definition sanitises as listed.
 	 *
-	 * @dataProvider definitions
 	 *
 	 * @param array<string, mixed> $definition The definition
 	 * @param array<string, mixed> $expected   The result
 	 *
 	 * @return void
 	 */
+	#[DataProvider('definitions')]
 	public function testADefinitionSanitises(array $definition, array $expected): void {
 		$sanitizer = new OasPropertySanitizer();
 

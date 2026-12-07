@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
  * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class MigrationHandlerNotFoundIdTest extends TestCase {
 
@@ -60,11 +62,11 @@ class MigrationHandlerNotFoundIdTest extends TestCase {
 	public function testStringIdOfAFoundObjectIsNotReportedMissing(): void {
 		$report = $this->migrate(objectIds: ['u-1', '12']);
 
-		$this->assertSame(expected: 1, actual: $report['statistics']['objectsMigrated']);
-		$this->assertSame(expected: 0, actual: $report['statistics']['objectsFailed']);
-		$this->assertSame(expected: [], actual: $report['errors']);
-		$this->assertSame(expected: [], actual: $report['warnings']);
-		$this->assertCount(expectedCount: 1, haystack: $report['details']);
+		$this->assertSame(1, $report['statistics']['objectsMigrated']);
+		$this->assertSame(0, $report['statistics']['objectsFailed']);
+		$this->assertSame([], $report['errors']);
+		$this->assertSame([], $report['warnings']);
+		$this->assertCount(1, $report['details']);
 	}//end testStringIdOfAFoundObjectIsNotReportedMissing()
 
 	/**
@@ -75,8 +77,8 @@ class MigrationHandlerNotFoundIdTest extends TestCase {
 	public function testIntIdOfAFoundObjectIsNotReportedMissing(): void {
 		$report = $this->migrate(objectIds: ['u-1', 12]);
 
-		$this->assertSame(expected: 0, actual: $report['statistics']['objectsFailed']);
-		$this->assertCount(expectedCount: 1, haystack: $report['details']);
+		$this->assertSame(0, $report['statistics']['objectsFailed']);
+		$this->assertCount(1, $report['details']);
 	}//end testIntIdOfAFoundObjectIsNotReportedMissing()
 
 	/**
@@ -87,15 +89,15 @@ class MigrationHandlerNotFoundIdTest extends TestCase {
 	public function testIdsThatMatchNothingAreReportedMissing(): void {
 		$report = $this->migrate(objectIds: ['u-1', '13', 'u-2', '1']);
 
-		$this->assertSame(expected: 1, actual: $report['statistics']['objectsMigrated']);
-		$this->assertSame(expected: 3, actual: $report['statistics']['objectsFailed']);
+		$this->assertSame(1, $report['statistics']['objectsMigrated']);
+		$this->assertSame(3, $report['statistics']['objectsFailed']);
 		$this->assertSame(
-			expected: [
+			[
 				'Failed to migrate object 13: Object not found',
 				'Failed to migrate object u-2: Object not found',
 				'Failed to migrate object 1: Object not found',
 			],
-			actual: $report['errors']
+			$report['errors']
 		);
 	}//end testIdsThatMatchNothingAreReportedMissing()
 
@@ -116,7 +118,7 @@ class MigrationHandlerNotFoundIdTest extends TestCase {
 		$object->setObject(['title' => 'T']);
 
 		$ids = ['register' => ['1' => 1, 'target' => 30], 'schema' => ['2' => 2, 'target' => 40]];
-		$utility = $this->createMock(originalClassName: UtilityHandler::class);
+		$utility = $this->createMock(UtilityHandler::class);
 		$utility->method('normalizeEntity')->willReturnCallback(
 			static function ($entity, string $type) use ($ids) {
 				$loaded = new Register();
@@ -129,12 +131,12 @@ class MigrationHandlerNotFoundIdTest extends TestCase {
 			}
 		);
 
-		$mapper = $this->createMock(originalClassName: MagicMapper::class);
+		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturn([$object]);
 		$mapper->method('findInRegisterSchemaTable')->willReturn($object);
 		$mapper->method('update')->willReturnArgument(0);
 
-		$dataManip = $this->createMock(originalClassName: DataManipulationHandler::class);
+		$dataManip = $this->createMock(DataManipulationHandler::class);
 		$dataManip->method('mapObjectProperties')->willReturn(['title' => 'T']);
 
 		$handler = $this->migrationHandler(mapper: $mapper, utility: $utility, dataManip: $dataManip);

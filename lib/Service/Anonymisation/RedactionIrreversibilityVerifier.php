@@ -120,6 +120,77 @@ class RedactionIrreversibilityVerifier {
 	}//end mayBePublished()
 
 	/**
+	 * Fold in values the writer itself found still in the copy.
+	 *
+	 * A writer that re-reads its output (the PDF replacer extracts the text
+	 * layer again) can see a value the byte scan cannot, such as text in an
+	 * OCR layer drawn with a glyphless CID font. A copy with such a value is
+	 * leaking whatever the scan said, so it can never pass as clean.
+	 *
+	 * @param array<string, mixed> $result        A result of {@see verify()}.
+	 * @param int                  $residualCount How many values the writer found left in the copy.
+	 *
+	 * @return array<string, mixed> The result, leaking when any value was left.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 */
+	public function withResiduals(array $result, int $residualCount): array {
+		if ($residualCount <= 0) {
+			return $result;
+		}
+
+		$findings = [];
+		foreach (($result['findings'] ?? []) as $finding) {
+			if (is_array($finding) === true && ($finding['route'] ?? '') !== RedactionLeakRoute::TEXT_UNDER_MARK) {
+				$findings[] = $finding;
+			}
+		}
+
+		$textCount = $residualCount;
+		foreach (($result['findings'] ?? []) as $finding) {
+			if (is_array($finding) === true && ($finding['route'] ?? '') === RedactionLeakRoute::TEXT_UNDER_MARK) {
+				$textCount = max($textCount, (int)($finding['count'] ?? 0));
+			}
+		}
+
+		array_unshift(
+			$findings,
+			[
+				'route' => RedactionLeakRoute::TEXT_UNDER_MARK,
+				'description' => RedactionLeakRoute::DESCRIPTIONS[RedactionLeakRoute::TEXT_UNDER_MARK],
+				'count' => $textCount,
+			]
+		);
+
+		return [
+			'verdict' => self::LEAKING,
+			'outputMode' => ($result['outputMode'] ?? ''),
+			'routesChecked' => $this->routesWithTextUnderMark(routes: ($result['routesChecked'] ?? [])),
+			'findings' => $findings,
+			'mayBePublished' => false,
+		];
+	}//end withResiduals()
+
+	/**
+	 * The checked routes of a result, with the text-under-mark route added once.
+	 *
+	 * @param mixed $routes The result's `routesChecked`; anything but an array counts as none.
+	 *
+	 * @return array<int, mixed> The routes, ending in TEXT_UNDER_MARK when it was not there yet.
+	 */
+	private function routesWithTextUnderMark(mixed $routes): array {
+		if (is_array($routes) === false) {
+			$routes = [];
+		}
+
+		if (in_array(RedactionLeakRoute::TEXT_UNDER_MARK, $routes, true) === false) {
+			$routes[] = RedactionLeakRoute::TEXT_UNDER_MARK;
+		}
+
+		return $routes;
+	}//end routesWithTextUnderMark()
+
+	/**
 	 * The regions of the copy, read by its mode's reader.
 	 *
 	 * @param string $bytes      The produced file.

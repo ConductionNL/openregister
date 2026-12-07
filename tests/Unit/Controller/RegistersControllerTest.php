@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\RegistersController;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 /**
  * Unit tests for RegistersController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 
 class RegistersControllerTest extends TestCase {
@@ -173,8 +173,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testIndexReturnsRegisters(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->registerService->method('findAll')->willReturn([$register]);
@@ -198,8 +197,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsRegister(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		// Authenticated caller (setUp default) — the read-visibility guard does not apply.
 		$this->request->method('getParam')->willReturn([]);
@@ -458,8 +456,7 @@ class RegistersControllerTest extends TestCase {
 		$register = $this->createRealRegister(1, 'Test');
 		$this->registerService->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Schema']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->registerMapper->method('getSchemasByRegisterId')->willReturn([$schema]);
 
@@ -801,7 +798,52 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('register', $data);
-		$this->assertArrayHasKey('message', $data);
+		$this->assertArrayNotHasKey('message', $data);
+		$this->assertSame(['register', 'objectCount', 'objects_count', 'objects', 'logs', 'files', 'schemas'], array_keys($data));
+	}
+
+	public function testStatsCountsTheRegistersObjectsAndAuditLogScopedToIt(): void {
+		$register = $this->createRealRegister(7, 'Test');
+		$this->setRegisterSchemas($register, [10, 11]);
+		$this->registerService->method('find')->willReturn($register);
+		$this->objectMapper->expects($this->once())->method('getStatistics')
+			->with($this->callback(static fn ($scope): bool => $scope->registerId === 7 && $scope->schemaId === null))
+			->willReturn(['total' => 12, 'invalid' => 1, 'deleted' => 2, 'locked' => 3, 'size' => 4096]);
+		$this->auditTrailMapper->expects($this->once())->method('statisticsTotals')
+			->with($this->callback(static fn ($scope): bool => $scope->registerId === 7))
+			->willReturn(['total' => 5, 'size' => 900]);
+
+		$data = $this->controller->stats(7)->getData();
+
+		$this->assertSame(12, $data['objectCount']);
+		$this->assertSame(12, $data['objects_count']);
+		$this->assertSame(['total' => 12, 'invalid' => 1, 'deleted' => 2, 'locked' => 3, 'size' => 4096], $data['objects']);
+		$this->assertSame(['total' => 5, 'size' => 900], $data['logs']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['files']);
+		$this->assertSame(2, $data['schemas']);
+	}
+
+	public function testStatsDefaultsMissingCountsAndHidesTheAuditLogFromANonAdmin(): void {
+		$this->registerService->method('find')->willReturn($this->createRealRegister(3, 'Test'));
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 2]);
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+
+		$data = $this->controller->stats(3)->getData();
+
+		$this->assertSame(['total' => 2, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0], $data['objects']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['logs']);
+		$this->assertSame(0, $data['schemas']);
+	}
+
+	public function testStatsDoesNotLeakAnUnexpectedFailure(): void {
+		$this->registerService->method('find')->willReturn($this->createRealRegister(3, 'Test'));
+		$this->objectMapper->method('getStatistics')->willThrowException(new Exception('table oc_secret gone'));
+
+		$result = $this->controller->stats(3);
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertStringNotContainsString('oc_secret', (string)json_encode($result->getData()));
 	}
 
 	// ── Create with all fields ────────────────────────────────────────
@@ -940,10 +982,12 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
-		$schema2 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema2->method('jsonSerialize')->willReturn(['id' => 20, 'title' => 'Schema B']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
+		$schema2 = new \OCA\OpenRegister\Db\Schema();
+		$schema2->setId(20);
+		$schema2->setTitle('Schema B');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1, $schema2) {
@@ -970,8 +1014,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1) {
@@ -990,7 +1035,8 @@ class RegistersControllerTest extends TestCase {
 		// than dropping it), so typed JSON clients still see the reference.
 		// Expect both entries: the expanded object (10) and the orphan ID (999).
 		$this->assertCount(2, $data['results'][0]['schemas']);
-		$this->assertSame(['id' => 10, 'title' => 'Schema A'], $data['results'][0]['schemas'][0]);
+		$this->assertSame(10, $data['results'][0]['schemas'][0]['id']);
+		$this->assertSame('Schema A', $data['results'][0]['schemas'][0]['title']);
 		$this->assertSame(999, $data['results'][0]['schemas'][1]);
 	}
 
@@ -1023,8 +1069,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(10);
+		$schema->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->registerService->method('getSchemaObjectCounts')->willReturn([
@@ -1051,8 +1098,7 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		// Return empty counts — schema 10 is not in the map
@@ -1369,7 +1415,7 @@ class RegistersControllerTest extends TestCase {
 
 	public function testImportCsvWithSchemaSuccess(): void {
 		$register = $this->createRealRegister(1, 'Test');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->request->method('getUploadedFile')->willReturn([
 			'name' => 'data.csv',
@@ -2317,7 +2363,7 @@ class RegistersControllerTest extends TestCase {
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setSlug('zaak');
 
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->exportService->expects($this->once())
@@ -2364,7 +2410,7 @@ class RegistersControllerTest extends TestCase {
 	public function testRollbackImportSoftDeletesTheJobsObjectsForAnAdmin(): void {
 		$this->stubParams(['importJobId' => 'job-1']);
 
-		$auditRow = $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+		$auditRow = new \OCA\OpenRegister\Db\AuditTrail();
 		$this->auditTrailMapper->method('findByImportJobId')->willReturn([$auditRow]);
 
 		$this->importService->expects($this->once())
@@ -2668,6 +2714,45 @@ class RegistersControllerTest extends TestCase {
 	}//end testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored()
 
 	/**
+	 * A role the register's stored block already assigns reaches every schema the register decides,
+	 * so an action its definition gains is judged there even when the request sends no block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides()
+
+	/**
+	 * A configuration whose role definitions gain nothing is not judged.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testRoleDefinitionsThatGainNothingAreNotJudged(): void {
+		$this->editorHolds(actions: []);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => []]]);
+		$this->registerService->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame([], $this->askedAbout);
+	}//end testRoleDefinitionsThatGainNothingAreNotJudged()
+
+	/**
 	 * A signed-in non-administrator who holds these actions, through a real GrantCeiling.
 	 *
 	 * @param array<int, string> $actions The actions the editor holds on every schema.
@@ -2688,14 +2773,15 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The stored register `woo`, which the editor manages through group `admin`, holding these schemas.
 	 *
-	 * @param array<int, Schema> $schemas The schemas.
+	 * @param array<int, Schema>   $schemas       The schemas.
+	 * @param array<string, mixed> $authorization The register's stored block.
 	 *
 	 * @return void
 	 */
-	private function managedRegister(array $schemas): void {
+	private function managedRegister(array $schemas, array $authorization = ['manage' => ['admin'], 'read' => ['redactie']]): void {
 		$register = $this->createRealRegister(1, 'Woo');
 		$register->setSlug('woo');
-		$register->setAuthorization(['manage' => ['admin'], 'read' => ['redactie']]);
+		$register->setAuthorization($authorization);
 		$this->setRegisterSchemas($register, array_map(static fn (Schema $schema): int => $schema->getId(), $schemas));
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('findMultiple')->willReturn($schemas);

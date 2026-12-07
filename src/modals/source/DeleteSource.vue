@@ -6,14 +6,14 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSource'"
-		name="Delete Source"
+		:name="t('openregister', 'Delete source')"
 		:success="success"
 		:error="error"
 		:loading="loading"
 		:showConfirm="!success"
 		successText="Source successfully deleted"
-		:closeLabel="success ? 'Close' : 'Cancel'"
-		confirmLabel="Delete"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteSource()">
 		<p v-if="!success">

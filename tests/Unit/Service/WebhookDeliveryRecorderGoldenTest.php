@@ -35,6 +35,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Webhook
  * @uses \OCA\OpenRegister\Db\WebhookLog
  * @uses \OCA\OpenRegister\Service\WebhookDeliveryAttempt
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 

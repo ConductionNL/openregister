@@ -85,6 +85,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
@@ -92,7 +93,7 @@ use OCA\OpenRegister\Service\Rbac\ProvenanceOptions;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Service\Rbac\StagedDenial;
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
+use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTarget;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
@@ -164,7 +165,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @var array<int, bool>
 	 */
-	private array $cachedInheritFromPublic = [];
+	private array $inheritPublicCache = [];
 
 	/**
 	 * Per-request cache for register configuration (roles).
@@ -521,7 +522,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True when a marked update rule admits the caller.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function updateCrossesOrganisations(Schema $schema, ObjectEntity $row): bool {
 		$check = (new PermissionAsk(schema: $schema, action: 'update'))
@@ -566,6 +567,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True when permitted
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function permits(PermissionAsk $ask, bool $_rbac): bool {
 		if ($_rbac === false || SystemOperationContext::isActive() === true) {
@@ -674,7 +678,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool The verdict after elevation; without an elevation port the person's own verdict stands.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevated(bool $verdict, PermissionAsk $ask): bool {
 		if ($verdict === true || $ask->register === null || $ask->register === '') {
@@ -706,7 +710,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True when the caller is refused every action on this object.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function draftIsKeptFromCaller(PermissionAsk $ask): bool {
 		if ($ask->object === null || $ask->object->isDraft() === false) {
@@ -805,6 +811,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @param PermissionAsk $ask The question.
 	 *
 	 * @return string|null Cache key, or null to bypass cache.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is a request-wide stack of acting app ids, shared by design.
 	 */
 	private function buildPermissionCacheKey(PermissionAsk $ask): ?string {
 		$schemaId = $ask->schema->getId();
@@ -1024,6 +1032,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function classificationRefuses(PermissionAsk $ask): bool {
 		if ($ask->object === null
@@ -1100,6 +1110,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
+	 * ConfidentialityReadGate keeps a request-wide set of already-logged refusals, shared by design.
 	 */
 	private function confidentialityRefuses(PermissionAsk $ask): bool {
 		if ($ask->object === null
@@ -1131,7 +1144,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True if the user has permission.
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function grantVerdict(PermissionCheck $check): bool {
 		// The token ceiling first: the private-scope admit, the read-grant admit,
@@ -1239,7 +1254,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True only when the schema declares `onUndecidable: open`.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	private function undecidableVerdict(PermissionCheck $check, AuthorizationUnresolvableException $error): bool {
 		if ((new UndecidablePosture())->admits(authorization: $check->schema->getAuthorization()) === false) {
@@ -1848,7 +1863,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return [];
 		}
 
-		return PartyRoleSlotResolver::slotEntriesOf(entries: ($check->authorization[$check->action] ?? null));
+		return PartyRoleSlots::slotEntriesOf(entries: ($check->authorization[$check->action] ?? null));
 	}//end objectSlotEntries()
 
 	/**
@@ -2071,7 +2086,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		// object's own block names one: the answer then names the slot as the
 		// source of the grant (REQ-GSR-001).
 		$heldSlots = [];
-		if (PartyRoleSlotResolver::slotsNamedIn(block: $request->object?->getAuthorization()) !== []) {
+		if (PartyRoleSlots::slotsNamedIn(block: $request->object?->getAuthorization()) !== []) {
 			$heldSlots = $this->slotsHeldBy(userId: $userId, object: $request->object);
 		}
 
@@ -2106,15 +2121,15 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function provenanceBlocks(Schema $schema, ?ObjectEntity $object): array {
 		$register = $this->getRegisterForSchema(schema: $schema);
-		$registerAuthorization = null;
+		$registerAuth = null;
 		if ($register !== null) {
-			$registerAuthorization = $this->getRegisterAuthorization(registerId: $register->getId());
+			$registerAuth = $this->getRegisterAuthorization(registerId: $register->getId());
 		}
 
 		return [
 			'object' => $object?->getAuthorization(),
 			'schema' => $schema->getAuthorization(),
-			'register' => $registerAuthorization,
+			'register' => $registerAuth,
 			'roleDefinitions' => $this->getRoleDefinitionsForSchema(schema: $schema),
 		];
 	}//end provenanceBlocks()
@@ -2226,7 +2241,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *         The denial that decided it, or null when no deny reaches this caller.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function denialFor(DenialQuestion $question, ?string $userId = null): ?array {
 		$resolver = $this->denyResolver();
@@ -2652,11 +2669,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	public function clearInheritFromPublicCache(?int $schemaId = null): void {
 		if ($schemaId === null) {
-			$this->cachedInheritFromPublic = [];
+			$this->inheritPublicCache = [];
 			return;
 		}
 
-		unset($this->cachedInheritFromPublic[$schemaId]);
+		unset($this->inheritPublicCache[$schemaId]);
 	}//end clearInheritFromPublicCache()
 
 	/**
@@ -2808,7 +2825,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the caller's posture, passed through.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function bulkCaller(bool $rbac, bool $multitenancy): BulkCaller {
 		$user   = $this->caller->userSession->getUser();
@@ -2980,7 +2999,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return true;
 		}
 
-		if (empty($request->authorization) === true || $request->publicOptIn() === true) {
+		if (NarrowedAuthorization::declaresNoRules(authorization: $request->authorization) === true || $request->publicOptIn() === true) {
 			return $this->noRulesVerdict(request: $request);
 		}
 
@@ -3164,7 +3183,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @var array<string, bool>
 	 */
-	private array $deprecationWarnedActions = [];
+	private array $warnedDeprecations = [];
 
 	/**
 	 * Emit a one-shot deprecation warning when a schema with no `authorization`
@@ -3181,11 +3200,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return void
 	 */
 	private function logDefaultOpenDeprecation(string $action): void {
-		if (isset($this->deprecationWarnedActions[$action]) === true) {
+		if (isset($this->warnedDeprecations[$action]) === true) {
 			return;
 		}
 
-		$this->deprecationWarnedActions[$action] = true;
+		$this->warnedDeprecations[$action] = true;
 		$messageParts = [
 			'[PermissionHandler] DEPRECATION: schema without an authorization block grants ',
 			$action,
@@ -4144,6 +4163,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *                    nothing enforceable remains.
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) McpScope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function stripMcpScope(?array $authorization): ?array {
 		return McpScope::strip(authorization: $authorization);
@@ -4159,6 +4180,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return array<int, string> The offered action names, in declaration order.
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) McpScope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function mcpOfferedActions(?array $authorization): array {
 		return McpScope::offeredActions(authorization: $authorization);
@@ -4172,6 +4195,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True when the entry names the mcp scope.
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) McpScope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function isMcpScopeEntry(mixed $entry): bool {
 		return McpScope::isScopeEntry(entry: $entry);
@@ -4194,8 +4219,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	public function resolveInheritFromPublic(Schema $schema): bool {
 		$schemaId = $schema->getId();
-		if ($schemaId !== null && array_key_exists($schemaId, $this->cachedInheritFromPublic) === true) {
-			return $this->cachedInheritFromPublic[$schemaId];
+		if ($schemaId !== null && array_key_exists($schemaId, $this->inheritPublicCache) === true) {
+			return $this->inheritPublicCache[$schemaId];
 		}
 
 		// Resolve defensively: any unexpected failure falls back to the
@@ -4221,7 +4246,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		}//end try
 
 		if ($schemaId !== null) {
-			$this->cachedInheritFromPublic[$schemaId] = $resolved;
+			$this->inheritPublicCache[$schemaId] = $resolved;
 		}
 
 		return $resolved;

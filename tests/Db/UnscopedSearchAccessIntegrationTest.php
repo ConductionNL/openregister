@@ -305,7 +305,7 @@ class UnscopedSearchAccessIntegrationTest extends TestCase {
 		$entity->setOrganisation($organisation);
 		$entity->setRelations($relations);
 
-		return (string)$this->mapper->insertObjectEntity($entity, $table['register'], $table['schema'], false)->getUuid();
+		return (string)$this->mapper->insertObjectEntity($entity, $table['register'], $table['schema'], false, false)->getUuid();
 	}//end row()
 
 	/**

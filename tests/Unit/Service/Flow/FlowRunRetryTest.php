@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -114,11 +115,11 @@ class FlowRunRetryTest extends TestCase {
 	public function testARetryActsAsWhoeverRetriesIt(): void {
 		$new = $this->service->retry(run: $this->terminalRun(), retriedBy: 'carla');
 
-		$this->assertNotNull(actual: $new);
-		$this->assertSame(expected: 'carla', actual: $new->getTriggeredBy());
+		$this->assertNotNull($new);
+		$this->assertSame('carla', $new->getTriggeredBy());
 	}
 
-	/** @dataProvider terminalStatuses */
+	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusCanBeRetried(string $status): void {
 		$run = $this->terminalRun();
 		$run->setStatus($status);
@@ -135,7 +136,7 @@ class FlowRunRetryTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider nonTerminalStatuses */
+	#[DataProvider('nonTerminalStatuses')]
 	public function testANonTerminalRunCannotBeRetried(string $status): void {
 		$run = $this->terminalRun();
 		$run->setStatus($status);

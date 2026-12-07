@@ -63,6 +63,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
+use XMLReader;
 
 /**
  * Serves the export of a register and schema's objects.
@@ -551,7 +552,9 @@ class ObjectExportController extends Controller {
 			);
 		}
 
-		$refusal = $rightService->refusalFor(schema: $schema);
+		// The rows are read as the caller with RBAC (ExportService), so a
+		// row grant on read may export the rows it selects (REQ-EXP-003).
+		$refusal = $rightService->refusalForFilteredList(schema: $schema);
 		if ($refusal === null) {
 			return null;
 		}
@@ -734,7 +737,7 @@ class ObjectExportController extends Controller {
 	 */
 	private static function countXmlExportRows(string $xml): int {
 		$previous = libxml_use_internal_errors(true);
-		$reader = new \XMLReader();
+		$reader = new XMLReader();
 		$count = 0;
 		if ($reader->XML($xml) === true) {
 			while ($reader->read() === true) {

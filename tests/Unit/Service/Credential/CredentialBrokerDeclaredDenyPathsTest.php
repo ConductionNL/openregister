@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -63,6 +63,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialOutbound
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
+ * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class CredentialBrokerDeclaredDenyPathsTest extends TestCase {
 

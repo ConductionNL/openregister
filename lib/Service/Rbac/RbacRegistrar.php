@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
+use Psr\Container\ContainerInterface;
 
 /**
  * The body lives in RbacWiring, in this component;
@@ -44,4 +46,26 @@ final class RbacRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		RbacWiring::register(context: $context);
 	}//end register()
+
+	/**
+	 * Give the schema entity the app-declared authorization verbs.
+	 *
+	 * The schema entity checks its verbs without a container; the source is read only when it
+	 * meets an unknown name. Application::boot() calls this once.
+	 *
+	 * @param ContainerInterface $server The server container.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppDeclaredVerbs holds the process-wide source by design.
+	 */
+	public static function bootDeclaredVerbs(ContainerInterface $server): void {
+		AppDeclaredVerbs::useSource(
+			static fn (): array => AccessDeclarationValidators::permissionCatalogue(
+				eventDispatcher: $server->get(IEventDispatcher::class)
+			)->verbs()
+		);
+	}//end bootDeclaredVerbs()
 }//end class

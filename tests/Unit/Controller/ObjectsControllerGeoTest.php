@@ -31,7 +31,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -93,7 +93,7 @@ class ObjectsControllerGeoTest extends TestCase {
 				$this->createMock(IGroupManager::class),
 				$this->createMock(ExportService::class),
 				$this->createMock(ImportService::class),
-				$this->createMock(originalClassName: IEventDispatcher::class),
+				$this->createMock(IEventDispatcher::class),
 				$this->createMock(LoggerInterface::class),
 				null,
 				null,
@@ -247,7 +247,7 @@ class ObjectsControllerGeoTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 			// No geo feature builder wired -> 501.
 		);
@@ -288,7 +288,7 @@ class ObjectsControllerGeoTest extends TestCase {
 				$this->createMock(IGroupManager::class),
 				$this->createMock(ExportService::class),
 				$this->createMock(ImportService::class),
-				$this->createMock(originalClassName: IEventDispatcher::class),
+				$this->createMock(IEventDispatcher::class),
 				$this->createMock(LoggerInterface::class),
 				$parser,
 				$applier
@@ -327,7 +327,7 @@ class ObjectsControllerGeoTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			null,
 			null,
@@ -379,7 +379,7 @@ class ObjectsControllerGeoTest extends TestCase {
 		$applier->method('applyAll')->willReturnArgument(0);
 
 		$controller = $this->controllerWithGeoSearch($this->scopedRows(), $parser, $applier);
-		$withheld = new \ReflectionProperty(ObjectsController::class, 'listingWithheldParams');
+		$withheld = new \ReflectionProperty(ObjectsController::class, 'withheldListParams');
 		$during = null;
 		$controller->method('index')->willReturnCallback(
 			function () use (&$during, $withheld, $controller): JSONResponse {
@@ -406,7 +406,7 @@ class ObjectsControllerGeoTest extends TestCase {
 		$controller = $this->controllerWithGeoSearch([], null, null);
 		$this->request->method('getParams')->willReturn(['geometry' => ['within' => []], 'property' => 'locatie', 'naam' => 'Jordaan', '_limit' => 5]);
 		$build = new \ReflectionMethod(ObjectsController::class, 'buildListingQuery');
-		$withheld = new \ReflectionProperty(ObjectsController::class, 'listingWithheldParams');
+		$withheld = new \ReflectionProperty(ObjectsController::class, 'withheldListParams');
 		$listing = ['register' => 'reg', 'schema' => 'sch', 'resolved' => ['register' => 1, 'schema' => 2]];
 
 		$withheld->setValue($controller, ['geometry', 'property']);

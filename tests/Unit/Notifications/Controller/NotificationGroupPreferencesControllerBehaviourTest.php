@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(NotificationGroupPreferencesControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\GroupAdministration::class)]
 class NotificationGroupPreferencesControllerBehaviourTest extends TestCase {
 
 	private NotificationPreferencesInterface&MockObject $prefs;

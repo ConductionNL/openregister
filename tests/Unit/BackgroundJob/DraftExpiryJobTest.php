@@ -70,6 +70,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftListRun
  * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftTally
  * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftLister
  */
 class DraftExpiryJobTest extends TestCase {
 

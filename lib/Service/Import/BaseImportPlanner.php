@@ -109,17 +109,20 @@ class BaseImportPlanner {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function plan(string $format, string $filePath): array {
-		$set = $this->reader->read(format: $format, filePath: $filePath);
-		$order = $this->loadOrder(set: $set);
+		$read    = $this->reader->read(format: $format, filePath: $filePath);
+		$history = BaseHistoryTables::detect(set: $read);
+		$set     = BaseHistoryTables::without(set: $read, history: $history);
+		$order   = $this->loadOrder(set: $set);
 
 		return [
 			'format' => strtolower(trim($format)),
 			'proposal' => $this->proposer->propose(set: $set),
 			'tables' => array_map(static fn (BaseTable $table): int => count($table->rows), $set->tables),
 			'views' => array_map(static fn (BaseTable $table): array => $table->views, $set->tables),
-			'attachments' => array_map(static fn (BaseTable $table): array => BaseImportFiles::declared(table: $table), $set->tables),
+			'attachments' => array_map(static fn (BaseTable $table): array => BaseAttachments::declaredIn(table: $table), $set->tables),
 			'order' => $order['order'],
 			'deferredLinks' => $order['deferred'],
+			'history' => BaseHistoryTables::summary(set: $read, history: $history),
 		];
 	}//end plan()
 

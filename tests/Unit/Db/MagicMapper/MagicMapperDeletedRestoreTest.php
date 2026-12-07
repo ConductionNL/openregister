@@ -253,6 +253,64 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	}//end testFindDeletedAppliesPaginationAfterMerge()
 
 	/**
+	 * One walk answers the page and the total: the total counts every deleted object the walk found, not the page.
+	 *
+	 * @return void
+	 */
+	public function testThePageAndItsTotalComeFromOneWalk(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn($this->resultReturning([['table_name' => 'oc_openregister_table_1_1']]));
+		$this->db->method('prepare')->willReturn($discoverStmt);
+
+		$qb = $this->makeSelectQbReturning(
+			[
+				['_uuid' => 'a', '_updated' => '2024-03-01T00:00:00Z', '_deleted' => '2024-03-02T00:00:00Z'],
+				['_uuid' => 'b', '_updated' => '2024-02-01T00:00:00Z', '_deleted' => '2024-02-02T00:00:00Z'],
+				['_uuid' => 'c', '_updated' => '2024-01-01T00:00:00Z', '_deleted' => '2024-01-02T00:00:00Z'],
+			]
+		);
+		// One table, read once: the total is not a second walk.
+		$this->db->expects($this->once())->method('getQueryBuilder')->willReturn($qb);
+
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(limit: 1, offset: 1, _rbac: false, _multitenancy: false);
+
+		$this->assertSame(3, $page['total']);
+		$this->assertCount(1, $page['objects']);
+		$this->assertSame('b', $page['objects'][0]->getUuid());
+	}//end testThePageAndItsTotalComeFromOneWalk()
+
+	/**
+	 * Without a limit the page is the whole bin and the total its size, as the list and the count answer apart.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundedPageIsTheWholeBinAndItsTotal(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn(
+			$this->resultReturning([['table_name' => 'oc_openregister_table_1_1'], ['table_name' => 'oc_openregister_table_1_2']])
+		);
+		$this->db->method('prepare')->willReturn($discoverStmt);
+		$this->db->method('getQueryBuilder')->willReturnOnConsecutiveCalls(
+			$this->makeSelectQbReturning([['_uuid' => 'older', '_updated' => '2024-01-01T00:00:00Z', '_deleted' => '2024-01-02T00:00:00Z']]),
+			$this->makeSelectQbReturning([['_uuid' => 'newer', '_updated' => '2024-06-01T00:00:00Z', '_deleted' => '2024-06-02T00:00:00Z']])
+		);
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+
+		$this->assertSame(2, $page['total']);
+		$this->assertSame(['newer', 'older'], array_map(static fn (ObjectEntity $o): string => (string) $o->getUuid(), $page['objects']));
+	}//end testAnUnboundedPageIsTheWholeBinAndItsTotal()
+
+	/**
 	 * Build a SELECT QueryBuilder mock whose executeQuery()->fetchAll()
 	 * returns the given rows; chainable methods return $this.
 	 *
@@ -454,6 +512,145 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 			)
 		);
 	}//end testTheFilteredCountMatchesTheFilteredRows()
+
+	/**
+	 * The statistics read every table's deleted markers once and count the total and each window from them.
+	 *
+	 * @return void
+	 */
+	public function testEveryWindowIsCountedFromOneWalk(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+
+		$tables = [
+			// The lesson table: deleted on 4, 6 and 7 October.
+			array_map(static fn (array $row): array => ['_deleted' => $row['_deleted']], self::lessonRows()),
+			// The room table: deleted in September.
+			[['_deleted' => '{"deletedAt":"2026-09-01T10:00:00+00:00"}']],
+		];
+		$builders = [];
+		foreach ($tables as $rows) {
+			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+			$expr->method('isNotNull')->willReturn('cond');
+			$qb->method('expr')->willReturn($expr);
+			foreach (['select', 'from', 'where', 'andWhere'] as $chain) {
+				$qb->method($chain)->willReturnSelf();
+			}
+
+			$result = $this->createMock(IResult::class);
+			$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
+			$qb->method('executeQuery')->willReturn($result);
+			$builders[] = $qb;
+		}
+
+		// Two tables, each read once, for all three numbers.
+		$this->db->expects($this->exactly(2))->method('getQueryBuilder')->willReturnOnConsecutiveCalls(...$builders);
+
+		$counts = $mapper->countDeletedSinceAcrossAllMagicTables(
+			since: [
+				'week'  => new \DateTimeImmutable('2026-10-05T00:00:00+00:00'),
+				'today' => new \DateTimeImmutable('2026-10-07T00:00:00+00:00'),
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(['total' => 4, 'since' => ['week' => 2, 'today' => 1]], $counts);
+	}//end testEveryWindowIsCountedFromOneWalk()
+
+	/**
+	 * Serve the empty-table probe: both tables estimated empty, the lesson table (3_7) holds no row, the room table (3_8) three.
+	 *
+	 * @param array<int, string> $read Receives the table each deleted-row query reads.
+	 *
+	 * @return void
+	 */
+	private function lessonTableWithoutRows(array &$read): void {
+		$this->db->method('executeQuery')->willReturnCallback(function (string $sql): IResult {
+			$result = $this->createMock(IResult::class);
+			if (str_contains($sql, 'information_schema') === true) {
+				$result->method('fetchAll')->willReturn([['table_name' => 'oc_openregister_table_3_7'], ['table_name' => 'oc_openregister_table_3_8']]);
+				return $result;
+			}
+
+			preg_match_all('/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/', $sql, $parts, PREG_SET_ORDER);
+			$answer = [];
+			foreach ($parts as [, $index, $table]) {
+				$answer[] = ['pair_index' => (int) $index, 'count' => ($table === 'openregister_table_3_7' ? '0' : '3')];
+			}
+
+			$result->method('fetchAll')->willReturn($answer);
+			return $result;
+		});
+		$this->db->method('getQueryBuilder')->willReturnCallback(function () use (&$read): IQueryBuilder {
+			$table = '';
+			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+			$expr->method('isNotNull')->willReturn('cond');
+			$qb->method('expr')->willReturn($expr);
+			$func = $this->createMock(\OCP\DB\QueryBuilder\IFunctionBuilder::class);
+			$func->method('count')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
+			$qb->method('func')->willReturn($func);
+			$qb->method('createFunction')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
+			foreach (['select', 'selectAlias', 'where', 'andWhere', 'orderBy', 'setMaxResults', 'setFirstResult'] as $chain) {
+				$qb->method($chain)->willReturnSelf();
+			}
+
+			$qb->method('from')->willReturnCallback(function (string $name, ?string $alias = null) use ($qb, &$table, &$read): IQueryBuilder {
+				$table = $name;
+				if ($alias !== null) {
+					$read[] = $name;
+				}
+
+				return $qb;
+			});
+			$qb->method('getSQL')->willReturnCallback(function () use (&$table): string {
+				return 'SELECT COUNT(*) AS `count` FROM `oc_' . $table . '`';
+			});
+			$qb->method('getParameters')->willReturn([]);
+			$qb->method('getParameterTypes')->willReturn([]);
+			$result = $this->createMock(IResult::class);
+			$result->method('fetch')->willReturnOnConsecutiveCalls(['cnt' => 3], false);
+			$result->method('fetchAll')->willReturn([]);
+			$qb->method('executeQuery')->willReturn($result);
+			return $qb;
+		});
+	}//end lessonTableWithoutRows()
+
+	/**
+	 * The trash count passes by a table without any row: it holds no deleted row for anyone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedCountPassesByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$this->assertSame(3, $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
+		$this->assertSame(['openregister_table_3_8'], $read);
+	}//end testTheDeletedCountPassesByATableWithoutRows()
+
+	/**
+	 * The trash listing passes by a table without any row as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedListingPassesByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$this->assertSame([], $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
+		$this->assertSame(['openregister_table_3_8'], $read);
+	}//end testTheDeletedListingPassesByATableWithoutRows()
 
 	// -------------------------------------------------------------------------
 	// restoreObject()

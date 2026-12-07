@@ -43,6 +43,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Files\Service\NoteVersionService;
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
@@ -51,6 +56,9 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 
 /**
  * @covers \OCA\OpenRegister\Files\FilesRegistrar
+ * @uses \OCA\OpenRegister\Files\Service\NoteService
+ * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
+ * @uses \OCA\OpenRegister\Files\Service\NoteLockService
  */
 class FilesRegistrarTest extends TestCase
 {
@@ -67,7 +75,7 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertCount(41, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
-        $this->assertSame(expected: $expected, actual: $context->aliases);
+        $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 
     /**
@@ -111,4 +119,43 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertContains(NoteService::class, $context->services);
     }//end testNoteServiceHasAFactory()
+
+    /**
+     * The NoteService factory builds the service from the container's comments, accounts, timeline and version services.
+     *
+     * @return void
+     */
+    public function testTheNoteServiceFactoryBuildsItFromTheContainer(): void
+    {
+        $context = new RecordingRegistrationContext();
+        FilesRegistrar::register(context: $context);
+
+        $wanted = [];
+        foreach ([
+            'OCP\\Comments\\ICommentsManager',
+            'OCP\\IUserSession',
+            'OCP\\IUserManager',
+            TimelineVisibilityServiceInterface::class,
+            NoteVersionService::class,
+            'OCP\\EventDispatcher\\IEventDispatcher',
+            EntryClosureCheckInterface::class,
+            AudienceGroupCheckInterface::class,
+        ] as $id) {
+            $wanted[$id] = $this->createMock(originalClassName: $id);
+        }
+
+        $asked = [];
+        $container = $this->createMock(originalClassName: ContainerInterface::class);
+        $container->method('get')->willReturnCallback(
+            static function (string $id) use ($wanted, &$asked): object {
+                $asked[] = $id;
+                return $wanted[$id];
+            }
+        );
+
+        $service = ($context->factories[NoteService::class])($container);
+
+        $this->assertInstanceOf(expected: NoteService::class, actual: $service);
+        $this->assertEqualsCanonicalizing(expected: array_keys($wanted), actual: $asked);
+    }//end testTheNoteServiceFactoryBuildsItFromTheContainer()
 }//end class

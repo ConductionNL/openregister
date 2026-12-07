@@ -33,6 +33,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -69,9 +70,7 @@ class PollLinkServiceCreateGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testCreateAndLinkPollGolden(string $title, string $description, string $type, array $options, ?string $deadline, int $insertId, int $failOnInsert): void {
 		$writes = [];
 		$db = $this->createMock(IDBConnection::class);

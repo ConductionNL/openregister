@@ -20,13 +20,13 @@ exports[`MassDeleteObject markup renders an empty selection 1`] = `
 </slot-actions>
 <slot-default>
 <div class="delete-step">
-<h3 class="step-title">Confirm Object Deletion</h3>
+<h3 class="step-title">Confirm object deletion</h3>
 <x-ncnotecard type="info">
 <slot-default>Review the selected objects below. You can remove any objects you don't want to delete by clicking the remove button.<br>
 <br>Objects will be soft deleted and moved to the <a href="#" class="deleted-link">deleted objects section</a>. They will be retained according to their schema's configured retention period and automatically permanently deleted when the retention period expires. The retention period is configurable per schema and can be found in the schema's settings.</slot-default>
 </x-ncnotecard>
 <div class="selected-objects-container">
-<h4>Selected Objects (0)</h4>
+<h4>Selected objects (0)</h4>
 <x-ncemptycontent name="No objects selected">
 <slot-description>No objects are currently selected for deletion.</slot-description>
 </x-ncemptycontent>
@@ -103,13 +103,13 @@ exports[`MassDeleteObject markup renders the review state 1`] = `
 </slot-actions>
 <slot-default>
 <div class="delete-step">
-<h3 class="step-title">Confirm Object Deletion</h3>
+<h3 class="step-title">Confirm object deletion</h3>
 <x-ncnotecard type="info">
 <slot-default>Review the selected objects below. You can remove any objects you don't want to delete by clicking the remove button.<br>
 <br>Objects will be soft deleted and moved to the <a href="#" class="deleted-link">deleted objects section</a>. They will be retained according to their schema's configured retention period and automatically permanently deleted when the retention period expires. The retention period is configurable per schema and can be found in the schema's settings.</slot-default>
 </x-ncnotecard>
 <div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -137,7 +137,7 @@ exports[`MassDeleteObject markup renders the review state 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -174,13 +174,13 @@ exports[`MassDeleteObject markup renders the running state 1`] = `
 </slot-actions>
 <slot-default>
 <div class="delete-step">
-<h3 class="step-title">Confirm Object Deletion</h3>
+<h3 class="step-title">Confirm object deletion</h3>
 <x-ncnotecard type="info">
 <slot-default>Review the selected objects below. You can remove any objects you don't want to delete by clicking the remove button.<br>
 <br>Objects will be soft deleted and moved to the <a href="#" class="deleted-link">deleted objects section</a>. They will be retained according to their schema's configured retention period and automatically permanently deleted when the retention period expires. The retention period is configurable per schema and can be found in the schema's settings.</slot-default>
 </x-ncnotecard>
 <div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -208,7 +208,7 @@ exports[`MassDeleteObject markup renders the running state 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -272,7 +272,7 @@ exports[`MassValidateObjects markup renders an empty selection 1`] = `
 <br>We save each object unchanged, which checks it against the current schema.</slot-default>
 </x-ncnotecard>
 <div class="selected-objects-container">
-<h4>Selected Objects (0)</h4>
+<h4>Selected objects (0)</h4>
 <x-ncemptycontent name="No objects selected">
 <slot-description>Select objects in the list to validate them.</slot-description>
 </x-ncemptycontent>
@@ -355,7 +355,7 @@ exports[`MassValidateObjects markup renders the review state 1`] = `
 <br>We save each object unchanged, which checks it against the current schema.</slot-default>
 </x-ncnotecard>
 <div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -383,7 +383,7 @@ exports[`MassValidateObjects markup renders the review state 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -426,7 +426,7 @@ exports[`MassValidateObjects markup renders the running state 1`] = `
 <br>We save each object unchanged, which checks it against the current schema.</slot-default>
 </x-ncnotecard>
 <div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -454,7 +454,7 @@ exports[`MassValidateObjects markup renders the running state 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">

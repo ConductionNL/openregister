@@ -54,7 +54,7 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->method('findBySlug')->willThrowException(new RuntimeException('database is gone'));
 		$this->mapper->expects($this->never())->method('insert');
 
-		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => '']);
+		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => ''], made: [], active: false);
 
 		$this->assertSame(['uuid' => '', 'created' => false, 'error' => 'database is gone'], $result);
 	}
@@ -65,7 +65,7 @@ class ExampleSetInstanceTest extends TestCase {
 		$saved->setUuid('org-new');
 		$this->mapper->expects($this->once())->method('insert')->willReturn($saved);
 
-		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => '']);
+		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => ''], made: [], active: false);
 
 		$this->assertSame(['uuid' => 'org-new', 'created' => true, 'error' => ''], $result);
 	}
@@ -86,9 +86,9 @@ class ExampleSetInstanceTest extends TestCase {
 			}
 		);
 
-		$this->instance()->ensure(declared: ['name' => 'Omgevingsdienst', 'slug' => 'odzhz', 'description' => '', 'type' => 'partner', 'contactEmail' => 'info@odzhz.example']);
+		$this->instance()->ensure(declared: ['name' => 'Omgevingsdienst', 'slug' => 'odzhz', 'description' => '', 'type' => 'partner', 'contactEmail' => 'info@odzhz.example'], made: [], active: false);
 
-		$this->assertSame(expected: ['partner', 'info@odzhz.example'], actual: [$written->getType(), $written->getContactEmail()]);
+		$this->assertSame(['partner', 'info@odzhz.example'], [$written->getType(), $written->getContactEmail()]);
 	}
 
 	/**
@@ -115,10 +115,10 @@ class ExampleSetInstanceTest extends TestCase {
 			'description' => '',
 			'quota'       => ['users' => 50, 'objects' => 5000, 'objectsSchema' => 'case'],
 		];
-		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland']);
+		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland'], active: false);
 
-		$this->assertSame(expected: ['uuid' => 'org-waterland', 'created' => false, 'error' => ''], actual: $result);
-		$this->assertSame(expected: [80, 5000, 'case'], actual: [$written->getUserQuota(), $written->getObjectQuota(), $written->getObjectQuotaSchema()]);
+		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => ''], $result);
+		$this->assertSame([80, 5000, 'case'], [$written->getUserQuota(), $written->getObjectQuota(), $written->getObjectQuotaSchema()]);
 	}
 
 	/**
@@ -133,9 +133,9 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->expects($this->never())->method('update');
 
 		$declared = ['name' => 'Gemeente Waterland', 'slug' => 'waterland', 'description' => '', 'quota' => ['users' => 50]];
-		$result   = $this->instance()->ensure(declared: $declared, made: ['org-other']);
+		$result   = $this->instance()->ensure(declared: $declared, made: ['org-other'], active: false);
 
-		$this->assertSame(expected: ['uuid' => 'org-tenant', 'created' => false, 'error' => ''], actual: $result);
+		$this->assertSame(['uuid' => 'org-tenant', 'created' => false, 'error' => ''], $result);
 	}
 
 	/**
@@ -150,10 +150,10 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->method('update')->willThrowException(new RuntimeException('database is gone'));
 
 		$declared = ['name' => 'Gemeente Waterland', 'slug' => 'waterland', 'description' => '', 'quota' => ['users' => 50]];
-		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland']);
+		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland'], active: false);
 
 		$error = 'its quota could not be written: database is gone';
-		$this->assertSame(expected: ['uuid' => 'org-waterland', 'created' => false, 'error' => $error], actual: $result);
+		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => $error], $result);
 	}
 
 	public function testALookupThatFailsIsNotReadAsGoneAndNothingIsForgotten(): void {

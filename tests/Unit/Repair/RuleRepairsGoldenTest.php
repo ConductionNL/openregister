@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Repair\GrantExportWhereReadIsGranted;
 use OCA\OpenRegister\Repair\MarkImplicitCrossOrganisationReadRules;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -154,10 +155,10 @@ class RuleRepairsGoldenTest extends TestCase {
 	 * @param string $step     `grant` or `mark`.
 	 * @param bool   $listable Whether the mapper can list schemas.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheStepMakesTheGoldenCalls(string $step, bool $listable): void {
 		$golden = json_decode((string)file_get_contents(__DIR__ . '/fixtures/rule-repairs-golden.json'), true, 512, JSON_THROW_ON_ERROR);
 		$case = $step;

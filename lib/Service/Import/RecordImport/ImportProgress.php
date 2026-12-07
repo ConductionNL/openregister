@@ -56,7 +56,7 @@ class ImportProgress {
 	 *
 	 * @var string
 	 */
-	private const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{8,64}$/';
+	private const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{8,64}$/D';
 
 	/**
 	 * The cache, or null when no cache backend is available.
@@ -86,7 +86,7 @@ class ImportProgress {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public static function key(string $userId, string $token): ?string {
+	public function key(string $userId, string $token): ?string {
 		if ($userId === '' || preg_match(self::TOKEN_PATTERN, $token) !== 1) {
 			return null;
 		}
@@ -105,7 +105,7 @@ class ImportProgress {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public function report(string $key, int $rows, bool $done = false): void {
+	public function report(string $key, int $rows, bool $done): void {
 		$this->cache?->set($key, ['rows' => $rows, 'done' => $done], self::TTL);
 	}//end report()
 

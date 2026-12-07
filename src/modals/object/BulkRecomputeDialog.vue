@@ -12,7 +12,7 @@
   operations console.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Calculate')"
 		size="small"
 		:noClose="busy"
@@ -60,14 +60,15 @@
 				{{ t('openregister', 'Apply') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 
 /**
  * The three counts of a recompute answer.
@@ -86,7 +87,7 @@ export function countsOf(body) {
 export default {
 	name: 'BulkRecomputeDialog',
 
-	components: { NcButton, NcDialog, NcLoadingIcon },
+	components: { NcButton, CnDialog, NcLoadingIcon },
 
 	props: {
 		/** The register id of the selection. */

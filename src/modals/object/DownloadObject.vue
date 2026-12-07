@@ -4,11 +4,14 @@ import { navigationStore, objectStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'downloadObject'"
 		:name="
-			'Download '
-			+ (objectName(objectStore.objectItem) || 'Object')
+			objectName(objectStore.objectItem)
+				? t('openregister', 'Download {name}', {
+					name: objectName(objectStore.objectItem),
+				})
+				: t('openregister', 'Download object')
 		"
 		size="normal"
 		noClose>
@@ -20,7 +23,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeDialog" />
+			<CloseCancelButton :success="success" @click="closeDialog" />
 		</template>
 
 		<div v-if="!success" class="formContainer">
@@ -38,12 +41,13 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
-import { NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcNoteCard } from '@nextcloud/vue'
 import CodeMirror from 'vue-codemirror6'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import { getTheme } from '../../services/getTheme.js'
@@ -54,7 +58,7 @@ export default {
 	name: 'DownloadObject',
 	components: {
 		// components
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		CodeMirror,
 		// icons

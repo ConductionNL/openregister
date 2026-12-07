@@ -35,6 +35,11 @@ use DateTime;
  * Built from its two parts — audience and selection — and flattened onto one
  * property per filter the spec names, so every predicate reads one field.
  *
+ * @SuppressWarnings(PHPMD.TooManyFields) One readonly field per filter the
+ * spec names, by design (D-9): grouping them into sub-objects would make every
+ * predicate in TaskMapper read through a second hop, and a filter missing from
+ * one of findInbox/countInbox is exactly what this object exists to prevent.
+ *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
  */
 final class TaskInboxCriteria {

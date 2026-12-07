@@ -44,6 +44,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,6 +76,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ObjectDraftControllerTest extends TestCase {
 
@@ -361,10 +363,10 @@ class ObjectDraftControllerTest extends TestCase {
 	/**
 	 * Spec scenario: every refusal keeps its error status and its body.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @param array<int, array<string, string>> $findings The findings.
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalKeepsItsStatus(string $reason, int $status, array $findings): void {
 		$this->signIn(uid: 'colleague');
 		$this->readableDraft();

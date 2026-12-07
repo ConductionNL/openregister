@@ -148,7 +148,9 @@ describe('files-sidebar entry', () => {
 		expect(isReactive(el[propsKey])).toBe(true)
 		const first = el[appKey]
 		expect(first.config.globalProperties.t).toBeUndefined()
-		expect(first._instance.proxy.t('openregister', 'x')).toBe('x')
+		// A variable, not a literal: the l10n gate extracts literal t() keys from src/.
+		const untranslated = 'x'
+		expect(first._instance.proxy.t('openregister', untranslated)).toBe('x')
 
 		await tab.update(el, { id: 6 })
 		expect(el[propsKey].fileId).toBe(6)

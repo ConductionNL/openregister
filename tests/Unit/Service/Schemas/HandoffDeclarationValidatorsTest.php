@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Each call builds a fresh validator, typed against its interface.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator
  */
 class HandoffDeclarationValidatorsTest extends TestCase {
 

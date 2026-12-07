@@ -38,8 +38,16 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
  * @covers \OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody
  * @covers \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
+ * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
+ * @uses \OCA\OpenRegister\Files\Service\ProvidedTextRequest
+ * @uses \OCA\OpenRegister\Service\File\OcrWords
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 final class FileTextControllerProvidedTextTest extends TestCase {
 

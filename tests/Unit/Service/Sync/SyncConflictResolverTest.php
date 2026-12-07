@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use DateTime;
 use OCA\OpenRegister\Service\Sync\SyncConflict;
@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Sync\SyncConflictResolver
  * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
+ * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  */
 class SyncConflictResolverTest extends TestCase {
 

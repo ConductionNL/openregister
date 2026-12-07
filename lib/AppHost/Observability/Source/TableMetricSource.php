@@ -33,7 +33,10 @@ use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\AppHost\Observability\MetricSourceInterface;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
+use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,14 +55,34 @@ class TableMetricSource implements MetricSourceInterface {
 	private const COMPARISONS = ['eq', 'neq', 'lt', 'lte', 'gt', 'gte', 'like'];
 
 	/**
+	 * How long a table seen to exist is remembered across requests, in seconds.
+	 *
+	 * Nextcloud's tableExists() lists every table of the database (one
+	 * information_schema read, ~8 ms with a fleet's ~500 tables) for each
+	 * call, and a scrape asks once per tableCount metric. A table that is
+	 * dropped within this window is caught by the count itself (see
+	 * countedSamples()), so a stale entry never changes the output.
+	 */
+	private const EXISTS_TTL = 300;
+
+	/**
+	 * The tables this request already looked up: name => exists.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $knownTables = [];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param LoggerInterface $logger PSR logger.
+	 * @param IDBConnection      $db           Database connection.
+	 * @param LoggerInterface    $logger       PSR logger.
+	 * @param ICacheFactory|null $cacheFactory Remembers which tables exist across requests; none: per request only.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly ?ICacheFactory $cacheFactory = null,
 	) {
 	}//end __construct()
 
@@ -92,12 +115,71 @@ class TableMetricSource implements MetricSourceInterface {
 
 		// Graceful zero-emission when the table does not exist (drained-table parity).
 		$samples = [];
-		if ($this->db->tableExists($table) === true) {
+		if ($this->tableExists(table: $table) === true) {
 			$samples = $this->countedSamples(appId: $appId, descriptor: $descriptor);
 		}
 
 		return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: $samples)];
 	}//end collect()
+
+	/**
+	 * Whether the table exists, asking the database once per table per request
+	 * and not at all while a recent request saw it exist.
+	 *
+	 * @param string $table The descriptor's (allowlisted) table.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
+	 */
+	private function tableExists(string $table): bool {
+		if (isset($this->knownTables[$table]) === true) {
+			return $this->knownTables[$table];
+		}
+
+		$cache = $this->existenceCache();
+		if ($cache !== null && $cache->get($table) === true) {
+			$this->knownTables[$table] = true;
+			return true;
+		}
+
+		$exists = $this->db->tableExists($table);
+		if ($exists === true && $cache !== null) {
+			$cache->set($table, true, self::EXISTS_TTL);
+		}
+
+		$this->knownTables[$table] = $exists;
+		return $exists;
+	}//end tableExists()
+
+	/**
+	 * Forget that a table exists, after its count found it gone.
+	 *
+	 * @param string $table The table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
+	 */
+	private function forgetTable(string $table): void {
+		$this->knownTables[$table] = false;
+		$this->existenceCache()?->remove($table);
+	}//end forgetTable()
+
+	/**
+	 * The cache of tables seen to exist; null without a cache factory.
+	 *
+	 * @return ICache|null
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
+	 */
+	private function existenceCache(): ?ICache {
+		if ($this->cacheFactory === null) {
+			return null;
+		}
+
+		return $this->cacheFactory->createLocal('openregister_metric_tables');
+	}//end existenceCache()
 
 	/**
 	 * Refuse a table name outside [a-z0-9_].
@@ -122,16 +204,33 @@ class TableMetricSource implements MetricSourceInterface {
 	/**
 	 * The samples of an existing table; none, logged, when counting fails.
 	 *
+	 * A table dropped after a recent request saw it is forgotten and emits
+	 * zero samples without a warning, as a missing table does.
+	 *
 	 * @param string           $appId      Calling app id.
 	 * @param MetricDescriptor $descriptor The metric descriptor.
 	 *
 	 * @return array<int, array{labels: array<string, string>, value: int}>
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
 	 */
 	private function countedSamples(string $appId, MetricDescriptor $descriptor): array {
 		$groupBy = array_values($descriptor->source['groupBy'] ?? []);
 
 		try {
 			return $this->samplesOf(descriptor: $descriptor, groupBy: $groupBy);
+		} catch (DbException $e) {
+			if ($e->getReason() === DbException::REASON_DATABASE_OBJECT_NOT_FOUND) {
+				// Dropped since a recent request saw it: the same zero emission as a missing table.
+				$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
+				return [];
+			}
+
+			$this->logger->warning(
+				message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return [];
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
@@ -292,7 +391,7 @@ class TableMetricSource implements MetricSourceInterface {
 	 * @throws ObservabilityValidationException When the column name is unsafe.
 	 */
 	private function assertColumn(string $column): void {
-		if (preg_match('/^[a-zA-Z0-9_]+$/', $column) !== 1) {
+		if (preg_match('/^[a-zA-Z0-9_]+$/D', $column) !== 1) {
 			$errorMessage = sprintf('Unsafe column identifier "%s".', $column);
 			throw new ObservabilityValidationException(message: $errorMessage);
 		}

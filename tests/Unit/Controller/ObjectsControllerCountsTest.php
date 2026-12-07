@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ObjectsController;
@@ -55,7 +55,7 @@ use ReflectionMethod;
 /**
  * Unit tests for ObjectsController::counts().
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerCountsTest extends TestCase {
 	use AdminFollowsGroups;
@@ -99,7 +99,7 @@ class ObjectsControllerCountsTest extends TestCase {
 		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->exportService = $this->createMock(ExportService::class);
 		$this->importService = $this->createMock(ImportService::class);
-		$this->writeRequestDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->writeRequestDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// resolveRegisterSchemaRef() reuses the entities resolved by
@@ -400,8 +400,8 @@ class ObjectsControllerCountsTest extends TestCase {
 	 */
 	private function stubMagicPair(array $configuration, array &$queries): void {
 		$this->stubResolution();
-		$register = $this->createPartialMock(\OCA\OpenRegister\Db\Register::class, ['isMagicMappingEnabledForSchema']);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(true);
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->enableMagicMappingForSchema(2);
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setId(2);
 		$schema->setSlug('a');

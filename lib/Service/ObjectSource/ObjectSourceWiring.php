@@ -120,11 +120,17 @@ final class ObjectSourceWiring {
 			'userSession'  => 'OCP\IUserSession',
 			'groupManager' => 'OCP\IGroupManager',
 		],
+		OrganisationPublication::class => [
+			'organisationMapper' => 'OCA\OpenRegister\Db\OrganisationMapperInterface',
+			'eventDispatcher'    => 'OCP\EventDispatcher\IEventDispatcher',
+			'logger'             => 'Psr\Log\LoggerInterface',
+		],
 		OrganisationObjectSourceProvider::class => [
 			'organisationMapper'  => 'OCA\OpenRegister\Db\OrganisationMapperInterface',
 			'actingUser'          => OrganisationActingUser::class,
 			'logger'              => 'Psr\Log\LoggerInterface',
 			'organisationService' => 'OCA\OpenRegister\Service\OrganisationService',
+			'publication'         => OrganisationPublication::class,
 		],
 		ContactsObjectSourceProvider::class => [
 			'contactsManager' => 'OCP\Contacts\IManager',

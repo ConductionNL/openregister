@@ -33,6 +33,11 @@ use PHPUnit\Framework\TestCase;
  * The four-eyes setting is off unless an administrator stored `true`, and a save that does not name it keeps it.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  */
 final class FourEyesSettingTest extends TestCase {
 

@@ -86,6 +86,7 @@ class SearchIndexSyncJob extends TimedJob {
 	 * @param mixed $argument Unused.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
 	protected function run($argument): void {
 		if ($this->state->enabled() === false || $this->store->supported() === false) {
@@ -106,10 +107,7 @@ class SearchIndexSyncJob extends TimedJob {
 	public function sync(int $deadline): bool {
 		$tables = $this->objectTables();
 		$synced = array_intersect_key($this->state->syncedTables(), $tables);
-		$cursor = $this->state->cursor();
-		if ($cursor !== null && isset($tables[$cursor['table']]) === false) {
-			$cursor = null;
-		}
+		$cursor = $this->liveCursor(tables: $tables);
 
 		$complete = true;
 		foreach ($tables as $key => [$registerId, $schemaId, $table]) {
@@ -149,6 +147,22 @@ class SearchIndexSyncJob extends TimedJob {
 
 		return $complete;
 	}//end sync()
+
+	/**
+	 * The stored cursor, or null when there is none or its table no longer exists.
+	 *
+	 * @param array<string, array{0: int, 1: int, 2: string}> $tables The object tables by key.
+	 *
+	 * @return array{table: string, lastId: int, startedAt: int}|null
+	 */
+	private function liveCursor(array $tables): ?array {
+		$cursor = $this->state->cursor();
+		if ($cursor === null || isset($tables[$cursor['table']]) === false) {
+			return null;
+		}
+
+		return $cursor;
+	}//end liveCursor()
 
 	/**
 	 * Whether a table's index rows still match it.
@@ -271,8 +285,8 @@ class SearchIndexSyncJob extends TimedJob {
 		);
 		$tables = [];
 		foreach ($result->fetchAll(\PDO::FETCH_COLUMN) as $name) {
-			if (preg_match('/openregister_table_(\d+)_(\d+)$/', (string) $name, $m) === 1) {
-				$tables[$m[1] . '_' . $m[2]] = [(int) $m[1], (int) $m[2], (string) $name];
+			if (preg_match('/openregister_table_(\d+)_(\d+)$/', (string) $name, $matches) === 1) {
+				$tables[$matches[1] . '_' . $matches[2]] = [(int) $matches[1], (int) $matches[2], (string) $name];
 			}
 		}
 

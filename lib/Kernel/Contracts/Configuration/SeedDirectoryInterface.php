@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Configuration;
  * The repair step that seeds a fresh installation asks for this, not for the
  * importer that does the work.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
  */
 interface SeedDirectoryInterface {
 
@@ -40,7 +40,7 @@ interface SeedDirectoryInterface {
 	 *
 	 * @return SeedOutcomeInterface|null The outcome; null when no directory is configured.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	public function import(): ?SeedOutcomeInterface;
 }//end interface

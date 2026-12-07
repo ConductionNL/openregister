@@ -57,6 +57,7 @@ use OCP\IUserSession;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -173,10 +174,10 @@ class ScheduledReportServiceProfileRunTest extends TestCase {
 	 * A report that runs a profile records its run under the profile's
 	 * retention: 30 days as seconds, or null (kept) when the profile declares none.
 	 *
-	 * @dataProvider profileRetentions
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
+	#[DataProvider('profileRetentions')]
 	public function testTheRunCopiesTheProfilesRetention(?int $days, ?int $expected): void {
 		$this->mockOwnerFolder();
 

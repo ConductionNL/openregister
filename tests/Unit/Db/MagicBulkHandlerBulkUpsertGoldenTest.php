@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Service\Object\ObjectVersionHandler
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
  */
 class MagicBulkHandlerBulkUpsertGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/magic-bulk-upsert-golden.json';
@@ -198,7 +198,6 @@ class MagicBulkHandlerBulkUpsertGoldenTest extends TestCase {
 
 		return new MagicBulkHandler(
 			sql: new MagicTableSql(db: $db, config: $config, logger: $logger),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
 			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
 		);
 	}//end makeHandler()

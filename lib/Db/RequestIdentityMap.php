@@ -100,6 +100,20 @@ final class RequestIdentityMap {
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
 	public function idsNotHeldUnfiltered(array $ids): array {
+		return $this->idsNotHeld(ids: $ids, multitenancy: false);
+	}//end idsNotHeldUnfiltered()
+
+	/**
+	 * The distinct positive integer ids this map does not hold under the given filter's key.
+	 *
+	 * @param array<int, mixed> $ids          The ids asked for.
+	 * @param bool              $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return array<int, int> The ids to read.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function idsNotHeld(array $ids, bool $multitenancy): array {
 		$missing = [];
 		foreach ($ids as $id) {
 			$isId = (is_int($id) === true || (is_string($id) === true && ctype_digit($id) === true));
@@ -107,13 +121,13 @@ final class RequestIdentityMap {
 				continue;
 			}
 
-			if ($this->get(identifier: (int)$id, multitenancy: false) === null) {
+			if ($this->get(identifier: (int)$id, multitenancy: $multitenancy) === null) {
 				$missing[(int)$id] = (int)$id;
 			}
 		}
 
 		return array_values($missing);
-	}//end idsNotHeldUnfiltered()
+	}//end idsNotHeld()
 
 	/**
 	 * Remember an entity under the identifier asked for and its own aliases.

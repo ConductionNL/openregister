@@ -86,4 +86,49 @@ class DashboardControllerFailureTest extends TestCase {
 			$logged
 		);
 	}
+
+	public function testAPageWhoseBootReadsFailRendersTheErrorTemplate(): void {
+		$boot = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface::class);
+		$boot->method('provide')->willThrowException(new \RuntimeException('organisations unreadable'));
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			new DashboardControllerServices(
+				$this->createMock(DashboardService::class),
+				new ControllerSession($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), $this->createMock(LoggerInterface::class)),
+				$boot
+			)
+		);
+
+		$response = $controller->page();
+
+		$this->assertSame('error', $response->getTemplateName());
+		$this->assertSame(['error' => 'organisations unreadable'], $response->getParams());
+		$this->assertSame('500', $response->getRenderAs());
+	}
+
+	public function testAPanelWhoseEndpointThrowsAnswers500WithItsMessage(): void {
+		$reads = $this->createMock(DashboardAuditReads::class);
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('admin');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($admin);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+		$service = $this->createMock(DashboardService::class);
+		$service->method('auditReads')->willReturn($reads);
+		$service->method('countingPairsOnce')->willReturnCallback(static fn (\Closure $work): array => $work());
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willThrowException(new \RuntimeException('log sink full'));
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			new DashboardControllerServices($service, new ControllerSession($session, $groups, $logger))
+		);
+		$reads->method('getMostActiveObjects')->willThrowException(new \RuntimeException('boom'));
+
+		$data = $controller->getPanels(panels: 'mostActiveObjects')->getData();
+
+		$this->assertSame(['mostActiveObjects'], array_keys($data));
+		// The endpoint's own catch cannot log, so the failure leaves it and the panel read answers it.
+		$this->assertSame(['status' => 500, 'data' => ['error' => 'log sink full']], $data['mostActiveObjects']);
+	}
 }//end class

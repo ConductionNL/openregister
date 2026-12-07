@@ -195,7 +195,8 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\LifecycleActionRecordListener"
+		"OCA\\OpenRegister\\Listener\\LifecycleActionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleMoveAnnounceListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectUpdatingEvent": [
 		"OCA\\OpenRegister\\Listener\\PartyTreeGuardListener",

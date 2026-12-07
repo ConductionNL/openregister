@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,6 +43,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
+ * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
  */
 class ApiCallRecorderTest extends TestCase {
 
@@ -78,9 +80,7 @@ class ApiCallRecorderTest extends TestCase {
 		return [$recorder, $mapper];
 	}//end build()
 
-	/**
-	 * @dataProvider provideRoutes
-	 */
+	#[DataProvider('provideRoutes')]
 	public function testARouteIsCollapsedBackToItsShape(string $path, string $expected, string $why): void {
 		$this->assertSame($expected, ApiCallRecorder::routeOf(path: $path), $why);
 	}//end testARouteIsCollapsedBackToItsShape()

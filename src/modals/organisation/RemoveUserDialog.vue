@@ -1,14 +1,14 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="show"
-		name="Remove User"
+		:name="t('openregister', 'Remove user')"
 		size="small"
 		:closable="!removing"
 		class="remove-user-dialog"
 		:loading="removing"
 		:cancelDisabled="removing"
-		closeLabel="Cancel"
-		confirmLabel="Remove User"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Remove user')"
 		showConfirm
 		@cancel="$emit('cancel')"
 		@confirm="$emit('confirm')">

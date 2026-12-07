@@ -10,7 +10,7 @@ import {
 
 <template>
 	<div>
-		<NcDialog
+		<CnDialog
 			v-if="navigationStore.modal === 'viewObject'"
 			:name="getModalTitle()"
 			size="large"
@@ -20,7 +20,7 @@ import {
 				<div v-if="showRegisterSchemaSelection" class="selection-step">
 					<div class="selection-container">
 						<h3>
-							{{ t('openregister', 'Select Register and Schema') }}
+							{{ t('openregister', 'Select register and schema') }}
 						</h3>
 						<p class="selection-hint">
 							{{
@@ -41,7 +41,7 @@ import {
 								<NcSelect
 									id="register-select"
 									v-model="selectedRegisterForNewObject"
-									inputLabel="Selected Register For New Object"
+									:inputLabel="t('openregister', 'Register')"
 									:options="availableRegisters"
 									label="title"
 									trackBy="id"
@@ -60,7 +60,7 @@ import {
 								<NcSelect
 									id="schema-select"
 									v-model="selectedSchemaForNewObject"
-									inputLabel="Selected Schema For New Object"
+									:inputLabel="t('openregister', 'Schema')"
 									:options="availableSchemas"
 									label="title"
 									trackBy="id"
@@ -77,7 +77,7 @@ import {
 								<template #icon>
 									<ArrowRight :size="20" />
 								</template>
-								{{ t('openregister', 'Continue to Properties') }}
+								{{ t('openregister', 'Continue to properties') }}
 							</NcButton>
 						</div>
 					</div>
@@ -100,12 +100,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Property
+													{{ t('openregister', 'Property') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 											</tr>
 										</thead>
@@ -487,12 +487,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnActions">
-													Actions
+													{{ t('openregister', 'Actions') }}
 												</th>
 											</tr>
 										</thead>
@@ -582,13 +582,13 @@ import {
 											variant="secondary"
 											size="small"
 											@click="formatJSON">
-											Format JSON
+											{{ t('openregister', 'Format JSON') }}
 										</NcButton>
 									</div>
 									<span
 										v-if="!isValidJson(jsonData)"
 										class="error-message">
-										Invalid JSON format
+										{{ t('openregister', 'Invalid JSON format') }}
 									</span>
 								</div>
 							</AppTab>
@@ -636,7 +636,7 @@ import {
 														:aria-label="
 															t(
 																'openregister',
-																'Select All',
+																'Select all',
 															)
 														"
 														@update:modelValue="
@@ -646,22 +646,22 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Name
+													{{ t('openregister', 'Name') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Size
+													{{ t('openregister', 'Size') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Type
+													{{ t('openregister', 'Type') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Labels
+													{{ t('openregister', 'Labels') }}
 												</th>
 												<th
 													scope="col"
@@ -675,10 +675,14 @@ import {
 														:title="
 															selectedAttachments.length
 															=== 0
-																? 'Select one or more files to use mass actions'
-																: `Mass actions (${selectedAttachments.length} selected)`
+																? t('openregister', 'Select one or more files to use mass actions')
+																: t('openregister', '{count} selected', { count: selectedAttachments.length })
 														"
-														:menuName="`Mass Actions (${selectedAttachments.length})`">
+														:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedAttachments.length,
+						})
+					">
 														<template #icon>
 															<FormatListChecks
 																:size="20" />
@@ -704,16 +708,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
-															{{
-																selectedAttachments.length
-															}}
-															file{{
-																selectedAttachments.length
-																> 1
-																	? 's'
-																	: ''
-															}}
+															{{ t('openregister', 'Delete selected ({count})', { count: selectedAttachments.length }) }}
 														</NcActionButton>
 													</NcActions>
 												</th>
@@ -768,7 +763,7 @@ import {
 															!attachment.accessUrl
 															&& !attachment.downloadUrl
 														"
-														title="Not shared"
+														:title="t('openregister', 'Not shared')"
 														class="warningIcon"
 														:size="20" />
 													<!-- Show published icon if file is shared -->
@@ -792,7 +787,7 @@ import {
 												</td>
 												<td class="tableColumnConstrained">
 													{{
-														attachment?.type || 'No type'
+														attachment?.type || t('openregister', 'No type')
 													}}
 												</td>
 												<td class="tableColumnConstrained">
@@ -885,7 +880,7 @@ import {
 																<OpenInNew
 																	:size="20" />
 															</template>
-															View
+															{{ t('openregister', 'View') }}
 														</NcActionButton>
 														<NcActionButton
 															@click="
@@ -896,7 +891,7 @@ import {
 															<template #icon>
 																<Tag :size="20" />
 															</template>
-															Labels
+															{{ t('openregister', 'Labels') }}
 														</NcActionButton>
 														<NcActionButton
 															:disabled="
@@ -921,7 +916,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
+															{{ t('openregister', 'Delete') }}
 														</NcActionButton>
 													</NcActions>
 												</td>
@@ -931,11 +926,11 @@ import {
 								</div>
 								<NcEmptyContent
 									v-else
-									name="No files attached"
+									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
-											? 'Save the object first to attach files'
-											: 'No files have been attached to this object'
+											? t('openregister', 'Save the object first to attach files')
+											: t('openregister', 'No files have been attached to this object')
 									">
 									<template #icon>
 										<FileOutline :size="64" />
@@ -976,7 +971,7 @@ import {
 			</div>
 
 			<template #actions>
-				<CloseCancelButton label="Close" @click="closeModal" />
+				<CloseCancelButton :label="t('openregister', 'Close')" @click="closeModal" />
 				<NcButton
 					v-if="!isNewObject"
 					@click="
@@ -988,13 +983,13 @@ import {
 					<template #icon>
 						<Upload :size="20" />
 					</template>
-					Add File
+					{{ t('openregister', 'Add file') }}
 				</NcButton>
 				<NcButton v-if="!isNewObject" @click="viewAuditTrails">
 					<template #icon>
 						<TextBoxOutline :size="20" />
 					</template>
-					Audit Trails
+					{{ t('openregister', 'Audit trails') }}
 				</NcButton>
 				<NcButton variant="primary" :disabled="isSaving" @click="saveObject">
 					<template #icon>
@@ -1012,12 +1007,13 @@ import {
 					}}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showWarning } from '@nextcloud/dialogs'
 import {
 	NcActionButton,
@@ -1026,7 +1022,6 @@ import {
 	NcCheckboxRadioSwitch,
 	NcCounterBubble,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1098,7 +1093,7 @@ import {
  * @return {string|number} The value or 'Not set'
  */
 function orNotSet(value) {
-	return value || 'Not set'
+	return value || t('openregister', 'Not set')
 }
 
 /**
@@ -1492,11 +1487,11 @@ const INLINE_TYPES = ['string', 'number', 'integer', 'boolean']
  * object's register, schema and id.
  */
 const RELATION_TABS = [
-	{ title: 'Emails', component: 'EmailsTab' },
-	{ title: 'Events', component: 'EventsTab' },
-	{ title: 'Contacts', component: 'ContactsTab' },
-	{ title: 'Deck', component: 'DeckTab' },
-	{ title: 'Relations', component: 'RelationsTab' },
+	{ title: t('openregister', 'Emails'), component: 'EmailsTab' },
+	{ title: t('openregister', 'Events'), component: 'EventsTab' },
+	{ title: t('openregister', 'Contacts'), component: 'ContactsTab' },
+	{ title: t('openregister', 'Deck'), component: 'DeckTab' },
+	{ title: t('openregister', 'Relations'), component: 'RelationsTab' },
 ]
 
 /**
@@ -1532,7 +1527,7 @@ export default {
 	name: 'ViewObject',
 	components: {
 		RecordTemplatePicker,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCounterBubble,
@@ -2060,7 +2055,7 @@ export default {
 			const schemaName =
 				this.currentSchema?.title
 				|| this.currentSchema?.name
-				|| 'Unknown Schema'
+				|| t('openregister', 'Unknown schema')
 
 			return `${name} (${schemaName})`
 		},
@@ -2071,8 +2066,8 @@ export default {
 		async loadTitles() {
 			// Only load titles if we have an existing object with @self data
 			if (!objectStore.objectItem || !objectStore.objectItem['@self']) {
-				this.registerTitle = 'Not set'
-				this.schemaTitle = 'Not set'
+				this.registerTitle = t('openregister', 'Not set')
+				this.schemaTitle = t('openregister', 'Not set')
 				return
 			}
 
@@ -2083,8 +2078,8 @@ export default {
 				objectStore.objectItem['@self'].schema,
 			)
 
-			this.registerTitle = register?.title || 'Not set'
-			this.schemaTitle = schema?.title || 'Not set'
+			this.registerTitle = register?.title || t('openregister', 'Not set')
+			this.schemaTitle = schema?.title || t('openregister', 'Not set')
 		},
 
 		/**
@@ -2250,7 +2245,7 @@ export default {
 		 */
 		async saveObject() {
 			if (!this.currentRegister || !this.currentSchema) {
-				this.error = 'Register and schema are required'
+				this.error = t('openregister', 'Register and schema are required')
 				return
 			}
 
@@ -2260,7 +2255,7 @@ export default {
 			try {
 				this.markSaved(await this.storeObject(this.objectPayload()))
 			} catch (e) {
-				this.error = e.message || 'Failed to save object'
+				this.error = e.message || t('openregister', 'Failed to save object')
 				this.success = false
 			} finally {
 				this.isSaving = false
@@ -2344,7 +2339,7 @@ export default {
 				const parsed = JSON.parse(this.jsonData)
 				this.formData = parsed
 			} catch {
-				this.error = 'Invalid JSON format'
+				this.error = t('openregister', 'Invalid JSON format')
 			} finally {
 				this.$nextTick(() => {
 					this.isInternalUpdate = false

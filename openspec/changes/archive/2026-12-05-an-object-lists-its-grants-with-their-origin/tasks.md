@@ -34,4 +34,4 @@
 
 ## 5. Consumer
 - [x] 5.1 dossiq `case-access-card-lists-team-and-group-grants` wires the Toegang card to this read
-  - filinq lane (OVERFLOW), 5 Dec 2026: read on dossiq development. The change was archived there on 4 Dec (`openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants`, dossiq#8048, live pass on NC 34 + PG 16, e2e case-access-card 3/3); `src/menu-layout.simple.json` points the Toegang card at `/apps/openregister/api/objects/dossiq/case/@objectId/grants`.
+  - Done in dossiq: `case-access-card-lists-team-and-group-grants` (archived 2026-12-04) reads `GET /apps/openregister/api/objects/dossiq/case/@objectId/grants?principalTypes=user,group` in the Toegang card (task 2.1), declares `readGrants` in `lib/Settings/register.d/99-case-grants-read.json` (1.1); live pass 4 Dec 2026 on NC 34.0.6 + PostgreSQL 16 with OpenRegister main 0854c258 ticked it (owner, share, team and rule rows as Pieter Jansen), e2e `tests/e2e/case-access-card.spec.ts` 3/3.

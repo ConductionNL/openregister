@@ -154,7 +154,7 @@ class FilePublishingHandler {
 	 * @psalm-return   File
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function publishFile(ObjectEntity|string $object, string|int $file): File {
 		$object = $this->objectOf(object: $object);
@@ -357,7 +357,7 @@ class FilePublishingHandler {
 	 * @psalm-return   File
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function unpublishFile(ObjectEntity|string $object, string|int $filePath): File {
 		$object = $this->objectOf(object: $object);

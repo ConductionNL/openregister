@@ -10,7 +10,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  Unit\Tool
+ * @package  OCA\OpenRegister\Tests\Unit\Tool
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@ declare(strict_types=1);
  * @link https://www.OpenRegister.nl
  */
 
-namespace Unit\Tool;
+namespace OCA\OpenRegister\Tests\Unit\Tool;
 
 use DateTime;
 use OCA\OpenRegister\Db\Register;

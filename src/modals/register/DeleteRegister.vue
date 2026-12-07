@@ -6,32 +6,27 @@ import { navigationStore, registerStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteRegister'"
-		name="Register verwijderen"
+		:name="t('openregister', 'Delete register')"
 		:success="success"
 		:error="error"
 		:loading="loading"
 		:showConfirm="!success && registerStore.registerItem?.schemas.length === 0"
-		successText="Register succesvol verwijderd"
+		:successText="t('openregister', 'Register successfully deleted')"
 		:closeLabel="
 			success || registerStore.registerItem?.schemas.length !== 0
-				? 'Sluiten'
-				: 'Annuleer'
+				? t('openregister', 'Close')
+				: t('openregister', 'Cancel')
 		"
-		confirmLabel="Verwijderen"
+		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteRegister()">
 		<p v-if="!success && registerStore.registerItem?.schemas.length === 0">
-			Wil je <b>{{ registerStore.registerItem?.title }}</b> definitief
-			verwijderen? Deze actie kan niet ongedaan worden gemaakt.
+			{{ t('openregister', 'Are you sure you want to permanently delete') }}
+			<b>{{ registerStore.registerItem?.title }}</b>? {{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 		<p v-if="!success && registerStore.registerItem?.schemas.length > 0">
-			Het register kan niet worden verwijderd omdat het nog schema's bevat.
-			Verwijder eerst alle schema's voordat u het register verwijdert. Er
-			{{ registerStore.registerItem?.schemas.length > 1 ? 'zijn' : 'is' }} nog
-			<b>{{ registerStore.registerItem?.schemas.length }}</b> schema{{
-				registerStore.registerItem?.schemas.length > 1 ? "'s" : ''
-			}}
-			in het register.
+			{{ t('openregister', 'This register cannot be deleted because it still contains schemas. Delete all its schemas first.') }}
+			{{ t('openregister', 'Schemas in this register: {count}', { count: registerStore.registerItem?.schemas.length }) }}
 		</p>
 	</ConfirmDialogFrame>
 </template>

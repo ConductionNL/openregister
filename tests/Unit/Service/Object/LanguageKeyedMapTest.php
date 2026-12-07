@@ -42,6 +42,8 @@ class LanguageKeyedMapTest extends TestCase {
 			'a list'             => [['Hallo', 'Hello'], false],
 			'one non-tag key'    => [['nl' => 'Hallo', 'title' => 'x'], false],
 			'upper-case primary' => [['NL' => 'Hallo'], false],
+			'trailing newline'   => [["nl\n" => 'Hallo', 'en' => 'Hello'], false],
+			'region newline'     => [["en-GB\n" => 'Colour'], false],
 		];
 
 	}//end maps()

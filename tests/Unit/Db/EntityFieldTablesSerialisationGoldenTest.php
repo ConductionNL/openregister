@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\EndpointLog;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,9 +56,8 @@ final class EntityFieldTablesSerialisationGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testFieldTypesAndSerialisedShape(string $class): void {
 		$golden = json_decode((string) file_get_contents(__DIR__ . '/fixtures/entityFieldTablesSerialisationGoldenTest.json'), true)[$class];
 

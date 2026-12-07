@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -181,9 +182,7 @@ class MagicSearchHandlerDateSortTest extends TestCase {
 		$this->assertSame([['LOWER("t"."title")', 'DESC'], ['t.title', 'DESC'], ['t.priority', 'ASC'], ['t._id', 'ASC']], $result);
 	}//end testNonDatePropertyKeepsBareColumn()
 
-	/**
-	 * @dataProvider encryptedProperties
-	 */
+	#[DataProvider('encryptedProperties')]
 	public function testAnEncryptedPropertyIsRefusedAndNothingIsOrdered(array $property): void {
 		try {
 			$this->sort(

@@ -343,11 +343,6 @@
       "count": 1
     }
   },
-  "src/modals/logs/DeleteAuditTrail.vue": {
-    "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
   "src/modals/object/CopyObject.vue": {
     "vue/prefer-define-options": {
       "count": 1
@@ -737,7 +732,7 @@
   },
   "src/store/modules/auditTrail.js": {
     "no-console": {
-      "count": 5
+      "count": 3
     }
   },
   "src/store/modules/avg.js": {
@@ -948,7 +943,7 @@
   },
   "src/views/logs/AuditTrailIndex.vue": {
     "no-console": {
-      "count": 9
+      "count": 8
     },
     "vue/prefer-define-options": {
       "count": 1
@@ -1067,11 +1062,6 @@
       "count": 1
     }
   },
-  "src/views/settings/sections/CacheManagement.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
   "src/views/settings/sections/FileConfiguration.vue": {
     "no-console": {
       "count": 11
@@ -1123,11 +1113,6 @@
     }
   },
   "src/views/settings/sections/RbacConfiguration.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/settings/sections/RetentionConfiguration.vue": {
     "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
     }

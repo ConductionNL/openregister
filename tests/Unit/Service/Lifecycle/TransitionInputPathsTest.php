@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths;
 use PHPUnit\Framework\TestCase;
@@ -64,8 +64,8 @@ class TransitionInputPathsTest extends TestCase {
 	public function testUnfoldTurnsDottedKeysIntoNestedValues(): void {
 		$payload = ['feedback.route' => 'mas', 'feedback' => ['note' => 'x'], 'reason' => 'r'];
 		$this->assertSame(
-			expected: ['feedback' => ['note' => 'x', 'route' => 'mas'], 'reason' => 'r'],
-			actual: $this->paths->unfold(data: $payload)
+			['feedback' => ['note' => 'x', 'route' => 'mas'], 'reason' => 'r'],
+			$this->paths->unfold(data: $payload)
 		);
 	}//end testUnfoldTurnsDottedKeysIntoNestedValues()
 
@@ -76,7 +76,7 @@ class TransitionInputPathsTest extends TestCase {
 	 */
 	public function testDeclaredChildrenAreAccepted(): void {
 		$payload = ['feedback' => ['route' => 'mas', 'note' => 'n'], 'reason' => 'r'];
-		$this->assertSame(expected: [], actual: $this->paths->undeclared(declared: self::DECLARED, data: $payload));
+		$this->assertSame([], $this->paths->undeclared(declared: self::DECLARED, data: $payload));
 	}//end testDeclaredChildrenAreAccepted()
 
 	/**
@@ -87,8 +87,8 @@ class TransitionInputPathsTest extends TestCase {
 	public function testUndeclaredChildAndKeyAreNamed(): void {
 		$payload = ['feedback' => ['route' => 'mas', 'secret' => 1], 'salary' => 9];
 		$this->assertSame(
-			expected: ['feedback.secret', 'salary'],
-			actual: $this->paths->undeclared(declared: self::DECLARED, data: $payload)
+			['feedback.secret', 'salary'],
+			$this->paths->undeclared(declared: self::DECLARED, data: $payload)
 		);
 	}//end testUndeclaredChildAndKeyAreNamed()
 
@@ -100,8 +100,8 @@ class TransitionInputPathsTest extends TestCase {
 	public function testParentMustHoldAnObject(): void {
 		$scalar = $this->paths->undeclared(declared: self::DECLARED, data: ['feedback' => 'all of it']);
 		$list = $this->paths->undeclared(declared: self::DECLARED, data: ['feedback' => ['a', 'b']]);
-		$this->assertSame(expected: ['feedback'], actual: $scalar);
-		$this->assertSame(expected: ['feedback'], actual: $list);
+		$this->assertSame(['feedback'], $scalar);
+		$this->assertSame(['feedback'], $list);
 	}//end testParentMustHoldAnObject()
 
 	/**
@@ -112,7 +112,7 @@ class TransitionInputPathsTest extends TestCase {
 	public function testDeclaredParentAcceptsAnything(): void {
 		$declared = ['feedback' => false, 'feedback.route' => true];
 		$payload = ['feedback' => ['route' => 'mas', 'other' => 1]];
-		$this->assertSame(expected: [], actual: $this->paths->undeclared(declared: $declared, data: $payload));
+		$this->assertSame([], $this->paths->undeclared(declared: $declared, data: $payload));
 	}//end testDeclaredParentAcceptsAnything()
 
 	/**
@@ -128,7 +128,7 @@ class TransitionInputPathsTest extends TestCase {
 			[['feedback' => ['route' => 'mas']], []],
 		];
 		foreach ($cases as [$payload, $missing]) {
-			$this->assertSame(expected: $missing, actual: $this->paths->missing(declared: self::DECLARED, data: $payload));
+			$this->assertSame($missing, $this->paths->missing(declared: self::DECLARED, data: $payload));
 		}
 	}//end testRequiredChildIsCheckedInsideItsParent()
 
@@ -141,12 +141,12 @@ class TransitionInputPathsTest extends TestCase {
 		$stored = ['status' => 'open', 'feedback' => ['receivedOn' => '2026-11-01', 'note' => 'old']];
 		$accepted = ['feedback' => ['route' => 'mas', 'note' => 'new'], 'reason' => 'r'];
 		$this->assertSame(
-			expected: [
+			[
 				'status' => 'open',
 				'feedback' => ['receivedOn' => '2026-11-01', 'note' => 'new', 'route' => 'mas'],
 				'reason' => 'r',
 			],
-			actual: $this->paths->merge(objectData: $stored, accepted: $accepted, declared: self::DECLARED)
+			$this->paths->merge(objectData: $stored, accepted: $accepted, declared: self::DECLARED)
 		);
 	}//end testMergeKeepsTheParentsOtherFields()
 
@@ -161,7 +161,7 @@ class TransitionInputPathsTest extends TestCase {
 			accepted: ['feedback' => ['route' => 'mas']],
 			declared: self::DECLARED
 		);
-		$this->assertSame(expected: ['feedback' => ['route' => 'mas']], actual: $merged);
+		$this->assertSame(['feedback' => ['route' => 'mas']], $merged);
 	}//end testMergeCreatesAMissingParent()
 
 	/**
@@ -172,8 +172,8 @@ class TransitionInputPathsTest extends TestCase {
 	public function testPlainDeclarationsReplaceTopLevel(): void {
 		$declared = ['hours' => true];
 		$merged = $this->paths->merge(objectData: ['hours' => 2, 'e' => 1], accepted: ['hours' => 8], declared: $declared);
-		$this->assertSame(expected: [], actual: $this->paths->undeclared(declared: $declared, data: ['hours' => 8]));
-		$this->assertSame(expected: ['hours'], actual: $this->paths->missing(declared: $declared, data: ['hours' => '']));
-		$this->assertSame(expected: ['hours' => 8, 'e' => 1], actual: $merged);
+		$this->assertSame([], $this->paths->undeclared(declared: $declared, data: ['hours' => 8]));
+		$this->assertSame(['hours'], $this->paths->missing(declared: $declared, data: ['hours' => '']));
+		$this->assertSame(['hours' => 8, 'e' => 1], $merged);
 	}//end testPlainDeclarationsReplaceTopLevel()
 }//end class

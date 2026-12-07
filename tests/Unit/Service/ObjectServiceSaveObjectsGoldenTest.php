@@ -12,6 +12,7 @@ use Exception;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -109,9 +110,7 @@ class ObjectServiceSaveObjectsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSaveObjectsGolden(array $s): void {
 		$result = $this->service($s)->saveObjects(...(['objects' => [['a' => 1]]] + $s['args']));
 		$this->calls[] = ['result', $result];

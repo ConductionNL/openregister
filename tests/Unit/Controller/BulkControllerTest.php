@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\BulkControllerFactory;
 use OCA\OpenRegister\Controller\BulkController;
@@ -344,6 +344,22 @@ class BulkControllerTest extends TestCase {
 		$this->assertEquals(Http::STATUS_FORBIDDEN, $result->getStatus());
 		$data = $result->getData();
 		$this->assertStringContainsString('permission', $data['error']);
+	}
+
+	/**
+	 * A bulk save into a schema whose record cannot be read for the manage check is a 404, and nothing is saved.
+	 */
+	public function testSaveIntoASchemaTheGateCannotReadIs404(): void {
+		$this->stubAdminUser();
+		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->setupResolveSuccess();
+		$this->request->method('getParams')->willReturn(['objects' => [['name' => 'obj1']]]);
+		$this->objectService->expects($this->never())->method('saveObjects');
+
+		$result = $this->controller->save('1', '2');
+
+		$this->assertEquals(Http::STATUS_NOT_FOUND, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
 	}
 
 	public function testSaveMissingObjects(): void {

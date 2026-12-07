@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use InvalidArgumentException;
+
 /**
  * Immutable value object describing one contributed leaf.
  *
@@ -245,7 +247,7 @@ final class LeafDescriptor {
 		?string $loadStrategy = null,
 	) {
 		if ($identity === null && ($id === null || $label === null || $icon === null)) {
-			throw new \InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
+			throw new InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
 		}
 
 		$this->identity     = $identity ?? new LeafIdentity(id: (string)$id, label: (string)$label, icon: (string)$icon, group: $group);

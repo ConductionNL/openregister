@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Service\PublicPageResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -75,7 +76,6 @@ class PublicPageRoutesGoldenTest extends TestCase {
 	}//end paths()
 
 	/**
-	 * @dataProvider paths
 	 *
 	 * @param string $route    The manifest route.
 	 * @param string $path     The requested path.
@@ -83,6 +83,7 @@ class PublicPageRoutesGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('paths')]
 	public function testARouteAdmitsExactlyItsPaths(string $route, string $path, bool $expected): void {
 		$this->assertSame($expected, PublicPageResolver::routeMatches($route, $path));
 	}//end testARouteAdmitsExactlyItsPaths()

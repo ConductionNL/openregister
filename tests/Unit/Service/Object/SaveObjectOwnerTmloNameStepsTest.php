@@ -31,9 +31,15 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
+use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
 use OCA\OpenRegister\Service\TmloService;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -51,6 +57,9 @@ use Stringable;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
  * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
  */
 final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 
@@ -102,7 +111,11 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('validateFieldValues')->willReturnCallback(fn (array $t): array => $this->track('validateFieldValues', $t, $config['fieldErrors']));
 		$tmlo->method('validateStatusTransition')->willReturnCallback(fn (array $t, string $old): array => $this->track('validateStatusTransition', [$t, $old], $config['transitionErrors']));
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
-		$reflection->getProperty('tmloService')->setValue($handler, $tmlo);
+		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
+			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			tmloService: $tmlo
+		));
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$register = new Register();
@@ -120,14 +133,22 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 			$hydration->method('hydrateObjectMetadata')->willThrowException(new Exception('no name field'));
 		}
 
-		$reflection->getProperty('metaHydrationHandler')->setValue($handler, $hydration);
+		$reflection->getProperty('properties')->setValue(
+			$handler,
+			new SaveObjectPropertyHandlers(
+				metaHydrationHandler: $hydration,
+				filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
+				linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
+				computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+			)
+		);
 		$cache = $this->createMock(CacheHandler::class);
 		$cache->method('setObjectName')->willReturnCallback(
 			function ($identifier, string $name, ?string $organisation = null): void {
 				$this->names[] = [$identifier, $name, $organisation];
 			}
 		);
-		$reflection->getProperty('cacheHandler')->setValue($handler, $cache);
+		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(cacheHandler: $cache));
 		$logger = new class ($this->records) extends AbstractLogger {
 			/**
 			 * @param array $records The test's record list.

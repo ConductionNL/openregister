@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCA\OpenRegister\Service\Object\DraftListLens;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\PreservedListing;
@@ -303,7 +304,7 @@ class MagicSearchHandler {
 	 *
 	 * @var bool
 	 */
-	private bool $outsideOrganisationContext = false;
+	private bool $outsideOrgContext = false;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -893,11 +894,11 @@ class MagicSearchHandler {
 		$query['_multitenancy'] = false;
 		$query['_count']        = true;
 
-		$this->outsideOrganisationContext = true;
+		$this->outsideOrgContext = true;
 		try {
 			return (int) $this->searchTable(query: $query, tableSearch: $tableSearch);
 		} finally {
-			$this->outsideOrganisationContext = false;
+			$this->outsideOrgContext = false;
 		}
 	}//end countOrganisationless()
 
@@ -909,7 +910,7 @@ class MagicSearchHandler {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationContextBounds(): bool {
-		return $this->outsideOrganisationContext === false && OrganisationContext::isActive() === true;
+		return $this->outsideOrgContext === false && OrganisationContext::isActive() === true;
 	}//end organisationContextBounds()
 
 	/**
@@ -1345,7 +1346,6 @@ class MagicSearchHandler {
 	private function applyContentFilters(TableFilterRun $run): void {
 		$qb     = $run->qb;
 		$query  = $run->query;
-		$schema = $run->schema();
 		// Extract and clean filters from the query.
 		$metadataFilters = $query['@self'] ?? [];
 		$objectFilters = array_filter(
@@ -2052,7 +2052,7 @@ class MagicSearchHandler {
 	 *
 	 * @return bool True when the boundary has a cross-organisation branch.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
 		return $this->rbacHandler->hasCrossOrganisationBranch(schema: $schema);
@@ -2287,9 +2287,7 @@ class MagicSearchHandler {
 	 *
 	 * @return array<int, string> The conditions; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedLeafConditions(SearchLeaf $leaf): array {
 		$config = $leaf->scope->stemming;
@@ -2297,11 +2295,11 @@ class MagicSearchHandler {
 			return [];
 		}
 
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
-		$conditions = [TextSearchConfiguration::metadataVector(config: $config) . ' @@ ' . $query];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
+		$conditions = [TextSearchSql::metadataVector(config: $config) . ' @@ ' . $query];
 		foreach (array_keys($this->searchableProperties(scope: $leaf->scope)) as $propName) {
 			$column       = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-			$conditions[] = TextSearchConfiguration::vector(config: $config, column: $column) . ' @@ ' . $query;
+			$conditions[] = TextSearchSql::vector(config: $config, column: $column) . ' @@ ' . $query;
 		}
 
 		return $conditions;
@@ -2319,7 +2317,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The configuration, or null for the substring match alone.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
@@ -2379,8 +2377,10 @@ class MagicSearchHandler {
 			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
 			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			// It takes text, and an object or array property is a jsonb column, so the column is cast on both
+			// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
 			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
-				$conditions[] = $leaf->similarity(plain: $quotedCol, text: "{$quotedCol}::text");
+				$conditions[] = $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 				continue;
 			}
 
@@ -3844,7 +3844,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function resolveArchivedMode(array $query): string {
 		if (array_key_exists('_archived', $query) === false) {
@@ -4469,7 +4469,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
 	private function refuseEncryptedFieldFilters(array $filters, ?array $properties): void {
-		foreach ($filters as $field => $value) {
+		foreach (array_keys($filters) as $field) {
 			if (is_string($field) === true
 				&& ($properties[$field]['x-openregister-encrypted'] ?? false) === true
 			) {
@@ -5013,10 +5013,9 @@ class MagicSearchHandler {
 			$values = $value;
 		}
 
+		$colCast = "CAST(t.{$columnName} AS CHAR)";
 		if ($isPostgres === true) {
 			$colCast = "t.{$columnName}::text";
-		} else {
-			$colCast = "CAST(t.{$columnName} AS CHAR)";
 		}
 
 		if (count($values) === 1) {
@@ -5319,7 +5318,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
 		$param  = $qb->createNamedParameter($uuid);
@@ -5356,7 +5355,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The pattern, `%/<uuid>`.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private static function uriSuffixPattern(string $uuid): string {
 		return '%/'.addcslashes($uuid, '\\%_');
@@ -5640,6 +5639,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
 			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
 				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
 				continue;
@@ -5665,6 +5665,31 @@ class MagicSearchHandler {
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * A party schema's address list, read as a declared full-text list when it declares no
+	 * match type itself: inbound mail resolves a party by searching its addresses, so the
+	 * party declaration already says that list is searched. Every other property as given.
+	 *
+	 * @param Schema $schema   The schema searched.
+	 * @param string $field    The property name.
+	 * @param mixed  $property The property definition.
+	 *
+	 * @return mixed The definition the free-text scan reads.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
+	 */
+	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
+		if (is_array($property) === false
+			|| self::isListProperty(property: $property) === false
+			|| array_key_exists('matchType', $property) === true
+			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
+		) {
+			return $property;
+		}
+
+		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+	}//end withPartyAddressMatch()
 
 	/**
 	 * Whether the plain free-text scan reads a list property: only when it declares an
@@ -5844,9 +5869,7 @@ class MagicSearchHandler {
 	 *
 	 * @return list<string|\Stringable> The predicates; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedSearchPredicates(SearchTermRun $run, IParameter|string $termParam): array {
 		$config = $run->scope->stemming;
@@ -5855,15 +5878,15 @@ class MagicSearchHandler {
 		}
 
 		$qb         = $run->qb();
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: (string)$termParam);
-		$predicates = [$qb->createFunction(TextSearchConfiguration::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
+		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$predicates[] = $qb->createFunction(TextSearchConfiguration::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
+			$predicates[] = $qb->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
 		}
 
 		return $predicates;
@@ -6291,6 +6314,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function postgresTranslatableSortSql(string $column, array $codes): string {
 		// One JSON string value: quotes around anything but an unescaped quote.
@@ -6316,6 +6341,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function mysqlTranslatableSortSql(string $column, array $codes): string {
 		$picks = [];
@@ -6341,6 +6368,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function sqliteTranslatableSortSql(string $column, array $codes): string {
 		$picks = [];
@@ -6390,7 +6419,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function addMetadataOrder(IQueryBuilder $qb, string $column, string $direction): void {
 		$qb->addOrderBy($this->metadataSortExpression(qb: $qb, column: $column), $direction);
@@ -6410,7 +6439,7 @@ class MagicSearchHandler {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function isTextProperty(mixed $propertyConfig): bool {
 		return is_array($propertyConfig) === true
