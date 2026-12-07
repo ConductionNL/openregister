@@ -75,6 +75,17 @@ function MailThreadTab() {
 		.then((module) => module.default)
 }
 
+/**
+ * The message tab's component, with the shared setup run first.
+ *
+ * @return {Promise<object>}
+ */
+function MailMessageTab() {
+	return prepare()
+		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailMessageTab.vue'))
+		.then((module) => module.default)
+}
+
 // The Files action "Add to object" (files-leaf-save-to-object). Registered at
 // load, before Files renders its file list, as Files expects of an action.
 registerAttachAction()
@@ -91,6 +102,10 @@ const textBoxSearchOutlineIcon =
 // email-multiple-outline
 const emailMultipleOutlineIcon =
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 3H7C5.9 3 5 3.9 5 5V15C5 16.1 5.9 17 7 17H21C22.1 17 23 16.1 23 15V5C23 3.9 22.1 3 21 3M21 15H7V7L14 11L21 7V15M14 9L7 5H21L14 9M3 19H19V21H3C1.9 21 1 20.1 1 19V8H3V19Z" /></svg>'
+
+// email-outline
+const emailOutlineIcon =
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z" /></svg>'
 
 /**
  * A Files sidebar tab that renders a Vue component for the file shown.
@@ -313,6 +328,32 @@ function mailThreadTabDefinition() {
 }
 
 /**
+ * The tab showing a collected mail, remote references held until the reader allows them.
+ *
+ * @return {object} The Files sidebar tab
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ */
+function mailMessageTab() {
+	return vueTab(mailMessageTabDefinition())
+}
+
+/**
+ * What the mailMessage tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function mailMessageTabDefinition() {
+	return {
+		id: 'openregister-message',
+		name: t('openregister', 'Message'),
+		icon: emailOutlineIcon,
+		component: MailMessageTab,
+		slot: 'mailMessage',
+		enabled: isMail,
+	}
+}
+
+/**
  * Register the OpenRegister sidebar tabs in the Files app.
  *
  * Uses the OCA.Files.Sidebar.registerTab() API following the mount/update/destroy
@@ -324,6 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		webComponentTab(objectsTabDefinition(), 70)
 		webComponentTab(extractionTabDefinition(), 71)
 		webComponentTab(mailThreadTabDefinition(), 72)
+		webComponentTab(mailMessageTabDefinition(), 73)
 		return
 	}
 
@@ -335,4 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// Conversation Tab, for collected `.eml` files only
 	OCA.Files.Sidebar.registerTab(mailThreadTab())
+
+	// Message Tab, for collected `.eml` files only
+	OCA.Files.Sidebar.registerTab(mailMessageTab())
 })
