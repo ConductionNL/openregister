@@ -1,0 +1,4 @@
+# dossiq live pass, live-dossiq-3 (run 3), 2026-12-07 06:55Z-
+# Own NC 34.0.6 + PostgreSQL 16 (system PG16 :5433), php -S :8095, OpenRegister main 2.2.0-dev.72, dossiq development, decidiq development, ci-seed. Playwright 1.65.1, Chromium in own PLAYWRIGHT_BROWSERS_PATH.
+- 2026-12-07T07:34:55Z case-type-advice-types 4.1 live: request placed on receipt, decision withheld (reason Brandveiligheid), refused; APP RED answered advice left its obligation open (fixed on my branch, but helper-dossiq-2 landed the same submitResponse fix + archive first via #8817; my #8819 closed as duplicate). MERGED dossiq#8820: tests/e2e/case-type-advice-types.spec.ts (live regression, 1/1 x3; red at 'released' without the fix).
+- 2026-12-07T07:34:55Z case-type-phases-tab-cards 3.1: already ticked and archived by another lane before I started; lease released untouched.
