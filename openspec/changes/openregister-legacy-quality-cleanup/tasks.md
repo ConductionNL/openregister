@@ -221,6 +221,13 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `ensureTableForRegisterSchema($register, $schema)` plus `rebuildTableForRegisterSchema()` for the one forced caller
       (bulk-upsert recovery of a missing table).
       `deleteObjectsByUuids(..., $hardDelete)` takes the flag explicitly.
+      Then (or-x14, 7 Dec run 6; full phpmd.xml over every lib/*/ on main af9713c4: StaticAccess 926, CouplingBetweenObjects 269,
+      ExcessiveClassComplexity 144, TooManyMethods 113, TooManyPublicMethods 28, ExcessiveClassLength 20, BooleanArgumentFlag 14,
+      LongVariable 13, TooManyFields 2, CyclomaticComplexity 1): CyclomaticComplexity 1 -> 0
+      (`RedactionIrreversibilityVerifier::withResiduals` hands its route list to `routesWithTextUnderMark()`); LongVariable 13 -> 0
+      (the five sanitisation/redaction report value objects carry a reasoned class suppression: their promoted properties are the
+      stored audit result's JSON keys, passed by name). Left outside the baseline: the class-size and coupling rules, StaticAccess,
+      and TooManyFields on SaveObject (21) and ObjectService (33).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
