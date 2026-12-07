@@ -24,7 +24,7 @@ Stack: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main, pipelinq developmen
 - PqContactMoment: is the ticket detail in simple mode, passed by live-pipelinq-1 (#4740, #4742).
 
 ## Open (library or larger)
-- PqCampaign "In deze campagne": the menu widget's items read as plain nav rows, the board draws underlined links. Header budget "€ 2.500,00" vs board "€ 2.500".
+- PqCampaign "In deze campagne": the menu widget's items read as plain nav rows, the board draws underlined links. Header budget "€ 2.500,00" vs board "€ 2.500": `{budgetEur|wholeCurrency}` would do it, but nextcloud-vue 2.312.0-dev.55 does not hand app formatters to header lines yet (tried live: "2500"), so left as is.
 - PqQuote: per-rate VAT table and Korting % / Regeltotaal columns cut at 1440px (known head-control width issue); "Voorbeeld pdf" hidden without a document template (sandbox).
 - PqContactPerson: Klant and e-mail not links.
 - PqMailingList: the board's "Openbare pagina's van deze lijst" side card is not built.
