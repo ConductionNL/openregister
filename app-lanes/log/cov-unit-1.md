@@ -69,3 +69,4 @@
 - 2026-12-07T12:06:27Z START phpunit-stackiq-ask-edges branch app-lane/cov-unit-1/phpunit-stackiq-ask-edges
 - 2026-12-07T12:06:47Z MERGED stackiq#2494 phpunit-stackiq-ask-edges: AskService 100%, unit lines 97.46% -> 97.50% (38188/39168), .coverage-baseline 97.00
 - 2026-12-07T12:08:13Z START phpunit-stackiq-contract-outcome branch app-lane/cov-unit-1/phpunit-stackiq-contract-outcome
+- 2026-12-07T12:08:49Z MERGED stackiq#2495 phpunit-stackiq-contract-outcome: decision outcome IDOR guard pinned, unit lines 97.50% -> 97.53% (38201/39168), .coverage-baseline 97.03
