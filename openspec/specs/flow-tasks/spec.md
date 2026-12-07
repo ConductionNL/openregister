@@ -637,7 +637,8 @@ in the same transaction.
 ### Requirement: A task key is unique
 
 The tasks table SHALL refuse a second task with a key another task carries. An upgrade that finds keys already shared
-SHALL warn with their count and leave the table unchanged.
+SHALL warn with their count and leave the table unchanged. Because a migration runs once, a later upgrade or
+`occ maintenance:repair` SHALL add the index once no key is shared any more.
 
 #### Scenario: Two saves add the same keyed task
 
@@ -652,6 +653,13 @@ SHALL warn with their count and leave the table unchanged.
 - **WHEN** the upgrade runs
 - **THEN** it warns with the count and adds no index
 - @e2e exclude {migration path, covered by the migration unit test}
+
+#### Scenario: The keys are made distinct after the upgrade
+
+- **GIVEN** an instance whose upgrade left the index out because keys were shared, and those keys are now distinct
+- **WHEN** the next upgrade or `occ maintenance:repair` runs
+- **THEN** the unique index is added, and later runs do not inspect the table again
+- @e2e exclude {repair path, covered by EnsureTaskKeyUniqueIndexTest}
 
 ### Requirement: A task may wait on another task, and waits out of sight
 
