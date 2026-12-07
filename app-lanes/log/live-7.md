@@ -60,3 +60,5 @@
 - 2026-12-07T00:20:39Z TAKEOVER stale lease app-live-7 from session-20261206T232013-fd58ddab (silent since 23:20Z)
 - 2026-12-07T00:20:39Z START live-7 run 9 (session-20261207T002027-2909dd4d): rescan own scope (opencatalogi keepiq hermiq integriq), archive fully ticked, live tasks, then overflow
 - 2026-12-07T00:21:58Z START OVERFLOW portaliq dependabot #2595 (pinia 2 -> 4, waits a live pass since 20 Nov; no lane holds it) branch app-lane/live-7/pinia-4-portaliq
+- 2026-12-07T00:41:08Z LIVE portaliq dependabot #2595 (pinia 2 -> 4) on NC 34.0.6 + PG16, OR main, example site zuiddrecht, nl: build broke on the directory alias (pinia 4 exports-only) -> alias on dist/pinia.js; 22 admin routes 0 console errors, lists filled from the store; glossary create 201 (6 -> 7); page detail renders; public site renders (only 401 = anonymous editing-context); tests/*.spec.mjs same 13 failing files as development
+- 2026-12-07T00:41:08Z MERGED portaliq#3908 (e87edd9f) pinia 4.1.0, supersedes dependabot #2595 (left for dependabot to close)
