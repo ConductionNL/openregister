@@ -82,7 +82,7 @@ final class TaskLeafGuard {
 	public function withReadableTask(string $uuid, callable $action): JSONResponse {
 		$task = $this->readableTask(uuid: $uuid);
 		if ($task === null) {
-			return self::notFound();
+			return $this->notFound();
 		}
 
 		return $action($task);
@@ -93,7 +93,7 @@ final class TaskLeafGuard {
 	 *
 	 * @return JSONResponse The refusal.
 	 */
-	public static function notFound(): JSONResponse {
+	public function notFound(): JSONResponse {
 		return new JSONResponse(self::NOT_FOUND, Http::STATUS_NOT_FOUND);
 	}//end notFound()
 
