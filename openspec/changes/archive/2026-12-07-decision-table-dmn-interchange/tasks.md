@@ -31,6 +31,8 @@ From or-flow-engine 4.4 (Ruben, 7 Dec 2026: BUILD the DMN/CMMN interchange).
 
 ## 4. Prove it
 
-- [ ] 4.1 E2E: export a table, import it into a fresh register, the flow decision-table step gives the same answer for the same item
+- [x] 4.1 E2E: export a table, import it into a fresh register, the flow decision-table step gives the same answer for the same item
+  > Live, 7 Dec 2026, Nextcloud 34 (stable34) + PostgreSQL 16 + OpenRegister main 66623128. A FIRST table (`in ("NL", "BE")` sets, numeric ranges, a catch-all) on a flow's decision-table step by `tableRef`, run synchronously over four stored parcels: PostNL, DHL, DPD, UPS. Exported (200, `application/xml`), the table deleted (export then 404), the file imported into the emptied register (201, empty report; a second import 409), the same flow over the same parcels: the same four answers. Second pass: the export with OpenRegister's `extensionElements` stripped and a new decision id, as a modeler edit leaves it, imported as its own table (201, DMN elements read): the same four carriers.
+  > Found and fixed on the way: the import answered 500. `createAsCaller` passed the register and schema in `@self`, which `saveObject()` does not read, so the cascade ran without a schema; it now saves with `ObjectSaveOptions` targeting the register. And a rule without an id was reported by its place among the matching rules (FIRST/UNIQUE/PRIORITY always `0`), not by its place in the table; three hit-policy goldens had pinned the wrong ids and now say 1, 1 and 2.
 - [x] 4.2 Docs: a page under docs/features with a DMN round trip
   > `docs/features/decision-tables-dmn.md`, linked from the features README.

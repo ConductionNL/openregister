@@ -178,6 +178,7 @@ Capabilities/UrnCapability.php,35,Capabilities,Platform,Platform/Capabilities/Ur
 Collaboration/ObjectResourceProvider.php,,Collaboration,,,,,Platform
 Command/AdoptLeafOrganisationsCommand.php,312,Command,Access,Access/Command/AdoptLeafOrganisationsCommand.php,0,,Core
 Command/AdoptOrganisationlessRowsCommand.php,,Command,,,,,Core
+Command/AdoptionRollback.php,,Command,,,,,Core
 Command/AdoptionRun.php,,Command,,,,,Core
 Command/ApplicationIdRename.php,,Command,,,,,Configuration
 Command/BackfillObjectSlugsCommand.php,118,Command,Service,Service/Command/BackfillObjectSlugsCommand.php,0,,Core
@@ -3691,6 +3692,7 @@ Db/Schema/NotSuppliedReasons.php,,Db,,,,,Kernel
 Db/Schema/ObjectSourceDeclaration.php,,Db,,,,,Kernel
 Db/Schema/PresentationAnnotations.php,,Db,,,,,Kernel
 Db/Schema/PropertyFacetBlock.php,,Db,,,,,Kernel
+Db/Schema/PropertySourceConfigShape.php,,Db,,,,,Kernel
 Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
@@ -4475,6 +4477,7 @@ Service/Form/JourneyRunService.php,299,Service,Work,Work/Service/Form/JourneyRun
 Service/Form/LocalConditionEvaluator.php,350,Service,Work,Work/Service/Form/LocalConditionEvaluator.php,0,,Kernel
 Service/Form/JourneyAuthoringValidator.php,275,Service,Work,Work/Service/Form/JourneyAuthoringValidator.php,0,,Processes
 Service/Form/JourneyRepeatingWriteCheck.php,360,Service,Work,Work/Service/Form/JourneyRepeatingWriteCheck.php,0,,Processes
+Service/Form/JourneyPaymentStepCheck.php,165,Service,Work,Work/Service/Form/JourneyPaymentStepCheck.php,0,,Processes
 Service/Form/JourneyListField.php,116,Service,Work,Work/Service/Form/JourneyListField.php,0,,Processes
 Listener/JourneyValidationListener.php,166,Listener,Work,Work/Listener/JourneyValidationListener.php,0,,Processes
 Repair/ImportFormsRegister.php,82,Repair,Platform,Platform/Repair/ImportFormsRegister.php,0,,Platform
@@ -5520,3 +5523,13 @@ Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
 Search/Service/ExampleSet/ExampleSetViewOwner.php,,Search,,,,,Configuration
 Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
+Controller/InboundMessageController.php,,Controller,,,,,Files
+Files/Service/InboundMessage/InboundMessageView.php,,Files,,,,,Files
+Files/Service/InboundMessage/RemoteContentConsent.php,,Files,,,,,Files
+Files/Service/InboundMessage/RemoteReferenceHold.php,,Files,,,,,Files
+Db/AuditTrail/ExportOutcome.php,,Db,,,,,Core
+Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
+Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
+Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
+Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
+Service/Calculation/CalculationPayload.php,,Service,,,,,Core

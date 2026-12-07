@@ -10,3 +10,4 @@
 - [x] Tests, each with a positive control.
 - [ ] Operator: run `occ openregister:schemas:dedup` against the live `agentflow`
       duplicate (5012 / 5020). Data repair, not a code change.
+  - 7 Dec 2026, laptop lane localhost-1: not done. The rows live on the shared development instance (:8080), which the laptop lane is told not to touch (other sessions use it); a fresh laptop stack does not hold them. Needs the session that owns :8080.

@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Dmn;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 use UnexpectedValueException;
 
@@ -157,7 +159,7 @@ class DecisionTableStore {
 	 *
 	 * @throws UnexpectedValueException When the register cannot be read, or more than one readable table carries the key.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md
 	 */
 	public function findReadable(string $reference): ?array {
 		$reference = trim($reference);
@@ -180,11 +182,14 @@ class DecisionTableStore {
 	 *
 	 * @throws \Exception When the register refuses the write (rights, validation).
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function createAsCaller(array $table): string {
-		$saved = $this->objects->createObject(
-			data: $table + ['@self' => ['register' => self::REGISTER, 'schema' => self::SCHEMA]],
+		// The target goes in the save options: saveObject() does not read it from `@self`,
+		// so the old createObject() call reached the cascade with no schema and failed 500.
+		$saved = $this->objects->saveObject(
+			object: $table,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)),
 			_rbac: true,
 			_multitenancy: true
 		);

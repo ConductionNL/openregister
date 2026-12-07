@@ -197,6 +197,18 @@ export default defineConfig({
 		// filters and the empty state. List and pack answered by `page.route()`;
 		// read-only.
 		'spec-coverage/dsar-case-list-views.spec.ts',
+		// Admitted 2026-12-07. The dashboard sidebar starts closed and opens
+		// with Nextcloud's toggle on a fresh page load, the registers overview
+		// keeps its open sidebar, and the register filter scopes the totals.
+		// Seeds one schema and two registers and removes them in afterAll; no
+		// `test.skip`, no conditional-assert guards.
+		'spec-coverage/dashboard-sidebar-default-state.spec.ts',
+		// Admitted 2026-12-07. The platform administration dialogs on the
+		// admin page: the LLM dialog fills from the stored settings and stays
+		// open on a refused save; clear cache reports, closes and reopens idle.
+		// Every settings read and write is answered by `page.route()`, so the
+		// instance's settings and caches are never touched.
+		'spec-coverage/platform-administration-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

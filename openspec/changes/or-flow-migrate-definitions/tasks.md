@@ -8,6 +8,7 @@ specification each conversion is checked against, not code that executes it.
       Measured: an org-scoped read returns 13 — "E2E smoke graph" is in another
       organisation — and one flow is owned by `__system__`. Confirm the export
       has 14 rows before starting.
+  - 7 Dec 2026, laptop lane localhost-1: not done. The rows live on the shared development instance (:8080), which the laptop lane is told not to touch (other sessions use it); a fresh laptop stack does not hold them. Needs the session that owns :8080.
 - [ ] Convert each flow by the graph dual: each old edge becomes a node carrying
       its type/config; nodes connect wherever their edges met at a place; the
       place's id/name becomes the new edge's title.
