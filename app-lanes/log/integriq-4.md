@@ -171,3 +171,4 @@ DONE
 - 2026-12-07T02:45:12Z MERGED (coordinator) integriq#4420, learniq#3183 #3184. Merged development into learniq #3185..#3188 (parity baseline conflict only); all mergeable, MERGE PLEASE updated.
 - 2026-12-07T02:54:29Z MERGED (coordinator) shillinq#3662 (d4a7b22), which carried the whole #3658..#3662 stack; closed #3658 #3659 #3660 #3661 as landed through it (verified development has their l10n). shillinq now has the 21 n() lookup keys in every locale but ga mt.
 - 2026-12-07T02:55:16Z MERGED (coordinator) filinq#2706. Open from this run: learniq #3185..#3188 only (merging #3188 lands all four).
+- 2026-12-07T03:01:13Z MERGED (coordinator) learniq#3188 (8dafa56), carrying #3185..#3188; closed #3185 #3186 #3187 as landed through it. learniq now has the 45 n() lookup keys in every locale but ga mt. Every PR of this run is merged or landed; nothing open.
