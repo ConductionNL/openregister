@@ -73,3 +73,23 @@ ci/tables-bulk-jobs.spec.ts:129:6 › Tables page bulk jobs › Change a field s
 ci/service-hours-admin.spec.ts:97:6 › service-hours-admin › an administrator types the opening hours and they are stored 
 ci/upload-malware-scan.spec.ts:50:6 › upload-malware-scan › the upload dialog shows the refusal of an infected file and stores nothing 
 ci/working-calendar-admin.spec.ts:131:6 › working-calendar-admin › an administrator adds a closure day, previews the year and saves it 
+# live-6 run 11 2026-12-07T04:20:31Z: run-10 red files re-run on OR main e207472a (+ #13687 #13711 for notifications/deny), workers=2: 189 passed, 21 failed, 3 skipped, 43 not run. Still red:
+ci/audit-shipping.spec.ts:314:6 › doelbinding and the shipped trail over HTTP › the refused reads are countable per purpose 
+ci/bulk-transition.spec.ts:181:6 › the status of a selection changes through one lifecycle action › three selected records move through start in the Change status dialog 
+ci/case-insensitive-ordering.spec.ts:117:6 › object list ordered by a column header › clicking the title header sorts the rows ignoring letter case 
+ci/code-list-lifecycle.spec.ts:307:6 › code-list-lifecycle › filtering a list by a branch returns the objects holding a narrower value 
+ci/audit-trail-page.spec.ts:121:6 › audit-trail-page › the sidebar filters the list to the update entries of one schema in a date range 
+ci/computed-values-authored.spec.ts:185:6 › computed-values-authored › an administrator authors the calculation in the property form 
+ci/delete-window.spec.ts:195:6 › the delete window and the recorded destruction over HTTP › the trash names the destroyable-from date and the days remaining 
+ci/dashboard.spec.ts:121:6 › dashboard › picking the last 30 days shows the events of the last 30 days, today included 
+ci/feature-toggles.spec.ts:80:6 › feature-toggles › switching a feature off on the admin page hides its page, on brings it back 
+ci/feature-toggles.spec.ts:105:6 › feature-toggles › the plane refuses an undeclared toggle 
+ci/gallery-view.spec.ts:142:6 › records as a gallery › a gallery view built in the editor shows its records as cards with covers 
+ci/index-reconciliation-and-reindex.spec.ts:132:6 › index reconciliation and reindex on the operations console › a reindex of three named objects runs to three of three 
+ci/load-shedding.spec.ts:141:6 › operate-load-shedding: an outside database that stopped answering › the list is refused at once with Retry-After once the breaker is open, without a connection attempt 
+ci/parent-change-recomputes-children.spec.ts:117:6 › a renamed case type reaches its cases › the rename is one recorded run that every case reads, visible on the console 
+ci/recompute-selection.spec.ts:152:6 › the calculated values of a selection are recomputed on demand › the Calculate action previews three stale totals and stores them on Apply 
+ci/repeating-groups.spec.ts:277:6 › repeating groups and recorded corrections over HTTP › a required value can be recorded as not supplied, and reads back with its reason 
+ci/rules-engine-admin-ui.spec.ts:103:6 › rules-engine-operability admin ui › a trial names the operand that decided, not just the verdict 
+ci/rules-engine-operability.spec.ts:195:6 › rules-engine-operability › the vocabulary publishes the kinds, verdicts and actions 
+ci/records-table.spec.ts:104:6 › records table › a header sorts ascending, then descending, and the next page continues the order 
