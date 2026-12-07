@@ -9072,3 +9072,4 @@ NOTE (cov-unit-1, 2026-12-07T09:56:26Z) stackiq lib/Service/ArchiMateService.php
 - 2026-12-07T11:30:32Z MERGE PLEASE dossiq#8886 (dossiq-p1): finishes and archives competitor-parity-2026-09 (batch 7/9 re-read: Q3.22 Q13.23 Q8.21 Q2.33 -> yes; priority row 2.34 confirmed; citations repointed). Verified vitest capabilityComparison 52/52 + 6 citing suites 128/128. Docs/data only.
 - 2026-12-07T11:30:32Z MERGE PLEASE market-intelligence#209 (dossiq-p1): correction notes for C-intake-23 / C-search-6 in discovery/freescout.md and gitlab.md. Docs only.
 - 2026-12-07T11:30:32Z DECISION (dossiq-p1) competitor-parity 21: corpus row 2.34 keeps its wording; D14's ordering and raise are requirements of the archived change, not separate rows.
+- 2026-12-07T11:31:04Z coordinator RELEASE PLEASE learniq (2026-12-07T11:26:07Z) handled: dispatched from the laptop [skip ci]
