@@ -180,3 +180,4 @@
 - 2026-12-07T05:49:27Z RUN START or-x12 run 15. Open: openregister#13747 #13748 #13750 (MERGE PLEASE). Retrying merges, then survey. [skip ci]
 - 2026-12-07T05:50:05Z MERGED openregister#13747 (coordinator). [skip ci]
 - 2026-12-07T05:50:22Z MERGED openregister#13748 (coordinator). [skip ci]
+- 2026-12-07T05:51:12Z #13750 dirty after #13748 (every catalogue adjacent): main merged in, the 9 keys re-added with l10n-ai on main's catalogues; parity, selfcheck x36, browser-en green; pushed. MERGE PLEASE stands. [skip ci]
