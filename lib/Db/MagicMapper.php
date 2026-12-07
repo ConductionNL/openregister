@@ -2208,12 +2208,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		// so each must over-fetch far enough that the merged set can serve the
 		// requested page. A batch that only fetched `limit` rows could not
 		// contribute row `offset + limit - 1` even when it owns it.
-		$rows = [];
+		// Each batch's first statement carries the batch's total (a window
+		// count), so the search's total is their sum and no count pass runs;
+		// one batch that cannot tell its total leaves it to the caller.
+		$rows  = [];
+		$total = 0;
 		foreach ($batches as $batch) {
 			foreach ($this->unionBatchRows(query: $query, registerSchemaPairs: $batch, textColumns: $textColumns) as $row) {
 				$rows[] = $row;
 			}
+
+			$total = $this->unionBatchTotal(sum: $total, batchTotal: $this->unionRowTotal);
 		}
+
+		$this->unionRowTotal = $total;
 
 		$rows = $this->unionPageInFull(
 			rows: $this->mergeUnionBatchRows(rows: $rows, query: $query, textColumns: $textColumns),
@@ -2364,6 +2372,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * Read in statements of at most MAX_PAGE_SIZE rows, so a page past that
 	 * bound still sees every row before it. A short statement ends the batch.
+	 * The first statement also counts the batch's rows (unionRowTotal).
 	 *
 	 * @param array $query               Search parameters.
 	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
@@ -2372,11 +2381,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
 	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
 		$rows = [];
+		$this->unionRowTotal = null;
+		$first = true;
 		foreach ($this->unionPage(query: $query)->batchSteps() as $step) {
-			$stepRows = $this->runUnionBatch(query: $step, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, pageKeysOnly: true);
+			$stepRows = $this->runUnionBatch(query: $step, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: $first, pageKeysOnly: true);
+			$first = false;
 			$rows = array_merge($rows, $stepRows);
 			if (count($stepRows) < (int)($step['_limit'] ?? 0)) {
 				break;
@@ -2385,6 +2398,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $rows;
 	}//end unionBatchRows()
+
+	/**
+	 * The running total of a many-batch search after one more batch.
+	 *
+	 * @param int|null $sum        The total so far, or null once a batch could not tell its own.
+	 * @param int|null $batchTotal The batch's total, or null when its first statement did not tell it.
+	 *
+	 * @return int|null The total so far.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
+	 */
+	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+		if ($sum === null || $batchTotal === null) {
+			return null;
+		}
+
+		return ($sum + $batchTotal);
+	}//end unionBatchTotal()
 
 	/**
 	 * The property columns a union orders on, keyed by column name.
