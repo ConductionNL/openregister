@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\SelectielijstImportService;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
-use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 class SelectielijstImportServiceTest extends TestCase {
 
 	private MagicMapper&MockObject $objectMapper;
-	private SaveObject&MockObject $saveObject;
+	private ObjectWriterInterface&MockObject $saveObject;
 	private ObjectRetentionHandler&MockObject $settingsHandler;
 	private SelectielijstImportService $service;
 
@@ -68,11 +68,8 @@ class SelectielijstImportServiceTest extends TestCase {
 			->getMock();
 		$this->objectMapper->method('findAllListed')->willReturn([]);
 
-		$this->saveObject = $this->getMockBuilder(SaveObject::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['saveObject'])
-			->getMock();
-		$this->saveObject->method('saveObject')->willReturnCallback(
+		$this->saveObject = $this->createMock(ObjectWriterInterface::class);
+		$this->saveObject->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data) {
 				$this->saved[] = $data;
 				return new ObjectEntity();

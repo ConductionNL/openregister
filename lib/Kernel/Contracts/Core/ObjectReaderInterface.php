@@ -64,6 +64,19 @@ interface ObjectReaderInterface {
 	public function findAcrossAllSources(string|int $identifier, bool $includeDeleted=false): array;
 
 	/**
+	 * One object by id, uuid, slug or uri across all tables, read by the system: no RBAC and no multitenancy filter.
+	 *
+	 * @param string|int $identifier The id, uuid, slug or uri.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no table holds the object.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findUnscoped(string|int $identifier): ObjectEntity;
+
+	/**
 	 * Several objects by id or uuid.
 	 *
 	 * @param array<int, int|string> $ids The ids or uuids.

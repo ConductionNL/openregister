@@ -39,7 +39,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTime;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
@@ -105,11 +104,11 @@ class DsarService implements DsarServiceInterface {
 	private readonly IDBConnection $db;
 
 	/**
-	 * Object-routing mapper used to load found objects.
+	 * The objects: loads found objects and stores an erased or rectified one.
 	 *
-	 * @var MagicMapperInterface
+	 * @var DsarStores
 	 */
-	private readonly MagicMapperInterface $objectMapper;
+	private readonly DsarStores $stores;
 
 	/**
 	 * Resolves the configured DSAR activity reference.
@@ -149,7 +148,7 @@ class DsarService implements DsarServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DsarStores      $stores The relation tables, the object mapper, the activity mapper and app config.
+	 * @param DsarStores      $stores The relation tables, the object reader and writer, the activity mapper and app config.
 	 * @param DsarGuards      $guards The current user, the group manager and the archival retention guard.
 	 * @param LoggerInterface $logger Logger.
 	 */
@@ -159,7 +158,7 @@ class DsarService implements DsarServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->db = $stores->db;
-		$this->objectMapper = $stores->objectMapper;
+		$this->stores = $stores;
 		$this->vrwMapper = $stores->vrwMapper;
 		$this->appConfig = $stores->appConfig;
 		$this->userSession = $guards->userSession;
@@ -462,7 +461,7 @@ class DsarService implements DsarServiceInterface {
 		$run->stamp(object: $object);
 
 		try {
-			$this->objectMapper->update(entity: $object);
+			$this->stores->writer->update(object: $object);
 			$run->erased[] = [
 				'uuid' => $object->getUuid(),
 				'register' => $object->getRegister(),
@@ -652,11 +651,7 @@ class DsarService implements DsarServiceInterface {
 	 */
 	private function findUnscoped(int|string $identifier): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find(
-				$identifier,
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->stores->objects->findUnscoped(identifier: $identifier);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {
@@ -721,11 +716,7 @@ class DsarService implements DsarServiceInterface {
 	 */
 	private function findForRectification(int $objectId): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find(
-				$objectId,
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->stores->objects->findUnscoped(identifier: $objectId);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -760,7 +751,7 @@ class DsarService implements DsarServiceInterface {
 	 */
 	private function persistRectification(ObjectEntity $object, int $objectId): bool {
 		try {
-			$this->objectMapper->update(entity: $object);
+			$this->stores->writer->update(object: $object);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(

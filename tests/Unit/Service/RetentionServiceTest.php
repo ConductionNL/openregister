@@ -44,7 +44,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * Test class for RetentionService
@@ -92,7 +92,7 @@ class RetentionServiceTest extends TestCase {
 				// selectielijst derivation tests below assert which ROW was
 				// applied, and a mocked resolver would assert only that this class
 				// asked something.
-				new SelectielijstResolver(new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), $this->logger)
+				new SelectielijstResolver(new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $this->logger)
 			),
 			$this->userSession,
 			$this->logger,
