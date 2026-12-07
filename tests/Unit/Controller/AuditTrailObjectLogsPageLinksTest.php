@@ -47,6 +47,16 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Controller\AuditTrailController
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailLog
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailMappers
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailReaders
+ * @uses \OCA\OpenRegister\Controller\Support\ResultWindow
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class AuditTrailObjectLogsPageLinksTest extends TestCase {
 	use AdminFollowsGroups;

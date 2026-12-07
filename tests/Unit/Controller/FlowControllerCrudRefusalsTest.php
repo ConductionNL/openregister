@@ -56,6 +56,13 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEnd
  * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
+ * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
+ * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  */
 class FlowControllerCrudRefusalsTest extends TestCase {
 
