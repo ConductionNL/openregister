@@ -6,6 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\FileTextExtractionJob;
 use OCA\OpenRegister\Listener\FileChangeListener;
+use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\BackgroundJob\IJobList;
@@ -163,5 +164,31 @@ class FileChangeListenerTest extends TestCase {
 			->method('add');
 
 		$this->listener->handle($event);
+	}
+	public function testAFileUnderTheConfiguredDocumentRootIsManaged(): void {
+		// With a document store the root is read from it, so an instance that
+		// renamed its document folder still has its files extracted.
+		$documentStore = $this->createMock(DocumentStore::class);
+		$documentStore->method('root')->willReturn('Dossierstukken');
+		$listener = new FileChangeListener(
+			$this->settingsService,
+			$this->jobList,
+			$this->logger,
+			$documentStore,
+		);
+
+		$file = $this->createMock(File::class);
+		$file->method('getPath')->willReturn('/admin/files/Dossierstukken/levering.pdf');
+		$file->method('getId')->willReturn(43);
+		$file->method('getName')->willReturn('levering.pdf');
+		$event = $this->createMock(NodeCreatedEvent::class);
+		$event->method('getNode')->willReturn($file);
+		$this->settingsService->method('getFileSettingsOnly')
+			->willReturn(['extractionScope' => 'objects', 'extractionMode' => 'background']);
+
+		$this->jobList->expects($this->once())->method('add')
+			->with(FileTextExtractionJob::class, ['file_id' => 43]);
+
+		$listener->handle($event);
 	}
 }
