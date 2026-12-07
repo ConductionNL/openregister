@@ -218,6 +218,16 @@ export default defineConfig({
 		// Admitted 2026-12-07. Purge dialog selection on the Deleted page; list and purge
 		// answered by `page.route()`, nothing is purged.
 		'spec-coverage/deleted-purge-selection.spec.ts',
+		// Admitted 2026-12-07. Mass delete on the Tables page reports both counts
+		// and stays open when some deletes are refused (refusals made with
+		// `page.route()`), and closes by itself when none are. Seeds one register,
+		// schema and five objects per test, removed in afterAll.
+		'spec-coverage/mass-delete-partial.spec.ts',
+		'spec-coverage/register-languages-editor.spec.ts',
+		// Admitted 2026-12-07. Saved views in the /tables sidebar (save, load,
+		// delete, favorite, list filter, default view). Seeds its own schema,
+		// register, objects and views, removed in afterAll.
+		'spec-coverage/saved-search-views-sidebar.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

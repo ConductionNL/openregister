@@ -67,3 +67,7 @@ property added" from "this field evaporated"; today those look identical.
 **It does not repair the live duplicate.** Two schemas exist on a shared instance
 and `occ openregister:schemas:dedup` is the operator tool for that. The code
 change makes the resolution correct and the ambiguity loud in the meantime.
+
+## Measured again (7 Dec 2026)
+
+The `agentflow` duplicate (5012 / 5020) no longer exists on the shared development instance, so the operator repair had nothing to do. The code changes (deterministic tie-break, reporting dropped properties) stand on their tests. A `schemas:dedup` dry run there would split 53 other register/schema pairs; that is outside this change and was not applied.
