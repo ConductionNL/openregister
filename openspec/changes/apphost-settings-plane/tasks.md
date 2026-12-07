@@ -42,5 +42,5 @@
 - [ ] 4.2 `composer check:strict` green
 - [x] 4.3 Playwright: settings surface e2e on the reference consumer (live pass, decision 139)
   - or-x1, 5 Dec: petstore#100 `tests/e2e/workflows/settings-plane.spec.ts`, 7 tests (admin/member read, admin write with unknown key ignored, member write 403, per-user preferences, reload, app boot reads its walkthrough preference through the generic controller), `7 passed` three runs on NC 34.0.6 + PostgreSQL 16, OpenRegister main, petstore development built.
-- [ ] 4.4 Update ADR-066 status Proposed→Accepted + ADR-022 abstraction table row
-  - The ADR is now hydra `adr-076-apphost-settings-plane.md` (renumbered 2026-07-29), still Proposed. Blocked (or-x1, 5 Dec): hydra's org-wide ADRs are written by humans (hydra CLAUDE.md), so accepting it and adding the ADR-022 row is an architect's call; evidence for it is 3.2, 3.3 and 4.3 above. Queued in COORDINATOR-QUEUE.md.
+- [x] 4.4 Update ADR-066 status Proposed→Accepted + ADR-022 abstraction table row
+  - The ADR is now hydra `adr-076-apphost-settings-plane.md` (renumbered 2026-07-29). Accepted by Ruben on 2026-12-07 (hydra#821); the ADR-022 abstraction-table row "AppHost settings plane" is hydra#822 (coordinator merges hydra). Evidence for the acceptance: 3.2, 3.3 and 4.3 above.
