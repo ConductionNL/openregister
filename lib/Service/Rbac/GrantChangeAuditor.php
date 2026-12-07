@@ -74,6 +74,13 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	public const ACTION_OWNER_GROUP = 'owner_group_changed';
 
 	/**
+	 * The typed action a change of a record's own deny list writes.
+	 *
+	 * @var string
+	 */
+	public const ACTION_DENY = 'deny_changed';
+
+	/**
 	 * The trail, which owns the chain.
 	 *
 	 * @var AuditTrailMapperInterface
@@ -154,6 +161,25 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 			entry: new GrantAuditEntry(action: self::ACTION_OWNER_GROUP, changed: ['ownerGroup' => ['old' => $before, 'new' => $after]])
 		);
 	}//end recordOwnerGroup()
+
+	/**
+	 * Record a change of a record's own deny list.
+	 *
+	 * @param ObjectEntity                       $object The record.
+	 * @param array<string, array<int, string>> $before The deny list before.
+	 * @param array<string, array<int, string>> $after  The deny list after.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-rule-may-deny-a-verb-and-a-deny-is-not-overridden-req-ppd-002
+	 */
+	public function recordDeny(ObjectEntity $object, array $before, array $after): void {
+		if ($before === $after) {
+			return;
+		}
+
+		$this->write(object: $object, entry: new GrantAuditEntry(action: self::ACTION_DENY, changed: ['deny' => ['old' => $before, 'new' => $after]]));
+	}//end recordDeny()
 
 	/**
 	 * Record a change of the groups that hold the special right on an organisation's records.

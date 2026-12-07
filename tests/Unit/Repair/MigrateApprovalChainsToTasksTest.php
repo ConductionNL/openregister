@@ -314,6 +314,23 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 		self::assertSame(TaskSequence::STATUS_REJECTED, $sequenceB->getStatus(), 'a rejected set migrates terminal, never as work');
 	}//end testEveryInFlightApprovalSurvivesAtItsOrdinal()
 
+	/**
+	 * A chain every step of which was approved migrates as a completed sequence, not as running work.
+	 */
+	public function testAFullyApprovedChainMigratesAsACompletedSequence(): void {
+		foreach ([1 => 'clerks', 2 => 'managers', 3 => 'directors'] as $order => $role) {
+			$this->steps[] = ['id' => (10 + $order), 'chain_id' => 10, 'object_uuid' => 'obj-c', 'step_order' => $order, 'role' => $role, 'status' => 'approved', 'decided_by' => 'alice', 'comment' => null, 'decided_at' => '2026-08-03 09:00:00', 'created' => '2026-08-01 08:00:00', 'requester_id' => 'dirk', 'migrated_task_uuid' => null];
+		}
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		$sequenceC = $this->sequences[(string)$this->taskForStep(13)->getSequenceUuid()];
+		self::assertSame(TaskSequence::STATUS_COMPLETED, $sequenceC->getStatus());
+		foreach ([11, 12, 13] as $stepId) {
+			self::assertSame(Task::STATE_COMPLETED, $this->taskForStep($stepId)->getState());
+		}
+	}//end testAFullyApprovedChainMigratesAsACompletedSequence()
+
 	public function testADepartedDeciderKeepsItsRecordedIdentity(): void {
 		$this->step()->run($this->createMock(IOutput::class));
 

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -168,10 +169,10 @@ final class ReportDateDifferenceTest extends TestCase {
 	public function testTheFilterSpellingAndAnExactValue(): void {
 		$this->assertSame(
 			['status' => 'open', '@self' => ['owner' => 'jan', 'updated' => ['gt' => '2026-01-01']]],
-			ReportRowReader::searchParams(filter: ['status' => ['eq' => 'open'], '_owner' => 'jan', '@self.updated' => ['gt' => '2026-01-01']])
+			ReportRowFields::searchParams(filter: ['status' => ['eq' => 'open'], '_owner' => 'jan', '@self.updated' => ['gt' => '2026-01-01']])
 		);
 
 		$this->expectException(InvalidArgumentException::class);
-		ReportRowReader::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
+		ReportRowFields::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
 	}
 }//end class
