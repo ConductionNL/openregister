@@ -27,7 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
@@ -132,6 +134,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 * @param list<ObjectEntity>          $objectHits  What the object arm answers.
 	 * @param bool                        $withFileArm Whether the file arm is wired.
 	 * @param array<int, string>          $fileRoutes  File id => the route the owning app registered for it.
+	 * @param array<string, list<int>>    $registers   Register slug => the schema ids it holds (schemas 5 and 6 are then described).
 	 *
 	 * @return ObjectsProvider The provider.
 	 */
@@ -141,7 +144,8 @@ final class ContentSearchFileHitsTest extends TestCase {
 		array $readable,
 		array $objectHits=[],
 		bool $withFileArm=true,
-		array $fileRoutes=[]
+		array $fileRoutes=[],
+		array $registers=[]
 	): ObjectsProvider {
 		$objectService = $this->createMock(ObjectOperationsInterface::class);
 		$objectService->method('searchObjectsPaginated')->willReturnCallback(
@@ -154,8 +158,28 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findNonSearchableIds')->willReturn([]);
 		$schemas->method('findSearchableIds')->willReturn([5, 6]);
-		$schemas->method('findAll')->willReturn([]);
-		$catalog = new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class));
+		$described = [];
+		$registerRows = [];
+		if ($registers !== []) {
+			foreach ([5 => 'aanslag', 6 => 'bezwaar'] as $id => $slug) {
+				$schema = new Schema();
+				$schema->setId($id);
+				$schema->setSlug($slug);
+				$described[] = $schema;
+			}
+
+			foreach ($registers as $slug => $schemaIds) {
+				$register = new Register();
+				$register->setSlug($slug);
+				$register->setSchemas($schemaIds);
+				$registerRows[] = $register;
+			}
+		}
+
+		$schemas->method('findAll')->willReturn($described);
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper->method('findAll')->willReturn($registerRows);
+		$catalog = new SchemaCatalog($registerMapper, $schemas, $this->createMock(MagicMapperInterface::class));
 
 		$formatter = $this->createMock(ObjectSearchResultFormatterInterface::class);
 		$formatter->method('format')->willReturnCallback(
@@ -377,6 +401,28 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$inRegister = $this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files', 'register' => '2']);
 		$this->assertSame(['aanslag-71.txt'], array_column($inRegister, 'title'));
 	}//end testTheFilesScopeKeepsOnlyFileHitsAndAPlaceScopeNarrowsThem()
+
+	/**
+	 * A register named by slug, in any case, narrows the file hits to the
+	 * files of objects in that register's schemas; a slug no register has
+	 * keeps no file hit rather than widening to every file.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 */
+	public function testARegisterNamedBySlugNarrowsTheFileHits(): void {
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 70, text: 'heffing'), self::chunk(fileId: 71, text: 'heffing')],
+			owners: [70 => 'zaak-1', 71 => 'zaak-2'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1', schema: 5), 'zaak-2' => self::object(uuid: 'zaak-2', schema: 6, register: 2)],
+			registers: ['belastingen' => [5], 'Bezwaren' => [6]]
+		);
+
+		$bySlug = $this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files', 'register' => 'bezwaren']);
+		$this->assertSame(['aanslag-71.txt'], array_column($bySlug, 'title'));
+
+		$unknown = $this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files', 'register' => 'parkeren']);
+		$this->assertSame([], $unknown);
+	}//end testARegisterNamedBySlugNarrowsTheFileHits()
 
 	public function testFileHitsRideOnTheFirstPageOnly(): void {
 		$provider = $this->provider(
