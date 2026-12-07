@@ -224,3 +224,6 @@
 - 2026-12-07T16:42:35Z MERGED integriq#4460 phpunit-integriq-endpoint-service: EndpointService 1991 -> 2199/2269 (+208)
 - 2026-12-07T16:47:19Z MERGED integriq#4461 phpunit-integriq-controllers: 8 controllers to 100% (ScimController 140/141) (+~120)
 - 2026-12-07T16:47:19Z MID integriq unit lines 93.72% -> 96.46% (79688 -> 82017/85030, pcov, development 515b667, 11772 -> 12256 tests). Flaky under parallel runs: SOAPServiceTest writes a fixed-name WSDL in /tmp (passes alone)
+- 2026-12-07T16:50:22Z MERGED integriq#4462 phpunit-integriq-security-tail: MtlsConfigResolver, ClientCertificateReader + 9 Security classes to 100% or unit-unreachable (+~45)
+- 2026-12-07T16:50:22Z MERGED integriq#4463 phpunit-integriq-datainfra: DBAL stubs in tests/stubs (bootstrap, bare mode only); DbalDatabaseConnection 67/67, Factory 41/42, DatabaseAdapter, RemoteServerConfig, SourceHostKeyStore 100%, FtpsSession 32->71/84 (+~190; full suite run on the merged branch)
+- 2026-12-07T16:50:22Z MERGED integriq#4464 phpunit-integriq-sync-services: 9 services to 100% or unit-unreachable (+~140)
