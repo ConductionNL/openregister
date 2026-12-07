@@ -35,3 +35,5 @@
 - 2026-12-07T11:47:47Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T114714-3ed91c10; took over own lane lease from cov-unit-2-20261207T104744-4d171a8d, previous run ended 11:30Z), continuing from 96.21%
 - 2026-12-07T12:11:58Z MERGED dossiq#8895 phpunit-dossiq-moment-listener: MessageTemplateMomentListener 0/25 -> 25/25 (mutants killed); baseline bump follows with the full-suite measurement
 - 2026-12-07T12:11:58Z MERGED dossiq#8896 phpunit-dossiq-case-copy-edges: CaseCopyService 108/148 -> 148/148
+- 2026-12-07T12:16:31Z MERGED dossiq#8898 phpunit-dossiq-tenant-billing-store: TenantBillingService 96/141 -> 141/141 (5 mutants killed); full suite (CI phpunit.xml + pcov on lib/) 96.21% (109480/113792) -> 96.31% (109590/113792) with #8895 #8896; .coverage-baseline 95.71 -> 95.81
+- 2026-12-07T12:16:31Z MERGED dossiq#8899 phpunit-dossiq-zero-guard-parts: TermCalendarGuard 0/23 -> 23/23, ZgwResourceParts 0/22 -> 22/22
