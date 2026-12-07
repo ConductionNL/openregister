@@ -17,3 +17,9 @@ Routines belong to the account that created them. After an account switch, Remot
 - 6 Dec 16:24 UTC: Danny's KPB wrote nothing at 16:17 (most likely out of budget). The acct5 KPB copy trig_01VFVBYjduMpUf8rfzj3Qxsi and the acct5 KCO trig_01RkfFuqesZKrN4hAXCLecP4 are ENABLED (:17 and :27), and KPB was run once at 16:23. The Lease rule guards against a double run if Danny revives.
 - 6 Dec 17:24 UTC: KPB DONE. The acct5 KPB trig_01VFVBYjduMpUf8rfzj3Qxsi and KCO trig_01RkfFuqesZKrN4hAXCLecP4 are disabled again.
 - 6 Dec 17:46 UTC, backlog round (Ruben): new lane KPS trig_01JpehCwYbmNjkQMFuaeRgFf (:07, acct5, enabled). KPB trig_01VFVBYjduMpUf8rfzj3Qxsi and KCO trig_01RkfFuqesZKrN4hAXCLecP4 re-enabled; KCO now reads log/KPB.md and log/KPS.md and keeps DONE as the last line.
+
+## Switch of 7 Dec 07:57 UTC: acct5 -> prive ("Ruben van der Linde (prive)", account 346312e8, environment env_01XHYQn1Nge2LkTzXffmFNBc)
+- Old lanes on prive DISABLED: KD trig_01JJ1QD5TmBBmRzCBYz1GRBm and TQ trig_013ksqWTU9bYYwiovESdAMR1 (both DONE); ZR trig_019wWpsK97BDYShjTtpGy277 and KS trig_01MXvc861J5mAx8GdsGmUbEU (no log line since 30 Nov / 1 Dec, work long done); LFD trig_019rpwPwjTpqbcDSfvhLzZZq (the La Frankendesk film is final). All five still fired every hour.
+- acct5 keeps running CB, KPS and KCO on its own budget, and they cannot be controlled from prive.
+- Standby copies on prive, DISABLED: CB trig_012LYgppCZ7z2WuU1SDqc3Zw (:51) and KCO trig_01GrRkFRMrma2SnG3hSDwdyG (:27). No KPS copy: it is product work and no film waits on it.
+- Takeover rule: if log/CB.md is silent for 60+ minutes, enable both prive copies (the Lease rule guards a double run).
