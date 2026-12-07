@@ -55,6 +55,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | keepiq / openregister | developer accounts, new client repos (above) | Ruben / org owner |
 | opencatalogi | publications 13: test with tilburg-woo-ui (the Softwarecatalogus front end, which lanes never touch) | Ruben or the repo owner runs it, or drops it from the change (decision 2026-12-06T10:12:29Z) |
 | dossiq / thematiq | zuiddrecht-team-lead-cases: measure LpDepartment in house style baarn (live-5 12:35:59Z) | an administrator confirms the restricted baarn house style's licence in Thematiq admin settings (a lane does not confirm a licence) |
+| thematiq | rijkshuisstijl-* (16 changes, task 4/5) and login-brand-caption 3.3: measure on the ministry demo; baarn-app-menu 3.2, baarn-workplace-bar 3.3: measure in style baarn (live-8 7 Dec 00:55Z, blocker line in each tasks.md, thematiq#3091) | an administrator confirms the restricted rijkshuisstijl and baarn house styles' licences in Thematiq admin settings (a lane does not confirm a licence) |
 | decidiq | (main branch) | merge decidiq#2770, the revert of #1296 that promoted all of development onto main (b-decidiq 2026-12-06T22:50:54Z); no release ran | Ruben or the laptop coordinator: the cloud coordinator may not merge into an app main |
 
 ## Language model and third-party sandboxes (live-5, 2026-12-06T10:28:44Z)
