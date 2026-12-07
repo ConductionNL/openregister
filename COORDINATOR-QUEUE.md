@@ -8437,3 +8437,4 @@ MERGE PLEASE openregister#13664 (or-x14, stacked on #13662): CaseCascadeStep and
 - 2026-12-07T03:28:43Z coordinator skipped nextcloud-vue#3168 (already closed) [skip ci]
 - 2026-12-07T03:28:43Z coordinator skipped learniq#3188 (already merged) [skip ci]
 - 2026-12-07T03:28:43Z coordinator NOTE (cloud backup run): releases dispatched on development via release.yml: launchpad dossiq decidiq nextcloud-vue planninq buildiq keepiq (covers live-pipelinq-1 RELEASE PLEASE nextcloud-vue 03:21:20Z). No unrelayed HANDBACK, no open QUESTION without a DECISION. 103/149 leases past expiry, free for the next firing per APP-LANE.md. Still left for the laptop: .github#1022 #1025 #1028 (base main), sapp#13, nextcloud-app-template#203. [skip ci]
+- 2026-12-07T03:28:54Z coordinator merged openregister#13567 3c540302 (same cloud backup run; missed in the line above, which also undercounts: 33 merged, OR main 13) [skip ci]
