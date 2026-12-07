@@ -53,6 +53,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/Schema/PropertyFacetBlock[.]php$'
             - type: directory
+              value: 'lib/Db/Schema/PropertySourceConfigShape[.]php$'
+            - type: directory
               value: 'lib/Db/Schema/SchemaFieldTypes[.]php$'
             - type: directory
               value: 'lib/Db/Schema/SchemaPropertyDocument[.]php$'
@@ -202,7 +204,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/TenantRecords[.]php$'
         - type: directory
-          value: 'lib/Command/(AdoptLeafOrganisationsCommand|AdoptOrganisationlessRowsCommand|AdoptionRun|ApiConformanceCommand|BackfillObjectSlugsCommand|DeclaredGroupsCommand|DedupCollidedSchemasCommand|DedupeRegistersCommand|DedupeRegistersRun|DescriptorImportTarget|DocumentStoreMoveCommand|DocumentStoreStatusCommand|DraftsExpiredCommand|EncryptFieldCommand|FieldEncryptionPass|LeafMatch|MagicTableCommand|MagicTableRun|MagicTableSelection|MagicTableTarget|NarrowMagicJsonColumnsCommand|PruneRetiredSchemasCommand|PruneRetiredSchemasPass|PruneRetiredSchemasRun|PurgeCandidate|PurgeObjectCommand|PurgeRun|RebuildObjectIndexCommand|ReconcileOrganisationCommand|RegisterRepairOptions|RelinkRegisterSchemasCommand|ResolverListCommand|RetiredSchemaRow|RetiredSlugRows|SchemaDedupRun|UniqueUuidIndexCommand|UnknownMetadataConditionsCommand)[.]php$'
+          value: 'lib/Command/(AdoptLeafOrganisationsCommand|AdoptOrganisationlessRowsCommand|AdoptionRollback|AdoptionRun|ApiConformanceCommand|BackfillObjectSlugsCommand|DeclaredGroupsCommand|DedupCollidedSchemasCommand|DedupeRegistersCommand|DedupeRegistersRun|DescriptorImportTarget|DocumentStoreMoveCommand|DocumentStoreStatusCommand|DraftsExpiredCommand|EncryptFieldCommand|FieldEncryptionPass|LeafMatch|MagicTableCommand|MagicTableRun|MagicTableSelection|MagicTableTarget|NarrowMagicJsonColumnsCommand|PruneRetiredSchemasCommand|PruneRetiredSchemasPass|PruneRetiredSchemasRun|PurgeCandidate|PurgeObjectCommand|PurgeRun|RebuildObjectIndexCommand|ReconcileOrganisationCommand|RegisterRepairOptions|RelinkRegisterSchemasCommand|ResolverListCommand|RetiredSchemaRow|RetiredSlugRows|SchemaDedupRun|UniqueUuidIndexCommand|UnknownMetadataConditionsCommand)[.]php$'
         - type: directory
           value: 'lib/Command/Support/PurgeSwitches[.]php$'
         - type: directory
@@ -3886,6 +3888,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyListItem[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyPaymentStepCheck[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyRepeatingCommit[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyRepeatingWriteCheck[.]php$'
@@ -5746,7 +5750,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/(OriginalRetentionJob|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php$'
         - type: directory
-          value: 'lib/Controller/(ChunkedUploadController|FileDisclosuresController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
+          value: 'lib/Controller/(ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
         - type: directory
           value: 'lib/Db/(DecisionMetadataChange|EntityRelationMapper|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php$'
         - type: directory
@@ -5828,6 +5832,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/FileReferenceSearch[.]php$'
         - type: directory
+          value: 'lib/Files/Service/FileSettingRules[.]php$'
+        - type: directory
           value: 'lib/Files/Service/FileSidebarEntityStore[.]php$'
         - type: directory
           value: 'lib/Files/Service/FileSidebarSchemaLookup[.]php$'
@@ -5875,6 +5881,8 @@ deptrac:
           value: 'lib/Files/Service/File/Pdf/Fallback/[^/]*$'
         - type: directory
           value: 'lib/Files/Service/File/Sanitizer/[^/]*$'
+        - type: directory
+          value: 'lib/Files/Service/InboundMessage/[^/]*$'
         - type: directory
           value: 'lib/Files/Service/Integration/[^/]*$'
         - type: directory
