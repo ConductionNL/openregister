@@ -101,3 +101,13 @@
 - 2026-12-07T12:50:06Z MERGED stackiq#2509 phpunit-stackiq-listener-failures: 3 listeners 100%, unit lines 97.86% -> 97.91% (38346/39165), .coverage-baseline 97.41
 - 2026-12-07T12:51:15Z START phpunit-stackiq-decision-guard-shapes branch app-lane/cov-unit-1/phpunit-stackiq-decision-guard-shapes
 - 2026-12-07T12:51:45Z MERGED stackiq#2510 phpunit-stackiq-decision-guard-shapes: ArchitectureDecisionReviewGuard 100%, unit lines 97.91% -> 97.93% (38353/39165), .coverage-baseline 97.43
+- 2026-12-07T12:52:49Z START phpunit-stackiq-compliance-verification-failures branch app-lane/cov-unit-1/phpunit-stackiq-compliance-verification-failures
+- 2026-12-07T12:53:16Z MERGED stackiq#2511 phpunit-stackiq-compliance-verification-failures: ComplianceVerificationService 100%, unit lines 97.93% -> 97.94% (38359/39165), .coverage-baseline 97.44
+- 2026-12-07T12:54:24Z START phpunit-stackiq-usage-classification-shapes branch app-lane/cov-unit-1/phpunit-stackiq-usage-classification-shapes
+- 2026-12-07T12:54:48Z MERGED stackiq#2512 phpunit-stackiq-usage-classification-shapes: UsageClassificationService 100%, unit lines 97.94% -> 97.96% (38365/39165), .coverage-baseline 97.46
+- 2026-12-07T12:56:02Z START phpunit-stackiq-connection-report-edges branch app-lane/cov-unit-1/phpunit-stackiq-connection-report-edges
+- 2026-12-07T12:56:33Z MERGED stackiq#2513 phpunit-stackiq-connection-report-edges: ConnectionReportService 100%, unit lines 97.96% -> 97.97% (38371/39165), .coverage-baseline 97.47
+- 2026-12-07T12:57:43Z START phpunit-stackiq-data-quality-failures branch app-lane/cov-unit-1/phpunit-stackiq-data-quality-failures
+- 2026-12-07T12:58:08Z MERGED stackiq#2514 phpunit-stackiq-data-quality-failures: DataQualityReportService 100%, unit lines 97.97% -> 97.99% (38377/39165), .coverage-baseline 97.49
+- 2026-12-07T13:00:09Z START phpunit-stackiq-progress-tracker-edges branch app-lane/cov-unit-1/phpunit-stackiq-progress-tracker-edges
+- 2026-12-07T13:00:46Z MERGED stackiq#2515 phpunit-stackiq-progress-tracker-edges: ProgressTracker 100%, unit lines 97.99% -> 98.00% (38383/39165), .coverage-baseline 97.50
