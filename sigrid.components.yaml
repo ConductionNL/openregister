@@ -1949,6 +1949,7 @@ components:
       - ".*/lib/Service/Form/JourneyAuthoringValidator[.]php"
       - ".*/lib/Service/Form/JourneyListField[.]php"
       - ".*/lib/Service/Form/JourneyListItem[.]php"
+      - ".*/lib/Service/Form/JourneyPaymentStepCheck[.]php"
       - ".*/lib/Service/Form/JourneyRepeatingCommit[.]php"
       - ".*/lib/Service/Form/JourneyRepeatingWriteCheck[.]php"
       - ".*/lib/Service/Form/JourneyRunService[.]php"
