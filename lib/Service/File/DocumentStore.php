@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
@@ -40,7 +41,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class DocumentStore {
+class DocumentStore implements DocumentStoreRootInterface {
 
 	/**
 	 * The root when none is configured.

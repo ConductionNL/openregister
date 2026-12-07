@@ -5514,6 +5514,8 @@ Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Files/Service/File/ManagedFiles.php,,Files,,,,,Files
+Files/Service/FileSettingRules.php,,Files,,,,,Files
 Service/Search/TextSearchSql.php,,Service,,,,,Core
 Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core

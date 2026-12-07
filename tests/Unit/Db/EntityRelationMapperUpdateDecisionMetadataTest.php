@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -561,4 +563,63 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 			}
 		}
 	}
+	/**
+	 * The Files port's form (relation, fields, acting user) writes the stored row it is given, as the edit does.
+	 */
+	public function testThePortFormWritesTheRowItIsGiven(): void {
+		$relation = new EntityRelation();
+		$relation->setSkipAnonymization(false);
+		$mapper = $this->mapperWithMockedUpdate();
+		$mapper->expects($this->once())->method('update')->with($this->identicalTo($relation));
+		$port = $mapper;
+		$this->assertInstanceOf(EntityMentionDecisionsInterface::class, $port);
+
+		$stored = $port->updateDecisionMetadata($relation, ['skipAnonymization' => true], $this->user);
+
+		$this->assertSame($relation, $stored);
+		$this->assertTrue($stored->getSkipAnonymization());
+	}//end testThePortFormWritesTheRowItIsGiven()
+
+	/**
+	 * A relation given through the Kernel contract that is not the stored row is read by its id first.
+	 */
+	public function testARelationThatIsNotTheRowIsReadByItsId(): void {
+		$row = new EntityRelation();
+		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
+			->setConstructorArgs([$this->db, $this->auditTrailMapper, $this->userSession, new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger])
+			->onlyMethods(['update', 'find'])
+			->getMock();
+		$mapper->expects($this->exactly(2))->method('find')->with(7)->willReturn($row);
+		$mapper->method('update')->willReturnArgument(0);
+
+		$linked = $mapper->linkDecision(relation: $this->relationWithId(id: 7), decisionUuid: 'd-2');
+		$edited = $mapper->updateDecisionMetadata($this->relationWithId(id: 7), ['skipAnonymization' => true], $this->user);
+
+		$this->assertSame($row, $linked);
+		$this->assertSame('d-2', $row->getDecisionUuid());
+		$this->assertSame($row, $edited);
+		$this->assertTrue($row->getSkipAnonymization());
+	}//end testARelationThatIsNotTheRowIsReadByItsId()
+
+	/**
+	 * A relation through the Kernel contract that is not the stored row.
+	 *
+	 * @param int $id The relation's id.
+	 *
+	 * @return EntityRelationInterface
+	 */
+	private function relationWithId(int $id): EntityRelationInterface {
+		return new class ($id) implements EntityRelationInterface {
+			public function __construct(private readonly int $id) {
+			}
+
+			public function getId(): int {
+				return $this->id;
+			}
+
+			public function jsonSerialize(): array {
+				return ['id' => $this->id];
+			}
+		};
+	}//end relationWithId()
 }//end class
