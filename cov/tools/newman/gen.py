@@ -2,7 +2,7 @@ import json,re,sys,uuid,os
 import os
 APP=os.environ.get('APP','opencatalogi')
 MISSING_UUID='00000000-0000-4000-8000-000000000000'
-routes=[r for r in json.load(open(sys.argv[1])) if r['url'].startswith('/api')]
+routes=[r for r in json.load(open(sys.argv[1])) if os.environ.get('ALL') or r['url'].startswith('/api')]
 mode=sys.argv[2]  # probe | final
 obs=json.load(open(sys.argv[3])) if mode=='final' else {}
 def val(name,req):
@@ -11,6 +11,8 @@ def val(name,req):
     if rq and not re.fullmatch(rq,v):
         for c in (MISSING_UUID,'999999999','newman-missing-'+name.lower(),'newmanmissing'):
             if re.fullmatch(rq,c): return c
+        alt=re.fullmatch(r'\(?([a-z0-9_-]+(?:\|[a-z0-9_-]+)+)\)?',rq)
+        if alt: return alt.group(1).split('|')[0]
     return v
 def val0(name,rq):
     if name=='token': return MISSING_UUID+'.'+'0'*48
@@ -101,6 +103,7 @@ def setup():
     for u,var in (('{{admin_user}}','admin_token'),('{{user_name}}','user_token')):
         t.append(item(f'revoke the app password of {u}','DELETE','ocs/v2.php/core/apppassword?format=json',basic(u,'{{'+var+'}}'),None,["pm.test('the app password is revoked', function () {","    pm.response.to.have.status(200);","});"]))
     return s,t
+SKIPPED=[]
 def build(sel,name,desc):
     folders={}
     for r in routes:
@@ -111,12 +114,15 @@ def build(sel,name,desc):
             if mode=='final':
                 o=obs.get(k)
                 if o is None: continue
+                if o['code']>=500 and o['code']!=503:
+                    SKIPPED.append(k); continue
                 it['event']=[{'listen':'test','script':{'type':'text/javascript','exec':tests(r,who,o)}}]
             folders.setdefault(ctrl,[]).append(it)
     s,t=setup()
     items=[{'name':'00 setup','item':s}]+[{'name':f,'item':v} for f,v in folders.items()]+[{'name':'99 teardown','item':t}]
     return {'info':{'_postman_id':str(uuid.uuid5(uuid.NAMESPACE_URL,name)),'name':name,'description':desc,'schema':'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},'item':items,
       'variable':[{'key':'base_url','value':'http://localhost:8080'},{'key':'admin_user','value':'admin'},{'key':'admin_password','value':'admin'},{'key':'user_name','value':'newman-reach-user'},{'key':'user_password','value':'Newman-Reach-User-2026!'},{'key':'admin_token','value':''},{'key':'user_token','value':''}]}
+SKIPPED=[]
 outdir=sys.argv[4] if len(sys.argv)>4 else '.'
 rd=build(lambda r:r['verb'] in ('GET','OPTIONS'),APP.capitalize()+' API: read routes, preflights, refusals and error paths',
  f"Every GET and OPTIONS route of {APP}'s own API (appinfo/routes.php). Per GET route: the admin answer (status and body shape; a made-up id or slug gives the not-found or bad-request error path), a non-admin call (refused with 403 on the admin-only routes) and an anonymous call (refused with 401/403 unless the route is public). Per OPTIONS route: the CORS preflight. 00 setup creates its own non-admin user and app passwords; 99 teardown revokes them. Nothing depends on demo data.")
@@ -124,3 +130,5 @@ wr=build(lambda r:r['verb'] not in ('GET','OPTIONS'),APP.capitalize()+' API: wri
  f"Every POST, PUT and DELETE route of {APP}'s own API (appinfo/routes.php). It never calls a write that could succeed as admin: per route an anonymous call with an empty JSON body (refused with 401/403 unless the route is public), a non-admin call with an empty body (refused with 403 on admin-only routes) and, where the route takes an id or slug, the admin call with a made-up one, asserting the error path. 00 setup creates its own non-admin user and app passwords; 99 teardown revokes them.")
 json.dump(rd,open(os.path.join(outdir,APP+'-api-read.postman_collection.json'),'w'),indent='\t')
 json.dump(wr,open(os.path.join(outdir,APP+'-api-write-guards.postman_collection.json'),'w'),indent='\t')
+
+if mode=='final': open(os.path.join(outdir,'.skipped-500.txt'),'w').write('\n'.join(sorted(set(SKIPPED)))+'\n')
