@@ -191,8 +191,16 @@ class ObjectActionsControllerTest extends TestCase {
 
 	public function testASchemaWhoseDeclarationsCannotBeReadIsNotOfferedOnASelection(): void {
 		$this->params(['ids' => ['a']]);
-		$broken = $this->createMock(Schema::class);
-		$broken->method('getConfiguration')->willThrowException(new \RuntimeException('unreadable configuration'));
+		$broken = new class extends Schema {
+			/**
+			 * The configuration this test pins.
+			 *
+			 * @return ?array
+			 */
+			public function getConfiguration(): ?array {
+				throw new \RuntimeException('unreadable configuration');
+			}
+		};
 		$this->macros->method('loadSchema')->willReturn($broken);
 		$this->runner->expects($this->never())->method('run');
 		$this->logger->expects($this->once())->method('warning')->with(

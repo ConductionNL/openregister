@@ -417,12 +417,18 @@ class MigratedSqliteDatabase {
 			}
 
 			$message = 'SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry for key \'' . $this->violatedIndex(message: $e->getMessage()) . '\'';
-			// The server's own wrapper also answers getReason() with REASON_UNIQUE_CONSTRAINT_VIOLATION.
-			if (class_exists(\OC\DB\Exceptions\DbalException::class) === true) {
-				throw \OC\DB\Exceptions\DbalException::wrap($e, $message);
-			}
-
-			throw new \OCP\DB\Exception($message, 0, $e);
+			// Answer getReason() as the server's DbalException does, without
+			// depending on it: a composer-only run (nextcloud/ocp) has no wrap().
+			throw new class($message, 0, $e) extends \OCP\DB\Exception {
+				/**
+				 * The reason a unique violation reports.
+				 *
+				 * @return int|null The reason.
+				 */
+				public function getReason(): ?int {
+					return self::REASON_UNIQUE_CONSTRAINT_VIOLATION;
+				}//end getReason()
+			};
 		}//end try
 	}//end executeStatement()
 

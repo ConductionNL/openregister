@@ -99,6 +99,8 @@ class SchemasControllerTest extends TestCase {
 	 */
 	private bool $sessionUnavailable = false;
 
+	private bool $ceilingUnavailable = false;
+
 	private \OCA\OpenRegister\Service\SchemaDeletionService&MockObject $schemaDeletionService;
 
 	/**
@@ -173,6 +175,10 @@ class SchemasControllerTest extends TestCase {
 
 				if ($id === \OCP\IUserSession::class) {
 					return $userSession;
+				}
+
+				if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class && $this->ceilingUnavailable === true) {
+					return null;
 				}
 
 				if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class) {
@@ -640,6 +646,30 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(200, $this->controller->update(1)->getStatus());
 	}//end testAGrantWithinTheEditorsRightsIsStored()
+
+	/**
+	 * With no grant check to ask, an added grant is refused, even one the editor holds: never stored on a guess.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testWithoutAGrantCheckAnAddedGrantIsRefused(): void {
+		$this->currentUserIsAdmin = false;
+		$this->ceilingUnavailable = true;
+		$this->heldActions = ['read', 'update'];
+		$schema = $this->managedSchema(read: ['redactie']);
+		$schema->setSlug('publicatie');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie', 'archief']]]);
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(
+			['error' => 'grant-exceeds-granter', 'excess' => [['register' => null, 'schema' => 'publicatie', 'action' => 'read']]],
+			$result->getData()
+		);
+	}//end testWithoutAGrantCheckAnAddedGrantIsRefused()
 
 	/**
 	 * A manager may save a block that already names a right they lack, as long as the save adds nothing.

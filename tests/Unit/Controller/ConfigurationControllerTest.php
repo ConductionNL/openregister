@@ -907,6 +907,22 @@ class ConfigurationControllerTest extends TestCase {
 		$this->assertEquals(400, $result->getStatus());
 	}
 
+	/**
+	 * A non-admin's URL import is refused with 403 before the URL is read or anything is imported:
+	 * the import fetches a remote address server-side and installs registers instance-wide.
+	 *
+	 * @return void
+	 */
+	public function testImportFromUrlRefusesANonAdminBeforeAnyFetch(): void {
+		$this->request->expects($this->never())->method('getParams');
+		$this->configurationService->expects($this->never())->method('importFromJson');
+
+		$result = $this->makeNonAdminController()->importFromUrl();
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'Admin privileges required'], $result->getData());
+	}
+
 	public function testImportFromUrlInvalidUrl(): void {
 		$this->request->method('getParams')->willReturn(['url' => 'not-a-url']);
 
