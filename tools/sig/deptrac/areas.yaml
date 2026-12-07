@@ -5804,6 +5804,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/FileReferenceSearch[.]php$'
         - type: directory
+          value: 'lib/Files/Service/FileSettingRules[.]php$'
+        - type: directory
           value: 'lib/Files/Service/FileSidebarEntityStore[.]php$'
         - type: directory
           value: 'lib/Files/Service/FileSidebarSchemaLookup[.]php$'
