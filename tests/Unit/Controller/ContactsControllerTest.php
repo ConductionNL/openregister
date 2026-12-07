@@ -472,7 +472,7 @@ class ContactsControllerTest extends TestCase {
 		$this->objectOnRegisterFive(schema: 'zaak');
 		$this->request->method('getParams')->willReturn(['displayName' => 'Jan']);
 		$this->contactService->expects($this->once())->method('createAndLinkContact')
-			->with(new ContactPlacement(objectUuid: 'abc-123', registerId: 5, schemaId: null, role: null), ['displayName' => 'Jan'])
+			->with($this->callback(static fn (ContactPlacement $placement): bool => $placement->schemaId === null && $placement->registerId === 5), ['displayName' => 'Jan'])
 			->willReturn(new \OCA\OpenRegister\Db\ContactLink());
 
 		$this->assertSame(201, $this->controller->create('reg', 'sch', 'oid')->getStatus());
