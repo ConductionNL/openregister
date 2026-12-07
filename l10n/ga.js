@@ -50,7 +50,7 @@ OC.L10N.register(
     "_Delete {count} object_::_Delete {count} objects_" : ["Scrios {count} réad","Scrios {count} réad","Scrios {count} réada","Scrios {count} réad","Scrios {count} réad"],
     "_Due in {days} day_::_Due in {days} days_" : ["Le déanamh i gceann {days} lá","Le déanamh i gceann {days} lá","Le déanamh i gceann {days} lá","Le déanamh i gceann {days} lá","Le déanamh i gceann {days} lá"],
     "_file_::_files_" : ["comhad","chomhad","comhaid","gcomhad","comhad"],
-    "_log_::_logs_" : ["log","log","logaí","log","log"],
+    "_log_::_logs_" : ["loga","logaí","logaí","logaí","logaí"],
     "_Migrate {count} object_::_Migrate {count} objects_" : ["Imircigh {count} réad","Imircigh {count} réad","Imircigh {count} réad","Imircigh {count} réad","Imircigh {count} réad"],
     "_Object successfully deleted_::_Objects successfully deleted_" : ["Scriosadh an réad go rathúil","Scriosadh na réada go rathúil","Scriosadh na réada go rathúil","Scriosadh na réada go rathúil","Scriosadh na réada go rathúil"],
     "_object_::_objects_" : ["réad","réad","réada","réad","réad"],
