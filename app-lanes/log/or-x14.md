@@ -51,3 +51,4 @@
 - 2026-12-07T03:56:59Z #13686 extended (BreakerKeys::classOf, 214 -> 208). PR openregister#13689 (branch app-lane/or-x14/legacy-quality-phpmd-22, stacked on #13686): SchemaSlugRenamePlan, 208 -> 203. MERGE PLEASE. [skip ci]
 - 2026-12-07T03:59:34Z PR openregister#13691 (branch app-lane/or-x14/legacy-quality-phpmd-23, stacked on #13689): TextSearchSql, StaticAccess 203 -> 200, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
 - 2026-12-07T03:59:58Z CORRECTION: the TextSearchSql PR is openregister#13692 (not #13691). [skip ci]
+- 2026-12-07T04:03:36Z PR openregister#13693 (branch app-lane/or-x14/legacy-quality-phpmd-24, stacked on #13692): HarvestSourceRules, StaticAccess 200 -> 198, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
