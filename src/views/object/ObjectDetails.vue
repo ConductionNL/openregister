@@ -222,7 +222,9 @@
 							same row reads "blocks" here and "blocked by" over
 							there (relation-types-with-inverses).
 						-->
-						<AppTab :title="t('openregister', 'Uses')">
+						<AppTab
+							:title="t('openregister', 'Uses')"
+							@activate="openTab('relations')">
 							<div v-if="objectStore.uses?.results?.length">
 								<ObjectRelationItem
 									v-for="(relation, key) in objectStore.uses
@@ -235,7 +237,9 @@
 								{{ t('openregister', 'No relations found') }}
 							</div>
 						</AppTab>
-						<AppTab :title="t('openregister', 'Used by')">
+						<AppTab
+							:title="t('openregister', 'Used by')"
+							@activate="openTab('relations')">
 							<div v-if="objectStore.used?.results?.length">
 								<ObjectRelationItem
 									v-for="(relation, key) in objectStore.used
@@ -280,7 +284,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab :title="t('openregister', 'Files')">
+						<AppTab
+							:title="t('openregister', 'Files')"
+							@activate="openTab('files')">
 							<template #title>
 								{{ t('openregister', 'Files') }}
 								<NcCounterBubble
@@ -902,6 +908,8 @@ export default {
 			activeAttachment: null,
 			fileLoading: false,
 			pagination: initialPagination(),
+			// The tabs whose lists this page reads: a tab's list is read when it is first opened, not on mount.
+			openedTabs: { files: false, relations: false },
 			readMarkedFor: null,
 			// What the Follow toggle needs beside the record (D-4, D-6), for followContext.id.
 			followContext: { id: null, notifies: null, can: null },
@@ -1165,9 +1173,8 @@ export default {
 	mounted() {
 		if (objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
-			this.getFiles()
+			this.loadOpenedTabs()
 			this.getAuditTrails()
-			this.getRelations()
 			this.markReadAfterRender()
 			this.loadFollowContext()
 			this.countOpenTasks()
@@ -1184,9 +1191,8 @@ export default {
 	updated() {
 		if (this.currentActiveObject !== objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
-			this.getFiles()
+			this.loadOpenedTabs()
 			this.getAuditTrails()
-			this.getRelations()
 			this.countOpenTasks()
 			this.syncLiveSubscription()
 			this.markReadAfterRender()
@@ -1291,7 +1297,9 @@ export default {
 					objectStore.setObjectItem(data)
 				}
 			}
-			this.getRelations()
+			if (this.openedTabs.relations) {
+				this.getRelations()
+			}
 			await this.loadHandoffs()
 		},
 
@@ -1731,6 +1739,42 @@ export default {
 			}
 			this.liveHandle = null
 			this.liveKey = ''
+		},
+
+		/**
+		 * Read a tab's list the first time the tab is opened (Files; Uses and
+		 * Used by share one read). The page opens on Data, so a record shown
+		 * without opening them sends neither read.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @param {string} tab 'files' or 'relations'
+		 * @return {void}
+		 */
+		openTab(tab) {
+			if (this.openedTabs[tab] === true) {
+				return
+			}
+			this.openedTabs[tab] = true
+			if (tab === 'files') {
+				this.getFiles()
+			} else {
+				this.getRelations()
+			}
+		},
+
+		/**
+		 * Read the lists of the tabs opened so far for the record on show.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {void}
+		 */
+		loadOpenedTabs() {
+			if (this.openedTabs.files) {
+				this.getFiles()
+			}
+			if (this.openedTabs.relations) {
+				this.getRelations()
+			}
 		},
 
 		// Race-safe sub-resource fetches. Deep-link navigation primes

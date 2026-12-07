@@ -30,6 +30,8 @@ let fallbackUid = 0
  * Supported props mirror the subset of `<BTab>` that OpenRegister used:
  *   - `title` — plain string label, or supply a `#title` slot instead.
  *   - `active` — marks this tab as the initially selected one.
+ *   - `@activate` — fires each time the tab becomes the selected one, so a
+ *     view can read a tab's data when it is first opened instead of on mount.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -69,10 +71,42 @@ export default {
 		},
 	},
 
+	emits: ['activate'],
 	data() {
 		return {
 			uid: getCurrentInstance()?.uid ?? `apptab-${++fallbackUid}`,
 		}
+	},
+
+	computed: {
+		/**
+		 * Whether this tab is the selected one of its strip.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {boolean} Selected
+		 */
+		selected() {
+			return this.appTabs?.isActive(this.uid) === true
+		},
+	},
+
+	watch: {
+		selected: {
+			/**
+			 * Announce the tab when it becomes the selected one.
+			 *
+			 * @spec openspec/specs/object-interactions/spec.md
+			 * @param {boolean} now Whether it is selected now
+			 * @return {void}
+			 */
+			handler(now) {
+				if (now === true) {
+					this.$emit('activate')
+				}
+			},
+
+			immediate: true,
+		},
 	},
 
 	created() {
@@ -97,7 +131,7 @@ export default {
 		if (this.appTabs === null) {
 			return h('div', this.$slots.default?.())
 		}
-		if (this.appTabs.isActive(this.uid) !== true) {
+		if (this.selected !== true) {
 			return null
 		}
 		return h('div', panelAttributes(this.uid), this.$slots.default?.())
