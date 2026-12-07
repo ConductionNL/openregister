@@ -212,6 +212,12 @@ export default defineConfig({
 		// Admitted 2026-12-07. Mass validate dialog (platform-administration-modals):
 		// the mass-validate request is answered by `page.route()`, no object is re-saved.
 		'spec-coverage/mass-validate-dialog.spec.ts',
+		// Admitted 2026-12-07. Copy-object and upload modals (entity-management-modals),
+		// driven from the Tables page; seeds one register, schema and object, removed in afterAll.
+		'spec-coverage/entity-modals-copy-upload.spec.ts',
+		// Admitted 2026-12-07. Purge dialog selection on the Deleted page; list and purge
+		// answered by `page.route()`, nothing is purged.
+		'spec-coverage/deleted-purge-selection.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
