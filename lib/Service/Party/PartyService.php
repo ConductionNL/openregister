@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Service\Party;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -157,7 +156,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 			return $this->partyTables;
 		}
 
-		$this->partyTables = $this->readPartyTables(registers: $this->catalog->registers());
+		$this->partyTables = $this->readPartyTables();
 
 		return $this->partyTables;
 	}//end partyTables()
@@ -166,21 +165,16 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 * Every register/schema pair holding a party schema; none when the
 	 * registers cannot be read.
 	 *
-	 * @param RegisterMapperInterface $registers The registers.
-	 *
 	 * @return array<int, array{register: int, schema: int}> The tables.
 	 */
-	private function readPartyTables(RegisterMapperInterface $registers): array {
+	private function readPartyTables(): array {
 		$tables = [];
-		try {
-			foreach ($this->partySchemas() as $party) {
-				$schemaId = (int)$party['schema']->getId();
-				foreach ($registers->getAllRegisterIdsWithSchema(schemaId: $schemaId) as $registerId) {
-					$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
+		foreach ($this->partySchemas() as $party) {
+			foreach ($party['tables'] as $filters) {
+				if (isset($filters['register']) === true) {
+					$tables[] = ['register' => $filters['register'], 'schema' => $filters['schema']];
 				}
 			}
-		} catch (Throwable) {
-			$tables = [];
 		}
 
 		return $tables;
@@ -245,7 +239,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	/**
 	 * Every schema on the instance that declares itself a party schema.
 	 *
-	 * @return array<int, array{schema: Schema, definition: PartyDefinition}> The party schemas.
+	 * @return array<int, array{schema: Schema, definition: PartyDefinition, tables: array<int, array<string, int>>}>
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
@@ -254,12 +248,41 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 		foreach ($this->catalog->schemas()->findAll() as $schema) {
 			$definition = PartyDefinition::fromSchema(schema: $schema);
 			if ($definition !== null) {
-				$found[] = ['schema' => $schema, 'definition' => $definition];
+				$found[] = ['schema' => $schema, 'definition' => $definition, 'tables' => $this->tablesOf(schemaId: (int)$schema->getId())];
 			}
 		}
 
 		return $found;
 	}//end partySchemas()
+
+	/**
+	 * The filters that read one party schema's tables: one per register that
+	 * holds the schema, or the schema alone when no register lists it or the
+	 * registers cannot be read. An object table is one register and one schema,
+	 * so a search naming only the schema reads no table of its own.
+	 *
+	 * @param int $schemaId The party schema.
+	 *
+	 * @return array<int, array<string, int>> The filters, never empty.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-is-looked-up-in-the-party-tables-first
+	 */
+	private function tablesOf(int $schemaId): array {
+		$tables = [];
+		try {
+			foreach ($this->catalog->registers()->getAllRegisterIdsWithSchema(schemaId: $schemaId) as $registerId) {
+				$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
+			}
+		} catch (Throwable) {
+			$tables = [];
+		}
+
+		if ($tables === []) {
+			$tables[] = ['schema' => $schemaId];
+		}
+
+		return $tables;
+	}//end tablesOf()
 
 	/**
 	 * The addresses a party holds, each normalised to `{kind, type, value, label}`.
@@ -381,7 +404,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 
 		foreach ($this->partySchemas() as $party) {
 			$holder = $this->firstHolder(
-				candidates: $this->addressCandidates(schema: $party['schema'], address: $address),
+				candidates: $this->addressCandidates(tables: $party['tables'], address: $address),
 				lookup: new PartyAddressLookup(needle: $needle, definition: $party['definition'])
 			);
 			if ($holder !== null) {
@@ -393,27 +416,30 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	}//end resolveByAddress()
 
 	/**
-	 * The objects of one party schema a search for the address finds; none
-	 * when the search fails.
+	 * The objects of one party schema a search for the address finds, over
+	 * each of its tables; none from a table whose search fails.
 	 *
-	 * @param Schema $schema The party schema.
-	 * @param string $address The address as given.
+	 * @param array<int, array<string, int>> $tables  The filters of the schema's tables.
+	 * @param string                         $address The address as given.
 	 *
 	 * @return array<int, mixed> The candidates.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
-	private function addressCandidates(Schema $schema, string $address): array {
-		try {
-			return $this->objects->findAll(
-				config: [
-					'filters' => ['schema' => $schema->getId()],
-					'search' => $address,
-					'limit' => 50,
-				]
-			);
-		} catch (Throwable) {
-			return [];
+	private function addressCandidates(array $tables, string $address): array {
+		$candidates = [];
+		foreach ($tables as $filters) {
+			try {
+				$candidates = array_merge($candidates, $this->objects->findAll(config: ['filters' => $filters, 'search' => $address, 'limit' => 50]));
+			} catch (Throwable) {
+				continue;
+			}
 		}
+
+		return $candidates;
 	}//end addressCandidates()
+
+
 
 	/**
 	 * The first candidate that holds the address exactly.
