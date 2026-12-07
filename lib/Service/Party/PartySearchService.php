@@ -220,19 +220,25 @@ class PartySearchService implements PartySearchInterface {
 	/**
 	 * How many parties of one schema the term matches.
 	 *
+	 * The term travels as the `_search` filter: count() reads filters only, and a
+	 * `search` key beside them was dropped, so every row of the table was counted.
+	 *
 	 * @param PartyQueryRun $run      The search term.
 	 * @param int           $schemaId The schema.
 	 *
 	 * @return int The count, 0 when the count cannot be taken.
 	 */
 	private function countIn(PartyQueryRun $run, int $schemaId): int {
-		try {
-			return $this->objects->count(
-				config: ['filters' => ['schema' => $schemaId], 'search' => $run->term]
-			);
-		} catch (Throwable) {
-			return 0;
+		$total = 0;
+		foreach ($this->tableFilters(schemaId: $schemaId) as $filters) {
+			try {
+				$total += $this->objects->count(config: ['filters' => $filters + ['_search' => $run->term]]);
+			} catch (Throwable) {
+				continue;
+			}
 		}
+
+		return $total;
 	}//end countIn()
 
 	/**
@@ -244,12 +250,35 @@ class PartySearchService implements PartySearchInterface {
 	 * @return array<int, mixed> The matches.
 	 */
 	private function findIn(PartyQueryRun $run, int $schemaId): array {
-		try {
-			return $this->objects->findAll(
-				config: ['filters' => ['schema' => $schemaId], 'search' => $run->term, 'limit' => $run->cap]
-			);
-		} catch (Throwable) {
-			return [];
+		$found = [];
+		foreach ($this->tableFilters(schemaId: $schemaId) as $filters) {
+			try {
+				$found = array_merge($found, $this->objects->findAll(config: ['filters' => $filters, 'search' => $run->term, 'limit' => $run->cap]));
+			} catch (Throwable) {
+				continue;
+			}
 		}
+
+		return $found;
 	}//end findIn()
+
+	/**
+	 * The filters that read one party schema's tables, as the catalogue lists them;
+	 * the schema alone when it lists none.
+	 *
+	 * @param int $schemaId The schema.
+	 *
+	 * @return array<int, array<string, int>> The filters.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-is-looked-up-in-the-party-tables-first
+	 */
+	private function tableFilters(int $schemaId): array {
+		foreach ($this->parties->partySchemas() as $party) {
+			if ((int)$party['schema']->getId() === $schemaId && ($party['tables'] ?? []) !== []) {
+				return $party['tables'];
+			}
+		}
+
+		return [['schema' => $schemaId]];
+	}//end tableFilters()
 }//end class

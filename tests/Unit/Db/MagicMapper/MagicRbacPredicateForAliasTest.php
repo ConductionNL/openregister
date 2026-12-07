@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use InvalidArgumentException;
@@ -82,6 +82,14 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  */
 class MagicRbacPredicateForAliasTest extends TestCase {
 

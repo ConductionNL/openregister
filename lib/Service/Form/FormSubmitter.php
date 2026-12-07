@@ -28,7 +28,7 @@ use OCP\IUser;
 /**
  * Who a submit is by and where it lands: the subject, the form scope, the draft and its owner.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmitter {
 
@@ -40,7 +40,7 @@ final readonly class FormSubmitter {
 	 * @param string|null     $draftId The draft saved into or left, or null.
 	 * @param DraftOwner|null $owner   The draft's asserted owner; null takes the subject.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
 		public ?IUser $subject = null,
@@ -54,13 +54,12 @@ final readonly class FormSubmitter {
 	 * This submitter for another scope and draft.
 	 *
 	 * With an owner reference the draft belongs to `<ownerScope>:<ownerReference>`; without one it keeps
-	 * this submitter's owner, or none when $keepOwner is false (the subject then owns it).
+	 * this submitter's owner.
 	 *
 	 * @param string      $scope          The form or journey id the key and upload tokens belong to.
 	 * @param string|null $draftId        The draft saved into or left, or null.
 	 * @param string      $ownerScope     The scope of an asserted owner.
 	 * @param string|null $ownerReference The asserted owner's reference; null asserts none.
-	 * @param bool        $keepOwner      Keep this submitter's owner when no reference is given.
 	 *
 	 * @return self The rescoped submitter.
 	 *
@@ -70,13 +69,9 @@ final readonly class FormSubmitter {
 		string $scope,
 		?string $draftId,
 		string $ownerScope='',
-		?string $ownerReference=null,
-		bool $keepOwner=true
+		?string $ownerReference=null
 	): self {
-		$owner = null;
-		if ($keepOwner === true) {
-			$owner = $this->owner;
-		}
+		$owner = $this->owner;
 
 		if ($ownerReference !== null) {
 			$owner = DraftOwner::scoped(scope: $ownerScope, reference: $ownerReference);

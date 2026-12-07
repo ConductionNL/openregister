@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Throwable;
 /**
  * What protects a link-style share: an optional password and an optional expiry.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 final class LinkProtection {
 	/**
@@ -39,7 +39,7 @@ final class LinkProtection {
 	 * @param string|null $password   Optional password.
 	 * @param string|null $expiration Optional expiry, any format DateTime parses.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function __construct(
 		public readonly ?string $password,
@@ -56,7 +56,7 @@ final class LinkProtection {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function applyTo(IShare $share): void {
 		if (self::isGiven(value: $this->password) === true) {

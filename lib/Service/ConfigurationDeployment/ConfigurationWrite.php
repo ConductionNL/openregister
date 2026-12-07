@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
  *
  * Passed between the write helpers of {@see ConfigurationValueStore}.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationWrite {
 
@@ -42,7 +42,7 @@ final class ConfigurationWrite {
 	 * @param string|null $deploymentUuid The deployment doing the writing.
 	 * @param string|null $actor          Who is doing the writing.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function __construct(
 		public readonly mixed $value,

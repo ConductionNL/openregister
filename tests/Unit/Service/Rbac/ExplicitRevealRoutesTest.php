@@ -16,12 +16,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -31,13 +31,16 @@ use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RowRedaction;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
+use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -100,6 +103,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Object\EntityRead
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
+ * @uses \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources
  */
 class ExplicitRevealRoutesTest extends TestCase {
 
@@ -205,7 +209,10 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->schema());
 		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(PublicTimelineInterface::class));
-		$reader = $this->bare(AccessLinkReader::class, ['filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class)]);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$sources = new AccessLinkReaderSources(objects: $objects, subjects: new AccessLinkSubject());
+		$reader = $this->bare(AccessLinkReader::class, ['sources' => $sources, 'filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class)]);
 		$object = new ObjectEntity();
 		$object->setSchema('7');
 		$object->setObject(['citizenServiceNumber' => self::BSN]);
@@ -306,6 +313,6 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($masker);
 
-		return new \OCA\OpenRegister\Service\Object\RenderRuntime(logger: $this->createMock(\Psr\Log\LoggerInterface::class), extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryptionHandler: $encryption), container: $container);
+		return new \OCA\OpenRegister\Service\Object\RenderRuntime(logger: $this->createMock(\Psr\Log\LoggerInterface::class), extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryption: $encryption), container: $container);
 	}//end maskingRuntime()
 }//end class

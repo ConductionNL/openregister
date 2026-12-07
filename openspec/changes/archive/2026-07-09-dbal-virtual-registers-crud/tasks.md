@@ -45,5 +45,5 @@
 - [x] 6.4 Live verification on the isolated instance against real PostgreSQL: flip demo source writable, CRUD a permit via API and via the UI (create, edit status, delete), verify constraint 409/422 and read-only re-lock
 
 ## Quality reminders (not checkboxes)
-- SPDX + @spec tags (`openspec/changes/dbal-virtual-registers-crud/specs/dbal-virtual-registers/spec.md`) on every new/changed method
+- SPDX + @spec tags (`openspec/changes/archive/2026-12-05-dbal-virtual-registers-crud/specs/dbal-virtual-registers/spec.md`) on every new/changed method
 - Parameterized SQL + platform quoting everywhere; no secrets in messages or logs

@@ -91,7 +91,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 		}
 
 		try {
-			$this->registry->record(lock: $this->lockRowFor(object: $object, step: new LockRunStep($runUuid, $step->nodeId)));
+			$this->registry->record(lock: $this->lockRowFor(object: $object, step: new LockRunStep(runUuid: $runUuid, nodeId: $step->nodeId)));
 		} catch (Throwable $e) {
 			$this->recording->logger->warning(
 				message: '[RunLockRegistry] Could not record a run lock; the lock itself stands',
@@ -269,6 +269,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 				entity: $objectBefore,
 				register: $context['register'],
 				schema: $context['schema'],
+				runUuid: null,
 				break: true
 			);
 

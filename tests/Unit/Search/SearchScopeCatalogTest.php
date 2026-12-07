@@ -43,8 +43,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentity
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 final class SearchScopeCatalogTest extends TestCase {
 
@@ -103,7 +104,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testDescribesSearchableSchemasWithOwnerAndClaimingApps(): void {
 		$case    = self::schema(1, 'case', 'Case');
@@ -149,7 +150,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testWithoutARegistryNoAppClaimsAnything(): void {
 		$this->schemas->method('findSearchableIds')->willReturn([5]);
@@ -168,7 +169,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testARegistryThatThrowsClaimsNothingAndIsReported(): void {
 		$this->schemas->method('findSearchableIds')->willReturn([5]);
@@ -192,7 +193,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testACatalogThatThrowsDescribesNothing(): void {
 		$this->schemas->method('findSearchableIds')->willThrowException(new \RuntimeException('db down'));
@@ -224,7 +225,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testProvidersAreTheIdentitiesOwningTheGivenRows(): void {
 		$catalog = $this->claiming(
@@ -262,7 +263,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testNoRowsOrNoTranslatorOffersNoIdentity(): void {
 		$claim = new DeepLinkRegistration(appId: 'procest', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c');

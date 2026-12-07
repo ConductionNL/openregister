@@ -51,7 +51,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineWriteService {
 	use OptionalPayloadString;
@@ -85,17 +85,20 @@ class TimelineWriteService {
 	 *
 	 * @throws TimelineValidationException When the kind, a field, the named text block or the audience groups do not fit.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function write(ObjectEntity $object, array $data): TimelineEntry {
 		$message = $this->resolveMessage(object: $object, data: $data);
 
-		// An entry for named groups is the record alone. A note would list it to every internal
-		// reader of the notes, a mention would notify outside the groups, and a reference would show
-		// its text from the object it names, so none of the three is written for it.
+		// An entry for named groups is the record alone, with no note: a note would list it to every
+		// internal reader of the notes. Its mentions reach the members among those named only, and it
+		// records no reference (recordReferences), which would show its text from the object it names.
 		if (($data['audienceGroups'] ?? []) !== [] && ($data['audienceGroups'] ?? null) !== null) {
-			return $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => null]));
+			$entry = $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => null]));
+			$this->derive(written: new WrittenEntry(object: $object, entry: $entry, message: $message), data: $data);
+
+			return $entry;
 		}
 
 		// As the session user, or as the system when a listener, a cron job or an import writes it.
@@ -132,8 +135,8 @@ class TimelineWriteService {
 	 * @throws TimelineValidationException When the kind, a field or the named text block does not fit.
 	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException When any of the objects is closed to new entries.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function writeToMany(array $objects, array $data): array {
 		// Every object first: one closed to new entries refuses the whole write, never the rest of it.
@@ -157,7 +160,7 @@ class TimelineWriteService {
 	 *
 	 * @return TimelineEntry|null The record, or null when the note has none.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function rewrite(ObjectEntity $object, NoteRewrite $rewrite): ?TimelineEntry {
 		$entry = $this->entries->syncFromNote(rewrite: $rewrite);
@@ -189,7 +192,7 @@ class TimelineWriteService {
 	 *
 	 * @return TimelineEntry|null The record, or null when it could not be written.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function projectNote(ObjectEntity $object, NoteProjection $note): ?TimelineEntry {
 		try {
@@ -216,7 +219,7 @@ class TimelineWriteService {
 	 *
 	 * @return TimelineEntry|null The record, or null for a note written before this change.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function entryForNote(int $commentId): ?TimelineEntry {
 		return $this->entries->entryForNote(commentId: $commentId);
@@ -230,7 +233,7 @@ class TimelineWriteService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function forgetNote(int $commentId, ?string $entryUuid = null): void {
 		if ($entryUuid !== null) {
@@ -288,6 +291,11 @@ class TimelineWriteService {
 	 * @return void
 	 */
 	private function recordReferences(WrittenEntry $written): void {
+		// A reference shows the entry's text from the object it names, outside the groups an entry is for.
+		if ($written->entry->audienceGroupList() !== []) {
+			return;
+		}
+
 		try {
 			$this->derived->references->record(source: $written->referenceSource());
 		} catch (Throwable $e) {

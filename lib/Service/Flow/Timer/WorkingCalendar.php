@@ -112,7 +112,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @throws FlowTimerValidationException When the replaced weekdays or hours are refused.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function withPersonalDays(?array $weekdays, ?float $hours, array $absences): self {
 		return new self(definition: $this->definition->withPersonalDays(weekdays: $weekdays, hours: $hours, absences: $absences));
@@ -128,7 +128,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return ServiceHours The declared windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function getServiceHours(): ServiceHours {
 		return $this->definition->getServiceHours();
@@ -166,7 +166,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return array<int, int> ISO weekdays, 1 = Monday.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 	 */
 	public function getWorkingWeekdays(): array {
 		return $this->definition->getWorkingWeekdays();
@@ -301,7 +301,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return array{name: string, from: string, to: string, refuses: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function blackoutRefusing(DateTimeInterface $moment, string $kind): ?array {
 		return $this->definition->getBlackouts()->refusing(moment: $this->inZone(moment: $moment), kind: $kind);
@@ -317,7 +317,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @throws CalendarBlackoutRefusal Naming the period, when one refuses it.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function assertBookable(DateTimeInterface $moment, string $kind): void {
 		$period = $this->blackoutRefusing(moment: $moment, kind: $kind);
@@ -331,7 +331,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return array<int, array{name: string, from: string, to: string, refuses: array<int, string>}>
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function getBlackouts(): array {
 		return $this->definition->getBlackouts()->all();
@@ -342,7 +342,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function getFirstWeekOfYear(): string {
 		return $this->definition->getWeekNumbering()->firstWeek;
@@ -355,7 +355,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return array{year: int, week: int}
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function weekOf(DateTimeInterface $moment): array {
 		return $this->definition->getWeekNumbering()->weekOf(moment: $this->inZone(moment: $moment));

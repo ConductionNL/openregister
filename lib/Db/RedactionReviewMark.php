@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -90,7 +90,7 @@ class RedactionReviewMark extends Entity implements JsonSerializable {
 	 *
 	 * @return array{id: int|null, fileId: int, runFingerprint: string, checkedBy: string, checkedAt: string|null}
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
 	public function jsonSerialize(): array {
 		return [

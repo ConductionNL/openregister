@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use OCA\OpenRegister\Service\Task\TaskFormInlineSave;
+use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use OCA\OpenRegister\Service\Task\TaskFormSubjectWriter;
 use OCA\OpenRegister\Service\Task\TaskFormResolver;
 use OCA\OpenRegister\Service\Task\TaskService;
@@ -291,6 +292,31 @@ class TaskFormCompletionTest extends TestCase {
 
 		$this->assertSame(['authorize', 'save', 'complete'], $this->calls);
 	}//end testAnInlineFormWritesTheSubjectBeforeCompleting()
+
+	/**
+	 * An answer field is kept on the task as its responses and never reaches the subject,
+	 * so a performer without a write right on the subject can still give it.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFieldIsKeptOnTheTaskNotTheSubject(): void {
+		$this->tasks->method('authorizedOpenTask')->willReturn($this->task());
+		$form = $this->nativeForm();
+		$form['form']['fields'][] = [
+			'field' => 'returnToStep', 'required' => false, 'order' => 2, 'renderable' => true, 'reason' => null, 'answer' => true,
+		];
+		$this->forms->method('describe')->willReturn($form);
+		$this->engine->method('resolveTransitionInputs')->willReturn(['returnToStep' => 1]);
+		$this->objects->expects($this->never())->method('find');
+		$this->objects->expects($this->never())->method('saveObject');
+		$expected = new TaskAnswer(outcome: 'returned', comment: 'redo', payload: new TaskAnswerPayload(responses: ['returnToStep' => 1]));
+		$this->tasks->expects($this->once())->method('completeWithAnswer')->with('t-7', $expected, 'alice')->willReturn($this->task());
+
+		$this->completion->complete(
+			request: new FormCompletionRequest(uuid: 't-7', answer: new TaskAnswer(outcome: 'returned', comment: 'redo'), data: ['returnToStep' => 1]),
+			actor: 'alice'
+		);
+	}//end testAnAnswerFieldIsKeptOnTheTaskNotTheSubject()
 
 	/**
 	 * Nothing accepted, nothing written: an all-optional form left empty skips the write.

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IDBConnection;
  *
  * @psalm-suppress PossiblyUnusedMethod
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntryMapper extends QBMapper {
 	use NotificationQueryTrait;
@@ -79,7 +79,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return TimelineEntry|null The row, or null when there is none.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findByUuid(string $uuid): ?TimelineEntry {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['uuid' => $uuid]));
@@ -97,7 +97,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return TimelineEntry|null The row, or null when the comment has none.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findByComment(int $commentId): ?TimelineEntry {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['comment_id' => $commentId]));
@@ -123,8 +123,8 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return array<int, TimelineEntry> The rows.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The working timeline is the default; the record read is opt-in.
 	 */
@@ -166,7 +166,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return array<int, TimelineEntry> The matching rows, newest first.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function searchEntries(TimelineSearch $search, array $readerGroups = []): array {
 		if ($search->scope->narrowsToNothing() === true) {
@@ -199,7 +199,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return array<int, TimelineEntry> The open rows, oldest first.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findOpenFollowUps(TimelineEntryScope $scope, array $readerGroups = []): array {
 		if ($scope->narrowsToNothing() === true) {
@@ -229,7 +229,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function whereAudienceAllows(IQueryBuilder $qb, array $readerGroups): void {
 		$allowed = [
@@ -253,7 +253,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	private function whereNotWithdrawn(IQueryBuilder $qb): void {
 		$qb->andWhere($qb->expr()->isNull('withdrawn_at'));
@@ -280,7 +280,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return integer The number of rows removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function deleteForObject(string $objectUuid): int {
 		return (int)$this->deleteWhereEquals(columns: ['object_uuid' => $objectUuid])->executeStatement();
@@ -293,7 +293,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return integer The number of rows removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function deleteForComment(int $commentId): int {
 		return (int)$this->deleteWhereEquals(columns: ['comment_id' => $commentId])->executeStatement();

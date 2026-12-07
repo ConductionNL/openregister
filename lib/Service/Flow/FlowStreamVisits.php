@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * claim, or found nothing to fire on their last visit; and, for an
  * in-request advance, the one stream the pass is limited to.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 final class FlowStreamVisits {
 
@@ -72,7 +72,7 @@ final class FlowStreamVisits {
 	 *
 	 * @return bool True when visitable.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function mayVisit(string $id): bool {
 		if ($this->onlyStream !== null && $id !== $this->onlyStream) {
@@ -91,7 +91,7 @@ final class FlowStreamVisits {
 	 *
 	 * @return bool True when parked.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function isParked(int|string $id): bool {
 		return isset($this->parked[$id]);
@@ -104,7 +104,7 @@ final class FlowStreamVisits {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function park(string $id): void {
 		$this->parked[$id] = true;
@@ -117,7 +117,7 @@ final class FlowStreamVisits {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function refuse(string $id): void {
 		$this->refused[$id] = true;
@@ -130,7 +130,7 @@ final class FlowStreamVisits {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function exhaust(string $id): void {
 		$this->exhausted[$id] = true;
@@ -141,7 +141,7 @@ final class FlowStreamVisits {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function forgetExhausted(): void {
 		$this->exhausted = [];

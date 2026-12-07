@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -54,6 +55,16 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ReportSectionQuery::class)]
 #[CoversClass(ReportSectionSource::class)]
 #[CoversClass(ReportRenderService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -267,4 +278,43 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame(['eq' => 'x', 'gte' => '2026-01-01', 'lt' => '2027-01-01'], $filter['publicationDate']);
 		$this->assertSame(1, $filter['other']);
 	}//end testAnExistingConditionOnTheDatePropertyIsKept()
+
+	public function testAMetricSectionCalculatesOverThePeriodWithItsLevel(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key' => 'afhandel-percentage', 'title' => 'Afgehandeld', 'type' => 'metric',
+				'expression' => "COUNT(status='afgehandeld') / COUNT(*) * 100", 'unit' => '%',
+				'thresholds' => [['min' => 90, 'level' => 'green'], ['min' => 75, 'level' => 'yellow'], ['level' => 'red']],
+			],
+		];
+
+		$report = $this->generatedWidgets($template);
+
+		$this->assertEquals([['key' => 'Afgehandeld', 'value' => 100]], $report['widgets'][0]['data']['groups']);
+		$this->assertSame('green', $report['widgets'][0]['data']['metric']['level']);
+		$this->assertSame('%', $report['widgets'][0]['data']['metric']['unit']);
+		$this->assertCount(3, $report['widgets'][0]['data']['metric']['thresholds']);
+		$this->assertCount(2, $this->runs);
+		$this->assertSame(
+			['status' => 'afgehandeld', 'publicationDate' => ['gte' => '2026-01-01', 'lt' => '2027-01-01']],
+			$this->runs[0]['query']->filter,
+			'the condition narrows the source filter, which keeps the period'
+		);
+		$this->assertSame(['status' => 'published', 'publicationDate' => ['gte' => '2026-01-01', 'lt' => '2027-01-01']], $this->runs[1]['query']->filter);
+	}//end testAMetricSectionCalculatesOverThePeriodWithItsLevel()
+
+	public function testAMetricSectionWithABadExpressionIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'metric', 'expression' => 'MEDIAN(doorlooptijd)']];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('a bad expression is refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('MEDIAN', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testAMetricSectionWithABadExpressionIsRefusedBeforeAnythingIsRead()
 }//end class

@@ -169,7 +169,7 @@ class PlatformCapabilityTest extends TestCase {
 	/**
 	 * A client learns that the aggregation batch is served, so it never posts it to an OpenRegister without the route.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 *
 	 * @return void
 	 */

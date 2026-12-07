@@ -35,12 +35,16 @@ final class ProvenanceOptions {
 	 * @param array<string, array|null> $denials  The denial per action, where there is one.
 	 * @param bool                      $enforced Whether a denial changes an answer yet.
 	 * @param array<int, string>        $heldSlots The party roles the caller occupies on the object, for a grant to a slot.
+	 * @param array<string, array>      $relationships The current party relationship granting each verb, where one does.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly array $blocks = [],
 		public readonly array $denials = [],
 		public readonly bool $enforced = true,
 		public readonly array $heldSlots = [],
+		public readonly array $relationships = [],
 	) {
 	}//end __construct()
 }//end class

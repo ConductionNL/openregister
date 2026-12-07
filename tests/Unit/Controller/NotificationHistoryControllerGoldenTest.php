@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationHistoryControllerServices;

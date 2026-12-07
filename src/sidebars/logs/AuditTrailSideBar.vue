@@ -12,13 +12,13 @@ import {
 	<NcAppSidebar
 		ref="sidebar"
 		v-model="activeTab"
-		:name="t('openregister', 'Audit Trail Management')"
+		:name="t('openregister', 'Audit trail management')"
 		:subtitle="t('openregister', 'Filter and manage audit trail entries')"
 		:subname="t('openregister', 'Export, view, or delete audit trails')"
 		:open="navigationStore.sidebarState.auditTrail"
 		@update:open="(e) => navigationStore.setSidebarState('auditTrail', e)">
 		<ScopeFiltersTab
-			:title="t('openregister', 'Filter Audit Trails')"
+			:title="t('openregister', 'Filter audit trails')"
 			:hint="
 				t(
 					'openregister',
@@ -66,24 +66,24 @@ import {
 		<StatisticsSidebarTab>
 			<!-- Statistics Section -->
 			<div class="statsSection">
-				<h3>{{ t('openregister', 'Audit Trail Statistics') }}</h3>
+				<h3>{{ t('openregister', 'Audit trail statistics') }}</h3>
 				<SidebarStatCard
 					:value="totalAuditTrails"
-					:label="t('openregister', 'Total Audit Trails')" />
+					:label="t('openregister', 'Total audit trails')" />
 				<SidebarStatCard
 					:value="createCount"
-					:label="t('openregister', 'Create Operations')" />
+					:label="t('openregister', 'Create operations')" />
 				<SidebarStatCard
 					:value="updateCount"
-					:label="t('openregister', 'Update Operations')" />
+					:label="t('openregister', 'Update operations')" />
 				<SidebarStatCard
 					:value="deleteCount"
-					:label="t('openregister', 'Delete Operations')" />
+					:label="t('openregister', 'Delete operations')" />
 			</div>
 
 			<!-- Action Distribution -->
 			<div class="actionDistribution">
-				<h4>{{ t('openregister', 'Action Distribution') }}</h4>
+				<h4>{{ t('openregister', 'Action distribution') }}</h4>
 				<CountListItem
 					v-for="(action, index) in actionDistribution"
 					:key="index"
@@ -100,7 +100,7 @@ import {
 
 			<!-- Top Objects -->
 			<div class="topObjects">
-				<h4>{{ t('openregister', 'Most Active Objects') }}</h4>
+				<h4>{{ t('openregister', 'Most active objects') }}</h4>
 				<CountListItem
 					v-for="(object, index) in topObjects"
 					:key="index"
@@ -277,7 +277,7 @@ export default {
 		 * @return {string} The label
 		 */
 		entriesLabel(count) {
-			return t('openregister', '{count} entries', { count })
+			return n('openregister', '{count} entry', '{count} entries', count, { count })
 		},
 
 

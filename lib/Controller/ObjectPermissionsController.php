@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -310,6 +310,6 @@ class ObjectPermissionsController extends Controller {
 	 * @return ObjectEntity|JSONResponse The object, or the refusal.
 	 */
 	private function resolveObject(ObjectRef $ref): ObjectEntity|JSONResponse {
-		return ($this->gate->resolve(ref: $ref) ?? ObjectSharingEndpoint::notFound());
+		return ($this->gate->resolve(ref: $ref) ?? HiddenObjectAnswer::notFound());
 	}//end resolveObject()
 }//end class

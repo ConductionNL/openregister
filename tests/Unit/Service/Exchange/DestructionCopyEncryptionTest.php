@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
  */
 
 declare(strict_types=1);
@@ -39,6 +39,12 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Archival\DestructionCopies
  * @covers \OCA\OpenRegister\Service\Archival\DestructionCopy
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
+ * @uses \OCA\OpenRegister\Service\Exchange\ExportKeySealer
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
  */
 class DestructionCopyEncryptionTest extends TestCase {
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
  */
 
 declare(strict_types=1);
@@ -116,7 +116,7 @@ final class FlowCommitWrite {
 	 *
 	 * @return FlowStream The carrier.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public function foldCarrier(array $streams, FlowFiring $firing): FlowStream {
 		$stream = $streams[$firing->streamId];
@@ -207,7 +207,7 @@ final class FlowCommitWrite {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public function settleStreams(FlowFiring $firing, FlowStream $carrier): void {
 		$firing->carrierStreamId = (string)$carrier->getStreamId();
@@ -238,7 +238,7 @@ final class FlowCommitWrite {
 		foreach (array_values($firing->taken) as $to) {
 			$path = FlowStream::childPath(parentPath: (string)$carrier->getOrdinalPath(), index: $index);
 			$child = new FlowStreamRef(
-				streamId: FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: $path),
+				streamId: FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: $path),
 				path: $path,
 				parent: (string)$carrier->getStreamId(),
 				place: $to

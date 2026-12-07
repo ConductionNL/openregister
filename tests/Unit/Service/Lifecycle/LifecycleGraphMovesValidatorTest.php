@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator;
@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
  */
 class LifecycleGraphMovesValidatorTest extends TestCase {
 

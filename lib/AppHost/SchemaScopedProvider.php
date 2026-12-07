@@ -132,7 +132,7 @@ trait SchemaScopedProvider {
 	 *
 	 * @return Register|false The register, or `false` when it could not be read
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveRegister(): Register|false {
 		if ($this->registerEntity === null) {

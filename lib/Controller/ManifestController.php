@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface;
 use OCA\OpenRegister\Controller\Support\ManifestControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ManifestServiceInterface;
@@ -79,6 +80,13 @@ class ManifestController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The app's feature toggles; none are added without it.
+	 *
+	 * @var FeatureTogglesInterface|null
+	 */
+	private readonly ?FeatureTogglesInterface $features;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request.
@@ -94,6 +102,7 @@ class ManifestController extends Controller {
 		$this->manifestService = $services->manifestService;
 		$this->appManager = $services->appManager;
 		$this->logger = $services->logger;
+		$this->features = $services->features;
 	}//end __construct()
 
 	/**
@@ -117,7 +126,7 @@ class ManifestController extends Controller {
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(string $appId): JSONResponse {
 		// Sanitise: appId must be a valid NC app slug (alphanumeric + underscore/hyphen).
-		if (preg_match('/^[a-z0-9_-]+$/i', $appId) !== 1) {
+		if (preg_match('/^[a-z0-9_-]+$/iD', $appId) !== 1) {
 			return new JSONResponse(['error' => 'Invalid app ID.'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -127,7 +136,7 @@ class ManifestController extends Controller {
 		}
 
 		try {
-			return $this->enrichedResponse(manifest: $manifest);
+			return $this->enrichedResponse(appId: $appId, manifest: $manifest);
 		} catch (Throwable $e) {
 			return $this->enrichmentFailed(appId: $appId, e: $e);
 		}
@@ -159,20 +168,47 @@ class ManifestController extends Controller {
 	 * `no-store`: the browser MAY store the response but MUST revalidate, which
 	 * is what makes the 304 path usable at all.
 	 *
+	 * @param string               $appId    The app slug.
 	 * @param array<string, mixed> $manifest The bundled manifest.
 	 *
 	 * @return JSONResponse The enriched manifest.
 	 *
 	 * @spec exclude Private response helper of the manifest endpoint.
 	 */
-	private function enrichedResponse(array $manifest): JSONResponse {
-		$enriched = $this->manifestService->getEnrichedManifest(manifest: $manifest);
+	private function enrichedResponse(string $appId, array $manifest): JSONResponse {
+		$enriched = $this->withFeatures(
+			appId: $appId,
+			manifest: $this->manifestService->getEnrichedManifest(manifest: $manifest)
+		);
 
 		$response = new JSONResponse($enriched);
 		$response->setETag(hash(algo: 'xxh128', data: json_encode($enriched)));
 		$response->addHeader('Cache-Control', 'private, no-cache');
 		return $response;
 	}//end enrichedResponse()
+
+	/**
+	 * The manifest with `runtime.features`: the app's declared toggles, each its
+	 * default under the instance override, so `visibleIf: {feature: key}` reads
+	 * what PHP's `isEnabled()` reads. Nothing is added for an app that declares none.
+	 *
+	 * @param string               $appId    The app slug.
+	 * @param array<string, mixed> $manifest The enriched manifest.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 */
+	private function withFeatures(string $appId, array $manifest): array {
+		$declarations = ($manifest['features'] ?? null);
+		if ($this->features === null || is_array($declarations) === false || $declarations === []) {
+			return $manifest;
+		}
+
+		$manifest['runtime']['features'] = (object) $this->features->merged(app: $appId, declarations: array_values($declarations));
+
+		return $manifest;
+	}//end withFeatures()
 
 	/**
 	 * Log an enrichment failure and answer a generic 500.

@@ -924,7 +924,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return array<int|string, mixed> The stored list, empty when there is none.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function grantManageOf(object $organisation): array {
 		$list = ($organisation->getAuthorization()[OrganisationSpecialRightsInterface::GRANT_MANAGE] ?? []);
@@ -988,15 +988,7 @@ class OrganisationController extends Controller {
 			// Between 1 and 100.
 			$offset = max(0, $offset);
 
-			// Initialize before conditional assignment.
-			$organisations = [];
-
-			// If query is empty, return all organisations.
-			// Otherwise search by name.
-			$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset);
-			if (empty(trim($query)) === false) {
-				$organisations = $this->organisationMapper->findListByName(name: trim($query), query: new ListQuery(limit: $limit, offset: $offset));
-			}
+			$organisations = $this->searchedPage(query: trim($query), limit: $limit, offset: $offset);
 
 			// Remove user information for privacy.
 			$publicData = array_map(
@@ -1039,6 +1031,23 @@ class OrganisationController extends Controller {
 			);
 		}//end try
 	}//end search()
+
+	/**
+	 * One page of organisations: all of them for an empty query, else those matching by name.
+	 *
+	 * @param string $query  The trimmed search text.
+	 * @param int    $limit  The page size.
+	 * @param int    $offset The offset.
+	 *
+	 * @return array<int, Organisation> The page.
+	 */
+	private function searchedPage(string $query, int $limit, int $offset): array {
+		if ($query === '') {
+			return $this->organisationMapper->findAll(limit: $limit, offset: $offset);
+		}
+
+		return $this->organisationMapper->findListByName(name: $query, query: new ListQuery(limit: $limit, offset: $offset));
+	}//end searchedPage()
 
 	/**
 	 * Clear organisation cache for current user
@@ -1495,11 +1504,17 @@ class OrganisationController extends Controller {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	public function suspend(string $uuid): JSONResponse {
+		$organisation = null;
 		try {
 			$organisation = $this->organisationMapper->findByUuid($uuid);
 			$result = $this->tenantLifecycleService->suspend($organisation);
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
+			// An unknown uuid has no status to list transitions from.
+			if ($organisation === null) {
+				return $this->lifecycleFailure(error: $e);
+			}
+
 			$statusCode = $this->lifecycleStatus(error: $e);
 
 			return new JSONResponse(
@@ -1623,7 +1638,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the landed set, 400 against the OTAP order or without a target, 403, 404 or 409.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function promote(string $uuid, ?string $targetOrganisation = null): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {

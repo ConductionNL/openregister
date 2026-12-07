@@ -47,6 +47,12 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Oas\OasRequestValidator
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
+ * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
+ * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
+ * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
  */
 class SourceServiceTest extends TestCase {
 
@@ -190,12 +196,12 @@ class SourceServiceTest extends TestCase {
 		$stored->setUuid('src-1');
 
 		$this->sources->expects($this->once())->method('createFromArray')
-			->with(['schedule' => '0 * * * *', 'runAs' => 'harvester', 'deleteStrategy' => 'flag'])
+			->with(['title' => 'Harvest', 'type' => 'api', 'schedule' => '0 * * * *', 'runAs' => 'harvester', 'deleteStrategy' => 'flag'])
 			->willReturn($stored);
 		$this->flows->expects($this->once())->method('sync')->with($stored, 'admin')->willReturn('src-1');
 		$this->sources->expects($this->once())->method('update')->with($stored)->willReturnArgument(0);
 
-		$result = $this->service->create(['schedule' => '0 * * * *', 'runAs' => 'harvester', 'flowId' => 'forged']);
+		$result = $this->service->create(['title' => 'Harvest', 'type' => 'api', 'schedule' => '0 * * * *', 'runAs' => 'harvester', 'flowId' => 'forged']);
 
 		$this->assertSame('src-1', $result->getFlowId());
 	}
@@ -206,7 +212,30 @@ class SourceServiceTest extends TestCase {
 		$this->flows->method('sync')->willReturn(null);
 		$this->sources->expects($this->never())->method('update');
 
-		$this->assertSame($stored, $this->service->create(['deleteStrategy' => 'soft-delete']));
+		$this->assertSame($stored, $this->service->create(['title' => 'Harvest', 'type' => 'api', 'deleteStrategy' => 'soft-delete']));
+	}
+
+	public function testACreateWithoutTitleOrTypeIsRefusedNamingTheField(): void {
+		$this->sources->expects($this->never())->method('createFromArray');
+		foreach ([['type' => 'api'], ['title' => 'Harvest'], ['title' => ' ', 'type' => 'api']] as $data) {
+			try {
+				$this->service->create($data);
+				$this->fail('refused expected');
+			} catch (SourceRefused $refused) {
+				$this->assertSame(isset($data['type']) ? 'title' : 'type', $refused->field);
+			}
+		}
+	}
+
+	public function testAnUpdateRefusesAnEmptyTitleButNotAMissingOne(): void {
+		$current = new Source();
+		$this->sources->method('find')->with(5)->willReturn($current);
+		$this->sources->method('updateFromArray')->willReturn($current);
+		$this->flows->method('sync')->willReturn(null);
+
+		$this->assertSame($current, $this->service->update(5, ['description' => 'x']));
+		$this->expectException(SourceRefused::class);
+		$this->service->update(5, ['title' => '']);
 	}
 
 	public function testUpdateValidatesTheMergedSource(): void {
@@ -236,7 +265,7 @@ class SourceServiceTest extends TestCase {
 		$this->flows->method('sync')->willThrowException(new InvalidArgumentException('cron rejected'));
 
 		try {
-			$this->service->create([]);
+			$this->service->create(['title' => 'Harvest', 'type' => 'api']);
 			$this->fail('Expected a refusal');
 		} catch (SourceRefused $refused) {
 			$this->assertSame('schedule', $refused->field);

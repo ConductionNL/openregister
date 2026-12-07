@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -35,6 +35,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\FormUploadStore
  * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
  * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
 class FormUploadStorePurgeEdgesTest extends TestCase {
 

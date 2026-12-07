@@ -56,19 +56,21 @@ use Twig\TwigFunction;
  * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class MappingServiceSandboxGoldenTest extends TestCase {
 
 	private const TAGS = ['apply', 'for', 'if', 'set'];
 
 	private const FILTERS = [
-		'abs', 'b64dec', 'b64enc', 'date', 'date_modify', 'default', 'escape', 'first', 'format', 'join',
-		'json_decode', 'json_encode', 'keys', 'last', 'length', 'lower', 'merge', 'number_format', 'raw',
-		'replace', 'round', 'slice', 'split', 'trim', 'upper', 'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
+		'abs', 'b64dec', 'b64enc', 'column', 'date', 'date_modify', 'default', 'escape', 'filter', 'first', 'format', 'join',
+		'json_decode', 'json_encode', 'keys', 'last', 'length', 'lower', 'map', 'merge', 'number_format', 'raw',
+		'reduce', 'replace', 'round', 'slice', 'sort', 'split', 'trim', 'upper', 'url_encode',
+		'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
 	];
 
 	private const FUNCTIONS = [
-		'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'generateUuid', 'getFileContents', 'getFiles',
+		'attribute', 'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'generateUuid', 'getFileContents', 'getFiles',
 		'jsonDecode', 'json_decode', 'max', 'min', 'range', 'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid',
 	];
 
@@ -87,8 +89,7 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 	}
 
 	private function twig(MappingService $service): Environment {
-		$prop = new ReflectionProperty(MappingService::class, 'twig');
-		return $prop->getValue($service);
+		return (new \ReflectionMethod(MappingService::class, 'twig'))->invoke($service);
 	}
 
 	private function policyList(SecurityPolicy $policy, string $name): array {
@@ -135,6 +136,51 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 		}
 	}
 
+	/**
+	 * Each name added for Integriq's connector sets renders on plain data.
+	 *
+	 * @return void
+	 */
+	public function testIntegriqFiltersAndAttributeRender(): void {
+		$service = $this->service();
+		$rows    = ['v' => [['n' => 'b', 'k' => 2], ['n' => 'a', 'k' => 1], ['n' => 'c', 'k' => 3]]];
+
+		$this->assertSame('b,c', $this->render($service, '{{ v|filter(r => r.k > 1)|map(r => r.n)|join(",") }}', $rows));
+		$this->assertSame('6', $this->render($service, '{{ v|reduce((c, r) => c + r.k, 0) }}', $rows));
+		$this->assertSame('a,b,c', $this->render($service, '{{ v|sort((x, y) => x.n <=> y.n)|column("n")|join(",") }}', $rows));
+		$this->assertSame('a%20b%26c', $this->render($service, '{{ v|url_encode }}', ['v' => 'a b&c']));
+		$this->assertSame('42', $this->render($service, '{{ attribute(v, key) }}', ['v' => ['id' => 42], 'key' => 'id']));
+	}
+
+	/**
+	 * The callable filters refuse a string callable, and attribute() reaches no object method.
+	 *
+	 * The negative control for the test above: allowing the filters must not
+	 * let a template call a PHP function by name, and attribute() must not get
+	 * round the policy's empty method list.
+	 *
+	 * @return void
+	 */
+	public function testTheAddedNamesReachNoCode(): void {
+		$service = $this->service();
+
+		foreach (['filter', 'map', 'sort'] as $filter) {
+			try {
+				$this->render($service, '{{ v|' . $filter . '("system")|join }}', ['v' => ['id']]);
+				$this->fail($filter . ' accepted a string callable');
+			} catch (\Exception $e) {
+				$this->assertStringContainsString('must be a Closure in sandbox mode', $e->getMessage(), $filter);
+			}
+		}
+
+		try {
+			$this->render($service, '{{ attribute(v, "getUid") }}', ['v' => new \ArrayObject(['x' => 1])]);
+			$this->fail('attribute() called a method on an object');
+		} catch (\Exception $e) {
+			$this->assertMatchesRegularExpression('/not allowed/', $e->getMessage());
+		}
+	}
+
 	public function testRefusedTagFails(): void {
 		$this->expectException(\Exception::class);
 		$this->expectExceptionMessageMatches('/Tag "macro" is not allowed/');
@@ -154,6 +200,15 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 
 		$this->assertSame('from-app', $this->render($service, '{{ contributed() }}'));
 		$this->assertContains('contributed', $this->policyList($policy, 'allowedFunctions'));
+	}
+
+	public function testConstructionDispatchesNothing(): void {
+		// A contributor that resolves services depending on MappingService (integriq) recursed
+		// forever when the event fired from the constructor; it fires on first render instead.
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->never())->method('dispatchTyped');
+		$events->expects($this->never())->method('dispatch');
+		$this->service($events);
 	}
 
 	public function testThrowingContributorIsLoggedAndIgnored(): void {

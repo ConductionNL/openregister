@@ -63,7 +63,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @var string
 	 */
-	private const KEY_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
+	private const KEY_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/D';
 
 	/**
 	 * The longest draft key, the width of its column.

@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Wraps an internal run in a reveal count.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class ProcessRevealAudit implements ProcessRevealAuditInterface {
 	/**
@@ -59,7 +59,7 @@ class ProcessRevealAudit implements ProcessRevealAuditInterface {
 	 *
 	 * @return mixed What the operation returns.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function run(RevealingProcess $run, callable $operation): mixed {
 		$this->collector->beginProcess(run: $run);

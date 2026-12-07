@@ -29,12 +29,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
+
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 
 use DateTime;
 use OCA\OpenRegister\Db\Task;
@@ -57,9 +59,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) TaskVtodoStatusMapping is the
  * stateless published mapping; Reader is VObject's parser entry point.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
-class TaskCalendarProjector {
+class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 
 	/**
 	 * The property carrying the task identity: what makes a VTODO projected.
@@ -111,7 +113,7 @@ class TaskCalendarProjector {
 	 *
 	 * @throws Throwable A calendar backend failure, for the caller to isolate.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	public function project(Task $task, ?string $previousAssignee = null): void {
 		$this->sync(run: new TaskProjectionRun(task: $task, previousAssignee: $previousAssignee, verifyStore: false));
@@ -130,7 +132,7 @@ class TaskCalendarProjector {
 	 *
 	 * @throws Throwable A calendar backend failure, for the caller to isolate.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	public function reconcile(Task $task): void {
 		$state = $this->services->states->findForTask(taskUuid: (string)$task->getUuid());
@@ -144,7 +146,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return string The VCALENDAR document.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	public function render(Task $task): string {
 		return $this->renderer->render(task: $task);
@@ -160,7 +162,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return string|null The task uuid, or null when the VTODO is not a projection.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	public static function taskUuidOf(string $calendarData): ?string {
 		$fields = self::engineFields(calendarData: $calendarData);
@@ -184,7 +186,7 @@ class TaskCalendarProjector {
 	 * @return array{task: string, status: string, summary: string, description: string,
 	 *     due: string, priority: string, assignee: string}|null The fields.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
 	public static function engineFields(string $calendarData): ?array {
 		$vtodo = self::firstVtodo(calendarData: $calendarData);
@@ -277,7 +279,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return string|null The hash, or null when the document is no VTODO.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
 	public static function contentHash(string $calendarData): ?string {
 		$fields = self::engineFields(calendarData: $calendarData);
@@ -296,7 +298,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return bool True when its engine-owned content is exactly what was last rendered.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
 	public function isEcho(string $taskUuid, string $calendarData): bool {
 		$state = $this->services->states->findForTask(taskUuid: $taskUuid);
@@ -314,7 +316,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	public function remove(string $taskUuid): void {
 		$state = $this->services->states->findForTask(taskUuid: $taskUuid);
@@ -339,7 +341,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	private function sync(TaskProjectionRun $run): void {
 		$assignee = $this->projectableAssignee(task: $run->task);
@@ -603,7 +605,7 @@ class TaskCalendarProjector {
 	 *
 	 * @throws Throwable When the second attempt fails too.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	private function createObject(TaskCalendarWrite $write, TaskProjectionState $state): void {
 		if ($this->tryCreate(write: $write, state: $state) === true) {
@@ -649,7 +651,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	private function removeState(TaskProjectionState $state): void {
 		$calendarId = $state->getCalendarId();
@@ -692,7 +694,7 @@ class TaskCalendarProjector {
 	 *
 	 * @return string|null The assignee uid, or null.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	private function projectableAssignee(Task $task): ?string {
 		if ((string)$task->getPerformerType() !== Task::PERFORMER_USER) {

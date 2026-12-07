@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -36,6 +36,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
+use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternRunner;
+use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
@@ -76,13 +78,17 @@ class PolicyAtDetectionTest extends TestCase {
 		return ['@self' => ['uuid' => $uuid], 'list' => $list, 'matchRules' => [['type' => $type, 'value' => $value]]] + $fields;
 	}
 
-	private static function policy(array $rules): DetectionPolicy {
-		$source = new class ($rules) implements TermRuleSourceInterface {
-			public function __construct(private readonly array $rules) {
+	private static function policy(array $rules, array $patterns=[], ?LoggerInterface $logger=null): DetectionPolicy {
+		$source = new class ($rules, $patterns) implements TermRuleSourceInterface, DetectionPatternSourceInterface {
+			public function __construct(private readonly array $rules, private readonly array $patterns) {
 			}
 
 			public function termRuleObjects(): array {
 				return $this->rules;
+			}
+
+			public function detectionPatternObjects(): array {
+				return $this->patterns;
 			}
 		};
 		$clock = new class () implements ClockInterface {
@@ -91,7 +97,11 @@ class PolicyAtDetectionTest extends TestCase {
 			}
 		};
 
-		return new DetectionPolicy(new PolicyIndexCache($source, $clock), new TermRuleMatcher(new TextFolder()));
+		return new DetectionPolicy(new PolicyIndexCache($source, $clock, $source), new TermRuleMatcher(new TextFolder()), new DetectionPatternRunner(), $logger);
+	}
+
+	private static function pattern(string $slug, string $regex, string $type, array $fields=[]): array {
+		return ['@self' => ['uuid' => 'uuid-' . $slug, 'slug' => $slug], 'kind' => 'regex', 'pattern' => $regex, 'entityType' => $type, 'layer' => 'local'] + $fields;
 	}
 
 	private function handler(?DetectionPolicy $policy): EntityRecognitionHandler {
@@ -137,7 +147,7 @@ class PolicyAtDetectionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->createMock(SettingsService::class),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
 			policy: $policy
@@ -311,5 +321,80 @@ class PolicyAtDetectionTest extends TestCase {
 			new ChunkEntityScan(chunk: self::chunk(), text: self::LETTER, method: 'regex', contextWindow: 20),
 			[]
 		);
+	}
+
+	#[DataProvider('methods')]
+	public function testALocalPatternRunsBesideTheLlm(string $method): void {
+		$letter = 'Zaak ZK-2026-00412 van de Gemeente Voorbeeldstad.';
+		$policy = self::policy([], [self::pattern('zaaknummer', '\\bZK-\\d{4}-\\d{5}\\b', 'CASE_NUMBER', ['confidence' => 0.9])]);
+
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), ['method' => $method]);
+
+		$relation = $this->relationFor(text: 'ZK-2026-00412', letter: $letter);
+		$this->assertNotNull($relation, $method . ' runs the organisation\'s pattern beside the model');
+		$this->assertSame('CASE_NUMBER', $this->entityTypes['ZK-2026-00412']);
+		$this->assertSame('pattern:zaaknummer', $relation->getDetectionMethod());
+		$this->assertSame(0.9, $relation->getConfidence());
+	}
+
+	public function testWithoutTheRunnerNoPatternRuns(): void {
+		$letter = 'Zaak ZK-2026-00412 van de Gemeente Voorbeeldstad.';
+		$source = new class () implements TermRuleSourceInterface, DetectionPatternSourceInterface {
+			public function termRuleObjects(): array {
+				return [];
+			}
+
+			public function detectionPatternObjects(): array {
+				return [['@self' => ['slug' => 'zaaknummer'], 'pattern' => '\\bZK-\\d{4}-\\d{5}\\b', 'entityType' => 'CASE_NUMBER']];
+			}
+		};
+		$clock = $this->createMock(ClockInterface::class);
+		$clock->method('now')->willReturn(new DateTimeImmutable('2026-11-30T10:00:00+00:00'));
+		$policy = new DetectionPolicy(new PolicyIndexCache($source, $clock, $source), new TermRuleMatcher(new TextFolder()));
+
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), ['method' => 'regex']);
+
+		$this->assertNull($this->relationFor(text: 'ZK-2026-00412', letter: $letter));
+	}
+
+	public function testAPatternGroundFillsWhenNoRuleDid(): void {
+		$letter = 'Zaak ZK-2026-00412 van Beschermde Getuige A.';
+		$policy = self::policy(
+			[self::rule('rule-witness', 'always', 'normalized', 'beschermde getuige a', ['entityType' => 'PERSON', 'bases' => ['5.1.2e']])],
+			[
+				self::pattern('zaaknummer', '\\bZK-\\d{4}-\\d{5}\\b', 'CASE_NUMBER', ['bases' => ['5.1.2i']]),
+				self::pattern('getuige', 'Beschermde Getuige [A-Z]', 'PERSON', ['bases' => ['5.1.1d']]),
+			]
+		);
+
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), ['method' => 'regex']);
+
+		$this->assertSame(['5.1.2i'], $this->relationFor(text: 'ZK-2026-00412', letter: $letter)?->getBases(), 'the pattern\'s ground fills an empty relation');
+		$witness = $this->relationFor(text: 'Beschermde Getuige A', letter: $letter);
+		$this->assertSame(['5.1.2e'], $witness?->getBases(), 'a matched rule\'s ground comes before the pattern\'s');
+		$this->assertSame('rule-witness', $witness?->getPolicyMatch(), 'a pattern detection is matched against the lists too');
+	}
+
+	public function testAPatternTheMethodFoundAsThatTypeIsNotAddedTwice(): void {
+		$policy = self::policy([], [self::pattern('mailbox', 'info@voorbeeld\\.nl', 'EMAIL')]);
+
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(), ['method' => 'regex']);
+
+		$spans = array_filter($this->inserted, fn (EntityRelation $relation): bool => $this->relationFor(text: 'info@voorbeeld.nl') === $relation);
+		$this->assertCount(1, $spans);
+		$this->assertSame('regex', $this->relationFor(text: 'info@voorbeeld.nl')->getDetectionMethod());
+	}
+
+	public function testAPatternThatCannotRunIsReportedAsFailed(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('could not run'),
+			$this->callback(static fn (array $context): bool => array_keys($context['failed']) === ['runaway'])
+		);
+		$policy = self::policy([], [self::pattern('runaway', '(a+)+$', 'CASE_NUMBER')], $logger);
+
+		$applied = $policy->apply(detected: [], text: str_repeat('a', 5000) . 'b');
+
+		$this->assertSame([], $applied);
 	}
 }

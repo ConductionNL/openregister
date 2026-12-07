@@ -237,7 +237,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array {
 		if ($check->hasStored() === false) {
@@ -275,7 +275,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array The property definitions.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private static function declaredProperties(Schema $schema): array {
 		$properties = $schema->getProperties();
@@ -2174,7 +2174,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @return JSONResponse JSON error response with validation errors and 400 status code.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
 	public function handleValidationException(ValidationException|CustomValidationException $exception): JSONResponse {
 		if ($exception instanceof ValidationException === false) {
@@ -2205,7 +2205,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array{keyword: string|null, property: string|null} The keyword and property.
 	 *
-	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
 	private static function entryIdentity(ValidationException $exception): array {
 		$property = null;

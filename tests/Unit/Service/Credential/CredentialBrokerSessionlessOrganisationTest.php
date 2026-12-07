@@ -32,12 +32,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-broker-organisation-scope/specs/credential-broker/spec.md#organisation-broker-guard
+ * @spec openspec/specs/credential-broker/spec.md#organisation-broker-guard
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
@@ -142,7 +142,7 @@ class CredentialBrokerSessionlessOrganisationTest extends TestCase {
 			actingUserId: null,
 			actingOrganisationId: self::ORG_UUID
 		);
-		$this->assertSame(expected: false, actual: ($this->findCalls[0][3] ?? null), message: 'sessionless: unscoped lookup');
+		$this->assertSame(false, ($this->findCalls[0][3] ?? null), 'sessionless: unscoped lookup');
 
 		$this->findCalls = [];
 		$this->makeBroker(sessionUid: 'member')->resolveInjectable(
@@ -151,7 +151,7 @@ class CredentialBrokerSessionlessOrganisationTest extends TestCase {
 			actingUserId: null,
 			actingOrganisationId: null
 		);
-		$this->assertSame(expected: true, actual: ($this->findCalls[0][3] ?? null), message: 'with a session: scoped to its tenant');
+		$this->assertSame(true, ($this->findCalls[0][3] ?? null), 'with a session: scoped to its tenant');
 	}
 
 	/**

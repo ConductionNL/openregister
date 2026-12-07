@@ -157,7 +157,7 @@ class MagicStatisticsHandler {
 	 * @param SchemaCatalogInterface       $catalog             The register and schema mappers for lookups
 	 * @param DateTimeNormalizerInterface  $dateTimeNormalizer  Normaliser for user-supplied datetime values
 	 * @param SchemaTypeConverterInterface $schemaTypeConverter Schema-driven type converter for row values
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
@@ -258,7 +258,7 @@ class MagicStatisticsHandler {
 	 * @template T
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function rememberPairCounts(callable $work): mixed {
 		if ($this->pairCountMemo !== null) {
@@ -577,7 +577,7 @@ class MagicStatisticsHandler {
 	 * @return array Statistics array with keys: total, size, invalid, deleted, locked.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
@@ -827,7 +827,7 @@ class MagicStatisticsHandler {
 	 * @return array<int, array{registerId: int, schemaId: int, register: Register, schema: Schema, count: int}>
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	private function countedPairs(RegisterSchemaFilter $filter): array {
 		$counted = [];
@@ -922,6 +922,7 @@ class MagicStatisticsHandler {
 			$objectEntity = $this->entityInContext(register: $table->register, schema: $table->schema);
 
 			[$metadata, $objectData] = $this->splitRow(row: $row, propertyMap: $this->propertyColumnMap(schema: $table->schema));
+			[$metadata, $objectData] = (new MagicNotSuppliedColumn())->intoBody(metadata: $metadata, objectData: $objectData);
 
 			$this->applyMetadata(objectEntity: $objectEntity, metadata: $metadata);
 			$objectEntity->setObject($objectData);

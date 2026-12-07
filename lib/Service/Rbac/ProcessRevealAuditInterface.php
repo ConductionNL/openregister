@@ -34,7 +34,7 @@ interface ProcessRevealAuditInterface {
 	 *
 	 * @return mixed What the operation returns.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function run(RevealingProcess $run, callable $operation): mixed;
 }//end interface

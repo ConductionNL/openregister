@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Rules\Support\RuleTrialEngine;
 use Throwable;
@@ -304,6 +305,16 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 			return $this->result(run: $run, trace: RuleTrace::errored(message: $e->getMessage()));
 		}
 
+		// Empty because an operand is absent: the save keeps the stored value and
+		// logs no_match naming it, so the trial says the same and promises no write.
+		if ($value === null) {
+			$reads  = $this->engine->evaluator->referencedProperties($run->rule->getCondition());
+			$absent = (new AbsentOperand())->firstIn(payload: $run->payload, names: $reads);
+			if ($absent !== null) {
+				return $this->result(run: $run, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_NO_MATCH, operand: $absent, operandValue: 'null'));
+			}
+		}
+
 		return array_replace($this->result(run: $run, trace: RuleTrace::fired()), ['writes' => [$run->rule->getKey() => $value]]);
 	}//end runCalculation()
 
@@ -331,7 +342,10 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 			$verdict = RuleVocabulary::VERDICT_FIRED;
 		}
 
-		return $this->result(run: $run, trace: $this->engine->tracer->trace(judgement: new ConditionJudgement(condition: $condition, document: $document, verdict: $verdict)));
+		return $this->result(
+			run: $run,
+			trace: $this->engine->tracer->trace(judgement: new ConditionJudgement(condition: $condition, document: $document, verdict: $verdict))
+		);
 	}//end runCondition()
 
 	/**

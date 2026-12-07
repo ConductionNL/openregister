@@ -12,13 +12,13 @@ import {
 	<NcAppSidebar
 		ref="sidebar"
 		v-model="activeTab"
-		:name="t('openregister', 'Search Trail Management')"
+		:name="t('openregister', 'Search trail management')"
 		:subtitle="t('openregister', 'Filter and analyze search trail entries')"
 		:subname="t('openregister', 'View search analytics and manage search logs')"
 		:open="navigationStore.sidebarState.searchTrail"
 		@update:open="(e) => navigationStore.setSidebarState('searchTrail', e)">
 		<ScopeFiltersTab
-			:title="t('openregister', 'Filter Search Trails')"
+			:title="t('openregister', 'Filter search trails')"
 			:hint="
 				t(
 					'openregister',
@@ -34,7 +34,7 @@ import {
 				v-model="selectedSuccessStatus"
 				:options="successOptions"
 				:placeholder="t('openregister', 'All searches')"
-				:label="t('openregister', 'Success Status')"
+				:label="t('openregister', 'Success status')"
 				@update:modelValue="applyFilters">
 				<template #option="{ label, value }">
 					<div class="statusOption" :class="value">
@@ -50,7 +50,7 @@ import {
 				@change="applyFilters" />
 			<div class="filterGroup">
 				<label for="searchTermFilter">{{
-					t('openregister', 'Search Term')
+					t('openregister', 'Search term')
 				}}</label>
 				<NcTextField
 					id="searchTermFilter"
@@ -61,7 +61,7 @@ import {
 			</div>
 			<div class="filterGroup">
 				<label for="executionTimeFilter">{{
-					t('openregister', 'Execution Time Range')
+					t('openregister', 'Execution time range')
 				}}</label>
 				<div class="rangeFilter">
 					<NcTextField
@@ -82,7 +82,7 @@ import {
 			</div>
 			<div class="filterGroup">
 				<label for="resultCountFilter">{{
-					t('openregister', 'Result Count Range')
+					t('openregister', 'Result count range')
 				}}</label>
 				<div class="rangeFilter">
 					<NcTextField
@@ -106,38 +106,38 @@ import {
 		<StatisticsSidebarTab>
 			<!-- Statistics Section -->
 			<div class="statsSection">
-				<h3>{{ t('openregister', 'Search Trail Statistics') }}</h3>
+				<h3>{{ t('openregister', 'Search trail statistics') }}</h3>
 				<div class="statGrid">
 					<SidebarStatCard
 						:value="totalSearchTrails"
-						:label="t('openregister', 'Total Searches')" />
+						:label="t('openregister', 'Total searches')" />
 					<SidebarStatCard
 						:value="totalResults"
-						:label="t('openregister', 'Total Results')" />
+						:label="t('openregister', 'Total results')" />
 					<SidebarStatCard
 						:value="averageResultsPerSearch"
-						:label="t('openregister', 'Avg Results/Search')" />
+						:label="t('openregister', 'Avg results/search')" />
 					<SidebarStatCard
 						:value="`${averageExecutionTime}ms`"
-						:label="t('openregister', 'Avg Execution Time')" />
+						:label="t('openregister', 'Avg execution time')" />
 					<SidebarStatCard
 						:value="`${(successRate * 100).toFixed(1)}%`"
-						:label="t('openregister', 'Success Rate')" />
+						:label="t('openregister', 'Success rate')" />
 					<SidebarStatCard
 						:value="uniqueSearchTerms"
-						:label="t('openregister', 'Unique Search Terms')" />
+						:label="t('openregister', 'Unique search terms')" />
 					<SidebarStatCard
 						:value="avgSearchesPerSession"
-						:label="t('openregister', 'Avg Searches/Session')" />
+						:label="t('openregister', 'Avg searches/session')" />
 					<SidebarStatCard
 						:value="avgObjectViewsPerSession"
-						:label="t('openregister', 'Avg Object Views/Session')" />
+						:label="t('openregister', 'Avg object views/session')" />
 				</div>
 			</div>
 
 			<!-- Query Complexity Distribution -->
 			<div class="complexitySection">
-				<h4>{{ t('openregister', 'Query Complexity Distribution') }}</h4>
+				<h4>{{ t('openregister', 'Query complexity distribution') }}</h4>
 				<div class="complexityBars">
 					<div
 						v-for="level in complexityLevels"
@@ -165,7 +165,7 @@ import {
 
 			<!-- Popular Search Terms -->
 			<div class="popularTermsSection">
-				<h4>{{ t('openregister', 'Popular Search Terms') }}</h4>
+				<h4>{{ t('openregister', 'Popular search terms') }}</h4>
 				<div class="popularTermsList">
 					<CountListItem
 						v-for="(term, index) in popularTerms"
@@ -181,7 +181,7 @@ import {
 
 			<!-- Register/Schema Usage -->
 			<div class="registerSchemaSection">
-				<h4>{{ t('openregister', 'Register/Schema Usage') }}</h4>
+				<h4>{{ t('openregister', 'Register/schema usage') }}</h4>
 				<div class="registerSchemaList">
 					<CountListItem
 						v-for="(stat, index) in registerSchemaStats"
@@ -206,17 +206,17 @@ import {
 
 			<!-- Analytics Section -->
 			<div class="analyticsSection">
-				<h3>{{ t('openregister', 'Search Analytics') }}</h3>
+				<h3>{{ t('openregister', 'Search analytics') }}</h3>
 
 				<!-- Activity Period Selector -->
 				<div class="filterGroup">
 					<label for="activityPeriodSelect">{{
-						t('openregister', 'Activity Period')
+						t('openregister', 'Activity period')
 					}}</label>
 					<NcSelect
 						id="activityPeriodSelect"
 						v-model="selectedActivityPeriod"
-						inputLabel="Selected Activity Period"
+						:inputLabel="t('openregister', 'Activity period')"
 						:options="activityPeriodOptions"
 						:placeholder="t('openregister', 'Select period')"
 						@update:modelValue="loadActivityData">
@@ -228,7 +228,7 @@ import {
 
 				<!-- Activity Chart/Data -->
 				<div class="activityData">
-					<h4>{{ t('openregister', 'Search Activity') }}</h4>
+					<h4>{{ t('openregister', 'Search activity') }}</h4>
 					<div
 						v-if="searchTrailStore.activityLoading"
 						class="loadingSpinner">
@@ -245,7 +245,7 @@ import {
 								formatActivityPeriod(activity.period)
 							}}</span>
 							<span class="activityCount"
-								>{{ activity.searches }} searches</span
+								>{{ searchesLabel(activity.searches) }}</span
 							>
 						</div>
 					</div>
@@ -256,7 +256,7 @@ import {
 
 				<!-- User Agent Statistics -->
 				<div class="userAgentSection">
-					<h4>{{ t('openregister', 'User Agent Statistics') }}</h4>
+					<h4>{{ t('openregister', 'User agent statistics') }}</h4>
 					<div class="userAgentList">
 						<CountListItem
 							v-for="(agent, index) in userAgentStats"
@@ -301,9 +301,11 @@ import {
 	addScopeIds,
 } from '../../services/trailFilters.js'
 import { routeBoundFilters, selectedScope } from '../routeBoundFilters.js'
+// Aliased: under <script setup> an import is a template binding, and this
+// one would shadow the data field of the same name (NcSelect got the function).
 import {
-	activityPeriodOptions,
 	searchSuccessOptions,
+	activityPeriodOptions as trailPeriodOptions,
 } from './trailOptions.js'
 
 /**
@@ -358,7 +360,7 @@ function searchFilterState() {
 	return {
 		activeTab: 'filters-tab',
 		selectedSuccessStatus: null,
-		selectedActivityPeriod: { value: 'daily', label: 'Daily' },
+		selectedActivityPeriod: { value: 'daily', label: t('openregister', 'Daily') },
 		searchTermFilter: '',
 		executionTimeFrom: '',
 		executionTimeTo: '',
@@ -421,7 +423,7 @@ export default {
 	data() {
 		return {
 			successOptions: searchSuccessOptions(),
-			activityPeriodOptions: activityPeriodOptions(),
+			activityPeriodOptions: trailPeriodOptions(),
 			// The activity period the panels read loads (null before it starts).
 			panelsActivityPeriod: null,
 			...searchFilterState(),
@@ -517,7 +519,7 @@ export default {
 		 * @return {string} The label
 		 */
 		searchesLabel(count) {
-			return t('openregister', '{count} searches', { count })
+			return n('openregister', '{count} search', '{count} searches', count, { count })
 		},
 
 		/**

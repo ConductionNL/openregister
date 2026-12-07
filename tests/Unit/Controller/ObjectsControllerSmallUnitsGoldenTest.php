@@ -49,6 +49,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  */
 class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-small-units-golden.json';
@@ -143,7 +146,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 
 	#[DataProvider('unreadCases')]
 	public function testUnreadCountsMatchTheRecording(?string $caller, ?array $counts): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$readState = $this->createMock(ReadStateService::class);
 		$readState->method('callerUid')->willReturn($caller);
 		if ($counts === null) {
@@ -168,7 +171,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 		$controller = $this->controller();
 		$this->set($controller, 'container', $container);
 
-		$answer = $this->invoke($controller, 'withUnreadCounts', [['id' => 1], $this->createMock(ObjectEntity::class)]);
+		$answer = $this->invoke($controller, 'withUnreadCounts', [['id' => 1], new ObjectEntity()]);
 
 		$this->compare('unread container fails', ['answer' => $answer, 'logged' => $this->logged]);
 	}
@@ -243,8 +246,8 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 	}
 
 	private function schema(array $properties): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}
 

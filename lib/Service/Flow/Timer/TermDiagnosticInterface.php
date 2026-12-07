@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
 /**
  * Runs the term engine read-only and returns its working.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 interface TermDiagnosticInterface {
 

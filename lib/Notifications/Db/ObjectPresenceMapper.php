@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<ObjectPresence>
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 class ObjectPresenceMapper extends QBMapper {
 	use NotificationQueryTrait;
@@ -59,7 +59,7 @@ class ObjectPresenceMapper extends QBMapper {
 	 *
 	 * @return ObjectPresence|null The row.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function findOne(string $userId, string $objectUuid): ?ObjectPresence {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['user_id' => $userId, 'object_uuid' => $objectUuid]));
@@ -83,7 +83,7 @@ class ObjectPresenceMapper extends QBMapper {
 	 *
 	 * @return array<int, ObjectPresence> The rows, oldest arrival first.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function findPresent(string $objectUuid, DateTimeInterface $notBefore): array {
 		$qb = $this->selectWhereEquals(columns: ['object_uuid' => $objectUuid]);
@@ -101,7 +101,7 @@ class ObjectPresenceMapper extends QBMapper {
 	 *
 	 * @return boolean True when a row was removed.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function removeOne(string $userId, string $objectUuid): bool {
 		return ($this->deleteWhereEquals(columns: ['user_id' => $userId, 'object_uuid' => $objectUuid])->executeStatement() > 0);
@@ -118,7 +118,7 @@ class ObjectPresenceMapper extends QBMapper {
 	 *
 	 * @return array<int, ObjectPresence> The stale rows.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function findStale(DateTimeInterface $before, int $limit = 500): array {
 		$qb = $this->db->getQueryBuilder();
@@ -142,7 +142,7 @@ class ObjectPresenceMapper extends QBMapper {
 	 *
 	 * @return int How many rows went.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function pruneStale(DateTimeInterface $before): int {
 		$qb = $this->db->getQueryBuilder();

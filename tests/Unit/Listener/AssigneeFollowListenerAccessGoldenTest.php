@@ -49,8 +49,8 @@ class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 	 */
 	private function reassign(bool $allowed): array {
 		$calls = [];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['assignee' => ['type' => 'string', 'x-openregister-role' => 'assignee']]);
+		$schema = new Schema();
+		$schema->setProperties(['assignee' => ['type' => 'string', 'x-openregister-role' => 'assignee']]);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(

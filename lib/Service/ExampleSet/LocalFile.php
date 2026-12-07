@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 /**
- * The real path of a file inside the fragment's folder and whether it is shared publicly.
+ * The real path of a file inside the fragment's folder, whether it is shared publicly, and its tags.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
  */
@@ -48,13 +48,22 @@ final class LocalFile {
 	public readonly bool $share;
 
 	/**
+	 * The tags the file carries.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $tags;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string  $path  The file's real path.
-	 * @param boolean $share Whether the file is shared publicly.
+	 * @param string             $path  The file's real path.
+	 * @param boolean            $share Whether the file is shared publicly.
+	 * @param array<int, string> $tags  The tags the file carries.
 	 */
-	public function __construct(string $path, bool $share) {
+	public function __construct(string $path, bool $share, array $tags=[]) {
 		$this->path  = $path;
 		$this->share = $share;
+		$this->tags  = $tags;
 	}//end __construct()
 }//end class

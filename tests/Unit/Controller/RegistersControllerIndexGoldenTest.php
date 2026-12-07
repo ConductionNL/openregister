@@ -72,6 +72,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterExpansion
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterListExtension
  * @uses \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
+ * @uses \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\RevalidatedJson
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
+ * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
  */
 class RegistersControllerIndexGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-index-golden.json';

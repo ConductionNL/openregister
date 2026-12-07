@@ -42,6 +42,10 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  */
 final class SchemaMapperWriteGuardsTest extends TestCase {
 

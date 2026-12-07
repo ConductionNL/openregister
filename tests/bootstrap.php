@@ -276,6 +276,9 @@ require_once __DIR__ . '/stubs/DoriathStubs.php';
 // Guarded, so a real context_chat install always wins.
 require_once __DIR__ . '/stubs/ContextChatStubs.php';
 
+// Nextcloud 35's OCP\DB\Schema interfaces when the booted server predates them (migration tests double them).
+require_once __DIR__ . '/stubs/OcpSchemaFallback.php';
+
 // Integriq's events, sent by class-name string; see the stub file.
 require_once __DIR__ . '/stubs/IntegriqStubs.php';
 

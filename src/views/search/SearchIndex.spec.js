@@ -17,6 +17,7 @@ import {
 	viewsStore as mockViewsStore,
 } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn(), showError: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), modal: null },
@@ -378,6 +379,7 @@ describe('SearchIndex — presentation dispatch (REQ-VIEW-PRES-05)', () => {
 				'v2',
 				'2026-07-01',
 				'2026-07-31',
+				null,
 			)
 			expect(ctx.calendarObjects).toEqual([
 				{ id: 'o1', dueDate: '2026-07-10' },

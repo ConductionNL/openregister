@@ -48,8 +48,8 @@ class ClassAliasMapTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $missing, message: 'a map entry names a class that does not exist');
-		$this->assertSame(expected: [], actual: $shims, message: 'an old name still has a file at its old path');
+		$this->assertSame([], $missing, 'a map entry names a class that does not exist');
+		$this->assertSame([], $shims, 'an old name still has a file at its old path');
 	}//end testTheShippedMapNamesExistingClassesAndNoShims()
 
 	/**
@@ -66,7 +66,7 @@ class ClassAliasMapTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $notService, message: 'a moved class is no container alias');
+		$this->assertSame([], $notService, 'a moved class is no container alias');
 	}//end testEveryShippedEntryIsAContainerAlias()
 
 	/**
@@ -96,7 +96,7 @@ class ClassAliasMapTest extends TestCase {
 
 		$this->assertFalse(class_exists(self::OLD_LAZY, false));
 		$this->assertTrue(class_exists(self::OLD_LAZY));
-		$this->assertSame(expected: MovedClassTarget::class, actual: get_class(new (self::OLD_LAZY)()));
+		$this->assertSame(MovedClassTarget::class, get_class(new (self::OLD_LAZY)()));
 	}//end testALazyEntryIsAliasedOnFirstAutoload()
 
 	/**
@@ -110,7 +110,7 @@ class ClassAliasMapTest extends TestCase {
 		$map->aliasClasses();
 		$map->aliasClasses();
 
-		$this->assertSame(expected: MovedClassTarget::class, actual: get_class(new MovedClassTarget()));
+		$this->assertSame(MovedClassTarget::class, get_class(new MovedClassTarget()));
 	}//end testApplyingTwiceLeavesAnExistingNameAlone()
 
 	/**
@@ -126,11 +126,11 @@ class ClassAliasMapTest extends TestCase {
 		$map->apply(context: $context);
 
 		$this->assertSame(
-			expected: [['alias' => self::OLD_EAGER, 'target' => MovedClassTarget::class]],
-			actual: $context->aliases
+			[['alias' => self::OLD_EAGER, 'target' => MovedClassTarget::class]],
+			$context->aliases
 		);
-		$this->assertSame(expected: [ClassAliasMap::class], actual: $context->services);
-		$this->assertSame(expected: $map, actual: ($context->factories[ClassAliasMap::class])());
+		$this->assertSame([ClassAliasMap::class], $context->services);
+		$this->assertSame($map, ($context->factories[ClassAliasMap::class])());
 	}//end testTheOldNameIsAContainerAliasOfTheNewOne()
 
 	/**
@@ -144,7 +144,7 @@ class ClassAliasMapTest extends TestCase {
 
 		$map->registerServices(context: $context);
 
-		$this->assertSame(expected: [], actual: $context->aliases);
+		$this->assertSame([], $context->aliases);
 	}//end testANonServiceEntryIsNoContainerAlias()
 
 	/**
@@ -153,7 +153,7 @@ class ClassAliasMapTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFileIsEmptyAndAMalformedOneThrows(): void {
-		$this->assertSame(expected: [], actual: ClassAliasMap::fromFile(path: __DIR__.'/no-such-map.json')->entries());
+		$this->assertSame([], ClassAliasMap::fromFile(path: __DIR__.'/no-such-map.json')->entries());
 
 		$path = tempnam(sys_get_temp_dir(), 'or-alias-');
 		file_put_contents($path, '{"aliases": {"A\\\\B": {"eager": true}}}');
@@ -196,11 +196,11 @@ class ClassAliasMapTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [
+			[
 				'A\\Old'  => ['class' => 'A\\New', 'eager' => true, 'service' => false],
 				'A\\Lazy' => ['class' => 'A\\New', 'eager' => false, 'service' => true],
 			],
-			actual: $entries
+			$entries
 		);
 	}//end testFromFileReadsTheFlags()
 }//end class

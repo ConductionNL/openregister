@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IAppConfig;
  * ran, so the operations console can show the last run without running the
  * probes on every page load.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class IndexReconciliationReport {
 
@@ -74,7 +74,7 @@ class IndexReconciliationReport {
 	 *
 	 * @return array{ranAt: string, findings: list<array<string, mixed>>} The stored report.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function run(DateTimeInterface $ranAt): array {
 		$findings = [];
@@ -100,7 +100,7 @@ class IndexReconciliationReport {
 	 *
 	 * @return array{ranAt: string, findings: list<array<string, mixed>>}|null The report.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function latest(): ?array {
 		$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);

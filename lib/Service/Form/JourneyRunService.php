@@ -62,6 +62,13 @@ class JourneyRunService {
 	private const TOKEN_BYTES = 32;
 
 	/**
+	 * Commits a step whose writes repeat per list item.
+	 *
+	 * @var JourneyRepeatingCommit
+	 */
+	private readonly JourneyRepeatingCommit $repeating;
+
+	/**
 	 * Wire the run.
 	 *
 	 * @param ObjectOperationsInterface  $objects    Reads the journey object.
@@ -75,6 +82,7 @@ class JourneyRunService {
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
+		$this->repeating = new JourneyRepeatingCommit(submits: $submits, objects: $objects, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -141,6 +149,12 @@ class JourneyRunService {
 	 * write leaves none of the step's earlier writes behind, and the refusal's
 	 * findings reach the caller.
 	 *
+	 * A step with a write repeating per list item commits through
+	 * JourneyRepeatingCommit: the bundle first, then each item on its own,
+	 * each item's outcome reported by index under `committed.items`. A refused
+	 * item keeps the run at this step; a resubmit with the same draft id (or
+	 * Idempotency-Key) writes only what is missing.
+	 *
 	 * @param string               $journeyId      The journey object's uuid.
 	 * @param string               $stepId         The step being answered.
 	 * @param array<string, mixed> $answers        The answers so far, keyed by field name.
@@ -152,6 +166,7 @@ class JourneyRunService {
 	 * @throws FormSubmitRefusedException As resolve(); 404 unknown step; 422 out-of-scope answer; any refusal of the submit.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function answer(
 		string $journeyId,
@@ -165,7 +180,18 @@ class JourneyRunService {
 
 		$committed = null;
 		$writes    = $journey->writesOf(stepId: $stepId);
-		if ($writes !== []) {
+		if (JourneyRepeatingCommit::anyRepeats(writes: $writes) === true) {
+			$committed = $this->repeating->commit(
+				step: new JourneyStepCommit(
+					journeyId: $journeyId,
+					stepId: $stepId,
+					writes: $writes,
+					answers: $answers,
+					submitter: $submitter->rescoped(scope: $journeyId, draftId: null),
+					reference: $this->presentedToken(token: ($submitter->draftId ?? $idempotencyKey))
+				)
+			);
+		} else if ($writes !== []) {
 			$committed = $this->submits->submit(
 				submission: new FormSubmission(
 					writes: $writes,
@@ -177,6 +203,11 @@ class JourneyRunService {
 		}
 
 		$next = $journey->nextAfter(stepId: $stepId, answers: $answers, conditions: $this->conditions);
+		if (($committed['complete'] ?? true) === false) {
+			// A refused item keeps the run at this step, to be corrected and resubmitted.
+			$next = $stepId;
+		}
+
 		$asks = [];
 		if ($next !== null) {
 			$asks = $journey->fieldsOf(stepId: $next);
@@ -289,8 +320,7 @@ class JourneyRunService {
 				scope: $journeyId,
 				draftId: $runId,
 				ownerScope: self::TOKEN_SCOPE,
-				ownerReference: $owner,
-				keepOwner: ($owner === null)
+				ownerReference: $owner
 			)
 		);
 		$answers = self::answersFrom(write: $destination, data: $draft['data']);

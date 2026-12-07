@@ -179,10 +179,17 @@ class SourcesController extends Controller {
 
 		// Return all sources that match the filters.
 		// Strip databaseUrl from non-admin responses to prevent credential exposure.
-		$limit = $this->getIntParam(params: $params, key: '_limit');
+		// `_page` (with `_limit`) wins over `_offset`.
+		$limit  = $this->getIntParam(params: $params, key: '_limit');
+		$page   = $this->getIntParam(params: $params, key: '_page');
+		$offset = $this->getIntParam(params: $params, key: '_offset');
+		if ($page !== null && $limit !== null) {
+			$offset = (($page - 1) * $limit);
+		}
+
 		$query = new ListQuery(
 			limit: ($limit ?? ListQuery::UNBOUNDED),
-			offset: $this->pageOffset(params: $params, limit: $limit),
+			offset: $offset,
 			filters: $filters
 		);
 		$sources = $this->sourceMapper->findList(query: $query);
@@ -190,23 +197,6 @@ class SourcesController extends Controller {
 			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
 		);
 	}//end index()
-
-	/**
-	 * The offset a list request asks for: `_page` (with `_limit`) wins over `_offset`.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param int|null $limit The requested page size.
-	 *
-	 * @return int|null The offset, or null when none was asked for.
-	 */
-	private function pageOffset(array $params, ?int $limit): ?int {
-		$page = $this->getIntParam(params: $params, key: '_page');
-		if ($page !== null && $limit !== null) {
-			return (($page - 1) * $limit);
-		}
-
-		return $this->getIntParam(params: $params, key: '_offset');
-	}//end pageOffset()
 
 	/**
 	 * Retrieves a single source by its ID
@@ -428,6 +418,8 @@ class SourcesController extends Controller {
 	 * @param SourceFetcherInterface $fetcher The transport for its type.
 	 *
 	 * @return JSONResponse The sync summary, or a 500 when the run failed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
 	private function runSync(Source $source, SourceFetcherInterface $fetcher): JSONResponse {
 		$executionId = (string)Uuid::v4();
@@ -697,7 +689,7 @@ class SourcesController extends Controller {
 	 *   which applies the active-organisation filter and 404s on a foreign
 	 *   tenant's id. The response never contains the credential value.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function tables(int $id): JSONResponse {
 		$source = $this->databaseSource(id: $id);

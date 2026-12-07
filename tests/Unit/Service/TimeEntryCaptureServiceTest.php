@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\TimeEntryCaptureService
+ * @uses \OCA\OpenRegister\Service\CapturedTime
+ * @uses \OCA\OpenRegister\Service\LinkTarget
+ * @uses \OCA\OpenRegister\Service\TimeManagerRows
  */
 class TimeEntryCaptureServiceTest extends TestCase {
 

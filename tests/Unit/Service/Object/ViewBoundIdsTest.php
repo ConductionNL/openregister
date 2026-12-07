@@ -54,8 +54,8 @@ class ViewBoundIdsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->schemas   = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$this->registers = $this->createMock(RegisterMapperInterface::class);
+		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -109,7 +109,7 @@ class ViewBoundIdsTest extends TestCase {
 
 		$query = ['registers' => [27, '28'], 'schemas' => [42], 'filters' => ['project' => 'p-1']];
 
-		$this->assertSame(expected: $query, actual: $this->bound()->resolve(viewQuery: $query));
+		$this->assertSame($query, $this->bound()->resolve(viewQuery: $query));
 	}//end testIdsPassThroughWithoutALookup()
 
 	/**
@@ -131,8 +131,8 @@ class ViewBoundIdsTest extends TestCase {
 
 		$query = $this->bound()->resolve(viewQuery: ['registers' => ['planninq'], 'schemas' => ['column', 'task']]);
 
-		$this->assertSame(expected: [27], actual: $query['registers']);
-		$this->assertSame(expected: [45, 42], actual: $query['schemas']);
+		$this->assertSame([27], $query['registers']);
+		$this->assertSame([45, 42], $query['schemas']);
 	}//end testASchemaSlugIsLookedUpAmongTheViewsRegisters()
 
 	/**
@@ -146,8 +146,8 @@ class ViewBoundIdsTest extends TestCase {
 
 		$query = $this->bound()->resolve(viewQuery: ['registers' => ['gone'], 'schemas' => ['gone']]);
 
-		$this->assertSame(expected: ['gone'], actual: $query['registers']);
-		$this->assertSame(expected: ['gone'], actual: $query['schemas']);
+		$this->assertSame(['gone'], $query['registers']);
+		$this->assertSame(['gone'], $query['schemas']);
 	}//end testAnUnknownSlugIsKeptSoTheSearchStaysBounded()
 
 	/**
@@ -165,7 +165,7 @@ class ViewBoundIdsTest extends TestCase {
 
 		$query = $this->bound()->resolve(viewQuery: ['schemas' => ['Lesson', 'task']]);
 
-		$this->assertSame(expected: [9, 'task'], actual: $query['schemas']);
+		$this->assertSame([9, 'task'], $query['schemas']);
 	}//end testASchemaSlugWithoutARegisterResolvesOnlyWhenItIsUnique()
 
 	/**
@@ -179,6 +179,6 @@ class ViewBoundIdsTest extends TestCase {
 
 		$query = $this->bound()->resolve(viewQuery: ['registers' => ['planninq'], 'schemas' => ['case']]);
 
-		$this->assertSame(expected: ['case'], actual: $query['schemas']);
+		$this->assertSame(['case'], $query['schemas']);
 	}//end testASchemaSlugOutsideTheViewsRegistersIsKept()
 }//end class

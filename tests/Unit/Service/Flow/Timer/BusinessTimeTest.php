@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class BusinessTimeTest extends TestCase {
 

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -167,6 +168,73 @@ final class NestedSaveTransactionTest extends TestCase {
 		$this->assertSame('plain', $saved);
 		$this->assertSame([], $this->log);
 	}//end testASaveWithoutNestedObjectsOpensNoTransaction()
+
+	public function testWorkDeferredInsideTheSaveRunsOnlyAfterTheOutermostCommit(): void {
+		$transaction = new NestedSaveTransaction(db: $this->connection());
+		$noHeal = static function (): void {
+		};
+
+		$transaction->run(opens: true, heal: $noHeal, save: function () use ($transaction, $noHeal): string {
+			AfterCommitQueue::defer(function (): void {
+				$this->log[] = 'job:parent';
+			});
+			return $transaction->run(opens: false, heal: $noHeal, save: function (): string {
+				AfterCommitQueue::defer(function (): void {
+					$this->log[] = 'job:child';
+				});
+				return 'child';
+			});
+		});
+
+		$this->assertSame(['begin', 'begin', 'commit', 'commit', 'job:parent', 'job:child'], $this->log);
+		$this->assertFalse(AfterCommitQueue::isOpen());
+	}//end testWorkDeferredInsideTheSaveRunsOnlyAfterTheOutermostCommit()
+
+	public function testWorkDeferredByARolledBackSaveNeverRuns(): void {
+		$transaction = new NestedSaveTransaction(db: $this->connection());
+
+		try {
+			$transaction->run(opens: true, heal: static function (): void {
+			}, save: function (): string {
+				AfterCommitQueue::defer(function (): void {
+					$this->log[] = 'job';
+				});
+				throw new RuntimeException('later step');
+			});
+			$this->fail('The failure must reach the caller.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('later step', $e->getMessage());
+		}
+
+		$this->assertSame(['begin', 'rollback'], $this->log);
+		$this->assertFalse(AfterCommitQueue::isOpen());
+	}//end testWorkDeferredByARolledBackSaveNeverRuns()
+
+	public function testASwallowedNestedFailureDropsOnlyThatNestedObjectsWork(): void {
+		$transaction = new NestedSaveTransaction(db: $this->connection());
+		$noHeal = static function (): void {
+		};
+
+		$transaction->run(opens: true, heal: $noHeal, save: function () use ($transaction, $noHeal): string {
+			try {
+				$transaction->run(opens: false, heal: $noHeal, save: function (): string {
+					AfterCommitQueue::defer(function (): void {
+						$this->log[] = 'job:child';
+					});
+					throw new RuntimeException('storage');
+				});
+			} catch (RuntimeException $e) {
+				// The cascade logs a failing nested object and continues.
+			}
+
+			AfterCommitQueue::defer(function (): void {
+				$this->log[] = 'job:parent';
+			});
+			return 'parent';
+		});
+
+		$this->assertSame(['begin', 'begin', 'rollback', 'commit', 'job:parent'], $this->log);
+	}//end testASwallowedNestedFailureDropsOnlyThatNestedObjectsWork()
 
 	public function testWithoutAConnectionTheSaveRunsAsBefore(): void {
 		$transaction = new NestedSaveTransaction(db: null);

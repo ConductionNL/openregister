@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -124,7 +124,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @throws InvalidArgumentException When the format is unknown, unparseable, empty or too large.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function parse(string $contents, string $filename): array {
 		$extension = strtolower((string)pathinfo($filename, PATHINFO_EXTENSION));
@@ -312,7 +312,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 * @throws InvalidArgumentException When no selectielijst register and schema are configured,
 	 *                                  or the version is blank, or it is already present.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function import(array $rows, string $version, ?string $source = null): array {
 		return $this->importVersion(rows: $rows, version: new ListVersion(version: $this->namedVersion(version: $version), source: $source));
@@ -434,7 +434,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @return array<string, int> Version mapped to its row count.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function versions(): array {
 		$counts = [];
@@ -462,7 +462,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @throws InvalidArgumentException When either version holds no rows.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function diff(string $from, string $to): array {
 		$left = $this->storedRowsOf(version: $from);
@@ -553,7 +553,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @return array<string, array<string, mixed>> Category mapped to the row.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function rowsOf(string $version): array {
 		$rows = [];

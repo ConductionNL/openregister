@@ -5,7 +5,7 @@
  * template's values, as they still fit the schema, to the dialog. Values that
  * no longer fit are dropped and named.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+ * @spec openspec/specs/record-templates/spec.md
  */
 import { translate as t } from '@nextcloud/l10n'
 import { NcNoteCard, NcSelect } from '@nextcloud/vue'
@@ -84,7 +84,7 @@ export default {
 		/**
 		 * Fetch the templates for the current register and schema.
 		 *
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -97,7 +97,7 @@ export default {
 		 * Apply a chosen template: emit the values that still fit, keep the dropped ones to say which.
 		 *
 		 * @param {object|null} template The chosen template.
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 * @return {void}
 		 */
 		choose(template) {

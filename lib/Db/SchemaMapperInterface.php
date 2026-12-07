@@ -47,6 +47,21 @@ interface SchemaMapperInterface {
 	public function preloadUnfiltered(array $ids): void;
 
 	/**
+	 * Load the schemas with the given ids in one query, for find() with the organisation filter.
+	 *
+	 * A caller about to call find($id) for many ids asks this first; each of those finds is
+	 * then answered from the request's find cache. Ids the organisation filter refuses, unknown
+	 * ids, ids already cached and fewer than two ids are not read: find() treats them as before.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function preloadFiltered(array $ids): void;
+
+	/**
 	 * Finds a schema by id, with optional extension for statistics
 	 *
 	 * This method automatically resolves schema extensions. If the schema has
@@ -144,7 +159,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return Schema|null The renamed schema within the id set, or null.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema;
 

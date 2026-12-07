@@ -77,6 +77,13 @@ class AnnotationNotifier implements INotifier {
 	];
 
 	/**
+	 * Object data read for a property placeholder, keyed by register and uuid.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $objectDataCache = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IFactory        $factory L10N factory for localised subjects.
@@ -300,7 +307,7 @@ class AnnotationNotifier implements INotifier {
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	private function addDeclaredActions(NotificationPrepareRun $run, array $actions): void {
 		foreach ($actions as $action) {
@@ -472,7 +479,17 @@ class AnnotationNotifier implements INotifier {
 			schemaId: (int)$ref->schema,
 			objectData: ['uuid' => $ref->id, 'id' => $ref->id]
 		);
-		if ($owned === null || $owned === '') {
+		if ($owned !== null && $this->hasPlaceholder(url: $owned) === true) {
+			// The route names a property (planninq: /projects/{project}?task={uuid}):
+			// resolve again on the object's own data, read as the recipient.
+			$owned = $this->links->resolver->resolveUrl(
+				registerId: (int)$ref->register,
+				schemaId: (int)$ref->schema,
+				objectData: ($this->objectData(ref: $ref) + ['uuid' => $ref->id, 'id' => $ref->id])
+			);
+		}
+
+		if ($owned === null || $owned === '' || $this->hasPlaceholder(url: $owned) === true) {
 			return null;
 		}
 
@@ -482,6 +499,51 @@ class AnnotationNotifier implements INotifier {
 
 		return $this->links->urls->getAbsoluteURL($owned);
 	}//end resolveOwnedLink()
+
+	/**
+	 * Whether a resolved route still holds a `{placeholder}`.
+	 *
+	 * @param string $url The resolved route.
+	 *
+	 * @return bool True when a placeholder is left.
+	 */
+	private function hasPlaceholder(string $url): bool {
+		return preg_match('/\{[A-Za-z_][A-Za-z0-9_]*\}/', $url) === 1;
+	}//end hasPlaceholder()
+
+	/**
+	 * The object's own data, read with the recipient's rights, or [] when it cannot be read.
+	 *
+	 * Read once per object per request: a notification list can name the same object often.
+	 *
+	 * @param ObjectRef $ref The register id, schema id and object uuid.
+	 *
+	 * @return array<string,mixed> The object's properties, or [].
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
+	 */
+	private function objectData(ObjectRef $ref): array {
+		if ($this->links->objects === null) {
+			return [];
+		}
+
+		$key = $ref->register . '/' . $ref->id;
+		if (array_key_exists($key, $this->objectDataCache) === true) {
+			return $this->objectDataCache[$key];
+		}
+
+		$data = [];
+		try {
+			$found = $this->links->objects->findAcrossAllSources(identifier: $ref->id, registerIdScope: (int)$ref->register);
+			$data = $found['object']->getObject();
+		} catch (\Throwable) {
+			// Gone, or not readable for this recipient: the link falls back to Open Register's object view.
+			$data = [];
+		}
+
+		$this->objectDataCache[$key] = $data;
+		return $data;
+	}//end objectData()
 
 	/**
 	 * Attach the primary "View" action, linking where the notification links.

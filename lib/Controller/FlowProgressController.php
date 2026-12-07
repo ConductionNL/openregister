@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IRequest;
  * flow outside it answered 404 exactly like one that does not exist. Counts
  * and durations only.
  *
- * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-the-report-respects-organisations-and-shows-no-content
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-the-report-respects-organisations-and-shows-no-content
  */
 class FlowProgressController extends Controller {
 
@@ -91,8 +91,8 @@ class FlowProgressController extends Controller {
 	 *                      401 without a session; 403 without `flow.read`; 404 for a
 	 *                      flow that does not exist or is outside the active organisation.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-the-report-respects-organisations-and-shows-no-content
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-the-report-respects-organisations-and-shows-no-content
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -126,7 +126,7 @@ class FlowProgressController extends Controller {
 	 *                      400 naming a bad window parameter; 401 without a session;
 	 *                      403 without `flow.read`.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

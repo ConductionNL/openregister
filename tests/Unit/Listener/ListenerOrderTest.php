@@ -36,6 +36,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
  * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
+ * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
+ * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
  */
 class ListenerOrderTest extends TestCase {
 
@@ -58,7 +61,7 @@ class ListenerOrderTest extends TestCase {
 
 		$expected = json_decode((string) file_get_contents(__DIR__.'/fixtures/listener-order.json'), true);
 
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testEveryEventHasThePinnedListenersInOrder()
 
 	/**
@@ -107,6 +110,6 @@ class ListenerOrderTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $shared, message: 'an event with listeners in more than one registrar belongs in ListenerRegistrar');
+		$this->assertSame([], $shared, 'an event with listeners in more than one registrar belongs in ListenerRegistrar');
 	}//end testAComponentRegistrarOwnsItsEventsAlone()
 }//end class

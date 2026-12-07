@@ -73,57 +73,117 @@ The system SHALL register `"openregister"` as a valid entity type with Nextcloud
 
 ### Requirement: Tasks on Objects via CalDAV VTODO
 
-The system SHALL provide a `TaskService` that creates, reads, updates, and deletes CalDAV VTODO items linked to OpenRegister objects. Each VTODO MUST include `X-OPENREGISTER-REGISTER`, `X-OPENREGISTER-SCHEMA`, and `X-OPENREGISTER-OBJECT` custom properties, plus an RFC 9253 LINK property pointing back to the object API endpoint. Tasks MUST be stored in the user's first VTODO-supporting calendar via `OCA\DAV\CalDAV\CalDavBackend`.
+The system SHALL provide a `TaskService` that creates, reads, updates, and deletes CalDAV VTODO items linked to OpenRegister objects. Each VTODO MUST include `X-OPENREGISTER-REGISTER`, `X-OPENREGISTER-SCHEMA`, and `X-OPENREGISTER-OBJECT` custom properties, plus an RFC 9253 LINK property pointing back to the object API endpoint. Tasks MUST be stored in a VTODO-supporting calendar via `OCA\DAV\CalDAV\CalDavBackend`.
+
+VTODOs SHALL fall into two classes, distinguished by whether they carry an
+ENGINE TASK identity property:
+
+- **Standalone VTODOs** carry no engine task identity. They are user-created
+  tasks on an object, the VTODO is their store, and every behaviour in this
+  requirement applies to them unchanged.
+- **Projected VTODOs** carry an engine task identity. For these the VTODO is
+  NOT the store: the engine task record is, and `TaskService` acts as the
+  PROJECTION WRITER. Their lifecycle, assignee and outcome are governed by
+  `flow-task-projections`, not by this capability.
+
+`TaskService` SHALL refuse to create a projected VTODO through the
+object sub-resource endpoints. A projected VTODO is created only by the
+projection, so that a VTODO carrying an engine task identity always
+corresponds to a task the engine authorized into existence.
+
+Deleting a projected VTODO through this capability's endpoints SHALL NOT
+delete the engine task. The projection SHALL be restored on the next
+reconciliation, because a task is not cancelled by removing the reminder of
+it.
+
+The assignee of a task SHALL NOT be encoded in, or recovered from, the
+VTODO `DESCRIPTION`. Any assignee carried on a VTODO SHALL be a
+machine-readable identity resolvable to a Nextcloud account.
 
 #### Scenario: Create a task linked to an object
 - **GIVEN** an OpenRegister object with UUID `abc-123` in register 5, schema 12
 - **WHEN** a POST request is sent to `/api/objects/5/12/abc-123/tasks` with body `{"summary": "Review documents", "due": "2026-03-01T17:00:00Z", "priority": 1}`
-- **THEN** a VTODO MUST be created in the user's default VTODO-supporting calendar with:
+- **THEN** a VTODO MUST be created in a VTODO-supporting calendar with:
   - `X-OPENREGISTER-REGISTER:5`
   - `X-OPENREGISTER-SCHEMA:12`
   - `X-OPENREGISTER-OBJECT:abc-123`
   - `LINK;LINKREL="related";VALUE=URI:/apps/openregister/api/objects/5/12/abc-123`
   - `STATUS:NEEDS-ACTION`, `PRIORITY:1`, `SUMMARY:Review documents`, `DUE:20260301T170000Z`
+- **AND** the VTODO MUST carry no engine task identity property
 - **AND** the response MUST return HTTP 201 with the task as JSON including `id`, `uid`, `calendarId`, `summary`, `description`, `status`, `priority`, `due`, `completed`, `created`, `objectUuid`, `registerId`, `schemaId`
+- @e2e exclude covered by TaskService creation unit tests
 
 #### Scenario: List tasks for an object
 - **GIVEN** 3 VTODOs exist with `X-OPENREGISTER-OBJECT:abc-123`
 - **WHEN** a GET request is sent to `/api/objects/5/12/abc-123/tasks`
 - **THEN** the response MUST return `{"results": [...], "total": 3}` with all 3 tasks
 - **AND** each task MUST include: `id` (URI), `uid`, `calendarId`, `summary`, `description`, `status`, `priority`, `due`, `completed`, `created`, `objectUuid`, `registerId`, `schemaId`
+- @e2e exclude covered by TaskService listing unit tests
 
 #### Scenario: Update task status to completed
-- **GIVEN** a VTODO linked to object `abc-123` with status `NEEDS-ACTION`
+- **GIVEN** a standalone VTODO linked to object `abc-123` with status `NEEDS-ACTION`
 - **WHEN** a PUT request is sent with `{"status": "completed"}`
 - **THEN** the VTODO STATUS MUST be set to `COMPLETED`
 - **AND** the `COMPLETED` timestamp MUST be set to the current UTC time
 - **AND** the `X-OPENREGISTER-*` properties MUST remain unchanged
 - **AND** the response MUST return the updated task as JSON
+- @e2e exclude covered by TaskService update unit tests
 
 #### Scenario: Delete a task
-- **GIVEN** a VTODO linked to object `abc-123`
+- **GIVEN** a standalone VTODO linked to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/5/12/abc-123/tasks/{taskId}`
 - **THEN** the VTODO MUST be removed from the calendar via `CalDavBackend::deleteCalendarObject()`
 - **AND** the response MUST return `{"success": true}`
+- @e2e exclude covered by TaskService deletion unit tests
 
 #### Scenario: Task summary is required
 - **GIVEN** a POST request to create a task with empty summary
 - **WHEN** the controller validates the request
 - **THEN** the API MUST return HTTP 400 with `{"error": "Task summary is required"}`
+- @e2e exclude covered by TasksController validation unit tests
+
+#### Scenario: An engine task cannot be forged through this endpoint
+- **GIVEN** a POST request to `/api/objects/5/12/abc-123/tasks` whose payload attempts to set an engine task identity
+- **WHEN** the request is processed
+- **THEN** it MUST be refused
+- **AND** no VTODO carrying an engine task identity MUST be created
+- @e2e exclude covered by TasksController validation unit tests
+
+#### Scenario: Deleting a projected VTODO does not cancel the task
+- **GIVEN** a projected VTODO for an engine task in a non-terminal state
+- **WHEN** it is deleted through this capability's endpoint
+- **THEN** the engine task MUST remain in its current state
+- **AND** the projection MUST be restored on the next reconciliation
+- @e2e exclude covered by projection-reconciliation unit tests
 
 ### Requirement: Task Status Mapping
 
 The system SHALL map CalDAV VTODO STATUS values to lowercase JSON strings for consistent API responses. The mapping MUST be bidirectional: incoming status values from the API MUST be converted to uppercase for CalDAV storage.
 
+For a PROJECTED VTODO the wire mapping above still applies, but the VTODO
+status is not the task's state. The system SHALL publish one mapping between
+the engine task's lifecycle states and the four VTODO status values, and
+SHALL apply that mapping in both directions: rendering the projection, and
+interpreting a write-back.
+
+The engine lifecycle has more states than the VTODO vocabulary can express,
+so the mapping SHALL be lossy in the render direction and SHALL NOT be lossy
+in the interpret direction: a VTODO status SHALL map to a REQUESTED
+TRANSITION rather than to a state, and a status that names no legal
+transition from the task's current state SHALL be refused rather than
+applied.
+
 #### Scenario: Status normalization on read
 - **GIVEN** a VTODO with `STATUS:NEEDS-ACTION`
 - **WHEN** the task is returned via the API
 - **THEN** the `status` field MUST be `"needs-action"`
+- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: Status normalization on write
 - **GIVEN** an API request with `{"status": "in-process"}`
 - **WHEN** the task is updated
 - **THEN** the VTODO STATUS MUST be set to `IN-PROCESS`
+- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: Complete status mapping table
 - **GIVEN** the following CalDAV STATUS values
@@ -132,26 +192,69 @@ The system SHALL map CalDAV VTODO STATUS values to lowercase JSON strings for co
   - `IN-PROCESS` to/from `"in-process"`
   - `COMPLETED` to/from `"completed"`
   - `CANCELLED` to/from `"cancelled"`
+- @e2e exclude covered by status-mapping unit tests
+
+#### Scenario: A VTODO status maps to a transition, not to a state
+- **GIVEN** a projected VTODO whose engine task is in a state from which the requested transition is not legal
+- **WHEN** its status is changed in a calendar client
+- **THEN** the change MUST be refused
+- **AND** the engine task's state MUST NOT be set directly from the VTODO status
+- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: Calendar Selection for Tasks
 
-The system SHALL determine which CalDAV calendar to use by finding the user's first calendar that supports VTODO components. The `TaskService::findUserCalendar()` method MUST check the `supported-calendar-component-set` property on each calendar and handle object, string, and iterable component sets.
+The system SHALL determine which CalDAV calendar to use by finding a calendar that supports VTODO components, checking the `supported-calendar-component-set` property on each calendar and handling object, string, and iterable component sets.
+
+The OWNER of the calendar SHALL depend on the class of task:
+
+- For a **standalone** task created through the object sub-resource
+  endpoints, the calendar SHALL be the SESSION USER's first VTODO-supporting
+  calendar.
+- For a **projected** task, the calendar SHALL be the ASSIGNEE's first
+  VTODO-supporting calendar. A projection SHALL NOT be written into the
+  calendar of whoever happened to trigger the transition — the assignee owes
+  the work, and it is their calendar the reminder belongs in.
+
+A task with no resolved individual assignee SHALL NOT be projected into any
+calendar.
+
+Absence of a VTODO-supporting calendar SHALL be an error for a standalone
+task and SHALL NOT be an error for a projection: the projection SHALL be
+skipped and logged, and the task SHALL remain fully usable through every
+other surface.
 
 #### Scenario: Use first VTODO-supporting calendar
 - **GIVEN** the user has calendars `personal` (VEVENT+VTODO) and `birthdays` (VEVENT only)
-- **WHEN** tasks are created or listed
+- **WHEN** a standalone task is created or listed
 - **THEN** the service MUST use the `personal` calendar
+- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: No VTODO-supporting calendar available
 - **GIVEN** the user has no calendars that support VTODO
-- **WHEN** a task operation is attempted
+- **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No VTODO-supporting calendar found for user {uid}"`
 - **AND** the controller MUST return HTTP 500
+- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: No user logged in
 - **GIVEN** no user session is active
-- **WHEN** a task operation is attempted
+- **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No user logged in"`
+- @e2e exclude covered by calendar-selection unit tests
+
+#### Scenario: A projection targets the assignee's calendar
+- **GIVEN** an engine task assigned to a user, transitioned by a different user
+- **WHEN** the projection runs
+- **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
+- **AND** the transitioning user's calendar MUST NOT receive it
+- @e2e exclude covered by projection unit tests
+
+#### Scenario: A missing calendar skips the projection, not the task
+- **GIVEN** an assignee with no VTODO-supporting calendar
+- **WHEN** a task is assigned to them
+- **THEN** the assignment MUST succeed
+- **AND** the skipped projection MUST be logged naming the task
+- @e2e exclude covered by projection failure-isolation unit tests
 
 ### Requirement: File Attachments on Objects
 
@@ -407,23 +510,53 @@ The system SHALL provide an endpoint that returns a combined, chronologically or
 
 ### Requirement: Task Compatibility with Nextcloud Tasks App
 
-Tasks created through OpenRegister MUST be fully compatible with Nextcloud's Tasks app. The `X-OPENREGISTER-*` custom properties MUST NOT break standard CalDAV clients, which ignore unknown X- properties per RFC 5545. Users MUST be able to view and edit OpenRegister-linked tasks in the Nextcloud Tasks app.
+Tasks created through OpenRegister MUST be fully compatible with Nextcloud's Tasks app. The `X-OPENREGISTER-*` custom properties MUST NOT break standard CalDAV clients, which ignore unknown X- properties per RFC 5545. Users MUST be able to view OpenRegister-linked tasks in the Nextcloud Tasks app.
+
+For a **standalone** VTODO, editing it in the Tasks app SHALL change the
+task, because the VTODO is the store.
+
+For a **projected** VTODO, editing it in the Tasks app SHALL be treated as a
+REQUEST against the engine task. Completing it SHALL request the
+corresponding lifecycle verb; any edit that names no lifecycle verb SHALL
+leave the engine task unchanged and SHALL be overwritten by the next
+projection render. An edit that is refused SHALL NOT be left standing in the
+calendar.
+
+A projected VTODO SHALL carry a `URL` property deep-linking to the engine
+task's own form, so that a person who opens it in a task client can reach
+the surface that can actually answer it.
 
 #### Scenario: Task visible in Nextcloud Tasks app
 - **GIVEN** a task created via OpenRegister's API on object `abc-123`
 - **WHEN** the user opens the Nextcloud Tasks app
 - **THEN** the task MUST appear in the user's calendar with its summary, due date, priority, and status
+- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: Task edited in Nextcloud Tasks app
-- **GIVEN** a task linked to object `abc-123` is edited in the Nextcloud Tasks app (e.g., status changed to completed)
+- **GIVEN** a STANDALONE task linked to object `abc-123` is edited in the Nextcloud Tasks app (e.g., status changed to completed)
 - **WHEN** the task is queried via OpenRegister's API
 - **THEN** the updated status MUST be reflected in the API response
 - **AND** the `X-OPENREGISTER-*` linking properties MUST remain intact
+- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: X-properties ignored by third-party CalDAV clients
 - **GIVEN** a third-party CalDAV client syncs the user's calendar
 - **WHEN** it encounters `X-OPENREGISTER-REGISTER`, `X-OPENREGISTER-SCHEMA`, `X-OPENREGISTER-OBJECT`
 - **THEN** the client MUST ignore these properties per RFC 5545 section 3.8.8.2 (non-standard properties)
+- @e2e exclude covered by CalDAV round-trip unit tests
+
+#### Scenario: Projected task edited in Nextcloud Tasks app
+- **GIVEN** a projected VTODO for an engine task assigned to the acting user
+- **WHEN** the user marks it completed in the Tasks app
+- **THEN** the engine task MUST be completed through its authorized lifecycle verb
+- **AND** the projection MUST be re-rendered to match the resulting state
+- @e2e completing the projected VTODO completes the engine task
+
+#### Scenario: A projected task links to its form
+- **GIVEN** a projected VTODO opened in a task client
+- **WHEN** its `URL` property is followed
+- **THEN** it MUST resolve to the engine task's form
+- @e2e an assigned task appears in the assignee's calendar and links back
 
 ### Requirement: Task Query Performance
 
@@ -472,32 +605,55 @@ All interaction endpoints SHALL follow a consistent sub-resource pattern under t
 
 ### Requirement: User-Wide Task Aggregate Endpoint
 
-The system MUST expose a user-wide task aggregate endpoint that returns every
-CalDAV VTODO belonging to the current session user across all of their
-VTODO-supporting calendars, independent of any single object. `TasksController::allUserTasks()`
-MUST resolve the calendar set from the session user (`IUserSession`), never from
-a request parameter, so the endpoint cannot be used to read another user's tasks.
-It MUST accept optional `status`, `assignee`, and pagination (`_limit`/`limit`
-capped at 200, `_offset`/`offset`) filters, where `assignee` is a free-text
-filter applied within the caller's own task list and is NOT an identity claim.
-On error it MUST return HTTP 500 with an `error` message.
+The system MUST expose a user-wide task aggregate endpoint that returns the
+tasks the current session user owes, independent of any single object.
+
+The aggregate SHALL be answered from the engine task inbox, not by walking
+the user's calendars. It MUST resolve the caller from the session
+(`IUserSession`), never from a request parameter, so the endpoint cannot be
+used to read another user's tasks. Visibility MUST be enforced in the query:
+the response MUST contain only tasks the caller may see, and the reported
+total MUST NOT reveal the existence of tasks it excludes.
+
+Filtering, sorting, pagination and the total MUST be performed by the query.
+Filtering the aggregate in the application layer after retrieval is
+forbidden: it silently drops rows outside the retrieved page and reports a
+total that does not match the filter.
+
+It MUST accept optional state, derived-overdue and pagination
+(`_limit`/`limit` capped at 200, `_offset`/`offset`) filters. `assignee`
+SHALL NO LONGER be accepted as a free-text filter over description prose; a
+task's assignee is a resolved identity, and the aggregate is already scoped
+to the caller. On error it MUST return HTTP 500 with an `error` message.
 
 #### Scenario: List all of the current user's tasks
-- **GIVEN** an authenticated user with VTODOs spread across multiple calendars
+- **GIVEN** an authenticated user with engine tasks assigned to them and pooled to their groups
 - **WHEN** a GET request is sent to `/api/tasks`
-- **THEN** `TasksController::allUserTasks()` MUST return the aggregate via `TaskService::getAllUserTasks()` resolved from `IUserSession::getUser()->getUID()`
+- **THEN** the response MUST list those tasks, resolved from `IUserSession::getUser()->getUID()`
 - **AND** the response MUST NOT depend on any object register/schema/id
+- **AND** no CalDAV calendar MUST be enumerated to produce it
+- @e2e the user-wide task aggregate lists engine tasks
 
 #### Scenario: Filter the aggregate by status and assignee
-- **GIVEN** a GET request to `/api/tasks?status=needs-action&assignee=jan`
+- **GIVEN** a GET request to `/api/tasks?status=active&assignee=jan`
 - **WHEN** the controller reads the parameters
-- **THEN** `status` and `assignee` MUST be forwarded to `TaskService::getAllUserTasks()`
-- **AND** `assignee` MUST be applied as a free-text filter within the caller's own task list, not as an identity claim
+- **THEN** the lifecycle state filter MUST be applied by the inbox query
+- **AND** the reported total MUST be the total matching the filter, not the number of rows returned
+- **AND** `assignee` MUST NOT be honoured as a filter: the aggregate is already scoped to the caller, and a free-text assignee filter over description prose no longer exists
+- @e2e exclude covered by TasksController unit tests
 
 #### Scenario: Aggregate pagination caps the limit
 - **GIVEN** a GET request to `/api/tasks?_limit=500`
 - **WHEN** the controller computes the limit
 - **THEN** the effective limit MUST be capped at 200
+- @e2e exclude covered by TasksController unit tests
+
+#### Scenario: The aggregate does not leak another user's tasks
+- **GIVEN** a GET request to `/api/tasks` carrying a parameter naming another user
+- **WHEN** the request is processed
+- **THEN** the response MUST contain only the session user's visible tasks
+- **AND** the reported total MUST NOT include tasks the caller may not see
+- @e2e exclude covered by TasksController authorization unit tests
 
 ### Requirement: Deck Card Linkage on Objects
 
@@ -897,6 +1053,334 @@ note, and `replyCount`.
 - **GIVEN** the question and its reply from the first scenario
 - **WHEN** the colleague deletes the question
 - **THEN** the reply is still listed, with `parentDeleted` true
+
+### Requirement: A timeline entry may be for named groups only
+
+A note or timeline entry SHALL accept `audienceGroups`, a list of Nextcloud
+group ids. An entry with a non-empty list SHALL be internal, and a request
+that also sets `visibility` to `public` SHALL be refused with 400. Only a
+user with `update` on the object SHALL set or change the list, and a change
+SHALL write an audit entry on the object with both lists. Every read path,
+meaning the notes list, a single note, the merged activity feed, exports,
+search and notifications about the entry, SHALL serve the entry only to a
+reader who is a member of one of the groups. Instance admin SHALL NOT count
+as membership. An entry served to nobody SHALL NOT be counted in a badge or
+a total.
+
+#### Scenario: a custodian reads an entry for the custodian group
+
+- **GIVEN** an entry on a case with `audienceGroups: ["vertrouwenspersonen"]`
+- **WHEN** a member of `vertrouwenspersonen` with read on the case opens its timeline
+- **THEN** the entry is listed
+
+#### Scenario: a handler does not see it, nor count it
+
+- **GIVEN** the same entry and a handler with read on the case who is not in `vertrouwenspersonen`
+- **WHEN** the handler opens the timeline, the notes list, the feed export or the tab badge
+- **THEN** the entry is in none of them and no count includes it
+
+#### Scenario: an entry for named groups cannot be public
+
+- **GIVEN** a request that writes a note with `audienceGroups` and `visibility: public`
+- **WHEN** it is sent
+- **THEN** the response is 400 and nothing is written
+- @e2e exclude {validation, covered by unit tests when built}
+
+### Requirement: A timeline entry has a kind that declares its own fields and follow-up (REQ-TER-001)
+
+A timeline entry MAY carry a declared kind. A kind SHALL declare its own
+properties, validated the way object properties are validated, and MAY
+declare that entries of that kind carry a follow-up state of open or done
+with who closed it and when. An entry with no kind SHALL behave as a plain
+note.
+
+#### Scenario: a contact moment carries a channel and a direction
+
+- **GIVEN** a kind `contactmoment` declaring `channel` and `direction`
+- **WHEN** an entry of that kind is written with both values
+- **THEN** reading the entry returns them, validated
+
+#### Scenario: a callback is open until somebody closes it
+
+- **GIVEN** a kind declaring a follow-up state
+- **WHEN** an entry of that kind is created and later closed
+- **THEN** the entry reads done, with the closer and the time
+
+#### Scenario: an entry with no kind is unchanged
+
+- **GIVEN** a note written with no kind
+- **WHEN** it is read
+- **THEN** it behaves exactly as before this change
+
+### Requirement: An entry is pinned, and the inbound source is kept (REQ-TER-002)
+
+An authorised user SHALL be able to pin an entry, which SHALL sort first
+on the timeline and SHALL name who pinned it. For an entry created from an
+inbound message, the raw source and its headers SHALL be stored beside the
+rendered entry and SHALL be readable by anyone who may read the entry. The
+detected language of an inbound message SHALL be recorded on the entry.
+
+#### Scenario: four entries out of three hundred are found first
+
+- **GIVEN** a timeline of three hundred entries with four pinned
+- **WHEN** it is read
+- **THEN** the four come first, each naming who pinned it
+
+#### Scenario: a disputed arrival date is settled by the headers
+
+- **GIVEN** an entry created from an inbound e-mail
+- **WHEN** a reader who may read the entry asks for the source
+- **THEN** the raw message with its headers is returned
+
+#### Scenario: the arrival language is on the entry
+
+- **GIVEN** an inbound message written in Polish
+- **WHEN** the entry is read
+- **THEN** the detected language is recorded on it
+- @e2e exclude {detection library, covered by unit tests}
+
+### Requirement: An administered reference pattern links a short code from any text (REQ-TER-003)
+
+An administrator SHALL be able to declare a reference pattern and the
+target it resolves to. Text on an object matching a declared pattern SHALL
+render as a link to that target, and SHALL record a reference on both the
+writing object and the referenced one. Removing the text SHALL remove the
+reference.
+
+#### Scenario: a case number written in a sentence becomes a link
+
+- **GIVEN** a declared pattern for case numbers
+- **WHEN** a note reads "zie Z-2026-0044"
+- **THEN** the code renders as a link and both objects hold the reference
+
+#### Scenario: an undeclared pattern changes nothing
+
+- **GIVEN** an instance declaring no pattern
+- **WHEN** a note holds a code-shaped string
+- **THEN** it renders as plain text
+- @e2e exclude {asserts the absence of instance-wide configuration, which a shared CI instance where other specs declare patterns cannot provide; covered by ReferenceServiceTest::testAnInstanceThatDeclaresNoPatternChangesNothing}
+
+### Requirement: A note reaches related objects, and canned text is administered (REQ-TER-004)
+
+An author SHALL be able to write one note onto several related objects at
+once: one author, one text, an entry on each, each linked to the others.
+Canned text blocks SHALL be administered, scoped to a register, a schema or
+a group, and insertable into an entry with the same variable substitution
+message templates use.
+
+#### Scenario: one afstemmingsverslag on two cases
+
+- **GIVEN** two related objects
+- **WHEN** one note is written to both
+- **THEN** each holds an entry with the same text, and each names the other
+
+#### Scenario: a standard answer is inserted, not retyped
+
+- **GIVEN** an administered canned text block scoped to a schema
+- **WHEN** a handler inserts it into an entry on an object of that schema
+- **THEN** the text appears with its variables substituted
+
+### Requirement: A mention subscribes the mentioned principal (REQ-TER-005)
+
+Naming a principal in an entry SHALL notify them and SHALL add them as a
+watcher of the object through the watcher primitive. A principal who may
+not read the object SHALL NOT be subscribed and SHALL NOT be notified.
+
+#### Scenario: the jurist is pulled in and stays in
+
+- **GIVEN** a handler naming a colleague in a note
+- **WHEN** the note is saved
+- **THEN** the colleague is notified and is a watcher of the object
+
+#### Scenario: a mention cannot grant access
+
+- **GIVEN** a principal who may not read the object
+- **WHEN** they are named in an entry
+- **THEN** they are neither notified nor subscribed
+
+### Requirement: Each claiming app has its own comments entity collection (REQ-PCE-001)
+
+For each app that claims a (register, schema) pair, the system SHALL
+register a comments entity collection named for that app, from the same
+listener that registers `openregister`, with a validation closure that
+accepts only objects of that app's claimed pairs. The `openregister`
+collection SHALL stay registered, and comments stored under it SHALL keep
+resolving.
+
+#### Scenario: a comment on a zaak is filed under the zaak app
+
+- **GIVEN** an app claiming a register and schema
+- **WHEN** a comment is created on one of its objects through its collection
+- **THEN** it is accepted and attributed to that app
+
+#### Scenario: a foreign object is refused by an app's collection
+
+- **GIVEN** the same collection
+- **WHEN** a comment names an object outside that app's claimed pairs
+- **THEN** the validation closure refuses it
+
+#### Scenario: existing comments still resolve
+
+- **GIVEN** comments stored under the `openregister` collection
+- **WHEN** they are read
+- **THEN** they resolve as before
+
+### Requirement: A collection carries a display name and does not change visibility (REQ-PCE-002)
+
+Each registered collection SHALL carry a display name and an icon for
+platform surfaces that list comment sources. A comment's readability SHALL
+remain exactly the readability of the object it is on, whichever
+collection it was filed under.
+
+#### Scenario: the source is named for a person, not for a machine
+
+- **GIVEN** a platform surface listing comment sources
+- **WHEN** it renders an app's collection
+- **THEN** the app's display name and icon are shown
+
+#### Scenario: the collection grants nothing
+
+- **GIVEN** a user who may not read an object
+- **WHEN** they read comments through that app's collection
+- **THEN** they see none
+
+### Requirement: The record page shows one Follow control
+
+OpenRegister's record page SHALL show, beside the record's title, one Follow control bound to `@self.watching`, with a notifications switch bound to `@self.watchNotify`, the follower count from `@self.watcherCount`, and no star. It SHALL call `PUT .../watch` (with `{"notify": bool}`) or `DELETE .../watch` for the current user, and SHALL revert the control with the server's message when the call fails.
+
+#### Scenario: a user follows a record quietly from its page
+
+- **GIVEN** a record the user may read and does not follow
+- **WHEN** the user clicks Follow and then turns notifications off
+- **THEN** `PUT .../watch` is sent with `{"notify": false}`, the control shows following without notifications, and a reload of the page still shows that
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/record-star-follow-and-unread.spec.ts}
+
+#### Scenario: a failed follow does not pretend
+
+- **GIVEN** a record the user may read
+- **WHEN** the user clicks Follow and the watch route answers with an error
+- **THEN** the toggle returns to not following and the page shows the server's message
+- @e2e exclude {specified only; covered by the component test of the toggle with a failing request}
+
+#### Scenario: following a record whose schema notifies nobody says so
+
+- **GIVEN** a record whose schema has no notification rule that targets watchers
+- **WHEN** the user hovers the Follow toggle
+- **THEN** the toggle says that following adds the record to the Following list and sends no change notifications
+- @e2e exclude {covered by `recordFollow.spec.js` and `ObjectDetails.follow.spec.js` (task 2.1, D-4)}
+
+### Requirement: The Tables page filters on following and recent
+
+The Tables page SHALL offer quick filters Following and Recent that add `_watching=true` and `_recent=true` to the list query, combined with every other filter on the page, and SHALL show a follow column the user can toggle per row. It SHALL NOT offer a separate Favourites filter. While Recent is on, the list SHALL keep the order the lens returns.
+
+#### Scenario: the open requests I follow
+
+- **GIVEN** a user who follows three records of a schema, two of them with status `open` and one of those quietly
+- **WHEN** the user filters the Tables page on that schema with status `open` and turns on Following
+- **THEN** the list shows exactly those two records and the total says 2
+- @e2e exclude {specified only; task 3.1 covers it}
+
+### Requirement: The record read says whether the reader may change who follows it
+
+When a read or list asks for `_extend=@self.can`, `@self.can` SHALL carry `manage` next to `update`: true exactly when the caller may change another user's following (the owner or an administrator, decided by the same `ObjectScopeResolver::admitsUnconditionally` call `WatcherService::requireManage` makes), never derived from the schema's RBAC rules (ADR-010 Rule 4), and false when the decision cannot be taken.
+
+#### Scenario: the owner may add a colleague
+
+- **GIVEN** a record owned by `annemarie`
+- **WHEN** `annemarie` reads it with `_extend=@self.can`
+- **THEN** `@self.can` is `{"update": true, "manage": true}`
+- @e2e exclude {backend marker; covered by a unit test on RenderObject and the Newman request in task 1.3}
+
+#### Scenario: an editor who does not own the record may not
+
+- **GIVEN** a record owned by `annemarie` that `jan` may update through the schema's RBAC rules
+- **WHEN** `jan` reads it with `_extend=@self.can`
+- **THEN** `@self.can.update` is true and `@self.can.manage` is false
+- **AND** `PUT .../watchers/piet` by `jan` answers 403
+- @e2e exclude {backend marker; covered by a unit test that runs the marker and the endpoint against one fixture}
+
+#### Scenario: no extend, no marker
+
+- **GIVEN** any record
+- **WHEN** it is read without `_extend=@self.can`
+- **THEN** the response carries no `@self.can`
+- @e2e exclude {backend marker; covered by a unit test on RenderObject}
+
+### Requirement: A note carries a visibility, internal by default
+
+A note SHALL accept `visibility` of `internal` or `public` on create and
+update, defaulting to `internal` and reading as `internal` when absent. Only
+a user with `update` on the object SHALL set or change it, and a change SHALL
+write an audit entry on the object naming the note and both values.
+
+#### Scenario: a note written without the flag is internal
+
+- **GIVEN** a note created with only a message
+- **WHEN** it is read
+- **THEN** `visibility` is `internal`
+- @e2e exclude {default, covered by NoteService unit tests}
+
+#### Scenario: making a note public is audited
+
+- **GIVEN** an internal note and a user with `update`
+- **WHEN** the user sets `visibility` to `public`
+- **THEN** the object's audit trail gains an entry naming the note, `internal` and `public`
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/timeline-visibility.spec.ts when the toggle ships}
+
+#### Scenario: a reader cannot flip the flag
+
+- **GIVEN** a user with `read` but not `update` on the object
+- **WHEN** the user tries to set `visibility`
+- **THEN** the response is 403 and the note is unchanged
+- @e2e exclude {RBAC guard, covered by unit tests}
+
+### Requirement: Notes accept a bounded Markdown subset rendered sanitised
+
+A note SHALL accept a Markdown subset (headings, emphasis, lists, links),
+SHALL be stored as Markdown, and SHALL be rendered through a sanitiser so
+that raw HTML is escaped. When the Nextcloud Text app is present the leaf
+SHALL offer its editor; otherwise a Markdown textarea.
+
+#### Scenario: a heading renders and a script tag does not
+
+- **GIVEN** a note whose body is `# Contact\n<script>x()</script>`
+- **WHEN** the note is rendered on the object
+- **THEN** the heading "Contact" renders as a heading and the script tag appears as escaped text
+- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/notes-leaf-lock.spec.ts when the leaf ships}
+
+### Requirement: A note can be locked and a locked note is immutable
+
+The author of a note, or a user with `manage` on the object, SHALL be able
+to lock it. A locked note SHALL refuse edit and delete for every user with
+status 423, SHALL display who locked it and when, and SHALL NOT be
+unlockable. Locking SHALL write an audit entry on the object.
+
+#### Scenario: an edit on a locked note is refused
+
+- **GIVEN** a note locked by its author
+- **WHEN** an admin tries to edit its body
+- **THEN** the request is refused with 423 and the body is unchanged
+- @e2e exclude {the guard is covered by unit tests on NoteService}
+
+#### Scenario: a reader cannot lock
+
+- **GIVEN** a user with read scope on the object who did not write the note
+- **WHEN** they try to lock it
+- **THEN** the request is refused with 403
+- @e2e exclude {authorization is covered by unit tests on NoteService}
+
+### Requirement: An object's notes export as a journal sheet
+
+The system SHALL export every note of one object, in chronological order,
+with author, time and lock state, as a PDF through the existing PDF export
+format and as Markdown.
+
+#### Scenario: the sheet lists notes in order with their lock state
+
+- **GIVEN** an object with three notes of which the second is locked
+- **WHEN** the journal sheet is exported as Markdown
+- **THEN** the document lists the three notes in chronological order and marks the second as locked with the locker's name
+- @e2e exclude {export contents are covered by unit tests on the exporter}
 
 ## Non-Functional Requirements
 

@@ -21,12 +21,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -36,6 +36,11 @@ use OCA\OpenRegister\Db\ConfigurationDraftSet;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSeedService;
+use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
+use OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent;
+use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderInterface;
+use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
@@ -163,4 +168,72 @@ final class ConfigurationSeedServiceTest extends TestCase {
 		$this->assertSame([], $answer['seeded']);
 		$this->assertSame('this instance already sets every default, so nothing was staged', $answer['message']);
 	}//end testASeedThatStagesNothingSaysSoRatherThanReportingSuccess()
-}//end class
+	/**
+	 * A registry the dossiq app fills through the registration event.
+	 *
+	 * @return SeedActionProviderRegistry The registry.
+	 */
+	private function providers(): SeedActionProviderRegistry {
+		$provider = new class () implements SeedActionProviderInterface {
+			public function getId(): string {
+				return 'dossiq';
+			}
+
+			public function getLabel(): string {
+				return 'Dossiq case types';
+			}
+
+			public function seedEntries(): array {
+				return [
+					['layer' => ConfigurationLayer::INSTANCE, 'layerRef' => null, 'configKey' => 'dossiq.defaultTermDays', 'value' => 42],
+					['layer' => ConfigurationLayer::REGISTER, 'layerRef' => 'zaken', 'configKey' => 'dossiq.caseTypes', 'value' => ['bezwaar', 'melding']],
+					['layer' => ConfigurationLayer::INSTANCE, 'layerRef' => null, 'configKey' => 'dossiq.already', 'value' => true],
+					['layer' => ConfigurationLayer::REGISTER, 'layerRef' => null, 'configKey' => 'dossiq.noRef', 'value' => 1],
+					['layer' => 'galaxy', 'layerRef' => null, 'configKey' => 'dossiq.badLayer', 'value' => 1],
+				];
+			}
+		};
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterSeedActionProvidersEvent $event) use ($provider): void {
+				$event->registerProvider($provider);
+			}
+		);
+
+		return new SeedActionProviderRegistry($dispatcher);
+	}//end providers()
+
+	public function testALeafAppsSeedIsStagedAsDraftsAndWhatIsSetIsSkipped(): void {
+		$store = $this->store(alreadySet: ['dossiq.already']);
+		$store->expects($this->never())->method('write');
+		$service = new ConfigurationSeedService($this->drafts(), $store, $this->settings(), $this->providers());
+
+		$answer = $service->seedFrom(providerId: 'dossiq');
+
+		$this->assertSame(['dossiq.defaultTermDays', 'dossiq.caseTypes'], array_column($answer['seeded'], 'key'));
+		$this->assertSame(['layer' => 'register', 'ref' => 'zaken', 'value' => ['bezwaar', 'melding']], $this->staged['dossiq.caseTypes']);
+		$this->assertSame(['layer' => 'instance', 'ref' => null, 'value' => 42], $this->staged['dossiq.defaultTermDays']);
+		$this->assertSame(['dossiq.already', 'dossiq.noRef', 'dossiq.badLayer'], array_column($answer['skipped'], 'key'));
+		$this->assertSame('this instance already sets it', $answer['skipped'][0]['reason']);
+		$this->assertArrayNotHasKey('dossiq.already', $this->staged);
+	}
+
+	public function testAnUnknownProviderIsANotFoundRefusal(): void {
+		$service = new ConfigurationSeedService($this->drafts(), $this->store(), $this->settings(), $this->providers());
+
+		try {
+			$service->seedFrom(providerId: 'nobody');
+			$this->fail('an unknown provider was seeded');
+		} catch (DeploymentRefusedException $e) {
+			$this->assertSame(404, $e->getStatusCode());
+			$this->assertStringContainsString('nobody', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->staged);
+	}
+
+	public function testWithoutTheRegistryNoProviderExists(): void {
+		$this->expectException(DeploymentRefusedException::class);
+		(new ConfigurationSeedService($this->drafts(), $this->store(), $this->settings()))->seedFrom(providerId: 'dossiq');
+	}
+}

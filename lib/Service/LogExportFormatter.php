@@ -110,7 +110,7 @@ final class LogExportFormatter {
 	 *
 	 * @return array{setting: string, diff: string}|null The columns.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
 	 */
 	private static function settingColumns(mixed $logData): ?array {
 		if (is_array($logData) === false) {

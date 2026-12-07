@@ -393,7 +393,66 @@ The system MUST cache frequently evaluated permission data to avoid repeated dat
 - **AND** each schema's RBAC groups MUST be reused when generating path operations without re-extraction
 
 ### Requirement: Multi-Tenancy Integration with Scopes
-RBAC scopes MUST integrate with the multi-tenancy system so that organisation-based data isolation works alongside group-based access control. A conditional rule keeps the organisation filter unless it crosses organisations. A rule whose match pins `_organisation` to the caller's organisation (a token or `{"$eq": token}`) admits only that organisation's rows by itself, so it neither lifts nor keeps the filter. A rule crosses organisations when it binds a field other than `_organisation` to the caller's organisation (the bare `$organisation`, `$activeOrganisation` or `.uuid` token, or `{"$eq": <token>}`) or to the caller's membership (`$memberOf`), or when it declares `"crossOrganisation": true`. Any other match, such as a case type, a status or the caller's uid, selects rows inside the caller's organisation. The filter is lifted only when the caller holds at least one crossing rule and no conditional or `authenticated` rule that stays inside the organisation, because the RBAC predicate ORs every rule the caller holds. A simple group rule the caller holds still reads every row. A conditional `public` read rule (`{"group": "public", "match": {...}}`) that a signed-in, non-admin caller qualifies for (public inheritance on) widens the organisation filter by the rows it admits instead of lifting the filter: the caller reads those rows in every organisation and the rows of their other rules only in their own. An unconditional `public` rule, an anonymous caller and an admin read as before. The aggregation fast path cannot render that branch and falls back to the list. Every read path (list, union search, facets, count, aggregation, export and the single-object read) takes this decision from `MagicRbacHandler::hasConditionalRulesBypassingMultitenancy()`.
+RBAC scopes MUST integrate with the multi-tenancy system so that organisation-based data isolation works alongside group-based access control. OpenRegister owns this boundary: apps MUST NOT re-implement tenancy checks. Every read rule MUST keep the caller's organisation filter unless the rule declares `"crossOrganisation": true`. This holds for plain group rules, `authenticated`, user rules, conditional rules and `public` rules. A plain string rule cannot carry the marker; an author writes it as an object (`{"group": "hr", "crossOrganisation": true}`). A `crossOrganisation` value other than the boolean `true` MUST NOT take a rule across organisations.
+
+For a signed-in, non-admin caller, the organisation filter MUST be widened by the match of every marked read rule the caller holds: the caller reads the rows a marked rule admits in every organisation, and the rows of their other rules only in their own. A marked rule the caller holds with no match reads every row, so the filter MUST be lifted. A caller holds a rule by the same qualification the RBAC filter applies (a named group, `authenticated`, `public` with public inheritance, or the named user). Only a schema with an authorization block of its own has marked rules; the block is read resolved, so expanded roles and compiled department matrix rules count. A register's rules MUST NOT take a caller across organisations.
+
+An admin, an explicit `_multi=true`, a caller holding per-object grants and an anonymous caller read as before: an admin reads every organisation, `_multi=true` keeps the strict filter with no cross-organisation branch, a per-object grant keeps the tenant edge, and a `public` rule (marked or not) lifts the filter for an anonymous caller. Rows with no organisation that the register cascade admits and shared master data holders are unchanged. Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST take this decision from `MagicRbacHandler`; the aggregation fast path cannot render a cross-organisation branch and falls back to the list.
+
+#### Scenario: A plain group rule keeps the organisation filter
+- **GIVEN** schema `client-organisation` has RBAC: `{ "read": ["hr", "coordinators"] }`
+- **AND** user `ann` is in `hr` with active organisation `school-a`
+- **AND** a client organisation row belongs to `school-b`
+- **WHEN** `ann` lists the schema, counts it, or reads that row by id
+- **THEN** the `school-b` row MUST NOT be returned
+- @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the union search, the single-object query and the aggregation decision}
+
+#### Scenario: A marked plain group rule reads every organisation
+- **GIVEN** schema `sector` has RBAC: `{ "read": [{ "group": "vng-raadpleger", "crossOrganisation": true }] }`
+- **WHEN** a member of `vng-raadpleger` in `org-1` lists the schema
+- **THEN** the organisation filter MUST be lifted and rows of every organisation MUST be returned
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: A rule that binds a field to the caller's organisation stays inside it unless marked
+- **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" } }` without the marker
+- **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
+- **THEN** only `org-1`'s usages whose `provider` is `org-1` MUST be returned
+- **AND** with `"crossOrganisation": true` on that rule, usages of other organisations whose `provider` is `org-1` MUST be returned as well
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: A marked conditional rule widens the filter by its own rows only
+- **GIVEN** schema `case` has `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }` and `{ "group": "team-toezicht", "match": { "caseType": "ct-permit" } }`
+- **AND** user `femke` in `org-1` is in both groups
+- **WHEN** `femke` lists cases, counts them, or reads one by id
+- **THEN** `ct-national` cases of every organisation MUST be returned
+- **AND** `ct-permit` cases of other organisations MUST NOT be returned
+- @e2e exclude {covered by PHPUnit on the SQL list, the union search and the single-object query}
+
+#### Scenario: A public rule crosses for signed-in callers only when marked
+- **GIVEN** schema `publication` has `{ "group": "public", "match": { "publicationDate": { "$lte": "$now" } } }` and public inheritance on
+- **WHEN** a signed-in, non-admin user in `org-1` lists publications
+- **THEN** only `org-1`'s published rows MUST be returned
+- **AND** with `"crossOrganisation": true` on that rule, the published rows of every organisation MUST be returned, and the user's other rules MUST still read only `org-1`
+- **AND** an anonymous caller MUST read the published rows of every organisation in both cases
+- @e2e exclude {covered by PHPUnit on the SQL list and the union search}
+
+#### Scenario: An authenticated rule keeps the organisation filter
+- **GIVEN** schema `feedback` has `{ "read": ["authenticated"] }`
+- **WHEN** a signed-in user in `org-1` lists feedback
+- **THEN** only `org-1`'s rows MUST be returned
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: An explicit _multi keeps the strict filter
+- **GIVEN** a caller who holds a marked rule
+- **WHEN** they list with `_multi=true`
+- **THEN** only their own organisations' rows MUST be returned
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: Admin users see all organisations
+- **GIVEN** a user in the `admin` group
+- **WHEN** they query any register
+- **THEN** `MagicRbacHandler::applyRbacFilters()` MUST return without filtering (admin bypass)
+- **AND** multi-tenancy filtering MUST also be bypassed for admin users
 
 #### Scenario: Organisation filtering combined with RBAC
 - **GIVEN** user `jan` has active organisation `org-uuid-1` and is in group `behandelaars`
@@ -403,11 +462,12 @@ RBAC scopes MUST integrate with the multi-tenancy system so that organisation-ba
 - **AND** `MultiTenancyTrait` filtering MUST be coordinated to avoid double-filtering
 
 #### Scenario: Conditional RBAC bypasses multi-tenancy for cross-org field matching
-- **GIVEN** schema `catalogi` has RBAC: `{ "read": [{ "group": "catalogus-beheerders", "match": { "aanbieder": "$organisation" } }] }`
+- **GIVEN** schema `catalogi` has RBAC: `{ "read": [{ "group": "catalogus-beheerders", "match": { "aanbieder": "$organisation" }, "crossOrganisation": true }] }`
 - **AND** user `jan` is in `catalogus-beheerders` with active organisation `org-1`
-- **WHEN** `MagicRbacHandler::hasConditionalRulesBypassingMultitenancy()` evaluates the rules
-- **THEN** it MUST detect `aanbieder` as a non-`_organisation` match field
-- **AND** multi-tenancy filtering MUST be bypassed, allowing RBAC's `aanbieder = 'org-1'` condition to handle filtering instead
+- **WHEN** `jan` lists catalogi
+- **THEN** the rows whose `aanbieder` is `org-1` MUST be returned in every organisation, the RBAC condition doing the filtering
+- **AND** without the marker the same rule MUST read only `org-1`'s rows
+- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A conditional rule on a static value keeps the organisation filter
 - **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }] }`
@@ -418,20 +478,21 @@ RBAC scopes MUST integrate with the multi-tenancy system so that organisation-ba
 - @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the aggregation decision and the single-object query}
 
 #### Scenario: Holding a crossing rule and a rule inside the organisation keeps the filter
-- **GIVEN** schema `catalogi` has the `aanbieder` rule above and a `team-toezicht` rule on `caseType`
+- **GIVEN** schema `catalogi` has the marked `aanbieder` rule above and an unmarked `team-toezicht` rule on `caseType`
 - **AND** user `jan` is in both groups
 - **WHEN** `jan` lists catalogi
-- **THEN** the organisation filter MUST apply, so the `caseType` rule cannot reach other organisations' rows
+- **THEN** the organisation filter MUST stay for the `caseType` rule, so it cannot reach other organisations' rows
+- **AND** only the rows the marked rule admits MAY come from other organisations
 - @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: An own-organisation rule beside a crossing rule does not keep the filter
-- **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "_organisation": "$organisation" } }` and `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" } }`
+- **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "_organisation": "$organisation" } }` and `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" }, "crossOrganisation": true }`
 - **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
 - **THEN** usages of other organisations whose `provider` is `org-1` MUST be returned, besides `org-1`'s own
 - @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A conditional public rule does not take the caller's other rules across organisations
-- **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "public", "match": { "status": "open" } }, { "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }], "inheritFromPublic": true }`
+- **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }, { "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }], "inheritFromPublic": true }`
 - **AND** user `femke` is in `team-toezicht` with active organisation `org-1`
 - **WHEN** `femke` lists cases, counts them, or reads one by id
 - **THEN** open cases of every organisation MUST be returned
@@ -441,15 +502,9 @@ RBAC scopes MUST integrate with the multi-tenancy system so that organisation-ba
 #### Scenario: A rule may declare that it crosses organisations
 - **GIVEN** a read rule `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }`
 - **WHEN** a member of `landelijk-team` lists the schema
-- **THEN** the organisation filter MUST be lifted for that member
-- **AND** a `crossOrganisation` value other than the boolean `true` MUST be ignored
+- **THEN** the `ct-national` rows of every organisation MUST be returned for that member
+- **AND** a `crossOrganisation` value other than the boolean `true` MUST NOT take the rule across organisations
 - @e2e exclude {covered by PHPUnit on the SQL list}
-
-#### Scenario: Admin users see all organisations
-- **GIVEN** a user in the `admin` group
-- **WHEN** they query any register
-- **THEN** `MagicRbacHandler::applyRbacFilters()` MUST return without filtering (admin bypass)
-- **AND** multi-tenancy filtering MUST also be bypassed for admin users
 
 #### Scenario: A search that names no table reads under each table's rules
 - **GIVEN** user `jan` has active organisation `org-1`
@@ -1329,6 +1384,22 @@ list.
 - **AND** the message names both rules
 - @e2e exclude {validator, covered by unit tests}
 
+#### Scenario: an owner denies a group on their own object
+
+- **GIVEN** an object whose schema grants `read` to every signed-in user, and its owner
+- **WHEN** the owner writes `{"deny": {"read": ["waarnemers"]}}` to `PUT /api/objects/{register}/{schema}/{id}/deny`
+- **THEN** a member of `waarnemers` can no longer read or list the object, and the owner still can
+- **AND** the change is on the object's audit trail as `deny_changed`, with the list before and after
+- **AND** a caller who is neither the owner nor an administrator is refused with 403, and `@self.authorization` stays server-managed on every other write path
+- `@e2e tests/e2e/ci/permission-provenance-and-deny.spec.ts` and ObjectDenyWriterTest
+
+#### Scenario: a deny that reaches the owner is refused
+
+- **GIVEN** the same object
+- **WHEN** a deny names `authenticated`, the owner's own account or one of the owner's groups
+- **THEN** the write is refused with 400 naming the principal, because a deny is not overridden and the record would lose the person who manages it
+- @e2e exclude {validator, covered by ObjectDenyWriterTest}
+
 ### Requirement: Administration cannot be denied away (REQ-PPD-003)
 
 A deny SHALL NOT remove `manage` from the last principal holding it on a
@@ -1779,6 +1850,484 @@ OpenRegister's administrator settings SHALL include a permission matrix with one
 - **THEN** the response is 403 and the authorization is unchanged
 - @e2e exclude {asserted by the controller unit test in task 2.2}
 
+### Requirement: An empty rule list means one thing in each layer (REQ-RBAC-142)
+
+A schema cascade SHALL treat an empty or absent action as denied, because nothing
+runs after it. A property authorization block SHALL treat an action it does not
+name as carrying no restriction at that layer, with the object cascade still
+deciding. Neither SHALL be changed to match the other without first measuring the
+declarations that rely on it.
+
+#### Scenario: a named property action still narrows
+
+- **GIVEN** a property naming a group for `read`
+- **WHEN** somebody outside that group reads it
+- **THEN** it is refused
+
+#### Scenario: an unnamed property action does not narrow
+
+- **GIVEN** the same property, naming nothing for `update`
+- **WHEN** the property layer is asked
+- **THEN** it raises no objection, and the object cascade decides
+- @e2e exclude {layer semantics, covered by unit tests}
+
+#### Scenario: a schema cascade's empty action is denied
+
+- **GIVEN** a schema cascade declaring an action as an empty list
+- **WHEN** permission is checked
+- **THEN** it is denied, with only the admin and owner bypasses surviving
+
+### Requirement: A grant may name a role slot on the record rather than a principal (REQ-GSR-001)
+
+A per-object grant MAY name a party role declared on the record instead of a
+user or a group. The verbs SHALL be held by whoever occupies that role at the
+moment access is evaluated, SHALL move with the occupant when the role is
+reassigned, and SHALL be held by nobody while the role is vacant. No grant
+SHALL be copied onto the occupant. The scopes read SHALL name the slot as the
+source of such a grant.
+
+#### Scenario: the right follows the behandelaar
+
+- **GIVEN** a case with a grant of `update` to the role `behandelaar`, held by one user
+- **WHEN** the role is reassigned to a colleague
+- **THEN** the colleague may update the case
+- **AND** the first user may no longer update it
+- **AND** no grant was edited
+
+#### Scenario: an empty slot grants nothing
+
+- **GIVEN** the same case with the role vacant
+- **WHEN** any user's access is evaluated
+- **THEN** nobody holds the slot's verbs
+
+#### Scenario: the answer names the slot
+
+- **GIVEN** a user holding access only through the slot
+- **WHEN** their scopes are read for the case
+- **THEN** the source of the grant is the role slot
+
+### Requirement: A party relationship may grant dated access to the other party's records (REQ-GSR-002)
+
+A party relationship type MAY declare the verbs it grants on the records of
+the party at the other end. The grant SHALL hold only while the relationship
+record's period is current, SHALL be resolved at evaluation time rather than
+written onto the records, and SHALL be reported by the scopes read with the
+relationship as its source. A relationship that has ended or has not started
+SHALL grant nothing.
+
+#### Scenario: a gemachtigde reads what they are entitled to read
+
+- **GIVEN** a relationship type `gemachtigde of` declaring `read`, and a current relationship between two parties
+- **WHEN** the gemachtigde reads a record of the other party
+- **THEN** the read is allowed
+- **AND** the scopes read names the relationship as the source
+
+#### Scenario: the access ends with the mandate
+
+- **GIVEN** the same relationship, whose period has passed
+- **WHEN** the same read is attempted
+- **THEN** it is refused
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+#### Scenario: nothing is written onto the records
+
+- **GIVEN** a relationship granting access to forty records
+- **WHEN** the relationship is created
+- **THEN** no grant is written on any of the forty
+
+### Requirement: Handing work to somebody is its own verb (REQ-GSR-003)
+
+`assign` SHALL be part of the governed permission vocabulary and SHALL
+appear in the published permission catalogue. Reassigning a record SHALL be
+gated on `assign` for the record rather than on an administrator check.
+`assign` SHALL be grantable without `update`, and holding `update` SHALL NOT
+imply it.
+
+#### Scenario: a coordinator who cannot edit can still hand work over
+
+- **GIVEN** a user holding `read` and `assign` on a record and not `update`
+- **WHEN** they reassign it to a colleague
+- **THEN** the reassignment succeeds
+- **AND** a write to the record's data is still refused
+
+#### Scenario: an editor cannot reassign by virtue of editing
+
+- **GIVEN** a user holding `read` and `update` and not `assign`
+- **WHEN** they try to reassign the record
+- **THEN** the reassignment is refused
+
+#### Scenario: the verb is discoverable
+
+- **GIVEN** the permission catalogue
+- **WHEN** it is read
+- **THEN** `assign` is listed with its description
+- @e2e exclude {catalogue read, covered by unit tests}
+
+### Requirement: Emergency self-granted access is declared, bounded and announced (REQ-GSR-004)
+
+A schema MAY declare that emergency self-granted access is available, naming
+the verbs it may grant and its maximum duration. A principal SHALL be able
+to take such a grant on one record only by supplying a reason. The grant
+SHALL carry exactly the declared verbs, SHALL expire at the declared
+duration without any action, and SHALL NOT be renewable beyond an
+administered limit. Taking it SHALL notify a declared recipient at that
+moment. A schema that does not declare it SHALL refuse the attempt.
+
+#### Scenario: somebody at the counter is helped, on the record
+
+- **GIVEN** a schema declaring emergency access granting `read` for four hours
+- **WHEN** a handler takes it on one record with a reason
+- **THEN** they may read that record
+- **AND** the declared recipient is notified at that moment
+
+#### Scenario: it is not a route to administration
+
+- **GIVEN** the same declaration
+- **WHEN** the handler attempts to update the record under the grant
+- **THEN** the write is refused
+
+#### Scenario: it ends by itself
+
+- **GIVEN** the same grant, four hours later
+- **WHEN** the handler reads the record again
+- **THEN** the read is refused
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+#### Scenario: a schema that does not allow it refuses
+
+- **GIVEN** a schema declaring no emergency access
+- **WHEN** a principal attempts to take it
+- **THEN** the attempt is refused naming the schema
+
+### Requirement: A grant may be marked as not travelling to descendants (REQ-GSR-005)
+
+A per-object grant MAY be marked as not inheritable. Such a grant SHALL hold
+on the object it is written on and SHALL NOT be resolved for any descendant
+through the declared hierarchy, while remaining distinct from a deny, which
+removes a verb inside its scope. The scopes read and the access review SHALL
+report the flag beside the provenance of every grant.
+
+#### Scenario: access to the parent does not reach the children
+
+- **GIVEN** a root object with a `read` grant marked not inheritable, and a child
+- **WHEN** the grantee reads the child
+- **THEN** the read is refused
+
+#### Scenario: it is not a deny
+
+- **GIVEN** the same grantee holding a separate inheritable `read` grant on the root through a group
+- **WHEN** they read the child
+- **THEN** the read is allowed through the inheritable grant
+
+#### Scenario: the review can be finished
+
+- **GIVEN** an object whose grants include inherited, direct and not-inheritable ones
+- **WHEN** the access review is read
+- **THEN** every grant names its source and whether it travels
+- @e2e exclude {discovery endpoint, covered by Newman}
+
+### Requirement: Rules an app projects at runtime are declared rights (REQ-RPG-001)
+
+OpenRegister SHALL offer apps the Kernel contract `RuntimeGroupRightsInterface`
+to declare, per register or schema the app ships, the authorization rules it
+writes at runtime for the groups it declares. A declaration SHALL replace the
+app's earlier runtime declaration for that register or schema, and an empty one
+SHALL withdraw it. The group-rights reconciler (REQ-RAH-003) SHALL treat a
+runtime-declared rule as declared: it SHALL keep it, and restore it when it is
+missing. It SHALL honour only rules of groups the app declares, on registers
+and schemas of that app; a runtime rule of any other group SHALL be ignored.
+
+#### Scenario: a handling team keeps its cases after another app imports
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testARuleTheAppDeclaredAtRuntimeIsKept; live check done 5 Dec 2026 (runtime-projected-group-rights 3.1). -->
+
+- **GIVEN** dossiq declares group `behandelaars` and, at runtime, declares and writes `{group: behandelaars, match: {caseType: {$in: [ct-1]}}}` on read and update of schema `case`
+- **WHEN** another app's configuration imports and the reconciler runs
+- **THEN** the rule is still on `case`, and no audit row names it
+
+#### Scenario: a withdrawn team rule is removed
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testWithoutTheRuntimeDeclarationTheSameRuleIsRemoved. -->
+
+- **GIVEN** the team left every case type and dossiq declared the block without its rule
+- **WHEN** the reconciler runs
+- **THEN** the rule is removed and an audit row names the removal
+
+#### Scenario: a runtime declaration cannot grant another group
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testARuntimeRuleForAGroupTheAppDoesNotDeclareIsIgnored. -->
+
+- **GIVEN** an app declares at runtime a `delete` rule for `team-noord`, a group it does not declare
+- **WHEN** the reconciler runs
+- **THEN** `team-noord` is not given `delete`
+
+### Requirement: An object lists its grants with their origin
+
+OpenRegister SHALL answer `GET /api/objects/{register}/{schema}/{id}/grants` with one row
+per principal and origin. Each row MUST carry the principal (type, id, display name), the
+verbs it holds on this record, the origin (`owner`, `shared`, `inherited` or `rule`), and
+the level the grant is written at. A `shared` or `inherited` row MUST carry who created the
+share (`sharedBy`, with a display name). An `inherited` row MUST name the ancestor record.
+A `rule` row MUST carry the role it came through, if any, and the properties its condition
+matched on (`matchedOn`). A rule naming an app identity (`app:<appId>`) MUST be a row of principal type `app`
+with the app id as its id and display name, never a `group`. Rules naming the same principal at more than one level MUST fold into one
+`rule` row that carries the widest level (`register`, then `schema`, then `object`), the
+role of the entry at that level, and the verbs and `matchedOn` of all of them.
+
+A rule with a condition MUST appear only when the condition fits this record, evaluated with
+the same matcher the single-object decision uses. A condition that reads the asking user
+MUST be reported with `relative: true` instead of being evaluated for the caller. Link
+shares MUST NOT be listed. A verb an enforcing deny removes MUST NOT be in the row; a staged
+deny MUST leave the verb and be reported in `denyEnforcement`.
+
+A source that cannot be read MUST answer 500, never an empty list.
+
+#### Scenario: A group reads a record through a conditional schema rule
+- **GIVEN** a schema `case` whose `read` rule holds `{"group": "woo-team", "match": {"caseType": {"$in": ["ct-1"]}}}`
+- **AND** a record of `case` with `caseType` `ct-1`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** a row has principal type `group`, id `woo-team`, origin `rule`, level `schema` and `matchedOn` `["caseType"]`
+- **AND** its `displayName` is the Nextcloud group's display name
+
+#### Scenario: A group a rule names at two levels is one row
+- **GIVEN** the schema `case` holds `{"group": "woo-team"}` under `read`
+- **AND** a record's own authorization block holds `woo-team` under `update`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** exactly one `rule` row names `woo-team`, with level `schema` and verbs `read` and `update`
+
+#### Scenario: An app a rule names is an app row
+- **GIVEN** the schema `case` holds `app:portaliq` under `read` and `create`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** one `rule` row has principal type `app`, id `portaliq` and display name `portaliq`
+- **AND** asking with `principalTypes=user,group` leaves it out
+
+#### Scenario: A conditional rule that does not fit the record is left out
+- **GIVEN** the same rule
+- **AND** a record of `case` with `caseType` `ct-2`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** no row names `woo-team`
+
+#### Scenario: A share names who made it
+- **GIVEN** user `pjansen` shared a record with group `juridische-zaken`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** a row has principal `juridische-zaken`, origin `shared` and `sharedBy` `{"id": "pjansen", "displayName": "Pieter Jansen"}`
+
+#### Scenario: A share on the parent shows on the child
+- **GIVEN** a parent record shared with user `tvisser` by `pjansen`
+- **AND** a child record that inherits its parent's grants
+- **WHEN** a caller who may read the child's grants asks for them
+- **THEN** a row has principal `tvisser`, origin `inherited`, `inheritedFrom.uuid` the parent's uuid and `sharedBy.id` `pjansen`
+
+#### Scenario: A condition on the asking user is relative
+- **GIVEN** a schema `read` rule `{"group": "authenticated", "match": {"assignee": "$userId"}}`
+- **WHEN** a caller who may read the grants asks for them
+- **THEN** a row has principal type `authenticated`, origin `rule`, `relative` true and `matchedOn` `["assignee"]`
+
+#### Scenario: A principal type filter
+- **WHEN** the caller asks with `principalTypes=user,group`
+- **THEN** no row has type `authenticated`, `public`, `remote` or `email`
+
+#### Scenario: A link share is not a grant row
+- **GIVEN** a record with a public link share
+- **WHEN** a caller who may read its grants asks for them
+- **THEN** no row has origin `shared` for that link
+
+#### Scenario: An enforcing deny takes the verb out of the row
+- **GIVEN** a schema rule that grants `woo-team` read and update on a record
+- **AND** an enforcing deny on update for `woo-team`
+- **WHEN** a caller who may read the grants asks for them
+- **THEN** the `woo-team` row's verbs are `["read"]`
+
+### Requirement: Reading an object's grants needs its own right, checked before the read
+
+The grants read MUST resolve the record through the RBAC boundary first. A caller who
+cannot read the record MUST get 404. A caller who can read it MUST then be admitted as the
+owner, a member of the owning group, an administrator, a holder of `manage` through a
+written rule, a holder of the organisation's `grant_manage` special right on the record, or
+a caller the record's `readGrants` rule admits. Anyone else MUST get 403. No share, ancestor
+or rule MUST be read for a refused caller.
+
+`readGrants` SHALL be a canonical verb in the permission catalogue. It MUST NOT resolve
+default-open: a schema and register that do not write it admit nobody through it. A
+`readGrants` entry with a `match` clause MUST be evaluated against the record.
+
+#### Scenario: A reader of the record without the right is refused
+- **GIVEN** a caller who reads a record through the schema's `read` rule
+- **AND** the schema writes no `readGrants`, and the caller holds no other admitting right
+- **WHEN** the caller asks for the record's grants
+- **THEN** the answer is 403 and no share is read
+
+#### Scenario: A caller who cannot read the record learns nothing
+- **GIVEN** a caller the record's RBAC does not admit
+- **WHEN** the caller asks for the record's grants
+- **THEN** the answer is 404
+
+#### Scenario: The assignee reads the grants through a conditional readGrants rule
+- **GIVEN** a schema whose `readGrants` rule holds `{"group": "authenticated", "match": {"assignee": "$userId"}}`
+- **AND** a record whose `assignee` is the caller
+- **WHEN** the caller asks for the record's grants
+- **THEN** the answer is 200 with the rows
+
+#### Scenario: A grant_manage holder reads the grants
+- **GIVEN** a group that holds `grant_manage` on the record's organisation
+- **WHEN** a member of that group, who can read the record, asks for its grants
+- **THEN** the answer is 200
+
+#### Scenario: A schema that writes nothing is not open
+- **GIVEN** a schema with no `authorization` block
+- **WHEN** a signed-in caller who is not the owner or an administrator asks for a record's grants
+- **THEN** the answer is 403
+
+### Requirement: An administrator exports the full authorisation matrix with provenance (REQ-RAH-001)
+
+`GET /api/permissions/matrix` SHALL be administrator only and SHALL accept `format` (`csv` or `json`) and `level` (`group` or `user`). It SHALL list one row per subject (group, or user with their groups), register, schema and action from the permission catalogue, with `granted` true or false and the deciding rule as REQ-PPD-004 names it (register default, schema rule, role, object grant, ancestor or deny). Per-object grants SHALL be listed as their own rows. The export SHALL carry `generatedAt`, `generatedBy`, the instance id, the row count and a SHA-256 of the rows, as CSV header comment lines or JSON fields, SHALL be streamed, and SHALL write one administrative audit row naming the export's hash.
+
+#### Scenario: an auditor receives the matrix
+- **GIVEN** two registers, five schemas, groups `woo-coordinator` and `redactie`, and a deny on `update` for `redactie` on schema `besluit`
+- **WHEN** a functional administrator downloads the matrix as CSV from the permissions page
+- **THEN** every group, schema and action pair is a row, `redactie` and `besluit` and `update` reads `granted false` with the deny as rule, and the header names who generated it, when, the row count and the hash
+
+#### Scenario: a non-administrator cannot export
+<!-- @e2e exclude Covered by PHPUnit PermissionMatrixControllerTest::testANonAdministratorGets403; hydra semantic-auth gate. -->
+
+- **GIVEN** a signed-in user who is not an administrator
+- **WHEN** they call the export
+- **THEN** the response is 403
+
+#### Scenario: the hash proves the file
+<!-- @e2e exclude Covered by PHPUnit PermissionMatrixExporterTest::testTheHashCoversTheRows. -->
+
+- **GIVEN** an exported matrix
+- **WHEN** a row is altered afterwards
+- **THEN** the SHA-256 of the rows no longer matches the header and the audit row
+
+### Requirement: Nobody grants a right they do not hold (REQ-RAH-002)
+
+Every write that grants a right (schema and register authorization blocks and role matrix, object shares carrying permissions, organisation roles, derived grant rules, API tokens) SHALL call one `GrantCeiling` check before storing. For a caller who is not a Nextcloud administrator, a grant SHALL be refused with 403 `{error: "grant-exceeds-granter", excess: [{register, schema, action}]}` when it gives an action on a register or schema the caller does not hold there by effective scope, and `manage` SHALL never be grantable. Nothing SHALL be stored on refusal. A grant within the caller's rights SHALL be stored as today.
+
+#### Scenario: a functional administrator cannot hand out more than they have
+- **GIVEN** a delegated administrator who holds `read` and `update` on schema `publicatie` and is not a Nextcloud administrator
+- **WHEN** they edit the schema's authorization to give group `redactie` `delete`
+- **THEN** the save is refused naming `delete` on `publicatie`, and the block is unchanged
+
+#### Scenario: every grant path is guarded
+<!-- @e2e exclude Covered by PHPUnit GrantCeilingCoverageTest::testEveryGrantWriteCallsTheCeiling, which lists the grant writing actions and asserts each calls GrantCeiling, failing on a new one without it. -->
+
+- **GIVEN** the grant writing actions of the app
+- **WHEN** the suite runs
+- **THEN** each calls `GrantCeiling` before it stores
+
+#### Scenario: a share cannot carry more than its sharer holds
+<!-- @e2e exclude Covered by PHPUnit GrantCeilingTest::testAShareBeyondTheSharersRightsIsRefused through ObjectSharingController::createShare. -->
+
+- **GIVEN** a user with `read` only on an object
+- **WHEN** they share it with `update`
+- **THEN** the share is refused naming `update`
+
+### Requirement: A product-owned group's rights are restored to what the product declares (REQ-RAH-003)
+
+The configuration import SHALL store, per app, the rights its configuration declares for each declared group. `GroupReconciler` SHALL, for declared groups only, restore a declared right missing from a live authorization block and remove a right present in a live block but not declared, SHALL write one administrative audit row per change naming the group, the register or schema, the action, the direction and the app that declares it, and SHALL log it. It SHALL run on `GroupReconcilerJob` and at the end of every configuration import. It SHALL NOT change group membership, and SHALL NOT change entries for groups the app does not declare.
+
+#### Scenario: an edited product group is reverted on upgrade
+- **GIVEN** opencatalogi declares group `woo-redactie` with `update` on schema `publicatie`, and an administrator removed that right and added `delete`
+- **WHEN** opencatalogi is upgraded and its configuration imports
+- **THEN** `woo-redactie` again holds `update` and no longer holds `delete` on `publicatie`, and two audit rows name the reverts
+
+#### Scenario: the organisation's own groups are left alone
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testAnUndeclaredGroupIsNotTouched. -->
+
+- **GIVEN** an organisation group `team-noord` added to the same schema
+- **WHEN** the reconciler runs
+- **THEN** `team-noord`'s entries are unchanged
+
+#### Scenario: membership is the organisation's
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testMembershipIsNeverChanged. -->
+
+- **GIVEN** five users added to `woo-redactie` by an administrator
+- **WHEN** the reconciler runs
+- **THEN** the five are still members
+
+### Requirement: App code MAY act for an organisation without a Nextcloud user
+OpenRegister SHALL offer `ObjectService::runForOrganisation(string $organisationUuid, callable $operation)`. Inside the callable the named organisation MUST be the caller's organisation for every tenancy decision: the organisation filter, the `$organisation`, `$activeOrganisation` and `$organisation.uuid` tokens in read rules, and the organisation stamped on new objects. The context MUST be reachable only from PHP code; no request parameter, header or body field may open, close or change it. An empty or unknown organisation MUST be refused before the callable runs. The previous context MUST be in force again when the callable returns or throws, and nested contexts MUST apply the innermost organisation.
+
+#### Scenario: The context names the caller's organisation
+- **GIVEN** organisation `org-a` exists
+- **WHEN** app code calls `runForOrganisation('org-a', $fn)` and `$fn` asks `OrganisationService::getActiveOrganisation()`
+- **THEN** the answer MUST be `org-a`, whoever holds the Nextcloud session
+- @e2e exclude {server-side primitive with no request surface; covered by PHPUnit}
+
+#### Scenario: An unknown organisation is refused
+- **WHEN** app code calls `runForOrganisation('no-such-org', $fn)`
+- **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
+- @e2e exclude {covered by PHPUnit}
+
+#### Scenario: The context ends with its callable
+- **GIVEN** a context for `org-a` with a nested context for `org-b`
+- **WHEN** the inner callable throws
+- **THEN** `org-a` MUST be the context's organisation again, and after the outer callable no context MUST be active
+- @e2e exclude {covered by PHPUnit}
+
+### Requirement: Inside an organisation context the caller is anonymous
+The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user, an API token's grant and the trusted system scope MUST NOT apply. With RBAC on, only `public` rules MUST decide which rows are readable. `$user` tokens MUST resolve to nothing and deny.
+
+#### Scenario: An administrator's session does not widen a portal read
+- **GIVEN** a browser holds an administrator's Nextcloud session
+- **WHEN** a portal request reads inside a context for `org-a`
+- **THEN** the read MUST be decided as for an anonymous caller in `org-a`, not as the administrator
+- @e2e exclude {covered by PHPUnit on the organisation scope and the RBAC handler}
+
+### Requirement: Inside an organisation context the organisation filter always applies
+Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST apply the organisation filter inside a context, also when the caller passes `_multitenancy: false`, when the schema switches multitenancy off, and when the caller's rules would waive it. The filter MUST admit the context's organisation, its parent chain and the shared master data holders of the table being read, and no other organisation. Rows with no organisation are admitted only where the register cascade admits them, as outside a context. A `public` rule MUST NOT lift the filter, and no rule, also not one marked `crossOrganisation: true`, MUST take the read across organisations.
+
+#### Scenario: A public schema stays inside the organisation
+- **GIVEN** schema `vacancy` has RBAC `{ "read": ["public"] }` and rows in `org-a` and `org-b`
+- **WHEN** code reads the schema inside a context for `org-a`, on any read path
+- **THEN** only `org-a`'s rows MUST be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+#### Scenario: Switching multitenancy off does not reach across
+- **GIVEN** rows in `org-a` and `org-b`
+- **WHEN** code inside a context for `org-a` reads with `_rbac: false` and `_multitenancy: false`
+- **THEN** only `org-a`'s rows MUST be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+#### Scenario: A marked rule does not cross inside a context
+- **GIVEN** schema `case` has `{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }`
+- **WHEN** code reads the schema inside a context for `org-a`
+- **THEN** open rows of `org-b` MUST NOT be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+### Requirement: Writes inside an organisation context belong to that organisation
+A new object written inside a context MUST be stamped with the context's organisation. A client-supplied `@self.organisation` MUST NOT override it. The owner MUST be the explicit owner the app passes, otherwise the system identity. An update inside a context MUST NOT find, and so MUST NOT change, an object of another organisation.
+
+#### Scenario: A system-saved booking gets the employer's organisation
+- **GIVEN** learniq saves a booking with `_rbac: false` on a public route inside a context for the employer's organisation `org-a`
+- **WHEN** the booking is created
+- **THEN** its `@self.organisation` MUST be `org-a`
+- @e2e exclude {covered by PHPUnit on OrganisationService}
+
+### Requirement: Audit rows name the organisation a context acted for
+An audit row written inside a context MUST carry the context's organisation uuid in `resultSummary.organisationContext`, set before the row is inserted so the hash chain seals it. Its `user` MUST read as the system, as for every write without a Nextcloud user.
+
+#### Scenario: A portal write is attributable
+- **WHEN** an object is created inside a context for `org-a`
+- **THEN** its audit row MUST carry `resultSummary.organisationContext = "org-a"` and `user = "System"`
+- @e2e exclude {covered by PHPUnit on OrganisationContextAttribution}
+
+### Requirement: Matrix `handle` resolution
+A department matrix row granting `handle` MUST compile to `handle` when the schema declares `handle` in its
+`x-openregister-action` configuration, and MUST fall back to `update` otherwise.
+
+#### Scenario: The schema declares handle
+- **GIVEN** a schema whose configuration declares the action `handle` and whose matrix keys on `assignedGroup`
+- **AND** a matrix row for group `handlers`, value `$self`, actions `update` and `handle`
+- **WHEN** the matrix compiles for a caller in group `handlers`
+- **THEN** the compiled rules MUST contain a `handle` rule for group `handlers`
+- **AND** an `update` rule for group `handlers`
+
+#### Scenario: The schema does not declare handle
+- **GIVEN** a schema that does not declare `handle`
+- **AND** a matrix row granting `handle`
+- **WHEN** the matrix compiles
+- **THEN** the row MUST compile to `update` and no `handle` rule
+
 ## ZGW Autorisaties Mapping Guide
 
 OpenRegister's existing group-based RBAC maps directly to ZGW autorisaties concepts. No additional code is required -- this is a configuration and documentation concern.
@@ -1863,6 +2412,71 @@ OpenRegister's `MagicRbacHandler` automatically filters query results at the dat
 - **ABAC (NIST SP 800-162)** -- Attribute-Based Access Control for conditional rule evaluation
 - **BIO (Baseline Informatiebeveiliging Overheid)** -- Dutch government baseline information security requirements
 - **RBAC (NIST)** -- Role-Based Access Control model for role hierarchy and permission management
+
+### Requirement: The crossOrganisation marker is validated, compiled and migrated
+Saving a schema whose authorization rule carries a `crossOrganisation` value that is not a boolean MUST be refused with the message `Authorization 'crossOrganisation' for action '<action>' in <context> must be true or false; set it to true only on a rule that may read other organisations' rows`. A department matrix row marked `crossOrganisation: true` MUST compile into a rule that carries the marker. Schema and register lookups MUST read `{"group": "public"}` with no match as public, the same as `"public"`. On upgrade, a repair step MUST add the marker to every stored read rule that binds a field other than `_organisation` to the caller's organisation or membership and is held through a named group, and MUST log, per schema, the plain group and `public` read rules that now keep the caller's organisation filter.
+
+#### Scenario: A non-boolean marker is refused
+- **GIVEN** a schema with read rule `{ "group": "hr", "crossOrganisation": "yes" }`
+- **WHEN** the schema is saved
+- **THEN** the save MUST be refused with the message above
+- @e2e exclude {validator unit test}
+
+#### Scenario: A matrix row keeps its marker when compiled
+- **GIVEN** a matrix row `{ "group": "aanbod", "where": { "provider": "$organisation" }, "crossOrganisation": true }`
+- **WHEN** the matrix compiles
+- **THEN** the compiled read rule MUST carry `"crossOrganisation": true`
+- @e2e exclude {compiler unit test}
+
+#### Scenario: The repair step marks a bound-field rule and leaves plain rules
+- **GIVEN** a stored schema with read rules `["hr", { "group": "aanbod-beheerder", "match": { "provider": "$organisation" } }]`
+- **WHEN** the repair step runs
+- **THEN** the second rule MUST carry `"crossOrganisation": true`
+- **AND** `"hr"` MUST be left as it is and logged as narrowed
+- **AND** a second run MUST change nothing
+- @e2e exclude {repair step unit test}
+
+### Requirement: Only an administrator may add a crossing
+
+A write to a schema's authorization by a caller who is not an administrator MUST be refused with 403 when the new block holds a rule or matrix row with `"crossOrganisation": true` that the old block did not hold in that form and in that place. Such a caller MAY change the other rules, keep a marked rule as it is, and remove a marker. The rule applies to update, patch, draft publish and upload, and it judges the block the schema would store: an `authorization` sent as JSON text is judged decoded.
+
+A schema or register MUST store a body key only under its exact property name, so `Authorization`, `Organisation` or `Owner` store nothing. An upload over an existing schema MUST NOT change its `id`, `organisation`, `owner` or `created`.
+
+#### Scenario: A schema manager adds the marker
+- **GIVEN** a schema whose `manage` rule names a group the caller is in, and the caller is not an administrator
+- **WHEN** the caller writes a read rule with `"crossOrganisation": true` that was not there
+- **THEN** the write MUST be refused with 403 and nothing MUST be stored
+- @e2e exclude {controller unit test}
+
+#### Scenario: A schema manager edits around a marker
+- **GIVEN** the same caller and a schema whose read rule an administrator marked
+- **WHEN** the caller adds another read rule and keeps the marked rule as it is
+- **THEN** the write MUST succeed
+- @e2e exclude {controller unit test}
+
+#### Scenario: A marked rule moves to another action
+- **GIVEN** the same caller and a schema with a marked rule under `update`
+- **WHEN** the caller moves that rule to `read`
+- **THEN** the write MUST be refused with 403
+- @e2e exclude {comparator unit test}
+
+#### Scenario: The marker is sent in another form
+- **GIVEN** the same caller
+- **WHEN** the caller sends the marked block as JSON text, or under the key `Authorization`
+- **THEN** the JSON text MUST be refused with 403 and the other spelling MUST store nothing
+- @e2e exclude {controller and entity unit tests}
+
+#### Scenario: A manager tries to move a schema
+- **GIVEN** the same caller
+- **WHEN** the caller uploads a document with `organisation`, `Organisation`, `owner` or `Owner`
+- **THEN** the schema MUST keep its organisation and owner
+- @e2e exclude {controller unit test}
+
+#### Scenario: A repair step keeps an explicit choice
+- **GIVEN** a stored read rule with `"crossOrganisation": false`
+- **WHEN** the repair step runs
+- **THEN** the rule MUST be left as written
+- @e2e exclude {repair step unit test}
 
 ### Cross-References
 - **`auth-system`** -- Defines the authentication flow (JWT, Basic Auth, API key, OAuth2, SSO) that resolves identities before RBAC evaluation; the scope model depends on authenticated identity

@@ -67,7 +67,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Lifecycle + access-control by design.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 class FolderManagementHandler {
 	/**
@@ -95,6 +95,7 @@ class FolderManagementHandler {
 	 *                                      (injected lazily to avoid circular dependency).
 	 * @param ContainerInterface|null $container Resolves the facade on first use when nothing
 	 *                                           has injected it yet (see fileService()).
+	 * @param DocumentStore|null $documentStore The document store, when one is wired.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 */
@@ -121,7 +122,7 @@ class FolderManagementHandler {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
@@ -242,11 +243,11 @@ class FolderManagementHandler {
 	 * @throws Exception If folder creation fails.
 	 * @throws NotPermittedException If folder creation is not permitted.
 	 *
-	 * @return Node The created or existing register folder node
+	 * @return Folder The created or existing register folder node
 	 *
-	 * @phpstan-return Node
+	 * @phpstan-return Folder
 	 *
-	 * @psalm-return Node
+	 * @psalm-return Folder
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-folder-is-created-on-its-first-upload-by-whoever-uploads-req-rffu-001
@@ -254,7 +255,7 @@ class FolderManagementHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $currentUser stays for callers; nobody gets a share any more.
 	 */
-	public function createRegisterFolderById(Register $register, ?IUser $currentUser = null): Node {
+	public function createRegisterFolderById(Register $register, ?IUser $currentUser = null): Folder {
 		$folderProperty = $register->getFolder();
 
 		// Try to get existing folder by ID.
@@ -524,11 +525,11 @@ class FolderManagementHandler {
 	 *
 	 * @param Register $register The register whose stored folder id finds no folder.
 	 *
-	 * @return Node The new folder.
+	 * @return Folder The new folder.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function recreateRegisterFolder(Register $register): Node {
+	private function recreateRegisterFolder(Register $register): Folder {
 		$this->logger->warning(
 			message: "[FolderManagementHandler] Register {$register->getId()} has invalid folder ID, recreating folder",
 			context: ['file' => __FILE__, 'line' => __LINE__]
@@ -723,16 +724,16 @@ class FolderManagementHandler {
 		$register = $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
 		$registerFolder = $this->createRegisterFolderById(register: $register, currentUser: $currentUser);
 
-		if (($registerFolder instanceof Folder) === false) {
-			throw new Exception('Failed to create or access register folder');
-		}
-
 		// Create object folder within the register folder.
 		$objectFolderName = $this->getObjectFolderName(objectEntity: $objectEntity);
 
 		try {
 			// Try to get existing folder first.
 			$objectFolder = $registerFolder->get($objectFolderName);
+			if ($objectFolder instanceof Folder === false) {
+				throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
+			}
+
 			$this->logger->debug(
 				message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -762,15 +763,15 @@ class FolderManagementHandler {
 	 *
 	 * @param string $folderPath The full path to create.
 	 *
-	 * @psalm-return   Node
-	 * @phpstan-return Node
-	 * @return Node The folder node.
-	 * @throws Exception If folder creation fails.
+	 * @psalm-return   Folder
+	 * @phpstan-return Folder
+	 * @return Folder The folder node.
+	 * @throws Exception If folder creation fails, or a file sits at the path.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-folder-is-created-on-its-first-upload-by-whoever-uploads-req-rffu-001
 	 */
-	public function createFolderPath(string $folderPath): Node {
+	public function createFolderPath(string $folderPath): Folder {
 		$folderPath = trim(string: $folderPath, characters: '/');
 
 		// Get the open registers user folder.
@@ -820,14 +821,15 @@ class FolderManagementHandler {
 	 * @param Folder $parent The folder to look in.
 	 * @param string $path The path below it.
 	 *
-	 * @return array{node: Node, created: bool} The folder, and whether this call created it.
+	 * @return array{node: Folder, created: bool} The folder, and whether this call created it.
 	 *
 	 * @throws NotPermittedException When the folder cannot be created and does not exist.
+	 * @throws Exception             When a file, not a folder, sits at the path.
 	 */
 	private function getOrCreateFolder(Folder $parent, string $path): array {
 		$existing = $this->findNode(parent: $parent, path: $path);
 		if ($existing !== null) {
-			return ['node' => $existing, 'created' => false];
+			return ['node' => $this->asFolder(node: $existing, path: $path), 'created' => false];
 		}
 
 		try {
@@ -838,9 +840,30 @@ class FolderManagementHandler {
 				throw $refused;
 			}
 
-			return ['node' => $existing, 'created' => false];
+			return ['node' => $this->asFolder(node: $existing, path: $path), 'created' => false];
 		}
 	}//end getOrCreateFolder()
+
+	/**
+	 * The node at a folder path, refused when it is a file.
+	 *
+	 * A file named like a register folder used to be handed back as the folder;
+	 * its id was then stored on the register and every later lookup failed.
+	 *
+	 * @param Node   $node The node found at the path.
+	 * @param string $path The path, for the refusal.
+	 *
+	 * @return Folder
+	 *
+	 * @throws Exception When the node is a file.
+	 */
+	private function asFolder(Node $node, string $path): Folder {
+		if ($node instanceof Folder === false) {
+			throw new Exception('Folder ' . $path . ' is a file, not a folder');
+		}
+
+		return $node;
+	}//end asFolder()
 
 	/**
 	 * The node at a path below a folder, or null when there is none.
@@ -863,15 +886,15 @@ class FolderManagementHandler {
 	 *
 	 * @param string $folderPath The folder path to create.
 	 *
-	 * @return Node The created folder node.
+	 * @return Folder The created folder node.
 	 * @throws Exception If folder creation fails.
 	 *
-	 * @psalm-return   Node
-	 * @phpstan-return Node
+	 * @psalm-return   Folder
+	 * @phpstan-return Folder
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createFolder(string $folderPath): Node {
+	public function createFolder(string $folderPath): Folder {
 		return $this->createFolderPath(folderPath: $folderPath);
 	}//end createFolder()
 
@@ -1483,16 +1506,23 @@ class FolderManagementHandler {
 	 *
 	 * Nextcloud node paths are `/<uid>/files/<path inside the home>`, so a
 	 * managed folder is `/<uid>/files/Open Registers` or anything beneath it.
-	 * The `<uid>` is deliberately unconstrained: object folders are created in
-	 * whichever home the creating identity had, so pinning it to the system
-	 * account would reject every folder created over HTTP.
+	 * Until the object file move reports nothing left, a pre-change folder may
+	 * still sit in a person's home, so any `<uid>` counts; once it has, only
+	 * the openregister account's home does.
 	 *
 	 * @param string $path The node path to test.
 	 *
-	 * @return bool True when the path is inside an `Open Registers` tree.
+	 * @return bool True when the path is inside a managed tree.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function isManagedFolderPath(string $path): bool {
-		$pattern = '#^/[^/]+/files/' . preg_quote($this->documentRoot(), '#') . '(/|$)#';
+		$home = '[^/]+';
+		if ($this->documentStore !== null && $this->documentStore->movedIntoTheAccount() === true) {
+			$home = preg_quote(DocumentStore::ACCOUNT, '#');
+		}
+
+		$pattern = '#^/' . $home . '/files/' . preg_quote($this->documentRoot(), '#') . '(/|$)#';
 
 		return preg_match($pattern, $path) === 1;
 	}//end isManagedFolderPath()
@@ -1573,31 +1603,20 @@ class FolderManagementHandler {
 	 *
 	 * @return Register The register entity.
 	 *
-	 * @throws Exception If register cannot be found.
+	 * @throws Exception If neither an object nor a register id is given.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the register cannot be found.
 	 *
 	 * @psalm-return   Register
 	 * @phpstan-return Register
 	 */
 	private function getRegisterFromObjectOrId(ObjectEntity|string $objectEntity, int|string|null $registerId): Register {
-		$register = null;
-
 		if ($objectEntity instanceof ObjectEntity === true) {
-			$register = $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
-			if ($register === null) {
-				$registerUuid = $objectEntity->getRegister();
-				throw new Exception("Failed to create file, could not find register for objects register: {$registerUuid}");
-			}
-
-			return $register;
+			// A missing register throws DoesNotExistException from find().
+			return $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
 		}
 
 		if ($registerId !== null) {
-			$register = $this->registerMapper->find($registerId, _multitenancy: false);
-			if ($register === null) {
-				throw new Exception("Failed to create file, could not find register with register id: $registerId");
-			}
-
-			return $register;
+			return $this->registerMapper->find($registerId, _multitenancy: false);
 		}
 
 		throw new Exception('Failed to create file because no objectEntity or registerId given');
@@ -1613,6 +1632,8 @@ class FolderManagementHandler {
 	 *
 	 * @psalm-return   Folder
 	 * @phpstan-return Folder
+	 *
+	 * @throws Exception When the object folder's name is taken by a file.
 	 */
 	private function createObjectFolderInRegister(Folder $registerFolder, ObjectEntity|string $objectEntity): Folder {
 		$objectFolderName = $this->getObjectFolderName(objectEntity: $objectEntity);
@@ -1620,6 +1641,10 @@ class FolderManagementHandler {
 		try {
 			// Try to get existing folder first.
 			$objectFolder = $registerFolder->get($objectFolderName);
+			if ($objectFolder instanceof Folder === false) {
+				throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
+			}
+
 			$this->logger->debug(
 				message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
 				context: ['file' => __FILE__, 'line' => __LINE__]

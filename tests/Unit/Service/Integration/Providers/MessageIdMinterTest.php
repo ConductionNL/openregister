@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,9 +65,7 @@ class MessageIdMinterTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider notAHost
-	 */
+	#[DataProvider('notAHost')]
 	public function testAnythingButAHostNameFallsBackToTheReservedDomain(string $host): void {
 		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@openregister\.invalid>$/', (new MessageIdMinter())->mint(host: $host));
 	}

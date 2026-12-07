@@ -10,15 +10,15 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 		<!-- Loading and error states -->
 		<div v-if="dashboardStore.loading" class="error">
 			<NcEmptyContent
-				name="Loading"
-				description="Loading schema statistics...">
+				:name="t('openregister', 'Loading…')"
+				:description="t('openregister', 'Loading schema statistics…')">
 				<template #icon>
 					<NcLoadingIcon :size="64" />
 				</template>
 			</NcEmptyContent>
 		</div>
 		<div v-else-if="dashboardStore.error" class="error">
-			<NcEmptyContent name="Error" :description="dashboardStore.error">
+			<NcEmptyContent :name="t('openregister', 'Error')" :description="dashboardStore.error">
 				<template #icon>
 					<AlertCircle :size="64" />
 				</template>
@@ -38,7 +38,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -61,7 +61,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<PlusCircleOutline />
 							</template>
-							Add Property
+							{{ t('openregister', 'Add property') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -69,7 +69,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Upload
+							{{ t('openregister', 'Upload') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -79,7 +79,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							Download
+							{{ t('openregister', 'Download') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -87,7 +87,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -150,6 +150,14 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 					<TableKey :size="16" />
 					{{ t('openregister', 'Indexes') }}
 				</button>
+				<button
+					class="tabButton"
+					:class="[{ active: activeTab === 'migrations' }]"
+					data-test="schema-tab-migrations"
+					@click="activeTab = 'migrations'">
+					<RenameOutline :size="16" />
+					{{ t('openregister', 'Migrations') }}
+				</button>
 			</div>
 
 			<!-- Calendar Provider Tab -->
@@ -183,13 +191,37 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 				v-if="activeTab === 'indexes'"
 				:schema="schemaStore.schemaItem" />
 
+			<!-- Migrations Tab: rename a field or the record type, preview, run and roll back -->
+			<SchemaMigrationsTab
+				v-if="activeTab === 'migrations'"
+				:schema="schemaStore.schemaItem"
+				@renamed="schemaStore.getSchema(schemaStore.schemaItem.id, { setItem: true })" />
+
 			<!-- Dashboard Tab (original content) -->
 			<div v-show="activeTab === 'dashboard'" class="dashboardContent">
 				<span>{{ schemaStore.schemaItem.description }}</span>
 
+				<!-- Catalogue description (OrSchema board: the Catalogue card) -->
+				<section class="catalogueCard" data-testid="schema-catalogue-card">
+					<div class="catalogueCardHead">
+						<h3>{{ t('openregister', 'Catalogue') }}</h3>
+						<NcButton variant="tertiary" data-testid="schema-catalogue-edit" @click="openEditor(false)">
+							{{ t('openregister', 'Edit') }}
+						</NcButton>
+					</div>
+					<dl class="catalogueCardList">
+						<template v-for="row in catalogueRowsOf(schemaStore.schemaItem)" :key="row.key">
+							<dt>{{ row.label }}</dt>
+							<dd :data-testid="`schema-catalogue-${row.key}`">
+								{{ row.value || '-' }}
+							</dd>
+						</template>
+					</dl>
+				</section>
+
 				<!-- Schema Statistics -->
 				<div v-if="schemaStats" class="statsContainer">
-					<h3>{{ t('openregister', 'Schema Statistics') }}</h3>
+					<h3>{{ t('openregister', 'Schema statistics') }}</h3>
 					<table class="statisticsTable schemaStats">
 						<thead>
 							<tr>
@@ -252,7 +284,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 				<DetailChartGrid
 					:chartData="dashboardStore.chartData"
 					distributionKey="objectsByRegister"
-					distributionTitle="Objects by Register"
+					distributionTitle="Objects by register"
 					:auditOptions="auditTrailChartOptions"
 					:distributionOptions="registerChartOptions"
 					:sizeOptions="sizeChartOptions" />
@@ -267,6 +299,7 @@ import {
 	NcActionButton,
 	NcActions,
 	NcAppContent,
+	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
@@ -281,6 +314,7 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import PlusCircleOutline from 'vue-material-design-icons/PlusCircleOutline.vue'
+import RenameOutline from 'vue-material-design-icons/RenameOutline.vue'
 import ShieldAccount from 'vue-material-design-icons/ShieldAccount.vue'
 import TableKey from 'vue-material-design-icons/TableKey.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
@@ -291,12 +325,14 @@ import DetailChartGrid from '../register/DetailChartGrid.vue'
 import SchemaWorkflowTab from '../schemas/SchemaWorkflowTab.vue'
 import CalendarProviderTab from './CalendarProviderTab.vue'
 import SchemaIndexesTab from './SchemaIndexesTab.vue'
+import SchemaMigrationsTab from './SchemaMigrationsTab.vue'
 import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
+import { catalogueRows } from '../../services/schemaCatalogue.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from '../register/detailChartOptions.js'
 
 export default {
@@ -305,6 +341,7 @@ export default {
 		NcActions,
 		NcActionButton,
 		NcAppContent,
+		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		DetailChartGrid,
@@ -323,11 +360,13 @@ export default {
 		History,
 		ShieldAccount,
 		TableKey,
+		RenameOutline,
 		CalendarProviderTab,
 		SchemaWorkflowTab,
 		SchemaRulesTab,
 		SchemaRightsTab,
 		SchemaIndexesTab,
+		SchemaMigrationsTab,
 		SchemaDraftBar,
 		EntityChangesList,
 	},
@@ -345,7 +384,7 @@ export default {
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
 		 * @return {boolean}
 		 */
 		isAdmin() {
@@ -359,7 +398,7 @@ export default {
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData?.auditTrailActions?.labels || [],
 				'light',
 			)
@@ -384,7 +423,7 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData?.objectsBySize?.labels || [],
 			)
 		},
@@ -411,6 +450,13 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The schema's catalogue description as label and value rows (OrSchema board).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+		 */
+		catalogueRowsOf: catalogueRows,
+
 		/**
 		 * Load the schema the `:id` route names when the store holds another one or none.
 		 *
@@ -529,6 +575,37 @@ export default {
 }
 
 @include media-screen-and-max-width-1024px;
+
+.catalogueCard {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.catalogueCardHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.catalogueCardList {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.catalogueCardList dt {
+	color: var(--color-text-maxcontrast);
+	text-align: start;
+	padding: 0;
+}
+
+.catalogueCardList dd {
+	margin: 0;
+	padding: 0;
+}
 
 .statsContainer {
 	margin-bottom: 30px;

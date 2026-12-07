@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class BsnDetectionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settingsWithTheDutchSet(),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

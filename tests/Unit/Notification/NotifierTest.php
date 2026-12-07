@@ -724,7 +724,7 @@ class NotifierTest extends TestCase {
 	/**
 	 * An author whose form a schema change broke is told which form, which schema, and what to do.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testPrepareFormUnpublished(): void {
 		$parsed = $this->renderSubject('form_unpublished', ['formTitle' => 'Melding openbare ruimte', 'schema' => 'ticket', 'count' => 2]);
@@ -754,7 +754,7 @@ class NotifierTest extends TestCase {
 	/**
 	 * The holder of a lapsing token is told which token and when it stops.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function testPrepareTokenGrantLapsing(): void {
 		$parsed = $this->renderSubject(
@@ -767,6 +767,31 @@ class NotifierTest extends TestCase {
 			'The token "Zaaksysteem koppeling" stops working on 2026-11-29. Renew it before then if the integration still needs it.',
 			$parsed[1]
 		);
+	}
+
+	/**
+	 * Emergency self-granted access is announced with who, what, which verbs, until when and why.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 */
+	public function testPrepareBreakGlassTaken(): void {
+		$parsed = $this->renderSubject(
+			'break_glass_taken',
+			['grantee' => 'Jan de Vries', 'objectTitle' => 'Bezwaar 2026-114', 'verbs' => 'read, update', 'until' => '2026-12-06 18:00', 'reason' => 'Spoedzaak']
+		);
+
+		$this->assertSame('Jan de Vries took emergency access to "Bezwaar 2026-114"', $parsed[0]);
+		$this->assertSame('Access: read, update, until 2026-12-06 18:00. Reason: Spoedzaak', $parsed[1]);
+	}
+
+	/**
+	 * Without its parameters the announcement still renders, with empty values.
+	 */
+	public function testPrepareBreakGlassTakenWithoutParameters(): void {
+		$parsed = $this->renderSubject('break_glass_taken', []);
+
+		$this->assertSame(' took emergency access to ""', $parsed[0]);
+		$this->assertSame('Access: , until . Reason: ', $parsed[1]);
 	}
 
 	/**

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Move the document store, or purge the old one.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStoreMoveCommand extends Command {
 	/**
@@ -46,7 +46,7 @@ class DocumentStoreMoveCommand extends Command {
 	 *
 	 * @param DocumentStoreMove $move The move.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly DocumentStoreMove $move,
@@ -59,7 +59,7 @@ class DocumentStoreMoveCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'openregister:document-store:move')
@@ -95,7 +95,7 @@ class DocumentStoreMoveCommand extends Command {
 	 *
 	 * @return int Command::SUCCESS, or Command::FAILURE when anything was refused.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($input->getOption('purge-source') === true) {

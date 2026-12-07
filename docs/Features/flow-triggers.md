@@ -61,10 +61,55 @@ Answers:
 | --- | --- |
 | `202` with `{"runId": "..."}` | The run is queued; the body is the run's input. |
 | `400` | The body is not JSON. |
-| `404` | Anything refused: an unknown address, a bad signature, a disabled flow or a run that could not start. The answer is the same in every case, so a caller cannot probe which one applied. |
+| `401` | The trigger asks for the shared secret and the call did not send the right one. |
+| `404` | Anything else refused: an unknown address, a bad signature, an unknown authentication method, a disabled flow or a run that could not start. The answer is the same in every case, so a caller cannot probe which one applied. |
 | `413` | The body is larger than 1 MB. |
 
-The size limit is checked first, then the signature, and only then is the body parsed. The address is rate limited for anonymous callers.
+The size limit is checked first, then the caller's proof, and only then is the body parsed. A refused call starts no run. The address is rate limited for anonymous callers.
+
+### How the caller proves itself
+
+The trigger's **How the caller proves itself** setting (`authentication` in the node config):
+
+| Value | The caller sends |
+| --- | --- |
+| `signature` (also when left empty) | `X-OpenRegister-Signature`: the HMAC-SHA256 of the body with the trigger's secret. |
+| `secret` | `X-OpenRegister-Secret`: the trigger's secret itself. Use it only over HTTPS, for callers that cannot sign. |
+| `none` | Nothing. Anyone who knows the address can start a run. Only when you choose it. |
+
+Any other value is refused when the flow is saved, and a stored one refuses every call. A trigger never falls back to `none`.
+
+### What the flow sees of the call
+
+The run context carries the call under `request`:
+
+| Key | Holds |
+| --- | --- |
+| `request.method` | `POST`. |
+| `request.path` | What follows the token in the address: a call to `.../hooks/<token>/orders/A-1042` gives `orders/A-1042`. |
+| `request.segments` | The path split on `/`: `["orders", "A-1042"]`. |
+| `request.query` | The query parameters. |
+| `request.headers` | The headers, lower-cased. `Authorization`, `Cookie` and the two proof headers are left out. |
+| `request.body` | The decoded JSON body (also the run's input, as before). |
+
+A condition or template reads them like any context value, for example `{"var": "context.request.segments.1"}` for the id in the path. A run started by hand with the same `context.request` walks the same way: nothing in a flow reads the HTTP request any other way.
+
+### Answering the caller
+
+By default a call is queued and answered `202` with the run id. To answer with a result instead, give the trigger a `response` and set the flow's execution mode to `sync` (a flow that declares a response and runs asynchronously is refused when you save it):
+
+```json
+{
+  "authentication": "signature",
+  "response": {
+    "status": 200,
+    "headers": { "X-Order": "A-1042" },
+    "body": { "var": "json" }
+  }
+}
+```
+
+The run then executes inside the call. `body` is a JSONLogic expression over `json` (the first item where the run ended), `items` (every item) and `context`; left out, the body is the first item. `status` is 200 to 599, and `Content-Length`, `Transfer-Encoding`, `Connection` and `Set-Cookie` cannot be set. A run that fails or does not finish answers `500` with `{"error", "runId", "status"}`, never a success with an empty body.
 
 ### Signing example
 

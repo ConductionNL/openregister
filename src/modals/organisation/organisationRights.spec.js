@@ -2,7 +2,7 @@
  * The special rights the organisation editor offers, and how a stored
  * `grant_manage` list with narrowed entries is split, shown and kept.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

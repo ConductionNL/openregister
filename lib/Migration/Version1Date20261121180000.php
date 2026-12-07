@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the nullable `former_slugs` column to openregister_schemas.
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 class Version1Date20261121180000 extends TargetedMigrationStep {
 
@@ -58,7 +58,7 @@ class Version1Date20261121180000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();

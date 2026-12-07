@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.2
  */
 
 declare(strict_types=1);

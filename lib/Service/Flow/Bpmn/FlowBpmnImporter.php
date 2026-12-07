@@ -232,7 +232,7 @@ class FlowBpmnImporter {
 
 		return [
 			'name' => $this->nameOf(process: $process),
-			'nodes' => $this->layout->laidOut(nodes: $graph['nodes'], positions: $positions),
+			'nodes' => $this->layout->laidOut(nodes: $graph['nodes'], positions: $positions, edges: $graph['edges']),
 			'edges' => $graph['edges'],
 		];
 	}//end flowOf()
@@ -321,7 +321,7 @@ class FlowBpmnImporter {
 	 *
 	 * @return array<int, array<string, mixed>> The nodes.
 	 *
-	 * @spec openspec/changes/flow-designer-parallel-paths-and-waits/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
 	 */
 	private function withJoins(array $nodes, array $edges, array $gateways): array {
 		$incoming = array_count_values(array_map(static fn (array $edge): string => (string)$edge['to'], $edges));

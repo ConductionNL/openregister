@@ -31,12 +31,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use PHPUnit\Framework\TestCase;
@@ -90,6 +90,9 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode
  */
 final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 
@@ -133,6 +136,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
 			'TagObjectNode' => ['serviceTask', 'objects'],
+			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
 
 			// Integrations. Reading a source is a serviceTask.

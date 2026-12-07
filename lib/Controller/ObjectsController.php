@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -38,6 +39,8 @@ use OCA\OpenRegister\Controller\Support\ConflictTrail;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
+use OCA\OpenRegister\Controller\Support\ListingSyncParams;
+use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Controller\Support\ObjectCountScope;
 use OCA\OpenRegister\Controller\Support\ObjectDeleteRoute;
 use OCA\OpenRegister\Controller\Support\ObjectGovernanceServices;
@@ -75,6 +78,7 @@ use OCA\OpenRegister\Controller\Support\StringTypedPatch;
 use OCA\OpenRegister\Controller\Support\RenderedObjectUuids;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\PortalPropertyScopedControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -168,6 +172,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Service\Object\VerbListing;
+use OCA\OpenRegister\Service\Object\CopyPayload;
+use RuntimeException;
 
 /**
  * Objects controller for OpenRegister
@@ -233,7 +239,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @var array<int, string>
 	 */
-	private array $listingWithheldParams = [];
+	private array $withheldListParams = [];
 
 	/**
 	 * Whether show() is already reading an object at the address it moved to.
@@ -420,7 +426,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-return   bool
 	 * @phpstan-return bool
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function isCurrentUserAdmin(): bool {
 		$user = $this->userSession->getUser();
@@ -428,8 +436,31 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return false;
 		}
 
+		// A request made with a scoped token is a scoped caller, its administrator included:
+		// skipping the rules would also skip the token's ceiling.
+		if ($this->tokenGrantBound() === true) {
+			return false;
+		}
+
 		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
 	}//end isCurrentUserAdmin()
+
+	/**
+	 * Whether the request carries a token grant.
+	 *
+	 * @return bool True when a scoped token or Consumer grant is bound to this request.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1b
+	 */
+	private function tokenGrantBound(): bool {
+		try {
+			$source = $this->container->get(TokenGrantSource::class);
+		} catch (\Throwable) {
+			return false;
+		}
+
+		return $source instanceof TokenGrantSource && $source->current() !== null;
+	}//end tokenGrantBound()
 
 	/**
 	 * Whether the current request asks for JSON-LD output via content negotiation.
@@ -881,7 +912,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return array<string, Schema> The schemas, by reference.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function crossTableSchemasOf(Register $register, array $schemaEntities): array {
 		$scoped = [];
@@ -1146,7 +1177,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null A 400 naming the fault, or null when the term reads.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function refuseMalformedSearchTerm(array $params): ?JSONResponse {
 		$term = $this->parsedSearchTerm(params: $params);
@@ -1223,6 +1254,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse|null A 400 naming the property, or null.
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function refuseUnprojectedHistoryPredicate(array $params): ?JSONResponse {
 		if ($this->governance->stateHistory === null) {
@@ -1291,19 +1324,28 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|404, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|404, array<string, mixed>, array<never, never>>|StreamedTextResponse
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)       Complex request parameter handling for flexible API
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Existing suppression, kept.
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)  Multi-schema search + pagination + filtering requires branching
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md#REQ-RAT-001
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
+	 * ListingSyncParams is a stateless helper over its arguments; there is nothing to inject. WritePhase is a stateless helper over its
+	 * arguments; there is nothing to inject.
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function index(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+	public function index(
+		string $register,
+		string $schema,
+		ObjectOperationsInterface $objectService
+	): JSONResponse|StreamedTextResponse {
 		// Read paths were unmeasured: WritePhaseProbe::flush() is only reached
 		// from the write path, so search and single-read reported no
 		// per-request counts at all. Stamp + flush here so the same in-PHP
@@ -1323,7 +1365,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$urlPath = ['register' => $register, 'schema' => $schema];
 		$targets = $this->crossTableTargets(params: $params, urlPath: $urlPath);
 		if ($targets !== null) {
-			return $watermark->stamp(response: $this->crossTableSearch(registers: $targets['registers'], schemas: $targets['schemas'], objectService: $objectService));
+			return $watermark->stamp(response: $this->crossTableSearch(
+				registers: $targets['registers'],
+				schemas: $targets['schemas'],
+				objectService: $objectService
+			));
 		}
 
 		try {
@@ -1341,12 +1387,29 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $refusal;
 		}
 
-		$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+		// Sync and BI options (rapportage-bi-export): _cursor, If-Modified-Since, _format=jsonl.
+		try {
+			$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+		}
 
-		if ($this->isServedFromMagicTable(resolved: $resolved) === true) {
-			$response = $watermark->stamp(response: $this->indexFromMagicTable(listing: $listing, objectService: $objectService));
-		} else {
-			$response = $watermark->stamp(response: $this->indexFromObjectService(listing: $listing, objectService: $objectService));
+		// A field term (`behandelaar:me`) is resolved against this schema's
+		// property names while the query is built; an ambiguous or misplaced
+		// one is refused the way a malformed term is.
+		try {
+			if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+				return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+			}
+
+			$page = $this->listingPage(listing: $listing, objectService: $objectService);
+		} catch (SearchTermSyntaxException $exception) {
+			return $this->searchSyntaxRefusal(exception: $exception);
+		}
+
+		$response = $watermark->stamp(response: $page);
+		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
+			$response = $this->withNextCursor(response: $response);
 		}
 
 		// A schema named by a slug it has since given up still answers, and says where to go.
@@ -1423,6 +1486,113 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end crossTableTargets()
 
 	/**
+	 * One page of a single-schema listing, from the magic table or the object service.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
+			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
+		}
+
+		return $this->indexFromObjectService(listing: $listing, objectService: $objectService);
+	}//end listingPage()
+
+	/**
+	 * Add `_nextCursor` to a cursor-paged listing: the last row's UUID when the page is full, else null.
+	 *
+	 * @param JSONResponse $response The listing.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function withNextCursor(JSONResponse $response): JSONResponse {
+		$data = $response->getData();
+		if (is_array($data) === false || is_array(($data['results'] ?? null)) === false) {
+			return $response;
+		}
+
+		$limit = (int)($data['limit'] ?? ($this->request->getParam('_limit') ?? 20));
+		$data['_nextCursor'] = ListingSyncParams::nextCursor(results: $data['results'], limit: $limit);
+		$response->setData($data);
+
+		return $response;
+	}//end withNextCursor()
+
+	/**
+	 * The listing as JSON Lines, read and written one cursor page at a time.
+	 *
+	 * `_limit` caps the number of lines (no cap without it); each page reads
+	 * at most 500 rows, so the whole set is never held in memory. A page that
+	 * does not answer 200 ends the stream with one `{"error": ...}` line.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return StreamedTextResponse
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function jsonLinesListing(array $listing, ObjectOperationsInterface $objectService): StreamedTextResponse {
+		$cap = (int)($listing['params']['_limit'] ?? 0);
+		$base = array_diff_key($listing['params'], ['_order' => true, '_limit' => true, '_page' => true, '_offset' => true]);
+		unset($base['@self']['uuid']['gt']);
+		if (($base['@self']['uuid'] ?? null) === []) {
+			unset($base['@self']['uuid']);
+		}
+
+		$start = (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '');
+		$pages = function () use ($listing, $objectService, $cap, $base, $start): \Generator {
+			$written = 0;
+			$cursor = $start;
+			do {
+				$size = 500;
+				if ($cap > 0) {
+					$size = min(500, ($cap - $written));
+				}
+
+				$page = $listing;
+				$page['params'] = $base;
+				$page['params']['_order'] = ['@self.uuid' => 'ASC'];
+				$page['params']['_limit'] = $size;
+				if ($cursor !== '') {
+					$page['params']['@self']['uuid']['gt'] = $cursor;
+				}
+
+				$response = $this->listingPage(listing: $page, objectService: $objectService);
+				$data = $response->getData();
+				if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+					yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+					return;
+				}
+
+				foreach ($data['results'] as $row) {
+					yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+				}
+
+				$written += count($data['results']);
+				$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+			} while ($cursor !== '' && ($cap === 0 || $written < $cap));
+		};
+
+		return new StreamedTextResponse(chunks: $pages(), headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]);
+	}//end jsonLinesListing()
+
+	/**
 	 * Collect what both listing paths need to know about the request.
 	 *
 	 * SEC-CTRL-1: RBAC and multitenancy posture MUST be derived from the
@@ -1439,9 +1609,14 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return array<string, mixed> The listing scope.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function buildListingScope(array $urlPath, array $resolved): array {
-		$params = $this->request->getParams();
+		$params = ListingSyncParams::rewrite(
+			params: $this->request->getParams(),
+			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
+		);
 		$isAdmin = $this->isCurrentUserAdmin();
 
 		return [
@@ -1580,7 +1755,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key($this->request->getParams(), array_flip($this->listingWithheldParams)),
+			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -2067,6 +2242,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return array<string, mixed> The listing body.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftKeysOnList is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function withDraftKeys(array $result, array $listing, ObjectOperationsInterface $objectService): array {
 		$schemaEntity   = ($listing['resolved']['schemaEntity'] ?? null);
@@ -2460,11 +2637,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// keys are not filters on the listing: a filter on a property the
 		// schema does not declare matches nothing, so `geometry` reaching the
 		// listing emptied every geo-search before the post-filter ran.
-		$this->listingWithheldParams = self::GEO_SEARCH_BODY_KEYS;
+		$this->withheldListParams = self::GEO_SEARCH_BODY_KEYS;
 		try {
 			$listing = $this->index(register: $register, schema: $schema, objectService: $objectService);
 		} finally {
-			$this->listingWithheldParams = [];
+			$this->withheldListParams = [];
 		}
 
 		return $this->geoFilteredListing(listing: $listing, filters: $filters);
@@ -2496,6 +2673,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *   reshapes the already-scoped rows and accesses no object by id.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function geoJson(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		if ($this->geo->geoFeatureBuilder === null) {
@@ -2563,6 +2742,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *   reshapes the already-scoped rows and accesses no object by id.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function wfs(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		if ($this->geo->geoFeatureBuilder === null) {
@@ -3146,6 +3327,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return ObjectEntity|null The stored record.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function storedForOptions(ReferenceOptionsAsk $ask): ?ObjectEntity {
 		return WriteCause::asLookup(fn () => $this->objectService->find(
@@ -3206,7 +3390,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-slug-lookup-that-matches-more-than-one-object-in-a-register-and-schema-must-be-refused-as-ambiguous
-	 * @spec openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md#REQ-RAT-001
+	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
+	 * WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -3254,7 +3441,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -3281,7 +3468,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The updated object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -3308,7 +3495,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The patched object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -3335,7 +3522,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The deletion's answer, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -3362,7 +3549,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return string|JSONResponse The uuid, or the refusal.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	private function idByKey(array $path, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): string|JSONResponse {
 		try {
@@ -3437,6 +3624,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse The object, or the refusal.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function shownObject(ObjectShow $show): JSONResponse {
 		$read = new ObjectReadOptions(params: $this->request->getParams(), admin: $this->isCurrentUserAdmin());
@@ -3463,7 +3652,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			return $this->renderedShow(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
 		} catch (DoesNotExistException $exception) {
-			return ($this->movedShow(show: $show, read: $read) ?? new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404));
+			// A soft-deleted object surfaces here too: the refusal names the trash
+			// and its window rather than a bare "Not Found".
+			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
 		} catch (NotAuthorizedException $exception) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		} catch (MultipleObjectsReturnedException $exception) {
@@ -3485,6 +3676,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function draftShow(ObjectShow $show, ObjectReadOptions $read, ObjectEntity $object, string $version): JSONResponse {
 		$schema = ($show->resolved['schemaEntity'] ?? null);
@@ -3526,13 +3719,104 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		return $this->objectService->find(
-			id: $show->id,
-			options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
-			_rbac: $read->scoped,
-			_multitenancy: $read->scoped
-		);
+		$miss = null;
+		try {
+			$found = $this->objectService->find(
+				id: $show->id,
+				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				_rbac: $read->scoped,
+				_multitenancy: $read->scoped
+			);
+		} catch (DoesNotExistException $e) {
+			$found = null;
+			$miss  = $e;
+		}
+
+		if ($found === null && $read->scoped === true) {
+			$found = $this->grantedOnThisRecord(show: $show, read: $read);
+		}
+
+		// A miss stays the miss it was: thrown when the read threw, null when it answered null.
+		if ($found === null && $miss !== null) {
+			throw $miss;
+		}
+
+		return $found;
 	}//end foundForShow()
+
+	/**
+	 * The object, when a grant that holds for this one record lets the caller read it.
+	 *
+	 * The list filter (SQL) knows the schema's rules but not the grants that hold
+	 * for one record and live in the permission handler only: emergency access
+	 * taken with a reason, and a current party relationship. So when the schema
+	 * declares break glass, or some relationship schema declares relationship
+	 * grants, a scoped read that found nothing reads the row again inside the
+	 * caller's organisations, without the rules, and returns it only when the
+	 * handler grants `read`. The handler asks the ordinary rules first, so this
+	 * never widens what they decide; it adds only what a holding take or a
+	 * current relationship adds. Without either declaration there is no second query.
+	 *
+	 * @param ObjectShow        $show The object asked for.
+	 * @param ObjectReadOptions $read The caller's render options.
+	 *
+	 * @return ObjectEntity|null The object, or null when no grant lets the caller read it.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		$schema = ($show->resolved['schemaEntity'] ?? null);
+		if (($schema instanceof Schema) === false
+			|| (\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
+			&& $this->relationshipGrantsDeclared() === false)
+		) {
+			return null;
+		}
+
+		try {
+			$row = $this->objectService->find(
+				id: $show->id,
+				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				_rbac: false,
+				_multitenancy: true
+			);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+
+		if ($row === null) {
+			return null;
+		}
+
+		$ask = (new PermissionAsk(schema: $schema, action: 'read'))
+			->askedBy(userId: null, objectOwner: $row->getOwner())
+			->about(object: $row, register: null);
+		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+		if ($permissions->hasPermission(ask: $ask) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end grantedOnThisRecord()
+
+	/**
+	 * Whether some schema declares relationship grants; false when the resolver is unavailable.
+	 *
+	 * @return bool True when a relationship can grant a read at all.
+	 */
+	private function relationshipGrantsDeclared(): bool {
+		try {
+			$resolver = $this->container->get(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class);
+		} catch (\Throwable $e) {
+			return false;
+		}
+
+		return ($resolver instanceof \OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver) === true
+			&& $resolver->declaresAny() === true;
+	}//end relationshipGrantsDeclared()
 
 	/**
 	 * The object at its new address, when the address asked for is one it moved away from.
@@ -3959,7 +4243,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * logged-in API caller — including bulk imports/integrations and this
 	 * app's own CI test suite — was capped at the same 30 requests/minute
 	 * meant only for anonymous abuse prevention.
-	 * @spec openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md#REQ-RAT-001
+	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -4597,7 +4883,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)  Object update requires many validation and processing steps
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md#REQ-RAT-001
+	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -4770,6 +5058,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse The object, or the refusal.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function updatedResponse(ObjectUpdate $update, ObjectEntity $existing): JSONResponse {
 		try {
@@ -4843,7 +5133,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @SuppressWarnings(PHPMD.NPathComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md#REQ-RAT-001
+	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -5094,7 +5384,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @PublicPage
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md#REQ-RAT-001
+	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -5354,6 +5646,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse The analysis, or 404.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function deletionAnalysisResponse(ObjectDeleteRoute $route): JSONResponse {
 		$objectService = $route->objectService;
@@ -5585,7 +5880,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * The old annotation said `results: array<never, never>, total: 0` — read
 	 * off the stub this method used to be. Each row now carries a `relation`
 	 * block naming the referencing property and its inverse label
-	 * (openspec/changes/relation-types-with-inverses).
+	 * (openspec/changes/archive/2026-12-05-relation-types-with-inverses).
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -5962,7 +6257,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			$overrides = [];
 		}
 
-		$body = (new \OCA\OpenRegister\Service\Object\CopyPayload())->of(
+		$body = (new CopyPayload())->of(
 			source: $source->getObject(),
 			overrides: $overrides,
 			schema: $resolved['schemaEntity']
@@ -6021,7 +6316,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// Design D-2: files after the commit, each reported on its own; a
 		// failed file does not undo the committed copy.
 		if (in_array('files', $copy->include, true) === true) {
-			$links['files'] = $this->container->get(\OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface::class)->copy(source: $copy->source, copy: $copied);
+			$links['files'] = $this->container->get(\OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface::class)->copy(
+				source: $copy->source,
+				copy: $copied
+			);
 		}
 
 		return $this->copyAnswer(created: $created, links: $links);
@@ -6052,7 +6350,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			_multitenancy: false
 		);
 		if ($uuid === '' || $copy === null) {
-			throw new \RuntimeException('The copy could not be read back.');
+			throw new RuntimeException('The copy could not be read back.');
 		}
 
 		return $copy;
@@ -6097,6 +6395,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse|null 422 for an unknown link kind or an upsert key; null when the request may proceed.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CopyObject is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function copyRequestRefusal(): ?JSONResponse {
 		$include = $this->request->getParam('include', []);
@@ -6198,7 +6498,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the schema does not exist.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(string|int $schemaRef, ?Register $register): Schema {
 		$schemas = $this->services->store->schemaMapper;
@@ -6219,7 +6519,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return Register|null The register.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function registerOrNull(string|int $registerRef): ?Register {
 		try {
@@ -6289,6 +6589,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function noteClientSuppliedCause(ObjectEntity $object): void {
 		if ($this->requestNamesItsCause() === true) {
@@ -6370,7 +6673,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	#[NoAdminRequired]
 	public function presenceBeat(string $register, string $schema, string $id): JSONResponse {
@@ -6414,7 +6717,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	#[NoAdminRequired]
 	public function presenceDepart(string $register, string $schema, string $id): JSONResponse {
@@ -6492,7 +6795,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -6545,6 +6848,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @throws MultipleObjectsReturnedException When the identifier matches more than one object.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function presenceObject(ObjectRef $ref): ?ObjectEntity {
 		try {
@@ -6818,11 +7124,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	public function vectorizeBatch(): JSONResponse {
 		try {
 			$data = $this->request->getParams();
-			$views = $data['views'] ?? null;
+			$views = $this->vectorizationViews(views: $data['views'] ?? null);
 			$batchSize = (int)($data['batchSize'] ?? 25);
+			$offset = (int)($data['offset'] ?? 0);
 
-			// Use ObjectService delegation to handler.
-			$result = $this->objectService->vectorizeBatchObjects(_views: $views, _batchSize: $batchSize);
+			$result = $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
+				views: $views,
+				batchSize: $batchSize,
+				offset: $offset
+			);
 
 			return new JSONResponse(data: ['success' => true, 'data' => $result]);
 		} catch (\Throwable $e) {
@@ -6847,20 +7157,46 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	public function getObjectVectorizationStats(): JSONResponse {
 		try {
-			// Get views parameter if provided.
-			$views = $this->request->getParam(key: 'views');
-			if (is_string($views) === true) {
-				$views = json_decode($views, true);
-			}
+			$views = $this->vectorizationViews(views: $this->request->getParam(key: 'views'));
+			$total = $this->container->get(ObjectVectorizerInterface::class)->countObjects(views: $views);
 
-			// Use ObjectService delegation to handler.
-			$stats = $this->objectService->getVectorizationStatistics(_views: $views);
-
-			return new JSONResponse(data: ['success' => true, 'stats' => $stats]);
+			return new JSONResponse(
+				data: ['success' => true, 'stats' => ['total_objects' => $total, 'views' => $views]]
+			);
 		} catch (\Throwable $e) {
 			return $this->vectorizationFailureResponse(failure: $e);
 		}
 	}//end getObjectVectorizationStats()
+
+	/**
+	 * The view ids a vectorization request names: a list, a JSON-encoded list or a
+	 * comma-separated string; null (every object) when it names none.
+	 *
+	 * @param mixed $views The views parameter as the request carries it
+	 *
+	 * @return array|null The view ids, null for every object
+	 */
+	private function vectorizationViews(mixed $views): ?array {
+		if (is_string($views) === true) {
+			$decoded = json_decode($views, true);
+			if (is_array($decoded) === false) {
+				$decoded = array_map('trim', explode(',', $views));
+			}
+
+			$views = $decoded;
+		}
+
+		if (is_array($views) === false) {
+			return null;
+		}
+
+		$views = array_values(array_filter($views, static fn ($view): bool => $view !== '' && $view !== null));
+		if ($views === []) {
+			return null;
+		}
+
+		return $views;
+	}//end vectorizationViews()
 
 	/**
 	 * Validate all objects for a register/schema combination
@@ -7220,6 +7556,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse|null The 423 refusal, or null when the caller may write.
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedException is built through its named constructor.
 	 */
 	private function lockRefusalResponse(ObjectEntity $existingObject): ?JSONResponse {
 		try {
@@ -7438,6 +7776,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return ObjectEntity|JSONResponse The object, or 409 for an ambiguous id and 404 when it cannot be read.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {

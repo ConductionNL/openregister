@@ -34,7 +34,7 @@ interface GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordSpecialRight(string $organisationUuid, SpecialRightChange $change): void;
 }//end interface

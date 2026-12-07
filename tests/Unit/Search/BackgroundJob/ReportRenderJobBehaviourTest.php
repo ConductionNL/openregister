@@ -40,6 +40,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -244,9 +245,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider notDueProvider
-	 */
+	#[DataProvider('notDueProvider')]
 	public function testDashboardsThatAreNotDueAreSkipped(array $object): void {
 		$this->withDashboards([$this->dashboard($object)]);
 		$this->renderService->expects($this->never())->method('render');
@@ -268,9 +267,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dueProvider
-	 */
+	#[DataProvider('dueProvider')]
 	public function testDueDashboardsAreRendered(array $extra): void {
 		$this->withDashboards([$this->dashboard($this->due(['channel' => 'email', 'format' => 'pdf'], $extra))]);
 		$this->renderService->expects($this->once())->method('render')
@@ -319,9 +316,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		return ['null owner' => [null], 'empty owner' => ['']];
 	}
 
-	/**
-	 * @dataProvider missingOwnerProvider
-	 */
+	#[DataProvider('missingOwnerProvider')]
 	public function testFilesDeliveryWithoutOwnerIsRefused(?string $owner): void {
 		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files']), $owner)]);
 		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'x']);
@@ -351,9 +346,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		return ['traversal' => ['Reports/../../etc'], 'only slashes' => ['///']];
 	}
 
-	/**
-	 * @dataProvider rejectedFolderProvider
-	 */
+	#[DataProvider('rejectedFolderProvider')]
 	public function testUnsafeDeliveryFolderIsRejected(string $folder): void {
 		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files', 'filesFolder' => $folder]))]);
 		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'x']);
@@ -432,5 +425,40 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		$this->rootFolder->expects($this->once())->method('getUserFolder')->willReturn($userFolder);
 
 		$this->runJob();
+	}
+
+	public function testADeliveryFolderPathTakenByAFileIsAFailureAndNothingIsWritten(): void {
+		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files', 'filesFolder' => 'Exports/woo']))]);
+		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'B']);
+
+		$file = $this->createMock(File::class);
+		$file->expects($this->never())->method('putContent');
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->with('Exports/woo')->willReturn($file);
+		$userFolder->expects($this->never())->method('newFile');
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$this->runJob();
+
+		$this->assertStringContainsString('Delivery folder Exports/woo is a file, not a folder.', json_encode($this->logged, JSON_UNESCAPED_SLASHES));
+	}
+
+	public function testAReportFileNameTakenByAFolderIsAFailureAndNothingIsOverwritten(): void {
+		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files', 'filesFolder' => 'Exports/woo']))]);
+		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'B']);
+
+		$target = $this->createMock(Folder::class);
+		$target->method('nodeExists')->with('r.xlsx')->willReturn(true);
+		$target->method('get')->with('r.xlsx')->willReturn($this->createMock(Folder::class));
+		$target->expects($this->never())->method('newFile');
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->with('Exports/woo')->willReturn($target);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$this->runJob();
+
+		$this->assertStringContainsString('Report file r.xlsx is a folder, not a file.', json_encode($this->logged, JSON_UNESCAPED_SLASHES));
 	}
 }

@@ -63,6 +63,38 @@ class FlakyDispatcher implements FlowStepDispatcher {
  * @covers \OCA\OpenRegister\Service\Flow\FlowEngine
  * @covers \OCA\OpenRegister\Service\Flow\FlowStepFailure
  * @covers \OCA\OpenRegister\Service\Flow\FlowStepAttempts
+ * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
+ * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemPlacement
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItems
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeExits
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
+ * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutput
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
+ * @uses \OCA\OpenRegister\Service\Flow\ItemFiring
+ * @uses \OCA\OpenRegister\Service\Flow\ItemSeed
+ * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
  */
 class FlowEngineRetryTest extends TestCase {
 	private FlowEngine $engine;
@@ -192,4 +224,15 @@ class FlowEngineRetryTest extends TestCase {
 
 		(new FlowDefinitionBuilder())->build(flow: self::flow(retry: ['attempts' => 50]));
 	}//end testARetryOverItsCapIsRefusedNamingTheSettingAndTheCap()
+	public function testAWalkWithoutAResumeStateGetsOneToCountTheAttempt(): void {
+		$result = $this->engine->run(
+			start: (new FlowRunStart(flow: self::flow(retry: ['attempts' => 2, 'delaySeconds' => 30]), store: $this->store, subject: $this->subject, dispatcher: new FlakyDispatcher(failuresLeft: 1)))->withContext(context: []),
+			origin: new FlowRunOrigin(items: [FlowItems::item(json: ['id' => 1])])
+		);
+
+		self::assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+		self::assertInstanceOf(FlowResumeState::class, $result['context'][FlowResumeState::CONTEXT_KEY] ?? null, 'the walk made the state the retry is counted in');
+		self::assertSame(1, FlowStepAttempts::failed(state: $result['context'][FlowResumeState::CONTEXT_KEY], step: 'call'));
+		self::assertSame(1, self::entriesOf(result: $result, step: 'call')[0]['attempt']);
+	}//end testAWalkWithoutAResumeStateGetsOneToCountTheAttempt()
 }//end class

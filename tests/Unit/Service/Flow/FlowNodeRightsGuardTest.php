@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -122,7 +122,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testANodesOwnDeclarationIsTheRight(): void {
 		$this->storedMap('{}');
@@ -136,7 +136,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testAnUndeclaredOrUnknownStepNeedsNoRight(): void {
 		$this->storedMap('{}');
@@ -159,7 +159,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheAdministratorsMapWinsAndCanLift(): void {
 		$this->storedMap('{"openregister.send-email":null,"openconnector.source-call":"flow.node.source-call"}');
@@ -176,7 +176,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testAMalformedMapDoesNotLiftANodesRight(): void {
 		$this->storedMap('["not","an","object"]');
@@ -190,7 +190,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheRightCanDependOnTheConfiguration(): void {
 		$this->storedMap('{}');
@@ -208,7 +208,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testAnAuthorHoldingTheRightMaySave(): void {
 		$this->storedMap('{}');
@@ -227,7 +227,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testAStepWithoutItsRightIsRefused(): void {
 		$this->storedMap('{}');
@@ -257,7 +257,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testTheStoredDocumentIsCheckedAsWell(): void {
 		$this->storedMap('{}');
@@ -285,7 +285,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testAStepOnAnEdgeIsCheckedToo(): void {
 		$this->storedMap('{}');
@@ -301,7 +301,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testThePaletteIsLockedForACallerWithoutTheRight(): void {
 		$this->storedMap('{"openconnector.source-call":"flow.node.source-call"}');
@@ -333,7 +333,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testTheNodeRightsCarryTheirDescriptionAndTypes(): void {
 		$this->storedMap('{"openconnector.source-call":"flow.node.source-call","openregister.send-talk-message":null}');
@@ -372,7 +372,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheMapIsStoredAsAnObject(): void {
 		$this->appConfig->expects($this->once())->method('setValueString')->with('openregister', 'flow_node_rights', '{}');

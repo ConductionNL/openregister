@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -89,16 +89,19 @@ final class PromotionPackageReaderTest extends TestCase {
 		return $entity;
 	}
 
-	private function register(string $uuid, string $slug): Register&MockObject {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['uuid' => $uuid, 'slug' => $slug, 'organisation' => self::ORG]);
+	private function register(string $uuid, string $slug): Register {
+		$register = new Register();
+		$register->setUuid($uuid);
+		$register->setSlug($slug);
+		$register->setOrganisation(self::ORG);
 
 		return $register;
 	}
 
-	private function schema(string $uuid, string $slug): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['uuid' => $uuid, 'slug' => $slug]);
+	private function schema(string $uuid, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setUuid($uuid);
+		$schema->setSlug($slug);
 
 		return $schema;
 	}

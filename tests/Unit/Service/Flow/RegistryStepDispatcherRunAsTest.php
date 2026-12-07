@@ -23,6 +23,7 @@
 
 declare(strict_types=1);
 
+// Outside OCA\OpenRegister\ on purpose: ContributedRecordingNode stands for a node another app contributes.
 namespace Unit\Service\Flow {
 
 	use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;

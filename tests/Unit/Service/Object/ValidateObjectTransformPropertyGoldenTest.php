@@ -99,6 +99,6 @@ class ValidateObjectTransformPropertyGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 }//end class

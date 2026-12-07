@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Migration\IOutput;
  * reminders were sent from that anchor and, once it stopped, the condition
  * that stopped it. Idempotent: each column is added only when absent.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class Version1Date20261114100003 extends TargetedMigrationStep {
 
@@ -55,7 +55,7 @@ class Version1Date20261114100003 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

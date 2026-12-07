@@ -14,7 +14,7 @@
 				</template>
 				<template #action>
 					<NcButton @click="$router.push('/entities')">
-						{{ t('openregister', 'Back to Entities') }}
+						{{ t('openregister', 'Back to entities') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>
@@ -58,7 +58,7 @@
 				<!-- Entity Information Card -->
 				<div class="card">
 					<div class="cardHeader">
-						<h2>{{ t('openregister', 'Entity Information') }}</h2>
+						<h2>{{ t('openregister', 'Entity information') }}</h2>
 					</div>
 
 					<EntityStatsTable
@@ -158,6 +158,12 @@
 									}}
 								</span>
 								<span
+									v-if="decidedElsewhere(relation)"
+									class="relationDecidedElsewhere"
+									data-testid="relation-decided-elsewhere">
+									{{ t('openregister', 'Decided by another reviewer') }}
+								</span>
+								<span
 									v-if="capacityLine(relation)"
 									class="relationCapacity"
 									data-testid="relation-capacity">
@@ -172,7 +178,7 @@
 									<template #icon>
 										<EyeOutline :size="20" />
 									</template>
-									{{ t('openregister', 'View Object') }}
+									{{ t('openregister', 'View object') }}
 								</NcButton>
 								<NcButton
 									v-if="relation.fileId"
@@ -181,7 +187,7 @@
 									<template #icon>
 										<EyeOutline :size="20" />
 									</template>
-									{{ t('openregister', 'View File') }}
+									{{ t('openregister', 'View file') }}
 								</NcButton>
 								<NcButton
 									v-if="canConfirmCapacity(relation)"
@@ -302,12 +308,25 @@ export default {
 		capacityLine,
 
 		/**
+		 * Whether another reviewer decided this detection and the review policy
+		 * hides that decision from the reader (the server sends `decision: "hidden"`
+		 * and no ground).
+		 *
+		 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+		 * @param {object} relation The relation as the server presented it
+		 * @return {boolean} True when the decision is someone else's and hidden
+		 */
+		decidedElsewhere(relation) {
+			return relation?.decision === 'hidden'
+		},
+
+		/**
 		 * Confirm the suggested capacity of one relation and show what the
 		 * server recorded, the policy's decision included.
 		 *
 		 * @param {object} relation The relation
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 		 */
 		async confirmRelationCapacity(relation) {
 			this.confirmingCapacity = relation.id
@@ -437,7 +456,7 @@ export default {
 			if (relation.objectId) {
 				return t('openregister', 'Object #{id}', { id: relation.objectId })
 			}
-			return t('openregister', 'Text Chunk #{id}', { id: relation.chunkId })
+			return t('openregister', 'Text chunk #{id}', { id: relation.chunkId })
 		},
 
 		/**
@@ -596,6 +615,11 @@ export default {
 .relationCapacity {
 	color: var(--color-main-text);
 	font-weight: bold;
+}
+
+.relationDecidedElsewhere {
+	color: var(--color-text-maxcontrast);
+	font-style: italic;
 }
 
 .relationActions {

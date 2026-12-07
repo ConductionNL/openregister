@@ -11,7 +11,7 @@
  * 38 contributed by other apps still appear rather than being dropped or
  * guessed at.
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 import { expect, test } from '@playwright/test'
 

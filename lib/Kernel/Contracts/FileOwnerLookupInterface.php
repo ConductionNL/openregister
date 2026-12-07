@@ -37,7 +37,7 @@ interface FileOwnerLookupInterface {
 	 *
 	 * @return array|null The file as an associative array, or null if not found.
 	 *
-	 * @spec openspec/changes/content-search-index/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-content-search-index/tasks.md
 	 */
 	public function getFile(int $fileId): ?array;
 
@@ -48,7 +48,7 @@ interface FileOwnerLookupInterface {
 	 *
 	 * @return string|null The owning object's UUID, or null when it cannot be resolved.
 	 *
-	 * @spec openspec/changes/content-search-index/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-content-search-index/tasks.md
 	 */
 	public function findOwningObjectUuid(int $fileId): ?string;
 }//end interface

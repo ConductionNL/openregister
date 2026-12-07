@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
  */
 
 declare(strict_types=1);
@@ -130,7 +130,7 @@ final class ArchiveMemberSearchTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$hits = (new ChunkMapper($db, $this->createMock(LoggerInterface::class)))
-			->searchByKeyword(search: new KeywordChunkSearch(query: 'kapvergunning', limit: 10, allowUnrankedFallback: true));
+			->searchByKeyword(search: new KeywordChunkSearch(query: 'kapvergunning', limit: 10, unrankedFallback: true));
 
 		$this->assertContains('position_reference', $selected);
 		$this->assertSame(['member' => self::MEMBER], $hits[0]['metadata']);

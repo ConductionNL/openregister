@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class ActionRightsController extends Controller {
 	 *
 	 * @return JSONResponse `{actions: [{action, app, description, nodeTypes, groups}], nodeRights: {type: right|null}}`.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
@@ -86,7 +86,7 @@ class ActionRightsController extends Controller {
 	 *
 	 * @return JSONResponse The rights as index() answers them, or 400.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(): JSONResponse {

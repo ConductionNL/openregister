@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
@@ -69,6 +70,7 @@ final class PermissionHandlerFactory {
 	 * @param TokenGrantNarrower|null   $tokenGrantNarrower   Constructor argument.
 	 * @param PartyRoleSlotResolver|null $partyRoleSlots     Constructor argument.
 	 * @param BreakGlassService|null     $breakGlass         Constructor argument.
+	 * @param PartyRelationshipGrantResolver|null $relationshipGrants Constructor argument.
 	 *
 	 * @return array<int, object>
 	 */
@@ -95,6 +97,7 @@ final class PermissionHandlerFactory {
 		?TokenGrantNarrower $tokenGrantNarrower = null,
 		?PartyRoleSlotResolver $partyRoleSlots = null,
 		?BreakGlassService $breakGlass = null,
+		?PartyRelationshipGrantResolver $relationshipGrants = null,
 	): array {
 		return [
 			new PermissionCallerServices(
@@ -117,6 +120,7 @@ final class PermissionHandlerFactory {
 				writeElevation: new ObjectActionWriteElevation(),
 				partyRoleSlots: $partyRoleSlots,
 				breakGlass: $breakGlass,
+				relationshipGrants: $relationshipGrants,
 			),
 			new PermissionGrantServices(
 				deny: new PermissionDenyServices(

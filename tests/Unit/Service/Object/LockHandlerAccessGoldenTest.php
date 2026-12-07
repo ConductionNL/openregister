@@ -58,6 +58,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
  * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
  * @uses \OCA\OpenRegister\Service\Object\LockStores
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 final class LockHandlerAccessGoldenTest extends TestCase {
 
@@ -235,7 +238,7 @@ final class LockHandlerAccessGoldenTest extends TestCase {
 	private function handler(?string $caller, array|string $auth, ?array $groups, ObjectEntity $object): LockHandler {
 		$magic = $this->createMock(MagicMapper::class);
 		$magic->method('findAcrossAllSources')->willReturn(
-			['object' => $object, 'register' => $this->createMock(Register::class), 'schema' => $this->createMock(Schema::class)]
+			['object' => $object, 'register' => new Register(), 'schema' => new Schema()]
 		);
 		$magic->method('unlockObjectEntity')->willReturn($object);
 

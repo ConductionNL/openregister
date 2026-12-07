@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * A request to explain one term: the calendar, anchor, SLA and ladder as the caller sent them, still unparsed.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class TermExplanationRequest {
 	/**
@@ -36,7 +36,7 @@ final class TermExplanationRequest {
 	 * @param array<string, mixed> $sla      `{value, unit, rollToWorkingDay?}`.
 	 * @param array<int, mixed>    $ladder   Optional rungs.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
 		public readonly array $calendar,

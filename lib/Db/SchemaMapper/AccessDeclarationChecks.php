@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
+use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -68,7 +69,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When a property audits a reveal it cannot restrict.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function checkRevealAudit(Schema $schema): void {
 		$offenders = array_filter($schema->getProperties(), fn (mixed $config): bool => $this->auditsWithoutRead(config: $config));
@@ -168,7 +169,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function checkClassification(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION);
@@ -203,7 +204,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration names no usable property.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function checkOrganisation(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: OrganisationAnnotation::ANNOTATION);
@@ -245,6 +246,33 @@ final class AccessDeclarationChecks {
 			throw new Exception(BreakGlassDeclaration::ANNOTATION . ': ' . implode('; ', $errors));
 		}
 	}//end checkBreakGlass()
+
+	/**
+	 * Refuse a broken `x-openregister-relationship-grants` declaration at save.
+	 *
+	 * THIS ONE THROWS, for the reason break glass does: a malformed declaration
+	 * grants nothing at all (RelationshipGrantDeclaration fails closed), so the
+	 * author must learn at save time rather than from a refused gemachtigde.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the declaration cannot be honoured.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 */
+	public function checkRelationshipGrants(Schema $schema): void {
+		$annotation = new SchemaAnnotation(schema: $schema, key: RelationshipGrantDeclaration::ANNOTATION);
+		if ($annotation->hasValue() === false) {
+			return;
+		}
+
+		$errors = RelationshipGrantDeclaration::errorsOf(block: $annotation->value());
+		if ($errors !== []) {
+			throw new Exception(RelationshipGrantDeclaration::ANNOTATION . ': ' . implode('; ', $errors));
+		}
+	}//end checkRelationshipGrants()
 
 	/**
 	 * Log a faulty `x-openregister-confidentiality` block at error level.

@@ -189,7 +189,7 @@ class FileSidebarController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+	 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 	 */
 	public function getThread(int $fileId): JSONResponse {
 		// IDOR guard: the asked file first, then every member by the same rule.

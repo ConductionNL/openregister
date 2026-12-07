@@ -9,7 +9,7 @@
  * routed to the form as GET when its outcome needs a comment. The three
  * existing kinds keep rendering GET.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
  */
 
 declare(strict_types=1);

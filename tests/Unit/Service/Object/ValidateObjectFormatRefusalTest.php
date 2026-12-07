@@ -45,6 +45,13 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Object\ValidationErrorMessages
  * @uses   \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses   \OCA\OpenRegister\Service\Object\ValidationSchemaSource
+ * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses   \OCA\OpenRegister\Formats\EmailFormat
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
+ * @uses   \OCA\OpenRegister\Formats\NlPhoneFormat
+ * @uses   \OCA\OpenRegister\Formats\WebsiteFormat
  */
 class ValidateObjectFormatRefusalTest extends TestCase {
 
@@ -144,4 +151,41 @@ class ValidateObjectFormatRefusalTest extends TestCase {
 		$this->assertStringContainsString($property, $this->validator->generateErrorMessage($refused));
 		$this->assertTrue($accepted->isValid());
 	}//end testAValueNotMatchingItsFormatIsRefusedByName()
+	/**
+	 * Values the form clients' check (`tests/Unit/Formats/fixtures/form-validations.js`)
+	 * refuses, each with its format and a value the client accepts.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function clientRefusals(): array {
+		return [
+			'email without a top-level domain' => ['email', 'jan@voorbeeld', 'jan@voorbeeld.nl'],
+			'email with a one-letter top-level domain' => ['email', 'jan@voorbeeld.n', 'jan@voorbeeld.nl'],
+			'email with an address literal' => ['email', 'jan@[127.0.0.1]', 'jan.de-vries+post@sub.voorbeeld.nl'],
+			'email with a space' => ['email', 'jan de vries@voorbeeld.nl', 'jan@voorbeeld.nl'],
+			'website www and only a tld' => ['website', 'www.nl', 'www.voorbeeld.nl'],
+			'website without a host' => ['website', 'http://.nl', 'https://voorbeeld.nl/contact'],
+			'website with a hyphen-only label' => ['website', 'just.---.nl', 'voorbeeld.nl'],
+			'nl-phone without trunk or country code' => ['nl-phone', '612345678', '06 1234 5678'],
+			'nl-phone too short' => ['nl-phone', '+31 6 1234', '+31612345678'],
+		];
+	}//end clientRefusals()
+
+	/**
+	 * What the form client refuses, a direct save refuses too (REQ: the API
+	 * rejects what the UI rejects); what it accepts, a save accepts.
+	 *
+	 * @param string $format   The named format.
+	 * @param string $refused  A value the client refuses.
+	 * @param string $accepted A value the client accepts.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('clientRefusals')]
+	public function testTheApiRefusesWhatTheFormClientRefuses(string $format, string $refused, string $accepted): void {
+		$schemaObject = $this->formatSchema(property: 'veld', format: $format);
+
+		$this->assertFalse($this->validator->validateObject(['veld' => $refused], $this->schema(), $schemaObject)->isValid(), $refused);
+		$this->assertTrue($this->validator->validateObject(['veld' => $accepted], $this->schema(), $schemaObject)->isValid(), $accepted);
+	}//end testTheApiRefusesWhatTheFormClientRefuses()
 }//end class

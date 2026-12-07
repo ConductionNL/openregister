@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  */
 
 /** The units a term is counted in, as the timer engine names them. */
@@ -23,7 +23,7 @@ export const CALENDAR_SECTION = 'calendars'
 /**
  * A term written as `<value>:<unit>[:<roll>]`, read; null when it is not one.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  * @param {string|null|undefined} text The written term, e.g. `42:calendarDays:next`.
  * @return {{value: number, unit: string, rollToWorkingDay: string}|null} The term.
  */
@@ -47,7 +47,7 @@ export function parseTerm(text) {
 /**
  * The calendar and term a page address asks for; null unless it addresses the calendars with a calendar slug.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  * @param {string} search The page's query string, e.g. `window.location.search`.
  * @return {{calendar: string, sla: object|null}|null} The request; `sla` is null when absent or unreadable.
  */
@@ -63,7 +63,7 @@ export function readDeepLink(search) {
 /**
  * The query string that opens a calendar's panel with a term filled in.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  * @param {string} calendar The calendar slug.
  * @param {{value: number, unit: string, rollToWorkingDay?: string}} [sla] The term.
  * @return {string} The query string, starting with `?`.

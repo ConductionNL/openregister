@@ -572,6 +572,22 @@ Keys: `uuid` (default: the item's object), `duration` (default one hour),
 hour), `process`, `subjectRole`. A held lock parks the run and retries; when the
 wait runs out the step fails. It never breaks someone else's lock.
 
+**`openregister.write-file`** (Write a file). Saves content from each item as
+a file on an object; a file with the same name is replaced. Keys: `fileName`
+(placeholders allowed; any folder part is dropped), `content` (a template such as
+`{{ document.data }}`, default the item's `content` field), `encoding` (`text` or
+`base64`), `uuid` (default: the item's object, as for tag-object), `share`. The
+step acts as `runAs`, else whoever triggered the run, and needs the right to
+update the object. Like every upload, the bytes are scanned by files_antivirus
+first and the verdict is stored on the file; without a working scanner nothing
+is written. Each item gets `writtenFile: {id, name}`. A missing object, an empty
+name or content, invalid base64, a missing right, a refused scan or a refused
+write fails the step; all items are checked before the first file is written.
+
+```json
+{ "fileName": "receipt-{{ order }}.pdf", "content": "{{ pdf }}", "encoding": "base64" }
+```
+
 **`openregister.tag-object`** (Tag an object). Adds or removes a Nextcloud
 tag on each item's object. Keys: `operation` (`add` or `remove`), `tag`
 (placeholders allowed), `color` (set on a tag it creates, or on an existing tag
@@ -788,8 +804,10 @@ can answer by key instead of run id:
 
 Who may answer: when the step recorded an `assignee`, only that user (or a
 member of that group) may answer. A step with no `assignee` can be answered by
-anyone who may resume the run. Resuming also requires the run's flow to be yours,
-or the `flow.update` right, or administrator rights.
+anyone who may resume the run. Whoever answers must also be allowed to run the
+flow: its owner, someone it is shared with to `run`, or an administrator. An
+assignee without that share gets "no such flow", so share the flow with the
+approver (or their group) to run before you assign them.
 
 A POST without a `decision` is a nudge, not an answer: the step goes back to
 waiting. That makes a double click harmless.
@@ -864,21 +882,25 @@ why it cannot run.
 ### Retry and resume
 
 - **Retry** (`POST /api/flow-runs/{uuid}/retry`) works on a finished run only. It
-  queues a **new** run for the same flow, subject and trigger, from the start.
-  The old run is left as it was. Steps that already wrote or sent will do so
-  again.
+  queues a **new** run for the same flow and subject, from the start, with
+  trigger `retry`. The old run is left as it was. Steps that already wrote or
+  sent will do so again. A retry is a real run, so a flow with no published
+  version refuses it (409 with the reason), even when the original was a test
+  run of the draft.
 - **Resume** (`POST /api/flow-runs/{uuid}/resume`) works on a `suspended` run
   only. It delivers an answer (see [Approvals](#approvals)) and the worker
   continues from where the run paused.
 
-Both are allowed to the flow's owner, users with `flow.update`, and
-administrators.
+Both are allowed to whoever may run the flow: its owner, someone it is shared
+with to `run`, and administrators. A retry acts as the person who retries it,
+not as whoever started the original run.
 
 ### Limits
 
 A run may take `limits.maxRuntimeMinutes` (or the instance setting, default 60)
 of worker time before it is stopped at the next step; 0 means no limit. A run
-fires at most 1000 steps. A run left in `running` by a worker that died is
+fires at most 1000 steps; one that reaches the cap, for example a loop with no
+way out, fails with "Flow did not settle within 1000 transitions". A run left in `running` by a worker that died is
 failed by the reaper, not restarted, because restarting would repeat its side
 effects. A run still `queued` after 24 hours is expired as `failed`.
 
@@ -897,7 +919,7 @@ What exists today:
 - **Switch one flow off.** Set `enabled` to false. Triggers and the scheduler
   no longer start it. Runs already queued or suspended are not ended by this.
 - **The kill switch (whole instance).** An administrator turns on
-  **Kill switch — stop all flow execution now** in the flow settings (app
+  **Kill switch: stop all flow execution now** in the flow settings (app
   config `flow_kill_switch`). Every run, on every flow, ends as `stopped` at its next
   step, and the run log names the check that stopped it. It is checked before every
   step, so a run that resumes after a wait is caught too. Nothing can exempt a
@@ -922,28 +944,69 @@ What does not exist:
 
 ## Sharing
 
-What governs access to a flow today:
+What governs access to a flow:
 
 - Every flow belongs to one **organisation**. You only see and open flows of
-  your active organisation.
+  your active organisation. A share never crosses it.
 - **Rights.** Five named rights, each seeded for all signed-in users and
   narrowable by an administrator: `flow.read` (list and open flows),
-  `flow.create`, `flow.update` (edit, adopt, dry-run, and run or retry a flow
-  you do not own), `flow.delete`, and `flow.run` (may start flows at all).
-- **Running someone else's flow** needs more than `flow.run`: you must own the
-  flow, hold `flow.update`, or be an administrator. A flow without an owner
-  runs for nobody until somebody adopts it.
+  `flow.create`, `flow.update` (edit your own flows, adopt one nobody owns,
+  dry-run), `flow.delete`, and `flow.run` (may start flows at all).
+- **Who sees and runs a flow.** Its owner, whoever it is shared with, and
+  administrators. Anybody else gets "no such flow". A flow nobody owns yet is
+  visible to everyone who may adopt it (`flow.update`), and runs for nobody
+  until somebody adopts it.
+- **A share grants read or run, never edit.** Only the owner (or an
+  administrator) changes the flow, its share list, or deletes it.
 - **Whose rights a run uses.** A run you start acts as you. A triggered run acts
   as the user whose action caused the event. A scheduled run acts as the
   trigger's `runAs`. When none of these names anyone, the run is refused: the
   flow's owner is never used as a stand-in.
 - **Run history** is visible to whoever started the run and to the flow's owner.
+  A share does not carry it: a recipient sees only the runs they started,
+  because a run log records the data the flow touched.
 
-There is **no per-flow share list yet**. Read-and-run sharing with named users
-or groups, where a recipient can never edit, is designed but not built: the
-share fields exist on the flow's storage schema but nothing reads them when a
-flow is opened or run. Until it ships, letting a colleague run your flow means
-giving them `flow.update`, which also lets them edit it.
+### Sharing a flow
+
+The owner manages the list with `GET` and `PUT /api/flows/{id}/shares`. A `PUT`
+replaces the whole list, so revoking is a `PUT` without that person:
+
+```json
+{ "sharedWith": [
+  { "type": "user",  "id": "bram",    "permission": "read" },
+  { "type": "group", "id": "finance", "permission": "run" }
+] }
+```
+
+- `read` lets the recipient see the flow. `run` lets them start it as well.
+- `group` `authenticated` means everyone in the organisation.
+- A malformed entry refuses the whole list (400) rather than storing a shorter one.
+- `GET /api/flows/shared-with-me` lists the flows others shared with you.
+
+Flows that existed before sharing was added were shared with exactly the
+groups that could read (`flow.read`) and run (`flow.update`) them before, so
+nobody lost a flow. On an instance with the seeded rights that is
+`authenticated` with `run`; the owner can narrow it.
+
+### Whose credentials a run uses
+
+`credentialIdentity` on a flow decides whose credentials its steps resolve
+through the credential broker:
+
+- `runner` (the default): the user the run acts as. A recipient who runs your
+  flow uses their own credentials, and the step fails when they hold none.
+- `owner`: the flow **lends its owner's credentials**. A colleague you shared
+  the flow with to run can then make calls signed with your credential. That is
+  a delegation of your authority, so only you, the owner, can switch it on.
+  Not a recipient, and not an administrator.
+
+It grants use, never sight: steps get the owner's user id and go through the
+broker, which returns no secret on its routed path. Every run records the
+identity it resolved as (`credentialIdentity` on the run), separately from who
+triggered it (`triggeredBy`) and whom it acts as (`runAs`), so a call made with
+a lent credential stays attributable. A step reads it from the run context key
+`credentialIdentity` and passes it to the broker as `actingUserId`; a request
+cannot set it.
 
 Copying flows to another organisation or instance does exist, as part of a
 configuration set. An installed flow arrives disabled and owned by the person

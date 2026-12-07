@@ -754,7 +754,7 @@ class DeleteObjectTest extends TestCase {
 	/**
 	 * A soft delete moves `updated` to the deletion moment, the same one `deleted.deletedAt` records.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	public function testASoftDeleteMovesUpdatedToTheDeletionMoment(): void {
 		$object = $this->createObjectEntity('uuid-sync-1');
@@ -967,6 +967,33 @@ class DeleteObjectTest extends TestCase {
 				new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-4', options: new DeletionOptions(permanent: true))
 			)
 		);
+	}
+
+	/**
+	 * A cascade target the archival obligation keeps live is reported as retained and not counted as a casualty.
+	 */
+	public function testARetainedCascadeTargetIsReportedAndNotCounted(): void {
+		$object = $this->createObjectEntity('uuid-do-5', '1', '10');
+		$this->objectMapper->method('findAcrossAllSources')
+			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'my-schema')));
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
+		$kept = ['objectUuid' => 'child-kept', 'schema' => 'besluit'];
+		$this->integrityService->method('canDelete')->willReturn(
+			new DeletionAnalysis(
+				deletable: true,
+				effects: new DeletionEffects(cascadeTargets: [$kept, ['objectUuid' => 'child-gone', 'schema' => 'notitie']], nullifyTargets: [['objectUuid' => 'ref-1', 'property' => 'owner']])
+			)
+		);
+		$this->integrityService->expects($this->once())->method('applyDeletionActions')->willReturn(['retained' => [$kept]]);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(false);
+
+		$this->assertSame([], $this->handler->getLastRetainedCascadeTargets(), 'nothing is retained before a delete');
+		$this->assertTrue($this->handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-5')));
+
+		$this->assertSame([$kept], $this->handler->getLastRetainedCascadeTargets());
+		$this->assertSame(2, $this->handler->getLastCascadeCount(), 'one cascade casualty and one nullified referrer');
 	}
 
 	/**

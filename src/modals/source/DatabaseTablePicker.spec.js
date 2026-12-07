@@ -2,7 +2,7 @@
  * The table picker of a database source: it lists the tables and views of a
  * saved source and picks which ones become schemas of its virtual register.
  *
- * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -523,7 +523,10 @@ class ContactsController extends Controller {
 	public function update(string $register, string $schema, string $id, string $contactUid): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid)
+		);
 	}//end update()
 
 	/**
@@ -550,8 +553,38 @@ class ContactsController extends Controller {
 	public function destroy(string $register, string $schema, string $id, string $contactUid): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid)
+		);
 	}//end destroy()
+
+	/**
+	 * The cases panel of one contact: every object it is linked to, grouped by schema.
+	 *
+	 * Links come only from the caller's own address books; an object the caller
+	 * may not read is counted in `unreadable`, never named.
+	 *
+	 * @param string $contactUid The contact's vCard UID.
+	 *
+	 * @return JSONResponse `{groups, unreadable, total, truncated}`.
+	 *
+	 * @NoAdminRequired
+	 * @NoCSRFRequired
+	 *
+	 * @no-admin-idor-exempt The contact UID is scoped to the caller's own address books by
+	 *   ContactService::getObjectsForContact(), which returns [] for an anonymous session, and
+	 *   every linked object is read with the caller's rights.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 */
+	public function cases(string $contactUid): JSONResponse {
+		if ($this->services->cases === null) {
+			return new JSONResponse(['error' => 'The cases panel is not available'], 503);
+		}
+
+		return new JSONResponse($this->services->cases->forContact(contactUid: $contactUid));
+	}//end cases()
 
 	/**
 	 * Find all objects linked to a contact.

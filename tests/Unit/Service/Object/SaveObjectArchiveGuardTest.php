@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -164,6 +164,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  */
 class SaveObjectArchiveGuardTest extends TestCase {
 
@@ -184,7 +187,7 @@ class SaveObjectArchiveGuardTest extends TestCase {
 	 * @return SaveObject The handler under test.
 	 */
 	private function handler(ObjectEntity $existing): SaveObject {
-		$this->mapper = $this->createMock(originalClassName: MagicMapper::class);
+		$this->mapper = $this->createMock(MagicMapper::class);
 		$this->mapper->method('find')->willReturn($existing);
 
 		return new SaveObject(
@@ -212,8 +215,8 @@ class SaveObjectArchiveGuardTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -239,9 +242,9 @@ class SaveObjectArchiveGuardTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function sessionFor(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;

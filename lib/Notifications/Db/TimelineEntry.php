@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Notifications\Db;
 use DateTime;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
+use stdClass;
 
 /**
  * TimelineEntry.
@@ -102,7 +103,7 @@ use OCP\AppFramework\Db\Entity;
  * mean a join per timeline row and a second place for the visibility flag to
  * disagree with the first.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntry extends Entity implements JsonSerializable {
 
@@ -348,7 +349,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The row as the API returns it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function jsonSerialize(): array {
 		return [
@@ -385,7 +386,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array<int, string> The group ids.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function audienceGroupList(): array {
 		if ($this->audienceGroups === null || trim($this->audienceGroups, ',') === '') {
@@ -402,7 +403,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function setAudienceGroupList(array $groups): void {
 		if ($groups === []) {
@@ -424,11 +425,11 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array|\stdClass The fields, or an empty object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private static function fieldsMap(?array $fields): array|\stdClass {
 		if ($fields === null || $fields === []) {
-			return new \stdClass();
+			return new stdClass();
 		}
 
 		return $fields;
@@ -439,7 +440,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array{by: string|null, at: string, reason: string|null}|null
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function withdrawal(): ?array {
 		if ($this->withdrawnAt === null) {

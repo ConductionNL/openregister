@@ -30,6 +30,7 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Mapping
  * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 
@@ -84,9 +86,8 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 	 * @param string      $expected The written version.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider versions
 	 */
+	#[DataProvider('versions')]
 	public function testVersionOnUpdate(?string $current, ?string $given, string $expected): void {
 		$this->stored = new Mapping();
 		$this->stored->setId(5);

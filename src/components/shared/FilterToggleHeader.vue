@@ -13,8 +13,8 @@
 				</template>
 				{{
 					sidebarOpen
-						? t('openregister', 'Hide Filters')
-						: t('openregister', 'Show Filters')
+						? t('openregister', 'Hide filters')
+						: t('openregister', 'Show filters')
 				}}
 			</NcButton>
 		</div>

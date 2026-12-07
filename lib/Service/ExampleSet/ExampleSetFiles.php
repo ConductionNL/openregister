@@ -7,7 +7,8 @@
  * by a path relative to its own `lib/Settings/example-sets/` folder; a path
  * that leaves that folder is refused before anything is written. Files are
  * added with OpenRegister's FileService after the object is written, shared
- * when the fragment asks, and recorded so remove deletes them with the object.
+ * and tagged when the fragment asks, and recorded so remove deletes them with
+ * the object.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -118,10 +119,38 @@ class ExampleSetFiles {
 			if ($this->pathOf(dir: $dir, path: (string) $file['path']) === null) {
 				$refusals[] = 'file "'.$file['path'].'" is not a readable file inside the fragment\'s folder';
 			}
+
+			if ($this->tagsOf(file: $file) === null) {
+				$refusals[] = 'file "'.$file['path'].'": tags must be a list of non-empty names';
+			}
 		}
 
 		return $refusals;
 	}//end refusals()
+
+	/**
+	 * The tags a declared file asks for: none when it names none, null when `tags` is not a list of non-empty names.
+	 *
+	 * @param array<string, mixed> $file The declared file.
+	 *
+	 * @return array<int, string>|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function tagsOf(array $file): ?array {
+		$tags = ($file['tags'] ?? []);
+		if (is_array($tags) === false || array_is_list($tags) === false) {
+			return null;
+		}
+
+		foreach ($tags as $tag) {
+			if (is_string($tag) === false || trim($tag) === '') {
+				return null;
+			}
+		}
+
+		return array_values(array_unique($tags));
+	}//end tagsOf()
 
 	/**
 	 * Attach the files of an object to the written object.
@@ -165,7 +194,7 @@ class ExampleSetFiles {
 	 * Attach one declared file to the object: the file as the record keeps it, or why it was not attached.
 	 *
 	 * @param FileAttachRun        $run  The fragment's folder and the object's id.
-	 * @param array<string, mixed> $file The declared file: `path`, and `share`.
+	 * @param array<string, mixed> $file The declared file: `path`, `share` and `tags`.
 	 *
 	 * @return array{id: string, name: string, shared: bool}|array{error: string}
 	 */
@@ -175,8 +204,13 @@ class ExampleSetFiles {
 			return ['error' => 'file "'.$file['path'].'" is not there'];
 		}
 
+		$tags = $this->tagsOf(file: $file);
+		if ($tags === null) {
+			return ['error' => 'file "'.$file['path'].'": tags must be a list of non-empty names'];
+		}
+
 		try {
-			return $this->add(run: $run, file: new LocalFile(path: $path, share: (($file['share'] ?? false) === true)));
+			return $this->add(run: $run, file: new LocalFile(path: $path, share: (($file['share'] ?? false) === true), tags: $tags));
 		} catch (Throwable $e) {
 			return ['error' => 'file "'.$file['path'].'": '.$e->getMessage()];
 		}
@@ -287,7 +321,7 @@ class ExampleSetFiles {
 	 * Attach one file to the object.
 	 *
 	 * @param FileAttachRun $run  The object's id.
-	 * @param LocalFile     $file The file's real path and whether it is shared publicly.
+	 * @param LocalFile     $file The file's real path, whether it is shared publicly, and its tags.
 	 *
 	 * @return array{id: string, name: string, shared: bool} The file as the record keeps it.
 	 */
@@ -295,7 +329,7 @@ class ExampleSetFiles {
 		$content = (string) file_get_contents($file->path);
 		$added   = $this->fileService()->addFile(
 			target: new FileTarget(object: $run->objectId),
-			upload: new FileUpload(fileName: basename($file->path), content: $content, share: $file->share)
+			upload: new FileUpload(fileName: basename($file->path), content: $content, share: $file->share, tags: $file->tags)
 		);
 
 		$kept = new AttachedFile(id: (string) $added->getId(), name: basename($file->path));

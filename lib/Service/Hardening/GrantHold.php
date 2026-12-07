@@ -1,0 +1,281 @@
+<?php
+
+/**
+ * Holds a grant over the administered share of a register for a second administrator.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Hardening
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Hardening;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
+use OCA\OpenRegister\Service\Authorization\AddedGrants;
+use OCP\IAppConfig;
+
+/**
+ * A large grant pauses rather than being refused (D-5).
+ *
+ * An authorization edit that adds an entry to a rule, on a register or schema
+ * whose share of a register is above the threshold, is not applied: it is
+ * stored with its author and the authorization asked for. A different
+ * administrator confirms it (the caller then applies it) or rejects it. The
+ * attempt, the confirmation and the rejection are each written to the audit
+ * trail. The threshold is the app config `grant_hold_share_percent`; unset or
+ * 0 holds nothing, so no register changes behaviour until an administrator
+ * sets it.
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ */
+class GrantHold implements GrantHoldInterface {
+
+	/**
+	 * The app configuration key holding the threshold, in per cent.
+	 */
+	public const THRESHOLD_KEY = 'grant_hold_share_percent';
+
+	/**
+	 * The app configuration key holding the grants waiting for a second administrator.
+	 */
+	public const HELD_KEY = 'hardening_held_grants';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig           $appConfig Stores the threshold and the held grants.
+	 * @param GrantShare           $share     Measures a grant's share of a register.
+	 * @param HardeningAuditWriter $audit     Records the attempt and the outcome.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly IAppConfig $appConfig,
+		private readonly GrantShare $share,
+		private readonly HardeningAuditWriter $audit,
+	) {
+	}//end __construct()
+
+	/**
+	 * The threshold in per cent; 0 when unset, so nothing is held.
+	 *
+	 * @return float The threshold.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	public function threshold(): float {
+		$value = trim($this->appConfig->getValueString('openregister', self::THRESHOLD_KEY, ''));
+		if (is_numeric($value) === false) {
+			return 0.0;
+		}
+
+		return max(0.0, (float) $value);
+	}//end threshold()
+
+	/**
+	 * Hold an authorization edit when it adds a grant over the threshold.
+	 *
+	 * @param RegisterInterface|SchemaInterface $target      The register or schema being edited.
+	 * @param array<string, mixed>              $document    The incoming document.
+	 * @param string                            $requestedBy The administrator making the edit.
+	 *
+	 * @return array<string, mixed>|null The held grant, or null when the edit may go on.
+	 *
+	 * @throws InvalidArgumentException When the target is not a stored register or schema.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	public function hold(RegisterInterface|SchemaInterface $target, array $document, string $requestedBy): ?array {
+		if ($target instanceof Register === false && $target instanceof Schema === false) {
+			throw new InvalidArgumentException('A grant is held on a stored register or schema.');
+		}
+
+		$threshold = $this->threshold();
+		if ($threshold <= 0.0 || array_key_exists('authorization', $document) === false) {
+			return null;
+		}
+
+		$asked = $document['authorization'];
+		if (is_array($asked) === false) {
+			$asked = [];
+		}
+
+		$actions = (new AddedGrants())->between(old: $target->getAuthorization(), new: $asked);
+		if ($actions === []) {
+			return null;
+		}
+
+		$kind  = $this->kindOf(target: $target);
+		$share = $this->shareOf(target: $target);
+		if ($share <= $threshold) {
+			return null;
+		}
+
+		$held = [
+			'id'            => bin2hex(random_bytes(8)),
+			'kind'          => $kind,
+			'targetId'      => (int) $target->getId(),
+			'name'          => (string) ($target->getTitle() ?? $target->getSlug() ?? $target->getId()),
+			'authorization' => $asked,
+			'actions'       => $actions,
+			'share'         => round($share, 2),
+			'threshold'     => $threshold,
+			'requestedBy'   => $requestedBy,
+			'requestedAt'   => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+
+		$all = $this->all();
+		$all[$held['id']] = $held;
+		$this->store(held: $all);
+		$this->audit->accepted(
+			change: new HardeningFact(fact: 'grant.held', before: ($target->getAuthorization() ?? []), after: $held)
+		);
+
+		return $held;
+	}//end hold()
+
+	/**
+	 * Every grant waiting for a second administrator, by id.
+	 *
+	 * @return array<string, array<string, mixed>> The held grants.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	public function all(): array {
+		$stored = json_decode($this->appConfig->getValueString('openregister', self::HELD_KEY, '{}'), true);
+		if (is_array($stored) === false) {
+			return [];
+		}
+
+		return array_filter(
+			$stored,
+			static fn (mixed $held, mixed $id): bool => is_string($id) === true && is_array($held) === true
+				&& in_array(($held['kind'] ?? null), ['register', 'schema'], true) === true
+				&& is_int($held['targetId'] ?? null) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end all()
+
+	/**
+	 * Take a held grant for confirmation: removed from the waiting list and recorded.
+	 *
+	 * The caller applies the returned authorization to the target.
+	 *
+	 * @param string $id          The held grant.
+	 * @param string $confirmedBy The administrator confirming it.
+	 *
+	 * @return array<string, mixed>|null The held grant, or null when there is none with that id.
+	 *
+	 * @throws InvalidArgumentException When the confirming administrator made the grant.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	public function confirm(string $id, string $confirmedBy): ?array {
+		return $this->settle(id: $id, secondAdmin: $confirmedBy, fact: 'grant.confirmed');
+	}//end confirm()
+
+	/**
+	 * Reject a held grant: removed from the waiting list, recorded, never applied.
+	 *
+	 * @param string $id         The held grant.
+	 * @param string $rejectedBy The administrator rejecting it.
+	 *
+	 * @return array<string, mixed>|null The held grant, or null when there is none with that id.
+	 *
+	 * @throws InvalidArgumentException When the rejecting administrator made the grant.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	public function reject(string $id, string $rejectedBy): ?array {
+		return $this->settle(id: $id, secondAdmin: $rejectedBy, fact: 'grant.rejected');
+	}//end reject()
+
+	/**
+	 * Remove a held grant on a second administrator's word and record the outcome.
+	 *
+	 * @param string $id          The held grant.
+	 * @param string $secondAdmin The second administrator.
+	 * @param string $fact        `grant.confirmed` or `grant.rejected`.
+	 *
+	 * @return array<string, mixed>|null The held grant, or null when there is none with that id.
+	 *
+	 * @throws InvalidArgumentException When the second administrator is the one who made the grant.
+	 */
+	private function settle(string $id, string $secondAdmin, string $fact): ?array {
+		$all = $this->all();
+		if (isset($all[$id]) === false) {
+			return null;
+		}
+
+		$held = $all[$id];
+		if ($secondAdmin === '' || $secondAdmin === ($held['requestedBy'] ?? '')) {
+			throw new InvalidArgumentException('A held grant is settled by a different administrator than the one who made it.');
+		}
+
+		unset($all[$id]);
+		$this->store(held: $all);
+		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: ['id' => $id, 'by' => $secondAdmin]));
+
+		return $held;
+	}//end settle()
+
+	/**
+	 * The kind of a target, as the held grant names it.
+	 *
+	 * @param Register|Schema $target The target.
+	 *
+	 * @return string `register` or `schema`.
+	 */
+	private function kindOf(Register|Schema $target): string {
+		if ($target instanceof Register) {
+			return 'register';
+		}
+
+		return 'schema';
+	}//end kindOf()
+
+	/**
+	 * The share, in per cent, of a register a grant on the target reaches.
+	 *
+	 * @param Register|Schema $target The target.
+	 *
+	 * @return float The share.
+	 */
+	private function shareOf(Register|Schema $target): float {
+		if ($target instanceof Register) {
+			return $this->share->ofRegister(register: $target);
+		}
+
+		return $this->share->ofSchema(schema: $target);
+	}//end shareOf()
+
+	/**
+	 * Write the held grants.
+	 *
+	 * @param array<string, array<string, mixed>> $held The held grants.
+	 *
+	 * @return void
+	 */
+	private function store(array $held): void {
+		$this->appConfig->setValueString('openregister', self::HELD_KEY, (string) json_encode((object) $held));
+	}//end store()
+}//end class

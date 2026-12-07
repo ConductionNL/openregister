@@ -83,6 +83,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 
@@ -205,7 +206,7 @@ class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 			'handleInverseRelationsWriteBack' => RelationCalls::handleInverseRelationsWriteBack($handler, [$parent, $schema, $data]),
 			default => (new ReflectionClass(SaveObject::class))->getMethod($method)->invoke($handler, $run, $schema),
 		};
-		$orphans = (new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans')->getValue($handler);
+		$orphans = (new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler)->pendingOrphans;
 
 		return ['answer' => $answer, 'trace' => $this->trace, 'orphans' => $orphans];
 	}//end run()
@@ -261,7 +262,7 @@ class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 		$register = new Register();
 		$register->setId(10);
 
-		$this->assertSame(expected: '10', actual: $frameRegister->invoke(null, $register));
+		$this->assertSame('10', $frameRegister->invoke(null, $register));
 		$this->assertNull($frameRegister->invoke(null, new Register()));
 		$this->assertNull($frameRegister->invoke(null, null));
 	}
@@ -275,9 +276,9 @@ class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 
 		$golden = json_decode((string)file_get_contents(self::FIXTURE), true);
 		foreach ($golden as $name => $expected) {
-			$this->assertSame(expected: $expected, actual: $actual[$name] ?? null, message: $name);
+			$this->assertSame($expected, $actual[$name] ?? null, $name);
 		}
 
-		$this->assertSame(expected: array_keys($golden), actual: array_keys($actual));
+		$this->assertSame(array_keys($golden), array_keys($actual));
 	}
 }//end class

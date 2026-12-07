@@ -173,8 +173,8 @@ final class BagBulkLoaderTest extends TestCase {
 	public function testAChunkIsLookedUpInSlicesTheQueryBuilderAccepts(): void {
 		$this->loader()->load(rows: (new BagExtractReader())->rows(path: self::SAMPLE), label: 'sample');
 
-		self::assertSame(expected: array_fill(0, 10, 1000), actual: $this->lookups);
-		self::assertSame(expected: [5000, 5000], actual: array_map(static fn (array $batch): int => count($batch['objects']), $this->saved));
+		self::assertSame(array_fill(0, 10, 1000), $this->lookups);
+		self::assertSame([5000, 5000], array_map(static fn (array $batch): int => count($batch['objects']), $this->saved));
 	}//end testAChunkIsLookedUpInSlicesTheQueryBuilderAccepts()
 
 	public function testARefreshWritesOnlyTheChangedAndTheWithdrawnAddress(): void {

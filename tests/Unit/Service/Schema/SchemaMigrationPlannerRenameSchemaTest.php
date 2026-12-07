@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(MigrationRequest::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(SchemaRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\PropertyRenameDeclarations::class)]
 class SchemaMigrationPlannerRenameSchemaTest extends TestCase {
 
 	private SchemaMigrationService $service;

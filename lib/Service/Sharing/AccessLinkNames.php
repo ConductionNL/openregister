@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkNamesInterface;
 /**
  * Reads the link a `link:<uuid>` principal id names and gives its label.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 class AccessLinkNames implements AccessLinkNamesInterface {
 
@@ -47,7 +47,7 @@ class AccessLinkNames implements AccessLinkNamesInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function linkName(string $principal): ?string {
 		if (str_starts_with($principal, AccessLink::PRINCIPAL_PREFIX) === false) {

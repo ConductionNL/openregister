@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -30,10 +30,13 @@ use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\PublishedDigestReader;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCP\Files\File;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,6 +45,8 @@ use RuntimeException;
  * Unit tests for {@see PublishedDigestReader}.
  */
 #[CoversClass(PublishedDigestReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
 class PublishedDigestReaderTest extends TestCase {
 
 	private const BYTES = 'the published decision';
@@ -159,8 +164,7 @@ class PublishedDigestReaderTest extends TestCase {
 
 		$service = new PublishedDigestService(
 			$digests,
-			$auditTrails,
-			$this->createMock(IFilesMetadataManager::class),
+			new PublishedDigestTrail(new ObjectAuditSeal($auditTrails), $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);

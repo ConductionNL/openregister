@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ final class PatternSetsUnderTheHandlerTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymiserRequestInterface::class)
+				anonymiser: $this->createMock(AnonymiserRequestInterface::class)
 			),
 			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);

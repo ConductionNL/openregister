@@ -59,16 +59,6 @@ class TenantQuotaMiddleware extends Middleware {
 	];
 
 	/**
-	 * Environment-based bandwidth quota multipliers.
-	 */
-	private const ENV_BANDWIDTH_MULTIPLIER = [
-		TenantLifecycleServiceInterface::ENV_DEVELOPMENT => 5,
-		TenantLifecycleServiceInterface::ENV_TEST => 3,
-		TenantLifecycleServiceInterface::ENV_ACCEPTANCE => 2,
-		TenantLifecycleServiceInterface::ENV_PRODUCTION => 1,
-	];
-
-	/**
 	 * The organisation the JSON answer afterController() saw counts against,
 	 * until beforeOutput() measures its rendered body.
 	 *
@@ -108,7 +98,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCP\AppFramework\Http\TenantQuotaExceededException
+	 * @throws TenantQuotaExceededException
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
@@ -170,7 +160,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
-	 * @spec openspec/changes/quota-measures-the-rendered-body/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
 	public function beforeOutput(string|Controller $controller, string $methodName, string $output): string {
 		$orgUuid = $this->bandwidthOrg;

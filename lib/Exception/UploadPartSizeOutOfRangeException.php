@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use InvalidArgumentException;
  *
  * Callers translate this to HTTP 400: the value is the caller's to correct.
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
  */
 class UploadPartSizeOutOfRangeException extends InvalidArgumentException {
 }//end class

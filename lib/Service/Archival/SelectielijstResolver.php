@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ class SelectielijstResolver {
 	 *
 	 * @return array<string, string> The provenance keys, possibly empty.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function provenanceOf(ObjectEntity $entry): array {
 		return $this->selectielijstProvenance(entry: $entry);
@@ -91,7 +91,7 @@ class SelectielijstResolver {
 	 *
 	 * @return ObjectEntity|null The entry, or null when unconfigured or absent.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function entryFor(string $category): ?ObjectEntity {
 		return $this->findSelectielijstEntry(category: $category);
@@ -215,7 +215,7 @@ class SelectielijstResolver {
 	 *
 	 * @return ObjectEntity|null The applicable row.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	private function pickApplicableRow(array $results): ?ObjectEntity {
 		if (empty($results) === true) {

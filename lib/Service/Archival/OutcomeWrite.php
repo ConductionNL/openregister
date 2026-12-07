@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Archival;
 /**
  * The record, what is being done to it and what is being written, for the messages a failure gives.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class OutcomeWrite {
 	/**

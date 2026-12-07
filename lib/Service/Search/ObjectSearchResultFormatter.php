@@ -116,7 +116,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
 		$ids = self::hitOf(result: $owner)->ids();
@@ -231,8 +231,10 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return $objectUrl;
 		}
 
+		// The object's page (ui#objectDetail), not objects#show: that one is
+		// the JSON API and would open raw JSON from the search bar.
 		return $this->urlGenerator->linkToRoute(
-			'openregister.objects.show',
+			'openregister.ui.objectDetail',
 			['register' => $ids['register'], 'schema' => $ids['schema'], 'id' => $ids['uuid']]
 		);
 	}//end resolveObjectUrl()
@@ -321,7 +323,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function buildSubline(
 		ObjectSearchHit $hit,
@@ -358,7 +360,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The summary.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private static function cardSummary(?ReferenceCardDeclaration $card, array $object): ?string {
 		$rows = ($card?->summaryRows(objectData: $object) ?? []);
@@ -380,7 +382,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The passage, or null when the row carries none.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	private static function snippetText(ObjectSearchHit $hit): ?string {
 		$text = ($hit->selfData()['snippet']['text'] ?? null);
@@ -400,7 +402,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return array<int, string> The owning app (or Open Register), then the register and schema names when known,
 	 *     then `archive › member` for a hit inside a zip attachment.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function sublineParts(ObjectSearchHit $hit): array {
 		$parts = [self::ownerOf(appLabel: $hit->appLabel())];
@@ -430,7 +432,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The archive and member, or null for any other hit.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function matchedMemberOf(array $object): ?string {
 		$self = ($object['@self'] ?? []);

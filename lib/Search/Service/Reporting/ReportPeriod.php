@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ final class ReportPeriod {
 	 *
 	 * @throws InvalidArgumentException When a bound is not a date or the range is reversed.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(string $from, string $to) {
 		$start = $this->date(value: $from, name: 'from');
@@ -69,21 +69,38 @@ final class ReportPeriod {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function previousYear(): self {
-		return new self(
-			from: (new DateTimeImmutable($this->from))->modify('-1 year')->format('Y-m-d'),
-			to: (new DateTimeImmutable($this->to))->modify('-1 year')->format('Y-m-d')
-		);
+		return new self(from: self::oneYearEarlier(date: $this->from), to: self::oneYearEarlier(date: $this->to));
 	}//end previousYear()
+
+	/**
+	 * The same calendar day one year earlier; 29 February becomes 28 February.
+	 *
+	 * `modify('-1 year')` would roll 29 February over to 1 March, so the year
+	 * before a February ending on the 29th would reach into March.
+	 *
+	 * @param string $date A Y-m-d date.
+	 *
+	 * @return string The Y-m-d date one year earlier.
+	 */
+	private static function oneYearEarlier(string $date): string {
+		$year = ((int) substr($date, 0, 4) - 1);
+		$monthDay = substr($date, 5);
+		if ($monthDay === '02-29') {
+			$monthDay = '02-28';
+		}
+
+		return sprintf('%04d-%s', $year, $monthDay);
+	}//end oneYearEarlier()
 
 	/**
 	 * The day after the last day: the exclusive end a bucketed series takes.
 	 *
 	 * @return string `Y-m-d`.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function exclusiveEnd(): string {
 		return (new DateTimeImmutable($this->to))->modify('+1 day')->format('Y-m-d');
@@ -94,7 +111,7 @@ final class ReportPeriod {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function label(): string {
 		$start = new DateTimeImmutable($this->from);
@@ -118,7 +135,7 @@ final class ReportPeriod {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function narrow(array $filter, string $field): array {
 		$existing = ($filter[$field] ?? []);

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * together through every review write: the act changes the data, saves it on
  * the list and records the entry it was about.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final readonly class ArchivalReviewEntry {
 	/**
@@ -39,7 +39,7 @@ final readonly class ArchivalReviewEntry {
 	 * @param string               $entryId  The uuid of the record the entry is about.
 	 * @param array<string, mixed> $listData The list's own data.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public ObjectEntity $list,

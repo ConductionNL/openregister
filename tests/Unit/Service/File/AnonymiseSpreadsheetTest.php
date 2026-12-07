@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-3.2
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -81,6 +81,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
  */
 class AnonymiseSpreadsheetTest extends TestCase {
 
@@ -241,7 +242,7 @@ class AnonymiseSpreadsheetTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: new OfficeDocumentSanitizer(rootFolder: $rootFolder, tempManager: $tempManager, logger: $this->createMock(LoggerInterface::class)),
-				anonymisationLogMapper: $logMapper
+				anonymisationLogs: $logMapper
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -283,7 +284,7 @@ class AnonymiseSpreadsheetTest extends TestCase {
 	 * the creator is stripped, and a binary custom property is removed and
 	 * named in the persisted report (REQ-RRS-004).
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function testTheTitleIsMaskedAndAnUnmaskableFieldIsNamedInTheRun(): void {
 		$this->anonymise(source: $this->workbook(extraParts: [

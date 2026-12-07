@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
  */
 
 declare(strict_types=1);
@@ -39,6 +39,10 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Exchange\ExportKeySealers
  * @covers \OCA\OpenRegister\Service\Exchange\ExportKeySealer
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
+ * @uses \OCA\OpenRegister\Service\Exchange\ExportKeyException
  */
 class ExportKeySealersTest extends TestCase {
 

@@ -88,7 +88,7 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  * and dropped on close; the list the server answers never carries it, so a
  * reload shows the key by fingerprint and creation date alone.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 export default {
 	name: 'ExportKeysConfiguration',
@@ -117,7 +117,7 @@ export default {
 		/**
 		 * The base URL of the export-key routes.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @param {string} path The path after /api/export-keys
 		 * @return {string} The URL
 		 */
@@ -128,7 +128,7 @@ export default {
 		/**
 		 * Read the organisation's keys; never a recovery string.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -150,7 +150,7 @@ export default {
 		/**
 		 * Create a key and show its recovery string once.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @return {Promise<void>}
 		 */
 		async create() {
@@ -160,7 +160,7 @@ export default {
 		/**
 		 * Rotate a key: a new key with its recovery string, the old one kept.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @param {{id: string}} key The key being rotated out
 		 * @return {Promise<void>}
 		 */
@@ -171,7 +171,7 @@ export default {
 		/**
 		 * Delete a key after the administrator confirms what it costs.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @param {{id: string}} key The key to delete
 		 * @return {Promise<void>}
 		 */
@@ -186,7 +186,7 @@ export default {
 		/**
 		 * Run one change, keep a returned recovery string, and reload the list.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @param {function(): Promise<object>} request Sends the request
 		 * @param {boolean} showsRecovery Whether the answer carries a recovery string
 		 * @return {Promise<void>}
@@ -213,7 +213,7 @@ export default {
 		/**
 		 * Forget the recovery string; it is never shown again.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @return {void}
 		 */
 		dismissRecovery() {

@@ -220,16 +220,26 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 
 	public function testMagicMappingEnabled(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->expects($this->exactly(4))->method('getValueString')
+		$appConfig->expects($this->exactly(5))->method('getValueString')
 			->with('openregister', 'magic_mapping_enabled', 'false')
-			->willReturnOnConsecutiveCalls('false', 'true', 'false', 'true');
+			->willReturnOnConsecutiveCalls('false', 'true', 'false', 'false', 'true');
 		$handler = $this->handler(appConfig: $appConfig, db: $this->createMock(IDBConnection::class));
 
-		$this->assertTrue($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => true])));
-		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
-		$this->assertFalse($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => 1])));
-		$this->assertTrue($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => 'true'])));
-		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(null)));
+		$register = new Register();
+		$register->setConfiguration(['schemas' => ['7' => ['magicMapping' => true]]]);
+		$listed   = $this->realSchema(id: 7, slug: 'cars');
+		$unlisted = $this->realSchema(id: 8, slug: 'boats');
+		$unlisted->setConfiguration(['magicMapping' => true]);
+
+		// The register's entry decides without reading the global flag.
+		$this->assertTrue($handler->isMagicMappingEnabled($register, $listed));
+		// A schema's own magicMapping is not the switch: the global flag answers.
+		$this->assertFalse($handler->isMagicMappingEnabled($register, $unlisted));
+		$this->assertTrue($handler->isMagicMappingEnabled($register, $unlisted));
+		// An unsaved schema (no id) falls to the global flag.
+		$this->assertFalse($handler->isMagicMappingEnabled($register, new Schema()));
+		// Without a register only the global flag answers.
+		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
 		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith([])));
 	}//end testMagicMappingEnabled()
 
@@ -264,7 +274,7 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	/**
 	 * PostgreSQL reads the same catalogue, scoped to the connection's own schema.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	public function testExistingRegisterSchemaTablesOnPostgresReadTheCurrentSchema(): void {
 		$statement = $this->createMock(IPreparedStatement::class);
@@ -285,7 +295,7 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	/**
 	 * A driver that answers the alias upper-cased still yields the tables.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	public function testExistingRegisterSchemaTablesAcceptAnUpperCasedColumn(): void {
 		$statement = $this->createMock(IPreparedStatement::class);
@@ -358,13 +368,28 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	 *
 	 * @param array|null $configuration The configuration.
 	 *
-	 * @return Schema&MockObject
+	 * @return Schema
 	 */
-	private function schemaWith(?array $configuration): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+	private function schemaWith(?array $configuration): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 		return $schema;
 	}//end schemaWith()
+
+	/**
+	 * A real schema with an id and slug, as a register entry names it.
+	 *
+	 * @param int    $id   The schema id.
+	 * @param string $slug The schema slug.
+	 *
+	 * @return Schema
+	 */
+	private function realSchema(int $id, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
+		return $schema;
+	}//end realSchema()
 
 	/**
 	 * A MagicMapper mock whose cache key is "registerId_schemaId".

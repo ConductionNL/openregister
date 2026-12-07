@@ -136,7 +136,7 @@ class PermissionsController extends Controller {
 	 * an action name could reach an authorization block.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -72,6 +72,36 @@ class EmptyTablesTest extends TestCase {
 		$estimate = ['openregister_table_1_10', 'openregister_table_1_11'];
 
 		$this->assertSame(['1:10' => true], (new EmptyTables($this->db($rows, $estimate)))->ofPairs([[1, 10], [1, 11]]));
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTablesWithoutRowsAreNamedByTheirFullName(): void {
+		$rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 4, 'openregister_table_2_10' => 0];
+		$tables = [
+			'oc_openregister_table_1_10' => ['registerId' => 1, 'schemaId' => 10],
+			'oc_openregister_table_1_11' => ['registerId' => 1, 'schemaId' => 11],
+			'oc_openregister_table_2_10' => ['registerId' => 2, 'schemaId' => 10],
+		];
+
+		$this->assertSame(
+			['oc_openregister_table_1_10' => true, 'oc_openregister_table_2_10' => true],
+			(new EmptyTables($this->db($rows, null)))->tablesWithoutRows($tables)
+		);
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testAFailedProbeNamesNoTableWithoutRows(): void {
+		$tables = [
+			'oc_openregister_table_1_10' => ['registerId' => 1, 'schemaId' => 10],
+			'oc_openregister_table_1_11' => ['registerId' => 1, 'schemaId' => 11],
+		];
+
+		$this->assertSame([], (new EmptyTables($this->db(null, null)))->tablesWithoutRows($tables));
+		$this->assertSame([], (new EmptyTables($this->db([], null)))->tablesWithoutRows([]));
 	}
 
 	public function testASinglePairIsNotProbed(): void {

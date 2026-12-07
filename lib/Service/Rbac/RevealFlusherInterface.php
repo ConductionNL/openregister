@@ -35,7 +35,7 @@ interface RevealFlusherInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function flush(): int;
 }//end interface

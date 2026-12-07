@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
+ * @uses \OCA\OpenRegister\Service\Form\JourneyStepCommit
+ * @uses \OCA\OpenRegister\Service\Form\JourneyListItem
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Form\FormSubmission
  * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
@@ -566,4 +569,327 @@ class JourneyRunServiceTest extends TestCase {
 
 		$this->assertSame(403, $refusal->getStatus());
 	}//end testAMinTrustJourneyStillRefusesAnAssertedOwner()
+
+	/**
+	 * A one-step journey: who applies and a product list, a bundle and one write repeating per product.
+	 *
+	 * @return array<string, mixed> The journey body.
+	 */
+	private function productRequest(): array {
+		return [
+			'status' => 'published',
+			'access' => 'anonymous',
+			'steps' => [
+				[
+					'id' => 'aanvraag',
+					'type' => 'form',
+					'fields' => ['aanvrager', ['key' => 'producten', 'type' => 'array']],
+					'writes' => [
+						[
+							'register' => 'aanvragen',
+							'schema' => 'aanvraagbundel',
+							'mapping' => ['fields' => [['field' => 'aanvrager', 'property' => 'aanvrager']]],
+							'as' => 'bundel',
+							'bundle' => true,
+						],
+						[
+							'forEach' => 'producten',
+							'targetBy' => 'product',
+							'typeProperty' => 'zaaktype',
+							'targets' => [
+								'parkeervergunning' => ['register' => 'zaken', 'schema' => 'zaak', 'typeValue' => 'PV'],
+								'afvalcontainer' => ['register' => 'zaken', 'schema' => 'zaak', 'typeValue' => 'AC'],
+							],
+							'mapping' => [
+								'fields' => [
+									['field' => 'item.product', 'property' => 'product'],
+									['field' => 'item.kenteken', 'property' => 'kenteken'],
+								],
+								'fixed' => ['bundel' => ['$write' => 'bundel']],
+							],
+							'as' => 'zaak',
+						],
+					],
+				],
+				['id' => 'klaar', 'type' => 'confirmation'],
+			],
+		];
+	}//end productRequest()
+
+	/**
+	 * A service over the product request with an in-memory submit path; a kenteken `FOUT` is refused.
+	 *
+	 * The store keeps every written object by uuid with its register and
+	 * schema; a submit writes its writes in order, resolves `{ "$write" }` to
+	 * an earlier write of the same submit, honours a stamped uuid, and deletes
+	 * its earlier writes when a later one is refused, as FormSubmitService does.
+	 *
+	 * @param \ArrayObject<string, array<string, mixed>> $store The written objects by uuid.
+	 *
+	 * @return JourneyRunService The service.
+	 */
+	private function storeService(\ArrayObject $store): JourneyRunService {
+		$body    = $this->productRequest();
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			static function (string|int $id) use ($body, $store): ?ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)$id);
+				if ($id === 'journey-1') {
+					$entity->setObject($body);
+					return $entity;
+				}
+
+				if (isset($store[(string)$id]) === false) {
+					return null;
+				}
+
+				$entity->setObject($store[(string)$id]['object']);
+				return $entity;
+			}
+		);
+		$this->submits->method('submit')->willReturnCallback(
+			static function (FormSubmission $submission) use ($store): array {
+				$made = [];
+				foreach ($submission->writes as $index => $write) {
+					$as     = (string)($write['as'] ?? 'write' . $index);
+					$object = [];
+					foreach ($write['mapping']['fields'] ?? [] as $field) {
+						if (array_key_exists($field['field'], $submission->payload) === true) {
+							$object[$field['property']] = $submission->payload[$field['field']];
+						}
+					}
+
+					foreach ($write['mapping']['fixed'] ?? [] as $property => $value) {
+						if (is_array($value) === true && isset($value['$write']) === true) {
+							$value = $made[$value['$write']] ?? throw new FormSubmitRefusedException(message: 'Unknown write.', status: 422);
+						}
+
+						$object[$property] = $value;
+					}
+
+					if (($object['kenteken'] ?? null) === 'FOUT') {
+						foreach ($made as $uuid) {
+							unset($store[$uuid]);
+						}
+
+						throw new FormSubmitRefusedException(
+							message: 'Refused.',
+							status: 422,
+							findings: [['property' => 'kenteken', 'code' => 'pattern', 'message' => 'Not a licence plate.']]
+						);
+					}
+
+					$uuid = ($submission->uuids[$as] ?? 'uuid-' . count($store));
+					$store[$uuid] = ['register' => $write['register'], 'schema' => $write['schema'], 'object' => $object];
+					$made[$as]    = $uuid;
+				}
+
+				$objectsOut = [];
+				foreach ($made as $as => $uuid) {
+					$objectsOut[] = ['as' => $as, 'id' => $uuid, 'reference' => $uuid];
+				}
+
+				return ['reference' => $objectsOut[0]['id'], 'id' => $objectsOut[0]['id'], 'objects' => $objectsOut];
+			}
+		);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(str_replace(['%1$s', '%2$s'], '%s', $text), $parameters)
+		);
+
+		return new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n);
+	}//end storeService()
+
+	/**
+	 * The objects of one schema in the store.
+	 *
+	 * @param \ArrayObject<string, array<string, mixed>> $store  The store.
+	 * @param string                                     $schema The schema.
+	 *
+	 * @return list<array<string, mixed>> The objects.
+	 */
+	private static function objectsOf(\ArrayObject $store, string $schema): array {
+		$found = [];
+		foreach ($store as $stored) {
+			if ($stored['schema'] === $schema) {
+				$found[] = $stored['object'];
+			}
+		}
+
+		return $found;
+	}//end objectsOf()
+
+	/**
+	 * Two products land on their own targets, each under the bundle, and are reported by index.
+	 *
+	 * @return void
+	 */
+	public function testEachProductIsWrittenToItsOwnTargetUnderTheBundle(): void {
+		$store   = new \ArrayObject();
+		$outcome = $this->storeService(store: $store)->answer(
+			journeyId: 'journey-1',
+			stepId: 'aanvraag',
+			answers: [
+				'aanvrager' => 'J. Jansen',
+				'producten' => [['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD'], ['product' => 'afvalcontainer']],
+			],
+			submitter: new FormSubmitter(draftId: 'draft-7')
+		);
+
+		$bundles = self::objectsOf(store: $store, schema: 'aanvraagbundel');
+		$zaken   = self::objectsOf(store: $store, schema: 'zaak');
+		$this->assertSame([['aanvrager' => 'J. Jansen']], $bundles);
+		$this->assertCount(2, $zaken);
+		$bundleId = $outcome['committed']['id'];
+		$this->assertSame(['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD', 'bundel' => $bundleId, 'zaaktype' => 'PV'], $zaken[0]);
+		$this->assertSame(['product' => 'afvalcontainer', 'bundel' => $bundleId, 'zaaktype' => 'AC'], $zaken[1]);
+
+		$items = $outcome['committed']['items'];
+		$this->assertSame([0, 1], array_column($items, 'index'));
+		$this->assertSame(['written', 'written'], array_column($items, 'status'));
+		$this->assertSame(['zaak', 'zaak'], array_column($items, 'write'));
+		$this->assertSame('PV', $store[$items[0]['id']]['object']['zaaktype']);
+		$this->assertSame('AC', $store[$items[1]['id']]['object']['zaaktype']);
+		$this->assertSame('klaar', $outcome['next']);
+	}//end testEachProductIsWrittenToItsOwnTargetUnderTheBundle()
+
+	/**
+	 * A refused second item leaves the bundle and the first item in place and keeps the run at its step.
+	 *
+	 * @return void
+	 */
+	public function testARefusedItemKeepsTheEarlierItems(): void {
+		$store   = new \ArrayObject();
+		$outcome = $this->storeService(store: $store)->answer(
+			journeyId: 'journey-1',
+			stepId: 'aanvraag',
+			answers: [
+				'aanvrager' => 'J. Jansen',
+				'producten' => [['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD'], ['product' => 'parkeervergunning', 'kenteken' => 'FOUT']],
+			],
+			submitter: new FormSubmitter(draftId: 'draft-7')
+		);
+
+		$this->assertCount(1, self::objectsOf(store: $store, schema: 'aanvraagbundel'));
+		$this->assertCount(1, self::objectsOf(store: $store, schema: 'zaak'));
+
+		$items = $outcome['committed']['items'];
+		$this->assertSame(['written', 'refused'], array_column($items, 'status'));
+		$this->assertSame(1, $items[1]['index']);
+		$this->assertSame(422, $items[1]['code']);
+		$this->assertSame('kenteken', $items[1]['findings'][0]['property']);
+		$this->assertArrayNotHasKey('id', $items[1]);
+		$this->assertSame('aanvraag', $outcome['next']);
+	}//end testARefusedItemKeepsTheEarlierItems()
+
+	/**
+	 * A resubmit after a refused item writes only that item: one bundle and two items in all.
+	 *
+	 * @return void
+	 */
+	public function testAResubmitWritesOnlyTheRefusedItem(): void {
+		$store   = new \ArrayObject();
+		$service = $this->storeService(store: $store);
+		$first   = ['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD'];
+		$service->answer(
+			journeyId: 'journey-1',
+			stepId: 'aanvraag',
+			answers: ['aanvrager' => 'J. Jansen', 'producten' => [$first, ['product' => 'afvalcontainer', 'kenteken' => 'FOUT']]],
+			submitter: new FormSubmitter(draftId: 'draft-7')
+		);
+		$this->assertCount(1, self::objectsOf(store: $store, schema: 'zaak'));
+
+		$outcome = $service->answer(
+			journeyId: 'journey-1',
+			stepId: 'aanvraag',
+			answers: ['aanvrager' => 'J. Jansen', 'producten' => [$first, ['product' => 'afvalcontainer']]],
+			submitter: new FormSubmitter(draftId: 'draft-7')
+		);
+
+		$this->assertCount(1, self::objectsOf(store: $store, schema: 'aanvraagbundel'));
+		$this->assertCount(2, self::objectsOf(store: $store, schema: 'zaak'));
+		$this->assertSame(['kept', 'written'], array_column($outcome['committed']['items'], 'status'));
+		$this->assertSame('klaar', $outcome['next']);
+	}//end testAResubmitWritesOnlyTheRefusedItem()
+
+	/**
+	 * Another run's resubmit is not taken for this one's: a different draft writes its own objects.
+	 *
+	 * @return void
+	 */
+	public function testAnotherRunWritesItsOwnObjects(): void {
+		$store   = new \ArrayObject();
+		$service = $this->storeService(store: $store);
+		$answers = ['aanvrager' => 'J. Jansen', 'producten' => [['product' => 'afvalcontainer']]];
+		$service->answer(journeyId: 'journey-1', stepId: 'aanvraag', answers: $answers, submitter: new FormSubmitter(draftId: 'draft-7'));
+		$service->answer(journeyId: 'journey-1', stepId: 'aanvraag', answers: $answers, submitter: new FormSubmitter(draftId: 'draft-8'));
+
+		$this->assertCount(2, self::objectsOf(store: $store, schema: 'aanvraagbundel'));
+		$this->assertCount(2, self::objectsOf(store: $store, schema: 'zaak'));
+	}//end testAnotherRunWritesItsOwnObjects()
+
+	/**
+	 * An item field is not an answer: it is not asked, and an answer carrying one is refused.
+	 *
+	 * @return void
+	 */
+	public function testItemFieldsAreNotAnswers(): void {
+		$store   = new \ArrayObject();
+		$service = $this->storeService(store: $store);
+
+		$this->assertSame(['aanvrager', 'producten'], $service->start(journeyId: 'journey-1', submitter: new FormSubmitter())['fields']);
+
+		$refusal = $this->refusal(
+			fn () => $service->answer(
+				journeyId: 'journey-1',
+				stepId: 'aanvraag',
+				answers: ['aanvrager' => 'J. Jansen', 'producten' => [], 'item.kenteken' => 'AB-12-CD'],
+				submitter: new FormSubmitter()
+			)
+		);
+		$this->assertSame('item.kenteken', $refusal->getFindings()[0]['field']);
+		$this->assertCount(0, $store);
+	}//end testItemFieldsAreNotAnswers()
+
+	/**
+	 * A product list that is not a list of items is refused before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testAListAnswerThatIsNoListIsRefused(): void {
+		$store   = new \ArrayObject();
+		$refusal = $this->refusal(
+			fn () => $this->storeService(store: $store)->answer(
+				journeyId: 'journey-1',
+				stepId: 'aanvraag',
+				answers: ['aanvrager' => 'J. Jansen', 'producten' => 'parkeervergunning'],
+				submitter: new FormSubmitter()
+			)
+		);
+
+		$this->assertSame(422, $refusal->getStatus());
+		$this->assertSame('producten', $refusal->getFindings()[0]['field']);
+		$this->assertCount(0, $store);
+	}//end testAListAnswerThatIsNoListIsRefused()
+
+	/**
+	 * An item whose product has no target is refused on its own; the bundle and other items stand.
+	 *
+	 * @return void
+	 */
+	public function testAnItemWithoutATargetIsRefusedOnItsOwn(): void {
+		$store   = new \ArrayObject();
+		$outcome = $this->storeService(store: $store)->answer(
+			journeyId: 'journey-1',
+			stepId: 'aanvraag',
+			answers: ['aanvrager' => 'J. Jansen', 'producten' => [['product' => 'hondenbelasting'], ['product' => 'afvalcontainer']]],
+			submitter: new FormSubmitter()
+		);
+
+		$items = $outcome['committed']['items'];
+		$this->assertSame(['refused', 'written'], array_column($items, 'status'));
+		$this->assertSame('item-target-missing', $items[0]['findings'][0]['code']);
+		$this->assertCount(1, self::objectsOf(store: $store, schema: 'zaak'));
+	}//end testAnItemWithoutATargetIsRefusedOnItsOwn()
 }//end class

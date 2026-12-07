@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Export\Odt;
 /**
  * An embeddable font: its role, family name, sfnt bytes and format.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 final class OdtFont {
 
@@ -93,7 +93,7 @@ final class OdtFont {
 	 *
 	 * @return self|null The font, or null.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public static function fromBytes(string $role, mixed $family, string $bytes): ?self {
 		if ($role !== self::ROLE_HEADING && $role !== self::ROLE_BODY) {
@@ -125,7 +125,7 @@ final class OdtFont {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function packagePath(): string {
 		$extension = 'ttf';
@@ -141,7 +141,7 @@ final class OdtFont {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function mediaType(): string {
 		if ($this->format === 'opentype') {
@@ -189,11 +189,12 @@ final class OdtFont {
 		}
 
 		$tag = substr($bytes, 0, 4);
-		if ($tag === "\x00\x01\x00\x00" || $tag === 'true') {
-			$format = 'truetype';
-		} else if ($tag === 'OTTO') {
-			$format = 'opentype';
-		} else {
+		$format = match (true) {
+			$tag === "\x00\x01\x00\x00", $tag === 'true' => 'truetype',
+			$tag === 'OTTO' => 'opentype',
+			default => null,
+		};
+		if ($format === null) {
 			return null;
 		}
 
@@ -229,24 +230,12 @@ final class OdtFont {
 			return null;
 		}
 
-		$entries = [];
-		for ($index = 0; $index < $count; $index++) {
-			$entry = unpack('a4tag/Noffset/NcompLength/NorigLength/NorigChecksum', $bytes, (44 + (20 * $index)));
-			$data = self::woffTable(bytes: $bytes, entry: $entry);
-			if ($data === null) {
-				return null;
-			}
-
-			$entries[] = ['tag' => $entry['tag'], 'checksum' => $entry['origChecksum'], 'data' => $data];
+		$entries = self::woffEntries(bytes: $bytes, count: $count);
+		if ($entries === null) {
+			return null;
 		}
 
-		$power = 1;
-		$selector = 0;
-		while (($power * 2) <= $count) {
-			$power *= 2;
-			$selector++;
-		}
-
+		[$power, $selector] = self::searchRange(count: $count);
 		$directory = pack('Nnnnn', $header['flavor'], $count, ($power * 16), $selector, (($count * 16) - ($power * 16)));
 		$body = '';
 		$offset = (12 + (16 * $count));
@@ -267,12 +256,54 @@ final class OdtFont {
 	}//end unwrapWoff()
 
 	/**
+	 * The tables of a WOFF file, each with its tag, checksum and inflated data, or null when one is malformed.
+	 *
+	 * @param string $bytes The WOFF bytes.
+	 * @param int    $count The number of tables.
+	 *
+	 * @return array<int, array{tag: string, checksum: int, data: string}>|null
+	 */
+	private static function woffEntries(string $bytes, int $count): ?array {
+		$entries = [];
+		for ($index = 0; $index < $count; $index++) {
+			$entry = unpack('a4tag/Noffset/NcompLength/NorigLength/NorigChecksum', $bytes, (44 + (20 * $index)));
+			$data = self::woffTable(bytes: $bytes, entry: $entry);
+			if ($data === null) {
+				return null;
+			}
+
+			$entries[] = ['tag' => $entry['tag'], 'checksum' => $entry['origChecksum'], 'data' => $data];
+		}
+
+		return $entries;
+	}//end woffEntries()
+
+	/**
+	 * The sfnt offset table's search values: the largest power of two not above the table count, and its log2.
+	 *
+	 * @param int $count The number of tables.
+	 *
+	 * @return array{0: int, 1: int}
+	 */
+	private static function searchRange(int $count): array {
+		$power = 1;
+		$selector = 0;
+		while (($power * 2) <= $count) {
+			$power *= 2;
+			$selector++;
+		}
+
+		return [$power, $selector];
+	}//end searchRange()
+
+	/**
 	 * One WOFF table's original bytes, or null when it is out of bounds or does not inflate to its stated length.
 	 *
 	 * @param string              $bytes The WOFF bytes.
 	 * @param array<string, mixed> $entry The table directory entry.
 	 *
 	 * @return string|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function woffTable(string $bytes, array $entry): ?string {
 		$offset = $entry['offset'];

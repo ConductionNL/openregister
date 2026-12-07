@@ -29,7 +29,7 @@ use InvalidArgumentException;
  * places the commit releases and whose remaining claims do not count as foreign. A firing without an owner
  * cannot be built.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 final class FlowPassFiring {
 
@@ -41,7 +41,7 @@ final class FlowPassFiring {
 	 *
 	 * @throws InvalidArgumentException When the owner is empty.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function __construct(
 		public readonly FlowFiring $firing,
@@ -57,7 +57,7 @@ final class FlowPassFiring {
 	 *
 	 * @return FlowStreamRelease
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function release(): FlowStreamRelease {
 		return new FlowStreamRelease(

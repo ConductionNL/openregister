@@ -1,6 +1,6 @@
 <template>
-	<NcDialog
-		:name="t('openregister', 'Edit View')"
+	<CnDialog
+		:name="t('openregister', 'Edit view')"
 		size="large"
 		@closing="handleClose">
 		<NcNoteCard v-if="success" type="success">
@@ -19,7 +19,7 @@
 							<NcTextField
 								v-model="viewData.name"
 								:disabled="loading"
-								:label="t('openregister', 'View Name') + ' *'"
+								:label="t('openregister', 'View name') + ' *'"
 								:placeholder="
 									t('openregister', 'Enter view name...')
 								"
@@ -46,7 +46,7 @@
 								v-model="viewData.isPublic"
 								:disabled="loading"
 								type="switch">
-								{{ t('openregister', 'Public View') }}
+								{{ t('openregister', 'Public view') }}
 							</NcCheckboxRadioSwitch>
 							<p class="field-hint">
 								{{
@@ -82,7 +82,7 @@
 						<div class="form-editor">
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Share with Groups')"
+								:label="t('openregister', 'Share with groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -103,11 +103,11 @@
 
 							<div class="groups-select-container">
 								<label class="groups-label">{{
-									t('openregister', 'Share with Users')
+									t('openregister', 'Share with users')
 								}}</label>
 								<NcSelect
 									v-model="selectedUsers"
-									inputLabel="Selected Users"
+									:inputLabel="t('openregister', 'Share with users')"
 									:disabled="loading || loadingUsers"
 									:options="availableUsers"
 									label="name"
@@ -127,7 +127,7 @@
 									</template>
 									<template #no-options>
 										<span v-if="loadingUsers">{{
-											t('openregister', 'Loading users...')
+											t('openregister', 'Loading users…')
 										}}</span>
 										<span v-else>{{
 											t(
@@ -168,22 +168,21 @@
 					</template>
 					{{
 						loading
-							? t('openregister', 'Saving...')
+							? t('openregister', 'Saving…')
 							: t('openregister', 'Save')
 					}}
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -222,7 +221,7 @@ export default {
 	components: {
 		CnViewPresentationPicker,
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcCheckboxRadioSwitch,
@@ -268,7 +267,7 @@ export default {
 		 * only.
 		 *
 		 * @return {object|null} The schema with its `properties`.
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		viewSchema() {
 			return objectStore.searchSchema || null
@@ -311,7 +310,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		onPresentationInput(presentation) {
 			this.viewData.presentation = presentation

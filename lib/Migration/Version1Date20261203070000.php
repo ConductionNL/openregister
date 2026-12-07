@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-a-timeline-entry-for-named-groups-only/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Migration\IOutput;
 /**
  * Add the nullable audience_groups column to openregister_timeline_entries.
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-a-timeline-entry-for-named-groups-only/tasks.md#task-1.1
  */
 class Version1Date20261203070000 extends TargetedMigrationStep {
 
@@ -55,7 +55,7 @@ class Version1Date20261203070000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The schema, changed or not.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-a-timeline-entry-for-named-groups-only/tasks.md#task-1.1
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

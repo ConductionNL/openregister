@@ -33,7 +33,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<SchemaDeclarationChecksEvent>
  *
- * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+ * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  */
 final class TeamResourcesDeclarationCheckListener implements IEventListener {
 
@@ -71,7 +71,7 @@ final class TeamResourcesDeclarationCheckListener implements IEventListener {
 	 *
 	 * @throws \Exception When the declaration names no property of this schema.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function checkTeamResources(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: TeamResourceDeclaration::ANNOTATION);

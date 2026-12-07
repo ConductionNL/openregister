@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -130,13 +130,12 @@ class ProcessRevealAuditTest extends TestCase {
 	}//end testTheRunIsRecordedAndFlushedEvenWhenItFails()
 
 	public function testAnAdministratorsReadInARunIsCounted(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('hasPropertyAuthorization')->willReturn(true);
-		$schema->method('getPropertiesWithAuthorization')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
-				'bsn' => ['read' => ['hr'], 'audit' => true],
-				'iban' => ['read' => ['hr'], 'audit' => true],
-				'note' => ['read' => ['hr']],
+				'bsn' => ['type' => 'string', 'authorization' => ['read' => ['hr'], 'audit' => true]],
+				'iban' => ['type' => 'string', 'authorization' => ['read' => ['hr'], 'audit' => true]],
+				'note' => ['type' => 'string', 'authorization' => ['read' => ['hr']]],
 			]
 		);
 

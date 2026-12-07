@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  * row written without it is invisible in TimeManager. A row whose `status` is
  * `deleted` is gone for TimeManager and is never answered here.
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 class TimeManagerRows {
 
@@ -72,7 +72,7 @@ class TimeManagerRows {
 	 *
 	 * @return bool True when the row is live and the user's.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function isLive(string $table, string $uuid, string $uid): bool {
 		$qb = $this->db->getQueryBuilder();
@@ -98,7 +98,7 @@ class TimeManagerRows {
 	 *
 	 * @return string|null The project's uuid.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function projectNamed(string $clientUuid, string $name, string $uid): ?string {
 		$qb = $this->db->getQueryBuilder();
@@ -131,7 +131,7 @@ class TimeManagerRows {
 	 *
 	 * @return string The commit uuid.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function newCommit(string $uid): string {
 		$commit = self::uuid();
@@ -149,7 +149,7 @@ class TimeManagerRows {
 	 *
 	 * @return string The new row's uuid.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function insert(string $table, array $values, array $owner): string {
 		[$uid, $commit] = $owner;
@@ -170,7 +170,7 @@ class TimeManagerRows {
 	 *
 	 * @return string `Y-m-d H:i:s` in UTC.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public static function stamp(DateTimeImmutable $moment): string {
 		return $moment->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');

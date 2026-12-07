@@ -34,7 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * JSONResponse::render()'s flags and depth and handed out by render();
  * setData() drops it, so a changed payload is encoded anew.
  *
- * @spec openspec/changes/boot-list-reads-revalidate/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
  */
 final class EncodedJsonResponse extends JSONResponse {
 
@@ -52,7 +52,7 @@ final class EncodedJsonResponse extends JSONResponse {
 	 *
 	 * @throws \JsonException When the payload cannot be encoded, as render() would.
 	 *
-	 * @spec openspec/changes/boot-list-reads-revalidate/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
 	 */
 	public function encoded(): string {
 		if ($this->encoded === null) {
@@ -67,7 +67,7 @@ final class EncodedJsonResponse extends JSONResponse {
 	 *
 	 * @return string The JSON.
 	 *
-	 * @spec openspec/changes/boot-list-reads-revalidate/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
 	 */
 	#[\Override]
 	public function render(): string {
@@ -81,12 +81,12 @@ final class EncodedJsonResponse extends JSONResponse {
 	 *
 	 * @return static This response.
 	 *
-	 * @spec openspec/changes/boot-list-reads-revalidate/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
 	 */
 	#[\Override]
 	public function setData($data) {
 		$this->encoded = null;
-		parent::setData($data);
+		parent::setData(data: $data);
 		return $this;
 	}//end setData()
 }//end class

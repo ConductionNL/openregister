@@ -113,99 +113,24 @@ export default [
 		// app's own components; tests render fixtures and are not UI.
 		files: ['src/**/*.vue'],
 		rules: {
-			'vue/no-bare-strings-in-template': 'error',
+			'vue/no-bare-strings-in-template': ['error', {
+				// The rule's own defaults plus the typographic symbols the UI
+				// draws as glyphs (arrows, chevrons, check marks, warning and
+				// status emoji): they are not words and have no translation.
+				allowlist: [
+					'(', ')', ',', '.', '&', '+', '-', '=', '*', '/', '#', '%', '!', '?', ':', '[', ']', '{', '}', '<', '>',
+					'·', '•', '‐', '–', '—', '−', '|',
+					'→', '←', '↔', '↳', '›', '‹', '▲', '▼', '▸', '▾', '✓', '✗', '✕', '×', '…',
+					'❌', '⚠', '✅', '📝', '🗑', '📊', '🔧', '🔄', '📈', '💾', '🗃', '⚡', '≥', '🔐', '🌐', '⚙', '📷', '\uFE0F',
+				],
+			}],
 		},
 	},
 
-	{
-		// The baseline: the 77 components that held bare strings when the
-		// rule landed (705 findings, 5 Dec 2026), mostly admin settings views.
-		// A RATCHET, not an exemption list to grow: a file leaves this list when
-		// its strings are wrapped and translated in every locale, and no file
-		// is ever added. A new component is held to the rule from its first line.
-		files: [
-			'src/components/RbacTable.vue',
-			'src/components/cards/ConfigurationCard.vue',
-			'src/components/cards/RegisterSchemaCard.vue',
-			'src/components/files-sidebar/ExtractionTab.vue',
-			'src/components/i18n/RegisterLanguagesEditor.vue',
-			'src/components/object-relations/RelatedObjectsTable.vue',
-			'src/components/shared/SettingsSection.vue',
-			'src/components/shared/ViewModeSwitch.vue',
-			'src/dialogs/settings/ClearCacheDialog.vue',
-			'src/dialogs/settings/ClearTableDialog.vue',
-			'src/dialogs/settings/RebaseConfirmationDialog.vue',
-			'src/modals/application/EditApplication.vue',
-			'src/modals/configuration/DeleteConfiguration.vue',
-			'src/modals/configuration/EditConfiguration.vue',
-			'src/modals/configuration/ExportConfiguration.vue',
-			'src/modals/configuration/ImportConfiguration.vue',
-			'src/modals/configuration/ViewConfiguration.vue',
-			'src/modals/consumers/ConsumerGrantModal.vue',
-			'src/modals/endpoint/DeleteEndpoint.vue',
-			'src/modals/object/CopyObject.vue',
-			'src/modals/object/DeleteObject.vue',
-			'src/modals/object/DownloadObject.vue',
-			'src/modals/object/LockObject.vue',
-			'src/modals/object/MergeObject.vue',
-			'src/modals/object/MigrationObject.vue',
-			'src/modals/object/UploadObject.vue',
-			'src/modals/object/ViewObject.vue',
-			'src/modals/objectAuditTrail/ViewObjectAuditTrail.vue',
-			'src/modals/organisation/DeleteOrganisation.vue',
-			'src/modals/organisation/RemoveUserDialog.vue',
-			'src/modals/register/DeleteRegister.vue',
-			'src/modals/register/ImportRegister.vue',
-			'src/modals/schema/DeleteSchema.vue',
-			'src/modals/schema/DeleteSchemaObjects.vue',
-			'src/modals/schema/DeleteSchemaProperty.vue',
-			'src/modals/schema/EditSchemaProperty.vue',
-			'src/modals/schema/ExploreSchema.vue',
-			'src/modals/schema/UploadSchema.vue',
-			'src/modals/schema/ValidateSchema.vue',
-			'src/modals/settings/ClearCacheModal.vue',
-			'src/modals/settings/LLMConfigModal.vue',
-			'src/modals/settings/MassValidateModal.vue',
-			'src/modals/settings/llm/LlmOllamaUrlField.vue',
-			'src/modals/settings/vectorization/VectorizationPrediction.vue',
-			'src/modals/settings/vectorization/VectorizationProgress.vue',
-			'src/modals/source/DeleteSource.vue',
-			'src/modals/source/ViewSource.vue',
-			'src/sidebars/logs/SearchTrailSideBar.vue',
-			'src/sidebars/register/RegisterSideBar.vue',
-			'src/views/Endpoint/EndpointDetails.vue',
-			'src/views/Endpoint/EndpointsIndex.vue',
-			'src/views/application/ApplicationDetails.vue',
-			'src/views/configuration/ConfigurationsIndex.vue',
-			'src/views/deleted/DeletedIndex.vue',
-			'src/views/flows/FlowOverview.vue',
-			'src/views/flows/FlowRunDetail.vue',
-			'src/views/integration/IntegrationsView.vue',
-			'src/views/object/ObjectDetails.vue',
-			'src/views/object/ObjectsIndex.vue',
-			'src/views/object/ObjectsList.vue',
-			'src/views/register/DetailChartGrid.vue',
-			'src/views/register/RegisterApi.vue',
-			'src/views/register/RegisterDetail.vue',
-			'src/views/register/RegisterModelDiagram.vue',
-			'src/views/schema/SchemaDetails.vue',
-			'src/views/settings/sections/ApiTokenConfiguration.vue',
-			'src/views/settings/sections/CacheManagement.vue',
-			'src/views/settings/sections/FileConfiguration.vue',
-			'src/views/settings/sections/LlmConfiguration.vue',
-			'src/views/settings/sections/LogIntegrity.vue',
-			'src/views/settings/sections/MultitenancyConfiguration.vue',
-			'src/views/settings/sections/PermissionMatrix.vue',
-			'src/views/settings/sections/PushNotificationsConfiguration.vue',
-			'src/views/settings/sections/RbacConfiguration.vue',
-			'src/views/settings/sections/RetentionConfiguration.vue',
-			'src/views/settings/sections/SectionSaveActions.vue',
-			'src/views/settings/sections/StatisticsOverview.vue',
-		],
-		rules: {
-			'vue/no-bare-strings-in-template': 'off',
-		},
-	},
+	// The bare-strings baseline is gone: the 77 files (705 findings, 5 Dec 2026)
+	// that held bare strings when the rule landed were wrapped and translated
+	// one by one, the last (ImportRegister) in the thirtieth pass. No file is
+	// ever exempted again; every component is held to the rule above.
 
 	{
 		// `t` and `n` are imported for translation wiring that is not always called
@@ -465,10 +390,13 @@ export default [
 		// empty key is one of the inputs it has to survive (an empty slug in the
 		// slug/id lookup, an empty CSV header in the row import). The rule
 		// guards hand-written JSON; here the "" key is the test, not a typo.
+		// The same holds for PHP_INT_MAX (an offset past every page): PHP reads
+		// it exactly, and only a JavaScript reader would round it.
 		name: 'conduction/golden-fixtures-empty-keys',
 		files: ['tests/**/fixtures/*.json'],
 		rules: {
 			'json/no-empty-keys': 'off',
+			'json/no-unsafe-values': 'off',
 		},
 	},
 ]

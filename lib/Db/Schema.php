@@ -489,7 +489,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var array|null The former slugs, or null when the schema was never renamed
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	protected ?array $formerSlugs = null;
 
@@ -874,6 +874,13 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @var string
 	 */
 	public const BREAK_GLASS_ANNOTATION = 'x-openregister-break-glass';
+
+	/**
+	 * The relationship-grants annotation: the verbs a party relationship grants on the other party's records.
+	 *
+	 * @var string
+	 */
+	public const RELATIONSHIP_GRANTS_ANNOTATION = 'x-openregister-relationship-grants';
 
 	/**
 	 * The second-factor annotation: reading this schema's objects requires a verified second factor (REQ-IHC-003).
@@ -1394,7 +1401,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<string, mixed> The set fields.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
 	 */
 	private function serialisedCatalogue(): array {
 		$fields = [];
@@ -1528,7 +1535,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	private function serialisedFormerSlugs(): array {
 		if ($this->formerSlugs === null || $this->formerSlugs === []) {
@@ -2075,7 +2082,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 *
 	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
 	 *             {@see \OCA\OpenRegister\Db\Schema\VocabularyEntries::configuredVocabulary()}
@@ -2159,7 +2166,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public function isFederatable(): bool {
 		return (($this->getConfiguration() ?? [])['federatable'] ?? false) === true;
@@ -2264,7 +2271,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return bool True when the schema declares `x-openregister-archive` with
 	 *              `enabled: true`.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isArchivingEnabled(): bool {
 		$configuration = ($this->getConfiguration() ?? []);
@@ -2291,7 +2298,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return bool True when the schema declares `x-openregister-preserve` with `enabled: true`.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function isPreservationEnabled(): bool {
 		$configuration = ($this->getConfiguration() ?? []);
@@ -2393,13 +2400,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setFacets(array|string|null $facets): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($facets) === true) {
-			try {
-				$this->facets = json_decode($facets, true);
-				if (json_last_error() !== JSON_ERROR_NONE) {
-					// Invalid JSON, set to null.
-					$this->facets = null;
-				}
-			} catch (Exception $e) {
+			// Without JSON_THROW_ON_ERROR json_decode does not throw; invalid JSON leaves null.
+			$this->facets = json_decode($facets, true);
+			if (json_last_error() !== JSON_ERROR_NONE) {
 				$this->facets = null;
 			}
 

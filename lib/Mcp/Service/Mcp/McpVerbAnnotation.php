@@ -180,7 +180,7 @@ final class McpVerbAnnotation {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors.
 	 *
-	 * @spec openspec/changes/mcp-reach-annotation/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	private function reachErrors(array $config): array {
 		$key = ToolReachLevels::REACH_KEY;

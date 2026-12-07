@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -472,7 +472,7 @@ class TermDiagnosticTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function testEachDiagnosticNamesTheCalendarAndTheWindowsThatDecidedIt(): void {
 		$anchor = new DateTimeImmutable('2026-06-01T09:00:00+02:00');
@@ -499,7 +499,7 @@ class TermDiagnosticTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function testNoWindowsAreNamedWhereNoneAppliedTheTerm(): void {
 		$undeclared = $this->diagnostic->explain(

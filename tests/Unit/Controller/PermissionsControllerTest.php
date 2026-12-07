@@ -53,14 +53,14 @@ class PermissionsControllerTest extends TestCase {
 	 * @return PermissionsController The controller under test.
 	 */
 	private function controllerFor(string $mode, array $actions = []): PermissionsController {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($mode);
 
-		$catalogue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ActionRightsInterface::class);
+		$catalogue = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ActionRightsInterface::class);
 		$catalogue->method('actions')->willReturn($actions);
 
 		return new PermissionsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			services: new PermissionsControllerServices(
 				catalogue: new PermissionCatalogue(),
 				enforcement: new DenyEnforcementMode(appConfig: $appConfig, logger: new NullLogger()),
@@ -81,8 +81,8 @@ class PermissionsControllerTest extends TestCase {
 
 		$verbs = array_column($body['permissions'], 'verb');
 		$this->assertSame(
-			expected: ['read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign', 'readFiles', 'addFiles', 'deleteFiles', 'readGrants'],
-			actual: $verbs
+			['read', 'create', 'update', 'delete', 'destroy', 'list', 'export', 'manage', 'assign', 'readFiles', 'addFiles', 'deleteFiles', 'readGrants'],
+			$verbs
 		);
 
 		foreach ($body['permissions'] as $entry) {
@@ -106,7 +106,7 @@ class PermissionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testTheCatalogueListsTheActionRightsWithTheirNodeTypes(): void {
 		$action = [

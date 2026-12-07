@@ -232,13 +232,13 @@ afterEach(() => {
 describe('EditOrganisation markup', () => {
 	it('renders the empty create form', async () => {
 		const html = domOf(await mountFor(null))
-		expect(html).toContain('Create Organisation')
+		expect(html).toContain('Create organisation')
 		expect(html).toMatchSnapshot()
 	})
 
 	it('renders a stored organisation', async () => {
 		const html = domOf(await mountFor(STORED))
-		expect(html).toContain('Edit Organisation')
+		expect(html).toContain('Edit organisation')
 		expect(html).toMatchSnapshot()
 	})
 
@@ -374,7 +374,7 @@ describe('EditOrganisation special rights', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	it('keeps a grant_manage entry narrowed to a register when the picked groups change', async () => {
 		const narrowed = { group: 'records-service', register: 'records', schemas: ['private-note'] }

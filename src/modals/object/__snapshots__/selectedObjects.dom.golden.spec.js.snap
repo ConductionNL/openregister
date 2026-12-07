@@ -2,7 +2,7 @@
 
 exports[`selected objects in MassDeleteObject lists the objects 1`] = `
 "<div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -30,7 +30,7 @@ exports[`selected objects in MassDeleteObject lists the objects 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -47,7 +47,7 @@ exports[`selected objects in MassDeleteObject lists the objects 1`] = `
 exports[`selected objects in MassDeleteObject removes the object whose button is clicked 1`] = `
 {
   "html": "<div class="selected-objects-container">
-<h4>Selected Objects (2)</h4>
+<h4>Selected objects (2)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -63,7 +63,7 @@ exports[`selected objects in MassDeleteObject removes the object whose button is
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -88,7 +88,7 @@ exports[`selected objects in MassDeleteObject removes the object whose button is
 
 exports[`selected objects in MassValidateObjects lists the objects 1`] = `
 "<div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -116,7 +116,7 @@ exports[`selected objects in MassValidateObjects lists the objects 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -133,7 +133,7 @@ exports[`selected objects in MassValidateObjects lists the objects 1`] = `
 exports[`selected objects in MassValidateObjects removes the object whose button is clicked 1`] = `
 {
   "html": "<div class="selected-objects-container">
-<h4>Selected Objects (2)</h4>
+<h4>Selected objects (2)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -149,7 +149,7 @@ exports[`selected objects in MassValidateObjects removes the object whose button
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -174,7 +174,7 @@ exports[`selected objects in MassValidateObjects removes the object whose button
 
 exports[`selected objects in MigrationObject lists the objects 1`] = `
 "<div class="selected-objects-container">
-<h4>Selected Objects (3)</h4>
+<h4>Selected objects (3)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -202,7 +202,7 @@ exports[`selected objects in MigrationObject lists the objects 1`] = `
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">
@@ -219,7 +219,7 @@ exports[`selected objects in MigrationObject lists the objects 1`] = `
 exports[`selected objects in MigrationObject removes the object whose button is clicked 1`] = `
 {
   "html": "<div class="selected-objects-container">
-<h4>Selected Objects (2)</h4>
+<h4>Selected objects (2)</h4>
 <div class="selected-objects-list">
 <div class="selected-object-item">
 <div class="object-info">
@@ -235,7 +235,7 @@ exports[`selected objects in MigrationObject removes the object whose button is 
 </div>
 <div class="selected-object-item">
 <div class="object-info">
-<strong>Unnamed Object</strong>
+<strong>Unnamed object</strong>
 <p class="object-id">ID: c</p>
 </div>
 <x-ncbutton variant="tertiary" aria-label="Remove c">

@@ -287,7 +287,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array{assigneeAbsent?: bool, absentUntil?: string|null} The fields, none without a substitution service.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function absenceFields(TaskInterface $task): array {
 		if ($this->substitution === null) {
@@ -360,7 +360,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed> {state, channels, requestedAt, deliveredAt}.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public function deliveryState(TaskInterface $task): array {
 		$rows = null;
@@ -409,7 +409,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Context by object uuid.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function subjectContextsFor(array $tasks): array {
 		return $this->subjectContexts(tasks: $tasks);
@@ -428,7 +428,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	public function enrich(TaskInterface $task, ?string $caller = null): array {
 		$listing = new InboxListing(
@@ -647,7 +647,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The context row, or null without an identity.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	private function contextRow(array $serialised): ?array {
 		$self = ($serialised['@self'] ?? null);

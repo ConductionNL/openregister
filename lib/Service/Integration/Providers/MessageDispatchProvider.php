@@ -335,7 +335,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<string,mixed> The result, with `messageId` when the message carried one and was sent.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
 	 */
 	private function withMessageId(array $result, array $headers): array {
 		$messageId = trim((string)($headers[MessageIdMinter::HEADER] ?? ''));

@@ -14,13 +14,14 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IGroupManager;
@@ -35,9 +36,9 @@ use OCP\IUserSession;
  * caller with no session (a listener, a job) reads no restricted entry
  * through a reader-facing path.
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
-class TimelineAudience {
+class TimelineAudience implements AudienceGroupCheckInterface {
 
 	/**
 	 * The longest group id Nextcloud stores.
@@ -63,7 +64,7 @@ class TimelineAudience {
 	 *
 	 * @return array<int, string> The group ids.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function readerGroups(): array {
 		$user = $this->userSession->getUser();
@@ -81,16 +82,41 @@ class TimelineAudience {
 	 *
 	 * @return boolean True for an entry without groups, or a reader in one of its groups.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayRead(TimelineEntry $entry): bool {
-		$audience = $entry->audienceGroupList();
+		return $this->mayReadGroups(audience: $entry->audienceGroupList());
+	}//end mayRead()
+
+	/**
+	 * Whether the current reader may read something restricted to these groups.
+	 *
+	 * The same rule for a timeline entry and for a note: no groups is
+	 * everyone's, otherwise the reader must be in one of them (admin is not
+	 * membership).
+	 *
+	 * @param array<int, string> $audience The groups named, empty for none.
+	 *
+	 * @return boolean True for no groups, or a reader in one of them.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function mayReadGroups(array $audience): bool {
 		if ($audience === []) {
 			return true;
 		}
 
 		return array_intersect($audience, $this->readerGroups()) !== [];
-	}//end mayRead()
+	}//end mayReadGroups()
+
+	/**
+	 * Whether this instance can restrict something to groups at all.
+	 *
+	 * @return boolean False without a group manager.
+	 */
+	public function canRestrict(): bool {
+		return $this->groups !== null;
+	}//end canRestrict()
 
 	/**
 	 * The groups a payload names, checked: a list of group ids, each a
@@ -102,7 +128,7 @@ class TimelineAudience {
 	 *
 	 * @throws TimelineValidationException When the value is not such a list.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function fromPayload(mixed $value): array {
 		if ($value === null || $value === []) {
@@ -139,7 +165,7 @@ class TimelineAudience {
 	 *
 	 * @throws TimelineValidationException When the groups are malformed or named on a public entry.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function writeOnto(TimelineEntry $entry, mixed $value, string $public): void {
 		$groups = $this->fromPayload(value: $value);
@@ -162,7 +188,7 @@ class TimelineAudience {
 	 *
 	 * @throws TimelineValidationException When the groups are malformed, named on a public entry, or cannot be kept.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function writeRequested(TimelineEntry $entry, array $data): void {
 		$requested = ($data['audienceGroups'] ?? []);

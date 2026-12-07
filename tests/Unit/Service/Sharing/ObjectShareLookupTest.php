@@ -77,6 +77,24 @@ class ObjectShareLookupTest extends TestCase {
 		$this->assertSame('alice', $lookup->currentUserId());
 	}//end testCurrentUserIdReadsTheSessionUser()
 
+	public function testCurrentUserIdIsNullWithoutASessionUser(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		$lookup = new ObjectShareLookup(container: $this->container(services: ['OCP\\IUserSession' => $session]));
+
+		$this->assertNull($lookup->currentUserId());
+	}//end testCurrentUserIdIsNullWithoutASessionUser()
+
+	public function testCurrentUserIdIsNullWhenTheSessionFails(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willThrowException(new RuntimeException('session storage unavailable'));
+
+		$lookup = new ObjectShareLookup(container: $this->container(services: ['OCP\\IUserSession' => $session]));
+
+		$this->assertNull($lookup->currentUserId());
+	}//end testCurrentUserIdIsNullWhenTheSessionFails()
+
 	public function testObjectFolderPassesTheResolvedEntity(): void {
 		$entity = new \stdClass();
 		$folder = $this->createMock(Folder::class);

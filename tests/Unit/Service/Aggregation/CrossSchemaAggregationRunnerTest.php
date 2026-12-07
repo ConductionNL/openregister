@@ -33,7 +33,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -202,11 +202,11 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The object data.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function makeEntityStub(array $data): ObjectEntity&MockObject {
-		$e = $this->createMock(ObjectEntity::class);
-		$e->method('getObject')->willReturn($data);
+	private function makeEntityStub(array $data): ObjectEntity {
+		$e = new ObjectEntity();
+		$e->setObject($data);
 		return $e;
 	}//end makeEntityStub()
 
@@ -228,7 +228,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * Cross-schema count uses @self.slug from the parent row when resolving
 	 * the `regulationSlug` filter in the where clause.
 	 */
@@ -280,11 +279,10 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testAtSelfFieldReferenceResolvedFromParentRow()
 
 	/**
-	 * @test
 	 * A cross-schema `from:` slug two registers share resolves to the run's own
 	 * register's schema, and the aggregate runs on that register's table.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function testCrossSchemaFromSlugResolvesInsideTheRunsRegisterFirst(): void {
 		$parentSchema = $this->makeSchema('regulation', 10, [
@@ -325,7 +323,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaFromSlugResolvesInsideTheRunsRegisterFirst()
 
 	/**
-	 * @test
 	 * An `@self.<field>` reference to a field absent in the parent row is
 	 * REFUSED.
 	 *
@@ -380,7 +377,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * `select` is accepted as an alias for `metric` in an intra-schema spec.
 	 */
 	public function testSelectAliasWorksForIntraSchemaSpec(): void {
@@ -403,7 +399,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testSelectAliasWorksForIntraSchemaSpec()
 
 	/**
-	 * @test
 	 * `where` is accepted as an alias for `filter` in an intra-schema spec.
 	 */
 	public function testWhereAliasWorksForIntraSchemaSpec(): void {
@@ -435,7 +430,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * The `in` operator in a cross-schema `where` clause filters correctly
 	 * in the PHP-fallback path.
 	 */
@@ -480,7 +474,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * When the target schema named in `from` does not exist, a RuntimeException
 	 * is thrown.
 	 */
@@ -509,7 +502,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaThrowsWhenTargetSchemaNotFound()
 
 	/**
-	 * @test
 	 * When no register contains the target schema, a RuntimeException is thrown.
 	 */
 	public function testCrossSchemaThrowsWhenNoRegisterContainsTargetSchema(): void {
@@ -537,7 +529,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaThrowsWhenNoRegisterContainsTargetSchema()
 
 	/**
-	 * @test
 	 * When the `where` clause is a non-array scalar, the runner is defensive:
 	 * the cast to array produces an empty filter, so all rows pass through.
 	 */
@@ -572,7 +563,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testMalformedWhereClauseCastToArrayDoesNotCrash()
 
 	/**
-	 * @test
 	 * When bypassRbac=false and the caller lacks list permission on the target
 	 * schema, the runner throws a RuntimeException (forbidden).
 	 */
@@ -616,7 +606,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * A cross-schema aggregation declaring `metrics` must compute them.
 	 *
 	 * runCrossSchema() resolved only `metric`/`select`, so a spec asking for
@@ -696,7 +685,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaHonoursMetricsArray()
 
 	/**
-	 * @test
 	 * An `@self.<field>` reference the parent row cannot answer must throw.
 	 *
 	 * Resolving it to null did not fail closed as intended: the null was then
@@ -741,7 +729,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaUnresolvableAtSelfThrows()
 
 	/**
-	 * @test
 	 * A parent row that HAS the field with a null value still correlates on
 	 * null, rather than being swept up by the guard above.
 	 */
@@ -781,7 +768,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaAtSelfPresentButNullStillResolves()
 
 	/**
-	 * @test
 	 * A DERIVED metric computes from the aliases beside it, end to end.
 	 *
 	 * This is the shape 41 declarations across the shillinq registers carried in
@@ -855,7 +841,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testDerivedMetricComputesFromItsSiblings()
 
 	/**
-	 * @test
 	 * A derived metric that reads an alias defined AFTER it is refused.
 	 *
 	 * The `metrics` list is the dependency order. Returning null here would look

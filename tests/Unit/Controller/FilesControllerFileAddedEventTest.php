@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-file-added-event/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-object-file-added-event/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -43,6 +43,20 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Files\Controller\FilesController
  * @covers \OCA\OpenRegister\Event\FileAddedEvent
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\File\FileTarget
+ * @uses \OCA\OpenRegister\Service\File\FileUpload
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 final class FilesControllerFileAddedEventTest extends TestCase {
 

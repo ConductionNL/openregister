@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
  */
 
 declare(strict_types=1);
@@ -27,7 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
@@ -45,6 +47,7 @@ use OCP\Search\IFilter;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResultEntry;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -60,6 +63,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
+ * @uses \OCA\OpenRegister\Search\SearchScopeTargets
  */
 final class ContentSearchFileHitsTest extends TestCase {
 
@@ -83,6 +90,20 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 * @var list<array<string, mixed>>
 	 */
 	private array $fileRouteAsks = [];
+
+	/**
+	 * What the chunk table throws instead of answering, when set.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $chunkFailure = null;
+
+	/**
+	 * The error lines the provider logged.
+	 *
+	 * @var list<array{0: string, 1: array<string, mixed>}>
+	 */
+	private array $errors = [];
 
 	/**
 	 * The object with this uuid in this schema and register.
@@ -113,6 +134,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 * @param list<ObjectEntity>          $objectHits  What the object arm answers.
 	 * @param bool                        $withFileArm Whether the file arm is wired.
 	 * @param array<int, string>          $fileRoutes  File id => the route the owning app registered for it.
+	 * @param array<string, list<int>>    $registers   Register slug => the schema ids it holds (schemas 5 and 6 are then described).
 	 *
 	 * @return ObjectsProvider The provider.
 	 */
@@ -122,7 +144,8 @@ final class ContentSearchFileHitsTest extends TestCase {
 		array $readable,
 		array $objectHits=[],
 		bool $withFileArm=true,
-		array $fileRoutes=[]
+		array $fileRoutes=[],
+		array $registers=[]
 	): ObjectsProvider {
 		$objectService = $this->createMock(ObjectOperationsInterface::class);
 		$objectService->method('searchObjectsPaginated')->willReturnCallback(
@@ -135,8 +158,28 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findNonSearchableIds')->willReturn([]);
 		$schemas->method('findSearchableIds')->willReturn([5, 6]);
-		$schemas->method('findAll')->willReturn([]);
-		$catalog = new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class));
+		$described = [];
+		$registerRows = [];
+		if ($registers !== []) {
+			foreach ([5 => 'aanslag', 6 => 'bezwaar'] as $id => $slug) {
+				$schema = new Schema();
+				$schema->setId($id);
+				$schema->setSlug($slug);
+				$described[] = $schema;
+			}
+
+			foreach ($registers as $slug => $schemaIds) {
+				$register = new Register();
+				$register->setSlug($slug);
+				$register->setSchemas($schemaIds);
+				$registerRows[] = $register;
+			}
+		}
+
+		$schemas->method('findAll')->willReturn($described);
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper->method('findAll')->willReturn($registerRows);
+		$catalog = new SchemaCatalog($registerMapper, $schemas, $this->createMock(MagicMapperInterface::class));
 
 		$formatter = $this->createMock(ObjectSearchResultFormatterInterface::class);
 		$formatter->method('format')->willReturnCallback(
@@ -156,18 +199,39 @@ final class ContentSearchFileHitsTest extends TestCase {
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = new NullLogger();
+		$errors = &$this->errors;
+		$logger = new class ($errors) extends AbstractLogger {
+			/**
+			 * @param list<array{0: string, 1: array<string, mixed>}> $errors The error lines, by reference.
+			 */
+			public function __construct(private array &$errors) {
+			}
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				if ($level === 'error') {
+					$this->errors[] = [(string) $message, $context];
+				}
+			}
+		};
 
 		$chunkMapper = $this->createMock(ChunkMapperInterface::class);
 		$chunkMapper->method('searchByKeyword')->willReturnCallback(
 			function (KeywordChunkSearch $search) use ($chunks): array {
 				$this->chunkSearches[] = $search;
+				if ($this->chunkFailure !== null) {
+					throw $this->chunkFailure;
+				}
+
 				return $chunks;
 			}
 		);
 		$files = $this->createMock(FileOwnerLookupInterface::class);
 		$files->method('findOwningObjectUuid')->willReturnCallback(static fn (int $fileId): ?string => ($owners[$fileId] ?? null));
-		$files->method('getFile')->willReturnCallback(static fn (int $fileId): array => ['fileid' => $fileId, 'name' => 'aanslag-'.$fileId.'.txt']);
+		// File 99 has no name, so its hit is titled by its owner.
+		$names = [99 => ''];
+		$files->method('getFile')->willReturnCallback(
+			static fn (int $fileId): array => ['fileid' => $fileId, 'name' => ($names[$fileId] ?? 'aanslag-'.$fileId.'.txt')]
+		);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('findSilent')->willReturnCallback(
 			static function (string $identifier, $options = null, bool $_rbac = true, bool $_multitenancy = true) use ($readable): ObjectEntity {
@@ -276,8 +340,27 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertCount(1, $this->chunkSearches);
 		$this->assertSame(25, $this->chunkSearches[0]->limit);
 		$this->assertSame('file', $this->chunkSearches[0]->sourceType());
-		$this->assertTrue($this->chunkSearches[0]->allowUnrankedFallback);
+		$this->assertTrue($this->chunkSearches[0]->unrankedFallback);
 	}//end testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject()
+
+	public function testAHitInsideAZipNamesTheArchiveAndTheMemberPath(): void {
+		$member = self::chunk(fileId: 70, text: 'De kapvergunning Lindelaan is verleend.');
+		$member['metadata'] = ['member' => 'brieven/bezwaar-2024.pdf'];
+		$provider = $this->provider(
+			chunks: [$member],
+			owners: [70 => 'zaak-1'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1')]
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'kapvergunning Lindelaan']);
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('aanslag-70.txt › brieven/bezwaar-2024.pdf', $entries[0]['title']);
+		$this->assertSame('brieven/bezwaar-2024.pdf', $entries[0]['attributes']['member']);
+		$this->assertSame('aanslag-70.txt', $entries[0]['attributes']['fileName']);
+		$this->assertSame('70', $entries[0]['attributes']['fileId']);
+		$this->assertStringEndsWith('Aanslag zaak-1', $entries[0]['subline']);
+	}//end testAHitInsideAZipNamesTheArchiveAndTheMemberPath()
 
 	public function testAnObjectHitIsMarkedAsAnObjectBesideTheFileHit(): void {
 		$provider = $this->provider(
@@ -303,6 +386,18 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertSame([], $this->entries(provider: $provider, filters: ['term' => 'geheim']));
 	}//end testAFileOfAnUnreadableOrUnsearchableObjectIsNotAHit()
 
+	public function testAFileOfATrashedObjectIsNotAHit(): void {
+		$trashed = self::object(uuid: 'zaak-1', schema: 5);
+		$trashed->setDeleted(['deletedBy' => 'lars', 'deleted' => '2026-12-01T10:00:00+00:00']);
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 70, text: 'heffing'), self::chunk(fileId: 71, text: 'heffing')],
+			owners: [70 => 'zaak-1', 71 => 'zaak-2'],
+			readable: ['zaak-1' => $trashed, 'zaak-2' => self::object(uuid: 'zaak-2', schema: 6)]
+		);
+
+		$this->assertSame(['aanslag-71.txt'], array_column($this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files']), 'title'));
+	}//end testAFileOfATrashedObjectIsNotAHit()
+
 	public function testTheFilesScopeKeepsOnlyFileHitsAndAPlaceScopeNarrowsThem(): void {
 		$provider = $this->provider(
 			chunks: [self::chunk(fileId: 70, text: 'heffing'), self::chunk(fileId: 71, text: 'heffing')],
@@ -318,6 +413,28 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$inRegister = $this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files', 'register' => '2']);
 		$this->assertSame(['aanslag-71.txt'], array_column($inRegister, 'title'));
 	}//end testTheFilesScopeKeepsOnlyFileHitsAndAPlaceScopeNarrowsThem()
+
+	/**
+	 * A register named by slug, in any case, narrows the file hits to the
+	 * files of objects in that register's schemas; a slug no register has
+	 * keeps no file hit rather than widening to every file.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 */
+	public function testARegisterNamedBySlugNarrowsTheFileHits(): void {
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 70, text: 'heffing'), self::chunk(fileId: 71, text: 'heffing')],
+			owners: [70 => 'zaak-1', 71 => 'zaak-2'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1', schema: 5), 'zaak-2' => self::object(uuid: 'zaak-2', schema: 6, register: 2)],
+			registers: ['belastingen' => [5], 'Bezwaren' => [6]]
+		);
+
+		$bySlug = $this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files', 'register' => 'bezwaren']);
+		$this->assertSame(['aanslag-71.txt'], array_column($bySlug, 'title'));
+
+		$unknown = $this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files', 'register' => 'parkeren']);
+		$this->assertSame([], $unknown);
+	}//end testARegisterNamedBySlugNarrowsTheFileHits()
 
 	public function testFileHitsRideOnTheFirstPageOnly(): void {
 		$provider = $this->provider(
@@ -371,7 +488,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles(): void {
 		$provider = $this->provider(
@@ -383,9 +500,36 @@ final class ContentSearchFileHitsTest extends TestCase {
 
 		$entries = $this->entries(provider: $provider, filters: ['term' => 'waterschapsheffing']);
 
-		$this->assertCount(expectedCount: 2, haystack: $entries);
-		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $entries[0]['resourceUrl']);
-		$this->assertSame(expected: '/apps/dossiq/zaken/zaak-2', actual: $entries[1]['resourceUrl']);
-		$this->assertSame(expected: [['zaak-1', 70], ['zaak-2', 71]], actual: $this->fileRouteAsks);
+		$this->assertCount(2, $entries);
+		$this->assertSame('/apps/filinq/my-documents?file=70', $entries[0]['resourceUrl']);
+		$this->assertSame('/apps/dossiq/zaken/zaak-2', $entries[1]['resourceUrl']);
+		$this->assertSame([['zaak-1', 70], ['zaak-2', 71]], $this->fileRouteAsks);
 	}//end testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles()
+
+	public function testAFailingFileArmIsLoggedAndTheObjectHitsStillAnswer(): void {
+		$this->chunkFailure = new RuntimeException('chunk table gone');
+		$provider = $this->provider(chunks: [], owners: [], readable: [], objectHits: [self::object(uuid: 'zaak-3')]);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'heffing']);
+
+		$this->assertSame(['Aanslag zaak-3'], array_column($entries, 'title'));
+		$this->assertCount(1, $this->chunkSearches);
+		$this->assertCount(1, $this->errors);
+		$this->assertSame('[ObjectsProvider] The file arm of the search failed; the object hits still answer: {error}', $this->errors[0][0]);
+		$this->assertSame('chunk table gone', $this->errors[0][1]['error']);
+		$this->assertSame($this->chunkFailure, $this->errors[0][1]['exception']);
+	}//end testAFailingFileArmIsLoggedAndTheObjectHitsStillAnswer()
+
+	public function testAFileWithoutANameIsTitledByItsOwningObject(): void {
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 99, text: 'heffing')],
+			owners: [99 => 'zaak-1'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1')]
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'heffing']);
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('Aanslag zaak-1', $entries[0]['title']);
+	}//end testAFileWithoutANameIsTitledByItsOwningObject()
 }//end class

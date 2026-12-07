@@ -27,7 +27,7 @@ use InvalidArgumentException;
  * The access-control APIs (Core) ask; the action-rights catalogue (Platform)
  * answers and is bound to this contract.
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 interface ActionRightsInterface {
 
@@ -36,7 +36,7 @@ interface ActionRightsInterface {
 	 *
 	 * @return array<int, array{action: string, app: string, description: string, nodeTypes: array<int, string>}>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function actions(): array;
 
@@ -45,7 +45,7 @@ interface ActionRightsInterface {
 	 *
 	 * @return array<int, array{action: string, app: string, description: string, nodeTypes: array<int, string>, groups: array<int, string>}>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function actionsWithGroups(): array;
 
@@ -58,7 +58,7 @@ interface ActionRightsInterface {
 	 *
 	 * @throws InvalidArgumentException Naming every action that is not a known right, or a malformed group list.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function setGroups(array $groups): void;
 }//end interface

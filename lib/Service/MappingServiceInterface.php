@@ -59,4 +59,20 @@ interface MappingServiceInterface {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function executeListMapping(Mapping $mapping, array $input): array;
+
+	/**
+	 * Render one Twig template string against a context, HTML entities decoded.
+	 *
+	 * The same environment (sandbox, contributed functions) a mapping rule renders in.
+	 *
+	 * @param string               $template The template.
+	 * @param array<string, mixed> $context  The variables it renders against.
+	 *
+	 * @return string The rendered text.
+	 *
+	 * @throws \Twig\Error\Error When the template does not parse or render
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 */
+	public function renderTemplateString(string $template, array $context = []): string;
 }//end interface

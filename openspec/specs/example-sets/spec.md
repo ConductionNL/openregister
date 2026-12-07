@@ -132,12 +132,17 @@ The loader SHALL keep an install record per set in OpenRegister's app config, li
 
 ### Requirement: An install proves what arrived (REQ-EXS-006)
 
-After writing, the loader SHALL read every object it created in this run back from the instance and compare it with what it sent, and SHALL check that every recorded account, group and membership exists. The command SHALL exit 0 when everything declared is on the instance, 1 when nothing was written (refused set, check failure, foreign account) and 2 when something is missing or was not kept, naming each.
+After writing, the loader SHALL read every object it created in this run back from the instance and compare it with what it sent, and SHALL check that every recorded account, group and membership exists. The command SHALL exit 0 when everything declared is on the instance, 1 when nothing was written (refused set, check failure, foreign account) and 2 when something is missing or was not kept, naming each. An object whose read back failed (anything but "it does not exist") SHALL be named as missing together with the read's error.
 
 #### Scenario: A key the schema drops is named
 - **GIVEN** an object whose declared key the schema does not keep
 - **WHEN** the install reads it back
 - **THEN** the output SHALL name the object and the key, and the command SHALL exit 2
+
+#### Scenario: A failed read back names its error
+- **GIVEN** an object the install wrote whose read back fails with an error
+- **WHEN** the install proves what arrived
+- **THEN** the output SHALL name the object as missing with the read's error, and the command SHALL exit 2
 
 ### Requirement: Remove deletes exactly what the install made (REQ-EXS-007)
 
@@ -240,12 +245,22 @@ An object MAY name fields in `jsonFields`. Those fields SHALL be sent to the reg
 
 ### Requirement: An object of a set may carry files from its fragment (REQ-EXS-013)
 
-An object MAY list `files`, each with a `path` relative to the `lib/Settings/example-sets/` folder of the app that ships the fragment, and optionally `title`, `description` and `share`. A path that is absolute, holds a `..` segment, a backslash or a NUL, or resolves outside that folder SHALL refuse the set. The check SHALL refuse a file that is not a readable file there. After the object is written the loader SHALL add each file with OpenRegister's FileService, share it when `share` is true, and record it under the object. Remove SHALL delete the recorded files before the object. The proof SHALL name a recorded file the object no longer has. `title` and `description` are kept in the fragment for the reader; FileService stores the file under its file name.
+An object MAY list `files`, each with a `path` relative to the `lib/Settings/example-sets/` folder of the app that ships the fragment, and optionally `title`, `description`, `share` and `tags`. A path that is absolute, holds a `..` segment, a backslash or a NUL, or resolves outside that folder SHALL refuse the set. The check SHALL refuse a file that is not a readable file there. After the object is written the loader SHALL add each file with OpenRegister's FileService, share it when `share` is true, give it the system tags `tags` names (a list of non-empty names; anything else SHALL refuse the set), and record it under the object. Remove SHALL delete the recorded files before the object. The proof SHALL name a recorded file the object no longer has. `title` and `description` are kept in the fragment for the reader; FileService stores the file under its file name.
 
 #### Scenario: A shared document arrives with its publication and leaves with it
 - **GIVEN** a publication with `files: [{"path": "zuiddrecht/pub-1/01-besluit.pdf", "share": true}]`
 - **WHEN** the set is installed and then removed
 - **THEN** the publication SHALL have the shared file `01-besluit.pdf`, and after remove neither the file nor the publication SHALL exist
+
+#### Scenario: A resident's own document arrives tagged as theirs
+- **GIVEN** a case with `files: [{"path": "frankendesk/Pasfoto.jpg", "tags": ["portal:from-applicant"]}]`
+- **WHEN** the set is installed
+- **THEN** the case SHALL have the file `Pasfoto.jpg` carrying the tag `portal:from-applicant`
+
+#### Scenario: Tags that are not a list of names are refused
+- **GIVEN** a file with `tags: "portal:from-applicant"`
+- **WHEN** the set is checked
+- **THEN** it SHALL be refused naming the file, and nothing SHALL be written
 
 #### Scenario: A path out of the folder is refused
 - **GIVEN** a file path `../openregister/secret.pdf`
@@ -602,7 +617,12 @@ The check SHALL refuse:
 - a row without an object, a party or a role;
 - a `validFrom` or `validUntil` that is not a date.
 
-Install SHALL link the party to the object in that role through the party model, with the fragment's app as the linker, and SHALL record the link. A later install SHALL report a recorded link that is gone as missing. Remove SHALL unlink the parties the record holds, and only those.
+Install SHALL link the party to the object in that role through the party model, with the fragment's app as the linker, and SHALL record the link. It SHALL find the object and the party without RBAC, as every other example-set read does, and without elevating to the system principal, so an install without a signed-in user (`occ`) links a party on an object whose schema refuses anonymous reads. A later install SHALL report a recorded link that is gone as missing. Remove SHALL unlink the parties the record holds, and only those.
+
+#### Scenario: An occ install on a case anonymous users may not read
+- **GIVEN** a fragment declares a party on a case whose schema refuses "Anonymous"
+- **WHEN** the set is installed through `occ`
+- **THEN** the party SHALL be linked and not reported as "no object to put the party on"
 
 #### Scenario: A representative with a mandate until the end of the year
 - **GIVEN** a fragment declares the party J. van Wijk on the Woo case in the role `gemachtigde`, valid until 31 December
@@ -747,6 +767,11 @@ with the set.
 - GIVEN a flow with a line to a step it does not have
 - THEN the check refuses it and nothing is written
 
+#### Scenario: A flow whose publish is refused
+- GIVEN a flow with a step the flow publish gate refuses
+- WHEN the set is installed
+- THEN the flow is reported failed and no draft of it is left behind
+
 #### Scenario: Removing the set
 - WHEN the set is removed
 - THEN the flow is deleted with its versions
@@ -823,6 +848,8 @@ written, and SHALL refuse the set when the key names no flow of the fragment.
 A cast person's `function` SHALL be written as the profile headline of the account the set created for them, and an
 optional `roles` as its profile role. An optional `absence` (`fromDay` and `untilDay` counted from the install day)
 SHALL be written as the account's out of office, and an optional `status` as its user status with its message. The
+status SHALL be stamped at the start of the day after tomorrow in the set's time zone, so Nextcloud does not take a
+declared `online` for stale presence before the next install or daily refresh stamps it again. The
 install SHALL write these at every run on accounts the set created only, and SHALL name a part it could not write
 without refusing the set.
 
@@ -837,6 +864,12 @@ without refusing the set.
 - **GIVEN** a cast person whose account the administrator adopted
 - **WHEN** the set is installed
 - **THEN** their profile, absence and status are not written
+
+#### Scenario: A colleague at work all day
+
+- **GIVEN** a cast person with `status` `{"status": "online", "message": "Aanwezig"}`, installed at 07:00 on 2 December
+- **WHEN** a colleague reads their status at 16:00 that day, without the person having signed in
+- **THEN** the status is `online` with the message "Aanwezig", not `offline`
 
 ### Requirement: A refresh rewrites every object the set declares
 
@@ -1301,6 +1334,20 @@ Inside a fragment's flow, `{{flow:self.uuid}}` and its alias `{{flow:self}}` SHA
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry `planned-series:` followed by the flow's own uuid
 
+### Requirement: A fragment's flow may carry the templates it fills when it runs
+
+A flow step reads its item through templates such as `{{ assignee }}`, which the set cannot fill and so would refuse. Inside a fragment's flow, `{{runtime:<expression>}}` SHALL fill to the flow template `{{ <expression> }}`, which the flow then fills per item when it runs. Outside a flow, and with an empty expression, the token SHALL be refused like any unresolvable placeholder.
+
+#### Scenario: A reminder to the handler
+- **GIVEN** a fragment's flow whose notification step has recipients `["{{runtime:assignee}}"]`
+- **WHEN** the set is installed
+- **THEN** that step SHALL carry recipients `["{{ assignee }}"]`, and the flow SHALL pass the publish gate
+
+#### Scenario: Outside a flow
+- **GIVEN** an object of a fragment with a field `{{runtime:assignee}}`
+- **WHEN** the set is checked
+- **THEN** the set SHALL be refused with `cannot resolve {{runtime:assignee}}`
+
 ### Requirement: A fragment's flow may name its application and be switched on
 
 A fragment's flow MAY declare `applicationSlug` (text) and `enabled` (true or false, default false). Install SHALL write the slug on the flow, publish the flow, and only then switch it on when `enabled` is true. The check SHALL refuse an `enabled` or `publish` that is not true or false, an `applicationSlug` that is not text, and a flow that is switched on but not published. A refresh SHALL leave a held flow on or off as it is.
@@ -1517,3 +1564,152 @@ listener that fails SHALL NOT fail the install.
 #### Scenario: A refused install is not announced
 - **WHEN** an install is refused before it writes anything
 - **THEN** no `ExampleSetInstalledEvent` SHALL be dispatched
+
+### Requirement: The KvK cast places Groenwerk Van Dijk B.V. in Amersfoort
+
+The `groenwerkbv` organisation of the `kvk` cast MUST have Veenbloemweg 5, 3812ZX Amersfoort as its address and as the
+address of its main establishment, and Amersfoort as its statutory seat. The vof it continues MUST keep its own address.
+
+#### Scenario: the mock KVK branch of the bv
+
+- GIVEN the `kvk` example set is installed
+- WHEN the KVK register is searched for vestigingsnummer 990000733101
+- THEN its bezoekadres is Veenbloemweg 5, 3812ZX Amersfoort
+
+#### Scenario: the vof keeps its address
+
+- GIVEN the `kvk` example set is installed
+- WHEN dossiq's company record for KVK number 90587214 is read
+- THEN its address is Polderweg 5, 8021PD Zwolle
+
+### Requirement: The KVK set carries the BAG addresses of its registration story
+
+The `kvk` set SHALL require the `bag` register as a mock register. It SHALL hold a
+BAG nummeraanduiding, verblijfsobject and pand for Broodmarkt 12, 3811KX
+Amersfoort; Zuidersingel 41, 3812KR Amersfoort; Kerkpad 7, 3814BC Amersfoort and
+Korenmolenstraat 8, 3812PL Amersfoort. It SHALL hold at least two other
+businesses with a branch whose bezoekadres is Broodmarkt 12, 3811KX.
+
+#### Scenario: The bakery's address exists in the BAG
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the BAG is searched for postcode 3811KX and huisnummer 12
+- **THEN** exactly one nummeraanduiding SHALL be found, on Broodmarkt in Amersfoort
+
+#### Scenario: Other businesses are registered at the bakery's address
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the KVK branches are searched for an address with postcode 3811KX and huisnummer 12
+- **THEN** at least two branches SHALL be found, none of them Bakkerij De Gouden Korst
+
+### Requirement: The KvK team lead is in the reporting audience
+
+The `ruud` person of the `kvk` cast MUST be a member of the group `controllers`, which the `kvk` cast declares, so that
+fleet-wide reports such as dossiq's lead time metrics answer him.
+
+#### Scenario: the team lead reads lead time per case type
+
+- GIVEN the `kvk` example set is installed
+- WHEN ruud.hofstede requests dossiq's `/api/doorlooptijd/metrics?period=1m`
+- THEN the answer is 200, not 403
+
+#### Scenario: an existing controllers group survives removal of the set
+
+- GIVEN an instance that already has a group `controllers`
+- WHEN the `kvk` example set is installed and then removed
+- THEN the group `controllers` still exists
+
+### Requirement: The kvk cast carries the team lines of board Team vandaag
+
+The `kvk` example set SHALL give each staff member of team registratie the short line board kvk/LpTeamLead prints under
+their name as `department`, and a display name without a title.
+
+#### Scenario: Team vandaag lines
+- **GIVEN** the gathered `kvk` set
+- **THEN** Sanne Verhoeven reads "frontoffice · balie 2", Yusuf Demir "backoffice", Iris Brouwer "UBO-register",
+  Petra Kwakman "handhaving", Lotte de Graaf "deponeringen", Noor El Idrissi "afscherming en privacy" and
+  Thomas Akkerman "juridische zaken"
+- **AND** no staff display name starts with "mr."
+
+### Requirement: A set's objects belong to the organisation named after the set
+
+When the instance has an OpenRegister organisation whose slug is the set's id, an install MUST write every object
+it creates for that organisation, so the object carries it. When the instance has no such organisation, the install
+MUST write the object as before. Objects the install keeps or changes MUST keep their organisation.
+
+#### Scenario: Sanne's case belongs to Gemeente Zuiddrecht
+- GIVEN the set `zuiddrecht`, whose cast declares the organisation with slug `zuiddrecht`
+- WHEN an administrator installs the set with occ
+- THEN the case "Verlichting fietspad Lindelaan" carries the organisation `zuiddrecht`
+- AND the Zuiddrecht portal lists it under Sanne's Mijn zaken
+
+#### Scenario: No organisation named after the set
+- GIVEN an instance without an organisation whose slug is the set's id
+- WHEN the set is installed
+- THEN each object is written as before
+
+### Requirement: A value the store keeps in another form is kept
+
+The install's read-back, and the remove's check that a change is still in place, SHALL count a value as kept when the store holds the same number, the same moment in another offset, or null for an empty text.
+
+#### Scenario: A moment stored in UTC
+- **GIVEN** a change sets `agendaPublishedAt` to `2026-09-15T09:00:00+02:00` and the store keeps `2026-09-15T07:00:00+00:00`
+- **WHEN** the set is installed
+- **THEN** the report SHALL NOT list the field as written but not kept
+
+### Requirement: A fragment may declare access links on its objects
+
+A fragment MAY declare `accessLinks`. Each row SHALL name `key`, `object`, `createdBy` and `expiresAt`, and MAY give `capabilities` and `label`. `createdBy` SHALL be an account the set creates or adopts. Install SHALL mint the link through OpenRegister's access link service as that account and record it, without ever writing its anchor to the record or the report. A second install SHALL write nothing and SHALL report a held link that is gone or revoked as missing. Remove SHALL delete the links the record holds, and only those.
+
+The check SHALL refuse a row with any other field, without an expiry, with an expiry before the install day, with a capability the link service does not accept, over an object the set does not write, or minted by an account the set does not create or adopt.
+
+#### Scenario: Sanne's read-only link
+- **GIVEN** a fragment declares a link on the Lindelaan Woo case for Sanne de Vries, read only, minted by Pieter Jansen, ending 29 days after the install day at 23:59
+- **WHEN** the set is installed
+- **THEN** OpenRegister SHALL hold one active access link on that case, created by Pieter, with that label, capability and expiry
+- **AND** the record SHALL hold its id and uuid, not its anchor
+
+#### Scenario: Removing the set
+- **GIVEN** the set was installed with one access link
+- **WHEN** the set is removed
+- **THEN** the link row SHALL be gone and the report SHALL count one removed access link
+
+### Requirement: A fragment may declare grants on its objects
+
+A fragment MAY declare `grants`. Each row SHALL name `key`, `object`, `type` (`user` or `group`), `shareWith` and `sharedBy`, and MAY give `permissions`, `verbs`, `sharedAt` and `expiresAt`. `shareWith` SHALL be an account or group the set creates or adopts, and `sharedBy` an account the set creates or adopts. Install SHALL share the object's folder with that principal through OpenRegister's object sharing service, acting as `sharedBy`, with the declared share time and expiry, and SHALL record the share. When the sharing service refuses the account, the row SHALL be reported as not written with the refusal's reason. A second install SHALL write nothing and SHALL report a held share that is gone as missing. Remove SHALL delete the shares the record holds, and only those.
+
+#### Scenario: Juridische zaken, shared by Pieter
+- **GIVEN** a fragment declares a grant of the Lindelaan Woo case to the group Juridische zaken, shared by Pieter Jansen 11 days before the install day ("6 okt" on the board), ending 14 days after it
+- **WHEN** the set is installed
+- **THEN** the case's grants list SHALL hold a `shared` row for Juridische zaken with `sharedBy` Pieter Jansen, that share time and that expiry
+
+#### Scenario: An account that may not share
+- **GIVEN** a grant declares `sharedBy` an account that neither owns the case nor holds `grant_manage`
+- **WHEN** the set is installed
+- **THEN** the row SHALL be reported as not written with the sharing service's reason, and the rest of the set SHALL be installed
+
+### Requirement: A refresh makes the access links and grants of a set again
+
+On `--refresh` the set SHALL delete every access link and grant the record holds and create it again from its declaration, so its dates follow the install day, and SHALL record the new ids. A change that quotes the link SHALL run after the new link is minted.
+
+#### Scenario: A link revoked during a demonstration
+- **GIVEN** the set's link for Sanne was revoked on the instance
+- **WHEN** the set is refreshed
+- **THEN** the case SHALL hold one active link for Sanne again, ending 29 days after the refresh day
+
+### Requirement: A change may quote an access link of its fragment
+
+A fragment's change MAY contain `{{accessLink:<key>.<field>}}` with the field `id`, `uuid` or `url`, where `<key>` is an access link the same fragment declares. The installer SHALL write a fragment's access links and grants after its objects and before its changes, and fill the placeholder from the minted link. The check SHALL accept the placeholder for a declared link before it is minted, and SHALL refuse the set when the key names no access link of the fragment.
+
+#### Scenario: dossiq's link record names its link
+- **GIVEN** a fragment declares Sanne's access link and a dossiq `caseShare` of type link, and a change that sets the share's `accessLinkId`, `accessLinkUuid` and `accessLinkUrl` from the link
+- **WHEN** the set is installed
+- **THEN** the Toegang card SHALL list "Link voor Sanne de Vries", and revoking it from the card SHALL revoke the minted link
+
+### Requirement: A date may be anchored to a quarter (REQ-EXS-026)
+
+`{{date:q<±n><±d>}}` and `{{datetime:q<±n><±d> HH:MM}}` SHALL fill the day `d` days after the first day of the quarter `n` quarters from the quarter the install day falls in (`n` and `d` each carry their sign), so a set can place rows in "the last full quarter" whatever day it is installed. A weekday pin (`@<mon..sun>`, REQ-EXS-019) SHALL apply after the quarter day. A quarter without a signed day SHALL be malformed, and refused as REQ-EXS-002 refuses every placeholder that does not resolve.
+
+#### Scenario: A row in the last full quarter
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+- **GIVEN** an install on 2026-10-13
+- **WHEN** a value is `{{date:q-1+14}}`
+- **THEN** it SHALL be `2026-07-15`

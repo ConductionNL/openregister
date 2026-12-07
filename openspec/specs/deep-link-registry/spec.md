@@ -81,7 +81,7 @@ Both mechanisms end up calling the identical `DeepLinkRegistrationEvent::registe
 
 ### Requirement: Deep link registry SHALL resolve URLs for unified search results
 
-The `ObjectsProvider` search provider SHALL use the deep link registry to generate URLs for `SearchResultEntry` objects. When a registered deep link exists for an object's (register, schema) combination, the search result URL MUST point to the consuming app's route. When no registration exists, it MUST fall back to OpenRegister's `openregister.objects.show` route via `IURLGenerator::linkToRoute()`.
+The `ObjectsProvider` search provider SHALL use the deep link registry to generate URLs for `SearchResultEntry` objects. When a registered deep link exists for an object's (register, schema) combination, the search result URL MUST point to the consuming app's route. When no registration exists, it MUST fall back to OpenRegister's `openregister.ui.objectDetail` route via `IURLGenerator::linkToRoute()`.
 
 #### Scenario: Search result with registered deep link
 - **GIVEN** Procest has registered a deep link for `case-management::case` with template `/apps/procest/#/cases/{uuid}`
@@ -91,7 +91,7 @@ The `ObjectsProvider` search provider SHALL use the deep link registry to genera
 #### Scenario: Search result without registered deep link
 - **GIVEN** no consuming app has registered a deep link for schema `audit-log` in register `case-management`
 - **WHEN** a user searches and a result matches an object in `case-management::audit-log`
-- **THEN** the `SearchResultEntry` URL falls back to `IURLGenerator::linkToRoute('openregister.objects.show', ['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid])`
+- **THEN** the `SearchResultEntry` URL falls back to `IURLGenerator::linkToRoute('openregister.ui.objectDetail', ['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid])`
 
 #### Scenario: Search result icon reflects the owning app
 - **GIVEN** Pipelinq has registered a deep link for `pipelinq::client` without specifying a custom icon
@@ -175,7 +175,7 @@ The deep link registry MUST be fully backward compatible. OpenRegister's existin
 #### Scenario: No apps register deep links
 - **GIVEN** no consuming app has registered any deep link patterns
 - **WHEN** a user performs a unified search
-- **THEN** all search results continue to link to `openregister.objects.show` with the object UUID, exactly as before
+- **THEN** all search results continue to link to `openregister.ui.objectDetail` with the object UUID, exactly as before
 
 #### Scenario: OpenRegister installed standalone
 - **GIVEN** OpenRegister is installed without Procest, Pipelinq, OpenCatalogi, or any other consuming app
@@ -194,7 +194,7 @@ OpenRegister's default deep link format for objects SHALL follow the pattern `/i
 #### Scenario: Default object URL via IURLGenerator
 - **GIVEN** an object with UUID `abc-123` in register ID `42` and schema ID `17`
 - **WHEN** no deep link registration exists for this combination
-- **THEN** the canonical URL is generated via `IURLGenerator::linkToRoute('openregister.objects.show', ['register' => 42, 'schema' => 17, 'id' => 'abc-123'])`
+- **THEN** the canonical URL is generated via `IURLGenerator::linkToRoute('openregister.ui.objectDetail', ['register' => 42, 'schema' => 17, 'id' => 'abc-123'])`
 
 #### Scenario: History-mode SPA routes for OpenRegister's own UI
 - **GIVEN** OpenRegister uses Vue Router in history mode with base path `/index.php/apps/openregister/`
@@ -440,7 +440,26 @@ When the unified search formats a hit, the object data handed to the deep-link r
 #### Scenario: An unfilled placeholder falls back
 - **GIVEN** the `{case}` template and an object with no `case`, or one whose `case` is `""` or blank
 - **WHEN** the hit is formatted
-- **THEN** the hit's URL is OpenRegister's `openregister.objects.show` route for the object
+- **THEN** the hit's URL is OpenRegister's `openregister.ui.objectDetail` route for the object
+
+### Requirement: A file hit opens in the app that registered a file route
+
+A deep link registration MAY carry a file route (`fileUrlTemplate`, also readable from an app manifest's `deepLinks` entry) with the placeholders `{fileId}`, `{objectUuid}`, `{register}` and `{schema}`, each URL-encoded. A unified-search file hit SHALL link to the file route of the registration that claims its owning object's register and schema. Without such a route, when a placeholder is left unfilled, or when the registry fails, the hit SHALL link to its owning object as before. The route SHALL NOT change which file hits a user sees.
+
+#### Scenario: a document hit opens in filinq
+
+- **GIVEN** filinq registers `/apps/filinq/my-documents?file={fileId}` as the file route of its dossier schema
+- **AND** a readable dossier holds a file whose text contains "waterschapsheffing"
+- **WHEN** the user searches "waterschapsheffing" in Nextcloud's search bar
+- **THEN** the file hit links to `/apps/filinq/my-documents?file=<that file's id>`
+- @e2e exclude {routing; covered by ContentSearchFileHitsTest, live check is task 3.1}
+
+#### Scenario: no file route keeps the object link
+
+- **GIVEN** the owning object's schema is claimed by an app that registered no file route
+- **WHEN** a file hit of that object is found
+- **THEN** the hit links to the object, as it did before this change
+- @e2e exclude {routing; covered by ContentSearchFileHitsTest}
 
 ## Current Implementation Status
 
@@ -453,7 +472,7 @@ When the unified search formats a hit, the object data handed to the deep-link r
   - `UiController` (`lib/Controller/UiController.php`) -- Backend page routes for history-mode SPA deep links
   - Slug-based registration with lazy ID-to-slug mapping via `RegisterMapper` and `SchemaMapper` (lazy via `ContainerInterface`)
   - In-memory only (static PHP arrays, no database tables), resets per request
-  - Backward compatible: falls back to `openregister.objects.show` when no deep link is registered
+  - Backward compatible: falls back to `openregister.ui.objectDetail` when no deep link is registered
   - `OCA\OpenRegister\AppHost\Listener\GenericDeepLinkRegistrationListener` (`lib/AppHost/Listener/GenericDeepLinkRegistrationListener.php`) -- manifest-driven alternative to a bespoke per-app listener, reading `src/manifest.json`'s `deepLinks` block
   - **Consumer implementations:** Pipelinq (4 schemas) and Procest (2 schemas) have migrated from their original bespoke `lib/Listener/DeepLinkRegistrationListener.php` classes to the manifest-driven `GenericDeepLinkRegistrationListener` path
   - `ICapability` exposure of deep link patterns: `OCA\OpenRegister\Capabilities\PlatformCapability` (change `platform-capability`) publishes them under `openregister.platform`, per claiming app (`apps.<appId>.deepLinks`) and as one deduplicated list (`deepLinks`). The patterns are not keyed by `{registerSlug}::{schemaSlug}` and a pattern that spells out its register or schema slug is left out, because the capability block is readable without authentication and must not enumerate the data model (REQ-PCA-002)
@@ -467,7 +486,7 @@ When the unified search formats a hit, the object data handed to the deep-link r
 ## Standards & References
 - **Nextcloud ISearchProvider** (`OCP\Search\IProvider`) -- Unified search provider interface that `ObjectsProvider` implements
 - **Nextcloud IEventDispatcher** (`OCP\EventDispatcher\IEventDispatcher`) -- Event system for inter-app communication during boot
-- **Nextcloud IURLGenerator** (`OCP\IURLGenerator`) -- Used for fallback URL generation via `linkToRoute('openregister.objects.show', ...)` and `linkToRouteAbsolute()` in notifications
+- **Nextcloud IURLGenerator** (`OCP\IURLGenerator`) -- Used for fallback URL generation via `linkToRoute('openregister.ui.objectDetail', ...)` and `linkToRouteAbsolute()` in notifications
 - **Nextcloud ICapability** (`OCP\Capabilities\ICapability`) -- Recommended for exposing deep link patterns to frontends
 - **Vue Router** -- Both hash mode (`/#/path`) and history mode (`/path`) URL patterns are supported by URL templates
 - **`appinfo/routes.php`** -- Backend page routes (`ui#registers`, `ui#schemas`, `ui#objects`, etc.) that mirror frontend SPA routes for history-mode deep linking
@@ -488,7 +507,7 @@ When the unified search formats a hit, the object data handed to the deep-link r
 
 **Nextcloud Core Interfaces Used**:
 - `IEventDispatcher` (`OCP\EventDispatcher\IEventDispatcher`): Dispatches `DeepLinkRegistrationEvent` during `Application::boot()`. Consumer apps register listeners via `$context->registerEventListener(DeepLinkRegistrationEvent::class, DeepLinkRegistrationListener::class)`.
-- `ISearchProvider` (`OCP\Search\IProvider`): `ObjectsProvider` calls `DeepLinkRegistryService::resolveUrl()` and `resolveIcon()` to generate search result URLs and icons. Falls back to `IURLGenerator::linkToRoute('openregister.objects.show', ...)` when no registration exists.
+- `ISearchProvider` (`OCP\Search\IProvider`): `ObjectsProvider` calls `DeepLinkRegistryService::resolveUrl()` and `resolveIcon()` to generate search result URLs and icons. Falls back to `IURLGenerator::linkToRoute('openregister.ui.objectDetail', ...)` when no registration exists.
 - `IURLGenerator` (`OCP\IURLGenerator`): Used for fallback URL generation in `ObjectsProvider` and for absolute notification links in `Notifier`. The deep link registry intentionally does NOT use `IURLGenerator` for registered templates -- `strtr()` is used instead to support hash-based Vue Router routes.
 - `ContainerInterface` (`Psr\Container\ContainerInterface`): Used for lazy resolution of `RegisterMapper` and `SchemaMapper` to avoid circular DI during bootstrap.
 

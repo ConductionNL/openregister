@@ -510,7 +510,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal naming the allowlist, or null when admitted.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
 	 */
 	private function destinationRefused(mixed $url): ?JSONResponse {
 		if ($this->allowlist === null) {
@@ -831,6 +831,27 @@ class WebhooksController extends Controller {
 	}//end show()
 
 	/**
+	 * The request's parameters for a new webhook, without what the client may not set.
+	 *
+	 * Drops internal `_` parameters and `id` (so a new record is created) and
+	 * `organisation`, which setOrganisationOnCreate() in the mapper sets from the
+	 * active session so the frontend cannot override it.
+	 *
+	 * @return array<string, mixed> The cleaned parameters.
+	 */
+	private function newWebhookInput(): array {
+		$data = $this->request->getParams();
+		foreach (array_keys($data) as $key) {
+			if (str_starts_with($key, '_') === true) {
+				unset($data[$key]);
+			}
+		}
+
+		unset($data['id'], $data['organisation']);
+		return $data;
+	}//end newWebhookInput()
+
+	/**
 	 * Create a new webhook
 	 *
 	 * @return JSONResponse JSON response with created webhook
@@ -849,24 +870,7 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$data = $this->request->getParams();
-
-			// Remove internal parameters (starting with '_').
-			foreach (array_keys($data) as $key) {
-				if (str_starts_with($key, '_') === true) {
-					unset($data[$key]);
-				}
-			}
-
-			// Remove ID if present to ensure a new record is created.
-			if (($data['id'] ?? null) !== null) {
-				unset($data['id']);
-			}
-
-			// Remove organisation from request data - it will be set automatically
-			// by setOrganisationOnCreate() in the mapper based on the active session.
-			// This prevents frontend from overriding the organisation assignment.
-			unset($data['organisation']);
+			$data = $this->newWebhookInput();
 
 			// Validate required fields.
 			if (empty($data['name']) === true || empty($data['url']) === true) {
@@ -1160,7 +1164,7 @@ class WebhooksController extends Controller {
 	 *   (the built-in ones plus those the installed apps declare); no tenant data.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -1514,7 +1518,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return array{results: array, total: int} The page.
 	 *
-	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.2
 	 */
 	private function logPage(WebhookLogQuery $query): array {
 		$logs  = [];
@@ -1649,7 +1653,7 @@ class WebhooksController extends Controller {
 	 * @throws DoesNotExistException When no log entry has this id; retry() answers 404.
 	 * @throws \Exception When reading or redelivering the log fails; retry() answers 500.
 	 */
-	private function retryLog(int $logId, bool $isAdmin=true): JSONResponse {
+	private function retryLog(int $logId, bool $isAdmin): JSONResponse {
 		$log = $this->webhookLogMapper->find($logId);
 		if ($isAdmin === false
 			&& $this->mayManage(webhook: $this->webhookMapper->find($log->getWebhook())) === false
@@ -1703,7 +1707,7 @@ class WebhooksController extends Controller {
 	 */
 	private function retryPayload(WebhookLog $log): array {
 		if ($log->getRequestBody() !== null) {
-			$decoded = json_decode($log->getRequestBody() ?? '{}', true);
+			$decoded = json_decode($log->getRequestBody(), true);
 			if (is_array($decoded) === true) {
 				return $decoded;
 			}

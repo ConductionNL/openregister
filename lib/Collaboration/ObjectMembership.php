@@ -190,7 +190,9 @@ class ObjectMembership {
 		try {
 			if ($adding === true) {
 				$collection->addResource($resource);
-			} else {
+			}
+
+			if ($adding === false) {
 				$collection->removeResource($resource);
 			}
 		} catch (ResourceException $e) {

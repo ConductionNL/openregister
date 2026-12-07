@@ -1849,6 +1849,320 @@ apply to `components.objects`, to `@ref:` pre-resolution and to `seedData`.
 - **WHEN** an app seeds `{register: stackiq, schema: organization}` and register `stackiq` lists that schema
 - **THEN** the seed is saved
 
+### Requirement: A schema keeps and serves its exportable flag
+
+OpenRegister SHALL keep a schema's `exportable` flag when it arrives as
+`configuration.exportable` or as a top-level `exportable`, on save and on
+import, storing it once as `configuration.exportable`. Every schema read SHALL
+return `configuration.exportable` and a top-level `exportable` with the same
+value, false when unset.
+
+#### Scenario: an administrator flags a schema exportable
+
+- **GIVEN** an administrator editing schema `contract`
+- **WHEN** the administrator saves it through `PUT /api/schemas/{id}` with `configuration: { "exportable": true }`
+- **THEN** `GET /api/schemas/{id}` returns `configuration.exportable` true and top-level `exportable` true
+- **AND** an index page with `allowExport` shows the Export menu for `contract`
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/schema-exportable.spec.ts}
+
+#### Scenario: an app's register import keeps the flag
+
+- **GIVEN** stackiq's register fragment that sets top-level `exportable: true` on schema `catalogContract`
+- **WHEN** the register is imported
+- **THEN** the stored schema has `configuration.exportable` true, and a read returns both places true
+- @e2e exclude {specified only; covered by the import test in task 1.2}
+
+### Requirement: A column mapping is authored, saved and reusable (REQ-IPC-001)
+
+An uploaded file's columns SHALL be mappable onto a schema's properties in
+an authored mapping, with the first rows shown as they would be mapped. A
+mapping SHALL be saveable under a name and reusable against another file
+with the same columns. A mapping naming a property the schema does not
+have SHALL be refused, naming the property.
+
+#### Scenario: a monthly correction reuses last month's mapping
+
+- **GIVEN** a saved mapping and a new file with the same columns
+- **WHEN** the mapping is applied
+- **THEN** the columns are mapped without being reassigned by hand
+
+#### Scenario: an unknown property is refused
+
+- **GIVEN** a mapping naming a property that no longer exists on the schema
+- **WHEN** it is applied
+- **THEN** it is refused, naming the property
+- @e2e exclude {validator behaviour, covered by unit tests}
+
+### Requirement: An import is previewed, and the write applies the preview (REQ-IPC-002)
+
+An import SHALL be previewable. The preview SHALL report how many rows
+would be created, updated, skipped and refused, with a reason for each
+refused row, and SHALL write nothing. The write SHALL apply the decisions
+the preview made. A file that changed since the preview SHALL be refused.
+The preview SHALL run as a background job with progress.
+
+#### Scenario: a migration is inspected before it lands
+
+- **GIVEN** a file of two hundred rows against a register holding fifty of them
+- **WHEN** it is previewed
+- **THEN** the counts of created, updated, skipped and refused are reported and nothing is written
+
+#### Scenario: a changed file is refused
+
+- **GIVEN** a preview taken of one file
+- **WHEN** the write is requested with a different file
+- **THEN** it is refused and nothing is written
+
+### Requirement: A conflict policy is declared and a double match is refused (REQ-IPC-003)
+
+An import SHALL declare a conflict policy of `create-only`,
+`update-only`, `upsert` or `refuse-on-conflict`, and a match key. A row
+that conflicts SHALL be handled by the declared policy. A row matching
+more than one existing object SHALL be refused, naming the candidates,
+whatever the policy. An import declaring no policy SHALL keep the current
+upsert behaviour.
+
+#### Scenario: a first migration refuses an unexpected match
+
+- **GIVEN** policy `create-only` and a row matching an existing object
+- **WHEN** the import runs
+- **THEN** the row is refused with its reason, and the existing object is unchanged
+
+#### Scenario: an ambiguous row is never resolved by guessing
+
+- **GIVEN** a row whose key matches two objects
+- **WHEN** the import runs under `upsert`
+- **THEN** the row is refused, naming both objects
+
+### Requirement: A destruction writes a restorable copy first (REQ-IPC-004)
+
+Before an object or a file is destroyed, the system SHALL write a
+restorable copy to a configured location outside the application, and the
+recorded destruction SHALL name that copy. A destruction whose copy cannot
+be written SHALL NOT run, and the failure SHALL be reported.
+
+#### Scenario: the archivaris has something to sign
+
+- **GIVEN** an object due for destruction and a configured copy location
+- **WHEN** it is destroyed
+- **THEN** a copy exists at that location and the destruction record names it
+
+#### Scenario: no copy, no destruction
+
+- **GIVEN** a copy location that cannot be written to
+- **WHEN** a destruction is attempted
+- **THEN** it does not run and the failure names the location
+- @e2e exclude {filesystem condition, covered by unit tests}
+
+### Requirement: The instance serialises and loads, without secrets (REQ-IPC-005)
+
+The system SHALL serialise registers, schemas, objects, files and
+configuration into a portable set, and SHALL load such a set into another
+instance. Both SHALL run as background jobs with progress and a per-row
+outcome. Secrets SHALL be excluded, and the serialisation SHALL record
+that they were excluded so the absence is not read as their absence.
+
+#### Scenario: an instance moves to another host
+
+- **GIVEN** a serialised instance
+- **WHEN** it is loaded into an empty instance
+- **THEN** the registers, schemas, objects and files are present, with a per-row outcome reported
+- @e2e exclude {long-running job, covered by unit tests with a small fixture}
+
+#### Scenario: the file says the secrets are missing
+
+- **GIVEN** an instance holding configured credentials
+- **WHEN** it is serialised
+- **THEN** no credential value is present and the set records that secrets were excluded
+
+### Requirement: A whole base from another product is imported as one job (REQ-IPC-006)
+
+The system SHALL accept a base from another product (such as Airtable, Baserow or NocoDB) as one set of tables, either uploaded as that product's export archive or handed over by a source adapter, and SHALL import it in one job. From the set the system SHALL propose one register, one schema per table with a property per column and its type, and a relation for every link column between tables. The administrator SHALL confirm or change the proposal before anything is written. The objects SHALL then be imported through the preview and conflict policy of REQ-IPC-002 and REQ-IPC-003, with links resolved after every table is written, and the job SHALL report a per-table and per-row outcome.
+
+#### Scenario: an exported base becomes a register
+
+- **GIVEN** an Airtable base export with the tables `Projecten` and `Taken`, where `Taken.Project` links to `Projecten`
+- **WHEN** a functional administrator uploads it, confirms the proposed schemas and runs the import
+- **THEN** a register holds the schemas `projecten` and `taken`, and `taken.project` is a relation to `projecten`
+- **AND** every imported task points at its imported project
+
+#### Scenario: a link to a row that was not exported
+
+- **GIVEN** a base export where one task links to a project missing from the export
+- **WHEN** the import runs
+- **THEN** that task is imported without the link and the outcome names the task and the missing project
+- @e2e exclude {specified only; covered by the unit test in task 8.2}
+
+### Requirement: An instance set can be encrypted with a passphrase or an export key
+
+When an administrator serialises the instance, they SHALL be able to encrypt the set with a passphrase of at least 12 characters, stretched with Argon2id, or with an export key held in the credential broker. The set SHALL be written as authenticated chunks of XChaCha20-Poly1305 with a cleartext header that carries only the format, the key derivation parameters or the key fingerprint, and no instance name, count or date. A passphrase SHALL NOT be stored anywhere, including a background job's arguments.
+
+#### Scenario: an administrator exports a register encrypted
+
+- **GIVEN** register `zaken` holding a case titled `Kapvergunning Dorpsstraat 12`
+- **WHEN** a functional administrator starts an instance export, chooses "Encrypt with a passphrase", enters and confirms a passphrase, and confirms the lost-key warning
+- **THEN** the export job produces a file that starts with `ORSETENC1`
+- **AND** the text `Kapvergunning Dorpsstraat 12` does not occur anywhere in the file
+- **AND** no job argument, setting, audit row or log line contains the passphrase
+- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/encrypted-instance-export.spec.ts}
+
+### Requirement: A load checks the whole set before writing anything
+
+Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL decrypt and authenticate every chunk up to the final chunk before the load writes a single row, and SHALL refuse a set that was altered, truncated or opened with the wrong key with one message that does not say which of the three it was.
+
+#### Scenario: a wrong passphrase writes nothing
+
+- **GIVEN** an encrypted set and an empty receiving instance
+- **WHEN** an administrator loads it with the wrong passphrase
+- **THEN** the load is refused with "This file was changed or the key is wrong"
+- **AND** the receiving instance holds no register, schema or object from the set
+- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/encrypted-instance-export.spec.ts}
+
+#### Scenario: a truncated file is not read as a smaller set
+
+- **GIVEN** an encrypted set whose last 64 KiB were cut off in transfer
+- **WHEN** an administrator loads it with the right passphrase
+- **THEN** the load is refused and nothing is written
+- @e2e exclude {specified only; task 1.1 covers it in tests/Unit/Service/Exchange/EncryptedSetRoundTripTest.php}
+
+### Requirement: Export keys are kept in the credential broker
+
+An administrator SHALL be able to create, rotate and delete export keys. An export key SHALL be a random 32-byte key stored as an organisation-scoped credential in the credential broker, shown once as a recovery string on creation, and never shown again. Creating, rotating, deleting and using a key SHALL each write an audit row that carries the key's fingerprint and never the key. A key SHALL only be usable by its own organisation.
+
+#### Scenario: an administrator creates an export key
+
+- **GIVEN** a functional administrator in the Open Register admin settings
+- **WHEN** they create an export key in the "Export keys" section
+- **THEN** the recovery string is shown once with the advice to store it elsewhere
+- **AND** after a reload the section lists the key by fingerprint and creation date, without the recovery string
+- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/encrypted-instance-export.spec.ts}
+
+### Requirement: Field-encrypted values leave the instance only inside encryption
+
+In an encrypted set, a property flagged for field-level encryption SHALL be written as its plaintext inside the encrypted stream and SHALL be re-encrypted with the receiving instance's key when loaded. In a plain set, such a property SHALL be omitted, and the set SHALL list each omitted schema and property.
+
+#### Scenario: a protected field moves to a new host
+
+- **GIVEN** schema `persoon` with property `bsn` flagged for field-level encryption, and one person
+- **WHEN** an administrator exports encrypted and loads the set into a second instance with the right passphrase
+- **THEN** reading the person on the second instance returns the `bsn` value
+- **AND** the stored value on the second instance is an envelope of the second instance's key
+- @e2e exclude {specified only; task 3.1 covers it in tests/Integration/EncryptedInstanceMoveTest.php}
+
+#### Scenario: a plain set says what it left out
+
+- **GIVEN** the same schema
+- **WHEN** an administrator exports without encryption
+- **THEN** the set holds no `bsn` value and its manifest lists `persoon.bsn` as omitted because it is encrypted at rest
+- @e2e exclude {specified only; task 3.1 covers it in tests/Unit/Service/Exchange/EncryptedSerialisationTest.php}
+
+### Requirement: The copy before a destruction can be required to be encrypted
+
+The archival setting `destructionCopyEncryption` SHALL accept `off`, `when-key` and `required`, with `off` as the default. With `when-key` or `required` and a usable export key, the copy written before a destruction SHALL be encrypted with it, and the destruction record SHALL name the copy and the key's fingerprint. With `required` and no usable export key, the destruction SHALL NOT run and the report SHALL name the missing key.
+
+#### Scenario: no key, no destruction
+
+- **GIVEN** `destructionCopyEncryption` set to `required` and no export key for the organisation
+- **WHEN** an approved destruction list is carried out
+- **THEN** no record is destroyed and the report says the copy could not be encrypted because no export key exists
+- @e2e exclude {specified only; task 3.2 covers it in tests/Unit/Service/Exchange/DestructionCopyEncryptionTest.php}
+
+### Requirement: The whole-base import screen follows its board (REQ-WBB-001)
+
+The whole-base import screen SHALL offer the source as product tiles, show what each source table becomes in one table with rows and a remark, offer the board's options (saved views, update instead of duplicate, trial import of 100 rows), and show the running job's progress per table, as drawn in `screens-src/zuiddrecht/OrImport.dc.html`.
+
+#### Scenario: an administrator sees what a base becomes before importing
+
+- GIVEN an administrator has read a base with two tables, one linking to the other
+- WHEN step 2 is shown
+- THEN one row per source table names the type it becomes, its row count and that the link field becomes a relation
+- AND no raw policy identifier is shown
+
+#### Scenario: an administrator reads a NocoDB base with its id and a personal token
+
+- GIVEN a NocoDB base with two tables, one linking to the other, and a personal API token that can read it
+- WHEN an administrator chooses the NocoDB tile, fills in the address, the base id and the token, and reads the base
+- THEN step 2 shows the same proposal an export of that base gives
+- AND the token is used for that call only: it is not stored, not written to a file and not logged
+- AND a token NocoDB refuses, or a base id it does not know, is answered with a 400 naming the base, not the token
+
+#### Scenario: an administrator rolls a base import back within seven days
+
+- GIVEN a whole-base import completed less than seven days ago and was not rolled back before
+- WHEN an administrator chooses "Terugdraaien" on its task and confirms
+- THEN the records the import created are deleted through the normal delete path
+- AND records the import updated keep their new values, and the register and its types stay
+- AND the task says how many records were removed and no longer offers the rollback
+
+#### Scenario: a rollback after seven days, or a second one, is refused
+
+- GIVEN a whole-base import that finished more than seven days ago, or was rolled back before
+- WHEN its rollback is asked for
+- THEN the server answers 400 with a reason and deletes nothing
+
+#### Scenario: the base's record views become saved views
+
+- GIVEN an administrator has read a base whose table "Taken" has the views "Alle taken" (grid), "Per status" (kanban) and "Nieuwe taak" (form)
+- WHEN step 2 is shown
+- THEN the option to take over the views from the product as saved views shows the count 2
+- WHEN the administrator imports with the option ticked
+- THEN two private saved views named "Alle taken" and "Per status", owned by the administrator, list the objects of the new type "Taken"
+- AND the task says how many views were saved
+
+#### Scenario: attachments in a base become files on the imported objects
+
+- GIVEN an administrator has read a base whose table "Projectdossiers" holds a 24-byte text file on one row and declares a 200 MB video on another
+- WHEN step 2 is shown
+- THEN the table's remark says its attachments become files, with their total size
+- WHEN the administrator imports the base
+- THEN each attachment of a created record is read from the export archive (or fetched from the product's address), scanned as every upload is scanned, and stored in that record's folder with its scan verdict
+- AND the record's attachment property holds the file names
+- AND an attachment larger than 100 MB, one the scan refuses, or one that cannot be read is skipped and named in the task, while the rest of the table is imported
+- AND the task names per table how many files were stored and how many attachments were too large
+
+#### Scenario: a history table becomes the audit trail of the records it describes
+
+- GIVEN an administrator has read a base whose table "Statushistorie" has exactly one link field, to the table "Meldingen"
+- WHEN step 2 is shown
+- THEN "Statushistorie" is listed with its rows, the type "skipped" and the remark that it becomes the audit trail on "Meldingen"
+- AND no type is proposed for it, and a link field "Meldingen" has back to it is left out
+- WHEN the administrator imports the base
+- THEN every history row becomes one audit trail entry on the imported record it links to, carrying the row's values and its source table
+- AND a history row whose record was not imported is counted as skipped, and the task names per history table how many entries were written
+
+### Requirement: An installation is seeded from an operator's mounted directory without the admin (REQ-SMD-001)
+
+When `config.php` holds `openregister.seed_directory`, OpenRegister SHALL import every `*.json` file directly in that directory, in lexical order, through `ImportHandler::importFromJson()` as the system context with write cause `seed`. It SHALL do so from a repair step on install and upgrade, from a background job every five minutes when the SHA-256 over the directory's file names and contents differs from the last imported digest, and from `occ openregister:seed:import`. Registers, schemas and objects SHALL be matched by slug or uuid and updated or skipped, never duplicated. A file resolving outside the directory or larger than 50 MB SHALL be refused and named; a file that does not parse SHALL be named and the other files SHALL still be imported. When the setting is absent nothing SHALL happen. A path that is not absolute or not readable SHALL be reported as such and nothing imported.
+
+#### Scenario: a fresh container comes up with the organisation's data
+- **GIVEN** a new instance whose `config.php` names `/seed`, and a mounted `/seed` holding `10-registers.json` with a register and two schemas and `20-objects.json` with 25 objects
+- **WHEN** the instance is installed and cron has run once
+- **THEN** the register, both schemas and the 25 objects exist, created by `system` with cause `seed`, and nobody opened the admin
+
+#### Scenario: a restart does not duplicate
+<!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASecondRunUpdatesOrSkips. -->
+
+- **GIVEN** the seeded instance above
+- **WHEN** the job runs again with the directory unchanged, and again after one object's title changed
+- **THEN** the first run imports nothing and the second updates exactly one object
+
+#### Scenario: a symlink out of the directory is refused
+<!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASymlinkOutsideTheDirectoryIsRefused. -->
+
+- **GIVEN** `/seed/99-secrets.json` linking to `/etc/passwd`
+- **WHEN** the seed runs
+- **THEN** that file is refused and named, and the others import
+
+### Requirement: Every seed run reports what it did, and a partial run says it is partial (REQ-SMD-002)
+
+Each seed run SHALL produce a report: the digest, the moment, and per file the counts of created, updated, skipped and failed registers, schemas and objects with each failure named (file, entity, slug, reason). The run status SHALL be `success` only when nothing failed, otherwise `partial`, or `failed` when nothing imported. The last report SHALL be returned by `GET /api/settings/seed` (administrator only), shown on the operations console, logged, and printed by the occ command, whose exit code SHALL be non-zero for `partial` and `failed`.
+
+#### Scenario: a schema without a slug is named, not hidden
+- **GIVEN** a seed file holding a schema with no slug and ten objects of a valid schema
+- **WHEN** the seed runs
+- **THEN** the report says `partial`, names the schema without a slug as failed and counts the ten objects as created, and the occ command exits non-zero
+
+
 ## Current Implementation Status
 - **Implemented:**
   - `ImportService` (`lib/Service/ImportService.php`) with `importFromCsv()` and `importFromExcel()` methods for batch import with ReactPHP optimization

@@ -180,7 +180,7 @@ class EntityRelationTest extends TestCase {
 	/**
 	 * A relation links its current decision by uuid and serialises the link as `decision`.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function testARelationLinksItsDecision(): void {
 		$this->assertNull($this->relation->jsonSerialize()['decision']);

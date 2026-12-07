@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Calendar;
+namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
@@ -114,7 +114,7 @@ class RegisterCalendarTest extends TestCase {
 			$this->sources()
 		);
 
-		$result = $calendar->search('');
+		$result = $calendar->search('', [], ['types' => []]);
 		$this->assertSame([], $result);
 	}
 
@@ -141,10 +141,29 @@ class RegisterCalendarTest extends TestCase {
 
 		$this->transformer->method('transform')->willReturn($eventArray);
 
-		$result = $this->calendar->search('');
+		$result = $this->calendar->search('', [], ['types' => []]);
 
 		$this->assertCount(1, $result);
 		$this->assertSame('openregister-42-test-uuid', $result[0]['id']);
+	}
+
+	public function testTheCalDavWrapperReadsTheCalendarOnceForTheListingAndItsLookups(): void {
+		$register = new Register();
+		$register->setId(1);
+		$register->setSchemas([42]);
+		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->magicMapper->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([new ObjectEntity()]);
+		$this->transformer->method('transform')->willReturn(
+			[
+				'id' => 'openregister-42-u-1',
+				'type' => 'VEVENT',
+				'objects' => [['UID' => ['openregister-42-u-1', []], 'DTSTART' => ['20261020', ['VALUE' => 'DATE']], 'SUMMARY' => ['Termijn', []]]],
+			]
+		);
+
+		$this->assertCount(1, $this->calendar->search(''));
+		$this->assertCount(1, $this->calendar->search('openregister-42-u-1.ics', ['X-FILENAME']));
+		$this->assertCount(1, $this->calendar->search('openregister-42-u-1', ['UID']));
 	}
 
 	public function testSearchSkipsNullTransformResults(): void {
@@ -159,7 +178,7 @@ class RegisterCalendarTest extends TestCase {
 		// Transformer returns null for objects with no date.
 		$this->transformer->method('transform')->willReturn(null);
 
-		$result = $this->calendar->search('');
+		$result = $this->calendar->search('', [], ['types' => []]);
 
 		$this->assertCount(0, $result);
 	}
@@ -200,9 +219,46 @@ class RegisterCalendarTest extends TestCase {
 		$register->setSchemas([99]);  // Different schema ID
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 
-		$result = $this->calendar->search('');
+		$result = $this->calendar->search('', [], ['types' => []]);
 
 		$this->assertSame([], $result);
+	}
+
+	/**
+	 * Nextcloud's CalDAV wrapper asks with no arguments, or by UID or file name,
+	 * and gets VEVENT components; empty properties are left out.
+	 *
+	 * @return void
+	 */
+	public function testTheCaldavWrapperGetsComponentsFilteredByUidOrFileName(): void {
+		$register = new Register();
+		$register->setSchemas([42]);
+		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn([new ObjectEntity(), new ObjectEntity()]);
+
+		$event = static fn (string $uid): array => [
+			'id' => $uid, 'type' => 'VEVENT', 'calendar-key' => 'k', 'calendar-uri' => 'k',
+			'objects' => [['UID' => [$uid, []], 'SUMMARY' => ['Zitting ' . $uid, []], 'DESCRIPTION' => [], 'LOCATION' => 'not a pair']],
+		];
+		$this->transformer->method('transform')->willReturnOnConsecutiveCalls(
+			$event('u-1'), $event('u-2'), $event('u-1'), $event('u-2'), $event('u-1'), $event('u-2')
+		);
+
+		$all = $this->calendar->search();
+		$this->assertCount(2, $all);
+		$this->assertInstanceOf(\Sabre\VObject\Component\VEvent::class, $all[0]);
+		$this->assertSame('u-1', (string)$all[0]->UID);
+		$this->assertSame('Zitting u-1', (string)$all[0]->SUMMARY);
+		$this->assertNull($all[0]->DESCRIPTION);
+		$this->assertNull($all[0]->LOCATION);
+
+		$byUid = $this->calendar->search('u-2', ['UID']);
+		$this->assertCount(1, $byUid);
+		$this->assertSame('u-2', (string)$byUid[0]->UID);
+
+		$byFileName = $this->calendar->search('u-1.ics', ['X-FILENAME']);
+		$this->assertCount(1, $byFileName);
+		$this->assertSame('u-1', (string)$byFileName[0]->UID);
 	}
 
 	private function sources(): RegisterCalendarSources {

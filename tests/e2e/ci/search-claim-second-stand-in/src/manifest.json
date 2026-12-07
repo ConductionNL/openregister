@@ -1,0 +1,10 @@
+{
+	"deepLinks": [
+		{
+			"registerSlug": "e2e-search-second",
+			"schemaSlug": "e2e-search-second-record",
+			"urlTemplate": "/apps/search_claim_second_stand_in/#/{uuid}",
+			"displayName": "Search claim second"
+		}
+	]
+}

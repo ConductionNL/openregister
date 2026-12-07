@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -154,8 +154,8 @@ class TransitionEngineProviderWriteTest extends TestCase {
 				}
 			);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end wire()
 
@@ -363,9 +363,8 @@ class TransitionEngineProviderWriteTest extends TestCase {
 					return (array_shift($answers) ?? null);
 				}
 			);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn(['x-openregister-lifecycle' => $this->providerAnnotation()]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $this->providerAnnotation()]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->provider()->method('execute')->willReturn([]);

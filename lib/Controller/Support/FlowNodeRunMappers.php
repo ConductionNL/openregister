@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 /**
  * The mappers and repositories of the flow node run API.
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 final class FlowNodeRunMappers {
 	/**
@@ -35,7 +35,7 @@ final class FlowNodeRunMappers {
 	 *
 	 * @param SchemaMapperInterface $schemas Resolves the subject's
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemas,

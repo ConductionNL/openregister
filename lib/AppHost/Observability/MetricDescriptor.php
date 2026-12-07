@@ -128,7 +128,7 @@ final class MetricDescriptor {
 	 */
 	private static function validName(array $raw): string {
 		$name = $raw['name'] ?? null;
-		if (is_string($name) === false || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name) !== 1) {
+		if (is_string($name) === false || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $name) !== 1) {
 			throw new ObservabilityValidationException('Metric "name" must be a valid Prometheus metric name.');
 		}
 
@@ -430,7 +430,7 @@ final class MetricDescriptor {
 	 * @throws ObservabilityValidationException When the name is invalid.
 	 */
 	private static function validateFieldName(string $label, mixed $field): void {
-		if (is_string($field) === false || preg_match('/^[a-zA-Z0-9_.]+$/', $field) !== 1) {
+		if (is_string($field) === false || preg_match('/^[a-zA-Z0-9_.]+$/D', $field) !== 1) {
 			$shown = DescriptorValue::describe(value: $field);
 			throw new ObservabilityValidationException(sprintf('%s field "%s" is invalid.', $label, $shown));
 		}
@@ -448,7 +448,7 @@ final class MetricDescriptor {
 	 */
 	private static function validateColumnMap(string $label, mixed $map): void {
 		foreach (self::optionalArray(value: $map, error: sprintf('%s must be an object.', $label)) as $column => $value) {
-			if (is_string($column) === false || preg_match('/^[a-zA-Z0-9_]+$/', $column) !== 1) {
+			if (is_string($column) === false || preg_match('/^[a-zA-Z0-9_]+$/D', $column) !== 1) {
 				$shown = DescriptorValue::describe(value: $column);
 				throw new ObservabilityValidationException(sprintf('%s column "%s" is invalid.', $label, $shown));
 			}

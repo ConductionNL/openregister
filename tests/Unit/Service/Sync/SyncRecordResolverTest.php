@@ -61,6 +61,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class SyncRecordResolverTest extends TestCase {
 
@@ -199,7 +200,7 @@ class SyncRecordResolverTest extends TestCase {
 			->willReturn(true);
 		$this->objects->expects($this->never())->method('saveObject');
 
-		$record = $this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'keep-local'], 'alice');
+		$record = $this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'keep-local'], 'alice', false);
 
 		$this->assertSame(SyncRecordStatus::SHADOWED, $record->getStatus());
 		$this->assertCount(1, $record->getResolutions());
@@ -233,7 +234,7 @@ class SyncRecordResolverTest extends TestCase {
 			)
 			->willReturn($saved);
 
-		$record = $this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'use-harvested'], 'alice');
+		$record = $this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'use-harvested'], 'alice', false);
 
 		$this->assertSame(SyncRecordStatus::IMPORTED, $record->getStatus());
 		$this->assertNotNull($record->getLastAppliedAt());
@@ -253,7 +254,8 @@ class SyncRecordResolverTest extends TestCase {
 			$this->source(),
 			$this->conflict(),
 			['action' => 'merge', 'fields' => ['title' => 'harvested', 'status' => 'harvested', 'note' => 'local']],
-			'alice'
+			'alice',
+			false
 		);
 
 		$this->assertSame(SyncRecordStatus::IMPORTED, $record->getStatus());
@@ -268,7 +270,7 @@ class SyncRecordResolverTest extends TestCase {
 		$record = $this->conflict();
 
 		try {
-			$this->resolver->resolve($this->source(), $record, ['action' => 'use-harvested'], 'mallory');
+			$this->resolver->resolve($this->source(), $record, ['action' => 'use-harvested'], 'mallory', false);
 			$this->fail('Expected a refusal');
 		} catch (ResolutionRefused $refused) {
 			$this->assertSame(403, $refused->status);
@@ -283,21 +285,21 @@ class SyncRecordResolverTest extends TestCase {
 		$this->permissions->method('hasPermission')->willThrowException(new RuntimeException('no session'));
 
 		$this->expectException(ResolutionRefused::class);
-		$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'keep-local'], 'alice');
+		$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'keep-local'], 'alice', false);
 	}
 
 	public function testOnlyAConflictIsResolvedAndTheActionMustBeKnown(): void {
 		$record = $this->conflict();
 		$record->setStatus(SyncRecordStatus::IMPORTED);
 		try {
-			$this->resolver->resolve($this->source(), $record, ['action' => 'keep-local'], 'alice');
+			$this->resolver->resolve($this->source(), $record, ['action' => 'keep-local'], 'alice', false);
 			$this->fail('Expected a refusal');
 		} catch (ResolutionRefused $refused) {
 			$this->assertSame(409, $refused->status);
 		}
 
 		try {
-			$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'overwrite'], 'alice');
+			$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'overwrite'], 'alice', false);
 			$this->fail('Expected a refusal');
 		} catch (ResolutionRefused $refused) {
 			$this->assertSame(422, $refused->status);
@@ -308,7 +310,7 @@ class SyncRecordResolverTest extends TestCase {
 	public function testAMergeWithoutFieldsOrWithABadSideIs422(): void {
 		foreach ([[], ['title' => 'theirs']] as $fields) {
 			try {
-				$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'merge', 'fields' => $fields], 'alice');
+				$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'merge', 'fields' => $fields], 'alice', false);
 				$this->fail('Expected a refusal');
 			} catch (ResolutionRefused $refused) {
 				$this->assertSame(422, $refused->status);
@@ -328,7 +330,7 @@ class SyncRecordResolverTest extends TestCase {
 			->with($this->anything(), $this->callback(static fn (ObjectSaveOptions $o): bool => $o->uuid === null))
 			->willReturn($created);
 
-		$record = $this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'use-harvested'], 'alice');
+		$record = $this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'use-harvested'], 'alice', false);
 
 		$this->assertSame('obj-new', $record->getObjectUuid());
 	}

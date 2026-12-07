@@ -36,6 +36,8 @@ final readonly class ViewAudience {
 	 * @param bool       $isPublic   Whether the view is public (accessible to all users).
 	 * @param bool       $isDefault  Whether the view is the default view for the owner.
 	 * @param array|null $sharedWith Validated group shares, `[{group, mode}]`; null = none.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public string $owner,

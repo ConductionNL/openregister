@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Throwable;
 /**
  * The unauthorized audit entry of a write-back refusal.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 final class WriteBackRefusalAudit {
 
@@ -56,7 +56,7 @@ final class WriteBackRefusalAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function record(WriteBackAttempt $attempt, string $reason): void {
 		if ($attempt->task->getId() === null) {
@@ -81,7 +81,7 @@ final class WriteBackRefusalAudit {
 	 *
 	 * @return TaskAudit The unsaved entry.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	private function entryFor(WriteBackAttempt $attempt, string $reason): TaskAudit {
 		$task  = $attempt->task;

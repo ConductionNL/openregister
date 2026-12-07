@@ -115,6 +115,34 @@ final class TextExtractionProvidedTextTest extends TestCase {
 	}//end testProvidedTextIsIndexedForTheFileWithoutReadingIt()
 
 	/**
+	 * The redaction policy context of the call reaches entity recognition, where `requestRef` scopes request rules.
+	 */
+	public function testThePolicyContextReachesRecognition(): void {
+		$this->files->method('getFile')->with(42)->willReturn(['fileid' => 42, 'mtime' => 1790000000, 'owner' => 'alice', 'name' => 'scan.pdf', 'mimetype' => 'application/pdf']);
+		$this->entities->expects($this->once())
+			->method('processSourceChunks')
+			->with('file', 42, $this->callback(static fn (array $options): bool => ($options['policyContext'] ?? null) === ['requestRef' => 'woo-2026-118']))
+			->willReturn(['entities_found' => 0, 'relations_created' => 0]);
+
+		$this->service->extractFromProvidedText(
+			request: new ProvidedTextRequest(fileId: 42, text: "Jan Jansen schreef.\n", policyContext: ['requestRef' => 'woo-2026-118'])
+		);
+	}//end testThePolicyContextReachesRecognition()
+
+	/**
+	 * Without a policy context, recognition gets none.
+	 */
+	public function testWithoutAPolicyContextNoneIsPassed(): void {
+		$this->files->method('getFile')->with(42)->willReturn(['fileid' => 42, 'mtime' => 1790000000, 'owner' => 'alice', 'name' => 'scan.pdf', 'mimetype' => 'application/pdf']);
+		$this->entities->expects($this->once())
+			->method('processSourceChunks')
+			->with('file', 42, $this->callback(static fn (array $options): bool => array_key_exists('policyContext', $options) === false))
+			->willReturn(['entities_found' => 0, 'relations_created' => 0]);
+
+		$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 42, text: "Jan Jansen schreef.\n"));
+	}//end testWithoutAPolicyContextNoneIsPassed()
+
+	/**
 	 * Text for a file that does not exist is refused.
 	 */
 	public function testTextForAMissingFileIsRefused(): void {

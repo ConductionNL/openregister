@@ -35,7 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * skipped. The value is truncated to the second (ISO 8601 with offset), which
  * only moves it earlier and so keeps that guarantee.
  *
- * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+ * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
  */
 final class SyncWatermark {
 
@@ -51,7 +51,7 @@ final class SyncWatermark {
 	 *
 	 * @param DateTimeImmutable|null $moment The moment; now when null.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
 	 */
 	public function __construct(?DateTimeImmutable $moment = null) {
 		$this->moment = ($moment ?? new DateTimeImmutable('now'))->setTimezone(new DateTimeZone('UTC'));
@@ -62,7 +62,7 @@ final class SyncWatermark {
 	 *
 	 * @return string The watermark.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
 	 */
 	public function value(): string {
 		return $this->moment->format(DateTimeInterface::ATOM);
@@ -78,7 +78,7 @@ final class SyncWatermark {
 	 *
 	 * @return JSONResponse The same response, stamped when it is a list envelope.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
 	 */
 	public function stamp(JSONResponse $response): JSONResponse {
 		$data = $response->getData();

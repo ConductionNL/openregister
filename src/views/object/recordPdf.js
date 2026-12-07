@@ -5,7 +5,7 @@
  * "Export PDF" on the record page: fetch the record's PDF and hand it to the
  * browser as a download, or answer the server's refusal.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 
 /**
@@ -13,7 +13,7 @@
  *
  * @param {{register: string, schema: string, id: string}} address The record's address
  * @return {string} The URL
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 export function recordPdfUrl(address) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
@@ -42,7 +42,7 @@ function filenameOf(disposition, id) {
  * @param {Function} [fetchFn] The fetch to use
  * @param {Function} [saveFn] Saves a blob under a file name
  * @return {Promise<{ok: boolean, message: string|null}>} Whether the PDF was saved, else the server's message
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, saveFn = saveBlob) {
 	try {

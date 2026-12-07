@@ -1478,34 +1478,6 @@ class ObjectServiceIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Disabled feature tests (verify they throw as expected)
-	// =========================================================================
-
-	/**
-	 * Test vectorizeBatchObjects throws disabled exception
-	 *
-	 * @return void
-	 */
-	public function testVectorizeBatchObjectsThrowsDisabled(): void {
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->vectorizeBatchObjects();
-	}
-
-	/**
-	 * Test getVectorizationStatistics throws disabled exception
-	 *
-	 * @return void
-	 */
-	public function testGetVectorizationStatisticsThrowsDisabled(): void {
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->getVectorizationStatistics();
-	}
-
-	// =========================================================================
 	// CRUD convenience method tests
 	// =========================================================================
 

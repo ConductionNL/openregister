@@ -41,7 +41,7 @@ final class TimeTrackerLinksControllerServices {
 	 * @param TimeEntryCaptureService|null    $capture       Books captured time onto the object's task; null answers 503.
 	 * @param IntegrationCreateIdempotency    $idempotency   Runs a capture once per idempotency key; the default one has no store.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function __construct(
 		public readonly TimeTrackerLinkServiceInterface $linkService,

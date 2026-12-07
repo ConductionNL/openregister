@@ -51,7 +51,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 					<span
 						v-if="applicationStore.applicationItem.version"
 						class="versionBadge">
-						v{{ applicationStore.applicationItem.version }}
+						{{ 'v' + applicationStore.applicationItem.version }}
 					</span>
 					<span
 						v-if="applicationStore.applicationItem.active"
@@ -97,7 +97,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 				<div class="detailsCard">
 					<h3>
 						<InformationOutline :size="20" />
-						{{ t('openregister', 'Basic Information') }}
+						{{ t('openregister', 'Basic information') }}
 					</h3>
 					<div class="detailsContent">
 						<div class="detailRow">

@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Flow\FlowSelection;
+use OCA\OpenRegister\Db\Flow\FlowShares;
+use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\QBMapper;
@@ -205,7 +207,65 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 				)
 			);
 		}
+
+		if ($selection->viewer !== null) {
+			$this->applyViewer(qb: $qb, viewer: $selection->viewer, sharedOnly: $selection->sharedOnly);
+		}
 	}//end applySelection()
+
+	/**
+	 * Restrict a query to the flows one caller may see.
+	 *
+	 * The SQL form of {@see FlowViewer::sees()}: the caller's own flows, flows
+	 * whose `,a,b,` share columns name the caller or one of their groups, and,
+	 * for a caller who may adopt, flows nobody owns yet.
+	 *
+	 * @param IQueryBuilder $qb         The query.
+	 * @param FlowViewer    $viewer     The caller.
+	 * @param bool          $sharedOnly Leave out the caller's own and the unowned flows.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A fact about the listing, read from the selection.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	private function applyViewer(IQueryBuilder $qb, FlowViewer $viewer, bool $sharedOnly): void {
+		$admits = [];
+		if ($viewer->uid !== '') {
+			$admits[] = $qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'));
+			foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
+				$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
+			}
+		}
+
+		if ($sharedOnly === true) {
+			if ($admits === []) {
+				$qb->andWhere('1 = 0');
+				return;
+			}
+
+			$qb->andWhere($qb->expr()->orX(...$admits));
+			$qb->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter($viewer->uid)));
+			return;
+		}
+
+		if ($viewer->uid !== '') {
+			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter($viewer->uid));
+		}
+
+		if ($viewer->seesUnowned === true) {
+			$admits[] = $qb->expr()->isNull('owner');
+			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter(''));
+		}
+
+		if ($admits === []) {
+			$qb->andWhere('1 = 0');
+			return;
+		}
+
+		$qb->andWhere($qb->expr()->orX(...$admits));
+	}//end applyViewer()
 
 	/**
 	 * Count flows matching the same scoping as findAllFlows().
@@ -325,7 +385,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-like-matches-percent-underscore-and-backslash-literally
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
+	 * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
 	 */
 	public function findWithNodeType(string $nodeType): array {
 		$qb = $this->db->getQueryBuilder();

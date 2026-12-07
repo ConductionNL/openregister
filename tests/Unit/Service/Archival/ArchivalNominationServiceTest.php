@@ -16,10 +16,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -78,12 +78,9 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return Schema&MockObject The schema.
 	 */
 	private function schema(array $archive, array $configuration = []): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getArchive', 'getConfiguration'])
-			->getMock();
-		$schema->method('getArchive')->willReturn($archive);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setArchive($archive);
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}

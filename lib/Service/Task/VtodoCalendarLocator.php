@@ -20,12 +20,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+ * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
+
+use OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface;
 
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
@@ -33,9 +35,9 @@ use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 /**
  * Calendar selection by uid.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+ * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
-class VtodoCalendarLocator {
+class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 
 	/**
 	 * The CalDAV property naming a calendar's supported component set.
@@ -62,7 +64,7 @@ class VtodoCalendarLocator {
 	 *
 	 * @throws NoVtodoCalendarException When the user has no calendar accepting tasks.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function forUser(string $uid): array {
 		$calendars = $this->calDavBackend->getCalendarsForUser('principals/users/' . $uid);
@@ -89,7 +91,7 @@ class VtodoCalendarLocator {
 	 *
 	 * @return bool True when VTODO is supported.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function supportsVtodo(mixed $components): bool {
 		if (is_string($components) === true) {

@@ -211,7 +211,7 @@ class NotificationDedupeStateMapper extends QBMapper {
 	 *
 	 * @return NotificationDedupeState The stored row.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function recordReminder(NotificationDedupeKey $key, ReminderProgress $progress, DateTime $now, bool $dispatched): NotificationDedupeState {
 		$sighting = new DedupeSighting(fingerprint: $progress->fingerprint, now: $now, dispatched: $dispatched);

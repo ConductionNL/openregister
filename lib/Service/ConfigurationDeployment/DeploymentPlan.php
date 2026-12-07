@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use DateTime;
 /**
  * The changes a deployment applies, under one name, from one origin.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class DeploymentPlan {
 	/**
@@ -54,7 +54,7 @@ final class DeploymentPlan {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function row(string $uuid, ?string $deployedBy): array {
 		$origin = $this->origin;

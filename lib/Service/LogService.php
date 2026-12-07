@@ -370,7 +370,7 @@ class LogService {
 	 * Counted in the database with the listing's filters (it read and hydrated
 	 * every matching row before, ~60 ms for 4,000 rows and growing with the trail).
 	 *
-	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.2
 	 */
 	public function countAllLogs(array $filters = []): int {
 		return max(0, $this->auditTrailMapper->countTrail(filters: $filters));
@@ -396,7 +396,7 @@ class LogService {
 	 *
 	 * @return array<int, mixed> The entries; a masked one as an array.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maskExplicitReveal(array $entries): array {
 		return $this->revealMasker->mask(entries: $entries);
@@ -452,7 +452,7 @@ class LogService {
 	 *
 	 * @throws InvalidArgumentException When the format is not supported.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function exportRows(string $format, array $logs, array $config = []): array {
 		$rows = $this->exportFormatter->rows(entries: $this->maskExplicitReveal(entries: $logs), config: $config);

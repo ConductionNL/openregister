@@ -28,7 +28,7 @@ import {
 			:selectedIds="selectedSchemas"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Schema')"
+			:addLabel="t('openregister', 'Add schema')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"
@@ -76,6 +76,9 @@ import {
 			</template>
 
 			<!-- Custom column: properties count -->
+			<template #column-classification="{ row }">
+				{{ classificationLabel(row.classification) }}
+			</template>
 			<template #column-properties="{ row }">
 				{{ Object.keys(row.properties || {}).length }}
 			</template>
@@ -114,6 +117,7 @@ import {
 import { filterRows } from '../../services/listFilter.js'
 import { sortSchemas } from '../../services/listSort.js'
 import { deleteAction, editAction } from '../../services/menuActions.js'
+import { classificationColumn, classificationLabel } from '../../services/schemaCatalogue.js'
 import { timestampColumns } from '../indexPageOptions.js'
 
 /**
@@ -165,6 +169,7 @@ export default {
 					label: t('openregister', 'Properties'),
 					type: 'integer',
 				},
+				classificationColumn(),
 				...timestampColumns({ type: 'date-time' }),
 			]
 		},
@@ -245,7 +250,7 @@ export default {
 			if (!this.orderedSchemas.length) {
 				return t('openregister', 'No matches')
 			}
-			return t('openregister', 'Loading schemas...')
+			return t('openregister', 'Loading schemas…')
 		},
 	},
 
@@ -267,6 +272,8 @@ export default {
 	},
 
 	methods: {
+		classificationLabel,
+
 		...headerListMethods(() => schemaStore),
 
 		/**

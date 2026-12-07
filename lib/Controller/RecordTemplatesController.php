@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
  *
  * @psalm-suppress UnusedClass Reached through appinfo/routes.php.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class RecordTemplatesController extends Controller {
 
@@ -97,7 +97,7 @@ class RecordTemplatesController extends Controller {
 	 *
 	 * @return JSONResponse `{results, total}`, 401 without a session.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -119,7 +119,7 @@ class RecordTemplatesController extends Controller {
 	 *
 	 * @return JSONResponse The template, 404 when absent or not usable.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -132,7 +132,7 @@ class RecordTemplatesController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the template; 400, 403 as refused.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -149,7 +149,7 @@ class RecordTemplatesController extends Controller {
 	 *
 	 * @return JSONResponse The template; 400, 403, 404 as refused.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
@@ -168,7 +168,7 @@ class RecordTemplatesController extends Controller {
 	 *
 	 * @return JSONResponse The template; 400, 403, 404 as refused.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	#[NoAdminRequired]
 	public function patch(string $id): JSONResponse {
@@ -187,7 +187,7 @@ class RecordTemplatesController extends Controller {
 	 *
 	 * @return JSONResponse 204; 403, 404 as refused.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $id): JSONResponse {

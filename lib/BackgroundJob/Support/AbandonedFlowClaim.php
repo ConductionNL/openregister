@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\FlowClaim;
  * branch it held, the step it was taken at, and the error the branch and run
  * are failed with.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
  */
 final class AbandonedFlowClaim {
 

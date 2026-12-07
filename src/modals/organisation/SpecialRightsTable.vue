@@ -33,7 +33,7 @@
 							label="name"
 							trackBy="id"
 							:multiple="true"
-							:placeholder="t('openregister', 'Select groups...')"
+							:placeholder="t('openregister', 'Select groups…')"
 							@update:modelValue="
 								$emit('update', { right: row.right, groups: $event })
 							" />
@@ -96,7 +96,7 @@ export default {
 		 *
 		 * @param {object} row The right
 		 * @return {Array<object>} The options
-		 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		optionsFor(row) {
 			return row.allowsEveryone === false ? this.groups : this.options
@@ -107,7 +107,7 @@ export default {
 		 *
 		 * @param {object} row The right
 		 * @return {Array<object>} The entries
-		 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		narrowedOf(row) {
 			return Array.isArray(this.narrowed[row.right]) ? this.narrowed[row.right] : []

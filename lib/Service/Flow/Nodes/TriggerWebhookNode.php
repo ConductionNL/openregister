@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCP\IUserManager;
 
@@ -45,6 +46,26 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @var string
 	 */
 	public const TYPE = 'openregister.trigger-webhook';
+
+	/**
+	 * The caller signs the body with the trigger's secret (HMAC-SHA256). The default.
+	 */
+	public const AUTH_SIGNATURE = 'signature';
+
+	/**
+	 * The caller sends the trigger's secret itself in a header.
+	 */
+	public const AUTH_SECRET = 'secret';
+
+	/**
+	 * Anyone who knows the address may call. Only ever by choosing it.
+	 */
+	public const AUTH_NONE = 'none';
+
+	/**
+	 * The methods a trigger may declare.
+	 */
+	public const AUTH_METHODS = [self::AUTH_SIGNATURE, self::AUTH_SECRET, self::AUTH_NONE];
 
 	/**
 	 * Constructor.
@@ -114,7 +135,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function configKeys(): array {
-		return ['runAs', 'token', 'rotateSecret'];
+		return ['runAs', 'token', 'rotateSecret', 'authentication', FlowWebhookResponse::KEY];
 	}//end configKeys()
 
 	/**
@@ -134,6 +155,17 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 				'required' => true,
 			],
 			[
+				'key' => 'authentication',
+				'label' => $this->l10n->t('How the caller proves itself'),
+				'type' => 'select',
+				'options' => [
+					['value' => self::AUTH_SIGNATURE, 'label' => $this->l10n->t('Signs the body with the secret')],
+					['value' => self::AUTH_SECRET, 'label' => $this->l10n->t('Sends the secret in a header')],
+					['value' => self::AUTH_NONE, 'label' => $this->l10n->t('No proof: anyone with the address')],
+				],
+				'help' => $this->l10n->t('Empty means the body is signed. A call that fails the check starts no run.'),
+			],
+			[
 				'key' => 'rotateSecret',
 				'label' => $this->l10n->t('Rotate the signing secret on save'),
 				'type' => 'boolean',
@@ -143,13 +175,33 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	}//end configForm()
 
 	/**
+	 * The method a trigger's config declares: `signature` when it declares none,
+	 * otherwise exactly what it says, so an unknown value stays unknown and is
+	 * refused rather than read as `none`.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return mixed The declared method.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
+	 */
+	public static function authenticationOf(array $config): mixed {
+		$method = ($config['authentication'] ?? null);
+		if ($method === null || $method === '') {
+			return self::AUTH_SIGNATURE;
+		}
+
+		return $method;
+	}//end authenticationOf()
+
+	/**
 	 * Refuse a config that could never run as written.
 	 *
 	 * @param array<string, mixed> $config The node's config.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When it names no existing acting identity.
+	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method or a malformed response.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
@@ -160,6 +212,27 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 				'An incoming-webhook trigger must carry a "runAs" naming the user its runs act as. The caller has no account here, '
 				. 'and the flow\'s owner is not used as a fallback.'
 			);
+		}
+
+		$method = self::authenticationOf(config: $config);
+		if (in_array($method, self::AUTH_METHODS, true) === false) {
+			$named = gettype($method);
+			if (is_scalar($method) === true) {
+				$named = (string)$method;
+			}
+
+			throw new InvalidArgumentException(
+				sprintf(
+					'The incoming-webhook trigger\'s "authentication" is "%s"; it must be one of %s.',
+					$named,
+					implode(', ', self::AUTH_METHODS)
+				)
+			);
+		}
+
+		$response = FlowWebhookResponse::declared(config: $config);
+		if ($response !== null) {
+			FlowWebhookResponse::check(response: $response);
 		}
 
 		if ($this->userManager->get($runAs) === null) {

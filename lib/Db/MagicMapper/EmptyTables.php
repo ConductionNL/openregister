@@ -36,7 +36,7 @@ use OCP\IDBConnection;
  * A chunk whose statement fails leaves its tables out, and they are counted as
  * before.
  *
- * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.1
  */
 final class EmptyTables {
 
@@ -73,7 +73,7 @@ final class EmptyTables {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function remember(): void {
 		$this->memo           = [];
@@ -85,7 +85,7 @@ final class EmptyTables {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function forget(): void {
 		$this->memo           = null;
@@ -106,7 +106,7 @@ final class EmptyTables {
 	 *
 	 * @return array<string, true> The keys of the pairs whose table is empty.
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function ofPairs(array $pairs): array {
 		if (count($pairs) < 2) {
@@ -154,7 +154,7 @@ final class EmptyTables {
 	 *
 	 * @return array<string, string> The tables to probe, keyed as given.
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.3
 	 */
 	private function worthProbing(array $tables): array {
 		$this->estimatedEmpty ??= $this->readEstimatedEmpty();
@@ -183,7 +183,7 @@ final class EmptyTables {
 	 *     which makes every table worth probing (an install with magic tables but
 	 *     no estimated-empty one gets the marker key instead).
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.3
 	 */
 	private function readEstimatedEmpty(): array {
 		$sql = "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()
@@ -217,7 +217,7 @@ final class EmptyTables {
 	 *
 	 * @return array<string, true> The keys of the empty tables; a table whose count failed is not among them.
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.1
 	 */
 	public function among(array $tables): array {
 		$queries = [];
@@ -238,6 +238,45 @@ final class EmptyTables {
 	}//end among()
 
 	/**
+	 * Of the given magic tables, the ones that hold no row at all, by full table name.
+	 *
+	 * For a scan that reads every table but only rows of a kind (the deleted
+	 * rows of the trash): a table without any row has none of them, for every
+	 * reader, so the scan can pass it by. A table is named here only when the
+	 * exact count says 0; a failed probe names none.
+	 *
+	 * @param array<string, array{registerId: int, schemaId: int}> $tables The tables, by full name.
+	 *
+	 * @return array<string, true> The full names of the tables without rows.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function tablesWithoutRows(array $tables): array {
+		$names = [];
+		$pairs = [];
+		foreach ($tables as $fullName => $info) {
+			$ids = [(int) $info['registerId'], (int) $info['schemaId']];
+			$names[$ids[0].':'.$ids[1]] = (string) $fullName;
+			$pairs[] = $ids;
+		}
+
+		try {
+			$empty = $this->ofPairs(pairs: $pairs);
+		} catch (\Throwable $e) {
+			return [];
+		}
+
+		$without = [];
+		foreach (array_keys($empty) as $key) {
+			if (isset($names[$key]) === true) {
+				$without[$names[$key]] = true;
+			}
+		}
+
+		return $without;
+	}//end tablesWithoutRows()
+
+	/**
 	 * The register and schema ids whose table is not known to be empty.
 	 *
 	 * @param array<int, array{0: int, 1: int}> $ids   The register and schema ids.
@@ -245,7 +284,7 @@ final class EmptyTables {
 	 *
 	 * @return array<int, array{0: int, 1: int}> The other ids.
 	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function idsWithRows(array $ids, array $empty): array {
 		if ($empty === []) {

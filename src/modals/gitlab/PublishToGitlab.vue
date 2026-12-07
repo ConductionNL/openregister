@@ -1,7 +1,7 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === modalName"
-		:name="t('openregister', 'Publish Configuration to GitLab')"
+		:name="t('openregister', 'Publish configuration to GitLab')"
 		size="normal"
 		:noClose="loading"
 		@update:open="closeModal">
@@ -54,14 +54,14 @@
 				{{ t('openregister', 'Publish') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -80,7 +80,7 @@ export default {
 	name: 'PublishToGitlab',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextField,
@@ -154,7 +154,7 @@ export default {
 					: data.message
 				await configurationStore.refreshConfigurationList()
 			} catch (e) {
-				this.error = e.message || 'Failed to publish configuration'
+				this.error = e.message || t('openregister', 'Failed to publish configuration')
 			} finally {
 				this.loading = false
 			}

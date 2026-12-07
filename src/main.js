@@ -1,6 +1,7 @@
 import {
 	buildManifest,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
@@ -79,7 +80,7 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 	},
 	{
 		id: 'kvk',
-		label: t('openregister', 'KvK Company Register'),
+		label: t('openregister', 'KvK company register'),
 		icon: 'OfficeBuilding',
 		order: 32,
 		referenceType: 'kvk',
@@ -88,7 +89,7 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		id: 'opencorporates',
 		// Not wrapped in t(): the label is the bare product name. No locale has ever
 		// carried a value differing from it — the app's own backend catalogue leaves
-		// it English in all 37 — whereas "KvK Company Register" above is real prose
+		// it English in all 37 — whereas "KvK company register" above is real prose
 		// and is translated in twelve of them.
 		label: 'OpenCorporates',
 		icon: 'OfficeBuildingOutline',
@@ -330,7 +331,8 @@ function handlerEntries(handlers) {
 }
 
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	// The lean history saves the scroll position without a forced layout when the page is left.
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes,
 })
 

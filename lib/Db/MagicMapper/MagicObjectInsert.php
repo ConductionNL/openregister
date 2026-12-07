@@ -35,6 +35,8 @@ final class MagicObjectInsert {
 	 * @param bool         $failIfExists   Insert-only: refuse instead of updating when the identifier is taken.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ObjectEntity $entity,

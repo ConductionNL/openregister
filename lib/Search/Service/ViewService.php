@@ -430,6 +430,33 @@ class ViewService {
 	}//end clearDefaultForUser()
 
 	/**
+	 * The view as a reader sees it with a presentation of this page only.
+	 *
+	 * A reader may switch the open view to another presentation without
+	 * changing it (REQ-VIEW-PRES-07). The board and the calendar are built on
+	 * the server, so they need that presentation for one request. It is
+	 * validated exactly as a save would be, and set on a copy that is never
+	 * stored.
+	 *
+	 * @param View  $view         The view the caller may read
+	 * @param array $presentation The presentation of this page
+	 *
+	 * @return View A copy of the view carrying that presentation
+	 *
+	 * @throws InvalidArgumentException If the presentation cannot render
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+	 */
+	public function withSessionPresentation(View $view, array $presentation): View {
+		$this->validatePresentationConfig(presentation: $presentation, query: ($view->getQuery() ?? []));
+
+		$session = clone $view;
+		$session->setPresentation($presentation);
+
+		return $session;
+	}//end withSessionPresentation()
+
+	/**
 	 * Validate a presentation config against the view's schema.
 	 *
 	 * A null presentation (or an explicit `viewType: table`) is always valid —

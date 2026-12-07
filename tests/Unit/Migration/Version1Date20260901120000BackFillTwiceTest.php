@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-flow-parallel-streams/tasks.md
  */
 
 declare(strict_types=1);

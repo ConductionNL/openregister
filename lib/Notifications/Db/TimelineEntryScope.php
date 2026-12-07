@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Notifications\Db;
  * what a subject-scoped reader with an empty scope must get. Collapsing those
  * two onto one empty value is how an access failure turns into a full read.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class TimelineEntryScope {
 	/**
@@ -53,7 +53,7 @@ final class TimelineEntryScope {
 	 *
 	 * @return boolean True for an empty object list; false for null or a non-empty list.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function narrowsToNothing(): bool {
 		return (is_array($this->objectUuids) === true && $this->objectUuids === []);

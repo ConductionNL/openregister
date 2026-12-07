@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\FlowEditRefused;
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowControllerServices;
 use OCA\OpenRegister\Db\Flow;
@@ -56,6 +57,7 @@ use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorizationInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
 use OCA\OpenRegister\Service\Flow\FlowRunVersionPinInterface;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -188,6 +190,13 @@ class FlowController extends Controller {
 	private readonly FlowNodeRightsGuardInterface $nodeRights;
 
 	/**
+	 * The per-flow run summary a list answer carries on request, or null when not wired.
+	 *
+	 * @var FlowRunSummaryReader|null
+	 */
+	private readonly ?FlowRunSummaryReader $runSummary;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -207,6 +216,7 @@ class FlowController extends Controller {
 		$this->flowVersionService = $services->definitions->flowVersionService;
 		$this->bpmn = $services->catalogue->bpmn;
 		$this->nodeRights = $services->definitions->nodeRights;
+		$this->runSummary = $services->runSummary;
 	}//end __construct()
 
 	/**
@@ -221,7 +231,7 @@ class FlowController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 naming the step type and the right, or null when allowed.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private function refuseRestrictedSteps(array $document, ?array $stored=null): ?JSONResponse {
 		$user = $this->access->currentUser();
@@ -245,7 +255,7 @@ class FlowController extends Controller {
 	 *
 	 * @return array{nodes: array, edges: array}
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private static function documentOf(Flow $flow): array {
 		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
@@ -259,7 +269,7 @@ class FlowController extends Controller {
 	 *
 	 * @return JSONResponse The action's response, 401/403 or 404.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private function withAuthorableFlow(string $id, callable $then): JSONResponse {
 		return $this->withUpdatableFlow(
@@ -644,12 +654,19 @@ class FlowController extends Controller {
 	 * composes with `app` as an AND. Organisation scoping is not a
 	 * parameter — `FlowService` applies it unconditionally.
 	 *
-	 * @return JSONResponse `{ results, total, limit, offset }`.
+	 * `runSummarySince` (ISO 8601) adds `runSummary` (per listed flow: last
+	 * run and runs since that moment, scoped exactly like
+	 * `GET /api/flow-runs/summary`) and the normalised `runSummarySince`, so a
+	 * list page does not chain a second read for its last-run column. An
+	 * unreadable moment adds nothing: the client falls back to the summary read.
+	 *
+	 * @return JSONResponse `{ results, total, limit, offset[, runSummary, runSummarySince] }`.
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -666,13 +683,47 @@ class FlowController extends Controller {
 		$enabled    = $this->enabledFilter();
 		$flows      = $this->flows->findAll(app: $appFilter, applicationSlug: $slugFilter, enabled: $enabled, limit: $limit, offset: $offset);
 
-		return new JSONResponse([
-			'results' => array_map(static fn (Flow $flow): array => $flow->jsonSerialize(), $flows),
-			'total' => $this->flows->count(app: $appFilter, applicationSlug: $slugFilter),
-			'limit' => $limit,
-			'offset' => $offset,
-		]);
+		$results = array_map(static fn (Flow $flow): array => $flow->jsonSerialize(), $flows);
+
+		return new JSONResponse(
+			$this->withRunSummary(
+				answer: [
+					'results' => $results,
+					'total' => $this->flows->count(app: $appFilter, applicationSlug: $slugFilter),
+					'limit' => $limit,
+					'offset' => $offset,
+				],
+				results: $results
+			)
+		);
 	}//end index()
+
+	/**
+	 * Add the listed flows' run summary to a list answer when the caller asked for it.
+	 *
+	 * @param array<string, mixed>             $answer  The list answer.
+	 * @param array<int, array<string, mixed>> $results The listed flows, serialised.
+	 *
+	 * @return array<string, mixed> The answer, with `runSummary` and `runSummarySince` when asked and readable.
+	 *
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 */
+	private function withRunSummary(array $answer, array $results): array {
+		$since = $this->runSummary?->parseSince(raw: $this->request->getParam('runSummarySince'));
+		if ($since === null) {
+			return $answer;
+		}
+
+		$flowIds = [];
+		foreach ($results as $flow) {
+			$flowIds[] = (string)($flow['id'] ?? $flow['uuid'] ?? '');
+		}
+
+		$answer['runSummary'] = (object)$this->runSummary->summarize(flowIds: $flowIds, since: $since);
+		$answer['runSummarySince'] = $since->format(\DateTime::ATOM);
+
+		return $answer;
+	}//end withRunSummary()
 
 	/**
 	 * The `enabled` filter of a list request.
@@ -1152,6 +1203,8 @@ class FlowController extends Controller {
 			$flow = $this->saveOrRefuse(data: $data, uuid: $id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
+		} catch (FlowEditRefused $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 
 		if ($flow instanceof JSONResponse) {
@@ -1183,6 +1236,8 @@ class FlowController extends Controller {
 			$this->flows->delete(uuid: $id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
+		} catch (FlowEditRefused $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		}
@@ -1366,8 +1421,31 @@ class FlowController extends Controller {
 	 * @return JSONResponse The action's response or the refusal
 	 */
 	private function withUpdatableFlow(string $id, callable $then): JSONResponse {
-		return ($this->denyUnless(action: 'flow.update') ?? $this->withFoundFlow(id: $id, then: $then));
+		return ($this->denyUnless(action: 'flow.update') ?? $this->withFoundFlow(id: $id, then: $this->ownersOnly(then: $then)));
 	}//end withUpdatableFlow()
+
+	/**
+	 * Wrap an action so it runs only for the flow's owner (or an administrator).
+	 *
+	 * A share grants read or run, never edit (shared-credentials-and-flows D4, D8).
+	 *
+	 * @param callable $then The action, given the flow
+	 *
+	 * @return callable The guarded action
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	private function ownersOnly(callable $then): callable {
+		return function (Flow $flow) use ($then): JSONResponse {
+			try {
+				$this->flows->assertEditable(flow: $flow);
+			} catch (FlowEditRefused $e) {
+				return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			}
+
+			return $then($flow);
+		};
+	}//end ownersOnly()
 
 	/**
 	 * Run an action on a flow that exists, or answer 404. Only called after the right was checked.
@@ -1444,7 +1522,7 @@ class FlowController extends Controller {
 	 *
 	 * @no-admin-idor-exempt Guarded downstream: see versions().
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
 	 */
 	#[NoAdminRequired]
 	public function versionPreview(string $id): JSONResponse {

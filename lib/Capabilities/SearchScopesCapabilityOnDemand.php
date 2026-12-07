@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Container\ContainerInterface;
  * only the container and builds SearchScopesCapability when the OCS
  * capabilities endpoint asks for the block.
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
  */
 final class SearchScopesCapabilityOnDemand implements ICapability, IInitialStateExcludedCapability {
 
@@ -58,7 +58,7 @@ final class SearchScopesCapabilityOnDemand implements ICapability, IInitialState
 	 *
 	 * @return array<string, mixed> The capability block.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function getCapabilities(): array {
 		return $this->container->get(SearchScopesCapability::class)->getCapabilities();

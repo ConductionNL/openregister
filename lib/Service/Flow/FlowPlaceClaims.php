@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Acquires and releases place claims for one run.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
  */
 class FlowPlaceClaims {
 
@@ -82,7 +82,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return string The owner token.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public static function newOwner(): string {
 		$host = gethostname();
@@ -106,7 +106,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return int The effective cap.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
 	 */
 	public static function streamCap(?int $configured): int {
 		if ($configured === null) {
@@ -122,7 +122,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return int The ceiling.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
 	 */
 	public static function passCap(): int {
 		return (FlowRunWorker::BATCH * FlowConcurrency::DEFAULT_LIMIT);
@@ -142,7 +142,7 @@ class FlowPlaceClaims {
 	 *
 	 * @throws LogicException When called inside a transaction.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function claim(FiringClaim $firing, ClaimPass $pass): ?array {
 		if ($this->db->inTransaction() === true) {
@@ -187,7 +187,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return FlowClaim The template row, without a place.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	private static function template(FiringClaim $firing, string $owner): FlowClaim {
 		$template = new FlowClaim();
@@ -207,7 +207,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return array<int, string> The places, deduplicated and sorted.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	private static function normalised(array $places): array {
 		$places = array_values(array_unique(array_map('strval', $places)));
@@ -224,7 +224,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return bool True when the run may take no further claim.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
 	 */
 	private function runFull(string $runUuid, ?int $runCap): bool {
 		return $this->claims->countHeldForRun(runUuid: $runUuid) >= self::streamCap(configured: $runCap);
@@ -237,7 +237,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return bool True when the pass may take no further claim.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-intra-run-fan-out-must-be-bounded
 	 */
 	private function passFull(string $owner): bool {
 		return $this->claims->countHeldByOwner(owner: $owner) >= self::passCap();
@@ -253,7 +253,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return array<int, string>|null The claimed places, or null when refused.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	private function claimEach(FlowClaim $template, array $places): ?array {
 		$taken = [];
@@ -281,7 +281,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	private function logRefusal(FlowClaim $refused, array $places): void {
 		$this->logger->debug(
@@ -305,7 +305,7 @@ class FlowPlaceClaims {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function release(string $runUuid, array $places): void {
 		$this->claims->release(runUuid: $runUuid, places: $places);

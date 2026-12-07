@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
+use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -67,7 +69,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 	private ObjectCalendarFeedService $service;
 
 	/**
-	 * The arguments the last searchObjects() call carried.
+	 * The arguments the last searchObjectsPaginated() call carried.
 	 *
 	 * @var array<string, mixed>|null
 	 */
@@ -106,7 +108,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 			}
 		);
 
-		$this->objects->method('searchObjects')->willReturnCallback(
+		$this->objects->method('searchObjectsPaginated')->willReturnCallback(
 			function (
 				array $query = [],
 				bool $_rbac = true,
@@ -120,20 +122,20 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 					'views' => $options->views,
 				];
 
-				return $this->objectsToReturn;
+				return ['results' => $this->objectsToReturn];
 			}
 		);
 
 		$this->service = new ObjectCalendarFeedService(
 			new ObjectCalendarFeedSources(
-				$this->objects,
+				$this->objectsIn($this->objects),
 				$this->schemas,
 				$this->views,
 				$this->userManager
 			),
 			new ObjectCalendarFeedRendering(
 				$this->dateTimeZone,
-				$this->eventBuilder,
+				$this->builderIn($this->eventBuilder),
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
@@ -210,7 +212,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 		$this->assertNotNull($this->searchCall, 'The feed must go through the object search path.');
 		$this->assertTrue($this->searchCall['_rbac'], 'A feed that drops RBAC lists objects its holder may not read.');
 		$this->assertTrue($this->searchCall['_multitenancy']);
-		$this->assertSame(['schema' => '9'], $this->searchCall['query']['@self']);
+		$this->assertSame(['schema' => ['9']], $this->searchCall['query']['@self']);
 	}
 
 	public function testAFeedOverASavedViewCarriesTheViewsFilters(): void {
@@ -272,10 +274,74 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 		$this->assertStringNotContainsString('BEGIN:VEVENT', $body);
 	}
 
+	public function testAFeedWhoseRenderFailsAnswersNothing(): void {
+		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
+		$this->schemas->method('find')->willReturn($this->calendarSchema(['beslistermijn' => ['kind' => 'deadline']]));
+		$this->objectsToReturn = [$this->anObject()];
+		$this->eventBuilder->method('build')->willThrowException(new \RuntimeException('template broken'));
+
+		$this->assertNull($this->service->render(token: $this->token()), 'a failed render answers nothing, never half a calendar');
+	}
+
+	public function testASchemaWithoutATitleIsNamedOpenRegister(): void {
+		$schema = $this->calendarSchema(['beslistermijn' => ['kind' => 'deadline']]);
+		$schema->setTitle('   ');
+
+		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
+		$this->schemas->method('find')->willReturn($schema);
+		$this->objectsToReturn = [];
+
+		$body = $this->service->render(token: $this->token());
+
+		$this->assertStringContainsString('X-WR-CALNAME:OpenRegister', (string)$body);
+	}
+
+	public function testAViewObjectWhoseSchemaCannotBeReadAddsNoEvents(): void {
+		$view = new View();
+		$view->setUuid('view-uuid');
+		$view->setName('Mijn zaken');
+
+		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
+		$this->views->method('find')->willReturn($view);
+		$this->schemas->method('find')->willThrowException(new \RuntimeException('schema 9 gone'));
+		$this->objectsToReturn = [$this->anObject()];
+		$this->eventBuilder->expects($this->never())->method('build');
+
+		$body = $this->service->render(token: $this->token(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: 'view-uuid'));
+
+		$this->assertNotNull($body, 'the view still answers, its other objects would still show');
+		$this->assertStringNotContainsString('BEGIN:VEVENT', $body);
+		$this->assertStringContainsString('X-WR-CALNAME:Mijn zaken', $body);
+	}
+
 	public function testAScopeThatNoLongerExistsAnswersNothing(): void {
 		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
 		$this->schemas->method('find')->willThrowException(new \RuntimeException('gone'));
 
 		$this->assertNull($this->service->render(token: $this->token()));
 	}
+	/**
+	 * A container that answers the object service, as the DI container does on first use.
+	 *
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function objectsIn(ObjectOperationsInterface $objects): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
+		return $container;
+	}//end objectsIn()
+	/**
+	 * A container that answers the event builder, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventBuilder $builder The event builder.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function builderIn(ObjectDateEventBuilder $builder): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventBuilder::class)->willReturn($builder);
+		return $container;
+	}//end builderIn()
 }

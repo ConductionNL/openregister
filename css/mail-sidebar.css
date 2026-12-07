@@ -413,26 +413,40 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-connect
 }
 
 .or-connect-row__bar {
-	display: flex;
-	align-items: center;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: stretch;
 	gap: 8px;
 }
 
 .or-connect-row__bar .or-connect-row__field {
 	flex: 1 1 auto;
 	min-width: 0;
-	margin: 0;
+	margin: 0 !important;
 }
 
-/* The plus is exactly as tall as the field, whatever the theme sizes buttons at. */
-.or-connect-row__create {
+/* The plus is a square box as tall as the field, whatever the theme sizes
+   fields and buttons at: the bar stretches the box, and the button fills it
+   without adding height of its own. */
+.or-connect-row__bar .or-connect-row__create {
+	position: relative;
 	flex: none;
+	align-self: stretch;
+	aspect-ratio: 1;
+}
+
+.or-connect-row__bar .or-connect-row__create > * {
+	position: absolute;
+	inset: 0;
+	display: flex;
 }
 
 .or-connect-row__bar .or-connect-row__create :is(button, .button-vue) {
-	width: var(--default-clickable-area);
-	height: var(--default-clickable-area);
-	min-height: var(--default-clickable-area);
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
 }
 
 .or-connect-row__busy {

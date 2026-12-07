@@ -266,7 +266,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created grant.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function grant(ObjectEntity $object, string $type, string $shareWith, int $permissions = 1): array {
 		$request = new GrantRequest(type: $type, shareWith: $shareWith, terms: new GrantTerms(permissions: $permissions));
@@ -290,7 +290,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created grant.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array {
@@ -365,6 +365,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function createDated(IShare $share, ?DateTime $sharedAt): IShare {
 		$created = $this->shares->shareManager->createShare($share);
+		$this->shares->acceptance?->acceptFor(share: $created);
 		if ($sharedAt !== null && $this->shares->shareTimes !== null) {
 			$this->shares->shareTimes->stamp(shareId: (int)$created->getId(), moment: $sharedAt);
 			$created->setShareTime($sharedAt);
@@ -450,7 +451,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created link, including its token.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function createLink(ObjectEntity $object, LinkInvitation $invitation): array {
 		$created = $this->createProtectedShare(object: $object, invitation: $invitation);
@@ -488,7 +489,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created invitation.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function inviteByEmail(ObjectEntity $object, LinkInvitation $invitation): array {
 		if (filter_var(trim((string)$invitation->recipient), FILTER_VALIDATE_EMAIL) === false) {
@@ -579,7 +580,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return IShare The unsaved share.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function shareOnFolder(
 		ObjectEntity $object,
@@ -599,7 +600,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$sharer = $uid;
 		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
-			$ceiling = ($this->shares->holderCeiling ?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
+			$ceiling = ($this->shares->holderCeiling
+				?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
 			$sharer  = $ceiling->sharerFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
 		}
 
@@ -635,7 +637,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function revoke(ObjectEntity $object, string $shareId): void {
 		$admittedAs = $this->requireMayManageGrants(object: $object);
@@ -759,7 +761,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return string How the caller was admitted (GrantManageGuard::AS_OWNER or ::AS_HOLDER).
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function requireMayManageGrants(ObjectEntity $object, ?GrantedPrincipal $grantee = null): string {
 		$uid = $this->callerUid();

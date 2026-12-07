@@ -386,10 +386,11 @@ class IntegrationsCapabilityTest extends TestCase {
 	 * @param string      $uid      The reader.
 	 * @param string      $language The reader's language.
 	 * @param array<string, string> $apps The enabled apps and their versions.
+	 * @param bool        $appsFail Whether listing the enabled apps throws.
 	 *
 	 * @return IntegrationsCapability The capability.
 	 */
-	private function requestCapability(ICache $cache, string $uid='alice', string $language='nl', array $apps=['openregister' => '2.2.0']): IntegrationsCapability {
+	private function requestCapability(ICache $cache, string $uid='alice', string $language='nl', array $apps=['openregister' => '2.2.0'], bool $appsFail=false): IntegrationsCapability {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->setBuiltinLoader(
 			function () use ($registry): void {
@@ -400,7 +401,11 @@ class IntegrationsCapabilityTest extends TestCase {
 		);
 
 		$appManager = $this->appManager(enabledApps: array_keys($apps));
-		$appManager->method('getAppInstalledVersions')->willReturn($apps);
+		if ($appsFail === true) {
+			$appManager->method('getAppInstalledVersions')->willThrowException(new \RuntimeException('app table locked'));
+		} else {
+			$appManager->method('getAppInstalledVersions')->willReturn($apps);
+		}
 		$l10nFactory = $this->createMock(IFactory::class);
 		$l10nFactory->method('findLanguage')->willReturn($language);
 
@@ -452,6 +457,24 @@ class IntegrationsCapabilityTest extends TestCase {
 		$this->assertSame(4, $this->builds);
 		$this->assertTrue($withDeck['openregister']['integrations']['providers'][1]['available']);
 	}//end testAnotherReaderLanguageOrAppSetBuildsItsOwnRows()
+
+	/**
+	 * When the enabled apps cannot be read there is no safe cache key: every render builds its rows and stores none.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheEnabledAppsNothingIsCached(): void {
+		$store = [];
+		$cache = $this->memoryCache(store: $store);
+
+		$first  = $this->requestCapability(cache: $cache, appsFail: true)->getCapabilities();
+		$second = $this->requestCapability(cache: $cache, appsFail: true)->getCapabilities();
+
+		$this->assertSame(2, $this->builds);
+		$this->assertSame([], $store);
+		$this->assertSame($first, $second);
+		$this->assertSame(['files', 'deck'], $second['openregister']['integrations']['registered']);
+	}//end testWithoutTheEnabledAppsNothingIsCached()
 
 	/**
 	 * A cache entry that is not the expected shape is rebuilt, not trusted.

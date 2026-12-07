@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Notifications\Db;
 /**
  * The anchor fingerprint, the number of reminders sent from it, and the stop reason.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class ReminderProgress {
 
@@ -48,7 +48,7 @@ final class ReminderProgress {
 	 *
 	 * @return self|null The progress.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public static function fromState(?NotificationDedupeState $state): ?self {
 		if ($state === null) {

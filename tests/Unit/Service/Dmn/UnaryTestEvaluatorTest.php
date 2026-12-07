@@ -8,7 +8,7 @@
  * and malformed expressions.
  *
  * @category Tests
- * @package  Unit\Service\Dmn
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Dmn
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Dmn;
+namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Service\Dmn\DecisionEvaluationException;
 use OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator;

@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
@@ -131,6 +132,11 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetTasksTest extends ExampleSetTestCase {
 	protected function setUp(): void {
@@ -185,7 +191,7 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		$this->assertArrayNotHasKey('completedAt', $this->taskImports[1]['data']);
 		$done = $this->engineTasks['task-2'];
 		$this->assertSame('completed', $done->getState());
-		$this->assertSame(expected: '2026-09-30 10:00', actual: $this->local(moment: $done->getCompletedAt()));
+		$this->assertSame('2026-09-30 10:00', $this->local(moment: $done->getCompletedAt()));
 		$this->assertSame('esra.demir', $done->getCompletedBy());
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
@@ -218,16 +224,16 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$import = $this->taskImports[0];
-		$this->assertSame(expected: 'external', actual: $import['data']['performerType']);
-		$this->assertSame(expected: 'party:sanne.devries', actual: $import['data']['assignee']);
-		$this->assertSame(expected: ['upload' => ['required' => true, 'maxFiles' => 2]], actual: $import['data']['metadata']);
-		$this->assertArrayNotHasKey(key: 'uploadRules', array: $import['data']);
-		$this->assertSame(expected: 'alpha', actual: $import['actor'], message: 'the app raises the task, not the party');
+		$this->assertSame('external', $import['data']['performerType']);
+		$this->assertSame('party:sanne.devries', $import['data']['assignee']);
+		$this->assertSame(['upload' => ['required' => true, 'maxFiles' => 2]], $import['data']['metadata']);
+		$this->assertArrayNotHasKey('uploadRules', $import['data']);
+		$this->assertSame('alpha', $import['actor'], 'the app raises the task, not the party');
 	}
 
 	/**
@@ -250,12 +256,12 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: $checklist, actual: $this->taskImports[0]['data']['checklist']);
-		$this->assertSame(expected: 'high', actual: $this->taskImports[0]['data']['priority']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame($checklist, $this->taskImports[0]['data']['checklist']);
+		$this->assertSame('high', $this->taskImports[0]['data']['priority']);
 	}
 
 	/**
@@ -275,14 +281,14 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
-		$this->assertSame(expected: 'contract', actual: $this->taskImports[0]['data']['key']);
-		$this->assertSame(expected: $caseId, actual: $this->taskImports[0]['data']['organisation']);
-		$this->assertArrayNotHasKey(key: 'taskKey', array: $this->taskImports[0]['data']);
-		$this->assertSame(expected: 'example-set:alpha/gewoon', actual: $this->taskImports[1]['data']['key'], message: 'without taskKey the set names it');
+		$this->assertSame('contract', $this->taskImports[0]['data']['key']);
+		$this->assertSame($caseId, $this->taskImports[0]['data']['organisation']);
+		$this->assertArrayNotHasKey('taskKey', $this->taskImports[0]['data']);
+		$this->assertSame('example-set:alpha/gewoon', $this->taskImports[1]['data']['key'], 'without taskKey the set names it');
 	}//end testATaskKeepsTheKeyAndOrganisationItDeclares()
 
 	/**
@@ -302,13 +308,13 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$import = $this->taskImports[0]['data'];
-		$this->assertSame(expected: 'sanne.devries', actual: $import['requester']);
-		$this->assertSame(expected: '2026-10-22 17:00', actual: $this->local(moment: new \DateTime($import['expiresAt'])));
+		$this->assertSame('sanne.devries', $import['requester']);
+		$this->assertSame('2026-10-22 17:00', $this->local(moment: new \DateTime($import['expiresAt'])));
 	}//end testATaskKeepsItsRequesterAndExpiry()
 
 	/**
@@ -327,14 +333,14 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$at = $this->taskImports[0]['at'];
-		$this->assertInstanceOf(expected: \DateTime::class, actual: $at);
-		$this->assertSame(expected: '2026-10-11T14:20:00+00:00', actual: $at->setTimezone(new \DateTimeZone('UTC'))->format('c'));
-		$this->assertArrayNotHasKey(key: 'createdAt', array: $this->taskImports[0]['data']);
+		$this->assertInstanceOf(\DateTime::class, $at);
+		$this->assertSame('2026-10-11T14:20:00+00:00', $at->setTimezone(new \DateTimeZone('UTC'))->format('c'));
+		$this->assertArrayNotHasKey('createdAt', $this->taskImports[0]['data']);
 	}//end testATaskIsWrittenWithTheMomentItWasCreated()
 
 	/**
@@ -348,8 +354,8 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		$this->caseWithTasks(tasks: [['key' => 't', 'data' => ['title' => 'Taak', 'objectUuid' => '{{object:case-1.id}}']]]);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertNull(actual: $this->taskImports[0]['at']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertNull($this->taskImports[0]['at']);
 	}//end testATaskWithoutCreatedAtIsStampedByTheEngine()
 
 	public function testATaskThatDisappearedIsReportedMissing(): void {
@@ -380,18 +386,18 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['task-elsewhere'], actual: array_keys($this->engineTasks), message: 'no second task with the key');
-		$this->assertCount(expectedCount: 1, haystack: $this->taskImports);
-		$this->assertNotContains(needle: 'task alpha/t', haystack: $report['missing']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['task-elsewhere'], array_keys($this->engineTasks), 'no second task with the key');
+		$this->assertCount(1, $this->taskImports);
+		$this->assertNotContains('task alpha/t', $report['missing']);
 	}//end testARefreshAdoptsTheTaskThatHoldsTheKey()
 
 	/**
-	 * @dataProvider refusedTasks
 	 *
 	 * @param array<string, mixed> $data   The task's fields.
 	 * @param string               $reason A part of the refusal.
 	 */
+	#[DataProvider('refusedTasks')]
 	public function testACheckRefusesAFaultyTaskAndWritesNothing(array $data, string $reason): void {
 		$this->caseWithTasks([['key' => 'bad', 'data' => $data]]);
 

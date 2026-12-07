@@ -92,7 +92,7 @@ interface EndpointLogMapperInterface {
 	 *
 	 * @return int The number of logs.
 	 *
-	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
 	 */
 	public function countAll(): int;
 
@@ -103,7 +103,7 @@ interface EndpointLogMapperInterface {
 	 *
 	 * @return int The number of logs.
 	 *
-	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
 	 */
 	public function countByEndpoints(array $endpointIds): int;
 

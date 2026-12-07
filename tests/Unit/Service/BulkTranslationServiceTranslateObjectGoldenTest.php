@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\TranslationStores;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Service\ObjectTranslationRequest;
  * @uses \OCA\OpenRegister\Service\PropertyTranslation
  * @uses \OCA\OpenRegister\Service\TranslationStores
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
+ * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
  */
 class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 
@@ -128,9 +130,7 @@ class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testTranslateObjectGolden(array $s): void {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');

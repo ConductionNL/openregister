@@ -2930,7 +2930,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Service/Object/RelationHandler.php:985-988 resolves label/inverseLabel via RelationTypeResolver.php:192 on the uses/used rows (routes.php:1186-1187); shown as subname in ObjectDetails.vue:209 relationLabel; typed rows also via objectRelations routes.php:1211",
     "change": "relation-types-with-inverses",
-    "requirement": "openspec/changes/relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides"
+    "requirement": "openspec/changes/archive/2026-12-05-relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides"
    },
    "reachedOn": "/objects/:register/:schema/:id (Uses / Used by tabs)",
    "provider": "openregister",
@@ -3468,7 +3468,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/search/SearchIndex.vue:593 CnIndexPage with sortKey/sortOrder, @sort -> handleSort :337; column chooser src/sidebars/search/SearchSideBar.vue:1043 setSearchVisibleColumns; page src/manifest.json:141 id tables",
     "spec": "openspec/specs/zoeken-filteren",
-    "requirement": "openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md :: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)",
+    "requirement": "openspec/specs/zoeken-filteren/spec.md :: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)",
     "plan": "case-insensitive-ordering"
    },
    "reachedOn": "/tables",
@@ -3567,19 +3567,19 @@
    "area": "records",
    "name": "See records as cards on a board, grouped by a status field.",
    "source": "competitor-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-07-25-object-views-kanban-calendar with the renderer and API done: lib/Search/Db/View.php presentation column, lib/Search/Service/ViewService.php:210 validates it, GET /api/views/{id}/kanban appinfo/routes.php:1820 -> lib/Search/Controller/ViewsController.php:916, board drawn by src/views/search/SearchIndex.vue:730 CnObjectKanban when presentation.viewType is kanban (:229). No screen writes presentation: src/modals/view/EditView.vue and the save form in src/sidebars/search/SearchSideBar.vue carry no viewType.",
+    "evidence": "Saved through the sidebar's save form (src/sidebars/search/SearchSideBar.vue CnViewPresentationPicker, Board with Group by) and switched on the open view (src/views/search/ViewPresentationSwitch.vue); GET /api/views/{id}/kanban draws CnObjectKanban. Live e2e tests/e2e/ci/saved-view-presentation-picker.spec.ts 4/4 (5 Dec 2026, NC 34 + PostgreSQL 16).",
     "change": "saved-view-presentation-picker",
-    "readOn": "2026-10-07",
+    "spec": "openspec/specs/saved-search-views",
     "requirement": "openspec/specs/saved-search-views :: Kanban columns and cards (REQ-VIEW-KANBAN-02)"
    },
    "reachedOn": "/tables with a saved view whose presentation is kanban",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Archived without the user-facing half: a kanban view can only be made through POST/PUT /api/views with a presentation block. Missing: a view-type picker (table, kanban, calendar) with group-by field in the view editor. Delivered by object-views-kanban-calendar; the missing part is specified in saved-view-presentation-picker (spec round part 3, 2026-10-07).",
+   "note": "The view-type picker (table, board, calendar, gallery) is in the save form, the view editor and the open view's Presentation dialog (saved-view-presentation-picker).",
    "objects-api": "no",
    "directus": "yes",
    "strapi": "no",
@@ -3603,20 +3603,20 @@
    "area": "records",
    "name": "See records on a calendar by one of their dates.",
    "source": "competitor-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-07-25-object-views-kanban-calendar: GET /api/views/{id}/calendar appinfo/routes.php:1821 -> lib/Search/Controller/ViewsController.php:978, drawn by src/views/search/SearchIndex.vue:747 CnObjectCalendar when presentation.viewType is calendar. No screen writes presentation (src/modals/view/EditView.vue, src/sidebars/search/SearchSideBar.vue). ICS feed remains.",
+    "evidence": "Chosen in the save form or the open view's Presentation dialog (Calendar with Date field, optional End date field; src/views/search/ViewPresentationSwitch.vue); GET /api/views/{id}/calendar draws CnObjectCalendar. Live e2e tests/e2e/ci/saved-view-presentation-picker.spec.ts 4/4 (5 Dec 2026, NC 34 + PostgreSQL 16). The ICS feed is its own row.",
     "change": "saved-view-presentation-picker",
-    "readOn": "2026-10-07",
+    "spec": "openspec/specs/saved-search-views",
     "requirement": "openspec/specs/saved-search-views :: Calendar plots objects by a date field over a range (REQ-VIEW-CAL-04)",
     "plan": "platform-caldav-backend"
    },
    "reachedOn": "/tables with a saved view whose presentation is calendar",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Archived without the user-facing half: calendar views are only configurable through the views API. Missing: the view-type picker with date field and optional end-date field. Delivered by object-views-kanban-calendar; the missing part is specified in saved-view-presentation-picker (spec round part 3, 2026-10-07).",
+   "note": "The view-type picker with date field and optional end-date field is in the save form, the view editor and the open view's Presentation dialog (saved-view-presentation-picker).",
    "objects-api": "no",
    "directus": "yes",
    "strapi": "no",
@@ -3710,19 +3710,21 @@
    "area": "records",
    "name": "Select many records and change, delete or export them in one action.",
    "source": "competitor-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "building",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Mass delete and mass copy on /tables: src/views/search/SearchIndex.vue:626 showMassDelete, :420 handleMassDelete; export disabled :620 showMassExport=false. Mass change only via API bulk#save appinfo/routes.php:1282 and bulk-jobs :1292 (committed from /operations).",
+    "evidence": "Tables page selection strip: Change a field and Run a step as one previewed bulk job (src/views/search/SearchIndex.vue bulkEdit/bulkTransitions/listQuery, CnIndexPage + CnBulkEditDialog), Select all N matching sends the page query, Export as job openregister:export-selection (lib/BulkAction/ExportSelectionAction.php) to one CSV under Exports/, mass delete and copy; a job left running links to /operations; outcome report download. Live e2e tests/e2e/ci/tables-bulk-jobs.spec.ts 2 passed (5 Dec 2026, NC 34 + PostgreSQL 16).",
+
     "change": "tables-bulk-jobs-and-file-search",
     "readOn": "2026-10-07",
-    "requirement": "openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs :: The Tables page runs bulk actions as jobs"
+    "requirement": "openspec/specs/bulk-action-jobs :: The Tables page runs bulk actions as jobs"
    },
-   "reachedOn": "/tables (delete, copy); API only for bulk change/export",
+   "reachedOn": "/tables (selection strip: Change a field, Run a step, Export, Copy, Delete)",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Bulk export is switched off in the records table. Delivered by bulk-action-jobs; the missing part is specified in tables-bulk-jobs-and-file-search (spec round part 3, 2026-10-07).",
+   "note": "Built by tables-bulk-jobs-and-file-search on top of bulk-action-jobs (5 Dec 2026).",
+
    "objects-api": "partial",
    "directus": "yes",
    "strapi": "partial",
@@ -4018,20 +4020,20 @@
    "dossiqRows": [
     "2.19"
    ],
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-favourites-and-recent, backend only: PUT/DELETE .../favourite appinfo/routes.php:183,189 -> lib/Controller/ObjectFavouriteController.php; views registered on the audit trail through lib/Service/Interaction/ReadHistoryService.php registerAuditRead (read-history-on-audit-trail, replaced recordObjectView); _favourite/_recent lenses in lib/Service/Object/SearchQueryHandler.php:88. No page in openregister src/ or in nextcloud-vue development calls it (git grep on 2026-10-07).",
+    "evidence": "Folded into following (merge-follow-and-favourites): the records table (/tables, src/views/search/SearchIndex.vue) draws a follow toggle per row (CnIndexPage showFollowColumn) and the Following and Recent tabs (personalLenses -> _watching / _recent, src/views/search/personalLensQuery.js); Recent reads the audit trail's reads. e2e tests/e2e/ci/record-star-follow-and-unread.spec.ts 5 passed on NC 34 + PostgreSQL 16, 2026-12-05.",
     "change": "record-star-follow-and-unread-on-screen",
-    "readOn": "2026-10-07",
+    "readOn": "2026-12-05",
     "requirement": [
      "openspec/specs/object-interactions :: A user can star an object without changing it",
      "openspec/specs/object-interactions :: Favourites and recent are lenses on the object query",
-     "openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md :: The Tables page filters on following and recent"
+     "openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md :: The Tables page filters on following and recent"
     ]
    },
-   "reachedOn": "API only: PUT /api/objects/{r}/{s}/{id}/favourite, GET /api/objects?_favourite / _recent",
+   "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",
    "provider": "openregister",
    "providerHow": "read-from-code",
    "objects-api": "no",
@@ -4047,7 +4049,7 @@
     "nocodb": "source read at 2026.09.0, not driven: bookmarks cover bases, tables, views, documents, dashboards, workflows, scripts, not records (docs https://nocodb.com/docs/product/bases/bookmarks, Enterprise only per https://nocodb.com/docs/product/account-settings/cloud-enterprise-edition/community-vs-paid-editions); nocodb:packages/nc-gui/lang/en.json:2258 Recent Views lists views, not records; searched \"favourite|favorite\" in nc-gui/components: no record favourites",
     "pocketbase": "source read at v0.40.4, not driven: only collections can be pinned, per browser: pocketbase:ui/src/collections/collectionsSidebar.js:1 pbPinnedCollections in localStorage; searched \"favourite|favorite|recent\" in ui/src/records: none"
    },
-   "note": "Archived without the user-facing half. Missing: a star on the record page and list, and a recent and favourites list. Delivered by favourites-and-recent; the missing part is specified in record-star-follow-and-unread-on-screen (spec round part 3, 2026-10-07).",
+   "note": "Built by record-star-follow-and-unread-on-screen (2026-12-05): the user-facing half is on the records table and the record page.",
    "screen": {
     "canvas": "design-system",
     "board": [
@@ -4061,19 +4063,19 @@
    "area": "records",
    "name": "Follow a record and be notified when it changes.",
    "source": "own-code-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-object-watchers, backend only: PUT/DELETE .../watch appinfo/routes.php:142 -> lib/Notifications/Controller/ObjectWatchersController.php:98,129; watchers list :160; notify when a schema rule names {\"watchers\": true} lib/Notifications/Service/Notification/NotificationRecipientResolver.php:160; _watching lens lib/Service/Object/SearchQueryHandler.php:197. No page in openregister src/ or in nextcloud-vue development calls it (git grep on 2026-10-07).",
+    "evidence": "Record page follow button (CnFollowToggle on the object detail) and a follow toggle per row in the records table (/tables, SearchIndex.vue showFollowColumn), the Following tab lists followed records (_watching), the bell switches notifications off while still following. e2e tests/e2e/ci/record-star-follow-and-unread.spec.ts 5 passed on NC 34 + PostgreSQL 16, 2026-12-05.",
     "change": "record-star-follow-and-unread-on-screen",
-    "readOn": "2026-10-07",
+    "readOn": "2026-12-05",
     "requirement": "openspec/specs/object-interactions :: A user can watch an object they may read"
    },
-   "reachedOn": "API only: PUT /api/objects/{r}/{s}/{id}/watch",
+   "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Archived without the user-facing half. Missing: a follow button on the record page. Following alone notifies nobody unless the schema's notification rule lists watchers. Delivered by object-watchers; the missing part is specified in record-star-follow-and-unread-on-screen (spec round part 3, 2026-10-07).",
+   "note": "Built by record-star-follow-and-unread-on-screen (2026-12-05): the user-facing half is on the records table and the record page.",
    "objects-api": "no",
    "directus": "no",
    "strapi": "no",
@@ -4103,7 +4105,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "API: PUT/GET .../presence appinfo/routes.php:1233-1235 -> lib/Controller/ObjectsController.php:5284 presenceBeat, :5368 presenceList. git grep presence in src: no heartbeat or avatar display.",
     "change": "object-presence",
-    "requirement": "openspec/changes/object-presence/specs/realtime-updates :: An object knows who has it open"
+    "requirement": "openspec/changes/archive/2026-12-05-object-presence/specs/realtime-updates :: An object knows who has it open"
    },
    "reachedOn": "API only: GET /api/objects/{r}/{s}/{id}/presence",
    "provider": "openregister",
@@ -4295,16 +4297,16 @@
    "area": "records",
    "name": "See which records are new or changed since you last looked.",
    "source": "own-code-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-object-read-state, backend only: GET/PUT/DELETE .../read-state appinfo/routes.php:205-217 -> lib/Controller/ObjectReadStateController.php:96,142,194; _unread lens lib/Service/Object/SearchQueryHandler.php:254. No page in openregister src/ or in nextcloud-vue development calls it (git grep on 2026-10-07).",
+    "evidence": "Records table (/tables, SearchIndex.vue) draws unread rows bold (showUnreadRows) and an Unread tab (_unread); opening a record marks it read (PUT .../read-state), Mark as unread on the record page brings it back (DELETE .../read-state). e2e tests/e2e/ci/record-star-follow-and-unread.spec.ts 5 passed on NC 34 + PostgreSQL 16, 2026-12-05.",
     "change": "record-star-follow-and-unread-on-screen",
-    "readOn": "2026-10-07",
+    "readOn": "2026-12-05",
     "requirement": "openspec/specs/object-read-state :: Unread is a filter and a badge, resolved in the query (REQ-ORS-002)"
    },
-   "reachedOn": "API only: GET /api/objects/{r}/{s}?_unread=true",
+   "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",
    "provider": "openregister",
    "providerHow": "read-from-code",
    "objects-api": "no",
@@ -4320,7 +4322,7 @@
     "nocodb": "source read at 2026.09.0, not driven: nocodb:packages/nc-gui/lang/en.json:718 'Unread' belongs to the notification centre (notifications.controller.ts:133 mark-all-read); searched \"lastSeen|last_viewed|unread\" in packages/nocodb/src/models: no per-record unread state",
     "pocketbase": "source read at v0.40.4, not driven: searched \"unread|seen|last visit\" in ui/src and core: none"
    },
-   "note": "Archived without the user-facing half. Missing: an unread marker in lists and a mark-as-read action on the record page. Delivered by object-read-state; the missing part is specified in record-star-follow-and-unread-on-screen (spec round part 3, 2026-10-07).",
+   "note": "Built by record-star-follow-and-unread-on-screen (2026-12-05): the user-facing half is on the records table and the record page.",
    "screen": {
     "canvas": "design-system",
     "board": [
@@ -4340,7 +4342,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Controller/ObjectsController.php:1402 index, :3250 create, :3587 update, :4200 destroy; routes appinfo/routes.php:1164-1180 (/api/objects/{register}/{schema}[/{id}]), per-schema table generated from type",
     "spec": "openspec/specs/objects-crud",
-    "requirement": "openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md :: Every schema is served as a REST collection (REQ-RAT-001)"
+    "requirement": "openspec/specs/objects-crud/spec.md :: Every schema is served as a REST collection (REQ-RAT-001)"
    },
    "reachedOn": "/objects (ObjectsIndex) + API /api/objects/{register}/{schema}",
    "provider": "openregister",
@@ -4442,7 +4444,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "GraphiQL explorer lib/Search/Controller/GraphQLController.php:155 route appinfo/routes.php:1991 lets you run queries; REST docs open in external read-only Redoc (src/components/cards/RegisterSchemaCard.vue:910). No REST try-it, no generated code samples",
     "change": "api-explorer-in-the-app",
-    "requirement": "openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
+    "requirement": "openspec/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
    },
    "reachedOn": "/api/graphql/explorer (not linked from any src page); /registers -> external Redoc",
    "provider": "openregister",
@@ -4771,8 +4773,8 @@
     "evidence": "Nextcloud app passwords give an outside system its own credential with the user's full rights. OR's scoped path is dead: AuthorizationService.php:257 authorizeJwt / :506 authorizeApiKey have no caller in lib/, so TokenGrantSource::bindFromConsumer (only called at :376) never runs; Consumers CRUD route appinfo/routes.php:13",
     "change": "scoped-api-tokens",
     "requirement": [
-     "openspec/changes/scoped-api-tokens/specs/auth-system/spec.md :: A token or Consumer may carry a grant narrower than its user",
-     "openspec/changes/scoped-api-tokens/specs/auth-system/spec.md :: A token carries a required end date and is warned before it lapses (REQ-SAT-003)"
+     "openspec/specs/auth-system/spec.md :: A token or Consumer may carry a grant narrower than its user",
+     "openspec/specs/auth-system/spec.md :: A token carries a required end date and is warned before it lapses (REQ-SAT-003)"
     ],
     "plan": "scoped-api-tokens-machine-callers"
    },
@@ -5072,13 +5074,12 @@
     "4.17",
     "9.6"
    ],
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "building",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Nextcloud top-bar search finds the owning record by file text: lib/Search/ObjectsProvider.php:519 passes _content_search; lib/Service/Object/QueryHandler.php:556 widens to chunk hits mapped to the owning object; lib/Service/Object/ContentSearchHandler.php caps candidates at 50 and carries no chunk text (unified-search-file-content). The Tables page search (src/views/search/SearchIndex.vue) never passes _content_search. Needs extraction configured.",
+    "evidence": "Tables page switch \"Also search inside files\" (CnIndexPage searchInFiles, src/views/search/SearchIndex.vue handleContentSearch sends _content_search) answers rows that entered through a file chunk with @self.matchedFile (lib/Service/Object/ContentSearchHandler.php), shown as the file name on the row. Live e2e tests/e2e/ci/tables-search-in-files.spec.ts (5 Dec 2026, NC 34 + PostgreSQL 16).",
     "change": "tables-bulk-jobs-and-file-search",
-    "readOn": "2026-10-07",
     "requirement": "openspec/specs/zoeken-filteren :: Chunk hits are mapped back to their owning object (ZKN-CONTENT-002)",
     "plan": [
      "search-file-text-and-vector-facade",
@@ -5787,8 +5788,8 @@
     "state": "built",
     "owner": "ConductionNL/openregister",
     "evidence": "No SSO code in OpenRegister: grep saml/oidc/sso in lib/ and lib/Settings/connections.json found nothing. Sign-in is Nextcloud's (user_oidc / user_saml apps).",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Sign-in is the Nextcloud sign-in (REQ-PPC-001)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Sign-in is the Nextcloud sign-in (REQ-PPC-001)"
    },
    "reachedOn": "Nextcloud login",
    "provider": "nextcloud",
@@ -7060,8 +7061,8 @@
     "state": "built",
     "owner": "ConductionNL/openregister",
     "evidence": "OpenRegister writes attachments through Nextcloud IRootFolder lib/Service/File/FolderManagementHandler.php:103, so S3 primary storage or external mounts configured in Nextcloud apply; no OpenRegister-specific S3 setting (searched lib/Settings/connections.json, lib/Service/File for s3/objectstore).",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Files are written through Nextcloud's storage layer (REQ-PPC-006)",
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Files are written through Nextcloud's storage layer (REQ-PPC-006)",
     "plan": "register-document-store"
    },
    "reachedOn": "Nextcloud admin storage configuration",
@@ -7760,7 +7761,7 @@
     "change": "export-pdf-house-style",
     "requirement": [
      "openspec/specs/export-pdf-format :: The system MUST support PDF export of register/schema object lists",
-     "openspec/changes/export-pdf-house-style/specs/export-pdf-format :: A single record exports as a PDF"
+     "openspec/changes/archive/2026-12-05-export-pdf-house-style/specs/export-pdf-format :: A single record exports as a PDF"
     ]
    },
    "reachedOn": "API only: GET /api/registers/{id}/export?format=pdf",
@@ -7818,11 +7819,11 @@
    "area": "exchange",
    "name": "Let an app add its own harvest protocol and run its harvests as scheduled flows.",
    "source": "spec-round-2026-10-07",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Read on development 26ff809cfb. The pipeline exists: lib/Service/Sync/HarvestPipelineService.php run() gather, fetch, import with MappingService and SyncConflictResolver; Source and SyncRecord in lib/Db/. Closed to apps: SourceFetcherRegistry is filled in lib/AppInfo/Application.php:919-922 with RestApiSourceFetcher only, and scheduling is the TimedJob lib/BackgroundJob/SyncDataJob.php, outside the flow engine. No conflict reasons, shadowed or rejected states, resolution API, protected fields or tombstones.",
+    "evidence": "Read on main 2026-12-05 (or-11). An app adds a source type by listening to lib/Service/Sync/RegisterSourceFetchersEvent (SourceFetcherRegistry, duplicate type refused; lib/Listener/SourceFetcherRegistrationListener.php); GET /api/sources/types lists them (appinfo/routes.php sources#types); a harvest runs as a flow through SourceHarvestFlow and SyncScheduleService; conflicts carry reasons and a resolution API (SyncConflictResolver, routes after appinfo/routes.php:296); tombstones after a complete run (HarvestTombstonePass). Guide: docs/development/harvest-protocols.md.",
     "change": "app-harvest-fetchers-and-flow-node",
     "readOn": "2026-10-07",
     "requirement": "openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting :: An app registers a fetcher for its own source type (REQ-HAF-001)",
@@ -8607,8 +8608,8 @@
     "state": "built",
     "owner": "ConductionNL/openregister",
     "evidence": "appinfo/info.xml:4 app id openregister, packaged as a Nextcloud app store app; runs on the Nextcloud database with no extra service (optional LLM, anonymiser and e-Depot connections listed in lib/Settings/connections.json)",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: The app installs from the app store with nothing else to run (REQ-PPC-007)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: The app installs from the app store with nothing else to run (REQ-PPC-007)"
    },
    "reachedOn": "Nextcloud app store",
    "provider": "openregister",
@@ -8717,8 +8718,8 @@
     "state": "built",
     "owner": "ConductionNL/openregister",
     "evidence": "l10n/nl.json carries 3275 translated strings; UI strings go through t('openregister', ...) e.g. src/views/dashboard/DashboardIndex.vue:49",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Every interface string is translatable (REQ-PPC-008)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Every interface string is translatable (REQ-PPC-008)"
    },
    "reachedOn": "every page",
    "provider": "openregister",
@@ -8754,7 +8755,7 @@
     "change": "configuration-as-a-deployment",
     "requirement": [
      "openspec/specs/environment-otap :: Configuration promotion MUST transfer settings between OTAP environments",
-     "openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md :: A deployment applies a draft set as one named unit, and a rollback is a deployment (REQ-CAD-002)"
+     "openspec/specs/configuration-deployment/spec.md :: A deployment applies a draft set as one named unit, and a rollback is a deployment (REQ-CAD-002)"
     ]
    },
    "reachedOn": "API only: /api/configuration/draft-sets",
@@ -8856,7 +8857,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "subsystems switch on or off in admin settings, e.g. src/views/settings/sections/MultitenancyConfiguration.vue:47 and RbacConfiguration.vue:44; no general per-feature toggle (grep -i 'feature flag|featureToggle' in lib/Service/SettingsService.php and appinfo/routes.php finds none)",
     "change": "feature-toggle-surface",
-    "requirement": "openspec/changes/feature-toggle-surface/specs/apphost-settings-plane :: An app declares feature toggles and the plane administers them",
+    "requirement": "openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane :: An app declares feature toggles and the plane administers them",
     "plan": "apphost-settings-plane"
    },
    "reachedOn": "/settings/admin/openregister",
@@ -9252,8 +9253,8 @@
     "state": "built",
     "owner": "nextcloud/server",
     "evidence": "nextcloud/server apps/user_ldap (LDAP and Active Directory user and group backend, admin setting LDAP/AD integration); Open Register has no own login and resolves every user through Nextcloud's IUserSession, so LDAP accounts sign in to it unchanged",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Accounts and groups come from Nextcloud user backends (REQ-PPC-002)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Accounts and groups come from Nextcloud user backends (REQ-PPC-002)"
    },
    "reachedOn": "Nextcloud login page, configured under admin settings LDAP/AD integration",
    "provider": "nextcloud",
@@ -9331,7 +9332,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/search/SearchIndex.vue:398 opens src/modals/object/CopyObject.vue to start a record from a copy of an existing one; schema property defaults fill a new record lib/Service/Object/SaveObject.php:1544; src/views/templates/TemplatesIndex.vue:63 'Templates are coming soon' is about document templates and calls no route",
     "change": "records-saved-templates",
-    "requirement": "openspec/changes/records-saved-templates/specs/record-templates :: A new record can start from a template"
+    "requirement": "openspec/changes/archive/2026-12-05-records-saved-templates/specs/record-templates :: A new record can start from a template"
    },
    "reachedOn": "search page, copy action on a record",
    "provider": "openregister",
@@ -9367,8 +9368,8 @@
     "state": "built",
     "owner": "nextcloud/server",
     "evidence": "nextcloud/server apps/settings/lib/Settings/Personal/Security/Authtokens.php 'Devices and sessions' in personal security settings; apps/settings/appinfo/routes.php:16 AuthSettings#destroy revokes a session, :17 wipe a device; Open Register's own /api/user/me/tokens (appinfo/routes.php:1907, lib/Service/UserService.php:1317) lists only its API tokens, not sessions",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Sessions are Nextcloud sessions (REQ-PPC-003)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Sessions are Nextcloud sessions (REQ-PPC-003)"
    },
    "reachedOn": "Nextcloud personal settings, Security, Devices and sessions",
    "provider": "nextcloud",
@@ -9495,7 +9496,7 @@
    "reachedOn": "audit trail page (/api/audit-trails) for leaf app settings, feature toggles and Open Register's own RBAC, multitenancy, organisation, object, retention and archival settings",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Open Register's own access control, multitenancy and retention settings write an audit row since #4060 (2026-09-27); schema or register edits, the LLM, file and search settings, and role changes (Nextcloud logs those to a file) still leave no row, so the rating stays partial. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/history-schema-and-settings-edits-audited. The built half stays as the evidence describes; the change covers the missing half. The LLM, file and search settings part is task 1.3 of the open change settings-change-audit, whose handlers still bypass OwnSettingsChangeRecorder.",
+   "note": "Open Register's own access control, multitenancy and retention settings write an audit row since #4060 (2026-09-27); schema or register edits, the LLM, file and search settings, and role changes (Nextcloud logs those to a file) still leave no row, so the rating stays partial. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited. The built half stays as the evidence describes; the change covers the missing half. The LLM, file and search settings part is task 1.3 of the open change settings-change-audit, whose handlers still bypass OwnSettingsChangeRecorder.",
    "objects-api": "partial",
    "directus": "yes",
    "strapi": "partial",
@@ -9670,8 +9671,8 @@
     "state": "built",
     "owner": "nextcloud/server",
     "evidence": "nextcloud/server core/Controller/WebAuthnController.php:29 passwordless WebAuthn login, lib/private/Authentication/Login/WebAuthnChain.php:12; devices registered under apps/settings/lib/Settings/Personal/Security/WebAuthn.php; Open Register uses the Nextcloud session, so a passkey sign-in reaches it",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: A second factor the instance enforces is never skipped (REQ-PPC-004)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: A second factor the instance enforces is never skipped (REQ-PPC-004)"
    },
    "reachedOn": "Nextcloud login page, passkeys added in personal settings, Security",
    "provider": "nextcloud",
@@ -9708,7 +9709,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Service/Object/ValidateObject.php:2144 generateErrorMessage builds fixed English strings such as :2186 'The required property ({property}) is missing'; grep errorMessage or x-error in ValidateObject.php and lib/Service/Schemas/PropertyValidatorHandler.php: no schema key for a custom message",
     "change": "modelling-validation-messages",
-    "requirement": "openspec/changes/modelling-validation-messages/specs/schema-validation-messages :: A failed rule returns the declared message in the request language"
+    "requirement": "openspec/changes/archive/2026-12-05-modelling-validation-messages/specs/schema-validation-messages :: A failed rule returns the declared message in the request language"
    },
    "reachedOn": "nothing",
    "provider": "openregister",
@@ -9818,8 +9819,8 @@
     "state": "built",
     "owner": "nextcloud/server",
     "evidence": "nextcloud/server apps/settings/lib/Mailer/NewUserMailHelper.php:54 the welcome and set-password mail uses getUserLanguage($user); the password reset mail (core/Controller/LostController.php:66 IL10N) is sent in the language of the reset request; Open Register's own notification mail resolves the recipient's locale per user, lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php:685 resolveUserLocale",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Mail goes out in the recipient's language (REQ-PPC-009)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Mail goes out in the recipient's language (REQ-PPC-009)"
    },
    "reachedOn": "Nextcloud account mails; Open Register notifications per recipient",
    "provider": "nextcloud",
@@ -9935,8 +9936,8 @@
     "state": "built",
     "owner": "nextcloud/server",
     "evidence": "nextcloud/server lib/private/Security/Ip/RemoteAddress.php:19 config allowed_admin_ranges; lib/private/AppFramework/Middleware/Security/SecurityMiddleware.php:162 refuses admin-only controller methods from other addresses; lib/private/Group/Manager.php:325 isAdmin answers false outside the ranges, which also covers Open Register's in-method admin checks",
-    "change": "platform-provided-capabilities",
-    "requirement": "openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md :: Administrator rights pass Nextcloud's admin network check (REQ-PPC-005)"
+    "spec": "openspec/specs/platform-provided-capabilities",
+    "requirement": "openspec/specs/platform-provided-capabilities :: Administrator rights pass Nextcloud's admin network check (REQ-PPC-005)"
    },
    "reachedOn": "Nextcloud config.php allowed_admin_ranges, applied to every Open Register admin route",
    "provider": "nextcloud",
@@ -10225,7 +10226,7 @@
     "spec": "openspec/specs/flow-business-timers",
     "requirement": [
      "openspec/specs/flow-business-timers :: The calendar knows when the working day opens, and the calculator can measure elapsed working time",
-     "openspec/changes/working-calendar-admin/specs/flow-business-timers :: The objects API is the public API of the calendar"
+     "openspec/changes/archive/2026-12-05-working-calendar-admin/specs/flow-business-timers :: The objects API is the public API of the calendar"
     ],
     "plan": [
      "calendar-time-zone",
@@ -10266,8 +10267,8 @@
     "evidence": "no confidentiality field on a record type: lib/Db/Schema.php and lib/Db/Register.php carry none (Register.php:253 'classification' is the register type); confidentiality exists per record, read under three spellings by lib/Controller/FederationController.php:84-100 to keep non-public records out of federation shares",
     "change": "modelling-type-catalogue-metadata",
     "requirement": [
-     "openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata :: A schema carries a data classification",
-     "openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata :: Schemas can be listed by classification"
+     "openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/specs/schema-catalogue-metadata :: A schema carries a data classification",
+     "openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/specs/schema-catalogue-metadata :: Schemas can be listed by classification"
     ],
     "plan": [
      "classification-clearance-on-an-object",
@@ -10277,7 +10278,7 @@
    "reachedOn": "nothing",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "a per-record confidentiality value (ZGW vertrouwelijkheidaanduiding) is honoured by federation, but types cannot be labelled or listed by level built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/modelling-type-catalogue-metadata.",
+   "note": "a per-record confidentiality value (ZGW vertrouwelijkheidaanduiding) is honoured by federation, but types cannot be labelled or listed by level built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata.",
    "objects-api": "yes",
    "directus": "no",
    "strapi": "no",
@@ -10380,12 +10381,12 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Db/Schema.php:161 description, :168 version, :255 owner, :269 organisation, :445 linked contact ids; the same on lib/Db/Register.php:137, :186, :200, :308; no contact role, source system, update frequency or documentation url field; served by appinfo/routes.php GET /api/schemas/{id} and edited in src/modals/schema/EditSchema.vue",
     "change": "modelling-type-catalogue-metadata",
-    "requirement": "openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata :: A schema carries catalogue metadata"
+    "requirement": "openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/specs/schema-catalogue-metadata :: A schema carries catalogue metadata"
    },
    "reachedOn": "schema edit modal and API only: GET /api/schemas/{id}",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "owner, organisation and description exist; the catalogue fields a data catalogue needs (source system, update frequency, contact person as a role) do not built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/modelling-type-catalogue-metadata. The built half stays as the evidence describes; the change covers the missing half.",
+   "note": "owner, organisation and description exist; the catalogue fields a data catalogue needs (source system, update frequency, contact person as a role) do not built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata. The built half stays as the evidence describes; the change covers the missing half.",
    "objects-api": "yes",
    "directus": "partial",
    "strapi": "partial",
@@ -10614,13 +10615,13 @@
    "source": "spec-round-2026-10-07",
    "openregister": "partial",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Read on development e3c2954612. A changed-since read works: _updated is an @self metadata filter column (lib/Db/MagicMapper/MagicSearchHandler.php:146) with gte among the operators (:94), and _includeDeleted=true returns soft-deleted rows (:483). Deletions are the gap: the soft delete in lib/Service/Object/DeleteObject.php:334-361 writes the deleted block but never sets updated, GET /api/deleted (DeletedController::index) reads only limit and offset, and a destroyed object leaves only a per-object audit-trail destruction entry.",
+    "evidence": "Built by change incremental-sync-for-api-consumers (tasks 1-4 ticked, 14 Nov 2026), checked live on main 1c749a2d (Nextcloud 34, PostgreSQL 16) on 5 Dec 2026: GET /api/objects/{register}/{schema} with @self[updated][gte] and _includeDeleted=true answers the changed rows with syncWatermark, and GET /api/deleted?register=&deletedSince= answers 200 with syncWatermark (lib/Controller/Support/SyncWatermark.php, lib/Controller/DeletedController.php); recipe in docs/api/incremental-sync.md. Before: Read on development e3c2954612. A changed-since read works: _updated is an @self metadata filter column (lib/Db/MagicMapper/MagicSearchHandler.php:146) with gte among the operators (:94), and _includeDeleted=true returns soft-deleted rows (:483). Deletions are the gap: the soft delete in lib/Service/Object/DeleteObject.php:334-361 writes the deleted block but never sets updated, GET /api/deleted (DeletedController::index) reads only limit and offset, and a destroyed object leaves only a per-object audit-trail destruction entry.",
     "change": "incremental-sync-for-api-consumers",
     "requirement": [
-     "openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync :: The deleted list filters by register, schema and deletion time (REQ-SYNC-002)",
-     "openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync :: List responses carry a server-side sync watermark (REQ-SYNC-004)"
+     "openspec/changes/archive/2026-12-05-incremental-sync-for-api-consumers/specs/incremental-sync :: The deleted list filters by register, schema and deletion time (REQ-SYNC-002)",
+     "openspec/changes/archive/2026-12-05-incremental-sync-for-api-consumers/specs/incremental-sync :: List responses carry a server-side sync watermark (REQ-SYNC-004)"
     ]
    },
    "reachedOn": "API only: GET /api/objects/{register}/{schema} and GET /api/deleted",
@@ -10651,10 +10652,10 @@
     "change": "survey-object",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-001 A survey is its own object with its own questions",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-002 An invitation is answerable without an account",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-003 The answers are an object linked to the subject",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-006 Answers export as rows"
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-001 A survey is its own object with its own questions",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-002 An invitation is answerable without an account",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-003 The answers are an object linked to the subject",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-006 Answers export as rows"
     ]
    },
    "reachedOn": "Not reached yet: a record page section and an account-free answer page once built",
@@ -10686,7 +10687,7 @@
     "readOn": "2026-11-12",
     "requirement": [
      "openspec/changes/anonymisation-placeholder-id-scope/specs/pdf-anonymisation :: Replacement output MUST use identifiable placeholders, not pure redaction",
-     "openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen :: A reviewer's decision is changed only by that reviewer or a supervisor (REQ-ROD-001)"
+     "openspec/specs/entity-relation-grondslagen :: A reviewer's decision is changed only by that reviewer or a supervisor (REQ-ROD-001)"
     ],
     "plan": [
      "anonymisation-image-seam",
@@ -10725,7 +10726,7 @@
     "change": "redaction-release-safeguards",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RRS-001, carried from filinq REQ-RWB-01)",
+     "openspec/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RRS-001, carried from filinq REQ-RWB-01)",
      "openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure :: Every detection backend reports what it is built from (REQ-ADI-001)"
     ],
     "plan": [
@@ -10762,7 +10763,7 @@
     "readOn": "2026-11-12",
     "requirement": [
      "openspec/changes/cross-app-semantic-references/specs/semantic-schema-references :: A property can reference a semantic type",
-     "openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
+     "openspec/changes/archive/2026-12-05-semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
     ],
     "plan": [
      "semantic-object-handoff-engine",
@@ -10866,10 +10867,10 @@
     "change": "object-actions-declared-and-run",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/object-actions-declared-and-run/specs/object-actions :: The actions a user may run on an object are listed in one place",
-     "openspec/changes/records-bulk-transition/specs/object-lifecycle :: A bulk job can move selected records through one lifecycle action",
-     "openspec/changes/object-actions-declared-and-run/specs/object-actions :: Running an action validates inputs, checks the right and the precondition, then executes its body",
-     "openspec/changes/object-actions-declared-and-run/specs/object-actions :: Selections run per object, and large selections become a bulk job"
+     "openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions :: The actions a user may run on an object are listed in one place",
+     "openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle :: A bulk job can move selected records through one lifecycle action",
+     "openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions :: Running an action validates inputs, checks the right and the precondition, then executes its body",
+     "openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions :: Selections run per object, and large selections become a bulk job"
     ],
     "plan": [
      "fk-graph-lifecycle-transitions",
@@ -10907,9 +10908,9 @@
     "change": "object-archive-state",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: An object can be archived and restored (REQ-OAS-001)",
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: Archived objects leave the working views and search (REQ-OAS-003)",
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: An archived object refuses writes to its data (REQ-OAS-002)"
+     "openspec/specs/object-lifecycle :: An object can be archived and restored (REQ-OAS-001)",
+     "openspec/specs/object-lifecycle :: Archived objects leave the working views and search (REQ-OAS-003)",
+     "openspec/specs/object-lifecycle :: An archived object refuses writes to its data (REQ-OAS-002)"
     ]
    },
    "reachedOn": "/objects/:register/:schema/:id (actions menu)",

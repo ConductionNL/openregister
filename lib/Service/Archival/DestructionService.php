@@ -448,7 +448,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return array<string, mixed> The list, with decided-against entries withheld.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function withholdDecidedEntries(array $destructionList): array {
 		$entries = ($destructionList['objects'] ?? []);

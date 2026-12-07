@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * time is midnight there) and hand it back to {@see BusinessTimeInterface::add()}.
  * Implemented by \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 interface BusinessCalendarInterface {
 

@@ -42,6 +42,7 @@ use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use InvalidArgumentException;
 
 /**
  * Handles cryptographic hash chaining for audit trail entries.
@@ -907,11 +908,11 @@ class AuditHashService implements
 	 */
 	public function resealFrom(int $fromId): array {
 		if ($fromId < 1) {
-			throw new \InvalidArgumentException(sprintf('Cannot re-seal the audit chain from row %d: it is not a row id.', $fromId));
+			throw new InvalidArgumentException(sprintf('Cannot re-seal the audit chain from row %d: it is not a row id.', $fromId));
 		}
 
 		if ($this->acquireSealLock() === false) {
-			throw new \RuntimeException(sprintf('The audit seal lock is unavailable; the chain was not re-sealed from row %d.', $fromId));
+			throw new RuntimeException(sprintf('The audit seal lock is unavailable; the chain was not re-sealed from row %d.', $fromId));
 		}
 
 		try {

@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+ * @spec openspec/specs/schema-property-exploration/spec.md
  */
 
 declare(strict_types=1);

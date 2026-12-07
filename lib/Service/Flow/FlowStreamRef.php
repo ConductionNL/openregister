@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\FlowStream;
  * One stream of a run: its id, and the ordinal path, parent and place its
  * row is minted with when none exists yet.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 final class FlowStreamRef {
 
@@ -41,7 +41,7 @@ final class FlowStreamRef {
 	 * @param string|null $parent   The parent stream id.
 	 * @param string|null $place    The place holding the stream's token.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function __construct(
 		public readonly string $streamId,

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+ * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Lists, per team, the objects of opted-in schemas that the team owns.
  *
- * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+ * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The 13th type is the container that defers the
  *     object services to first use (Nextcloud builds every team resource provider on each page
@@ -91,7 +91,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 * @param IL10N              $l10n      Translations.
 	 * @param LoggerInterface    $logger    Logger.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -105,7 +105,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return ObjectOperationsInterface The object operations.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	private function objects(): ObjectOperationsInterface {
 		return $this->objects ??= $this->container->get(ObjectOperationsInterface::class);
@@ -116,7 +116,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return SchemaCatalogInterface The schema catalogue.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	private function catalog(): SchemaCatalogInterface {
 		return $this->catalog ??= $this->container->get(SchemaCatalogInterface::class);
@@ -127,7 +127,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return ObjectSearchResultFormatterInterface The result formatter.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	private function formatter(): ObjectSearchResultFormatterInterface {
 		return $this->formatter ??= $this->container->get(ObjectSearchResultFormatterInterface::class);
@@ -138,7 +138,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function getId(): string {
 		return 'openregister';
@@ -149,7 +149,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function getName(): string {
 		return $this->l10n->t('Open Register');
@@ -160,10 +160,15 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return string The SVG markup, or an empty string when it cannot be read.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function getIconSvg(): string {
-		$svg = @file_get_contents(__DIR__ . '/../../img/app-dark.svg');
+		$path = __DIR__ . '/../../img/app-dark.svg';
+		if (is_readable($path) === false) {
+			return '';
+		}
+
+		$svg = file_get_contents($path);
 		if ($svg === false) {
 			return '';
 		}
@@ -181,7 +186,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return list<TeamResource> The objects on the first page.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function getSharedWith(string $teamId): array {
 		return $this->listPage(teamId: $teamId)->resources;
@@ -201,7 +206,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return TeamResourcePage The page.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function listPage(string $teamId, ?string $cursor=null, int $limit=self::PAGE_LIMIT): TeamResourcePage {
 		$limit = max(1, min($limit, self::PAGE_LIMIT));
@@ -256,7 +261,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return bool True when the object's declared property names the team.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
 	 */
 	public function isSharedWithTeam(string $teamId, string $resourceId): bool {
 		return in_array(trim($teamId), $this->getTeamsForResource(resourceId: $resourceId), true);
@@ -273,7 +278,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @return list<string> The team ids.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
 	 */
 	public function getTeamsForResource(string $resourceId): array {
 		try {

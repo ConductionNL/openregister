@@ -10226,6 +10226,144 @@
 			]
 		},
 		{
+			"name": "16 reindex",
+			"description": "search-quality-operators-and-facets 8.5: a reindex of two ids through POST /api/operations/reindex. The run is read in '17 reindex after cron'.",
+			"item": [
+				{
+					"name": "create a second object",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"t28 second object {{run}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('second object created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const body = pm.response.json();",
+									"pm.collectionVariables.set('object_id_2', (body['@self'] && body['@self'].id) || body.uuid || body.id);"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "POST reindex of two ids is accepted",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/operations/reindex",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ids\": [\"{{object_id}}\", \"{{object_id_2}}\"]}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('reindex accepted', () => pm.response.to.have.status(202));",
+									"const body = pm.response.json();",
+									"pm.test('an id selection of two', () => { pm.expect(body.kind).to.eql('ids'); pm.expect(body.total).to.eql(2); pm.expect(body.run).to.be.a('string').and.not.empty; });",
+									"pm.collectionVariables.set('reindex_queued_at', new Date().toISOString());"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "17 reindex after cron",
+			"description": "Polls GET /api/operations/runs once, no loop. With a cron run between '16 reindex' and this folder the reindex run reports processed 2 and failed 0; CI runs no cron between them, so there the test is skipped and says so.",
+			"item": [
+				{
+					"name": "GET the reindex run after the cron run",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/operations/runs?job=OCA%5COpenRegister%5CBackgroundJob%5CReindexSelectionJob&limit=5"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('runs readable', () => pm.response.to.have.status(200));",
+									"const queuedAt = pm.collectionVariables.get('reindex_queued_at') || '';",
+									"const run = (pm.response.json().results || []).find(r => r.details && r.details.total === 2 && String(r.started) >= queuedAt.slice(0, 19));",
+									"if (run === undefined) {",
+									"    pm.test.skip('no cron ran between the reindex and this read (CI runs none)', () => {});",
+									"} else {",
+									"    pm.test('the reindex processed both ids', () => pm.expect(run.details.processed).to.eql(2));",
+									"    pm.test('and none failed', () => pm.expect(run.details.failed).to.eql(0));",
+									"}"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{

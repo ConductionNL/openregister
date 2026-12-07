@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Turns collected reveals into hash-chained audit rows, once per request.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class RevealFlusher implements RevealFlusherInterface {
 
@@ -90,7 +90,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function flush(): int {
 		$collector = $this->recording->reveals;
@@ -191,7 +191,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return PlacedAuditEntry The entry, unsealed; the trail seals it.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function rowFor(array $entry): PlacedAuditEntry {
 		$user = (string)($entry['user'] ?? '');
@@ -261,6 +261,14 @@ class RevealFlusher implements RevealFlusherInterface {
 			$changed['run'] = (string)($entry['run'] ?? '');
 			$changed['revealed'] = (int)($entry['revealed'] ?? 0);
 			unset($changed['property']);
+		}
+
+		// An identifier match carries who asked through which app and whether
+		// it matched, never the number that was matched.
+		if (is_array($entry['match'] ?? null) === true) {
+			$changed['identifierMatch'] = (string)($entry['match']['identifier'] ?? '');
+			$changed['callingApp']      = (string)($entry['match']['callingApp'] ?? '');
+			$changed['matched']         = (int)($entry['match']['matched'] ?? 0);
 		}
 
 		return $changed;

@@ -5,7 +5,7 @@ import axios from '@nextcloud/axios'
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
@@ -244,7 +244,7 @@ describe('ActionRights helpers', () => {
 		expect(chosenOptions(undefined, options)).toEqual([])
 	})
 
-	// @spec openspec/changes/admin-settings-tabs/tasks.md#1-build (1.5)
+	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
 	it('is a settings section card titled Action rights, like every other section of its tab', async () => {
 		const wrapper = await mountIt()
 		const card = wrapper.findComponent(SettingsSection)

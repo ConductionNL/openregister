@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+ * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
  */
 
 declare(strict_types=1);
@@ -79,7 +79,7 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	public function getName(): string {
 		return 'Number existing flow versions semantically';
@@ -92,7 +92,7 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	public function run(IOutput $output): void {
 		try {
@@ -148,7 +148,7 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 *
 	 * @return int How many rows were stamped.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	private function stampOneFlow(Flow $flow, FlowVersionNumbering $numbering): int {
 		$rows = $numbering->versions->findAllForFlow(flowUuid: (string)$flow->getUuid());
@@ -201,7 +201,7 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	private function mirrorOntoFlow(Flow $flow, array $published): void {
 		if (trim((string)$flow->getSemver()) !== '') {

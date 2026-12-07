@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Config;
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BrokeredPublishTarget;
 use OCA\OpenRegister\Service\Config\BrokerIdentity;
@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConfigPublishTarget::class)]
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
 final class FederatedConfigBrokerIdentityTest extends TestCase {
 
 	/**

@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -188,4 +188,19 @@ final class PersonalTokenGrantBinderTest extends TestCase {
 			$this->assertSame(58, $refused->getDetails()['retryAfter']);
 		}
 	}//end testTheCallOverTheGrantsLimitIsRefusedNamingTheLimit()
+
+	public function testASessionThatCannotBeReadIsNoTokenRequest(): void {
+		$this->storeGrant('alice', '42', ['verbs' => ['read']]);
+		$session = $this->createMock(ISession::class);
+		$session->method('get')->willThrowException(new \RuntimeException('session closed'));
+		$provider = $this->createMock(ITokenProvider::class);
+		$provider->expects($this->never())->method('getToken');
+		$store = new PersonalTokenGrantStore($this->createMock(IConfig::class));
+		$binder = new PersonalTokenGrantBinder($session, $provider, $store, $this->source, $this->createMock(ICacheFactory::class));
+
+		$this->assertFalse($binder->isTokenRequest());
+		$this->assertNull($binder->bind(1000));
+		$this->assertFalse($this->source->isBound());
+	}//end testASessionThatCannotBeReadIsNoTokenRequest()
+
 }//end class

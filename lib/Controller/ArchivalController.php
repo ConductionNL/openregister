@@ -783,7 +783,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The entry, with its reviewer.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function assignReviewer(string $id, string $entryId): JSONResponse {
@@ -874,7 +874,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The recorded decision.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function decideEntry(string $id, string $entryId): JSONResponse {
@@ -970,7 +970,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The recorded decision.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	private function recordDecision(ArchivalReviewEntry $target, string $userId): JSONResponse {
@@ -1134,7 +1134,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The caller's pending entries.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	#[NoAdminRequired]
@@ -1188,7 +1188,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The nomination that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function recomputeNomination(string $id): JSONResponse {

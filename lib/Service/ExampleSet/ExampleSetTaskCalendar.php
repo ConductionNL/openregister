@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\DAV\CalDAV\CalDavBackend;
-use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
+use OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -83,10 +83,12 @@ class ExampleSetTaskCalendar {
 		}
 
 		try {
-			/** @var CalDavBackend $caldav */
-			$caldav = $this->container->get(CalDavBackend::class);
-			/** @var VtodoCalendarLocator $locator */
-			$locator   = $this->container->get(VtodoCalendarLocator::class);
+			$caldav  = $this->container->get(CalDavBackend::class);
+			$locator = $this->container->get(VtodoCalendarCheckInterface::class);
+			if ($caldav instanceof CalDavBackend === false || $locator instanceof VtodoCalendarCheckInterface === false) {
+				return false;
+			}
+
 			$principal = 'principals/users/'.$uid;
 			foreach ($caldav->getCalendarsForUser($principal) as $calendar) {
 				// A calendar that takes tasks is there; a Personal calendar that does not is the account's choice.

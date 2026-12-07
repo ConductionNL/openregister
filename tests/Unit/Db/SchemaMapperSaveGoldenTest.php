@@ -219,6 +219,37 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Rules\RuleScope
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AdministeredValidationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\McpDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ProcessDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Reference\TeamResourceDeclaration
+ * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
+ * @uses \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
  */
 class SchemaMapperSaveGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

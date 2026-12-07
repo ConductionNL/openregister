@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * value: the timer is superseded, its successor's rungs that now lie in the
  * future fire again, and the task is warned again for the new deadline.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
  */
 final class TaskDueSoonWarning {
 
@@ -80,7 +80,7 @@ final class TaskDueSoonWarning {
 	 *              not a deadline warning, the task is gone, terminal or has no
 	 *              deadline, or this deadline value was already warned for.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function onRungFired(FlowTimerFiredEvent $event): bool {
 		$deadline = $this->warnedDeadline(event: $event);
@@ -131,7 +131,7 @@ final class TaskDueSoonWarning {
 	 *
 	 * @return DateTimeInterface|null The deadline.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	private function warnedDeadline(FlowTimerFiredEvent $event): ?DateTimeInterface {
 		if ($event->getKind() !== FlowTimerFiredEvent::KIND_RUNG
@@ -159,7 +159,7 @@ final class TaskDueSoonWarning {
 	 *
 	 * @return bool True when it was warned for this deadline.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	private function alreadyWarned(string $uuid, string $marker): bool {
 		foreach ($this->tasks->auditTrail(uuid: $uuid) as $entry) {
@@ -179,7 +179,7 @@ final class TaskDueSoonWarning {
 	 *
 	 * @return string The marker, e.g. `2027-03-12T16:00:00+00:00`.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public static function deadlineMarker(DateTimeInterface $deadline): string {
 		return DateTimeImmutable::createFromInterface($deadline)->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);

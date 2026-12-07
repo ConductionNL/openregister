@@ -31,8 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A website is a host with an optional scheme and path. The corpus the
- * app-local forks disagreed on is pinned: `www.nl` passes, `http://.nl` and a
- * hyphen-only label do not.
+ * app-local forks disagreed on is pinned: `www.nl`, `http://.nl` and a hyphen-only
+ * label are refused, as the form clients refuse them.
  *
  * @covers \OCA\OpenRegister\Formats\WebsiteFormat
  *
@@ -56,7 +56,7 @@ class WebsiteFormatTest extends TestCase {
 	 */
 	public static function accepted(): array {
 		return [
-			'bare host' => ['www.nl'],
+			'www and a site name' => ['www.voorbeeld.nl'],
 			'host and tld' => ['example.nl'],
 			'subdomain' => ['www.example.com'],
 			'https scheme' => ['https://example.nl'],
@@ -77,7 +77,14 @@ class WebsiteFormatTest extends TestCase {
 	 */
 	public static function refused(): array {
 		return [
+			'www and only a tld' => ['www.nl'],
+			'www and only a tld, with a scheme' => ['https://WWW.com/pad'],
 			'no host after the scheme' => ['http://.nl'],
+			'only a scheme' => ['https://'],
+			'a scheme and a path, no host' => ['https:///pad'],
+			'a path alone' => ['/pad/naar/pagina'],
+			'a query alone' => ['?q=example.nl'],
+			'a fragment alone' => ['#example.nl'],
 			'a hyphen-only label' => ['---.nl'],
 			'a leading hyphen label' => ['-example.nl'],
 			'a trailing hyphen label' => ['example-.nl'],

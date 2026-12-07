@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Relation;
  * it names, the anchor that identifies the text so it can be withdrawn, and
  * the vocabulary key naming the link when there is one.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final readonly class ProseMention {
 
@@ -39,7 +39,7 @@ final readonly class ProseMention {
 	 * @param string           $anchor       What identifies the text, so it can be withdrawn.
 	 * @param string|null      $relationType The vocabulary key, when there is one.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public RelationEndpoint $source,
@@ -54,7 +54,7 @@ final readonly class ProseMention {
 	 *
 	 * @return self The mention with its ends swapped.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function reversed(): self {
 		return new self(source: $this->target, target: $this->source, anchor: $this->anchor, relationType: $this->relationType);

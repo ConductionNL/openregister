@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\RedactionPolicy;
 
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Applies the always and never-redact lists to what a detection method found.
@@ -42,10 +43,16 @@ use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
  *   which the caller turns into the pre-set decision, the recorded rule and
  *   the grounds.
  *
+ * Before both, the organisation's `detectionPattern` objects run over the
+ * text ({@see DetectionPatternRunner}), beside whatever the method found: a
+ * pattern's finding the method did not report as the same type is added with
+ * `detectionMethod: pattern:<slug>` and the pattern's `bases`, so a case
+ * number the model does not know is still found (REQ-RPD-004).
+ *
  * Positions of an added detection are byte offsets into the text, as the
  * regex detector reports them.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class DetectionPolicy implements DetectionPolicyInterface {
 
@@ -82,12 +89,16 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PolicyIndexCache $cache   The term lists of this process.
-	 * @param TermRuleMatcher  $matcher The matcher.
+	 * @param PolicyIndexCache            $cache   The term lists and patterns of this process.
+	 * @param TermRuleMatcher             $matcher The matcher.
+	 * @param DetectionPatternRunner|null $runner  Runs the patterns; none run without it.
+	 * @param LoggerInterface|null        $logger  Where a pattern that could not run is reported.
 	 */
 	public function __construct(
 		private readonly PolicyIndexCache $cache,
 		private readonly TermRuleMatcher $matcher,
+		private readonly ?DetectionPatternRunner $runner=null,
+		private readonly ?LoggerInterface $logger=null,
 	) {
 	}//end __construct()
 
@@ -100,12 +111,14 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The detections, the added ones last, a match under `policyMatch`.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function apply(array $detected, string $text, ?string $requestRef=null): array {
 		$index    = $this->cache->index();
+		$detected = array_values($detected);
+		$detected = array_merge($detected, $this->patternDetections(text: $text, detected: $detected));
 		$detected = array_merge(
-			array_values($detected),
+			$detected,
 			$this->missedAlwaysTerms(index: $index, text: $text, detected: $detected, requestRef: $requestRef)
 		);
 
@@ -125,6 +138,59 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end apply()
 
 	/**
+	 * What the organisation's patterns find that the method did not already report as that type.
+	 *
+	 * A pattern that cannot run (it blows the backtrack limit on this text) is
+	 * logged as failed by slug, never passed off as having found nothing.
+	 *
+	 * @param string                           $text     The text.
+	 * @param array<int, array<string, mixed>> $detected The method's detections.
+	 *
+	 * @return array<int, array<string, mixed>> Detections in the method's shape, with `detectionMethod` and `bases`.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 */
+	private function patternDetections(string $text, array $detected): array {
+		if ($this->runner === null) {
+			return [];
+		}
+
+		$patterns = $this->cache->patterns();
+		if ($patterns === []) {
+			return [];
+		}
+
+		$run = $this->runner->run(patterns: $patterns, text: $text);
+		if ($run['failed'] !== []) {
+			$this->logger?->warning(
+				message: '[DetectionPolicy] A detection pattern could not run on this text',
+				context: ['failed' => $run['failed']]
+			);
+		}
+
+		$added = [];
+		foreach ($run['detections'] as $found) {
+			$type = strtoupper($found['entityType']);
+			if (self::isCovered(start: $found['start'], end: $found['end'], detected: array_merge($detected, $added), type: $type) === true) {
+				continue;
+			}
+
+			$added[] = [
+				'type' => $type,
+				'value' => $found['text'],
+				'position_start' => $found['start'],
+				'position_end' => $found['end'],
+				'confidence' => $found['confidence'],
+				'source' => 'pattern',
+				'detectionMethod' => $found['detectionMethod'],
+				'bases' => $found['bases'],
+			];
+		}
+
+		return $added;
+	}//end patternDetections()
+
+	/**
 	 * The always-term occurrences in the text that no detection covers, as detections.
 	 *
 	 * @param PolicyIndex                      $index      The term lists.
@@ -134,7 +200,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	private function missedAlwaysTerms(PolicyIndex $index, string $text, array $detected, ?string $requestRef): array {
 		$added = [];
@@ -159,16 +225,21 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end missedAlwaysTerms()
 
 	/**
-	 * Whether a span overlaps a detection already there.
+	 * Whether a span overlaps a detection already there (of that type, when one is named).
 	 *
 	 * @param int                              $start    The first byte of the span.
 	 * @param int                              $end      The byte after the span.
 	 * @param array<int, array<string, mixed>> $detected The detections.
+	 * @param string|null                      $type     Only detections of this type count; any type when null.
 	 *
 	 * @return bool
 	 */
-	private static function isCovered(int $start, int $end, array $detected): bool {
+	private static function isCovered(int $start, int $end, array $detected, ?string $type=null): bool {
 		foreach ($detected as $detection) {
+			if ($type !== null && strtoupper((string) ($detection['type'] ?? '')) !== $type) {
+				continue;
+			}
+
 			$from  = (int) ($detection['position_start'] ?? -1);
 			$until = (int) ($detection['position_end'] ?? -1);
 			if ($from < $end && $until > $start) {

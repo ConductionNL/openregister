@@ -56,6 +56,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Db\LockTerms
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class WatcherServiceDegradedTest extends TestCase {
 
@@ -97,10 +98,10 @@ class WatcherServiceDegradedTest extends TestCase {
 	}
 
 	private function object(string $uuid = 'uuid-1'): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getSchema')->willReturn('7');
-		$object->method('getOwner')->willReturn('owner');
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setSchema('7');
+		$object->setOwner('owner');
 
 		return $object;
 	}

@@ -46,6 +46,7 @@ final class NoteDraft {
 	 * @param int|null    $parentId   The note this one replies to; null for a top-level note.
 	 * @param string|null $readable   The visibility the writer may read (`public` for a caller
 	 *                                who may not manage the object); null when they may read every note.
+	 * @param array<int, string> $audienceGroups The groups the note is restricted to, checked by the caller; empty for none.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -55,6 +56,7 @@ final class NoteDraft {
 		public readonly ?string $visibility = null,
 		public readonly ?int $parentId = null,
 		public readonly ?string $readable = null,
+		public readonly array $audienceGroups = [],
 	) {
 	}//end __construct()
 }//end class

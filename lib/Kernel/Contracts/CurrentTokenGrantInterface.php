@@ -33,7 +33,7 @@ interface CurrentTokenGrantInterface {
 	 *
 	 * @return string|null The token id, or null when no grant with an id is bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
 	public function currentTokenId(): ?string;
 }//end interface

@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use DOMDocument;
  * treats them: identity and descriptive fields replaced by the sentinel,
  * custom XML parts removed.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 final class OoxmlCommonParts {
 
@@ -60,7 +60,7 @@ final class OoxmlCommonParts {
 	 *
 	 * @param OfficePartSurgery $surgery The shared scrub steps, with the sentinel.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function __construct(
 		private readonly OfficePartSurgery $surgery,
@@ -79,7 +79,7 @@ final class OoxmlCommonParts {
 	 *
 	 * @return int The number of fields scrubbed.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function scrubMetadata(OoxmlPackage $package, MetadataMask $mask): int {
 		$identity = [
@@ -131,7 +131,7 @@ final class OoxmlCommonParts {
 	 *
 	 * @return int The number of properties changed or removed.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	private function scrubCustomProperties(DOMDocument $custom, MetadataMask $mask): int {
 		if ($mask->isActive() === true) {
@@ -148,7 +148,7 @@ final class OoxmlCommonParts {
 	 *
 	 * @return int The number of custom XML items removed (their properties parts not counted).
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function removeCustomXml(OoxmlPackage $package): int {
 		$items = $package->names(pattern: '#^customXml/item\d+\.xml$#');
@@ -168,14 +168,14 @@ final class OoxmlCommonParts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function removeRelationshipsTo(OoxmlPackage $package, array $targets): void {
 		if ($targets === []) {
 			return;
 		}
 
-		foreach ($package->names(pattern: '#(^|/)_rels/[^/]+\.rels$#') as $relsName) {
+		foreach ($package->names(pattern: '#(^|/)_rels/[^/]*\.rels$#') as $relsName) {
 			$directory = dirname(dirname($relsName));
 			$source    = substr(basename($relsName), 0, -strlen('.rels'));
 			if ($directory !== '.') {

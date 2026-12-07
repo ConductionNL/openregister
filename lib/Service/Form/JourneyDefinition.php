@@ -51,6 +51,13 @@ final class JourneyDefinition {
 	public const ACCESS = ['anonymous', 'authenticated', 'minTrust'];
 
 	/**
+	 * The prefix a repeating write's mapping reads an item's own field with: `item.<key>`.
+	 *
+	 * @var string
+	 */
+	public const ITEM_PREFIX = 'item.';
+
+	/**
 	 * The steps, keyed by id, in declared order.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -167,6 +174,9 @@ final class JourneyDefinition {
 	/**
 	 * The field names one step declares: its `fields` and its write mappings' fields.
 	 *
+	 * A repeating write's `item.<key>` fields are read from each item of its
+	 * list answer, so they are not answers of their own.
+	 *
 	 * @param string $stepId The step id.
 	 *
 	 * @return list<string> The field names, without duplicates.
@@ -180,8 +190,15 @@ final class JourneyDefinition {
 		}
 
 		foreach ($this->writesOf(stepId: $stepId) as $write) {
+			$repeats = is_string($write['forEach'] ?? null) === true && trim($write['forEach']) !== '';
 			foreach ((array)(($write['mapping'] ?? [])['fields'] ?? []) as $field) {
-				$names[] = $this->fieldName(field: $field);
+				$name = $this->fieldName(field: $field);
+				if ($repeats === true && $name !== null && str_starts_with($name, self::ITEM_PREFIX) === true) {
+					// An item's own field, read from the list answer, not asked.
+					continue;
+				}
+
+				$names[] = $name;
 			}
 		}
 

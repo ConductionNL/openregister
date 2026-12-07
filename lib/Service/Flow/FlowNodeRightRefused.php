@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ class FlowNodeRightRefused extends RuntimeException {
 	 * @param string $step     The step's label, id or position.
 	 * @param string $right    The right the author lacks.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function __construct(
 		public readonly string $nodeType,
@@ -58,7 +58,7 @@ class FlowNodeRightRefused extends RuntimeException {
 	 *
 	 * @return array{error: string, nodeType: string, step: string, right: string}
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function body(): array {
 		return ['error' => $this->getMessage(), 'nodeType' => $this->nodeType, 'step' => $this->step, 'right' => $this->right];

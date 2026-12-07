@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
  */
 
 declare(strict_types=1);
@@ -278,6 +278,28 @@ class GroupReconcilerRightsTest extends TestCase {
 		);
 
 		$this->assertSame(['read' => ['public']], $repair['block']);
+	}
+
+	public function testTheRoleMapAndFlagsAreNotRightsAndAreLeftAlone(): void {
+		$live = [
+			'roles' => ['redacteur' => ['woo-redactie']],
+			'public' => true,
+			'read' => ['public', 'woo-redactie'],
+		];
+
+		$repair = $this->rightsReconciler()->repairBlock(
+			live: $live,
+			declared: ['read' => ['public'], 'roles' => ['beheerder' => ['woo-beheer']]],
+			managed: ['woo-redactie', 'woo-beheer']
+		);
+
+		$this->assertSame(['redacteur' => ['woo-redactie']], $repair['block']['roles'], 'the role map is not repaired as a rule list');
+		$this->assertTrue($repair['block']['public'], 'a flag stays a flag');
+		$this->assertSame(['public'], $repair['block']['read']);
+		$this->assertSame(
+			[['woo-redactie', 'read', 'removed']],
+			array_map(static fn (array $c): array => [$c['group'], $c['action'], $c['direction']], $repair['changes'])
+		);
 	}
 
 	private function rightsReconciler(): GroupRightsReconciler {

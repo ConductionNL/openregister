@@ -174,7 +174,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 
 		$entry = $this->formatter()->format(['title' => 'T', 'id' => 'u7', 'register' => '7', 'schema' => '9'], null)->jsonSerialize();
 
-		$this->assertSame('/route/openregister.objects.show', $entry['resourceUrl']);
+		$this->assertSame('/route/openregister.ui.objectDetail', $entry['resourceUrl']);
 		$this->assertSame([['register' => 7, 'schema' => 9, 'id' => 'u7']], $this->routeCalls);
 		$this->assertSame('icon-x', $entry['icon']);
 		$this->assertFalse($entry['rounded']);

@@ -80,11 +80,10 @@ class ApiConformanceCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$register = (string) $input->getArgument('register');
 		try {
-			if ($input->getOption('probe') === true) {
-				$report = $this->conformance->probe(registerId: $register);
-			} else {
-				$report = $this->conformance->report(registerId: $register);
-			}
+			$report = match ($input->getOption('probe') === true) {
+				true => $this->conformance->probe(registerId: $register),
+				false => $this->conformance->report(registerId: $register),
+			};
 		} catch (DoesNotExistException $e) {
 			$output->writeln(messages: sprintf('<error>Register "%s" not found.</error>', $register));
 			return Command::FAILURE;

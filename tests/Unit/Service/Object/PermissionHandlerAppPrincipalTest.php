@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -32,6 +32,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -128,9 +129,7 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 		return ['read' => ['read'], 'update' => ['update'], 'delete' => ['delete']];
 	}
 
-	/**
-	 * @dataProvider otherVerbs
-	 */
+	#[DataProvider('otherVerbs')]
 	public function testOnlyCreateIsAdmittedForTheApp(string $action): void {
 		$schema = $this->schema(4, [$action => ['app:portaliq'], 'create' => ['app:portaliq']]);
 
@@ -148,9 +147,7 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider blocksWithoutACreateRule
-	 */
+	#[DataProvider('blocksWithoutACreateRule')]
 	public function testASchemaThatNamesNoCreateRuleGrantsTheAppNothing(?array $authorization): void {
 		$schema = $this->schema(5, $authorization);
 

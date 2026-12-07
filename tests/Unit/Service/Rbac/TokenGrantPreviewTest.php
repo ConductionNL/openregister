@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TokenGrantSource::class)]
 #[UsesClass(TokenGrantTerms::class)]
 #[UsesClass(VerbListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class TokenGrantPreviewTest extends TestCase {
 
 	private TokenGrantSource $source;

@@ -58,7 +58,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 class TimelineEntrySearchService {
 
@@ -114,7 +114,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits, each naming its object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function findHits(EntrySearch $search): array {
 		$trimmed = trim($search->term);
@@ -172,7 +172,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return array<int, array<string,mixed>> The hits.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function findHitsAsArrays(EntrySearch $search): array {
 		$results = [];

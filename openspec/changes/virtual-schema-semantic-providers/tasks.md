@@ -34,11 +34,18 @@
 
 ## 4. Verify live + tests
 
-- [ ] 4.1 `GET /api/schemas/resolve-by-implements?uri=https://schema.org/Organization`
+- [x] 4.1 `GET /api/schemas/resolve-by-implements?uri=https://schema.org/Organization`
   → resolves to `nc-group` (register `directory`) with NO resolver change.
-- [ ] 4.2 `GET /api/objects/directory/nc-group` lists live NC groups via the
+- [x] 4.2 `GET /api/objects/directory/nc-group` lists live NC groups via the
   provider; `/api/objects/directory/nc-user` lists users; both read-only.
-- [ ] 4.3 App-enabled gate: `directory` (application openregister) never degrades.
+- [x] 4.3 App-enabled gate: `directory` (application openregister) never degrades.
+  > 2026-12-05, measured on Nextcloud 34 + PostgreSQL 16 (or-09 lane, a fresh install with OpenRegister main):
+  > 4.1 `resolve-by-implements?uri=https://schema.org/Organization` answered `{"resolved":true,"schemaSlug":"nc-group",
+  > "registerSlug":"directory","appId":"openregister"}`, and `.../Person` answered `nc-user` on the same register.
+  > 4.2 `GET /api/objects/directory/nc-group` listed the instance's 4 groups (`admin`, `openregister`, `redactie`,
+  > `translation-editors`, the same set `occ group:list` prints) and `nc-user` its 3 users; POST, PUT and DELETE on
+  > them answered 403 and `occ group:list` was unchanged. 4.3 both resolutions came back `resolved: true` through the
+  > app-enabled gate on a bare instance with no third-party app installed.
 - [x] 4.4 Provider + seed unit tests; strict gates (phpstan/psalm/phpcs) green
   in-container.
 

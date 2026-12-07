@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Middleware;
+namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Middleware\InboundCall;
@@ -207,7 +207,7 @@ class TenantQuotaMiddlewareTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/quota-measures-the-rendered-body/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
 	public function testTheRenderedJsonBodyCountsAgainstTheBandwidth(): void {
 		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
@@ -233,7 +233,7 @@ class TenantQuotaMiddlewareTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/quota-measures-the-rendered-body/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
 	public function testANonJsonBodyAndAnAnswerWithoutOrganisationCountNothing(): void {
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);

@@ -267,7 +267,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The collaborator asks the elevation port the action run binds.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function applyElevation(AuditTrail $auditTrail): void {
 		$elevation = AuditTrailCollaborators::elevationAttribution(container: $this->container, row: $auditTrail);
@@ -286,6 +286,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *   that produced this row.
 	 * - Token: which token, whose, and for which consumer.
 	 * - Organisation context: the organisation code acted for.
+	 * - Acting agent: the MCP agent a tool call was made for.
 	 * - Elevation: the declared action that elevated the write, who ran it,
 	 *   and that it ran as the system (ADR-099).
 	 *
@@ -298,13 +299,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function applyAttributions(AuditTrail $auditTrail): void {
 		$this->processContext()?->stampFlowFrame(auditTrail: $auditTrail);
 		AuditTrailCollaborators::purposeAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::tokenAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::organisationContextAttribution()->apply(auditTrail: $auditTrail);
+		AuditTrailCollaborators::actingAgentAttribution()->apply(auditTrail: $auditTrail);
 		$this->applyElevation(auditTrail: $auditTrail);
 	}//end applyAttributions()
 
@@ -655,7 +657,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @throws InvalidArgumentException When a `created` bound uses an unsupported operator.
 	 *
-	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
 	 */
 	public function countTrail(array $filters): int {
 		$qb = $this->db->getQueryBuilder();
@@ -787,7 +789,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		);
 
 		foreach ($filters as $field => $value) {
-			$field = (self::FILTER_ALIASES[$field] ?? $field);
+			$field = self::filterColumn(field: (self::FILTER_ALIASES[$field] ?? $field), value: $value);
 			if (in_array(
 				$field,
 				self::QUERY_COLUMNS
@@ -809,6 +811,25 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$qb->andWhere($this->scalarFilterExpression(qb: $qb, term: new AuditTrailFilterTerm(field: $field, value: $value)));
 		}
 	}//end applyFindFilters()
+
+	/**
+	 * The column a filter reads: `object` holds the object's numeric id, so an
+	 * `object` filter that is not a number (a UUID, as the audit page's object
+	 * field sends) reads `object_uuid`. Compared with the integer column it
+	 * matched nothing on MySQL and failed the whole list on PostgreSQL.
+	 *
+	 * @param string $field The filter's column.
+	 * @param mixed  $value The filter's value.
+	 *
+	 * @return string The column to read.
+	 */
+	private static function filterColumn(string $field, mixed $value): string {
+		if ($field === 'object' && is_scalar($value) === true && ctype_digit((string)$value) === false) {
+			return 'object_uuid';
+		}
+
+		return $field;
+	}//end filterColumn()
 
 	/**
 	 * Bound the creation time: `created` as `['gte' => ..., 'lte' => ..., 'lt' => ...]`,
@@ -889,7 +910,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * Apply the sort of findTrail(): columns outside QUERY_COLUMNS are ignored,
-	 * and a direction other than DESC (any case) sorts ascending.
+	 * and a direction other than DESC (any case) sorts ascending. A sort on
+	 * `created` is followed by `id` in the same direction, unless the caller
+	 * sorts on `id` itself: `created` has the grain of one second, two writes
+	 * in the same second tie on it and the database may return them either
+	 * way round, and the id is the order they were written in.
 	 *
 	 * @param IQueryBuilder $qb   The query being built.
 	 * @param array         $sort Direction keyed by column.
@@ -899,6 +924,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
+		$createdOrder = null;
 		foreach ($sort as $field => $direction) {
 			if (in_array(
 				$field,
@@ -921,6 +947,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			}
 
 			$qb->addOrderBy($field, $order);
+			if ($field === 'created') {
+				$createdOrder = $order;
+			}
+		}
+
+		if ($createdOrder !== null && array_key_exists('id', $sort) === false) {
+			$qb->addOrderBy('id', $createdOrder);
 		}
 	}//end applyFindSort()
 
@@ -1473,6 +1506,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$changed['transitionAsSystem'] = ['app' => $systemApp];
 		}
 
+		$offEdge = $this->offEdgeMark(uuid: (string)$objectEntity->getUuid());
+		if ($offEdge !== null) {
+			$changed['offEdge'] = ['offEdge' => true, 'app' => $offEdge['app'], 'reason' => $offEdge['reason']];
+		}
+
 		// A declared reopen out of a terminal state is audited as a reopen, so
 		// an auditor can tell it from an ordinary forward move.
 		$transitionKind = $processContext?->transitionKindFor(uuid: (string)$objectEntity->getUuid());
@@ -1512,8 +1550,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setRegister($objectEntity->getRegister());
-		$auditTrail->setSchema($objectEntity->getSchema());
+		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
 
@@ -1606,6 +1643,29 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			return null;
 		}
 	}//end transitionSystemApp()
+
+	/**
+	 * The move off the declared transitions this object is in, if any: the app and its reason.
+	 *
+	 * Read through the container like the system mark; unavailable means an ordinary write.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return array{app: string, reason: string}|null The mark, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function offEdgeMark(string $uuid): ?array {
+		if ($uuid === '') {
+			return null;
+		}
+
+		try {
+			return AuditTrailCollaborators::offEdgeMarksFrom(container: $this->container)->markFor($uuid);
+		} catch (\Throwable $marksUnavailable) {
+			return null;
+		}
+	}//end offEdgeMark()
 
 	/**
 	 * The flow run and lifecycle move in flight, as Processes answers it, or null when it is not wired.
@@ -1843,14 +1903,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * Every single-row writer reaches the table through here, so the category
 	 * is set wherever the row was built (REQ-HSA-011).
 	 *
-	 * @param Entity $entity The row.
+	 * @param AuditTrail $entity The row.
 	 *
-	 * @return Entity The stored row.
+	 * @return AuditTrail The stored row.
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs during insert
 	 * @throws InvalidArgumentException When the entity is not an audit row.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function insert(Entity $entity): Entity {
 		if ($entity instanceof AuditTrail === false) {
@@ -1871,7 +1931,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrail The same row.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function stampCategory(AuditTrail $auditTrail): AuditTrail {
 		if (AuditCategory::isCategory(value: $auditTrail->getCategory()) === false) {
@@ -2520,7 +2580,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Updates an entity in the database
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param AuditTrail $entity The entity to update
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the entity does not exist
@@ -2860,7 +2920,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function findDestructions(DestructionQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -2886,7 +2946,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return int The number of matching destruction entries.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function countDestructions(DestructionQuery $query): int {
 		$qb = $this->db->getQueryBuilder();
@@ -2907,7 +2967,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function oldestDestruction(): ?DateTimeImmutable {
 		$qb = $this->db->getQueryBuilder();
@@ -2941,7 +3001,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function whereDestruction(IQueryBuilder $qb, DestructionQuery $query): void {
 		$since = DateTime::createFromImmutable($query->since)->setTimezone(new DateTimeZone('UTC'));
@@ -3129,8 +3189,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail = self::actorEntry(action: $event->action, actor: $actor);
 		$auditTrail->setObject($event->object->getId());
 		$auditTrail->setObjectUuid($event->object->getUuid());
-		$auditTrail->setRegister($event->object->getRegister());
-		$auditTrail->setSchema($event->object->getSchema());
+		$auditTrail->stampObjectScope(register: $event->object->getRegister(), schema: $event->object->getSchema());
 		$auditTrail->setChanged($event->context);
 		self::stampIpAddress(auditTrail: $auditTrail, ipAddress: $event->options->ipAddress);
 

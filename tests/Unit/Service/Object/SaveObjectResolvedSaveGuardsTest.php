@@ -24,12 +24,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +54,11 @@ use Throwable;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  */
 final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 
@@ -87,7 +96,14 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 				return $objectData + ['normalised' => true];
 			}
 		);
-		$reflection->getProperty('translationHandler')->setValue($handler, $translations);
+		$reflection->getProperty('values')->setValue(
+			$handler,
+			new SaveObjectValueHandlers(
+				translationHandler: $translations,
+				sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
+				translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+			)
+		);
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->method('find')->willThrowException(new RuntimeException('stopped at the stored-object lookup'));
 		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
@@ -100,11 +116,12 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 				return new \stdClass();
 			}
 		);
-		$reflection->getProperty('container')->setValue($handler, $container);
+		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(
+			cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			container: $container
+		));
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn($source);
-		$schema->method('hasPropertyAuthorization')->willReturn($guarded);
+		$schema = new Schema();
 		$call = new ObjectSaveCall();
 		$call->schema = $schema;
 		$call->data = ['title' => 'x'];

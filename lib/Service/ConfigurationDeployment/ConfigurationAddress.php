@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
  * The layer, its reference and the key travel together through the draft
  * path of {@see ConfigurationDraftService}, so they are passed as one.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationAddress {
 
@@ -44,7 +44,7 @@ final class ConfigurationAddress {
 	 * @param string|null $layerRef  The layer reference, null at instance level.
 	 * @param string      $configKey The configuration key.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function __construct(
 		public readonly string $layer,

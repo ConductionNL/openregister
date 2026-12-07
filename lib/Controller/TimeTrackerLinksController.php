@@ -186,7 +186,7 @@ class TimeTrackerLinksController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function captureTime(string $register, string $schema, string $id): JSONResponse {
 		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
@@ -215,7 +215,9 @@ class TimeTrackerLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function destroy(string $register, string $schema, string $id, string $entryId): JSONResponse {
-		$action = LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->linkService->unlink($uuid, $entryId));
+		$action = (new LinkedSourceActions(request: $this->request))->unlink(
+			unlink: fn (string $uuid) => $this->linkService->unlink($uuid, $entryId)
+		);
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end destroy()
@@ -236,7 +238,7 @@ class TimeTrackerLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenTimeManagerInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->linkService->getAvailableClients(LinkedSourceActions::search(request: $this->request))
+				items: $this->linkService->getAvailableClients((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()

@@ -16,8 +16,9 @@ import type { APIRequestContext } from '@playwright/test'
  *   the same save                        -> 201, and the step is no longer locked
  *   the grant is taken back afterwards   -> the matrix is left as it was found
  *
- * The step picker in @conduction/nextcloud-vue does not draw a lock yet; the
- * catalogue's `locked` is what it will read, so that is what is asserted.
+ * The step picker in @conduction/nextcloud-vue draws a step the catalogue marks
+ * `locked` as locked (nextcloud-vue#2837, tested there); this spec asserts the
+ * catalogue's `locked`, which is what the picker reads.
  *
  * Accounts: `e2e-other` from the workflow's seed command, put in a group this
  * spec creates. The administrator's browser session comes from global-setup.
@@ -150,7 +151,8 @@ test.describe('a powerful flow step needs a right', () => {
 
 			const saved = page.waitForResponse(
 				(response) => response.request().method() === 'PUT'
-					&& new URL(response.url()).pathname.endsWith('/apps/openregister/api/settings/action-rights'),
+					// The screen calls the versioned alias (`/api/v1/...`); either address is the same route.
+				&& /\/apps\/openregister\/api(\/v1)?\/settings\/action-rights$/.test(new URL(response.url()).pathname),
 				{ timeout: 15_000 },
 			)
 			await page.locator('.action-rights').getByRole('button', { name: 'Save', exact: true }).dispatchEvent('click')

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * bulk path (Core): a refusal with a held count is one at the limit; without one,
  * the quota could not be checked.
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 final class ObjectQuotaRefusal {
 
@@ -63,7 +63,7 @@ final class ObjectQuotaRefusal {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function code(): string {
 		if ($this->held === null || $this->limit === null) {
@@ -78,7 +78,7 @@ final class ObjectQuotaRefusal {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function message(): string {
 		if ($this->held === null || $this->limit === null) {

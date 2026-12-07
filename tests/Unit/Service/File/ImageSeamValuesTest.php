@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWords;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +61,7 @@ final class ImageSeamValuesTest extends TestCase {
 		];
 	}//end badWords()
 
-	/**
-	 * @dataProvider badWords
-	 */
+	#[DataProvider('badWords')]
 	public function testABadWordIsRefusedWithWhatIsWrong(array $words, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -99,9 +98,7 @@ final class ImageSeamValuesTest extends TestCase {
 		];
 	}//end badRegions()
 
-	/**
-	 * @dataProvider badRegions
-	 */
+	#[DataProvider('badRegions')]
 	public function testAMalformedDetectorRegionIsRefused(mixed $region, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

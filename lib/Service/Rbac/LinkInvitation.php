@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\Share\IShare;
 /**
  * A public link or an e-mail invitation, as ObjectSharingService creates it.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 final class LinkInvitation {
 
@@ -54,7 +54,7 @@ final class LinkInvitation {
 	 *
 	 * @return int IShare::TYPE_EMAIL or IShare::TYPE_LINK.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function shareType(): int {
 		if ($this->recipient === null) {

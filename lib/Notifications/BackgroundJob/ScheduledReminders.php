@@ -28,6 +28,7 @@ use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderPlan;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use RuntimeException;
 
 /**
  * Arms, sends, repeats and stops the reminder of one scheduled rule on one object.
@@ -38,7 +39,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
  * the send (D-5): when it holds, nothing is sent and the condition is
  * recorded on the rule's dedupe row, which then never re-arms.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class ScheduledReminders {
 
@@ -62,7 +63,7 @@ final class ScheduledReminders {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function onMatch(ScheduledFire $fire, ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
@@ -186,7 +187,7 @@ final class ScheduledReminders {
 	 */
 	private function businessTime(): BusinessTimeInterface {
 		if ($this->sources->businessTime === null) {
-			throw new \RuntimeException('it counts its offsets and no business-time calculator is available');
+			throw new RuntimeException('it counts its offsets and no business-time calculator is available');
 		}
 
 		return $this->sources->businessTime;

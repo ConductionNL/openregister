@@ -19,7 +19,7 @@ function mountGrid(chartData) {
 			...OPTIONS,
 			chartData,
 			distributionKey: 'objectsBySchema',
-			distributionTitle: 'Objects by Schema',
+			distributionTitle: 'Objects by schema',
 		},
 	})
 }
@@ -39,9 +39,9 @@ describe('DetailChartGrid', () => {
 		})
 
 		expect(wrapper.findAll('h3').map((h) => h.text())).toEqual([
-			'Audit Trail Actions',
-			'Objects by Schema',
-			'Objects by Size Distribution',
+			'Audit trail actions',
+			'Objects by schema',
+			'Objects by size distribution',
 		])
 		expect(chartProps(wrapper)).toEqual([
 			{ type: 'line', height: '350', options: OPTIONS.auditOptions, series: [{ name: 'create', data: [1] }], labels: undefined },

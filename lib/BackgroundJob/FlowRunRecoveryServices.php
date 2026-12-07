@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md
+ * @spec openspec/specs/flow-parallel-streams/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
  * Each is nullable with a default so an older DI graph still constructs the
  * worker; a missing one switches its recovery pass off.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md
+ * @spec openspec/specs/flow-parallel-streams/spec.md
  */
 final class FlowRunRecoveryServices {
 	/**

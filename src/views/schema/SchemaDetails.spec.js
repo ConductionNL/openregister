@@ -36,6 +36,7 @@ jest.mock('./SchemaRightsTab.vue', () => ({ name: 'SchemaRightsTab', props: ['sc
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => ({ uid: 'admin', isAdmin: true })) }))
 jest.mock('./SchemaIndexesTab.vue', () => ({ name: 'SchemaIndexesTab', props: ['schema'], render: () => null }))
+jest.mock('./SchemaMigrationsTab.vue', () => ({ name: 'SchemaMigrationsTab', props: ['schema'], render: () => null }))
 jest.mock('../../store/store.js', () => ({
 	dashboardStore: { loading: false, error: null, chartData: {}, fetchAllChartData: jest.fn() },
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
@@ -146,7 +147,7 @@ describe('SchemaDetails states', () => {
 		dashboardStore.loading = true
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('[data-stub="empty"]').text()).toBe('Loading | Loading schema statistics...')
+		expect(wrapper.find('[data-stub="empty"]').text()).toBe('Loading… | Loading schema statistics…')
 		expect(wrapper.find('h2.pageHeader').exists()).toBe(false)
 	})
 
@@ -283,7 +284,7 @@ describe('SchemaDetails statistics table', () => {
 
 		expect(grid.props('chartData')).toBe(dashboardStore.chartData)
 		expect(grid.props('distributionKey')).toBe('objectsByRegister')
-		expect(grid.props('distributionTitle')).toBe('Objects by Register')
+		expect(grid.props('distributionTitle')).toBe('Objects by register')
 	})
 })
 
@@ -370,7 +371,7 @@ describe('SchemaDetails actions', () => {
 	it('adds a property with no property selected', async () => {
 		const wrapper = await mountPage()
 
-		await action(wrapper, 'Add Property').trigger('click')
+		await action(wrapper, 'Add property').trigger('click')
 
 		expect(schemaStore.setSchemaPropertyKey).toHaveBeenCalledWith(null)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchemaProperty')

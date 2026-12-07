@@ -105,7 +105,7 @@ interface FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The run as it stands after the advance.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun;
 
@@ -183,13 +183,19 @@ interface FlowRunServiceInterface {
 	 * Only a terminal run can be retried: a queued or running one is already on
 	 * its way, and a suspended one resumes rather than restarts.
 	 *
-	 * @param FlowRun $run The run to repeat.
+	 * The new run acts as whoever retries it, when given. A retry is a new
+	 * start, and a run you start acts as you; carrying the original
+	 * `triggeredBy` over would let anyone allowed to run the flow start a run
+	 * with the rights of the person who triggered the original.
+	 *
+	 * @param FlowRun     $run       The run to repeat.
+	 * @param string|null $retriedBy The uid retrying it; null keeps the original's `triggeredBy`.
 	 *
 	 * @return FlowRun|null The new queued run, or null when the source is not terminal.
 	 *
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
-	public function retry(FlowRun $run): ?FlowRun;
+	public function retry(FlowRun $run, ?string $retriedBy = null): ?FlowRun;
 
 	/**
 	 * Deliver the external signal a suspended run is waiting for.
@@ -295,8 +301,8 @@ interface FlowRunServiceInterface {
 	 *                 or FAILED with the node's exception recorded. Never
 	 *                 SUSPENDED — see {@see failSuspendedNode()}.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 * @spec openspec/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::fromSubject/normalise are
 	 * stateless value normalisers, the same ones executePass() calls under the same

@@ -40,7 +40,7 @@ interface TaskProjectionStateMapperInterface {
 	 *
 	 * @return TaskProjectionState|null The row, when any.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
 	public function findForTask(string $taskUuid, string $surface = TaskProjectionState::SURFACE_CALDAV): ?TaskProjectionState;
 
@@ -51,7 +51,7 @@ interface TaskProjectionStateMapperInterface {
 	 *
 	 * @return TaskProjectionState The persisted row.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
 	public function save(TaskProjectionState $state): TaskProjectionState;
 

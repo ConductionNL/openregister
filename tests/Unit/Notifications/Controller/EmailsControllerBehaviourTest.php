@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -60,6 +59,7 @@ use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 class EmailsControllerBehaviourTest extends TestCase {
 
 	private EmailService&MockObject $emails;
@@ -95,7 +95,7 @@ class EmailsControllerBehaviourTest extends TestCase {
 			new EmailsControllerServices(
 				new EmailsDomain($this->emails, $this->links),
 				new EmailsObjectAccess($this->objects, $this->permissions),
-				new EmailsPlatform($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class))
+				new EmailsPlatform($this->createMock(LoggerInterface::class))
 			)
 		);
 	}

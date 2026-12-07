@@ -600,7 +600,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function registerConfigurationDeploymentServices(IRegistrationContext $context): void {
 		// The shipped-baseline guard reuses the deployment value store rather
@@ -639,7 +639,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ShippedBaselineStore The store.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildShippedBaselineStore(ContainerInterface $container): ShippedBaselineStore {
 		return new ShippedBaselineStore(
@@ -655,7 +655,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ShippedConfigurationGuard The guard.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildShippedConfigurationGuard(ContainerInterface $container): ShippedConfigurationGuard {
 		$parts      = new DescriptorParts();
@@ -682,7 +682,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationValueStore The store.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationValueStore(ContainerInterface $container): ConfigurationValueStore {
 		return new ConfigurationValueStore(
@@ -698,7 +698,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationDraftService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationDraftService(ContainerInterface $container): ConfigurationDraftService {
 		return new ConfigurationDraftService(
@@ -718,7 +718,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return DeploymentPreviewService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildDeploymentPreviewService(ContainerInterface $container): DeploymentPreviewService {
 		return new DeploymentPreviewService(
@@ -735,7 +735,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return DeploymentService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildDeploymentService(ContainerInterface $container): DeploymentService {
 		return new DeploymentService(
@@ -761,7 +761,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationExplainer The explainer.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationExplainer(ContainerInterface $container): ConfigurationExplainer {
 		return new ConfigurationExplainer(
@@ -783,7 +783,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationBundleService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationBundleService(ContainerInterface $container): ConfigurationBundleService {
 		return new ConfigurationBundleService(
@@ -801,7 +801,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return SettingsDraftGate The gate.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private static function buildSettingsDraftGate(ContainerInterface $container): SettingsDraftGate {
 		return new SettingsDraftGate(
@@ -820,7 +820,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationSeedService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private static function buildConfigurationSeedService(ContainerInterface $container): ConfigurationSeedService {
 		return new ConfigurationSeedService(

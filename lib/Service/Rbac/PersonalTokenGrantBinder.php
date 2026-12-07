@@ -25,7 +25,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
 /**
  * Binds a personal token's grant to the request.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 
@@ -76,7 +76,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 *
 	 * @return bool True when the session carries an app password.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isTokenRequest(): bool {
 		return $this->sessionPassword() !== null;
@@ -91,7 +91,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 *
 	 * @throws TokenRateLimitExceededException When the call is over the grant's limit.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function bind(int $now): ?TokenGrant {
 		if ($this->source->isBound() === true) {
@@ -124,7 +124,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 *
 	 * @throws TokenRateLimitExceededException When the call is over the limit.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
 	private function refuseOverLimit(TokenGrant $grant, int $now): void {
 		if ($grant->rateLimit === null) {
@@ -160,7 +160,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 		try {
 			$token = $this->tokenProvider->getToken($password);
 		} catch (Throwable $unresolvable) {
-			return TokenGrant::fromStored(stored: false, tokenId: PersonalTokenGrantStore::actorId(tokenId: 'unresolved'));
+			return TokenGrant::fromStored(stored: false, tokenId: PersonalTokenActor::idOf(tokenId: 'unresolved'));
 		}
 
 		return $this->store->grantFor(uid: $token->getUID(), tokenId: (string) $token->getId());

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
 /**
  * Which task rules apply, which tasks they could fire on, and how a task is filtered.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 final readonly class TaskNotificationCandidates {
 	/**

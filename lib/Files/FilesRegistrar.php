@@ -22,11 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files;
 
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
 use OCA\OpenRegister\Service\File\UploadMalwareCheck;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
+use OCA\OpenRegister\Files\Service\File\ObjectFileWriter;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
@@ -95,6 +101,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
+use OCP\Files\Events\Node\NodeWrittenEvent;
 
 /**
  * Binds the Files component's interfaces and builds its services.
@@ -112,6 +120,7 @@ final class FilesRegistrar
         ChunkSourceReaderInterface::class         => ChunkMapper::class,
         ChunkStoreInterface::class                => ChunkMapper::class,
         DetectionPatternsVersionInterface::class  => PatternSetVersion::class,
+        BasePatternSetInterface::class            => PatternSetVersion::class,
         DocumentProcessingHandlerInterface::class => DocumentProcessingHandler::class,
         TextEntityDetectorInterface::class        => EntityRecognitionHandler::class,
         FileAccountInterface::class               => FileOwnershipHandler::class,
@@ -123,6 +132,8 @@ final class FilesRegistrar
         FileOwnershipHandlerInterface::class      => FileOwnershipHandler::class,
         AntivirusScannerInterface::class          => AntivirusScannerAdapter::class,
         UploadMalwareCheckInterface::class        => UploadMalwareCheck::class,
+        RedactionVerdictReaderInterface::class    => RedactionVerdictStore::class,
+        ObjectFileWriterInterface::class          => ObjectFileWriter::class,
         FileReadRestrictionInterface::class       => FileRestrictionGuard::class,
         FileRestrictionGuardInterface::class      => FileRestrictionGuard::class,
         FileScopeInterface::class                 => FileScopeReader::class,
@@ -162,6 +173,11 @@ final class FilesRegistrar
         foreach (self::BINDINGS as $contract => $service) {
             $context->registerServiceAlias($contract, $service);
         }
+
+        // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
+        // alphabetical order, so this runs after it and before files_versions' author listener (-1),
+        // which throws for a writer without a mount and stops every listener after it.
+        $context->registerEventListener(NodeWrittenEvent::class, ObjectFileVersionAuthorListener::class);
     }//end register()
 
     /**
@@ -182,7 +198,8 @@ final class FilesRegistrar
             visibility: $container->get(TimelineVisibilityServiceInterface::class),
             versions: $container->get(NoteVersionService::class),
             events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-            closures: $container->get(EntryClosureCheckInterface::class)
+            closures: $container->get(EntryClosureCheckInterface::class),
+            audience: $container->get(AudienceGroupCheckInterface::class)
         );
     }//end buildNoteService()
 }//end class

@@ -208,7 +208,7 @@ export default {
 		 * @param {string} search The page's query string.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
 		 */
 		openDeepLink(search) {
 			const link = readDeepLink(search)
@@ -227,7 +227,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the list has been read.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-the-objects-api-is-the-public-api-of-the-calendar
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-objects-api-is-the-public-api-of-the-calendar
 		 */
 		async load() {
 			this.loading = true
@@ -251,7 +251,7 @@ export default {
 		 * @param {object} calendar One calendar.
 		 * @return {string} The label.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		weekLabel(calendar) {
 			const names = [
@@ -276,7 +276,7 @@ export default {
 		 * @param {object|null} calendar The calendar, or null to create.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		edit(calendar) {
 			this.selected = calendar
@@ -290,7 +290,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the list has been re-read.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		async onSaved() {
 			this.editing = false
@@ -310,7 +310,7 @@ export default {
 		 * @param {object} calendar The calendar to delete.
 		 * @return {Promise<void>} Resolves when the delete has been attempted.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 		 */
 		async remove(calendar) {
 			this.busy = calendar.slug

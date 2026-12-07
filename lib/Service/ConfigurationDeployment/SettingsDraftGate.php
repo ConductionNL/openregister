@@ -39,7 +39,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ class SettingsDraftGate {
 	 *
 	 * @return boolean True when drafting is on.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function isDrafting(): bool {
 		return $this->appConfig->getValueBool($this->appName, self::DRAFTING_KEY, false);
@@ -115,7 +115,7 @@ class SettingsDraftGate {
 	 *
 	 * @return array<string, mixed>|null The pending write, or null to write through.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function draftIfEnabled(string $domain, array $payload): ?array {
 		if ($this->isDrafting() === false) {
@@ -175,7 +175,7 @@ class SettingsDraftGate {
 	 *
 	 * @return ConfigurationDraftSet The open set.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function targetSet(): ConfigurationDraftSet {
 		$remembered = $this->appConfig->getValueString($this->appName, self::TARGET_SET_KEY, '');
@@ -207,7 +207,7 @@ class SettingsDraftGate {
 	 *
 	 * @return ConfigurationDraftSet|null The set, or null when it is gone or closed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function rememberedSet(string $uuid): ?ConfigurationDraftSet {
 		try {
@@ -235,7 +235,7 @@ class SettingsDraftGate {
 	 *
 	 * @return mixed The value to draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function valueFor(array $entry): mixed {
 		$value = $entry['value'];

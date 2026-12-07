@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Configuration\AppSettingsAccess;
 use OCA\OpenRegister\Service\Credential\CredentialStoreLeaves;
@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -81,9 +82,8 @@ class CredentialStoreResolverTest extends TestCase {
 	 * @param string $appId The single credential-app id the instance carries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider credentialAppIdProvider
 	 */
+	#[DataProvider('credentialAppIdProvider')]
 	public function testEitherCredentialAppIdSatisfiesTheGate(string $appId): void {
 		$resolver = $this->makeResolver(
 			doriathEnabled: true,

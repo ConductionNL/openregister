@@ -219,7 +219,7 @@ class File extends Entity {
 	 *
 	 * @return bool True when the file is public at that moment.
 	 *
-	 * @spec openspec/changes/file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
 	 */
 	public function isPublishedAt(?DateTime $now = null): bool {
 		if ($this->published === null) {

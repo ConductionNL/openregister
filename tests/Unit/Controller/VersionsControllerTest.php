@@ -61,6 +61,14 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Db\DraftVersion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
+ * @uses \OCA\OpenRegister\Service\Sharing\LinkMintRequest
+ * @uses \OCA\OpenRegister\Exception\DraftConflictException
+ * @uses \OCA\OpenRegister\Exception\HookStoppedException
  */
 class VersionsControllerTest extends TestCase {
 
@@ -286,6 +294,27 @@ class VersionsControllerTest extends TestCase {
 		$this->assertSame(422, $controller->promote('r', 's', 'melding-1', 'a')->getStatus());
 		$this->assertSame(404, $controller->promote('r', 's', 'melding-1', 'a')->getStatus());
 	}//end testPromoteRefusalsKeepTheirStatus()
+
+	/**
+	 * A promotion a change gate holds for approval is a 202 naming the pending change, not a refusal.
+	 *
+	 * @return void
+	 */
+	public function testAPromotionHeldForApprovalIsAccepted(): void {
+		$controller = $this->controller();
+		$this->drafts->method('find')->willReturn(self::draft('a'));
+		$this->promoter->method('promote')->willThrowException(
+			new HookStoppedException(
+				message: 'Wacht op goedkeuring.',
+				errors: ['code' => \OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes::PENDING, 'pendingChange' => 'pc-7']
+			)
+		);
+
+		$response = $controller->promote('r', 's', 'melding-1', 'a');
+
+		$this->assertSame(202, $response->getStatus());
+		$this->assertSame(['message' => 'Wacht op goedkeuring.', 'pendingChange' => 'pc-7'], $response->getData());
+	}//end testAPromotionHeldForApprovalIsAccepted()
 
 	/**
 	 * A preview link is read-only over this draft, expires in 24 hours by default, and fills the schema's template.

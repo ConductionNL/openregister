@@ -269,6 +269,8 @@ class FlowEngine {
 	 * @return array The run result: `{status, log: [], context: [], items: []}`.
 	 *
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function run(FlowRunStart $start, ?FlowRunOrigin $origin=null): array {
 		$begun = $start->startingAt(node: $origin?->startAt);
@@ -461,6 +463,8 @@ class FlowEngine {
 	 * @return array|null The run result when the hop ends the run, null when the walk advances.
 	 *
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchSingleHop(FlowWalkHop $hop): array|null {
 		$pass = $hop->pass;
@@ -500,6 +504,9 @@ class FlowEngine {
 	 * @return array|null The run result when the hop ends or suspends the run, null to walk on.
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
+	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function failedSingleHop(FlowWalkHop $hop, Throwable $error): array|null {
 		$pass = $hop->pass;
@@ -532,6 +539,9 @@ class FlowEngine {
 	 * @return FlowResumeState|null The state, or null when none is kept.
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowResumeState is a stateless helper over its arguments; there is nothing to inject.
+	 * FlowStepRetry is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function attemptState(FlowWalkHop|FlowStreamHop $hop): ?FlowResumeState {
 		$pass = $hop->pass;
@@ -557,6 +567,8 @@ class FlowEngine {
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepAttempts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function forgetAttempts(FlowWalkHop|FlowStreamHop $hop): void {
 		$state = ($hop->pass->context[FlowResumeState::CONTEXT_KEY] ?? null);
@@ -600,7 +612,7 @@ class FlowEngine {
 	 *
 	 * @return array The run result.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function walkStreams(FlowStreamPass $pass): array {
 		$streams = $pass->streams;
@@ -632,7 +644,7 @@ class FlowEngine {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function advanceStream(FlowStreamPass $pass, string $streamId): ?array {
 		if ($pass->streams->firings() >= self::MAX_TRANSITIONS) {
@@ -654,7 +666,7 @@ class FlowEngine {
 	 *
 	 * @return array The terminal run result.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamCeilingReached(FlowStreamPass $pass): array {
 		$error = $this->ceilingReached(pass: $pass);
@@ -675,7 +687,7 @@ class FlowEngine {
 	 *
 	 * @return FlowStreamHop|null The claimed hop, or null when there is nothing to fire.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function claimStreamHop(FlowStreamPass $pass, string $streamId): ?FlowStreamHop {
 		// This stream's candidates, narrowed by edge conditions exactly as
@@ -702,7 +714,7 @@ class FlowEngine {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function runStreamHop(FlowStreamHop $hop): ?array {
 		$pass = $hop->pass;
@@ -730,7 +742,9 @@ class FlowEngine {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchOnStream(FlowStreamHop $hop): ?array {
 		$pass = $hop->pass;
@@ -776,6 +790,9 @@ class FlowEngine {
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
+	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function failOnStream(FlowStreamHop $hop, Throwable $error): ?array {
 		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: $this->attemptState(hop: $hop));
@@ -816,7 +833,7 @@ class FlowEngine {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	private function fireOnStream(FlowStreamHop $hop, array $entry): void {
 		$pass = $hop->pass;
@@ -898,6 +915,8 @@ class FlowEngine {
 	 * @return string The step's onError policy through {@see FlowErrorPolicy::for()}; `stop` when it declares none or an unknown one.
 	 *
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function logStepFailure(FlowWalkHop|FlowStreamHop $hop, Throwable $error): string {
 		// One reading of the policy for both walks and the worker; an unknown
@@ -943,6 +962,8 @@ class FlowEngine {
 	 * @return object|null The transition to fire, or null when none is eligible.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function selectTransition(array $enabled, FlowWalkPass|FlowStreamPass $pass): ?object {
 		$fallback = null;
@@ -973,6 +994,8 @@ class FlowEngine {
 	 * @return array<string, mixed> The expression data.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function conditionData(object $transition, FlowWalkPass|FlowStreamPass $pass): array {
 		$items = $this->services->placement->itemsForTransition(transition: $transition, placeItems: $pass->placeItems);

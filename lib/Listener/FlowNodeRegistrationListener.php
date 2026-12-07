@@ -32,6 +32,7 @@ use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Service\Flow\Nodes\CodeNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -53,12 +54,14 @@ class FlowNodeRegistrationListener implements IEventListener {
 	 * @param ActionFlowNodes   $actions  Reshaping, messaging, human and lock steps.
 	 * @param BoundaryFlowNodes      $boundary The case-layer steps and the entry points.
 	 * @param CodeNodeInterface|null $code     The code step, registered last; it hides itself without its runner.
+	 * @param WriteFileNodeInterface|null $writeFile The write-file step (flow-parity-mapping-and-webhooks 6.4).
 	 */
 	public function __construct(
 		private readonly CoreFlowNodes $core,
 		private readonly ActionFlowNodes $actions,
 		private readonly BoundaryFlowNodes $boundary,
 		private readonly ?CodeNodeInterface $code=null,
+		private readonly ?WriteFileNodeInterface $writeFile=null,
 	) {
 
 	}//end __construct()
@@ -80,6 +83,10 @@ class FlowNodeRegistrationListener implements IEventListener {
 		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes()];
 		if ($this->code !== null) {
 			$nodes[] = $this->code;
+		}
+
+		if ($this->writeFile !== null) {
+			$nodes[] = $this->writeFile;
 		}
 		foreach ($nodes as $node) {
 			$event->registerNode(node: $node);

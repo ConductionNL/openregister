@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -203,7 +203,7 @@ class ConfigurationDraft extends Entity implements JsonSerializable {
 	 *
 	 * @return mixed The value the draft would make live.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function readDraftValue(): mixed {
 		return ($this->draftValue['value'] ?? null);
@@ -215,7 +215,7 @@ class ConfigurationDraft extends Entity implements JsonSerializable {
 	 *
 	 * @return mixed The value the draft was taken against.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function readBaseValue(): mixed {
 		return ($this->baseValue['value'] ?? null);

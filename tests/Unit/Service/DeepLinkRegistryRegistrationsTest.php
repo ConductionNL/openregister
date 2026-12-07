@@ -102,12 +102,12 @@ class DeepLinkRegistryRegistrationsTest extends TestCase {
 	public function testTheAppsAreAskedOnTheFirstReadOnly(): void {
 		$dispatched = 0;
 		$registry = $this->registry(dispatched: $dispatched);
-		self::assertSame(expected: 0, actual: $dispatched);
+		self::assertSame(0, $dispatched);
 
-		self::assertTrue(condition: $registry->hasRegistrations());
-		self::assertTrue(condition: $registry->hasRegistrations());
-		self::assertSame(expected: ['zaken::zaak'], actual: self::claims(registrations: $registry->registrations()));
-		self::assertSame(expected: 1, actual: $dispatched);
+		self::assertTrue($registry->hasRegistrations());
+		self::assertTrue($registry->hasRegistrations());
+		self::assertSame(['zaken::zaak'], self::claims(registrations: $registry->registrations()));
+		self::assertSame(1, $dispatched);
 	}//end testTheAppsAreAskedOnTheFirstReadOnly()
 
 	/**

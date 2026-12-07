@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionRun
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class EntryMentionGoldenTest extends TestCase {
 
@@ -90,6 +91,11 @@ class EntryMentionGoldenTest extends TestCase {
 
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $param) {
+			// An optional collaborator keeps its default: the golden pins the required wiring.
+			if ($param->isOptional() === true) {
+				break;
+			}
+
 			$type = $param->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$args[] = $this->build($type->getName());

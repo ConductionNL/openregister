@@ -1,0 +1,46 @@
+{
+	"_note": "redaction-policy-as-data 4.2: the redaction policy's three lists as ordinary index pages over the `redaction-policy` register (lib/Settings/redaction_policy_register.json), so an officer adds and edits term rules, detection patterns and profiles in the schema's own form. A detection pattern that would not run safely, and a profile bound to a document type another profile binds, are refused by the policy's write validator with its message. The grounds field (`bases`) is text and says in its description that the list is dossiq's. No board draws these pages; they follow the plain index layout. The menu entries move into Administration through src/menu-layout.json.",
+	"pages": [
+		{
+			"id": "redaction-terms",
+			"route": "/redaction-policy/terms",
+			"type": "index",
+			"title": "Redaction terms",
+			"permission": "admin",
+			"config": {
+				"register": "redaction-policy",
+				"schema": "termRule",
+				"columns": ["list", "entityType", "reason", "validUntil", "active", "layer"]
+			}
+		},
+		{
+			"id": "redaction-patterns",
+			"route": "/redaction-policy/patterns",
+			"type": "index",
+			"title": "Detection patterns",
+			"permission": "admin",
+			"config": {
+				"register": "redaction-policy",
+				"schema": "detectionPattern",
+				"columns": ["kind", "pattern", "entityType", "confidence", "active", "layer"]
+			}
+		},
+		{
+			"id": "redaction-profiles",
+			"route": "/redaction-policy/profiles",
+			"type": "index",
+			"title": "Redaction profiles",
+			"permission": "admin",
+			"config": {
+				"register": "redaction-policy",
+				"schema": "redactionProfile",
+				"columns": ["name", "method", "documentTypes", "isDefault", "active", "layer"]
+			}
+		}
+	],
+	"menu": [
+		{ "id": "RedactionTerms", "label": "Redaction terms", "icon": "FormatListChecks", "route": "redaction-terms", "order": 101 },
+		{ "id": "RedactionPatterns", "label": "Detection patterns", "icon": "Regex", "route": "redaction-patterns", "order": 102 },
+		{ "id": "RedactionProfiles", "label": "Redaction profiles", "icon": "ShieldLockOutline", "route": "redaction-profiles", "order": 103 }
+	]
+}

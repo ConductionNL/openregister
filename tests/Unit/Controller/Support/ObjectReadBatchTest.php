@@ -27,6 +27,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
 use OCP\Security\RateLimiting\IRateLimitExceededException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,6 +55,8 @@ final class ObjectReadBatchTest extends TestCase {
 	private ?Exception $throw = null;
 
 	private ?Response $response = null;
+
+	private ?\Error $error = null;
 
 	private string $portalHeader = '';
 
@@ -107,6 +110,9 @@ final class ObjectReadBatchTest extends TestCase {
 					$this->answered[] = [$register, $schema, $controller->readParams()];
 					if ($this->throw !== null) {
 						throw $this->throw;
+					}
+					if ($this->error !== null) {
+						throw $this->error;
 					}
 					return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
 				}
@@ -165,9 +171,7 @@ final class ObjectReadBatchTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedBatches
-	 */
+	#[DataProvider('malformedBatches')]
 	public function testAMalformedBatchRunsNothing(mixed $reads): void {
 		$response = $this->batch()->respond(reads: $reads);
 
@@ -320,5 +324,54 @@ final class ObjectReadBatchTest extends TestCase {
 
 		$this->assertSame(429, $results[0]['status']);
 		$this->assertSame([], $this->answered);
+	}
+
+	public function testAnErrorInTheReadIsALogged500WithoutItsMessage(): void {
+		$this->error = new \TypeError('secret argument type');
+		$logger      = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error');
+
+		$results = $this->results($this->batch(logger: $logger)->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+
+		$this->assertSame(500, $results[0]['status']);
+		$this->assertStringNotContainsString('secret', (string)json_encode($results[0]['data']));
+		// An Error is not an exception a middleware answers: none is asked, the 500 is still shaped.
+		$this->assertSame([], array_values(array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'exception:'))));
+		$this->assertContains('after:LanguageMiddleware:index', $this->calls);
+	}
+
+	public function testAMiddlewareFailingOnTheExceptionIsA500(): void {
+		$this->throw = new RuntimeException('encrypted field in filter');
+		$this->middlewares[ProblemDetailsMiddleware::class] = new class extends Middleware {
+			public function afterException($controller, $methodName, Exception $exception): Response {
+				throw new \Error('middleware broke');
+			}
+		};
+
+		$results = $this->results($this->batch()->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+
+		$this->assertSame(500, $results[0]['status']);
+		$this->assertStringNotContainsString('broke', (string)json_encode($results[0]['data']));
+	}
+
+	public function testAMiddlewareFailingOnTheResponseIsA500ForThatReadOnly(): void {
+		$first = MiddlewareReplay::replayed()[0];
+		$this->middlewares[$first] = new class extends Middleware {
+			public function afterController($controller, $methodName, Response $response): Response {
+				if (str_contains((string)json_encode($response->getData()), 'deal') === true) {
+					throw new RuntimeException('cannot shape this one');
+				}
+
+				return $response;
+			}
+		};
+
+		$results = $this->results($this->batch()->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead'],
+			['register' => 'crm', 'schema' => 'deal'],
+		]));
+
+		$this->assertSame(200, $results[0]['status']);
+		$this->assertSame(500, $results[1]['status']);
 	}
 }

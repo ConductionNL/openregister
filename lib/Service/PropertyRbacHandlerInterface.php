@@ -156,7 +156,7 @@ interface PropertyRbacHandlerInterface {
 	 *
 	 * @return array<int, string> The read-only property names, in schema order.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	public function readOnlyProperties(Schema $schema, array $object = []): array;
 
