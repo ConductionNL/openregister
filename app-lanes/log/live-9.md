@@ -1,1 +1,3 @@
 - 2026-12-06T23:47:13Z START live-9 run 1 (session-20261206T234652-9f1353dc): repos portaliq launchpad pipelinq; live tasks only
+- 2026-12-07T00:22:33Z LIVE portaliq record-head-type T3, record-card-steps-type T3, steps-reached-and-count T6: kvk-PtStatus measured (NC34+PG16, OR main, portaliq/dossiq/thematiq development, kvk set, HR-2026-0412 as Fenna at 1440 vs design-system efa639b). Head 0 diffs (inset 63, badge 13/500 24 tall, intro 17/300, button 44). Fixed: step date 29->32 under marker at 15/300 ink, count line 13/400 ink -> 14/300 #757575, columns gap 12->20 (768/384 -> 762.7/381.3)
+- 2026-12-07T00:22:33Z MERGED portaliq#3905 (1aa46cb9): the three changes archived, 4 requirements synced into portal-contribution-contract (4620->4692)
