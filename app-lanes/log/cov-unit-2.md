@@ -29,3 +29,4 @@
 - 2026-12-07T11:14:56Z START phpunit-dossiq-contactmoment branch app-lane/cov-unit-2/phpunit-dossiq-contactmoment
 - 2026-12-07T11:18:33Z MERGED dossiq#8882 phpunit-dossiq-contactmoment: ContactMomentService 72 uncovered -> 0; full suite 96.01% -> 96.05% (109298/113792), .coverage-baseline 95.55
 - 2026-12-07T11:22:26Z MERGED dossiq#8883 phpunit-dossiq-custody-takeover: 10 risky tests (CustodyNames undeclared) now count; CaseTakeoverController and CaseCustodyController 0% -> 100%; full suite 96.05% -> 96.14% (109398/113792), risky 10 -> 0, .coverage-baseline 95.64
+- 2026-12-07T11:26:57Z MERGED dossiq#8885 phpunit-dossiq-zero-new: AdviceTaskRow and HouseStyleSource 0% -> 100%; full suite 96.14% -> 96.19% (109454/113792), .coverage-baseline 95.69
