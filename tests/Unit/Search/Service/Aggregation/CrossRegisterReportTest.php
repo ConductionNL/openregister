@@ -164,14 +164,23 @@ class CrossRegisterReportTest extends TestCase {
 		$this->assertSame([['register' => 'zaken', 'max' => 4], ['register' => 'klanten', 'max' => 7]], $max['byRegister']);
 	}//end testSumAddsUpAndMaxTakesTheLargest()
 
-	public function testMinTakesTheSmallestAndARegisterWithNoValueCombinesToZero(): void {
+	public function testMinTakesTheSmallest(): void {
 		$this->answer(['1/10' => ['value' => 2.5], '1/11' => ['value' => 4], '2/20' => ['value' => 7], '3/30' => ['value' => null]]);
 
 		$min = $this->report()->totals(metric: 'min', field: 'bedrag');
 
 		$this->assertSame(2.5, $min['total']);
 		$this->assertSame([['register' => 'zaken', 'min' => 2.5], ['register' => 'klanten', 'min' => 7]], $min['byRegister']);
-	}//end testMinTakesTheSmallestAndARegisterWithNoValueCombinesToZero()
+	}//end testMinTakesTheSmallest()
+
+	public function testNoRegisterWithAFigureTotalsZero(): void {
+		$this->answer(['1/10' => ['value' => null], '1/11' => ['value' => null], '2/20' => ['value' => null], '3/30' => ['value' => null]]);
+
+		$min = $this->report()->totals(metric: 'min', field: 'bedrag');
+
+		$this->assertSame(0, $min['total']);
+		$this->assertSame([], $min['byRegister']);
+	}//end testNoRegisterWithAFigureTotalsZero()
 
 	public function testAnAverageCannotBeCombinedAcrossRegisters(): void {
 		$this->runner->expects($this->never())->method('runAdhocByRef');
