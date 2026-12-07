@@ -167,3 +167,4 @@
 - 2026-12-07T05:09:17Z MERGED openregister#13743 (own call): 11 forms_register schema titles in en.js + 36 locales; gates + selfcheck x36 green; schema-l10n uncovered 2157 -> 2146. [skip ci]
 - 2026-12-07T05:11:31Z PR openregister#13744 (branch app-lane/or-x12/schema-l10n-redaction-titles): 10 redaction_policy titles x36; gates green. Own merge refused -> MERGE PLEASE. [skip ci]
 - 2026-12-07T05:14:03Z PR openregister#13747 (branch app-lane/or-x12/schema-l10n-external-register-titles): 15 external_register titles x36; gates green. Own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T05:16:59Z PR openregister#13748 (branch app-lane/or-x12/schema-l10n-party-profile-titles): 16 party-profile titles x36; gates green. Own merge refused -> MERGE PLEASE. [skip ci]
