@@ -264,6 +264,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       VtodoSelection, CaseSentryOccasion, AutomationRecordFilter, RegisterExpansion, PublicExportResult, RevertOptions,
       OdtHouseStyle). Left out: FlowTimerAct::of (reads the clock when no moment is passed), GeneratedIdentifierDeclaration
       (one mutable field), DependencyUnavailableException::classOf (returns a string, not an instance).
+      Then 214 -> 208: the breaker key format (and its reader classOf) moved out of BreakerRegistry (shared breaker, cache, config) into the
+      stateless BreakerKeys; the registry's own key statics delegate, so tests and callers keep working. Tried and dropped:
+      the same split for BagAddressLookup's normalisers, which pushes BagBulkLoader to CouplingBetweenObjects 13.
+      Then 208 -> 203: SchemaSlugRename's plan readers (isSlugRename, problems, slugOf) moved to the stateless
+      SchemaSlugRenamePlan; the rename service's statics delegate. Next: SurveyRecords::placeIn would move to an instance
+      call but every caller test mocks SurveyRecords; TextSearchConfiguration's SQL builders have six callers.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
