@@ -32,3 +32,11 @@ change only touches the "no unconditional grant, some row grant" branch.
 
 A caller whose row grant selects no rows gets a file with only the header row,
 the same as an unconditional reader exporting an empty filter.
+
+## D-5 The list path opts in
+
+`ExportRightService` cannot see how its caller reads the rows, and not every export path reads
+them as the caller: a scheduled profile run reads with no session. So the hold is a separate
+method, `refusalForFilteredList()`, that only the list export endpoint asks; `refusalFor()` and
+`refusalForUid()` keep refusing a row-grant holder. The bulk export actions handle one row per
+step and pass that row, so the named-object path (REQ-EXP-002) decides them per row.
