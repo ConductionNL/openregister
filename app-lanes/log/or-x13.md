@@ -89,3 +89,5 @@
 - 2026-12-07T03:56:04Z MERGED openregister#13670 (coordinator). Open: #13674 #13676 #13679. [skip ci]
 - 2026-12-07T03:56:14Z MERGED openregister#13674 and #13676 (coordinator). Open: #13679. [skip ci]
 - 2026-12-07T03:56:23Z MERGED openregister#13679 (coordinator). All five or-x13 run 8 PRs merged (#13667 #13670 #13674 #13676 #13679). or-x13 has no open PRs, no leases. [skip ci]
+- 2026-12-07T04:15:02Z run start (or-x13 run 9, or-x13-20261207T041413-95569772). No DONE line, no open START; all run 8 PRs merged. Leases app-or-x13 + overflow-openregister-unit-test-coverage-statements-or-x13 (real-entities held by helper-pipelinq-2, service-statements-3 by dossiq-6). Target: pcov statement gaps in lib/Search, lib/Mcp, lib/AppHost, lib/Kernel on main 88172a02. PHASE 1 BUILD
+- 2026-12-07T04:15:02Z START OVERFLOW openregister/unit-test-coverage (statement gaps lib/Search, lib/Mcp, lib/AppHost, lib/Kernel) branch app-lane/or-x13/utc-run9 [skip ci]
