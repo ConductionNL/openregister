@@ -25,7 +25,6 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
@@ -1566,7 +1565,7 @@ class FolderManagementHandler {
 		$denial = new FolderAccessDenial(bind: $bind, reason: $reason);
 
 		try {
-			$this->eventDispatcher->dispatchTyped(new FolderAccessDeniedEvent(denial: $denial));
+			$this->eventDispatcher->dispatchTyped($denial->event());
 		} catch (Exception $e) {
 			// Audit is best-effort — log a warning and let the denial proceed.
 			$this->warnDenialAuditFailed(denial: $denial, error: $e);

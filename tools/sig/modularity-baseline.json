@@ -383,6 +383,7 @@
   "lib/Event/DraftDeletedEvent.php",
   "lib/Event/DraftUpdatedEvent.php",
   "lib/Event/FlowRunTerminalEvent.php",
+  "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
@@ -1625,10 +1626,10 @@
  "exposed_loc": {
   "Compliance": 4906,
   "Configuration": 883,
-  "Core": 35508,
+  "Core": 35507,
   "Files": 1380,
   "Integrations": 18118,
-  "Kernel": 10452,
+  "Kernel": 10468,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -1744,6 +1745,7 @@
   "lib/Event/DraftDeletedEvent.php",
   "lib/Event/DraftUpdatedEvent.php",
   "lib/Event/FlowRunTerminalEvent.php",
+  "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
@@ -2203,7 +2205,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12223,
- "total_loc": 538049,
+ "kernel_loc": 12239,
+ "total_loc": 538153,
  "violation_degree": 0.0039
 }

@@ -27,11 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
-use OCA\OpenRegister\Service\File\FolderAccessDenial;
-use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,7 +39,7 @@ use Psr\Log\LoggerInterface;
  */
 final class FolderAccessDeniedAuditListenerTest extends TestCase {
 	public function testARefusedBindIsStoredAsOneFolderAccessDeniedRow(): void {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapper::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$stored = null;
 		$mapper->expects($this->once())->method('insert')->willReturnCallback(
@@ -52,8 +50,7 @@ final class FolderAccessDeniedAuditListenerTest extends TestCase {
 		);
 		$logger->expects($this->never())->method('warning');
 
-		$denial = new FolderAccessDenial(new FolderBindRun('42', null, null), 'not found');
-		(new FolderAccessDeniedAuditListener($mapper, $logger))->handle(new FolderAccessDeniedEvent($denial));
+		(new FolderAccessDeniedAuditListener($mapper, $logger))->handle(new FolderAccessDeniedEvent('42', 'system', 'not found'));
 
 		$this->assertInstanceOf(AuditTrail::class, $stored);
 		$this->assertSame('folder_access_denied', $stored->getAction());
@@ -62,7 +59,7 @@ final class FolderAccessDeniedAuditListenerTest extends TestCase {
 	}
 
 	public function testAFailedInsertIsAWarningAndNotAnError(): void {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapper::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$mapper->method('insert')->willThrowException(new Exception('db down'));
 		$logger->expects($this->once())->method('warning')->with(
@@ -70,12 +67,11 @@ final class FolderAccessDeniedAuditListenerTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['folder'] === '7' && $context['actor'] === 'system' && $context['reason'] === 'r')
 		);
 
-		$denial = new FolderAccessDenial(new FolderBindRun('7', null, null), 'r');
-		(new FolderAccessDeniedAuditListener($mapper, $logger))->handle(new FolderAccessDeniedEvent($denial));
+		(new FolderAccessDeniedAuditListener($mapper, $logger))->handle(new FolderAccessDeniedEvent('7', 'system', 'r'));
 	}
 
 	public function testAnotherEventIsIgnored(): void {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapper::class);
 		$mapper->expects($this->never())->method('insert');
 
 		(new FolderAccessDeniedAuditListener($mapper, $this->createMock(LoggerInterface::class)))->handle(new Event());

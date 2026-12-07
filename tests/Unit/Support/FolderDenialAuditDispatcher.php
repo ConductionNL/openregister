@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -41,10 +41,10 @@ final class FolderDenialAuditDispatcher implements IEventDispatcher {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper The audit mapper the listener stores through.
-	 * @param LoggerInterface           $logger           The logger the listener warns on.
+	 * @param AuditTrailMapper $auditTrailMapper The audit mapper the listener stores through.
+	 * @param LoggerInterface  $logger           The logger the listener warns on.
 	 */
-	public function __construct(AuditTrailMapperInterface $auditTrailMapper, LoggerInterface $logger) {
+	public function __construct(AuditTrailMapper $auditTrailMapper, LoggerInterface $logger) {
 		$this->listener = new FolderAccessDeniedAuditListener(auditTrailMapper: $auditTrailMapper, logger: $logger);
 	}//end __construct()
 

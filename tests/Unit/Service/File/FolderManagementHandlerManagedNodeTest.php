@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
@@ -82,7 +82,7 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
-			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapperInterface::class), $this->logger),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
 			fileService: $fileService,

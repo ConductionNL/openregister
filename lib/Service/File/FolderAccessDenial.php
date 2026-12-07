@@ -4,8 +4,8 @@
  * A refused folder bind and the reason it was refused, as the audit trail records it.
  *
  * Built by {@see FolderManagementHandler::logFolderAccessDenied()} for each
- * denial and carried by {@see \OCA\OpenRegister\Event\FolderAccessDeniedEvent};
- * the Compliance listener turns it into the `folder_access_denied` audit entry.
+ * denial and announced as {@see FolderAccessDeniedEvent}; the Compliance
+ * listener turns that into the `folder_access_denied` audit entry.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,9 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 
 /**
  * One denial: the refused bind and its human-readable reason.
@@ -57,4 +60,37 @@ final class FolderAccessDenial {
 	public function actorUid(): string {
 		return $this->bind->actingUser?->getUID() ?? 'system';
 	}//end actorUid()
+
+	/**
+	 * The event that announces this denial: the folder, actor, reason and the object scope when set.
+	 *
+	 * @return FolderAccessDeniedEvent
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md
+	 */
+	public function event(): FolderAccessDeniedEvent {
+		$objectEntity = $this->bind->objectEntity;
+		$objectUuid   = null;
+		$register     = null;
+		$schema       = null;
+		if ($objectEntity instanceof ObjectEntity === true) {
+			$objectUuid = $objectEntity->getUuid();
+			if ($objectEntity->getRegister() !== null) {
+				$register = (int) $objectEntity->getRegister();
+			}
+
+			if ($objectEntity->getSchema() !== null) {
+				$schema = (int) $objectEntity->getSchema();
+			}
+		}
+
+		return new FolderAccessDeniedEvent(
+			folderId: $this->bind->folderId,
+			actorUid: $this->actorUid(),
+			reason: $this->reason,
+			objectUuid: $objectUuid,
+			register: $register,
+			schema: $schema,
+		);
+	}//end event()
 }//end class

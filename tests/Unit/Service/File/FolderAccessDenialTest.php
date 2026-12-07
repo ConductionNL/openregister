@@ -50,7 +50,7 @@ class FolderAccessDenialTest extends TestCase {
 		$object->setSchema('7');
 
 		$denial = new FolderAccessDenial(new FolderBindRun('42', $user, $object), 'not shared');
-		$entry  = FolderAccessDeniedAuditListener::auditEntry($denial);
+		$entry  = FolderAccessDeniedAuditListener::auditEntry($denial->event());
 
 		$this->assertInstanceOf(AuditTrail::class, $entry);
 		$this->assertSame('alice', $denial->actorUid());
@@ -63,7 +63,7 @@ class FolderAccessDenialTest extends TestCase {
 	}
 
 	public function testWithoutAUserOrObjectTheSystemIsRecordedWithoutScope(): void {
-		$entry = FolderAccessDeniedAuditListener::auditEntry(new FolderAccessDenial(new FolderBindRun('9', null, 'obj-uuid-only'), 'no object'));
+		$entry = FolderAccessDeniedAuditListener::auditEntry((new FolderAccessDenial(new FolderBindRun('9', null, 'obj-uuid-only'), 'no object'))->event());
 
 		$this->assertSame('system', $entry->getUser());
 		$this->assertSame(['folder' => '9', 'reason' => 'no object'], $entry->getChanged());
@@ -73,7 +73,7 @@ class FolderAccessDenialTest extends TestCase {
 	}
 
 	public function testAnObjectWithoutIdsLeavesTheScopeEmpty(): void {
-		$entry = FolderAccessDeniedAuditListener::auditEntry(new FolderAccessDenial(new FolderBindRun('9', null, new ObjectEntity()), 'r'));
+		$entry = FolderAccessDeniedAuditListener::auditEntry((new FolderAccessDenial(new FolderBindRun('9', null, new ObjectEntity()), 'r'))->event());
 
 		$this->assertNull($entry->getRegister());
 		$this->assertNull($entry->getSchema());

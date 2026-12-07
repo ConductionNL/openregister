@@ -25,10 +25,8 @@ namespace OCA\OpenRegister\Listener;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
-use OCA\OpenRegister\Service\File\FolderAccessDenial;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -49,11 +47,11 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Stores the audit row.
-	 * @param LoggerInterface           $logger           Takes the warning when storing fails.
+	 * @param AuditTrailMapper $auditTrailMapper Stores the audit row.
+	 * @param LoggerInterface  $logger           Takes the warning when storing fails.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditTrailMapper $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -72,9 +70,8 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 			return;
 		}
 
-		$denial = $event->getDenial();
 		try {
-			$this->auditTrailMapper->insert(entity: self::auditEntry(denial: $denial));
+			$this->auditTrailMapper->insert(entity: self::auditEntry(denial: $event));
 		} catch (Exception $e) {
 			// Audit is best-effort: log a warning and let the denial proceed.
 			$this->logger->warning(
@@ -82,9 +79,9 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 				context: [
 					'file'   => __FILE__,
 					'line'   => __LINE__,
-					'folder' => $denial->bind->folderId,
-					'actor'  => $denial->actorUid(),
-					'reason' => $denial->reason,
+					'folder' => $event->folderId,
+					'actor'  => $event->actorUid,
+					'reason' => $event->reason,
 				]
 			);
 		}
@@ -100,44 +97,37 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 	 * since the uid is already in `user`. Setters take positional arguments:
 	 * Entity setters route through __call, which ignores named arguments.
 	 *
-	 * @param FolderAccessDenial $denial The denial.
+	 * @param FolderAccessDeniedEvent $denial The denial.
 	 *
 	 * @return AuditTrail The unsaved entry.
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
-	public static function auditEntry(FolderAccessDenial $denial): AuditTrail {
-		$actorUid   = $denial->actorUid();
+	public static function auditEntry(FolderAccessDeniedEvent $denial): AuditTrail {
 		$auditTrail = new AuditTrail();
 		$auditTrail->setUuid(Uuid::v4()->toRfc4122());
 		$auditTrail->setAction('folder_access_denied');
-		$auditTrail->setUser($actorUid);
+		$auditTrail->setUser($denial->actorUid);
 		$auditTrail->setObject(0);
-		$auditTrail->setUserName($actorUid);
+		$auditTrail->setUserName($denial->actorUid);
 		$auditTrail->setSession('');
 		$auditTrail->setCreated(new DateTime());
 		$auditTrail->setChanged(
 			[
-				'folder' => $denial->bind->folderId,
+				'folder' => $denial->folderId,
 				'reason' => $denial->reason,
 			]
 		);
-
-		$objectEntity = $denial->bind->objectEntity;
-		if ($objectEntity instanceof ObjectEntity === false) {
-			return $auditTrail;
+		if ($denial->objectUuid !== null) {
+			$auditTrail->setObjectUuid($denial->objectUuid);
 		}
 
-		if ($objectEntity->getUuid() !== null) {
-			$auditTrail->setObjectUuid($objectEntity->getUuid());
+		if ($denial->register !== null) {
+			$auditTrail->setRegister($denial->register);
 		}
 
-		if ($objectEntity->getRegister() !== null) {
-			$auditTrail->setRegister((int) $objectEntity->getRegister());
-		}
-
-		if ($objectEntity->getSchema() !== null) {
-			$auditTrail->setSchema((int) $objectEntity->getSchema());
+		if ($denial->schema !== null) {
+			$auditTrail->setSchema($denial->schema);
 		}
 
 		return $auditTrail;
