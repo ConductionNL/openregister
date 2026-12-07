@@ -65,3 +65,4 @@
 - 2026-12-07T12:01:50Z START phpunit-stackiq-attestation-recount branch app-lane/cov-unit-1/phpunit-stackiq-attestation-recount
 - 2026-12-07T12:02:37Z MERGED stackiq#2492 phpunit-stackiq-attestation-recount: unit lines 97.38% -> 97.40% (38148/39168), .coverage-baseline 96.90
 - 2026-12-07T12:04:26Z START phpunit-stackiq-intake-review-guards branch app-lane/cov-unit-1/phpunit-stackiq-intake-review-guards
+- 2026-12-07T12:04:49Z MERGED stackiq#2493 phpunit-stackiq-intake-review-guards: IntakeService + ReviewService 100%, unit lines 97.40% -> 97.46% (38173/39168), .coverage-baseline 96.96
