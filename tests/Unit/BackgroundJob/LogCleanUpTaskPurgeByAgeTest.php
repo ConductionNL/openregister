@@ -27,7 +27,6 @@ use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\LogCleanUpTask;
 use OCA\OpenRegister\BackgroundJob\Support\LogCleanUpTrails;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
@@ -213,7 +212,7 @@ class LogCleanUpTaskPurgeByAgeTest extends TestCase {
 	 * @return list<array{message: string, context: array<string, mixed>}>
 	 */
 	private function runJobPurging(int $count): array {
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects($this->once())->method('purgeExpiredLogs')->willReturn($count);
 		$audit->expects($this->never())->method('clearLogs');
 		$retention = $this->createMock(RetentionSettingsInterface::class);
