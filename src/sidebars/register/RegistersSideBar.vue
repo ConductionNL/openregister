@@ -109,7 +109,7 @@ import { dashboardStore, navigationStore, registerStore } from '../../store/stor
 
 			<!-- Orphaned Items Section -->
 			<SidebarStatsSection
-				:title="t('openregister', 'Orphaned Items')"
+				:title="t('openregister', 'Orphaned items')"
 				:loading="dashboardStore.loading">
 				<div v-if="orphanedItems" class="statsStack">
 					<CnStatsBlock

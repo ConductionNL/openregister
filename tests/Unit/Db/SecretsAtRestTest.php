@@ -183,7 +183,7 @@ class SecretsAtRestTest extends TestCase {
 				['id' => 4, 'authorization_configuration' => json_encode(['apiKey' => 'k'])],
 				['id' => 5, 'authorization_configuration' => json_encode(['grants' => []])],
 			],
-			'openregister_calendar_feed_tokens' => [
+			'openregister_calendar_feeds' => [
 				['id' => 6, 'token' => str_repeat('a', 43), 'expires_at' => null],
 				['id' => 7, 'token' => hash('sha256', 'x'), 'expires_at' => null],
 			],
