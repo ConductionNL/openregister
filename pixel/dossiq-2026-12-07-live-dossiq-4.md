@@ -20,3 +20,6 @@ NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main aeca38f9, dossiq developmen
 | DqDepartments | admin | 5/5 | 0 | only the 16px content width and header noise |
 | DqCatalogue | admin | 3/8 | 3 | the 3 missing are the legacy-link banner (shown only when arriving by an old catalogue link) and the board's second frame (Templates with folders, another page drawn on the same board); the page's own frame pairs whole |
 | DqYourQueue | pieter | 1/1 | 0 | measured with steps [{"click":"button:has-text(\"Iets inplannen\")"},{"waitFor":"[role=dialog]"}]: the dialog pairs, font only (was 0/1 without the click) |
+
+## Run 3 (04:40Z, live-dossiq-4 session 333500c7; NC34+PG16, OR main bd2df127, dossiq development d6a621ee, opencatalogi development, zuiddrecht set, admin nl, --ds zuiddrecht --exempt 'banner|side-states')
+- DqProcessAnalysis as admin: complaint half now filled (#8725 seed, #8748 archive). 19/28 -> MERGED dossiq#8752 (units, red off target, three-column breakdowns, month + table side by side) -> 20/28, 4 missing: four separate KPI cards vs one stat-grid, yellow system notice, heading subtitle + filters, per-category red bars (overflow lease). Heatmap week labels wrap letter by letter at 28 columns: next.
