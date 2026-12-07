@@ -3697,7 +3697,7 @@ OC.L10N.register(
     "Select period" : "Odaberite razdoblje",
     "Select property to send as payload" : "Odaberite svojstvo za slanje kao korisni teret",
     "Select provider" : "Odaberite pružatelja usluge",
-    "Select register and schema" : "Odaberite Registar i Shemu",
+    "Select register and schema" : "Odaberite registar i shemu",
     "Select registers and schemas to save a view" : "Odaberite registre i sheme za spremanje prikaza",
     "Select retry policy" : "Odaberite pravilo ponovnog pokušaja",
     "Select role" : "Odaberite ulogu",
