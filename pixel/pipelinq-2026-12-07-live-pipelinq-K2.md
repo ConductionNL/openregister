@@ -14,7 +14,11 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main, pipelinq development, c
 - nextcloud-vue#3201 field-list table column format currency (PqPriceList "€ 95,00"; needs the next @dev in pipelinq).
 - pipelinq#4777 PqPriceList on the board frame (pill, breadcrumb, tabs, Lijst side card, dates); e2e price-lists 3/3.
 - pipelinq#4778 PqDeliveryMonitor: progress counts a mail once ("62% · 640 van 1.040", was "79% · 1.537 van 1.937"), header names the mailing list and the start.
+- pipelinq#4785 segment Audience and the status columns of cash shifts, mailing lists, programmes, call reviews read as words (were contact/customer, open/reconciled, active); a sweep of all manifest badge columns finds no other bare code.
+- pipelinq#4786 nextcloud-vue dev.59 -> dev.61: #3200 and #3201 live (PqPriceList "€ 85,00"; PqAppointment "Herinnering verstuurd: Nog niet", "Kosten bij niet verschijnen: Niet in rekening gebracht").
 - pipelinq#4779 + #4780 PqAdminPortal latest actions: words ("Ingelogd", "Aanmelden mislukt", was login-success) and the person ("Henk Bakker", was the account uuid).
+
+- PqSegmentBuilder list, PqNewsletterAttribution (Toeschrijving): checked; differences are data (no attribution seed) and the Audience codes fixed in #4785.
 
 ## Checked, no app change
 - PqReceipt (POS transaction), PqBookingLink, PqIntakeForm list: match the board (data differs only).
@@ -25,5 +29,4 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main, pipelinq development, c
 - PqEvent: campaign crumb (library breadcrumb takes one crumb), "Wat een deelnemer krijgt" preview, "Wie er was" attendance, waiting-list position; cramped heads in the narrow Aanmeldingen table (known head-control width).
 - PqPriceList: Standaardprijs column, "Gebruikt op", "Andere lijsten voor dezelfde klanten", row actions.
 - PqService: client and resources on appointment rows; "Annuleringsbeleid" reads Gratis (shared nl "Free"), board "Vrij".
-- PqAppointment / PqPriceList: pipelinq needs the nextcloud-vue @dev that carries #3200 and #3201 (dev.60 does not).
 - PqAdminPortal: sign-in means "(DigiD)" and the object column need the audit event to carry them.
