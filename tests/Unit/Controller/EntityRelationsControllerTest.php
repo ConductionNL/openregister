@@ -242,7 +242,7 @@ class EntityRelationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function testAnObjectsFileIsDecidedByWhoMayUpdateTheObject(): void {
 		$relation = new EntityRelation();
@@ -256,7 +256,7 @@ class EntityRelationsControllerTest extends TestCase {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
 		$object->setOwner('bob');
 		$object->setSchema('12');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->permissionHandler->expects($this->once())->method('hasPermission')->willReturn(true);
 
@@ -271,7 +271,7 @@ class EntityRelationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function testAFileOfNoObjectIsStillRefused(): void {
 		$relation = new EntityRelation();
@@ -286,13 +286,34 @@ class EntityRelationsControllerTest extends TestCase {
 	}//end testAFileOfNoObjectIsStillRefused()
 
 	/**
+	 * A file whose owning object cannot be looked up is refused, and the failure is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function testAFileWhoseOwnerCannotBeLookedUpIsRefused(): void {
+		$relation = new EntityRelation();
+		$relation->setFileId(7);
+		$this->userSession->method('getUser')->willReturn($this->user);
+		$this->mapper->method('find')->willReturn($relation);
+		$this->mapper->expects($this->never())->method('updateDecisionMetadata');
+		$this->permissionHandler->expects($this->never())->method('hasPermission');
+		$this->logger->expects($this->atLeastOnce())->method('warning');
+
+		$response = $this->controllerOverAnObjectsFile(object: null, lookupFails: true)->update(42);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testAFileWhoseOwnerCannotBeLookedUpIsRefused()
+
+	/**
 	 * A controller whose reviewer has no copy of file 7, which sits in the openregister home and belongs to `$object`.
 	 *
 	 * @param \OCA\OpenRegister\Db\ObjectEntity|null $object The owning object, or null for none.
 	 *
 	 * @return EntityRelationsController
 	 */
-	private function controllerOverAnObjectsFile(?\OCA\OpenRegister\Db\ObjectEntity $object): EntityRelationsController {
+	private function controllerOverAnObjectsFile(?\OCA\OpenRegister\Db\ObjectEntity $object, bool $lookupFails=false): EntityRelationsController {
 		$own = $this->createMock(Folder::class);
 		$own->method('getById')->willReturn([]);
 		$managedFile = $this->createMock(File::class);
@@ -302,7 +323,11 @@ class EntityRelationsControllerTest extends TestCase {
 			static fn (string $uid): Folder => ($uid === 'openregister' ? $openRegisterHome : $own)
 		);
 		$lookup = $this->createMock(ManagedFileOwnerLookup::class);
-		$lookup->method('find')->with($managedFile)->willReturn($object);
+		if ($lookupFails === true) {
+			$lookup->method('find')->willThrowException(new \RuntimeException('owner table unreadable'));
+		} else {
+			$lookup->method('find')->with($managedFile)->willReturn($object);
+		}
 		$owners = new \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners(rootFolder: $this->rootFolder, owners: $lookup);
 
 		return EntityRelationsControllerFactory::create(
@@ -419,10 +444,10 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->mapper->method('find')->willReturn($relation);
 
 		// Lookup object + schema succeed.
-		$register = $this->createMock(\OCA\OpenRegister\Db\Register::class);
+		$register = new \OCA\OpenRegister\Db\Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -455,10 +480,10 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->user);
 		$this->mapper->method('find')->willReturn($relation);
 
-		$register = $this->createMock(\OCA\OpenRegister\Db\Register::class);
+		$register = new \OCA\OpenRegister\Db\Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();

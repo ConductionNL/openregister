@@ -42,6 +42,7 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\AppHost\Settings\SectionAppearance
  * @covers \OCA\OpenRegister\AppHost\Settings\AdminFormServices
  * @covers \OCA\OpenRegister\AppHost\Repair\CredentialOnboarding
+ * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
  */
 class GenericSettingsConstructionTest extends TestCase
 {

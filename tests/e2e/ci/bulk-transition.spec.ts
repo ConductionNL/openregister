@@ -4,7 +4,7 @@
  *
  * CHANGE THE STATUS OF A SELECTION — end to end.
  *
- * openspec/changes/records-bulk-transition task 2.2. Three records of a schema
+ * openspec/changes/archive/2026-12-05-records-bulk-transition task 2.2. Three records of a schema
  * with a lifecycle are selected on the tables page and moved through "start"
  * in the Change status dialog: the preview writes nothing and names two that
  * move and one already there, the commit moves the two.
@@ -123,6 +123,10 @@ async function statuses(): Promise<Record<string, string>> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('the status of a selection changes through one lifecycle action', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,

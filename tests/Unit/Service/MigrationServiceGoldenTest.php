@@ -15,7 +15,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -137,7 +137,7 @@ class MigrationServiceGoldenTest extends TestCase {
 				'errors' => [],
 				'message' => 'Blob storage mapper has been removed. Reverse migration is no longer supported.',
 			],
-			$this->service->migrateToBlobStorage($register, $schema)
+			$this->service->migrateToBlobStorage($register, $schema, 100, false)
 		);
 	}
 }

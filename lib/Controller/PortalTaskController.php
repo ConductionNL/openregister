@@ -477,7 +477,10 @@ class PortalTaskController extends Controller {
 			DoesNotExistException::class => $this->absentTask(...),
 			TaskCompleteViaAppException::class => $this->completeElsewhere(...),
 			TaskConflictException::class => $this->taskClosed(...),
-			UploadRefusalInterface::class => static fn (UploadRefusalInterface $refusal): JSONResponse => new JSONResponse($refusal->body(), $refusal->status()),
+			UploadRefusalInterface::class => static fn (UploadRefusalInterface $refusal): JSONResponse => new JSONResponse(
+				$refusal->body(),
+				$refusal->status()
+			),
 		];
 	}//end refusalShapes()
 

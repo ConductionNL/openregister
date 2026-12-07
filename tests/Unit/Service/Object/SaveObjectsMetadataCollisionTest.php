@@ -84,12 +84,12 @@ class SaveObjectsMetadataCollisionTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function schemaDeclaring(array $names): Schema {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$properties = [];
 		foreach ($names as $name) {
 			$properties[$name] = ['type' => 'string'];
 		}
-		$schema->method('getProperties')->willReturn($properties);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 

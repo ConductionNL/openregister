@@ -65,6 +65,7 @@ class StorageHealthChecks {
 	 * @return array{0: bool, 1: string}
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function filesystem(): array {
 		$path = $this->tempManager->getTemporaryFile('-apphost-health');
@@ -73,11 +74,11 @@ class StorageHealthChecks {
 		}
 
 		$bytes = file_put_contents($path, 'ok');
-		$ok = ($bytes !== false);
+		$readable = ($bytes !== false);
 		// The ITempManager cleans its files on shutdown; unlink eagerly anyway.
 		// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is a temporary file from ITempManager.
 		@unlink($path);
-		if ($ok === true) {
+		if ($readable === true) {
 			return [true, ''];
 		}
 

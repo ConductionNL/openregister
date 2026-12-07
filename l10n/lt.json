@@ -1068,7 +1068,7 @@
         "Ground": "Pagrindas",
         "Group Quota": "Grupės kvota",
         "Groups": "Grupės",
-        "HNSW index": "HNSW index",
+        "HNSW index": "HNSW indeksas",
         "HTML preview": "HTML peržiūra",
         "HTTP Method": "HTTP metodas",
         "HTTP method used to send webhook requests": "HTTP metodas, naudojamas žiniatinklio kabliukų užklausoms siųsti",
@@ -1151,7 +1151,7 @@
         "Key": "Raktas",
         "Keyword GIN index": "Raktažodžių GIN indeksas",
         "Kill switch — stop all flow execution now": "Avarinis jungiklis — nedelsiant sustabdyti visų srautų vykdymą",
-        "KvK Company Register": "KvK įmonių registras",
+        "KvK company register": "KvK įmonių registras",
         "LLM Configuration": "LLM konfigūracija",
         "LLM actions menu": "LLM veiksmų meniu",
         "LLM configuration saved successfully": "LLM konfigūracija sėkmingai įrašyta",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Registras #{id}",
         "Register / Schema": "Registras / Schema",
         "Register ID": "Registro ID",
-        "Register Objects": "Registro objektai",
         "Register Overview": "Registro apžvalga",
         "Register Statistics": "Registro statistika",
         "Register Totals": "Registro sumos",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Unikalūs terminai",
         "Unknown": "Nežinoma",
         "Unknown Object": "Nežinomas objektas",
-        "Unknown Register": "Nežinomas registras",
-        "Unknown Schema": "Nežinoma schema",
+        "Unknown register": "Nežinomas registras",
+        "Unknown schema": "Nežinoma schema",
         "Unknown error": "Nežinoma klaida",
         "Unknown widget type: {type}": "Nežinomas valdiklio tipas: {type}",
         "Unlink email": "Atsieti el. laišką",
@@ -2585,11 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper prievado numeris (neprivaloma, numatytasis 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F NEGRĮŽTAMO IŠTRYNIMO ĮSPĖJIMAS \\u26A0\\uFE0F\n\nKetinate NEGRĮŽTAMAI ištrinti VISUS schemos \"{schema}\" objektus:\n\n\\u2022 Aktyvūs objektai: {active}\n\\u2022 Negrąžinamai ištrinti objektai: {deleted}\n\\u2022 Iš viso: {total}\n\nŠie objektai bus visiškai pašalinti iš duomenų bazės ir jų NEBUS GALIMA atkurti.\n\nAr tikrai esate įsitikinę?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F NEGRĮŽTAMO IŠTRYNIMO ĮSPĖJIMAS \\u26A0\\uFE0F\n\nKetinate NEGRĮŽTAMAI ištrinti {count} švelniai ištrintų schemos \"{schema}\" objektų.\n\nŠie objektai bus visiškai pašalinti iš duomenų bazės ir jų NEBUS GALIMA atkurti.\n\nAr tikrai esate įsitikinę?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n įrašas dar neturi maišos",
-            "%n įrašai dar neturi maišos",
-            "%n įrašų dar neturi maišos"
-        ],
         "across {count} registers": "{count} registruose",
         "and accessible to all users in selected groups (or all users if no groups selected).": "ir prieinami visiems naudotojams pasirinktose grupėse (arba visiems naudotojams, jei nepasirinkta jokios grupės).",
         "and add the files there.": "ir pridėkite failus ten.",
@@ -2757,81 +2751,6 @@
         "Open Flows in the menu": "Atidarykite Srautus meniu",
         "Copied": "Nukopijuota",
         "Creating…": "Kuriama…",
-        "_object_::_objects_": [
-            "objektas",
-            "objektai",
-            "objektų"
-        ],
-        "_log_::_logs_": [
-            "žurnalas",
-            "žurnalai",
-            "žurnalų"
-        ],
-        "_file_::_files_": [
-            "failas",
-            "failai",
-            "failų"
-        ],
-        "_register_::_registers_": [
-            "registras",
-            "registrai",
-            "registrų"
-        ],
-        "_schema_::_schemas_": [
-            "schema",
-            "schemos",
-            "schemų"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schema",
-            "{count} schemos",
-            "{count} schemų"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "trūksta %n registro",
-            "trūksta %n registrų",
-            "trūksta %n registrų"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n yra pasenęs",
-            "%n yra pasenę",
-            "%n yra pasenusių"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n deklaruotas iš viso",
-            "%n deklaruoti iš viso",
-            "%n deklaruota iš viso"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} el. laiškas",
-            "{count} el. laiškai",
-            "{count} el. laiškų"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Ištrinti {count} objektą",
-            "Ištrinti {count} objektus",
-            "Ištrinti {count} objektų"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objektas sėkmingai ištrintas",
-            "Objektai sėkmingai ištrinti",
-            "Objektai sėkmingai ištrinti"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Išvalyti {count} objektą iš duomenų bazės",
-            "Išvalyti {count} objektus iš duomenų bazės",
-            "Išvalyti {count} objektų iš duomenų bazės"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Atkurti {count} objektą",
-            "Atkurti {count} objektus",
-            "Atkurti {count} objektų"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Sėkmingai atkurtas {count} objektas",
-            "Sėkmingai atkurti {count} objektai",
-            "Sėkmingai atkurta {count} objektų"
-        ],
         "A message identity the notification subsystem resolves.": "Žinutės tapatybė, kurią išsprendžia pranešimų sistema.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Apskaičiuotos nedarbo dienų taisyklės. Rūšis fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Rūšis easter: {offset, name}, poslinkis dienomis nuo Velykų sekmadienio. Rūšis observedShift: fiksuota data su privalomu perkėlimu.",
         "Date": "Data",
@@ -2920,11 +2839,6 @@
         "Open settings": "Atverti nustatymus",
         "Add integration": "Pridėti integraciją",
         "Last checked": "Paskutinį kartą patikrinta",
-        "_%n day left_::_%n days left_": [
-            "Liko %n diena",
-            "Liko %n dienos",
-            "Liko %n dienų"
-        ],
         "A date every year": "Data kiekvienais metais",
         "Accept only the most specific value": "Priimti tik konkrečiausią reikšmę",
         "Add a calendar": "Pridėti kalendorių",
@@ -3277,26 +3191,6 @@
         "Whether this survey is being sent.": "Ar ši apklausa yra siunčiama.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Kas atsakė. Anoniminėje apklausoje jo visai nėra, o ne tuščia.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Kodėl jis niekada nebuvo išsiųstas, žodžiais. Blokuota būsena be priežasties yra spraga, kurios niekas negali paaiškinti.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n foninė užduotis neįrašo rezultato, todėl šis sąrašas negali parodyti, kaip jai sekėsi.",
-            "%n foninės užduotys neįrašo rezultato, todėl šis sąrašas negali parodyti, kaip joms sekėsi.",
-            "%n foninių užduočių neįrašo rezultato, todėl šis sąrašas negali parodyti, kaip joms sekėsi."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n reikia dėmesio.",
-            "%n reikia dėmesio.",
-            "%n reikia dėmesio."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platformos įvykis neturi teksto. Jis suveikia neturėdamas ko pasakyti.",
-            "%n platformos įvykiai neturi teksto. Jie suveikia neturėdami ko pasakyti.",
-            "%n platformos įvykių neturi teksto. Jie suveikia neturėdami ko pasakyti."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Suskaičiuota per paskutinę %n valandą.",
-            "Suskaičiuota per paskutines %n valandas.",
-            "Suskaičiuota per paskutines %n valandų."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Nuoroda suteikia prieigą prie šio objekto žmogui be paskyros. Ji nustoja galioti pasirinktą dieną, o kiekvienas naudojimas įrašomas.",
         "Access links": "Prieigos nuorodos",
         "Comment": "Komentaras",
@@ -3333,9 +3227,57 @@
         "Object \"%1$s\" assigned to you": "Objektas \"%1$s\" priskirtas jums",
         "Audit trail export ready": "Audito žurnalo eksportas paruoštas",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Jūsų audito žurnalo eksportas (%1$s įrašai) išsaugotas %2$s%3$s.",
-        "Open Files": "Atverti Failus",
+        "Open files": "Atverti Failus",
         "Its ancestor %1$s has appraisal %2$s": "Jo protėvio %1$s įvertinimas yra %2$s",
-        "Its ancestor %s could not be read": "Nepavyko nuskaityti jo protėvio %s"
+        "Its ancestor %s could not be read": "Nepavyko nuskaityti jo protėvio %s",
+        "OpenRegister operations": "OpenRegister veikimas",
+        "Only administrators see the OpenRegister operations figures.": "OpenRegister veikimo rodiklius mato tik administratoriai.",
+        "Server errors in the last %s minutes": "Serverio klaidos per paskutines %s min.",
+        "no requests": "užklausų nėra",
+        "Average response time in the last %s minutes": "Vidutinis atsako laikas per paskutines %s min.",
+        "No OpenRegister figures are available yet.": "OpenRegister rodiklių dar nėra.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegister klaidų dalis viršija įspėjimo ribą",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% užklausų per paskutines %2$s min. baigėsi serverio klaida; riba yra %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegister atsako laikas viršija įspėjimo ribą",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "95-ojo procentilio atsako laikas per paskutines %1$s min. buvo %2$s ms; riba yra %3$s ms.",
+        "This file changed after it was published and is not served": "Šis failas po paskelbimo buvo pakeistas ir nėra teikiamas",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Schema „%1$s“ pakeista taip, kad gali sutrikdyti jūsų naudojimąsi ja (versija %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Nesuderinamas schemos „%1$s“ pakeitimas pritaikytas kaip versija %2$s. Prieš kitą iškvietimą peržiūrėkite pakeitimų žurnalą.",
+        "Note from the administrator: %s": "Administratoriaus pastaba: %s",
+        "Open changelog": "Atverti pakeitimų žurnalą",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Jūsų įrašyti rodiniai ir objektai, kuriuos stebite. Patys objektai lieka jūsų organizacijoje.",
+        "Scheduled report \"%s\"": "Suplanuota ataskaita „%s“",
+        "all schemas": "visos schemos",
+        "Source: %1$s / %2$s.": "Šaltinis: %1$s / %2$s.",
+        "Schedule: %s.": "Tvarkaraštis: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksportas (%1$s) viršija %2$s MB el. pašto priedų ribą ir nebuvo pridėtas. Vietoj to jis įrašytas į jūsų Nextcloud failus: %3$s%4$s.",
+        "LICENSE_PLATE": "VALSTYBINIS NUMERIS",
+        "New note on \"%1$s\"": "Nauja pastaba prie „%1$s“",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nauja pastaba prie „%1$s“ registre „%2$s“",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Jūsų suplanuota ataskaita „%s“ įvykdyta ir pateikė %n eilutę.",
+            "Jūsų suplanuota ataskaita „%s“ įvykdyta ir pateikė %n eilutes.",
+            "Jūsų suplanuota ataskaita „%s“ įvykdyta ir pateikė %n eilučių."
+        ],
+        "_%n record_::_%n records_": [
+            "%n įrašas",
+            "%n įrašai",
+            "%n įrašų"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategorija",
+            "%n kategorijos",
+            "%n kategorijų"
+        ],
+        "Awaiting approval": "Laukia patvirtinimo",
+        "Awaiting second approval": "Laukia antrojo patvirtinimo",
+        "Destroyed": "Sunaikinta",
+        "Transferring": "Perduodama",
+        "Transferred": "Perduota",
+        "Partly failed": "Iš dalies nepavyko",
+        "Stored": "Saugoma",
+        "Destruction list": "Naikinimo sąrašas",
+        "Destruction list of %s": "%s naikinimo sąrašas"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

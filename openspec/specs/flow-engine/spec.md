@@ -498,7 +498,7 @@ would come to deadlock a flow.
 ### Requirement: A node type declares its own form, and its own run-log actions
 
 A node's behaviour is contributed by an app; so is everything an operator needs
-in order to configure it and to understand what it did. The engine MUST let a
+in order to configure it and to understand what it did. The engine SHALL let a
 node type declare both, through optional interfaces alongside `IFlowNode`:
 
 - **A config form.** A declarative field list — key, label, type, help, and
@@ -509,27 +509,46 @@ node type declare both, through optional interfaces alongside `IFlowNode`:
   openconnector call node, the contract or the source it used; for an agent
   node, the session it created. Each is a label, an href and an icon.
 
-The engine MUST NOT hard-code any app's fields or links. The reason is the one
+The engine SHALL NOT hard-code any app's fields or links. The reason is the one
 the catalogue already proves: `RegisterFlowNodesEvent` exists so an app can add
 a node without OpenRegister knowing about it, and a form registry that only
 OpenRegister could extend would put the form of every contributed node back
 into the engine.
 
-A form declaration MUST be data, not markup. A node that shipped a component
+A form declaration SHALL be data, not markup. A node that shipped a component
 would tie the engine's rendering to that app's build, and a canvas rendered in
 one app would be asked to mount a component from another.
 
-Actions MUST be derived from a log entry rather than stored on it. An href
+Actions SHALL be derived from a log entry rather than stored on it. An href
 frozen into a log at write time is a link that rots when the target moves, and
 a run log is kept for months.
 
+**Every built-in node type SHALL implement `IFlowNodeConfigForm`.** The
+optional interface stays optional for CONTRIBUTED types — an app may ship a
+node before its form, and the raw pane covers the gap — but the engine's own
+nineteen types set the floor. A built-in node on the raw pane is not a
+fallback, it is the engine declining to describe keys it defined itself.
+
+Every declared field SHALL name a key the node actually reads — one declared
+through `IFlowNodeConfigKeys` — because a field over an ignored key looks like
+it works and changes nothing. A node whose configuration is deliberately empty
+(`openregister.trigger-manual`) SHALL declare an EMPTY form, so the editor can
+say "this node takes no configuration" instead of offering an empty JSON
+object to puzzle over.
+
+A field whose value set is a live catalogue — the event list, registers,
+schemas, flows — SHALL use `optionsFrom` with a reference the engine resolves
+at render time, never an inline snapshot of today's list.
+
 #### Scenario: A node type with no form declaration still configures
-- **GIVEN** a node type that declares no config form
+
+- **GIVEN** a CONTRIBUTED node type that declares no config form
 - **WHEN** an operator edits a node of that type
 - **THEN** the raw-JSON configuration pane MUST be offered
 - @e2e exclude covered by the node editor's component tests
 
 #### Scenario: A contributed node's form comes from its own app
+
 - **GIVEN** an app contributing a node type that declares a form
 - **WHEN** the editor renders that node's configuration
 - **THEN** the fields MUST come from the declaration, and the engine MUST NOT
@@ -537,12 +556,39 @@ a run log is kept for months.
 - @e2e exclude covered by the registry tests
 
 #### Scenario: A log entry offers the links its node earns
+
 - **GIVEN** a run log entry written by an openconnector call node
 - **WHEN** the entry is displayed
 - **THEN** the actions that node type declares MUST be offered against it
 - **AND** each action's href MUST be resolved at display time, not read from
   the stored entry
 - @e2e exclude covered by the run-log component tests
+
+#### Scenario: Every built-in type declares a form
+
+- **GIVEN** the palette built from the engine's own registrations
+- **WHEN** each entry whose type id starts with `openregister.` is inspected
+- **THEN** every one MUST carry a form declaration
+- **AND** the assertion enumerates the registry, not a hand-kept list, so a
+  node added later without a form turns this red rather than silently joining
+  the raw-pane set
+- @e2e exclude engine-internal registry sweep — covered by `FlowNodeRegistryTest`
+
+#### Scenario: A form field maps to a key the node reads
+
+- **GIVEN** any built-in node's form declaration
+- **WHEN** its fields are compared against that node's `configKeys()`
+- **THEN** every field's `key` MUST appear in `configKeys()`
+- @e2e exclude engine-internal — covered by a per-node unit test
+
+#### Scenario: An event select is fed by the live catalogue
+
+- **GIVEN** the form for `openregister.trigger-object`
+- **WHEN** its `event` field is rendered
+- **THEN** the options MUST come from the event catalogue via `optionsFrom`
+- **AND** an event added to `EventCatalogService` MUST appear without the
+  node's declaration changing
+- @e2e exclude covered by the editor's component tests with a stubbed catalogue
 
 ### Requirement: A run records what each node received, returned and logged
 
@@ -1240,6 +1286,14 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
+
+#### Scenario: a calculation over an absent operand says which one
+
+- **GIVEN** a calculation `dateAdd` over `{"prop": "ontvangstdatum"}` and an object without `ontvangstdatum`
+- **WHEN** the object is saved, or the rule is tried against it
+- **THEN** the verdict is `no_match` naming `ontvangstdatum`, and nothing is written: the stored value is kept rather than overwritten with null
+- **AND** the trial reports the same verdict and promises no write
+- `@e2e tests/e2e/ci/rules-engine-admin-ui.spec.ts` and AbsentOperandTest
 
 #### Scenario: a rule that has not fired for ninety days is visible
 
@@ -1967,3 +2021,139 @@ The flow editor SHALL let a person draw two or more edges out of one node to sta
 - **THEN** the canvas shows the two paths and the joined node with "Wait for all paths" on
 - **AND** after the administrator moves a node and saves, the flow runs as before
 - @e2e exclude {specified only; task 1.3 adds the import e2e}
+
+### Requirement: The form pane and the JSON pane are two views of one config
+
+The editor SHALL keep the raw-JSON pane available for every node, including
+nodes with a complete form, and the two panes SHALL round-trip losslessly:
+
+- a value written through the form SHALL appear in the JSON pane exactly as
+  the node will read it;
+- a key present in the config but not covered by a form field SHALL survive a
+  form edit unchanged — a partial form edits what it names and touches nothing
+  else;
+- a value written through the JSON pane SHALL populate the corresponding form
+  field on switching back.
+
+This is what makes a partial form safe to ship and the JSON pane an honest
+fallback rather than a divergent second editor. A form that drops unknown keys
+on save would make "improve one node's form" a data-destroying change for
+every flow already using that node's other keys.
+
+The JSON pane SHALL validate that its content is a JSON object before it is
+applied, and refuse otherwise, naming the parse error — a malformed config
+saved raw would surface later as a preflight failure attributed to the node,
+not to the edit that caused it.
+
+#### Scenario: A key outside the form survives a form edit
+
+- **GIVEN** a node whose config carries `{"page": 3}` while its form declares
+  no `page` field
+- **WHEN** the operator changes a form field and saves
+- **THEN** the stored config MUST still carry `"page": 3` unchanged
+- @e2e exclude covered by the node editor's component tests
+
+#### Scenario: The two panes agree
+
+- **GIVEN** an operator who sets a field through the form
+- **WHEN** they switch to the JSON pane
+- **THEN** it MUST show the value the form wrote
+- **AND** editing it there and switching back MUST show the new value in the
+  form field
+- @e2e exclude covered by the node editor's component tests
+
+#### Scenario: Malformed JSON is refused at the pane, not at preflight
+
+- **GIVEN** the JSON pane containing text that does not parse as an object
+- **WHEN** the operator applies it
+- **THEN** the pane MUST refuse, naming the parse error
+- **AND** the node's stored config MUST be unchanged
+- @e2e exclude covered by the node editor's component tests
+
+### Requirement: Running a flow is decided per flow, in one place (REQ-FRH-001)
+
+Every path that runs a flow SHALL consult one resolver before the run is
+queued or executed. The resolver SHALL permit an administrator, the flow's
+owner, and a principal the flow is shared with to run (an invitation, directly
+or through a group), and SHALL refuse everyone else. Holding the `flow.update`
+right SHALL NOT admit a caller to run somebody else's flow. A flow with no
+owner SHALL be refused to every caller, agreeing with the engine's own refusal
+to dispatch one. The resolver SHALL fail closed when there is no session and
+when it cannot reach what it needs to decide.
+
+#### Scenario: a colleague cannot run a flow that is not theirs
+
+- **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
+- **WHEN** they call any endpoint that runs it
+- **THEN** the run is refused and no run row is created
+
+#### Scenario: the owner may run their own flow
+
+- **GIVEN** the flow's owner, holding only the seeded `flow.run` right
+- **WHEN** they run it
+- **THEN** it runs
+
+#### Scenario: the editing right alone does not run somebody else's flow
+
+- **GIVEN** a colleague who holds `flow.update` but does not own the flow and is not invited
+- **WHEN** they run it
+- **THEN** the run is refused
+- @e2e exclude {covered by FlowRunAuthorizationTest; the HTTP refusal is the same path as the uninvited colleague}
+
+#### Scenario: an unowned flow is refused to everyone
+
+- **GIVEN** an imported flow that nobody has adopted
+- **WHEN** an administrator runs it
+- **THEN** the run is refused, naming the missing owner
+- @e2e exclude {door-level refusal, covered by unit tests}
+
+### Requirement: A declaration says which store it governs (REQ-FRH-002)
+
+An authorization block declared on a schema whose store a subsystem does not
+read SHALL state, where it is declared, what it governs and what it does not.
+
+#### Scenario: a reader is not told something untrue by a file
+
+- **GIVEN** `flow_register.json`, whose `flow` schema declares `scope: private`
+- **WHEN** a reader looks for what protects a flow RUN
+- **THEN** the declaration says that the run path reads the native table and names the resolver that governs it
+- @e2e exclude {descriptor content, covered by a unit test reading the shipped file}
+
+### Requirement: A flow's owner may invite a principal to run it
+
+An owner or an administrator SHALL be able to invite a user or a group to run one flow, and to take that invitation back. An invitation SHALL be a `run` entry in the flow's share list, written through `PUT /api/flows/{id}/shares`; withdrawing it SHALL be a `PUT` without that entry. An invited principal SHALL be admitted by the same decision that admits the owner, and the engine's dispatch check SHALL agree with it: an invitation SHALL NOT change whether the flow can be dispatched at all.
+
+#### Scenario: An invited colleague runs a private flow
+- **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
+- **WHEN** the owner invites the second colleague and the second colleague runs the flow
+- **THEN** the run SHALL start
+
+#### Scenario: An invitation to a group admits its members
+- **GIVEN** a flow owned by one colleague and a group the second colleague is in
+- **WHEN** the owner invites the group and the second colleague runs the flow
+- **THEN** the run SHALL start
+
+#### Scenario: A withdrawn invitation refuses again
+- **GIVEN** the second colleague's invitation is taken back
+- **WHEN** the second colleague runs the flow
+- **THEN** the run SHALL be refused and no run row SHALL be created
+- **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
+
+#### Scenario: Only the owner or an administrator invites
+- **GIVEN** a flow and a colleague who does not own it
+- **WHEN** that colleague tries to invite somebody to run it
+- **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
+
+### Requirement: A manual trigger declares where the person goes next
+
+A node of type `openregister.trigger-manual` MAY declare `next` as `stay`,
+`next` or `list`, defaulting to `stay`; an end node MAY override it for the
+run. The run result SHALL carry the effective `next`. The engine SHALL NOT
+navigate.
+
+#### Scenario: the hint reaches the caller
+
+- **GIVEN** a manual trigger with `next: "next"`
+- **WHEN** the flow runs to an end node without an override
+- **THEN** the run result carries `next: "next"`
+- @e2e exclude {run result, covered by engine unit tests}

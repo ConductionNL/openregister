@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * The object an archive or freeze verb acts on, the address it was named at, and why.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 final class ObjectStateRequest {
 

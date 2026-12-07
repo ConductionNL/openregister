@@ -86,7 +86,7 @@ final class EncodedJsonResponse extends JSONResponse {
 	#[\Override]
 	public function setData($data) {
 		$this->encoded = null;
-		parent::setData($data);
+		parent::setData(data: $data);
 		return $this;
 	}//end setData()
 }//end class

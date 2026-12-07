@@ -17,7 +17,7 @@
  * @param {object|null} view The open view
  * @param {string|null} uid The current user's id
  * @return {boolean}
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 export function mayEditView(view, uid) {
 	if (!view) {
@@ -44,7 +44,7 @@ export function mayEditView(view, uid) {
  * @param {string|null} args.uid The current user's id
  * @param {Function} args.updateView The store's `updateView(id, data)`
  * @return {Promise<{saved: boolean, session: object|null}>}
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 export async function switchPresentation({ view, presentation, uid, updateView }) {
 	if (mayEditView(view, uid) === false) {
@@ -62,7 +62,7 @@ export async function switchPresentation({ view, presentation, uid, updateView }
  * @param {object} presentation The session presentation
  * @param {string} name The new view's name
  * @return {object}
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 export function newViewFrom(view, presentation, name) {
 	return {

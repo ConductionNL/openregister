@@ -115,6 +115,8 @@ class FlowTokenRouter {
 	 * @return array<string> The output places that receive the token.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function takenExits(FlowNodeExits $exits, FlowStepOutput $output): array {
 		if (FlowErrorPolicy::branches(step: $this->stepFor(flow: $exits->flow, transitionName: $exits->nodeId)) === true) {
@@ -138,6 +140,8 @@ class FlowTokenRouter {
 	 * @return array<string> The output places that receive the token.
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function branchingExitsTaken(FlowNodeExits $exits, FlowStepOutput $output): array {
 		$errorPlaces = $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT);
@@ -187,6 +191,9 @@ class FlowTokenRouter {
 	 * @return array<mixed> The items, the untagged ones pointed at the normal place when there is one.
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject. FlowItems
+	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function keepSucceededOffTheErrorBranch(FlowNodeExits $exits, array $items): array {
 		if (FlowErrorPolicy::branches(step: $this->stepFor(flow: $exits->flow, transitionName: $exits->nodeId)) === false) {
@@ -225,6 +232,8 @@ class FlowTokenRouter {
 	 * @return array<string> The output places that receive the token.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function normalExitsTaken(FlowNodeExits $exits, FlowStepOutput $output): array {
 		$items = $output->items;
@@ -286,6 +295,8 @@ class FlowTokenRouter {
 	 * @return array<string> The output places that receive the token.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function chooseExit(FlowExitChoice $choice, array $exits): array {
 		$tagged = null;
@@ -365,6 +376,8 @@ class FlowTokenRouter {
 	 * @return array<string, true> The tags.
 	 *
 	 * @spec openspec/specs/flow-per-item-routing/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function routedTags(array $items): array {
 		$tags = [];
@@ -430,6 +443,8 @@ class FlowTokenRouter {
 	 * @return mixed The member, its tag resolved when it named an exit.
 	 *
 	 * @spec openspec/specs/flow-per-item-routing/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveItemTag(FlowNodeExits $exits, mixed $item): mixed {
 		if (is_array($item) === false) {

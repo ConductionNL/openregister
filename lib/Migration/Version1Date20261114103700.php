@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ class Version1Date20261114103700 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The schema, handed back so the shared snapshot is kept.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		$schema = $schemaClosure();

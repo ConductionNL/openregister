@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
  */
 
 declare(strict_types=1);
@@ -50,6 +50,12 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Event\AbstractRegisterEvent
  * @uses   \OCA\OpenRegister\Event\SchemaUpdatedEvent
  * @uses   \OCA\OpenRegister\Event\RegisterUpdatedEvent
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\Register\RegisterJson
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
+ * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
+ * @uses \OCA\OpenRegister\Search\Db\View
  */
 final class EntityEditAuditListenerTest extends TestCase {
 
@@ -147,7 +153,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 	 */
 	public function testAnOrganisationRenameWritesOneRow(): void {
 		$this->listener()->handle(new OrganisationUpdatedEvent(self::organisation('Gemeente Noordstad'), self::organisation('Gemeente Noord')));
@@ -166,7 +172,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 	 */
 	public function testAnOrganisationCreatedByRepairNamesItsCause(): void {
 		$listener = $this->listener();

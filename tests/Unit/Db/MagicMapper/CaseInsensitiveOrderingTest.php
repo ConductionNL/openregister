@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  */
 
 declare(strict_types=1);
@@ -46,6 +46,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
  */
 class CaseInsensitiveOrderingTest extends TestCase {
 

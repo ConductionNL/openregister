@@ -143,6 +143,7 @@ class GraphQLService {
 	 * @return array<string, mixed> The execution result with its complexity extension
 	 *
 	 * @throws Error When the request is refused or the query does not parse
+	 * @throws \Exception When the guard or the executor fails unexpectedly; the caller answers an internal error
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-query-complexity-analysis-must-prevent-resource-abuse
 	 */

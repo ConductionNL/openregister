@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
@@ -55,6 +55,15 @@ use ReflectionMethod;
 #[UsesClass(TokenGrantIssue::class)]
 #[UsesClass(TokenGrantSource::class)]
 #[UsesClass(TokenGrantValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\TokenGrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
 class PersonalTokenGrantsControllerTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key".
@@ -128,11 +137,10 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 			source: $this->source,
 			validator: new TokenGrantValidator($catalogue),
 			catalogue: $catalogue,
-			schemas: $schemas,
-			ceiling: new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions)
+			schemas: $schemas
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling(new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions), $schemas));
 	}//end controller()
 
 	private static function validGrant(string $expiresAt = '+30 days'): array {
@@ -155,7 +163,7 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testATokenGrantBeyondTheIssuersRightsIsRefused(): void {
 		$grant    = ['verbs' => ['read', 'delete']] + self::validGrant();

@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Dto;
+namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Dto\DeletionEffects;
@@ -42,12 +42,12 @@ class DeletionAnalysisTest extends TestCase {
 			chainPaths: [['a' => 'b']]
 		);
 
-		$this->assertTrue(condition: $analysis->deletable);
-		$this->assertSame(expected: [['uuid' => 'a']], actual: $analysis->cascadeTargets);
-		$this->assertSame(expected: [['uuid' => 'b']], actual: $analysis->nullifyTargets);
-		$this->assertSame(expected: [['uuid' => 'c']], actual: $analysis->defaultTargets);
-		$this->assertSame(expected: [], actual: $analysis->blockers);
-		$this->assertSame(expected: [['a' => 'b']], actual: $analysis->chainPaths);
+		$this->assertTrue($analysis->deletable);
+		$this->assertSame([['uuid' => 'a']], $analysis->cascadeTargets);
+		$this->assertSame([['uuid' => 'b']], $analysis->nullifyTargets);
+		$this->assertSame([['uuid' => 'c']], $analysis->defaultTargets);
+		$this->assertSame([], $analysis->blockers);
+		$this->assertSame([['a' => 'b']], $analysis->chainPaths);
 
 	}//end testFullConstructionSetsAllProperties()
 
@@ -63,8 +63,8 @@ class DeletionAnalysisTest extends TestCase {
 			blockers: [['objectUuid' => 'xyz', 'schema' => 'foo']]
 		);
 
-		$this->assertFalse(condition: $analysis->deletable);
-		$this->assertCount(expectedCount: 1, haystack: $analysis->blockers);
+		$this->assertFalse($analysis->deletable);
+		$this->assertCount(1, $analysis->blockers);
 
 	}//end testBlockedObjectIsNotDeletable()
 
@@ -76,12 +76,12 @@ class DeletionAnalysisTest extends TestCase {
 	public function testEmptyFactoryReturnsDeletableWithNoTargets(): void {
 		$empty = DeletionAnalysis::empty();
 
-		$this->assertTrue(condition: $empty->deletable);
-		$this->assertSame(expected: [], actual: $empty->cascadeTargets);
-		$this->assertSame(expected: [], actual: $empty->nullifyTargets);
-		$this->assertSame(expected: [], actual: $empty->defaultTargets);
-		$this->assertSame(expected: [], actual: $empty->blockers);
-		$this->assertSame(expected: [], actual: $empty->chainPaths);
+		$this->assertTrue($empty->deletable);
+		$this->assertSame([], $empty->cascadeTargets);
+		$this->assertSame([], $empty->nullifyTargets);
+		$this->assertSame([], $empty->defaultTargets);
+		$this->assertSame([], $empty->blockers);
+		$this->assertSame([], $empty->chainPaths);
 
 	}//end testEmptyFactoryReturnsDeletableWithNoTargets()
 
@@ -97,7 +97,7 @@ class DeletionAnalysisTest extends TestCase {
 			blockers: []
 		);
 
-		$this->assertSame(expected: [], actual: $analysis->chainPaths);
+		$this->assertSame([], $analysis->chainPaths);
 
 	}//end testChainPathsDefaultsToEmptyArray()
 }//end class

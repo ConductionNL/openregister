@@ -88,6 +88,7 @@ final class AppWebhookEvents {
 	 * Discard state left over from a previous request in this worker.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.Superglobals) REQUEST_TIME_FLOAT is PHP's own per-request marker; IRequest has none.
 	 */
 	private static function scopeToRequest(): void {
 		$token = (string)($_SERVER['REQUEST_TIME_FLOAT'] ?? 'no-request');

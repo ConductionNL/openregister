@@ -86,4 +86,21 @@ class ToolInvocationDigestTest extends TestCase {
 			ToolInvocationDigest::errorSummary(new RuntimeException('boom'))
 		);
 	}//end testAShortErrorMessageIsKeptWhole()
+
+	public function testAnAnswerNamesItsOwnIdOrTheOneObjectItWraps(): void {
+		$this->assertSame(['isError' => false, 'id' => 'a1'], ToolInvocationDigest::answerSummary(['id' => 'a1', 'publication' => ['id' => 'p1']]));
+		$this->assertSame(['isError' => false, 'id' => 'p1'], ToolInvocationDigest::answerSummary(['publication' => ['id' => 'p1', 'title' => 'T'], 'status' => 'draft']));
+		$this->assertSame(['isError' => false, 'id' => null], ToolInvocationDigest::answerSummary(['a' => ['id' => 'x'], 'b' => ['id' => 'y']]));
+		$this->assertSame(['isError' => false, 'id' => null], ToolInvocationDigest::answerSummary(['items' => [['id' => 'x']]]));
+	}//end testAnAnswerNamesItsOwnIdOrTheOneObjectItWraps()
+
+	public function testARefusalEnvelopeIsSummarisedByItsCode(): void {
+		$this->assertSame(
+			['isError' => true, 'error' => 'not_permitted'],
+			ToolInvocationDigest::answerSummary(['error' => ['code' => 'not_permitted', 'message' => 'No']])
+		);
+		$this->assertSame(['isError' => true, 'error' => 'not_found'], ToolInvocationDigest::answerSummary(['isError' => true, 'error' => 'not_found']));
+		$this->assertSame(['isError' => true, 'error' => ''], ToolInvocationDigest::answerSummary(['isError' => true, 'error' => ['message' => 'x']]));
+		$this->assertSame(['isError' => false, 'id' => null], ToolInvocationDigest::answerSummary(['error' => 'free text, no envelope']));
+	}//end testARefusalEnvelopeIsSummarisedByItsCode()
 }//end class

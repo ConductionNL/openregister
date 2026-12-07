@@ -139,7 +139,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	/**
 	 * Insert a new organisation
 	 *
-	 * @param Entity $entity Organisation entity to insert
+	 * @param Organisation $entity Organisation entity to insert
 	 *
 	 * @return Organisation The inserted organisation with updated ID
 	 */
@@ -167,7 +167,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	/**
 	 * Update an existing organisation
 	 *
-	 * @param Entity $entity Organisation entity to update
+	 * @param Organisation $entity Organisation entity to update
 	 *
 	 * @return Organisation The updated organisation
 	 */
@@ -208,7 +208,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	/**
 	 * Delete an organisation
 	 *
-	 * @param Entity $entity Organisation entity to delete
+	 * @param Organisation $entity Organisation entity to delete
 	 *
 	 * @return Organisation The deleted organisation
 	 */
@@ -1106,7 +1106,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
 
 		try {
-			$activeOrganisationUuid = $this->readConfigValue(qb: $qb);
+			$activeOrgUuid = $this->readConfigValue(qb: $qb);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to get active organisation for user: ' . $e->getMessage(),
@@ -1117,9 +1117,9 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return null;
 		}
 
-		$this->activeOrgUuidCache[$userId] = $activeOrganisationUuid;
+		$this->activeOrgUuidCache[$userId] = $activeOrgUuid;
 
-		return $activeOrganisationUuid;
+		return $activeOrgUuid;
 	}//end getActiveOrganisationUuidForUser()
 
 	/**
@@ -1221,46 +1221,16 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @throws Exception If the database operation fails
 	 */
 	public function setActiveOrganisationForUser(string $userId, string $organisationUuid): void {
-		$qb = $this->db->getQueryBuilder();
-
-		// First check if preference already exists.
-		$qb->select('userid')
-			->from('preferences')
-			->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
-			->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
-			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
-
-		$result = $qb->executeQuery();
-		$exists = $result->fetch();
-		$result->closeCursor();
-
-		if ($exists !== false) {
-			// Update existing preference.
-			$qb = $this->db->getQueryBuilder();
-			$qb->update('preferences')
-				->set('configvalue', $qb->createNamedParameter($organisationUuid))
-				->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
-				->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
-				->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
-			$qb->executeStatement();
-
-			// Keep the request-scoped memo coherent with this in-request write.
-			$this->activeOrgUuidCache[$userId] = $organisationUuid;
-			return;
-		}
-
-		// Insert new preference.
-		$qb = $this->db->getQueryBuilder();
-		$qb->insert('preferences')
-			->values(
-				[
-					'userid' => $qb->createNamedParameter($userId),
-					'appid' => $qb->createNamedParameter('openregister'),
-					'configkey' => $qb->createNamedParameter('active_organisation'),
-					'configvalue' => $qb->createNamedParameter($organisationUuid),
-				]
-			);
-		$qb->executeStatement();
+		// Through Nextcloud's user configuration, never raw SQL on `preferences`.
+		// IConfig keeps a per-request cache of the user's values; a row this
+		// mapper inserted behind its back stayed "absent" there, so a later
+		// setUserValue() in the same request (OrganisationService activating
+		// the default or oldest organisation) inserted the row a second time.
+		// On PostgreSQL that duplicate key aborts the surrounding transaction,
+		// and every read after it in the request fails (a case save answered
+		// 500). IConfig inserts or updates as the row is, and keeps its cache
+		// coherent for every other reader in the request.
+		$this->config->setUserValue($userId, 'openregister', 'active_organisation', $organisationUuid);
 
 		// Keep the request-scoped memo coherent with this in-request write.
 		$this->activeOrgUuidCache[$userId] = $organisationUuid;

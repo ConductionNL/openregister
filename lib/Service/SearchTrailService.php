@@ -377,6 +377,9 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * }
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SearchTrailServiceInterface declares the cut-off;
+	 *     expiry is per row, so it is not read.
 	 */
 	public function cleanupSearchTrails(?DateTime $_before = null): array {
 		return $this->clearExpiredLogs(

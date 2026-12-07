@@ -25,6 +25,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -128,9 +129,8 @@ class ObjectEventGateTest extends TestCase {
 
 	/**
 	 * Control: an object that never was a draft dispatches what it always did.
-	 *
-	 * @dataProvider notADraft
 	 */
+	#[DataProvider('notADraft')]
 	public function testAnObjectThatIsNoDraftIsUnchanged(?string $status): void {
 		$object = $this->object(status: $status);
 

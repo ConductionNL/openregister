@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterises DescriptorParts::flatten(): dotted paths, leaves, lists and the depth bound.
+ * Characterises DescriptorParts::flatten(): dotted paths, leaves as given (list order kept), and the depth bound.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline
@@ -44,7 +44,7 @@ class DescriptorPartsFlattenTest extends TestCase {
 			[
 				'title' => 'Zaak',
 				'properties.naam.type' => 'string',
-				'properties.naam.enum' => ['a', 'b'],
+				'properties.naam.enum' => ['b', 'a'],
 				'properties.leeg' => [],
 				'required' => ['naam'],
 				'7' => true,
@@ -53,7 +53,7 @@ class DescriptorPartsFlattenTest extends TestCase {
 		);
 	}
 
-	public function testAMapPastTheDepthBoundIsOneNormalisedLeaf(): void {
+	public function testAMapPastTheDepthBoundIsOneLeafAsGiven(): void {
 		$deep = ['z' => 1, 'a' => 2];
 		for ($i = 0; $i <= DescriptorParts::MAX_DEPTH; $i++) {
 			$deep = ['k' => $deep];
@@ -62,7 +62,7 @@ class DescriptorPartsFlattenTest extends TestCase {
 		$parts = (new DescriptorParts())->flatten(descriptor: $deep);
 
 		$path = implode('.', array_fill(0, (DescriptorParts::MAX_DEPTH + 1), 'k'));
-		$this->assertSame([$path => ['a' => 2, 'z' => 1]], $parts);
+		$this->assertSame([$path => ['z' => 1, 'a' => 2]], $parts);
 	}
 
 	public function testAnEarlierPathWinsOverALaterDuplicate(): void {

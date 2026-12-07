@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
  * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
  * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
 class FormUploadStoreTest extends TestCase {
 

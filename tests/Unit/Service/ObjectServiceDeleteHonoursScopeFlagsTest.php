@@ -92,22 +92,22 @@ class ObjectServiceDeleteHonoursScopeFlagsTest extends TestCase {
 	private ReflectionClass $reflection;
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	/**
 	 * Set up fresh service + mocks before each test.

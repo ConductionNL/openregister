@@ -104,8 +104,8 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClientCannotStampTheField(): void {
-		$this->expectException(exception: ValidationException::class);
-		$this->expectExceptionMessage(message: 'mergeState');
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('mergeState');
 
 		$this->enforce(service: $this->service(readOnly: [self::violation(property: 'mergeState')]));
 	}//end testAClientCannotStampTheField()
@@ -124,8 +124,8 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 			operation: fn () => $this->enforce(service: $service)
 		);
 
-		$this->assertFalse(condition: SystemOperationContext::isActive());
-		$this->assertFalse(condition: ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
+		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
 	}//end testAnEngineStampsTheFieldItNames()
 
 	/**
@@ -136,8 +136,8 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 	public function testAnotherReadOnlyFieldInTheSameWriteIsStillRefused(): void {
 		$service = $this->service(readOnly: [self::violation(property: 'mergeState'), self::violation(property: 'caseNumber')]);
 
-		$this->expectException(exception: ValidationException::class);
-		$this->expectExceptionMessage(message: 'caseNumber');
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('caseNumber');
 
 		ReadOnlyStamp::run(
 			uuid: 'case-1',
@@ -154,8 +154,8 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 	public function testAStampOnOneObjectDoesNotOpenAnother(): void {
 		$service = $this->service(readOnly: [self::violation(property: 'mergeState')]);
 
-		$this->expectException(exception: ValidationException::class);
-		$this->expectExceptionMessage(message: 'mergeState');
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('mergeState');
 
 		ReadOnlyStamp::run(
 			uuid: 'case-1',
@@ -179,13 +179,13 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 						uuid: 'case-2',
 						properties: ['goldenRecord', ''],
 						operation: function (): void {
-							$this->assertTrue(condition: ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
-							$this->assertTrue(condition: ReadOnlyStamp::allows(uuid: 'case-2', property: 'goldenRecord'));
-							$this->assertFalse(condition: ReadOnlyStamp::allows(uuid: 'case-2', property: 'mergeState'));
-							$this->assertFalse(condition: ReadOnlyStamp::allows(uuid: 'case-2', property: ''));
+							$this->assertTrue(ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
+							$this->assertTrue(ReadOnlyStamp::allows(uuid: 'case-2', property: 'goldenRecord'));
+							$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-2', property: 'mergeState'));
+							$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-2', property: ''));
 						}
 					);
-					$this->assertFalse(condition: ReadOnlyStamp::allows(uuid: 'case-2', property: 'goldenRecord'));
+					$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-2', property: 'goldenRecord'));
 					throw new RuntimeException('boom');
 				}
 			);
@@ -193,7 +193,7 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 			// Expected.
 		}
 
-		$this->assertFalse(condition: ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
-		$this->assertFalse(condition: ReadOnlyStamp::allows(uuid: null, property: 'mergeState'));
+		$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
+		$this->assertFalse(ReadOnlyStamp::allows(uuid: null, property: 'mergeState'));
 	}//end testTheScopeEndsWithTheCallableAndNests()
 }//end class

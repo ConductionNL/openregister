@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -49,9 +49,8 @@ class SearchQueryHandlerFilterSpellingTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(array $properties = ['origin' => ['type' => 'string']]): SearchQueryHandler {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);

@@ -43,7 +43,7 @@ interface HandoffContractBindingValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}> Aggregated errors (empty = valid).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
 	 */
 	public function validate(array $schema): array;

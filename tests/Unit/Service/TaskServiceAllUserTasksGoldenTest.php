@@ -13,6 +13,7 @@ use OCA\OpenRegister\Service\TaskService;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -27,6 +28,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
  * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
  * @uses \OCA\OpenRegister\Service\Task\VtodoReader
+ * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
+ * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
  */
 class TaskServiceAllUserTasksGoldenTest extends TestCase {
 
@@ -132,9 +135,7 @@ class TaskServiceAllUserTasksGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testAllUserTasksGolden(array $s): void {
 		try {
 			$result = $this->service($s)->listUserTasks(status: $s['args']['status'] ?? null, query: new ListQuery(limit: $s['args']['limit'] ?? 50, offset: $s['args']['offset'] ?? 0));

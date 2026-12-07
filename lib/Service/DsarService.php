@@ -421,7 +421,7 @@ class DsarService implements DsarServiceInterface {
 		$run->fail(entry: $entry, error: 'Object could not be loaded for erasure');
 		$this->logger->warning(
 			message: '[DSAR] Matched object could not be loaded during vergetelheid',
-			context: ['object' => $entry]
+			context: self::logReference(entry: $entry)
 		);
 	}//end failUnloadable()
 
@@ -485,9 +485,25 @@ class DsarService implements DsarServiceInterface {
 	private function logSoftDeleteFailure(array $entry, string $error): void {
 		$this->logger->warning(
 			message: '[DSAR] Soft-delete failed during vergetelheid',
-			context: ['object' => $entry, 'error' => $error]
+			context: self::logReference(entry: $entry) + ['error' => $error]
 		);
 	}//end logSoftDeleteFailure()
+
+	/**
+	 * The part of a match a log line may carry: the object's id and uuid, never the personal data found in it.
+	 *
+	 * @param array<string, mixed> $entry The deduped match.
+	 *
+	 * @return array{objectId: int, objectUuid: string}
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#scenario-sensitive-data-exclusion-from-logs
+	 */
+	private static function logReference(array $entry): array {
+		return [
+			'objectId' => (int)($entry['object_id'] ?? 0),
+			'objectUuid' => (string)($entry['object_uuid'] ?? ''),
+		];
+	}//end logReference()
 
 	/**
 	 * A run that erases on behalf of the current user (or `system`) for a subject,

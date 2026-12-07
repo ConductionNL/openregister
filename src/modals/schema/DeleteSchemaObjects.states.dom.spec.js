@@ -105,7 +105,7 @@ describe('DeleteSchemaObjects states', () => {
 
 		expect(wrapper.text()).toContain('Are you sure you want to delete all objects in the schema Project?')
 		expect(wrapper.find('.deletion-warning').exists()).toBe(true)
-		expect(wrapper.text()).toContain('Soft Delete Mode')
+		expect(wrapper.text()).toContain('Soft delete mode')
 		expect(wrapper.find('.deletion-danger').exists()).toBe(false)
 		expect(wrapper.find('.hard-delete-option').exists()).toBe(false)
 	})
@@ -124,7 +124,7 @@ describe('DeleteSchemaObjects states', () => {
 		await flushPromises()
 
 		expect(wrapper.find('.deletion-warning').exists()).toBe(false)
-		expect(wrapper.find('.deletion-danger').text()).toContain('Permanent Delete Mode')
+		expect(wrapper.find('.deletion-danger').text()).toContain('Permanent delete mode')
 		expect(wrapper.find('.deletion-danger').text()).toContain('All 3 objects will be PERMANENTLY DELETED')
 	})
 
@@ -134,7 +134,7 @@ describe('DeleteSchemaObjects states', () => {
 		wrapper.vm.$.proxy.loading = true
 		await flushPromises()
 
-		expect(wrapper.find('.loading-container').text()).toContain("Deleting objects from schema 'Project'...")
+		expect(wrapper.find('.loading-container').text()).toContain('Deleting objects from schema Project…')
 		expect(wrapper.text()).not.toContain('Are you sure you want to delete')
 	})
 
@@ -146,7 +146,7 @@ describe('DeleteSchemaObjects states', () => {
 		await flushPromises()
 
 		const done = wrapper.find('.success-container').text()
-		expect(done).toContain('Deletion Completed Successfully')
+		expect(done).toContain('Deletion completed successfully')
 		expect(done).toContain('Objects deleted: 5')
 		expect(done).toContain('Schema: Project')
 		expect(wrapper.text()).not.toContain('Are you sure you want to delete')
@@ -167,7 +167,7 @@ describe('DeleteSchemaObjects states', () => {
 		wrapper.vm.$.proxy.error = 'Could not find register containing this schema'
 		await flushPromises()
 
-		expect(wrapper.text()).toContain('Deletion Failed')
+		expect(wrapper.text()).toContain('Deletion failed')
 		expect(wrapper.text()).toContain('Could not find register containing this schema')
 	})
 

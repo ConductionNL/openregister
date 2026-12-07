@@ -963,7 +963,7 @@ class SearchTrailController extends Controller {
 	}//end destroy()
 
 	/**
-	 * Validate that the search trail exists; deletion itself is not implemented in the service yet.
+	 * Delete the search trail.
 	 *
 	 * @param int $id The search trail ID.
 	 *
@@ -972,10 +972,9 @@ class SearchTrailController extends Controller {
 	 * @throws DoesNotExistException When the search trail does not exist.
 	 */
 	private function deletionOutcome(int $id): array {
-		$this->searchTrailService->getSearchTrail($id);
+		$this->searchTrailMapper->delete($this->searchTrailMapper->find($id));
 
-		// In a real implementation, you'd add a deleteSearchTrail method to the service.
-		return ['success' => true, 'message' => 'Search trail deletion not implemented yet'];
+		return ['success' => true, 'message' => 'Search trail deleted'];
 	}//end deletionOutcome()
 
 	/**
@@ -991,15 +990,48 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		// TODO: Implement multiple search trail deletion.
-		// $ids = $this->request->getParam(key: 'ids', default: null);
-		// In a real implementation, you'd add a deleteMultipleSearchTrails method to the service.
-		$message = 'Multiple search trail deletion not implemented yet';
+		$ids = $this->request->getParam(key: 'ids', default: null);
+		if (is_string($ids) === true && trim($ids) !== '') {
+			$ids = array_map('trim', explode(',', $ids));
+		}
+
+		if (is_array($ids) === false || $ids === []) {
+			return $this->failure(message: 'Name the search trails to delete in ids', status: 400);
+		}
+
 		return $this->respond(
-			build: fn (): array => ['success' => true, 'results' => ['deleted' => 0, 'failed' => 0, 'message' => $message], 'message' => $message],
+			build: fn (): array => $this->multipleDeletionOutcome(ids: $ids),
 			failure: 'Mass deletion failed: '
 		);
 	}//end destroyMultiple()
+
+	/**
+	 * Delete each named search trail; one that does not exist counts as failed.
+	 *
+	 * @param array<mixed> $ids The search trail IDs.
+	 *
+	 * @return array<string, mixed> The deletion outcome.
+	 */
+	private function multipleDeletionOutcome(array $ids): array {
+		$deleted = 0;
+		$failed  = 0;
+		foreach ($ids as $id) {
+			if (is_numeric($id) === false) {
+				$failed++;
+				continue;
+			}
+
+			try {
+				$this->searchTrailMapper->delete($this->searchTrailMapper->find((int)$id));
+				$deleted++;
+			} catch (DoesNotExistException $e) {
+				$failed++;
+			}
+		}
+
+		$message = sprintf('%d search trail(s) deleted, %d failed', $deleted, $failed);
+		return ['success' => true, 'results' => ['deleted' => $deleted, 'failed' => $failed, 'message' => $message], 'message' => $message];
+	}//end multipleDeletionOutcome()
 
 	/**
 	 * Convert array to CSV format
@@ -1007,6 +1039,8 @@ class SearchTrailController extends Controller {
 	 * @param array $data The data to convert
 	 *
 	 * @return string The CSV formatted string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SpreadsheetCell is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function arrayToCsv(array $data): string {
 		if (empty($data) === true) {

@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -122,7 +122,7 @@ final class ObjectsControllerHingeTest extends TestCase {
 			$this->groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 		);
 	}

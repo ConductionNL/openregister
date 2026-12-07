@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
  * Reads every Consumer through its mapper and hands out the token id, holder,
  * name and stored grant of each.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
 final class ConsumerGrantListing implements ConsumerGrantsInterface {
 
@@ -57,7 +57,7 @@ final class ConsumerGrantListing implements ConsumerGrantsInterface {
 	 *
 	 * @return array<int, array{tokenId: string, holder: string, name: string, stored: mixed}>
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function consumerGrants(): array {
 		return array_values(array_map(static fn (Consumer $consumer): array => self::row(consumer: $consumer), $this->consumers->findAll()));
@@ -70,7 +70,7 @@ final class ConsumerGrantListing implements ConsumerGrantsInterface {
 	 *
 	 * @return array{tokenId: string, holder: string, name: string, stored: mixed}
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public static function row(Consumer $consumer): array {
 		$tokenId = (string)($consumer->getUuid() ?? $consumer->getId());

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
  */
 
 declare(strict_types=1);
@@ -80,6 +80,15 @@ class OriginalRetentionJobTest extends TestCase {
 	 */
 	private array $report = [];
 
+	private array $errors = [];
+
+	/**
+	 * The object uuids the store was asked for.
+	 *
+	 * @var list<string>
+	 */
+	private array $lookups = [];
+
 	/**
 	 * A due row: original 6, copy 7, object `obj-uuid`, deletion 2026-12-30.
 	 *
@@ -106,7 +115,7 @@ class OriginalRetentionJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function runJob(OriginalCustody $row, ?ObjectEntity $object, bool $originalExists = true): void {
+	private function runJob(OriginalCustody $row, ?ObjectEntity $object, bool $originalExists = true, ?\Throwable $deleteFails = null, bool $auditFails = false, bool $lookupFails = false): void {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-31T03:00:00+00:00'));
 
@@ -122,27 +131,43 @@ class OriginalRetentionJobTest extends TestCase {
 		});
 
 		$objects = $this->createMock(ObjectOperationsInterface::class);
-		if ($object === null) {
-			$objects->method('findSilent')->willThrowException(new DoesNotExistException('gone'));
-		} else {
-			$objects->method('findSilent')->with('obj-uuid')->willReturn($object);
-		}
+		$objects->method('findSilent')->willReturnCallback(function (string $id) use ($object): ObjectEntity {
+			$this->lookups[] = $id;
+			if ($object === null) {
+				throw new DoesNotExistException('gone');
+			}
+
+			$this->assertSame('obj-uuid', $id);
+			return $object;
+		});
 
 		$original = $this->createMock(File::class);
 		$original->method('getId')->willReturn(6);
 		$root = $this->createMock(IRootFolder::class);
-		$root->method('getById')->with(6)->willReturn($originalExists === true ? [$original] : []);
+		if ($lookupFails === true) {
+			$root->method('getById')->willThrowException(new \OCP\Files\NotFoundException('storage unavailable'));
+		} else {
+			$root->method('getById')->with(6)->willReturn($originalExists === true ? [$original] : []);
+		}
 
 		/** @var DeleteFileHandler&MockObject $deleter */
 		$deleter = $this->createMock(DeleteFileHandler::class);
-		$deleter->method('deleteFile')->willReturnCallback(function (File $file, ?ObjectEntity $owner) use ($object): bool {
+		$deleter->method('deleteFile')->willReturnCallback(function (File $file, ?ObjectEntity $owner) use ($object, $deleteFails): bool {
 			$this->assertSame($object, $owner);
+			if ($deleteFails !== null) {
+				throw $deleteFails;
+			}
+
 			$this->deleted[] = $file->getId();
 			return true;
 		});
 
 		$audit = $this->createMock(FileAuditHandlerInterface::class);
-		$audit->method('logFileAction')->willReturnCallback(function (ObjectEntity $owner, int $fileId, string $action, array $data = []) {
+		$audit->method('logFileAction')->willReturnCallback(function (ObjectEntity $owner, int $fileId, string $action, array $data = []) use ($auditFails) {
+			if ($auditFails === true) {
+				throw new \RuntimeException('audit table locked');
+			}
+
 			$this->audits[] = [$fileId, $action, $data];
 			return null;
 		});
@@ -150,6 +175,9 @@ class OriginalRetentionJobTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->report = $context;
+		});
+		$logger->method('error')->willReturnCallback(function (string $message, array $context = []): void {
+			$this->errors[] = [$message, $context];
 		});
 
 		$job = new OriginalRetentionJob(
@@ -210,6 +238,30 @@ class OriginalRetentionJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testADeletionThatThrowsLeavesTheOriginalScheduled(): void {
+		$row = self::dueRow();
+		$this->runJob(row: $row, object: self::object(), deleteFails: new \RuntimeException('storage offline'));
+
+		$this->assertSame([], $this->audits);
+		$this->assertNotSame(OriginalCustody::STATUS_DELETED, $row->getStatus());
+		$this->assertSame([], $this->updated);
+		$this->assertSame(0, $this->report['deleted']);
+		$this->assertSame([['originalFileId' => 6, 'error' => 'storage offline']], $this->report['failed']);
+	}//end testADeletionThatThrowsLeavesTheOriginalScheduled()
+
+	public function testAnAuditRowThatCannotBeWrittenIsLoggedAndTheDeletionStands(): void {
+		$row = self::dueRow();
+		$this->runJob(row: $row, object: self::object(), auditFails: true);
+
+		$this->assertSame([6], $this->deleted);
+		$this->assertSame(OriginalCustody::STATUS_DELETED, $row->getStatus());
+		$this->assertSame(1, $this->report['deleted']);
+		$this->assertSame(
+			[['[OriginalRetentionJob] The original was deleted but its audit row could not be written', ['originalFileId' => 6, 'error' => 'audit table locked']]],
+			$this->errors
+		);
+	}//end testAnAuditRowThatCannotBeWrittenIsLoggedAndTheDeletionStands()
+
 	public function testALegalHoldStopsTheDeletion(): void {
 		$row = self::dueRow();
 		$this->runJob(row: $row, object: self::object(retention: ['legalHold' => ['active' => true, 'reason' => 'WOB-verzoek']]));
@@ -284,6 +336,37 @@ class OriginalRetentionJobTest extends TestCase {
 		$this->assertSame(OriginalCustody::STATUS_GONE, $row->getStatus());
 		$this->assertSame(1, $this->report['gone']);
 	}//end testAnOriginalAlreadyGoneIsClosed()
+
+	/**
+	 * A row that names no object holds the original as unreadable, without asking the store for an empty uuid.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutAnObjectHoldsTheOriginalWithoutALookup(): void {
+		$row = self::dueRow();
+		$row->setObjectUuid('');
+		$this->runJob(row: $row, object: self::object());
+
+		$this->assertSame([], $this->lookups);
+		$this->assertSame([], $this->deleted);
+		$this->assertSame([['originalFileId' => 6, 'reason' => 'object-unreadable']], $this->report['held']);
+		$this->assertSame(OriginalCustody::STATUS_SCHEDULED, $row->getStatus());
+	}//end testARowWithoutAnObjectHoldsTheOriginalWithoutALookup()
+
+	/**
+	 * A file lookup that throws closes the row as gone; the run goes on and reports it.
+	 *
+	 * @return void
+	 */
+	public function testAFileLookupThatThrowsClosesTheRowAsGone(): void {
+		$row = self::dueRow();
+		$this->runJob(row: $row, object: self::object(), lookupFails: true);
+
+		$this->assertSame([], $this->deleted);
+		$this->assertSame([], $this->audits);
+		$this->assertSame(OriginalCustody::STATUS_GONE, $row->getStatus());
+		$this->assertSame(1, $this->report['gone']);
+	}//end testAFileLookupThatThrowsClosesTheRowAsGone()
 
 	/**
 	 * The job is registered in appinfo/info.xml, so Nextcloud's cron schedules it.

@@ -39,8 +39,7 @@ class MappingsControllerWritesGoldenTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1]);
+		$mapping = new Mapping();
 
 		$mapper = $this->createMock(MappingMapper::class);
 		$mapper->method('findAll')->willReturnCallback(

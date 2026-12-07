@@ -126,9 +126,9 @@ class ConfigurationControllerRepositoryAccessGoldenTest extends TestCase {
 		$this->assertSame(['error' => 'Admin privileges required'], $response->getData());
 	}
 
-	public function testDiscoverGithubSearchesBothAndReturnsGithub(): void {
+	public function testDiscoverGithubSearchesOnlyGithub(): void {
 		$this->params(['source' => 'GitHub', '_search' => 'q', 'page' => '2']);
-		$this->gitlab->expects($this->once())->method('searchPage')->with('q', new RepositorySearchPage(2, 30))->willReturn(['results' => ['gl']]);
+		$this->gitlab->expects($this->never())->method('searchPage');
 		$this->github->expects($this->once())->method('searchConfigurations')->with('q', new RepositorySearchPage(page: 2, perPage: 30))->willReturn(['results' => ['gh']]);
 
 		$response = $this->controller('admin', true)->discover();
@@ -154,7 +154,7 @@ class ConfigurationControllerRepositoryAccessGoldenTest extends TestCase {
 
 	public function testDiscoverFailure(): void {
 		$this->params([]);
-		$this->gitlab->method('searchPage')->willThrowException(new Exception('down'));
+		$this->gitlab->expects($this->never())->method('searchPage');
 		$this->github->method('searchConfigurations')->willThrowException(new Exception('down'));
 		$response = $this->controller('admin', true)->discover();
 		$this->assertSame(500, $response->getStatus());

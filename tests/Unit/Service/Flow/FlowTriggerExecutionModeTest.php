@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\FlowRun;

@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\ImportValueCaster;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,7 +79,6 @@ class ImportValueCasterTest extends TestCase {
 	/**
 	 * Each cell casts as listed.
 	 *
-	 * @dataProvider cells
 	 *
 	 * @param mixed                $value    The cell
 	 * @param array<string, mixed> $property The property definition
@@ -86,6 +86,7 @@ class ImportValueCasterTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cells')]
 	public function testACellCastsByItsType(mixed $value, array $property, mixed $expected): void {
 		$this->assertSame($expected, (new ImportValueCaster())->cast(value: $value, propertyDef: $property));
 	}//end testACellCastsByItsType()
@@ -105,19 +106,22 @@ class ImportValueCasterTest extends TestCase {
 			'impossible offset timestamp stays' => ['2025-13-45T00:00:00+00:00', '2025-13-45T00:00:00+00:00'],
 			'impossible local timestamp stays' => ['2025-13-45T00:00:00', '2025-13-45T00:00:00'],
 			'other text stays' => ['yesterday', 'yesterday'],
+			'date only with a trailing newline stays' => ["2025-01-01\n", "2025-01-01\n"],
+			'local timestamp with a trailing newline stays' => ["2025-01-01T10:20:30\n", "2025-01-01T10:20:30\n"],
+			'offset timestamp with a trailing newline stays' => ["2025-01-01T05:00:00+05:00\n", "2025-01-01T05:00:00+05:00\n"],
 		];
 	}//end dateTimes()
 
 	/**
 	 * Each datetime normalises as listed.
 	 *
-	 * @dataProvider dateTimes
 	 *
 	 * @param string $value    The text
 	 * @param string $expected The result
 	 *
 	 * @return void
 	 */
+	#[DataProvider('dateTimes')]
 	public function testADateTimeNormalises(string $value, string $expected): void {
 		$this->assertSame($expected, (new ImportValueCaster())->dateTime(value: $value));
 	}//end testADateTimeNormalises()

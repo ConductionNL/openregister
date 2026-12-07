@@ -48,6 +48,21 @@ use Psr\Log\LoggerInterface;
  * The anchored listing asks for forms; the open inbox does not.
  *
  * @covers \OCA\OpenRegister\Controller\TaskController
+ * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
+ * @uses \OCA\OpenRegister\Controller\Support\TaskCompletion
+ * @uses \OCA\OpenRegister\Controller\Support\TaskControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\TaskInboxRequest
+ * @uses \OCA\OpenRegister\Controller\Support\TaskPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\TaskWork
+ * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
+ * @uses \OCA\OpenRegister\Db\TaskInboxAudience
+ * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
+ * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
+ * @uses \OCA\OpenRegister\Db\TaskInboxFilter
+ * @uses \OCA\OpenRegister\Db\TaskInboxOrder
+ * @uses \OCA\OpenRegister\Db\TaskInboxSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
  *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
  */

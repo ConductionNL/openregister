@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  *   gate, the inputs, the three bodies and the audit; splitting it would make two run paths.
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionDefinition is a stateless reader.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionRunner implements ObjectActionRunnerInterface {
 
@@ -104,7 +104,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 *
 	 * @return ObjectActionDefinition|null The action, or null when nothing answers to the key.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function resolve(ObjectActionCall $call): ?ObjectActionDefinition {
 		$declared = $this->declared(call: $call);
@@ -131,7 +131,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function run(ObjectActionTarget $target, ObjectActionRequest $request): array {
 		$call    = new ObjectActionCall(object: $target->object, schema: $target->schema, key: $request->key);
@@ -175,7 +175,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 * @return array{refusal: array{status: int, body: array<string, mixed>}|null, definition: ObjectActionDefinition|null, inputs: array<string, mixed>}
 	 *         The refusal, or the action and its inputs with defaults resolved.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function rehearse(ObjectActionCall $call, array $given): array {
 		$definition = $this->resolve(call: $call);

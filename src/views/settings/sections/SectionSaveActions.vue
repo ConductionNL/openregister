@@ -7,7 +7,7 @@
 			<NcLoadingIcon v-if="rebasing" :size="20" />
 			<Refresh v-else :size="20" />
 		</template>
-		Rebase
+		{{ t('openregister', 'Rebase') }}
 	</NcButton>
 	<NcButton
 		variant="primary"
@@ -17,11 +17,12 @@
 			<NcLoadingIcon v-if="saving" :size="20" />
 			<Save v-else :size="20" />
 		</template>
-		Save
+		{{ t('openregister', 'Save') }}
 	</NcButton>
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import Save from 'vue-material-design-icons/ContentSave.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
@@ -41,5 +42,8 @@ export default {
 	},
 
 	emits: ['rebase', 'save'],
+	methods: {
+		t,
+	},
 }
 </script>

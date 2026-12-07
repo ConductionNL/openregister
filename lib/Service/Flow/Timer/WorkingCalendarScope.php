@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ final class WorkingCalendarScope {
 	 * @param string|null $organisation  The organisational unit, or null.
 	 * @param string|null $person        The user the term is computed for, or null.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public function __construct(
 		public readonly ?string $calendarSlug = null,
@@ -99,7 +99,7 @@ final class WorkingCalendarScope {
 	 *
 	 * @return self The scope.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public static function ofTimer(FlowTimer $timer): self {
 		$recorded = (($timer->getMetadata() ?? [])[self::METADATA_KEY] ?? []);
@@ -135,7 +135,7 @@ final class WorkingCalendarScope {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When the named calendar does not exist.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function calendarFrom(WorkingCalendarService $calendars): WorkingCalendar {
 		if ($this->person === null) {

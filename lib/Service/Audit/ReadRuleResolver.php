@@ -145,7 +145,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 
 		$matcher = new GroupRuleEntries(conditionMatcher: $this->conditionMatcher);
 		foreach ($entries as $entry) {
-			if ((is_string($entry) === false && is_array($entry) === false) || McpScope::isScopeEntry(entry: $entry) === true) {
+			if (self::isRuleEntry(entry: $entry) === false) {
 				continue;
 			}
 
@@ -156,6 +156,21 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 
 		return null;
 	}//end matchFor()
+
+	/**
+	 * Whether an entry is a rule a read can be admitted by: a string or an object, and not an MCP scope entry.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool
+	 */
+	private static function isRuleEntry(mixed $entry): bool {
+		if (is_string($entry) === false && is_array($entry) === false) {
+			return false;
+		}
+
+		return McpScope::isScopeEntry(entry: $entry) === false;
+	}//end isRuleEntry()
 
 	/**
 	 * Whether the caller reads without a rule: an administrator, or the object's owner.
@@ -184,7 +199,13 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return bool True when the entry admits the caller.
 	 */
-	private function entryAdmits(GroupRuleEntries $matcher, array|string $entry, array $authorization, ObjectEntityInterface $object, ReadRuleCaller $caller): bool {
+	private function entryAdmits(
+		GroupRuleEntries $matcher,
+		array|string $entry,
+		array $authorization,
+		ObjectEntityInterface $object,
+		ReadRuleCaller $caller
+	): bool {
 		foreach ($caller->principals() as $principal) {
 			$request = (new GroupRuleRequest(authorization: $authorization, action: self::ACTION))
 				->forGroup(groupId: $principal, userGroup: null)

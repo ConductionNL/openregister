@@ -30,7 +30,41 @@ return array (
     'created' => 'datetime',
     'updated' => 'datetime',
   ),
-  'empty' => 'throws RuntimeException',
+  'empty' => 
+  array (
+    'id' => NULL,
+    'uuid' => NULL,
+    'name' => NULL,
+    'description' => NULL,
+    'reference' => NULL,
+    'version' => '0.0.0',
+    'endpoint' => NULL,
+    'endpointArray' => 
+    array (
+    ),
+    'endpointRegex' => NULL,
+    'method' => NULL,
+    'targetType' => NULL,
+    'targetId' => NULL,
+    'conditions' => 
+    array (
+    ),
+    'inputMapping' => NULL,
+    'outputMapping' => NULL,
+    'rules' => 
+    array (
+    ),
+    'configurations' => 
+    array (
+    ),
+    'slug' => NULL,
+    'groups' => 
+    array (
+    ),
+    'organisation' => NULL,
+    'created' => NULL,
+    'updated' => NULL,
+  ),
   'filled' => 
   array (
     'id' => 2,
@@ -171,7 +205,41 @@ return array (
   'hydratedBlank' => 
   array (
     'returnsSelf' => true,
-    'form' => 'throws RuntimeException',
+    'form' => 
+    array (
+      'id' => 0,
+      'uuid' => '',
+      'name' => '',
+      'description' => '',
+      'reference' => '',
+      'version' => '',
+      'endpoint' => '',
+      'endpointArray' => 
+      array (
+      ),
+      'endpointRegex' => '',
+      'method' => '',
+      'targetType' => '',
+      'targetId' => '',
+      'conditions' => 
+      array (
+      ),
+      'inputMapping' => '',
+      'outputMapping' => '',
+      'rules' => 
+      array (
+      ),
+      'configurations' => 
+      array (
+      ),
+      'slug' => NULL,
+      'groups' => 
+      array (
+      ),
+      'organisation' => '',
+      'created' => 'now',
+      'updated' => 'now',
+    ),
     'updated' => 
     array (
       0 => 'id',

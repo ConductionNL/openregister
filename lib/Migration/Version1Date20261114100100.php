@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class Version1Date20261114100100 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
@@ -99,7 +99,7 @@ class Version1Date20261114100100 extends TargetedMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($this->connection->tableExists(self::TABLE) === false) {

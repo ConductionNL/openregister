@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
  */
 class MagicStatisticsHandlerRowConversionTest extends TestCase {
 

@@ -15,7 +15,7 @@
  *
  * So this spec seeds seven objects of which two hold no result type, reads the
  * facet, clicks the bucket, and then searches the descriptions with an
- * exclusion and with a wildcard.
+ * exclusion and with a wildcard, and with a field named in Dutch.
  *
  * SELF-CLEANING. The register, the schema and every object are created under a
  * per-run slug and removed in afterAll, deleted rows purged.
@@ -60,6 +60,13 @@ test.describe('search quality', () => {
 					resultType: {
 						type: 'string',
 						title: 'Result type',
+						titles: { nl: 'Resultaat', en: 'Result type' },
+						maxLength: 255,
+					},
+					assignee: {
+						type: 'string',
+						title: 'Assignee',
+						titles: { nl: 'behandelaar' },
 						maxLength: 255,
 					},
 					omschrijving: {
@@ -85,6 +92,7 @@ test.describe('search quality', () => {
 			{
 				resultType: 'toegekend',
 				omschrijving: 'dakkapel vergunning verleend',
+				assignee: 'admin',
 			},
 			{ resultType: 'toegekend', omschrijving: 'dakkapel aanbouw' },
 			{ resultType: 'toegekend', omschrijving: 'dakkapel serre' },
@@ -249,5 +257,76 @@ test.describe('search quality', () => {
 			'position 14',
 		)
 		expect(body.results, 'a refusal holds no results').toBeUndefined()
+	})
+
+	// @e2e zoeken-filteren::a-dutch-field-name-finds-the-property
+	test('a Dutch field name filters the property it names', async ({
+		request,
+	}) => {
+		// `behandelaar` is assignee's Dutch name; `me` is the caller (admin).
+		const mine = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=nl&_search=${encodeURIComponent('behandelaar:me')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(mine.status(), 'the field term is readable').toBe(200)
+		const mineRows = (await mine.json()).results ?? []
+		expect(mineRows.length, 'only the row assigned to the caller').toBe(1)
+		expect(String(mineRows[0].omschrijving)).toBe('dakkapel vergunning verleend')
+
+		// The language may also come from the request's Accept-Language, and a
+		// field term combines with the words beside it by AND.
+		const granted = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_search=${encodeURIComponent('resultaat:afgewezen dakkapel')}`,
+			{ headers: { Accept: 'application/json', 'Accept-Language': 'nl' } },
+		)
+		expect(granted.status(), 'the Dutch field term is readable').toBe(200)
+		const grantedRows = (await granted.json()).results ?? []
+		expect(grantedRows.length, 'the two afgewezen dakkapel rows').toBe(2)
+		for (const row of grantedRows) {
+			expect(row.resultType).toBe('afgewezen')
+		}
+
+		// In English the Dutch name is just a word again, and finds nothing.
+		const english = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=en&_search=${encodeURIComponent('behandelaar:me')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(english.status()).toBe(200)
+		expect(((await english.json()).results ?? []).length, 'no property is named behandelaar in English').toBe(0)
+	})
+
+	// @e2e zoeken-filteren::a-field-term-is-a-filter-and-combines-by-and-only
+	test('a field term combines by AND only; beside OR it is refused with its position', async ({
+		request,
+	}) => {
+		const refused = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_lang=nl&_search=${encodeURIComponent('behandelaar:me OR dakkapel')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(refused.status(), 'a field term beside OR is refused').toBe(400)
+		const body = await refused.json()
+		expect(body.position, 'the refusal names the field term').toBe(1)
+		expect(String(body.error)).toContain('by AND only')
+		expect(body.results, 'a refusal holds no results').toBeUndefined()
+
+		const combined = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=nl&_search=${encodeURIComponent('behandelaar:me AND vergunning')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(combined.status()).toBe(200)
+		const rows = (await combined.json()).results ?? []
+		expect(rows.length, 'the caller\'s row that also mentions vergunning').toBe(1)
+	})
+
+	// @e2e zoeken-filteren::a-word-with-a-colon-that-names-no-property-stays-a-word
+	test('a word with a colon that names no property is searched as before', async ({
+		request,
+	}) => {
+		const resp = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=nl&_search=${encodeURIComponent('https://example.org')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(resp.status(), 'the colon word is not refused').toBe(200)
+		expect(((await resp.json()).results ?? []).length, 'no description holds the address').toBe(0)
 	})
 })

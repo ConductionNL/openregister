@@ -406,8 +406,12 @@ final class RequiredWhenDeclaration {
 			return 'null';
 		}
 
-		if (is_bool($value) === true) {
-			return $value === true ? 'true' : 'false';
+		if ($value === true) {
+			return 'true';
+		}
+
+		if ($value === false) {
+			return 'false';
 		}
 
 		if (is_scalar($value) === true) {

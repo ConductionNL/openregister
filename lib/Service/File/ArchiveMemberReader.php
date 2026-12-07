@@ -32,7 +32,7 @@ use ZipArchive;
  * A nested zip is handed over as a whole, so one that cannot be opened is
  * still scanned, and then copied to a temporary file and walked.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
  */
 class ArchiveMemberReader {
 
@@ -55,7 +55,7 @@ class ArchiveMemberReader {
 	 *
 	 * @return int The number of members visited.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
 	 */
 	public function each(string $path, array $listed, callable $visitor): int {
 		$zip = new ZipArchive();

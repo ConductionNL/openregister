@@ -126,7 +126,7 @@ test.describe('field access editor', () => {
 		await page.keyboard.press('Escape')
 	}
 
-	// @e2e modelling-field-access-editor::the-form-writes-the-authorization-block
+	// @e2e row-field-level-security::an-hr-administrator-hides-the-salary-field
 	test('the form writes the authorization block the server enforces', async ({ page, request }) => {
 		await addPropertyWithAccess(page, 'salaris', [`${GROUP} Read`, `${GROUP} Change`])
 		await addPropertyWithAccess(page, 'toelichting', [`${GROUP} Change`])
@@ -148,7 +148,7 @@ test.describe('field access editor', () => {
 		objectId = String((await created.json()).id ?? (await created.json())['@self']?.id)
 	})
 
-	// @e2e modelling-field-access-editor::a-user-outside-the-group-does-not-see-or-change-the-field
+	// @e2e row-field-level-security::a-caseworker-sees-a-locked-field-and-cannot-change-it-through-the-api
 	test('a user outside the group does not see salaris and may not change toelichting', async () => {
 		const other = await contextFor('e2e-other', SEEDED_PASS)
 		const read = await other.get(`${API}/objects/${registerId}/${schemaId}/${objectId}`)

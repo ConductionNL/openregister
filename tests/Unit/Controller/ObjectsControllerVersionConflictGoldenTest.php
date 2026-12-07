@@ -64,6 +64,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\RefusedWrite
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-version-conflict-golden.json';
@@ -119,7 +120,7 @@ class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 		});
 		$controller = $this->controller(self::OLDER, '', $report);
 
-		$this->compare('report', $this->answer($controller, $this->createMock(Schema::class)));
+		$this->compare('report', $this->answer($controller, new Schema()));
 	}
 
 	public function testAnUnparsableClaimHasNoInterveningChanges(): void {
@@ -129,7 +130,7 @@ class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 		});
 		$controller = $this->controller('not a date', '', $report);
 
-		$this->compare('report unparsable claim', $this->answer($controller, $this->createMock(Schema::class)));
+		$this->compare('report unparsable claim', $this->answer($controller, new Schema()));
 	}
 
 	public function testAReportThatFailsStillRefuses(): void {
@@ -137,7 +138,7 @@ class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 		$report->method('build')->willThrowException(new RuntimeException('no report'));
 		$controller = $this->controller(self::OLDER, '', $report);
 
-		$this->compare('report fails', $this->answer($controller, $this->createMock(Schema::class)));
+		$this->compare('report fails', $this->answer($controller, new Schema()));
 	}
 
 	public function testATrailThatFailsStillRefuses(): void {

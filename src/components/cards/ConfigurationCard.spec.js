@@ -11,7 +11,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ConfigurationCard from './ConfigurationCard.vue'
 import { configurationStore, navigationStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
@@ -104,16 +104,16 @@ describe('ConfigurationCard imported', () => {
 			remoteVersion: '1.1',
 		})
 		expect(wrapper.classes()).toContain('configurationCard--local')
-		expect(badges(wrapper)).toEqual(['Local', 'myapp', 'Update Available', 'Published'])
+		expect(badges(wrapper)).toEqual(['Local', 'myapp', 'Update available', 'Published'])
 		expect(meta(wrapper)).toEqual(['me/repo', 'v1.0', 'v1.1 available'])
 		expect(wrapper.find('.metaLink').attributes('href')).toBe('https://github.com/me/repo')
 		expect(Object.keys(actions(wrapper))).toEqual([
 			'View',
-			'Preview Update',
+			'Preview update',
 			'Edit',
 			'Export',
 			'Update Published',
-			'Publish Configuration to GitLab',
+			'Publish configuration to GitLab',
 			'Delete',
 		])
 	})
@@ -122,7 +122,7 @@ describe('ConfigurationCard imported', () => {
 		const config = { id: 2, title: 'Ext', sourceType: 'github', syncEnabled: true, syncStatus: 'failed', localVersion: '1', remoteVersion: '2' }
 		const wrapper = mountCard(config)
 		const a = actions(wrapper)
-		for (const label of ['View', 'Edit', 'Export', 'Delete', 'Check Version', 'Preview Update']) {
+		for (const label of ['View', 'Edit', 'Export', 'Delete', 'Check version', 'Preview update']) {
 			a[label].run()
 		}
 		expect(Object.keys(wrapper.emitted())).toEqual(
@@ -143,7 +143,7 @@ describe('ConfigurationCard imported', () => {
 
 	it('publishes a local configuration to GitLab through its own dialog', () => {
 		const wrapper = mountCard({ id: 3, title: 'L', sourceType: 'manual' })
-		const label = Object.keys(actions(wrapper)).find((name) => name.includes('Publish Configuration to GitLab'))
+		const label = Object.keys(actions(wrapper)).find((name) => name.includes('Publish configuration to GitLab'))
 		actions(wrapper)[label].run()
 		expect(configurationStore.setConfigurationItem).toHaveBeenCalledWith(
 			expect.objectContaining({ id: 3 }),
@@ -212,7 +212,7 @@ describe('ConfigurationCard discovered', () => {
 		expect(meta(wrapper)).toEqual(['conduction/pipelinq', 'Conduction', '12'])
 		const a = actions(wrapper)
 		a.Import.run()
-		a['View Source'].run()
+		a['View source'].run()
 		expect(wrapper.emitted('import')[0][0]).toBe(wrapper.props('configuration'))
 		expect(open).toHaveBeenCalledWith(DISCOVERED.url, '_blank')
 		open.mockRestore()
@@ -248,7 +248,7 @@ describe('ConfigurationCard discovered', () => {
 		const wrapper = mountCard(DISCOVERED)
 		await flushPromises()
 		expect(configurationStore.configurationList).toHaveLength(1)
-		actions(wrapper)['Preview Update'].run()
+		actions(wrapper)['Preview update'].run()
 		expect(navigationStore.setModal).toHaveBeenCalledWith('previewConfiguration')
 	})
 

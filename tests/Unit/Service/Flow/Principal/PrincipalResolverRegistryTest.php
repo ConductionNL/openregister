@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow\Principal;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
 use OCA\OpenRegister\Service\Flow\Principal\IPrincipalResolver;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;

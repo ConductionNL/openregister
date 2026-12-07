@@ -100,7 +100,8 @@ class BaseImportPlanner {
 	 * @param string $format   The product format.
 	 * @param string $filePath The uploaded export.
 	 *
-	 * @return array{format: string, proposal: array<string, mixed>, tables: array<string, int>, order: array<int, string>, deferredLinks: array<int, string>}
+	 * @return array{format: string, proposal: array<string, mixed>, tables: array<string, int>, views: array<string, array<int, string>>,
+	 *                       attachments: array<string, array{count: int, bytes: int}>, order: array<int, string>, deferredLinks: array<int, string>}
 	 *         The plan.
 	 *
 	 * @throws InvalidArgumentException When the format is unknown or the file is not an export of it.
@@ -108,15 +109,20 @@ class BaseImportPlanner {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function plan(string $format, string $filePath): array {
-		$set = $this->reader->read(format: $format, filePath: $filePath);
-		$order = $this->loadOrder(set: $set);
+		$read    = $this->reader->read(format: $format, filePath: $filePath);
+		$history = BaseHistoryTables::detect(set: $read);
+		$set     = BaseHistoryTables::without(set: $read, history: $history);
+		$order   = $this->loadOrder(set: $set);
 
 		return [
 			'format' => strtolower(trim($format)),
 			'proposal' => $this->proposer->propose(set: $set),
 			'tables' => array_map(static fn (BaseTable $table): int => count($table->rows), $set->tables),
+			'views' => array_map(static fn (BaseTable $table): array => $table->views, $set->tables),
+			'attachments' => array_map(static fn (BaseTable $table): array => BaseAttachments::declaredIn(table: $table), $set->tables),
 			'order' => $order['order'],
 			'deferredLinks' => $order['deferred'],
+			'history' => BaseHistoryTables::summary(set: $read, history: $history),
 		];
 	}//end plan()
 

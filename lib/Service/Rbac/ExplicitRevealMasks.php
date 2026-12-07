@@ -15,14 +15,17 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 
 /**
  * Each method hands its arguments, unchanged, to the ExplicitReveal method of
@@ -31,9 +34,9 @@ use OCA\OpenRegister\Db\Schema;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) Delegates to ExplicitReveal's static reads.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
-final class ExplicitRevealMasks {
+final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 
 	/**
 	 * Whether a property definition makes the property explicit-reveal.
@@ -42,10 +45,10 @@ final class ExplicitRevealMasks {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicit(mixed $definition): bool {
-		return ExplicitReveal::isExplicit(definition: $definition);
+		return ExplicitRevealRules::isExplicit(definition: $definition);
 	}//end isExplicit()
 
 	/**
@@ -55,10 +58,10 @@ final class ExplicitRevealMasks {
 	 *
 	 * @return array<int, string> The property names.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
-		return ExplicitReveal::explicitProperties(schema: $schema);
+		return ExplicitRevealRules::explicitProperties(schema: $schema);
 	}//end explicitProperties()
 
 	/**
@@ -69,9 +72,29 @@ final class ExplicitRevealMasks {
 	 *
 	 * @return array<string, mixed> The object, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskAll(?Schema $schema, array $object): array {
-		return ExplicitReveal::maskAll(schema: $schema, object: $object);
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
 	}//end maskAll()
+
+	/**
+	 * Mask every explicit-reveal value of an object, with no grant (the contract's instance form of maskAll()).
+	 *
+	 * @param SchemaInterface|null $schema The object's schema.
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return array<string, mixed> The object, masked.
+	 *
+	 * @throws InvalidArgumentException When the schema is not a stored schema.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function masked(?SchemaInterface $schema, array $object): array {
+		if ($schema !== null && $schema instanceof Schema === false) {
+			throw new InvalidArgumentException('Only a stored schema can be masked.');
+		}
+
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
+	}//end masked()
 }//end class

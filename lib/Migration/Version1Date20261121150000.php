@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use Closure;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -45,9 +46,7 @@ use OCP\Migration\IOutput;
  * failed upgrade: without the index the match is still right, only slower.
  * The configuration is the saved `search.textSearchConfig` (default `dutch`).
  *
- * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration::metadataIndexSql() is a pure SQL builder.
- *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class Version1Date20261121150000 extends TargetedMigrationStep {
 	/**
@@ -73,7 +72,7 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$config = $this->textSearch->active();
@@ -94,7 +93,7 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 		foreach ($this->magicTables(prefix: $prefix) as $tableName) {
 			$this->statement(
 				output: $output,
-				sql: TextSearchConfiguration::metadataIndexSql(config: $config, tableName: $tableName, fullTableName: $prefix.$tableName)
+				sql: TextSearchSql::metadataIndexSql(config: $config, tableName: $tableName, fullTableName: $prefix.$tableName)
 			);
 		}
 	}//end afterTargetedSchemaChange()

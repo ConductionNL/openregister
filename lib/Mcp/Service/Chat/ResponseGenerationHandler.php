@@ -591,7 +591,6 @@ class ResponseGenerationHandler {
 	 * @throws Exception When the API call fails.
 	 * @throws DependencyRefusalInterface While the `llm` breaker is open.
 	 *
-	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */

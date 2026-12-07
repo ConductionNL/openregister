@@ -192,6 +192,7 @@ final class ContractBindings {
 		TranslationProjectionInterface::class => TranslationProjectionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface::class => TranslationProjectionService::class,
 		WholeSetExportActionInterface::class => ExportWholeSetAction::class,
+		\OCA\OpenRegister\BulkAction\SelectionExportActionInterface::class => \OCA\OpenRegister\BulkAction\ExportSelectionAction::class,
 		AppSettingsInterface::class => SettingsService::class,
 		ArchivalSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
@@ -373,6 +374,8 @@ final class ContractBindings {
 		DetectionPatternSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy::class,
 		\OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride::class,
+		RedactionPolicy\RedactionProfileSourceInterface::class => RedactionPolicy\ObjectTermRuleSource::class,
+		\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class,
 	];
 
 	/**

@@ -62,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
  * @uses \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  */
 class IntegrationWiringTest extends TestCase {
 
@@ -230,8 +231,8 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::boot($server);
-		$this->assertSame(expected: [], actual: $built, message: 'boot() constructs no provider.');
-		$this->assertIsCallable(actual: $loader);
+		$this->assertSame([], $built, 'boot() constructs no provider.');
+		$this->assertIsCallable($loader);
 		$loader();
 
 		$this->assertSame(array_values($built), $added);
@@ -262,7 +263,7 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::boot($server);
-		$this->assertIsCallable(actual: $loader);
+		$this->assertIsCallable($loader);
 		$loader();
 	}//end testAFailingProviderIsDroppedSilentlyWithoutALogger()
 
@@ -289,10 +290,10 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::bootObjectSources($server);
-		$this->assertSame(expected: [ObjectSourceRegistry::class], actual: $asked, message: 'bootObjectSources() resolves no provider.');
+		$this->assertSame([ObjectSourceRegistry::class], $asked, 'bootObjectSources() resolves no provider.');
 
 		$loader($registry);
-		$this->assertSame(expected: [ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], actual: $asked);
+		$this->assertSame([ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], $asked);
 	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
 
 	public function testBootObjectSourcesLogsAProviderThatCannotBeResolved(): void {

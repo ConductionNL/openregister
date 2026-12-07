@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use Exception;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -34,6 +35,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Tests cover the main CRUD methods and error handling.
  * ObjectsController is very large, so we focus on the key public methods.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerTest extends TestCase {
 	use AdminFollowsGroups;
@@ -94,7 +96,7 @@ class ObjectsControllerTest extends TestCase {
 		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->exportService = $this->createMock(ExportService::class);
 		$this->importService = $this->createMock(ImportService::class);
-		$this->writeRequestDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->writeRequestDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// resolveRegisterSchemaRef() reuses the entities resolved by
@@ -592,7 +594,9 @@ class ObjectsControllerTest extends TestCase {
 			'batchSize' => 10,
 		]);
 
-		$this->objectService->method('vectorizeBatchObjects')->willReturn([
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')->willReturn([
 			'processed' => 10,
 		]);
 
@@ -607,7 +611,9 @@ class ObjectsControllerTest extends TestCase {
 	public function testVectorizeBatchReturns500OnException(): void {
 		$this->request->method('getParams')->willReturn([]);
 
-		$this->objectService->method('vectorizeBatchObjects')
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')
 			->willThrowException(new DBException('Vectorization failed'));
 
 		$result = $this->controller->vectorizeBatch();
@@ -620,10 +626,9 @@ class ObjectsControllerTest extends TestCase {
 	public function testGetObjectVectorizationStatsSuccess(): void {
 		$this->request->method('getParam')->willReturn(null);
 
-		$this->objectService->method('getVectorizationStatistics')->willReturn([
-			'total' => 100,
-			'vectorized' => 50,
-		]);
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('countObjects')->willReturn(100);
 
 		$result = $this->controller->getObjectVectorizationStats();
 
@@ -636,7 +641,9 @@ class ObjectsControllerTest extends TestCase {
 	public function testGetObjectVectorizationStatsError(): void {
 		$this->request->method('getParam')->willReturn(null);
 
-		$this->objectService->method('getVectorizationStatistics')
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('countObjects')
 			->willThrowException(new DBException('Stats error'));
 
 		$result = $this->controller->getObjectVectorizationStats();
@@ -1224,8 +1231,8 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 404, actual: $result->getStatus());
-		$this->assertSame(expected: ['error' => 'Not Found'], actual: $result->getData());
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['error' => 'Not Found'], $result->getData());
 	}//end testShowAnswers404ForAnObjectOfAnotherSchema()
 
 	/**
@@ -1240,7 +1247,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 404, actual: $result->getStatus());
+		$this->assertSame(404, $result->getStatus());
 	}//end testShowAnswers404ForAnObjectOfAnotherRegister()
 
 	/**
@@ -1255,7 +1262,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(200, $result->getStatus());
 	}//end testShowAnswersAnObjectOfTheAskedSchema()
 
 	/**
@@ -1268,7 +1275,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(200, $result->getStatus());
 	}//end testShowKeepsAnObjectWithoutARecordedSchema()
 
 	public function testShowReturns404WhenObjectNotFound(): void {
@@ -1894,22 +1901,16 @@ class ObjectsControllerTest extends TestCase {
 
 	/**
 	 * Test update() returns 423 when the object is locked by another user.
-	 * The object has isLocked() === true and lockedBy !== current user.
-	 * Uses addMethods() because getRegister/getSchema/isLocked/getLockedBy are __call magic methods.
+	 * The object holds an unexpired lock whose user is not the current user.
 	 */
 	public function testUpdateReturns423WhenObjectLocked(): void {
 		$this->setupAdminUser();
 
-		$existingObject = $this->getMockBuilder(\OCA\OpenRegister\Db\ObjectEntity::class)
-			->onlyMethods(['isLocked', 'getLockedBy'])
-			->onlyMethods(['getRegister', 'getSchema'])
-			->getMock();
-		$existingObject->method('isLocked')->willReturn(true);
-		$existingObject->method('getLockedBy')->willReturn('other-user');
-		// STRINGS: `register` and `schema` are `addType(…, 'string')` fields
-		// backed by `?string` properties.
-		$existingObject->method('getRegister')->willReturn('1');
-		$existingObject->method('getSchema')->willReturn('2');
+		// A real entity holding an unexpired lock of another user.
+		$existingObject = new \OCA\OpenRegister\Db\ObjectEntity();
+		$existingObject->setLocked(['user' => 'other-user', 'expiration' => (new \DateTime('+1 hour'))->format('c')]);
+		$existingObject->setRegister('1');
+		$existingObject->setSchema('2');
 
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);
 		$this->request->method('getHeader')->willReturn('application/json');
@@ -2344,7 +2345,9 @@ class ObjectsControllerTest extends TestCase {
 			'batchSize' => 5,
 		]);
 
-		$this->objectService->method('vectorizeBatchObjects')->willReturn([
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')->willReturn([
 			'processed' => 5,
 			'views' => ['view1', 'view2'],
 		]);
@@ -3415,7 +3418,9 @@ class ObjectsControllerTest extends TestCase {
 			'batchSize' => 50,
 		]);
 
-		$this->objectService->method('vectorizeBatchObjects')->willReturn([
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')->willReturn([
 			'processed' => 50,
 			'view1' => 25,
 			'view2' => 25,
@@ -3438,17 +3443,16 @@ class ObjectsControllerTest extends TestCase {
 			['views', null, '["view1","view2"]'],
 		]);
 
-		$this->objectService->method('getVectorizationStatistics')->willReturn([
-			'total' => 200,
-			'vectorized' => 150,
-			'remaining' => 50,
-		]);
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->expects($this->once())->method('countObjects')->with(['view1', 'view2'])->willReturn(200);
 
 		$result = $this->controller->getObjectVectorizationStats();
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
+		$this->assertSame(['total_objects' => 200, 'views' => ['view1', 'view2']], $data['stats']);
 	}
 
 	// =========================================================================
@@ -5449,13 +5453,13 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * A move hands both ends and the actor over, and says 422 when the object does not fit.
 	 *
-	 * @dataProvider moveOutcomes
 	 *
 	 * @param bool $moved    Whether the object moved.
 	 * @param int  $expected The status.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('moveOutcomes')]
 	public function testMoveHandsOverBothEnds(bool $moved, int $expected): void {
 		$object = $this->prepareMove(['targetRegister' => ' r ', 'targetSchema' => 's']);
 		$registers = ['a' => new \OCA\OpenRegister\Db\Register(), 'r' => new \OCA\OpenRegister\Db\Register()];
@@ -5562,13 +5566,13 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An incomplete migration is refused with the first thing it misses.
 	 *
-	 * @dataProvider incompleteMigrations
 	 *
 	 * @param array  $params   The request.
 	 * @param string $expected The refusal.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteMigrations')]
 	public function testMigrateRefusals(array $params, string $expected): void {
 		$this->request->method('getParams')->willReturn($params);
 		$this->objectService->expects($this->never())->method('migrate');
@@ -5610,13 +5614,13 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An incomplete merge is refused.
 	 *
-	 * @dataProvider incompleteMerges
 	 *
 	 * @param array  $params   The request.
 	 * @param string $expected The refusal.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteMerges')]
 	public function testMergeRefusals(array $params, string $expected): void {
 		$this->request->method('getParams')->willReturn($params);
 		$this->objectService->expects($this->never())->method('mergeObjects');
@@ -5706,7 +5710,6 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * Every delete failure keeps its status and body.
 	 *
-	 * @dataProvider deleteFailures
 	 *
 	 * @param \Throwable $failure  The failure.
 	 * @param int        $status   The status.
@@ -5714,6 +5717,7 @@ class ObjectsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deleteFailures')]
 	public function testDestroyFailureAnswers(\Throwable $failure, int $status, mixed $expected): void {
 		$this->objectService->method('deleteObject')->willThrowException($failure);
 

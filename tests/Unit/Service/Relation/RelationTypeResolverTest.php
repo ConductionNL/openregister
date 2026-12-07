@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Relation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
@@ -66,7 +66,7 @@ class RelationTypeResolverTest extends TestCase {
 	/**
 	 * An inline declaration reads one way near and the other way far.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnInlineDeclarationNamesBothEnds(): void {
 		$schema = $this->schema(
@@ -104,7 +104,7 @@ class RelationTypeResolverTest extends TestCase {
 	/**
 	 * Scenario: a vocabulary key is shared by two properties.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testTwoPropertiesPointingAtOneKeyResolveToTheSamePair(): void {
 		$schema = $this->schema(
@@ -130,7 +130,7 @@ class RelationTypeResolverTest extends TestCase {
 	/**
 	 * Scenario: an unannotated reference still reads.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnUnannotatedReferenceReadsAsItsTitleAndReferencedBy(): void {
 		$schema = $this->schema(['owner' => ['$ref' => 'people', 'title' => 'Eigenaar']]);

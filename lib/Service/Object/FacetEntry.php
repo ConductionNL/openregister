@@ -118,7 +118,7 @@ final class FacetEntry {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-response-standardized-format
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/faceting-configuration/spec.md
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function build(array $facetData): array {
 		$type = $facetData['type'] ?? 'terms';

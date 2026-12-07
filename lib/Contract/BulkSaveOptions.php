@@ -41,6 +41,8 @@ class BulkSaveOptions {
 	 * @param bool              $audit      Whether to write audit trail rows for the persisted objects.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly BulkBatchDefaults $defaults=new BulkBatchDefaults(),

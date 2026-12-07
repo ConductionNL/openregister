@@ -25,6 +25,8 @@ jest.mock('@nextcloud/dialogs', () => ({
 jest.mock('@nextcloud/l10n', () => ({
 	t: (app, text, vars) =>
 		vars ? `t:${text} ${JSON.stringify(vars)}` : `t:${text}`,
+	n: (app, one, many, count, vars) =>
+		vars ? `t:${count === 1 ? one : many} ${JSON.stringify(vars)}` : `t:${count === 1 ? one : many}`,
 	translate: (app, text) => `t:${text}`,
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -290,6 +292,7 @@ async function open(page) {
 					$route: { params: {}, query: {} },
 					$router: { push: jest.fn() },
 					t: jest.requireMock('@nextcloud/l10n').t,
+					n: jest.requireMock('@nextcloud/l10n').n,
 				},
 				config: { warnHandler: () => {} },
 			},

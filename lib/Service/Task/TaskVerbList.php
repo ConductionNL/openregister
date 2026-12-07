@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-verb-is-listed-only-when-the-caller-and-the-tasks-state-admit-it
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
  * and catches the refusal; a refusal of any other kind is not caught, so an
  * authorization error cannot quietly turn into a missing button.
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-verb-is-listed-only-when-the-caller-and-the-tasks-state-admit-it
  */
 class TaskVerbList {
 
@@ -93,7 +93,7 @@ class TaskVerbList {
 	 *
 	 * @return array<int, string> The verbs.
 	 *
-	 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-verb-is-listed-only-when-the-caller-and-the-tasks-state-admit-it
 	 */
 	public function for(TaskInterface $task, ?string $caller): array {
 		if ($caller === null || trim($caller) === '' || ($task instanceof Task) === false || $task->isInTerminalState() === true) {

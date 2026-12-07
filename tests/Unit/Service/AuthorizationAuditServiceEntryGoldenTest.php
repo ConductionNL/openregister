@@ -72,8 +72,8 @@ class AuthorizationAuditServiceEntryGoldenTest extends TestCase {
 					throw $register;
 				}
 
-				$row = $this->createMock(Register::class);
-				$row->method('getSchemas')->willReturn($register);
+				$row = new Register();
+				$row->setSchemas($register);
 				return $row;
 			}
 		);

@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
@@ -136,6 +137,14 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
+ * @uses   \OCA\OpenRegister\Db\FlowVersion
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	/**
@@ -242,50 +251,50 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 		$this->fragment(runs: [self::waitingRun()], tasks: [self::hearingTask()]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->flowRuns, message: 'the check writes no run');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->flowRuns, 'the check writes no run');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 
 		$flow = array_values($this->flows)[0];
-		$this->assertCount(expectedCount: 1, haystack: $this->flowRuns);
+		$this->assertCount(1, $this->flowRuns);
 		$run = array_values($this->flowRuns)[0];
-		$this->assertSame(expected: FlowRun::STATUS_SUSPENDED, actual: $run->getStatus());
-		$this->assertSame(expected: $flow->getUuid(), actual: $run->getFlowId());
-		$this->assertSame(expected: ['hoorzitting' => 1], actual: $run->getMarking());
-		$this->assertCount(expectedCount: 1, haystack: (array) $run->getPlaceItems()['hoorzitting']);
-		$this->assertCount(expectedCount: 1, haystack: (array) $run->getItems());
-		$this->assertSame(expected: 'esra.demir', actual: $run->getTriggeredBy());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+		$this->assertSame($flow->getUuid(), $run->getFlowId());
+		$this->assertSame(['hoorzitting' => 1], $run->getMarking());
+		$this->assertCount(1, (array) $run->getPlaceItems()['hoorzitting']);
+		$this->assertCount(1, (array) $run->getItems());
+		$this->assertSame('esra.demir', $run->getTriggeredBy());
 
 		$task = array_values($this->engineTasks)[0];
-		$this->assertSame(expected: $run->getUuid(), actual: $task->getRunUuid());
-		$this->assertSame(expected: 'hoorzitting', actual: $task->getNodeId());
+		$this->assertSame($run->getUuid(), $task->getRunUuid());
+		$this->assertSame('hoorzitting', $task->getNodeId());
 
 		$context = (array) $run->getContext();
-		$this->assertSame(expected: $run->getUuid(), actual: $context['runUuid']);
-		$this->assertSame(expected: $flow->getUuid(), actual: $context['flowId']);
-		$this->assertSame(expected: $task->getUuid(), actual: $context['resumeState']['hoorzitting']['taskUuid']);
-		$this->assertNotNull(actual: $run->getResumeAt(), message: 'a filled wait has a heartbeat, so the reaper never takes it');
-		$this->assertGreaterThan(expected: new \DateTime(), actual: $run->getResumeAt());
+		$this->assertSame($run->getUuid(), $context['runUuid']);
+		$this->assertSame($flow->getUuid(), $context['flowId']);
+		$this->assertSame($task->getUuid(), $context['resumeState']['hoorzitting']['taskUuid']);
+		$this->assertNotNull($run->getResumeAt(), 'a filled wait has a heartbeat, so the reaper never takes it');
+		$this->assertGreaterThan(new \DateTime(), $run->getResumeAt());
 
-		$this->assertCount(expectedCount: 1, haystack: $this->taskAudits);
+		$this->assertCount(1, $this->taskAudits);
 		$claim = $this->taskAudits[0];
-		$this->assertSame(expected: 'claim', actual: $claim->getAction());
-		$this->assertSame(expected: 'esra.demir', actual: $claim->getActor());
-		$this->assertSame(expected: (int) $task->getId(), actual: $claim->getTaskId());
-		$this->assertSame(expected: '2026-10-12 09:05', actual: $this->local(moment: $claim->getCreated()));
+		$this->assertSame('claim', $claim->getAction());
+		$this->assertSame('esra.demir', $claim->getActor());
+		$this->assertSame((int) $task->getId(), $claim->getTaskId());
+		$this->assertSame('2026-10-12 09:05', $this->local(moment: $claim->getCreated()));
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $again['ok'], message: (string) json_encode($again));
-		$this->assertCount(expectedCount: 1, haystack: $this->flowRuns, message: 'a kept flow writes its run once');
-		$this->assertCount(expectedCount: 1, haystack: $this->taskAudits, message: 'a kept task is claimed once');
+		$this->assertTrue($again['ok'], (string) json_encode($again));
+		$this->assertCount(1, $this->flowRuns, 'a kept flow writes its run once');
+		$this->assertCount(1, $this->taskAudits, 'a kept task is claimed once');
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->engineTasks);
-		$this->assertSame(expected: [], actual: $this->flowRuns);
-		$this->assertSame(expected: [], actual: $this->flows);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->engineTasks);
+		$this->assertSame([], $this->flowRuns);
+		$this->assertSame([], $this->flows);
 	}//end testAWaitingRunIsWrittenAsALiveWaitAndItsTaskFillsTheSlot()
 
 	/**
@@ -301,9 +310,9 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 		$run = array_key_first($this->flowRuns);
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: [$run], actual: array_keys($this->flowRuns));
-		$this->assertSame(expected: $run, actual: array_values($this->engineTasks)[0]->getRunUuid());
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame([$run], array_keys($this->flowRuns));
+		$this->assertSame($run, array_values($this->engineTasks)[0]->getRunUuid());
 	}//end testARefreshKeepsTheWaitingRun()
 
 	/**
@@ -314,18 +323,17 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	 * @param string                           $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedWaits
 	 */
+	#[DataProvider('refusedWaits')]
 	public function testACheckRefusesAFaultyWaitAndWritesNothing(array $runs, array $tasks, string $reason): void {
 		$this->fragment(runs: $runs, tasks: $tasks);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertNotSame(expected: [], actual: $refusals);
-		$this->assertStringContainsString(needle: $reason, haystack: implode("\n", $refusals));
-		$this->assertSame(expected: [], actual: $this->flowRuns);
-		$this->assertSame(expected: [], actual: $this->engineTasks);
-		$this->assertSame(expected: [], actual: $this->taskAudits);
+		$this->assertNotSame([], $refusals);
+		$this->assertStringContainsString($reason, implode("\n", $refusals));
+		$this->assertSame([], $this->flowRuns);
+		$this->assertSame([], $this->engineTasks);
+		$this->assertSame([], $this->taskAudits);
 	}//end testACheckRefusesAFaultyWaitAndWritesNothing()
 
 	/**

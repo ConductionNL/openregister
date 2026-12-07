@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\TimeTrackerLinkService;
 use OCA\OpenRegister\Service\XwikiLinkService;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -65,10 +66,10 @@ class LinkServiceRuntimeWiringTest extends TestCase {
 	 *
 	 * @param class-string $class The link service.
 	 *
-	 * @dataProvider tableBuiltServices
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tableBuiltServices')]
 	public function testTheFactoryTableBuildsTheService(string $class): void {
 		$runtime   = new LinkServiceRuntime(
 			$this->createMock(IAppManager::class),

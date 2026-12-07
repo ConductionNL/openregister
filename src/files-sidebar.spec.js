@@ -31,6 +31,10 @@ jest.mock('./components/files-sidebar/MailThreadTab.vue', () => ({
 	props: ['fileId'],
 	template: '<p class="thread">{{ fileId }}</p>',
 }))
+const mockSidebarTabs = []
+jest.mock('@nextcloud/files', () => ({
+	registerSidebarTab: (tab) => mockSidebarTabs.push(tab),
+}), { virtual: true })
 const mockEnsure = jest.fn()
 jest.mock('./integrations/bootstrap.js', () => ({
 	ensureIntegrationRegistry: () => mockEnsure(),
@@ -69,6 +73,7 @@ function load() {
 beforeEach(() => {
 	jest.clearAllMocks()
 	tabs = []
+	mockSidebarTabs.length = 0
 	global.OCA = {
 		Files: {
 			Sidebar: {
@@ -122,7 +127,7 @@ describe('files-sidebar entry', () => {
 		expect(conversation.enabled({ id: 1 })).toBe(false)
 	})
 
-	it('registers nothing where the Files sidebar is missing', () => {
+	it('registers no legacy tab where OCA.Files.Sidebar is missing', () => {
 		delete global.OCA.Files
 		load()
 		expect(tabs).toEqual([])
@@ -143,7 +148,9 @@ describe('files-sidebar entry', () => {
 		expect(isReactive(el[propsKey])).toBe(true)
 		const first = el[appKey]
 		expect(first.config.globalProperties.t).toBeUndefined()
-		expect(first._instance.proxy.t('openregister', 'x')).toBe('x')
+		// A variable, not a literal: the l10n gate extracts literal t() keys from src/.
+		const untranslated = 'x'
+		expect(first._instance.proxy.t('openregister', untranslated)).toBe('x')
 
 		await tab.update(el, { id: 6 })
 		expect(el[propsKey].fileId).toBe(6)
@@ -194,5 +201,65 @@ describe('files-sidebar entry', () => {
 		expect(el.querySelectorAll('.thread')).toHaveLength(1)
 		expect(el.querySelector('.thread').textContent).toBe('6')
 		tabs[2].destroy(el)
+	})
+
+	describe('Nextcloud 34, where the Files sidebar takes custom elements', () => {
+		beforeEach(() => {
+			delete global.OCA.Files
+		})
+
+		it('registers the three tabs as custom elements, in order', () => {
+			load()
+			expect(tabs).toEqual([])
+			// Earlier tests' entries still listen for DOMContentLoaded: read this load's three.
+			expect(mockSidebarTabs.slice(-3).map((t) => [t.id, t.displayName, t.tagName, t.order])).toEqual([
+				['openregister-objects', 'Register objects', 'openregister-objects-tab', 70],
+				['openregister-extraction', 'Extraction', 'openregister-extraction-tab', 71],
+				['openregister-conversation', 'Conversation', 'openregister-conversation-tab', 72],
+			])
+			for (const tab of mockSidebarTabs.slice(-3)) {
+				expect(tab.iconSvgInline).toMatch(/^<svg /)
+				expect(window.customElements.get(tab.tagName)).toBeDefined()
+				expect(tab.enabled({})).toBe(false)
+			}
+		})
+
+		it('offers the conversation tab for mail files only', () => {
+			load()
+			const [, extraction, conversation] = mockSidebarTabs.slice(-3)
+			expect(conversation.enabled({ node: { fileid: 1, basename: 'report.pdf' } })).toBe(false)
+			expect(conversation.enabled({ node: { fileid: 1, basename: 'Answer.EML' } })).toBe(true)
+			expect(extraction.enabled({ node: { fileid: 1, basename: 'report.pdf' } })).toBe(true)
+		})
+
+		it('the element renders the tab for the node it is given, follows a new node and unmounts when removed', async () => {
+			load()
+			const el = document.createElement('openregister-extraction-tab')
+			el.node = { fileid: 5 }
+			document.body.appendChild(el)
+			await settle()
+			expect(el.querySelector('.extraction').textContent).toBe('5')
+
+			el.node = { fileid: 9 }
+			await settle()
+			expect(el.querySelector('.extraction').textContent).toBe('9')
+			expect(el.querySelectorAll('.extraction')).toHaveLength(1)
+
+			const unmount = jest.spyOn(el._extractionApp, 'unmount')
+			el.remove()
+			expect(unmount).toHaveBeenCalledTimes(1)
+			expect(el._extractionApp).toBeNull()
+		})
+
+		it('an element removed before the tab\'s code arrives mounts nothing', async () => {
+			load()
+			const el = document.createElement('openregister-objects-tab')
+			document.body.appendChild(el)
+			el.node = { fileid: 3 }
+			el.remove()
+			await settle()
+			expect(el._registerObjectsApp).toBeNull()
+			expect(el.innerHTML).toBe('')
+		})
 	})
 })

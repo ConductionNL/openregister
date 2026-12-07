@@ -558,7 +558,7 @@ class EndpointsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
 	private function createEndpoint(array $data): JSONResponse {
-		if (empty($data['name']) === true || empty($data['endpoint']) === true) {
+		if ($this->isBlank(value: ($data['name'] ?? null)) === true || $this->isBlank(value: ($data['endpoint'] ?? null)) === true) {
 			return new JSONResponse(data: ['error' => 'Name and endpoint path are required'], statusCode: 400);
 		}
 
@@ -569,6 +569,17 @@ class EndpointsController extends Controller {
 	}//end createEndpoint()
 
 	/**
+	 * Whether a required text is missing: absent, not text, or only whitespace.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return bool True when the value names nothing.
+	 */
+	private function isBlank(mixed $value): bool {
+		return is_string($value) === false || trim($value) === '';
+	}//end isBlank()
+
+	/**
 	 * Update an endpoint from the request data; the id comes from the route, never the body.
 	 *
 	 * @param int $id The endpoint.
@@ -576,6 +587,7 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse The updated endpoint.
 	 *
 	 * @throws DoesNotExistException When no endpoint has this id; the caller answers 404.
+	 * @throws \OCP\DB\Exception When the database refuses the read or the write.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -596,6 +608,7 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse A 204.
 	 *
 	 * @throws DoesNotExistException When no endpoint has this id; the caller answers 404.
+	 * @throws \OCP\DB\Exception When the database refuses the read or the write.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */

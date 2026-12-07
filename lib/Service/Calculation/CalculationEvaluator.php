@@ -369,7 +369,8 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'arity' => 'dict',
 			'operands' => ['from', 'where', 'equals', 'take'],
 			'result' => 'any',
-			'description' => 'The first item of a list whose key `where` equals `equals`, or that item\'s `take` key; null when nothing matches. Reads a case\'s answered property by name.',
+			'description' => 'The first item of a list whose key `where` equals `equals`, or that item\'s `take` key; null when nothing matches. '
+				.'Reads a case\'s answered property by name.',
 		],
 		'sha256' => [
 			'category' => 'string',
@@ -919,11 +920,11 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * @param array<string, mixed> $object The object's stored data.
 	 * @param mixed $args Two-operand list.
 	 *
-	 * @return int|float The remainder.
+	 * @return float The remainder.
 	 *
 	 * @throws EvaluationException When fewer than two operands or the divisor is zero/non-numeric.
 	 */
-	private function modulo(array $object, mixed $args): int|float {
+	private function modulo(array $object, mixed $args): float {
 		$this->requireTwoOperands(args: $args, message: '% requires two operands.');
 		$a = $this->evaluateNode(object: $object, expression: $args[0]);
 		$b = $this->evaluateNode(object: $object, expression: $args[1]);

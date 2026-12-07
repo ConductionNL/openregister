@@ -14,14 +14,14 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 
 /**
  * Checks `inheritAppraisalFrom` against the schema's own properties.
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
  * be followed to nothing, so the declaration would hold nothing back while its
  * author believed a parent's permanent appraisal protected the records.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class RetentionAnnotationValidator {
 
@@ -52,7 +52,7 @@ class RetentionAnnotationValidator {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function validate(mixed $annotation, array $properties): array {
 		if ($annotation === null) {
@@ -97,7 +97,7 @@ class RetentionAnnotationValidator {
 			return [sprintf("%s names '%s', which is not a property of this schema.", self::KEY, $name)];
 		}
 
-		if (RelationAnnotationValidator::isReferenceProperty(property: $properties[$name]) === false) {
+		if (RelationPropertyShape::isReferenceProperty(property: $properties[$name]) === false) {
 			return [sprintf("%s names '%s', which does not reference other objects.", self::KEY, $name)];
 		}
 

@@ -355,6 +355,8 @@ class DeleteObject {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/incremental-sync/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function softDelete(DeletionTarget $target, ?array $cascadeContext): void {
 		$objectEntity = $target->object;
@@ -571,6 +573,8 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	public function deleteObject(DeletionRequest $request, bool $_rbac=true, bool $_multitenancy=true): bool {
 		// Read-only projection guard: a schema served from an external source
@@ -581,7 +585,12 @@ class DeleteObject {
 		$schema = $request->schema;
 
 		// A machine delete names the human it acts for, when the instance or schema requires it (REQ-SAT-006).
-		$this->actingHuman?->assertMayWrite(schema: ($schema instanceof Schema) ? $schema : null);
+		$writtenSchema = null;
+		if ($schema instanceof Schema) {
+			$writtenSchema = $schema;
+		}
+
+		$this->actingHuman?->assertMayWrite(schema: $writtenSchema);
 
 		if ($schema instanceof Schema && $schema->getObjectSource() !== null) {
 			return $this->delegateObjectSourceDelete(schema: $schema, request: $request);
@@ -615,6 +624,8 @@ class DeleteObject {
 	 * @throws HookStoppedException When a delete guard refuses.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function deleteResolved(DeletionRun $run, DeletionOptions $options): bool {
 		// Root deletions: check referential integrity and handle cascade.
@@ -759,6 +770,9 @@ class DeleteObject {
 	 * @throws Exception If a child may not be deleted, or the cascade transaction fails
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeletionAnalysis is a stateless helper over its arguments; there is nothing to inject.
+	 * WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function handleIntegrityDeletion(DeletionRun $run, bool $permanent): ?bool {
 		$object = $run->object();
@@ -789,7 +803,12 @@ class DeleteObject {
 
 		$this->refuseUnreachedDependents(run: $run, analysis: $analysis, children: $children);
 
-		return $this->executeIntegrityTransaction(run: $run, analysis: self::withChildren(analysis: $analysis, children: $children), children: $children, permanent: $permanent);
+		return $this->executeIntegrityTransaction(
+			run: $run,
+			analysis: self::withChildren(analysis: $analysis, children: $children),
+			children: $children,
+			permanent: $permanent
+		);
 	}//end handleIntegrityDeletion()
 
 	/**

@@ -214,6 +214,26 @@ final class LeafRegistration {
 	}//end aliasControllerUnlessLeafDefinesIt()
 
 	/**
+	 * Register only the app-scoped settings service, under the generic class
+	 * name and the leaf's conventional `SettingsService` name.
+	 *
+	 * For a leaf that drops its own settings service and settings controller
+	 * but keeps its own action-auth service: registerServices() would replace
+	 * that service with the generic one, which its type hints refuse.
+	 *
+	 * @param string $serviceNs Leaf service namespace.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 */
+	public function registerSettingsServices(string $serviceNs): void {
+		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
+		$this->context->registerService(self::GENERIC_SETTINGS_SERVICE, $settingsFactory);
+		$this->context->registerService($serviceNs . '\\SettingsService', $settingsFactory);
+	}//end registerSettingsServices()
+
+	/**
 	 * Register the app-scoped settings + action-auth services under both the
 	 * generic class name (so the controllers resolve them) and the leaf's
 	 * conventional service class names (so leaf code keeps working).
@@ -223,9 +243,7 @@ final class LeafRegistration {
 	 * @return void
 	 */
 	public function registerServices(string $serviceNs): void {
-		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
-		$this->context->registerService(self::GENERIC_SETTINGS_SERVICE, $settingsFactory);
-		$this->context->registerService($serviceNs . '\\SettingsService', $settingsFactory);
+		$this->registerSettingsServices(serviceNs: $serviceNs);
 
 		$actionAuthFactory = self::actionAuthServiceFactory(appId: $this->appId);
 		$this->context->registerService(self::GENERIC_ACTION_AUTH_SERVICE, $actionAuthFactory);
@@ -241,9 +259,9 @@ final class LeafRegistration {
 			self::settingsServiceFactory(class: self::GENERIC_SETTINGS_PLANE_SERVICE, appId: $this->appId)
 		);
 
-		$registerConfigResolverFactory = self::registerConfigResolverFactory(appId: $this->appId);
-		$this->context->registerService(self::REGISTER_CONFIG_RESOLVER, $registerConfigResolverFactory);
-		$this->context->registerService($serviceNs . '\\RegisterConfigResolver', $registerConfigResolverFactory);
+		$resolverFactory = self::registerConfigResolverFactory(appId: $this->appId);
+		$this->context->registerService(self::REGISTER_CONFIG_RESOLVER, $resolverFactory);
+		$this->context->registerService($serviceNs . '\\RegisterConfigResolver', $resolverFactory);
 	}//end registerServices()
 
 	/**

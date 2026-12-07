@@ -30,6 +30,7 @@ jest.mock('@nextcloud/dialogs', () => ({
 	showError: (msg) => mockError(msg),
 }))
 jest.mock('../dialogs/files/AttachToObjectDialog.vue', () => ({ name: 'AttachToObjectDialog' }))
+jest.mock('../services/libraryTranslations.js', () => ({ registerLibraryTranslations: jest.fn() }))
 
 const {
 	PAGE_SIZE,

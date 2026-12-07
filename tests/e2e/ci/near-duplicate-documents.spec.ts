@@ -17,7 +17,7 @@ import type {APIRequestContext} from '@playwright/test';
  * HERMETIC BY CONSTRUCTION. It creates its own schema, register and two
  * objects and removes all of them. It needs no `occ` and no docker.
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-05-near-duplicate-documents-by-text/tasks.md#3.2
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import * as fs from 'fs'

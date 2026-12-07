@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use InvalidArgumentException;
 /**
  * Validates thresholds and picks a value's level.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 final class ReportMetricLevel {
 	/**
@@ -44,7 +44,7 @@ final class ReportMetricLevel {
 	 *
 	 * @throws InvalidArgumentException When an entry has no level or a non-numeric min.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function thresholds(mixed $thresholds): array {
 		if ($thresholds === null || $thresholds === []) {
@@ -55,28 +55,7 @@ final class ReportMetricLevel {
 			throw new InvalidArgumentException('`thresholds` MUST be a list of {min?, level}');
 		}
 
-		$out = [];
-		foreach ($thresholds as $entry) {
-			if (is_array($entry) === false) {
-				throw new InvalidArgumentException('Every threshold MUST name a `level`');
-			}
-
-			$level = trim((string)($entry['level'] ?? ''));
-			if ($level === '') {
-				throw new InvalidArgumentException('Every threshold MUST name a `level`');
-			}
-
-			$min = ($entry['min'] ?? null);
-			if ($min !== null && is_numeric($min) === false) {
-				throw new InvalidArgumentException(sprintf('Threshold "%s" has a `min` that is not a number', $level));
-			}
-
-			if ($min !== null) {
-				$min = (float)$min;
-			}
-
-			$out[] = ['level' => $level, 'min' => $min];
-		}
+		$out = array_map(static fn (mixed $entry): array => self::threshold(entry: $entry), $thresholds);
 
 		usort(
 			$out,
@@ -87,6 +66,37 @@ final class ReportMetricLevel {
 	}//end thresholds()
 
 	/**
+	 * One threshold entry, validated: a named level and an optional numeric min.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return array{level: string, min: float|null}
+	 *
+	 * @throws InvalidArgumentException When the entry has no level or a non-numeric min.
+	 */
+	private static function threshold(mixed $entry): array {
+		if (is_array($entry) === false) {
+			throw new InvalidArgumentException('Every threshold MUST name a `level`');
+		}
+
+		$level = trim((string)($entry['level'] ?? ''));
+		if ($level === '') {
+			throw new InvalidArgumentException('Every threshold MUST name a `level`');
+		}
+
+		$min = ($entry['min'] ?? null);
+		if ($min === null) {
+			return ['level' => $level, 'min' => null];
+		}
+
+		if (is_numeric($min) === false) {
+			throw new InvalidArgumentException(sprintf('Threshold "%s" has a `min` that is not a number', $level));
+		}
+
+		return ['level' => $level, 'min' => (float)$min];
+	}//end threshold()
+
+	/**
 	 * The level a value reaches, or null without thresholds or a value.
 	 *
 	 * @param float|null                                      $value      The value.
@@ -94,7 +104,7 @@ final class ReportMetricLevel {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function levelOf(?float $value, array $thresholds): ?string {
 		if ($value === null) {

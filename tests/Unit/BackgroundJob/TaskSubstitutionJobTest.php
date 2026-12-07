@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 
 declare(strict_types=1);
@@ -206,4 +206,18 @@ class TaskSubstitutionJobTest extends TestCase {
 		$this->assertSame(0, $this->job()->process(argument: ['mode' => 'start', 'uid' => ' ']));
 		$this->assertSame(0, $this->job()->process(argument: ['mode' => 'end', 'uid' => 'anna', 'standIn' => '']));
 	}//end testMalformedArgumentsDoNothing()
+
+	/**
+	 * The scheduled run hands its argument to process(): an absence's tasks are read on run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testRunProcessesItsArgument(): void {
+		$this->tasks->expects($this->once())->method('findOpenAssignedTo')->willReturn([]);
+
+		$method = new \ReflectionMethod($this->job(), 'run');
+		$method->invoke($this->job(), ['mode' => 'start', 'uid' => 'anna', 'absenceId' => '42', 'standIn' => 'chris']);
+	}//end testRunProcessesItsArgument()
 }//end class

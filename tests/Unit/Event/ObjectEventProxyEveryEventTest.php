@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -46,6 +46,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -232,9 +233,8 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 	 * @param \Closure $factory Builds the event around an object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectEvents
 	 */
+	#[DataProvider('objectEvents')]
 	public function testSchemaFilteredSubscriberSkipsOtherSchema(string $event, \Closure $factory): void {
 		$this->declare(event: $event, schemas: ['62']);
 
@@ -251,9 +251,8 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 	 * @param \Closure $factory Builds the event around an object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectEvents
 	 */
+	#[DataProvider('objectEvents')]
 	public function testSchemaFilteredSubscriberRunsForItsSchema(string $event, \Closure $factory): void {
 		$this->declare(event: $event, schemas: ['62']);
 
@@ -303,9 +302,8 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 	 * @param \Closure $factory Builds the event around an object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectEvents
 	 */
+	#[DataProvider('objectEvents')]
 	public function testObjectWithoutSchemaSkipsSchemaFilteredSubscriber(string $event, \Closure $factory): void {
 		$this->declare(event: $event, schemas: ['62']);
 

@@ -174,14 +174,14 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 			request: new ApiTokenRequest(name: 'koppeling-gis', expiresIn: null)
 		);
 
-		$this->assertSame(expected: self::VALUE, actual: $token['token']);
-		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertSame(self::VALUE, $token['token']);
+		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(expected: 'api-token.created', actual: $row->getAction());
-		$this->assertSame(expected: 'beheerder', actual: $row->getUser());
+		$this->assertSame('api-token.created', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
 		$this->assertSame(
-			expected: ['token' => ['id' => 'tokenid000000001', 'name' => 'koppeling-gis', 'expires' => null], 'owner' => 'jan'],
-			actual: $row->getChanged()
+			['token' => ['id' => 'tokenid000000001', 'name' => 'koppeling-gis', 'expires' => null], 'owner' => 'jan'],
+			$row->getChanged()
 		);
 		$this->assertNoSecret(row: $row);
 	}//end testMintingATokenWritesOneEntryWithoutItsValue()
@@ -199,16 +199,16 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 
 		$result = $service->revokeApiToken(user: $jan, tokenId: 'tokenid000000001');
 
-		$this->assertTrue(condition: $result['success']);
-		$this->assertSame(expected: [], actual: json_decode($this->stored, true));
-		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertTrue($result['success']);
+		$this->assertSame([], json_decode($this->stored, true));
+		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(expected: 'api-token.revoked', actual: $row->getAction());
-		$this->assertSame(expected: 'beheerder', actual: $row->getUser());
-		$this->assertSame(expected: 'Beheerder', actual: $row->getUserName());
-		$this->assertSame(expected: 'koppeling-gis', actual: $row->getChanged()['token']['name']);
-		$this->assertSame(expected: 'jan', actual: $row->getChanged()['owner']);
-		$this->assertNotNull(actual: $row->getChanged()['token']['expires']);
+		$this->assertSame('api-token.revoked', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
+		$this->assertSame('Beheerder', $row->getUserName());
+		$this->assertSame('koppeling-gis', $row->getChanged()['token']['name']);
+		$this->assertSame('jan', $row->getChanged()['owner']);
+		$this->assertNotNull($row->getChanged()['token']['expires']);
 		$this->assertNoSecret(row: $row);
 	}//end testRevokingATokenWritesOneEntryWithoutItsValue()
 
@@ -222,12 +222,12 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 
 		try {
 			$service->revokeApiToken(user: $this->user(uid: 'jan', name: 'Jan'), tokenId: 'nope');
-			$this->fail(message: 'an unknown token was revoked');
+			$this->fail('an unknown token was revoked');
 		} catch (RuntimeException $e) {
-			$this->assertSame(expected: 404, actual: $e->getCode());
+			$this->assertSame(404, $e->getCode());
 		}
 
-		$this->assertSame(expected: [], actual: $this->written);
+		$this->assertSame([], $this->written);
 	}//end testRevokingAnUnknownTokenWritesNothing()
 
 	/**
@@ -246,8 +246,8 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 			request: new ApiTokenRequest(name: 'koppeling-gis', expiresIn: null)
 		);
 
-		$this->assertSame(expected: 'tokenid000000001', actual: $token['id']);
-		$this->assertArrayHasKey(key: 'tokenid000000001', array: json_decode($this->stored, true));
+		$this->assertSame('tokenid000000001', $token['id']);
+		$this->assertArrayHasKey('tokenid000000001', json_decode($this->stored, true));
 	}//end testAFailedAuditWriteKeepsTheToken()
 
 	/**
@@ -259,9 +259,9 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 	 */
 	private function assertNoSecret(AuditTrail $row): void {
 		$json = (string)json_encode($row->getChanged());
-		$this->assertStringNotContainsString(needle: self::VALUE, haystack: $json);
-		$this->assertStringNotContainsString(needle: hash('sha256', self::VALUE), haystack: $json);
-		$this->assertStringNotContainsString(needle: 'preview', haystack: $json);
-		$this->assertStringNotContainsString(needle: substr(self::VALUE, -4), haystack: $json);
+		$this->assertStringNotContainsString(self::VALUE, $json);
+		$this->assertStringNotContainsString(hash('sha256', self::VALUE), $json);
+		$this->assertStringNotContainsString('preview', $json);
+		$this->assertStringNotContainsString(substr(self::VALUE, -4), $json);
 	}//end assertNoSecret()
 }//end class

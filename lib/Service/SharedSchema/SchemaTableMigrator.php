@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SharedSchema;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -81,6 +82,7 @@ class SchemaTableMigrator {
 	 * @param IConfig         $config      System config, read for `dbtableprefix`.
 	 * @param MagicMapperInterface     $magicMapper Magic-table DDL and introspection.
 	 * @param LoggerInterface $logger      Audit trail for every mutation.
+	 * @param ObjectIndexInvalidatorInterface|null $objectIndex Marked incomplete when rows move between tables.
 	 *
 	 * @return void
 	 */
@@ -89,6 +91,7 @@ class SchemaTableMigrator {
 		private readonly IConfig $config,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly LoggerInterface $logger,
+		private readonly ?ObjectIndexInvalidatorInterface $objectIndex=null,
 	) {
 	}//end __construct()
 
@@ -459,6 +462,8 @@ class SchemaTableMigrator {
 		);
 
 		$this->rewriteUris(table: $table, restamp: $restamp);
+		// Rows moved between tables by SQL: the object index no longer says where they live.
+		$this->objectIndex?->markIncomplete(reason: 'rows moved into ' . $table);
 
 		return $rows;
 	}//end restamp()
@@ -590,7 +595,7 @@ class SchemaTableMigrator {
 	 * @throws RuntimeException When the name is not a plain SQL identifier.
 	 */
 	private static function quoteIdentifier(string $name, string $quote): string {
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name) !== 1) {
 			throw new RuntimeException(sprintf('Refusing to quote unsafe identifier "%s".', $name));
 		}
 

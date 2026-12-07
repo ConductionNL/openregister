@@ -160,10 +160,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -182,10 +180,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -212,10 +208,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]
@@ -382,10 +376,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -404,10 +396,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -434,10 +424,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]
@@ -762,10 +750,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -784,10 +770,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -814,10 +798,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]
@@ -1188,10 +1170,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -1210,10 +1190,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -1240,10 +1218,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]

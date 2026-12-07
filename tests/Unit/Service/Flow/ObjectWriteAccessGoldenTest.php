@@ -88,6 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
  */
 final class ObjectWriteAccessGoldenTest extends TestCase {
 

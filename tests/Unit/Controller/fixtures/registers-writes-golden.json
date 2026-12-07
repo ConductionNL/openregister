@@ -243,6 +243,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -353,6 +357,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -422,6 +430,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -468,6 +480,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -528,6 +544,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
             ]
         ],
         "status": 409,
@@ -558,6 +578,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -640,6 +664,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -720,6 +748,14 @@
                 "member"
             ],
             [
+                "isAdmin",
+                "member"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -786,6 +822,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -816,6 +860,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -844,6 +896,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -870,6 +930,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -911,6 +979,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -949,6 +1025,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1001,6 +1085,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
             ]
         ],
         "status": 409,
@@ -1027,6 +1115,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1070,6 +1166,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -1094,6 +1198,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1122,6 +1234,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1180,6 +1300,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1292,6 +1416,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -1327,6 +1459,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",

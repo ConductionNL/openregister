@@ -39,6 +39,15 @@
       "name": "0. Init timestamp",
       "event": [
         {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        },
+        {
           "listen": "prerequest",
           "script": {
             "exec": [
@@ -254,6 +263,98 @@
         "header": [ { "key": "Accept", "value": "application/ld+json" } ],
         "url": { "raw": "{{base_url}}/index.php/apps/openregister/api/contexts/does-not-exist-{{test_timestamp}}", "host": ["{{base_url}}"], "path": ["index.php","apps","openregister","api","contexts","does-not-exist-{{test_timestamp}}"] }
       }
+    },
+    {
+      "name": "tearDown",
+      "item": [
+        {
+          "name": "tearDown: object",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+                  "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_uuid}}"
+          }
+        },
+        {
+          "name": "tearDown: schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+                  "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}"
+          }
+        },
+        {
+          "name": "tearDown: register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+                  "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}"
+          }
+        }
+      ]
     }
   ]
 }

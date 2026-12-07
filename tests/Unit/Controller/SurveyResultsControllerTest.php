@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Controller\SurveyResultsController
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
  */
 class SurveyResultsControllerTest extends TestCase {
 

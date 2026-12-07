@@ -24,9 +24,13 @@ namespace OCA\OpenRegister\Service\Import;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCP\IAppConfig;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 
 /**
@@ -57,12 +61,16 @@ class InstanceSetLoader {
 	 * @param ConfigurationMapperInterface   $configurations Tracks each loaded register.
 	 * @param ObjectFileCarrierInterface     $files          Writes the objects' files.
 	 * @param IAppConfig                     $appConfig      The app configuration.
+	 * @param ObjectOperationsInterface|null $objects        Saves the objects the import leaves alone (no slug).
+	 * @param RegisterMapperInterface|null   $registers      Finds a loaded register the import result does not list.
 	 */
 	public function __construct(
 		private readonly ConfigurationTransferInterface $transfer,
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ObjectFileCarrierInterface $files,
 		private readonly IAppConfig $appConfig,
+		private readonly ?ObjectOperationsInterface $objects=null,
+		private readonly ?RegisterMapperInterface $registers=null,
 	) {
 	}//end __construct()
 
@@ -152,10 +160,86 @@ class InstanceSetLoader {
 
 		$rows = [['kind' => 'register', 'item' => $name, 'status' => 'loaded']];
 		$rows = array_merge($rows, self::schemaRows(result: $result));
-		$rows = array_merge($rows, self::objectRows(export: $export, result: $result));
+		$saved = $this->saveUnlistedObjects(export: $export, result: $result, name: $name);
+		$rows  = array_merge($rows, self::objectRows(export: $export, result: $result, saved: $saved));
 
 		return array_merge($rows, $this->loadFiles(files: $files, registerId: self::firstRegisterId(result: $result)));
 	}//end loadRegister()
+
+	/**
+	 * Save the objects the configuration import does not write: those without a slug.
+	 *
+	 * The configuration import writes only listed objects with an `@self.slug`
+	 * (seed data, matched by slug). An exported register's objects usually have
+	 * none, so they are saved here by their uuid through the normal save, which
+	 * also re-encrypts field-encrypted properties with this instance's key.
+	 * A failed save is reported on the object's row, not thrown.
+	 *
+	 * @param array<string, mixed> $export The register export.
+	 * @param array<string, mixed> $result The configuration import's result.
+	 * @param string               $name   The register's slug in the set.
+	 *
+	 * @return array<string, true|string> Per uuid, true when saved or the error.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+	 */
+	private function saveUnlistedObjects(array $export, array $result, string $name): array {
+		$registerId = self::firstRegisterId(result: $result) ?? $this->registerIdOf(slug: $name);
+		if ($this->objects === null || $registerId === null) {
+			return [];
+		}
+
+		$schemaIds = [];
+		foreach ((array)($result['schemas'] ?? []) as $schema) {
+			$schemaIds[(string)$schema->getSlug()] = (int)$schema->getId();
+		}
+
+		$saved = [];
+		foreach ((array)($export['components']['objects'] ?? []) as $object) {
+			$uuid     = ExportedObjectUuid::of(object: $object);
+			$schemaId = ($schemaIds[(string)($object['@self']['schema'] ?? '')] ?? null);
+			if ($uuid === null || $schemaId === null || empty($object['@self']['slug'] ?? null) === false) {
+				continue;
+			}
+
+			$payload = $object;
+			unset($payload['@self'], $payload['id']);
+			try {
+				$this->objects->saveObject(
+					object: $payload,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid),
+					_rbac: false,
+					_multitenancy: false
+				);
+				$saved[$uuid] = true;
+			} catch (Throwable $error) {
+				$saved[$uuid] = $error->getMessage();
+			}
+		}
+
+		return $saved;
+	}//end saveUnlistedObjects()
+
+	/**
+	 * The id of a register by slug, read without RBAC or tenancy; null when there is none.
+	 *
+	 * An import that restores a register it already knew may not list it in its result.
+	 *
+	 * @param string $slug The register's slug.
+	 *
+	 * @return int|null The id.
+	 */
+	private function registerIdOf(string $slug): ?int {
+		if ($this->registers === null) {
+			return null;
+		}
+
+		try {
+			return (int)$this->registers->find(id: $slug, _rbac: false, _multitenancy: false)->getId();
+		} catch (Throwable $error) {
+			return null;
+		}
+	}//end registerIdOf()
 
 	/**
 	 * One row per schema the import wrote or refused.
@@ -183,24 +267,30 @@ class InstanceSetLoader {
 	}//end schemaRows()
 
 	/**
-	 * One row per object in the export: loaded when the import wrote it, else skipped.
+	 * One row per object in the export: loaded when the import or the loader wrote it, failed with its error, else skipped.
 	 *
-	 * @param array<string, mixed> $export The register's configuration export.
-	 * @param array<string, mixed> $result The configuration import's result.
+	 * @param array<string, mixed>       $export The register's configuration export.
+	 * @param array<string, mixed>       $result The configuration import's result.
+	 * @param array<string, true|string> $saved  The loader's own saves by uuid: true, or the error.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private static function objectRows(array $export, array $result): array {
-		$written = [];
+	private static function objectRows(array $export, array $result, array $saved=[]): array {
+		$written = $saved;
 		foreach ((array)($result['objects'] ?? []) as $object) {
 			$written[(string)$object->getUuid()] = true;
 		}
 
 		$rows = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
-			$uuid = InstanceFileCollector::uuidOf(object: $object);
+			$uuid = ExportedObjectUuid::of(object: $object);
 			if ($uuid === null) {
 				$rows[] = ['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'];
+				continue;
+			}
+
+			if (is_string($written[$uuid] ?? null) === true) {
+				$rows[] = ['kind' => 'object', 'item' => $uuid, 'status' => 'failed', 'error' => $written[$uuid]];
 				continue;
 			}
 

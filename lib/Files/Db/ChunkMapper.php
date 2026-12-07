@@ -434,7 +434,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function searchByKeyword(KeywordChunkSearch $search): array {
-		if ($search->allowUnrankedFallback === true) {
+		if ($search->unrankedFallback === true) {
 			return $this->searchByKeywordWithFallback(search: $search);
 		}
 
@@ -560,7 +560,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return string|null The configuration name.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmingConfiguration(): ?string {
 		$config = $this->textSearch?->active();
@@ -584,7 +584,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @return array{entity_type: string, entity_id: string, score: float,
 	 *               chunk_text: string|null, chunk_index: int, metadata: array}
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -610,7 +610,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return string|null The member path, or null for a chunk that is not an archive member's.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(mixed $positionReference): ?string {
 		if (is_string($positionReference) === true) {
@@ -635,7 +635,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * Preserves the match set (every chunk whose `text_content` contains the query as a
 	 * substring) while degrading ranking — every row scores `0.0` and ordering is by
 	 * chunk id rather than relevance. Called only from {@see searchByKeyword()} when
-	 * `$allowUnrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
+	 * `$unrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
 	 * opt in and keeps seeing `[]` on non-PostgreSQL platforms.
 	 *
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.

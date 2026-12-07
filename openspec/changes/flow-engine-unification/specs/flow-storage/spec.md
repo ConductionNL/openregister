@@ -98,8 +98,6 @@ success.
 - **WHEN** a node is dragged from the builder palette and the flow is run
 - **THEN** the node's registered implementation executes, and its configuration pane in the builder is the one registered for that same catalogue id.
 
-## MODIFIED Requirements
-
 ### Requirement: `x-openregister-flows` declares flows of the engine type
 
 A schema's `x-openregister-flows` SHALL declare flows of the node/edge engine type,

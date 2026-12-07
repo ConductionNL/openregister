@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
@@ -41,6 +42,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
+use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogue;
@@ -441,6 +443,7 @@ final class ProcessesServiceBindings {
 		PortalTaskNodeInterface::class                   => PortalTaskNode::class,
 		LifecycleActionContextInterface::class           => LifecycleActionContext::class,
 		ReferencedCalculationRefresherInterface::class   => ReferencedCalculationRefresher::class,
+		CalculationRecomputeInterface::class             => CalculationRematerialiser::class,
 		ReferenceResolverInterface::class                => ReferenceResolver::class,
 		RuleEnablementServiceInterface::class            => RuleEnablementService::class,
 		RuleInventoryServiceInterface::class             => RuleInventoryService::class,
@@ -472,6 +475,8 @@ final class ProcessesServiceBindings {
 		ZaaktypeCaseSkeletonMapperInterface::class       => ZaaktypeCaseSkeletonMapper::class,
 		CalculationEvaluatorInterface::class             => CalculationEvaluator::class,
 		TaskServiceInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
+		\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => \OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class,
+		\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => \OCA\OpenRegister\Service\Task\TaskCalendarProjector::class,
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,

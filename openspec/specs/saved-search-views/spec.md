@@ -511,3 +511,120 @@ SHALL count rather than list.
 - **WHEN** five passes run
 - **THEN** every view is evaluated exactly once and no pass exceeds the cap
 - @e2e exclude {bounded sweep, covered by unit tests}
+
+### Requirement: A saved view can present hierarchical records as a tree
+
+A saved view SHALL accept `presentation.viewType` `tree` only on a schema that declares
+`x-openregister-hierarchy`, with a label field and optional extra fields. The save MUST
+refuse a tree view on a schema without a hierarchy.
+
+#### Scenario: A functional administrator saves a department tree
+
+- **GIVEN** the schema `afdelingen` with `x-openregister-hierarchy` whose parent is `bovenliggendeAfdeling`
+- **WHEN** a functional administrator saves a view with `viewType` `tree` and label field `naam`
+- **THEN** the view reads back with that presentation
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
+
+#### Scenario: A flat schema cannot be a tree
+
+- **GIVEN** the schema `meldingen` without a hierarchy
+- **WHEN** a client saves a tree view on it
+- **THEN** the save is refused with a validation error naming the missing hierarchy
+- @e2e exclude {specified only; task 1.1 adds the validation test}
+
+### Requirement: The tree loads one level at a time with child counts
+
+A tree view SHALL show the root records with their child counts, and SHALL load a
+node's children only when it is opened, paged and filtered like any list. The objects
+list SHALL return `@self.childCount` for a schema with a hierarchy when asked with
+`_childCount=true`, computed without a query per object.
+
+#### Scenario: A user opens a branch
+
+- **GIVEN** a department tree with 4 directorates and 23 teams under them
+- **WHEN** a user opens the tree view and then the directorate `Ruimte`
+- **THEN** the first screen shows 4 directorates with their team counts
+- **AND** opening `Ruimte` shows its teams, loaded by that one request
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
+
+### Requirement: A record under an unreadable parent stays visible
+
+When a readable record's parent is not readable by the viewer, the tree SHALL show the
+record at the top level marked as having a hidden parent.
+
+#### Scenario: A team whose directorate is restricted
+
+- **GIVEN** a team the user may read under a directorate the user may not read
+- **WHEN** the user opens the tree view
+- **THEN** the team appears at the top level with a note that its parent is hidden
+- @e2e exclude {specified only; task 1.3 adds the API test}
+
+### Requirement: A user moves through the tree and opens a record from it
+
+A tree view SHALL let a user open and close branches with the mouse and with the keyboard, and choosing a node SHALL open that record's page. Opening a branch SHALL keep the branches already open, and going back from a record SHALL return to the tree as the user left it.
+
+#### Scenario: A user browses to a team and opens it
+- **GIVEN** the department tree with the directorate `Ruimte` and its team `Vergunningen`
+- **WHEN** a user opens `Ruimte` and chooses `Vergunningen`
+- **THEN** the record page of `Vergunningen` opens
+- **AND** going back shows the tree with `Ruimte` still open
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
+
+#### Scenario: A keyboard user browses the same tree
+- **GIVEN** the same tree with focus on `Ruimte`
+- **WHEN** the user presses the right arrow, the down arrow and Enter
+- **THEN** `Ruimte` opens, focus moves to its first team, and that team's record page opens
+- **AND** the left arrow on an open branch closes it
+- @e2e exclude {specified only; task 2.2 drives the tree by keyboard in tests/e2e/tree-view.spec.ts}
+
+### Requirement: The view editor sets a view's presentation (REQ-VIEW-PRES-06)
+
+The save form and the edit modal of a saved view on the Tables page SHALL let the user choose the view type `table`, `kanban` or `calendar` and the fields the view save validates for that type. A field picker SHALL offer only properties of the view's schema that can serve its role. The form SHALL send the chosen `presentation` with the view, and SHALL show a refusal from the save on the field it names without closing.
+
+#### Scenario: each view type offers the fields the save validates
+
+- **GIVEN** the save form or the edit modal of a saved view
+- **WHEN** the user picks the view type Board
+- **THEN** the form offers `groupByField` with optional `cardFields` and `columnOrder`
+- **AND** for the view type Calendar it offers `dateField` with optional `endDateField`
+- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
+
+#### Scenario: a caseworker saves a board grouped by status
+
+- **GIVEN** a schema `verzoeken` with an enum property `status` and the Tables page filtered to it
+- **WHEN** the caseworker opens the save form, picks the view type Board and the group field `status`, and saves
+- **THEN** the saved view reads back with `presentation.viewType` `kanban` and `presentation.kanban.groupByField` `status`
+- **AND** the Tables page draws the view as a board with one column per status value
+- @e2e exclude {specified only; covered by tests/e2e/ci/saved-view-presentation-picker.spec.ts (archived change saved-view-presentation-picker, task 3.1)}
+
+#### Scenario: a schema without a date cannot be a calendar
+
+- **GIVEN** a schema with no property of format `date` or `date-time`
+- **WHEN** the user opens the save form
+- **THEN** the Calendar choice is disabled and says the schema has no date field
+- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
+
+#### Scenario: a refused field stays on screen
+
+- **GIVEN** an edit modal for a calendar view whose `dateField` was removed from the schema since
+- **WHEN** the user saves
+- **THEN** the modal stays open with the save's message under the date field picker
+- @e2e exclude {specified only; task 3.1 covers it in the same e2e file}
+
+### Requirement: The Tables page switches the open view's presentation (REQ-VIEW-PRES-07)
+
+The Tables page SHALL show the open view's presentation and SHALL let the user switch among the presentations its schema supports. A switch by a user who may edit the view SHALL save the new presentation on the view. A switch by a user who may not edit it SHALL change only the current page and SHALL offer to save the result as a new view.
+
+#### Scenario: the owner switches a table to a calendar
+
+- **GIVEN** a view owned by the user, presented as a table, on a schema with a date field `ontvangstdatum`
+- **WHEN** the user switches it to Calendar and picks `ontvangstdatum`
+- **THEN** the page draws the calendar and the view reads back with `presentation.viewType` `calendar`
+- @e2e exclude {specified only; task 3.1 covers it}
+
+#### Scenario: a shared view is not changed by a reader
+
+- **GIVEN** a public view the user may read but not edit
+- **WHEN** the user switches it to Board
+- **THEN** the page draws the board, the view's stored presentation is unchanged, and the page offers "Save as new view"
+- @e2e exclude {specified only; task 3.1 covers it}

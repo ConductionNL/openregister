@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IGroupManager;
  * policy match, or whose rule is gone from the always list, is not guarded.
  * There is no setting that lets the never list or a reviewer win.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 
@@ -70,7 +70,7 @@ class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function refusal(?string $policyMatch, array $fields, ?string $note, string $actorId, ReviewPolicyInterface $policy): ?array {
 		$ruleUuid = (string) $policyMatch;

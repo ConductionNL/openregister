@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deferral;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deferral;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Deferral\DeferralOptions;
@@ -195,6 +195,12 @@ class ListenerDeferralServiceTest extends TestCase {
 	public function testDeferralEnabledByDefault(): void {
 		$this->appConfig->method('getValueString')->willReturn('background');
 		$this->assertTrue($this->makeService()->isDeferralEnabled());
+	}
+
+	public function testAnUnreadableSwitchKeepsDeferralOn(): void {
+		$this->appConfig->method('getValueString')->willThrowException(new \RuntimeException('appconfig offline'));
+
+		$this->assertTrue($this->makeService()->isDeferralEnabled(), 'only an explicit switch turns deferral off');
 	}
 
 	public function testOrganisationCaptureFailureIsSoft(): void {

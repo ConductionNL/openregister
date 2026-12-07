@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  *
  * @template-implements ObjectWriteCacheFollowerInterface<Event>
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 final class RedactionPolicyCacheListener implements ObjectWriteCacheFollowerInterface {
 	use WrittenObjectOfEvent;
@@ -83,7 +83,7 @@ final class RedactionPolicyCacheListener implements ObjectWriteCacheFollowerInte
 	 * @listener-placement inline cheap-bounded — a property read while no index is built, else one schema lookup;
 	 *   deferred, a detection later in the same request would read the old policy.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function handle(Event $event): void {
 		if ($this->cache->isBuilt() === false) {

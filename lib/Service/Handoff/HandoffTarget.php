@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * Passed between the write helpers of {@see HandoffService}.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffTarget {
 
@@ -46,7 +46,7 @@ final class HandoffTarget {
 	 * @param Register     $register The target register (magic-table context).
 	 * @param Schema       $schema   The target schema, which is the resolved provider (magic-table context).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $object,

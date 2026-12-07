@@ -111,7 +111,7 @@ export default {
 		 *
 		 * @param {number} page The page.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
 		 */
 		async load(page) {
 			this.loading = true

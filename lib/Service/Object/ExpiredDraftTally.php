@@ -25,9 +25,9 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * What the reads of one register and schema's expired drafts found so far: the uuids read, the drafts left unread, and the pages still allowed.
  *
- * Built by DraftExpiry::expiredIn() and never leaves DraftExpiry.
+ * Built by ExpiredDraftLister::expiredIn() and never leaves it.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
  */
 final class ExpiredDraftTally {
 

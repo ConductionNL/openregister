@@ -375,9 +375,7 @@ export default {
 		overdueLabel(task) {
 			const days = Number(task.daysOverdue)
 			if (Number.isFinite(days) && days > 0) {
-				return days === 1
-					? this.t('openregister', 'Overdue by 1 day')
-					: this.t('openregister', 'Overdue by {days} days', { days })
+				return this.n('openregister', 'Overdue by {days} day', 'Overdue by {days} days', days, { days })
 			}
 			return this.t('openregister', 'Overdue')
 		},
@@ -400,7 +398,7 @@ export default {
 			}
 			return until === 1
 				? this.t('openregister', 'Due tomorrow')
-				: this.t('openregister', 'Due in {days} days', { days: until })
+				: this.n('openregister', 'Due in {days} day', 'Due in {days} days', until, { days: until })
 		},
 
 		/**
@@ -469,7 +467,7 @@ export default {
 		 * Read the task's audit trail. It is a supplement to the page: when it
 		 * cannot be read the section stays hidden and the task still shows.
 		 *
-		 * @spec openspec/changes/tasks-delegation-and-substitution/tasks.md#task-4.2
+		 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/tasks.md#task-4.2
 		 * @param {string} uuid The task uuid.
 		 * @return {Promise<void>} Resolves when the read settled.
 		 */

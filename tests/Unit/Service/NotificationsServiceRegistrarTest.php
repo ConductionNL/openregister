@@ -33,8 +33,8 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		NotificationsServiceRegistrar::register(context: $context);
 
-		$this->assertNotSame(expected: [], actual: NotificationsServiceRegistrar::BINDINGS);
-		$this->assertSame(expected: NotificationsServiceRegistrar::BINDINGS, actual: array_column($context->aliases, 'target', 'alias'));
+		$this->assertNotSame([], NotificationsServiceRegistrar::BINDINGS);
+		$this->assertSame(NotificationsServiceRegistrar::BINDINGS, array_column($context->aliases, 'target', 'alias'));
 	}//end testTheRegistrarAliasesEveryBindingOfItsMap()
 
 	/**
@@ -44,7 +44,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 */
 	public function testEveryBindingIsImplementedByItsClass(): void {
 		foreach (NotificationsServiceRegistrar::BINDINGS as $interface => $class) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($interface), message: $class . ' implements ' . $interface);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryBindingIsImplementedByItsClass()
 
@@ -55,6 +55,6 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
 		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
-		$this->assertSame(expected: [], actual: $twice);
+		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 }//end class

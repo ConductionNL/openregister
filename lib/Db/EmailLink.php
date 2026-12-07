@@ -166,8 +166,10 @@ class EmailLink extends Entity implements JsonSerializable {
 
 	/**
 	 * The longest `Message-ID` the column holds.
+	 *
+	 * Which id is stored is {@see RfcMessageIdColumn::storable()}.
 	 */
-	public const RFC_MESSAGE_ID_LENGTH = 255;
+	public const RFC_MESSAGE_ID_LENGTH = RfcMessageIdColumn::MAX_LENGTH;
 
 	/**
 	 * The RFC `Message-ID` of the linked mail, with its angle brackets.
@@ -203,27 +205,6 @@ class EmailLink extends Entity implements JsonSerializable {
 	}//end __construct()
 
 	/**
-	 * A `Message-ID` as the column holds it: null when it does not fit.
-	 *
-	 * A longer id is rare and legal. Truncated, it could equal another message's
-	 * id, and a reply would thread onto the wrong object; absent, the reply is
-	 * `unthreaded` and a person sees it.
-	 *
-	 * @param string|null $messageId The id.
-	 *
-	 * @return string|null The id to store.
-	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
-	 */
-	public static function storableMessageId(string|null $messageId): string|null {
-		if ($messageId === null || $messageId === '' || strlen($messageId) > self::RFC_MESSAGE_ID_LENGTH) {
-			return null;
-		}
-
-		return $messageId;
-	}//end storableMessageId()
-
-	/**
 	 * The link details from the metadata, one entry per DETAIL_KEYS key, null when absent.
 	 *
 	 * `direction` is the metadata's when it names one (a mail linked from a
@@ -232,7 +213,7 @@ class EmailLink extends Entity implements JsonSerializable {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/email-link-sender-name-and-details/spec.md#requirement-an-email-link-carries-the-details-the-row-shows
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function details(): array {
 		$metadata = json_decode((string) $this->metadata, true);

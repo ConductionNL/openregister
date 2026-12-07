@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -59,6 +59,7 @@ use RuntimeException;
 #[UsesClass(DocumentReferenceMap::class)]
 #[UsesClass(DocumentMove::class)]
 #[UsesClass(Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
 class DocumentStoreMoveTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

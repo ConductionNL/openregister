@@ -34,7 +34,7 @@ interface ConsumerGrantsInterface {
 	 *         tokenId: the Consumer uuid (else id); holder: the user it acts as ('' for none);
 	 *         name: its name (else the token id); stored: its stored grant, as kept under TokenGrant::KEY.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function consumerGrants(): array;
 }//end interface

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\GraphQL;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyWriteCheck;
 use OCA\OpenRegister\Service\Object\TranslationScope;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use GraphQL\Deferred;
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -238,7 +238,11 @@ class GraphQLResolver {
 
 		$input = $args['input'];
 		$this->refuseForbiddenFields(
-			fields: $this->rights->propertyRbac->getUnauthorizedProperties(new PropertyWriteCheck($schema, new PropertyAccessRequest([], true), $input))
+			fields: $this->rights->propertyRbac->getUnauthorizedProperties(new PropertyWriteCheck(
+				schema: $schema,
+				request: new PropertyAccessRequest(object: [], isCreate: true),
+				incoming: $input
+			))
 		);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
@@ -281,7 +285,11 @@ class GraphQLResolver {
 			);
 			$this->refuseForbiddenFields(
 				fields: $this->rights->propertyRbac->getUnauthorizedProperties(
-					new PropertyWriteCheck($schema, new PropertyAccessRequest($stored->getMatchEnvelope(), false), $input)
+					new PropertyWriteCheck(
+						schema: $schema,
+						request: new PropertyAccessRequest(object: $stored->getMatchEnvelope(), isCreate: false),
+						incoming: $input
+					)
 				)
 			);
 
@@ -537,7 +545,7 @@ class GraphQLResolver {
 		}
 
 		// Explicit-reveal values are shown only through the logged single-object reveal.
-		$data = ExplicitReveal::maskAll(schema: $schema, object: $data);
+		$data = ExplicitRevealRules::maskAll(schema: $schema, object: $data);
 
 		// Apply translation resolution: language-keyed JSONB property
 		// values collapse to a single string per the request-scoped

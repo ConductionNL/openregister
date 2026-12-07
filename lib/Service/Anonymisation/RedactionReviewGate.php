@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -81,7 +81,7 @@ class RedactionReviewGate {
 	 * @throws ReviewRequiredException When a detection is undecided, no mark matches the current run,
 	 *                                 or under four eyes the checker is the one anonymising or unknown.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function assertMayAnonymise(int $fileId, ?bool $fourEyes = null): void {
 		// Four eyes needs a check by someone, so it requires review on its own.
@@ -91,13 +91,7 @@ class RedactionReviewGate {
 		}
 
 		$detections = $this->relations->findDetectionsForReview(fileId: $fileId);
-		$undecided = 0;
-		foreach ($detections as $row) {
-			if ((string)($row['redaction_decision'] ?? self::DECISION_UNDECIDED) === self::DECISION_UNDECIDED) {
-				$undecided++;
-			}
-		}
-
+		$undecided = self::undecidedIn(detections: $detections);
 		if ($undecided > 0) {
 			throw new ReviewRequiredException(
 				reason: ReviewRequiredException::UNDECIDED_ENTITIES,
@@ -137,6 +131,24 @@ class RedactionReviewGate {
 	}//end assertMayAnonymise()
 
 	/**
+	 * How many detections have no decision yet.
+	 *
+	 * @param array<int, array<string, mixed>> $detections The detections for review.
+	 *
+	 * @return int
+	 */
+	private static function undecidedIn(array $detections): int {
+		$undecided = 0;
+		foreach ($detections as $row) {
+			if ((string)($row['redaction_decision'] ?? self::DECISION_UNDECIDED) === self::DECISION_UNDECIDED) {
+				$undecided++;
+			}
+		}
+
+		return $undecided;
+	}//end undecidedIn()
+
+	/**
 	 * Refuse when the person anonymising is the one who checked, or is not known.
 	 *
 	 * @param string $checkedBy Who checked the current run.
@@ -145,7 +157,7 @@ class RedactionReviewGate {
 	 *
 	 * @throws ReviewRequiredException When the checker anonymises, or nobody is signed in.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	private function assertSomeoneElseChecked(string $checkedBy): void {
 		$actor = trim((string)$this->userSession?->getUser()?->getUID());

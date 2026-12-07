@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -35,13 +34,11 @@ final class UserPlatform {
 	 * Bundle the services.
 	 *
 	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param IL10N           $l10n   Localization service
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly LoggerInterface $logger,
-		public readonly IL10N $l10n,
 	) {
 	}//end __construct()
 }//end class

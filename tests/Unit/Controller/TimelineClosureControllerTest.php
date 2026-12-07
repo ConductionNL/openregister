@@ -27,7 +27,7 @@ use RuntimeException;
  * `/api/objects/{register}/{schema}/{id}/entries-closure`: an object the caller may not read is a 404
  * before anything else, closing answers the closure, and the service's refusals keep their status.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class TimelineClosureControllerTest extends TestCase {
 
@@ -128,5 +128,50 @@ class TimelineClosureControllerTest extends TestCase {
 		$response = $this->controller(readable: true, closures: $closures)->close('zaken', 'zaak', 'case-1');
 
 		$this->assertSame([500, ['message' => 'The closure could not be changed']], [$response->getStatus(), $response->getData()]);
+	}
+
+	public function testAFailingReopenIsTheSameGeneric500(): void {
+		$closures = $this->createMock(EntryClosureService::class);
+		$closures->method('reopen')->willThrowException(new RuntimeException('SQLSTATE secret'));
+
+		$response = $this->controller(readable: true, closures: $closures)->reopen('zaken', 'zaak', 'case-1');
+
+		$this->assertSame([500, ['message' => 'The closure could not be changed']], [$response->getStatus(), $response->getData()]);
+	}
+
+	public function testAnEmptyPathSegmentIs404WithoutAnyRead(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->never())->method('setRegister');
+		$closures = $this->createMock(EntryClosureService::class);
+		$closures->expects($this->never())->method($this->anything());
+		$controller = new TimelineClosureController(
+			request: $this->createMock(IRequest::class),
+			objects: $objects,
+			closures: $closures,
+			logger: new NullLogger()
+		);
+
+		$this->assertSame(404, $controller->show('', 'zaak', 'case-1')->getStatus());
+		$this->assertSame(404, $controller->close('zaken', '', 'case-1')->getStatus());
+		$this->assertSame(404, $controller->reopen('zaken', 'zaak', '')->getStatus());
+	}
+
+	public function testAReadThatFindsNoObjectIs404(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('setObject')->willReturnSelf();
+		$objects->method('getObject')->willReturn(null);
+		$closures = $this->createMock(EntryClosureService::class);
+		$closures->expects($this->never())->method($this->anything());
+
+		$response = (new TimelineClosureController(
+			request: $this->createMock(IRequest::class),
+			objects: $objects,
+			closures: $closures,
+			logger: new NullLogger()
+		))->show('zaken', 'zaak', 'case-1');
+
+		$this->assertSame([404, ['message' => 'Object not found']], [$response->getStatus(), $response->getData()]);
 	}
 }

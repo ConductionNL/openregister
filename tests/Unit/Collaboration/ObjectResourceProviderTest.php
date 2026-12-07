@@ -46,6 +46,13 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Collaboration\ObjectResourceProvider
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 class ObjectResourceProviderTest extends TestCase {
 
@@ -82,8 +89,8 @@ class ObjectResourceProviderTest extends TestCase {
 					throw new DoesNotExistException('no schema');
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn($this->configurations[(int)$id]);
+				$schema = new Schema();
+				$schema->setConfiguration($this->configurations[(int)$id]);
 				return $schema;
 			}
 		);
@@ -164,7 +171,7 @@ class ObjectResourceProviderTest extends TestCase {
 				true,
 				true
 			)
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$this->assertTrue($this->provider()->canAccessResource($this->resource('3/7/' . self::UUID), $this->user('anna')));
 	}//end testTheSignedInUserSeesWhatTheReadPathReturns()

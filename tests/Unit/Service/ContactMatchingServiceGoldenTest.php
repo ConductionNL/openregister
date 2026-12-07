@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -93,9 +94,7 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testMatchingGolden(string $call, array $args, string $cacheMode, string $searchMode, bool $linked): void {
 		$log = [];
 		$objects = $this->createMock(ObjectService::class);
@@ -110,8 +109,8 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$linkedSchema = $this->createMock(Schema::class);
-		$linkedSchema->method('getLinkedTypes')->willReturn($linked === true ? ['contact'] : []);
+		$linkedSchema = new Schema();
+		$linkedSchema->setConfiguration(['linkedTypes' => $linked === true ? ['contacts'] : []]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([$linkedSchema]);
 		$schemas->method('find')->willReturnCallback(

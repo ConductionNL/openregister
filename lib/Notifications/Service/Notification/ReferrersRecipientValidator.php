@@ -88,12 +88,17 @@ final class ReferrersRecipientValidator {
 			return [];
 		}
 
-		$of = $entry->value(key: 'of');
-		if (is_string($of) === true && in_array($of, $entry->rule->schema->propKeys, true) === true) {
+		$property = $entry->value(key: 'of');
+		if (is_string($property) === true && in_array($property, $entry->rule->schema->propKeys, true) === true) {
 			return [];
 		}
 
-		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', is_scalar($of) === true ? (string)$of : '');
+		$named = '';
+		if (is_scalar($property) === true) {
+			$named = (string)$property;
+		}
+
+		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', $named);
 		return [$entry->error(code: 'notification-recipient-referrers-bad-of', detail: $detail)];
 	}//end ofErrors()
 

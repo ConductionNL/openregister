@@ -231,7 +231,7 @@ final class DestructionListRun {
 	 *
 	 * @return ObjectEntity|null The claimed list, or null when it is not approved
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function claimList(): ?ObjectEntity {
 		$listObject = $this->objectMapper->find($this->listUuid, null, null, false, false, false);
@@ -409,7 +409,7 @@ final class DestructionListRun {
 	 * @throws RuntimeException When the copy cannot be written or must be encrypted without a usable key; the message names why
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function copy(ObjectEntity $object): ?DestructionCopy {
 		if ($this->copies === null) {
@@ -428,7 +428,7 @@ final class DestructionListRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function audit(ObjectEntity $object, array $objRef, ?DestructionCopy $copy=null): void {
 		$context = [
@@ -451,7 +451,7 @@ final class DestructionListRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function finish(ObjectEntity $listObject): void {
 		$this->listData['status']           = 'executed';
@@ -484,7 +484,11 @@ final class DestructionListRun {
 	 */
 	private function saveCertificate(): void {
 		$data        = $this->listData;
-		$certificate = $this->retentionService->certify(new ExecutedDestruction($data, $this->count['destroyed'], $data['executedAt']));
+		$certificate = $this->retentionService->certify(new ExecutedDestruction(
+			destructionList: $data,
+			destroyedCount: $this->count['destroyed'],
+			executedAt: $data['executedAt']
+		));
 		if (empty($this->settings['archivalRegister']) === true || empty($this->settings['destructionListSchema']) === true) {
 			return;
 		}

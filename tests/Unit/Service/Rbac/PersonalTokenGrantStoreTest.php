@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -193,4 +193,20 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 
 		$this->assertSame([], $this->store()->all());
 	}//end testAnUnreadableIndexListsNothing()
+
+	public function testAStoredRenewalHistoryThatIsNotAListStartsAgainFromTheNewRenewal(): void {
+		$this->values['alice/openregister/token_grant_42'] = (string) json_encode(
+			['grant' => self::grant('2026-12-01T00:00:00+00:00'), 'issuedBy' => 'admin', 'issuedAt' => '2026-11-01T00:00:00+00:00', 'renewals' => 'garbled']
+		);
+
+		$now = new DateTimeImmutable('2026-11-20T09:30:00+00:00');
+		$record = $this->store()->write('alice', '42', self::grant('2027-03-01T00:00:00+00:00'), 'alice', $now);
+
+		$this->assertSame('admin', $record['issuedBy']);
+		$this->assertSame(
+			[['by' => 'alice', 'at' => '2026-11-20T09:30:00+00:00', 'from' => '2026-12-01T00:00:00+00:00', 'expiresAt' => '2027-03-01T00:00:00+00:00']],
+			$record['renewals']
+		);
+	}//end testAStoredRenewalHistoryThatIsNotAListStartsAgainFromTheNewRenewal()
+
 }//end class

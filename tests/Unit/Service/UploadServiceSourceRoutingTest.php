@@ -28,9 +28,8 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use Exception;
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
@@ -159,20 +158,69 @@ class UploadServiceSourceRoutingTest extends TestCase
 
 
     /**
-     * The file branch still throws — it is declared `never` and unimplemented.
-     *
-     * Pinned so the day someone implements it, this test fails and says so,
-     * rather than the branch silently changing shape.
+     * An uploaded JSON or YAML file is read and parsed; it wins over url and json.
      *
      * @return void
      */
-    public function testTheFileBranchIsStillUnimplemented(): void
+    public function testAnUploadedFileIsReadAsJsonOrYaml(): void
     {
-        $this->expectException(Exception::class);
+        $json = $this->upload(content: '{"title":"Zaak","properties":{"a":{"type":"string"}}}', type: 'application/json');
+        $this->assertSame(
+            ['title' => 'Zaak', 'properties' => ['a' => ['type' => 'string']]],
+            $this->service()->getUploadedJson(['file' => $json, 'json' => '{"title":"ignored"}'])
+        );
 
-        $this->service()->getUploadedJson(['file' => ['name' => 'x.json']]);
+        $yaml = $this->upload(content: "title: Zaak\nversion: 2\n", type: 'application/x-yaml');
+        $this->assertSame(['title' => 'Zaak', 'version' => 2], $this->service()->getUploadedJson(['file' => $yaml]));
 
-    }//end testTheFileBranchIsStillUnimplemented()
+        $sniffed = $this->upload(content: "title: Sniffed\n", type: '');
+        $this->assertSame(['title' => 'Sniffed'], $this->service()->getUploadedJson(['file' => $sniffed]));
+
+    }//end testAnUploadedFileIsReadAsJsonOrYaml()
+
+
+    /**
+     * A failed, empty, missing or unparsable upload answers 400, never a 500.
+     *
+     * @return void
+     */
+    public function testABadUploadIsRefusedWith400(): void
+    {
+        $cases = [
+            'upload error' => ['error' => UPLOAD_ERR_PARTIAL] + $this->upload(content: '{}', type: 'application/json'),
+            'no tmp file' => ['name' => 'x.json', 'tmp_name' => '/nonexistent/upload', 'error' => UPLOAD_ERR_OK],
+            'empty' => $this->upload(content: '  ', type: 'application/json'),
+            'bad json' => $this->upload(content: '{nope', type: 'application/json'),
+            'bad yaml' => $this->upload(content: "a: [unclosed\n", type: 'application/yaml'),
+            'scalar' => $this->upload(content: '42', type: 'application/json'),
+            'no upload entry' => ['name' => 'x.json'],
+        ];
+        foreach ($cases as $name => $file) {
+            $result = $this->service()->getUploadedJson(['file' => $file]);
+            $this->assertInstanceOf(JSONResponse::class, $result, $name);
+            $this->assertSame(400, $result->getStatus(), $name);
+        }
+
+    }//end testABadUploadIsRefusedWith400()
+
+
+    /**
+     * A temporary file shaped as the $_FILES entry of an upload.
+     *
+     * @param string $content The file content.
+     * @param string $type    The declared media type.
+     *
+     * @return array<string, mixed> The upload entry.
+     */
+    private function upload(string $content, string $type): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'or-upload');
+        file_put_contents($path, $content);
+        register_shutdown_function(static fn () => @unlink($path));
+
+        return ['name' => 'schema', 'type' => $type, 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => strlen($content)];
+
+    }//end upload()
 
 
 }//end class

@@ -69,7 +69,11 @@ final class BaseImportRunTest extends TestCase {
 		$this->records = new InMemoryRunRecords();
 	}
 
-	private function baseRun(): BaseImportRun {
+	private function baseRun(
+		?\OCA\OpenRegister\Service\Import\BaseImportViews $views=null,
+		?\OCA\OpenRegister\Service\Import\BaseImportFiles $files=null,
+		?\OCA\OpenRegister\Service\Import\BaseImportHistory $history=null
+	): BaseImportRun {
 		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, array $argument): void {
@@ -134,6 +138,7 @@ final class BaseImportRunTest extends TestCase {
 				foreach ($created[$previewId] as $data) {
 					$row = new ImportPreviewRow();
 					$row->setTargetUuid('uuid-'.$previewId.'-'.$data['sourceRowId']);
+					$row->setDecision(ImportPreviewRow::DECISION_CREATE);
 					$row->setPayload($data);
 					$rows[] = $row;
 				}
@@ -149,7 +154,8 @@ final class BaseImportRunTest extends TestCase {
 			$transfer,
 			$configurations,
 			$service,
-			$rowMapper
+			$rowMapper,
+			new \OCA\OpenRegister\Service\Import\BaseImportExtras(views: $views, files: $files, history: $history)
 		);
 	}
 
@@ -157,7 +163,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, $overrides, $policy);
+		$job = $run->queue('beheer', 'baserow', $upload, $overrides, $policy, false, false);
 		unlink($upload);
 
 		return $run->run($run->runnable($job['id']), null);
@@ -167,7 +173,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 
-		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null);
+		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 		@unlink($job['selection']['path']);
 
@@ -181,10 +187,72 @@ final class BaseImportRunTest extends TestCase {
 		);
 	}
 
+	public function testATrialImportCountsAndWritesAtMostTheTrialRowsPerTable(): void {
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$run = $this->baseRun();
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, true, false);
+		unlink($upload);
+
+		$this->assertTrue($job['parameters']['trial']);
+		$this->assertSame(5, $job['total']);
+
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+		$this->assertSame([2, 3], array_map(static fn (array $p): int => count($p['rows']), $this->previews));
+	}
+
+	public function testTheBaseViewsBecomeSavedViewsWhenAsked(): void {
+		$views = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportViews::class);
+		$views->expects($this->once())->method('save')
+			->with(
+				$this->callback(static fn ($set): bool => $set->table('Taken')->views === ['Alle taken', 'Per status']),
+				3,
+				['Projecten' => 10, 'Taken' => 11],
+				'beheer'
+			)
+			->willReturn(['saved' => 2, 'failed' => 0, 'ids' => [41, 42]]);
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$run = $this->baseRun(views: $views);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, true);
+		unlink($upload);
+
+		$this->assertTrue($job['parameters']['views']);
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame(['saved' => 2, 'failed' => 0, 'ids' => [41, 42]], $done['report']['views']);
+	}
+
+	public function testNoViewsAreSavedUnlessAsked(): void {
+		$views = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportViews::class);
+		$views->expects($this->never())->method('save');
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$run = $this->baseRun(views: $views);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		unlink($upload);
+
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertArrayNotHasKey('views', $done['report']);
+	}
+
+	public function testAFullImportIsNoTrial(): void {
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
+		unlink($upload);
+		@unlink($job['selection']['path']);
+
+		$this->assertFalse($job['parameters']['trial']);
+	}
+
 	public function testAnUnreadableBaseIsRefusedBeforeAnythingIsQueued(): void {
 		$this->expectException(InvalidArgumentException::class);
 		try {
-			$this->baseRun()->queue('beheer', 'grist', self::FIXTURE, [], null);
+			$this->baseRun()->queue('beheer', 'grist', self::FIXTURE, [], null, false, false);
 		} finally {
 			$this->assertSame([], $this->queued);
 			$this->assertSame([], $this->records->records);
@@ -217,6 +285,14 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertFileDoesNotExist($this->previews[0]['params']['filePath']);
 	}
 
+	public function testTheReportRecordsWhatWasCreatedAndWhenTheImportFinished(): void {
+		$done = $this->queueAndRun();
+
+		$this->assertSame(['uuid-1-1', 'uuid-1-2'], $done['report']['tables'][0]['createdUuids']);
+		$this->assertSame(['uuid-2-1', 'uuid-2-2', 'uuid-2-3'], $done['report']['tables'][1]['createdUuids']);
+		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $done['report']['finishedAt']));
+	}
+
 	public function testALinkToARowOutsideTheExportIsNamedInTheOutcome(): void {
 		$done = $this->queueAndRun();
 
@@ -238,7 +314,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 
 		$done = $run->run($job, null);
@@ -257,7 +333,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		file_put_contents($upload, json_encode($base));
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 
 		$done = $run->run($job, null);
@@ -266,5 +342,62 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertArrayNotHasKey('hoofdproject', $this->previews[0]['rows'][1]);
 		$this->assertSame('Projecten.json', $this->previews[2]['params']['sourceName']);
 		$this->assertSame('uuid-1-1', $this->previews[2]['rows'][1]['hoofdproject']);
+	}
+
+	public function testTheAttachmentsOfTheCreatedRowsBecomeFilesAndTheReportCountsThem(): void {
+		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$document[0]['tables'][0]['fields'][] = ['id' => 109, 'type' => 'file', 'name' => 'Bijlagen', 'order' => 9, 'primary' => false];
+		$document[0]['tables'][0]['rows'][0]['field_109'] = [
+			['name' => 'a_1.pdf', 'visible_name' => 'begroting.pdf', 'size' => 10, 'url' => 'https://example.org/a.pdf'],
+		];
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode($document));
+
+		$calls = [];
+		$files = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportFiles::class);
+		$files->method('attach')->willReturnCallback(
+			static function (\OCA\OpenRegister\Service\Import\BaseTable $table, array $uuids, string $exportPath) use (&$calls): array {
+				$calls[] = [$table->name, $uuids, str_contains(basename($exportPath), 'openregister-base-import-')];
+				return ['files' => 1, 'bytes' => 10, 'skipped' => [['row' => '2', 'file' => 'groot.mp4', 'reason' => 'too-large', 'message' => 'too large']]];
+			}
+		);
+
+		$run = $this->baseRun(files: $files);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		unlink($upload);
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame([['Projecten', ['1' => 'uuid-1-1', '2' => 'uuid-1-2'], true]], $calls);
+		$this->assertSame(['begroting.pdf'], $this->previews[0]['rows'][0]['bijlagen']);
+		$projecten = $done['report']['tables'][0];
+		$this->assertSame([1, 10, 1, 1], [$projecten['files'], $projecten['fileBytes'], $projecten['filesSkipped'], $projecten['filesTooLarge']]);
+		$this->assertArrayNotHasKey('files', $done['report']['tables'][1]);
+	}
+
+	public function testAHistoryTableIsNoTypeAndItsRowsBecomeAuditEntriesOnTheirParent(): void {
+		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$document[0]['tables'][1]['name'] = 'Statushistorie';
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode($document));
+
+		$calls   = [];
+		$history = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportHistory::class);
+		$history->method('write')->willReturnCallback(
+			static function (\OCA\OpenRegister\Service\Import\BaseTable $table, array $entry, \OCA\OpenRegister\Service\Import\BaseImportPass $pass, string $source) use (&$calls): array {
+				$calls[] = [$table->name, $entry, $pass->uuidOf(table: 'Projecten', rowId: '1'), $source];
+				return ['table' => $table->name, 'parent' => $entry['parent'], 'entries' => 2, 'skipped' => 0];
+			}
+		);
+
+		$run = $this->baseRun(history: $history);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		unlink($upload);
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame('completed', $done['state']);
+		$this->assertSame(['projecten'], array_keys($this->document['components']['schemas']));
+		$this->assertSame(['Projecten'], array_column($done['report']['tables'], 'table'));
+		$this->assertSame([['Statushistorie', ['parent' => 'Projecten', 'column' => 'Project'], 'uuid-1-1', 'baserow']], $calls);
+		$this->assertSame([['table' => 'Statushistorie', 'parent' => 'Projecten', 'entries' => 2, 'skipped' => 0]], $done['report']['history']);
 	}
 }

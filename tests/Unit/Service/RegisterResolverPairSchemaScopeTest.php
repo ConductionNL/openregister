@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -51,6 +51,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException
+ * @uses \OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException
  */
 final class RegisterResolverPairSchemaScopeTest extends TestCase {
 

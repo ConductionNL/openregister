@@ -19,13 +19,13 @@
             "objectReferences": [
                 {
                     "uuid": "a",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 },
                 {
                     "uuid": "b",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 }
             ],
             "exclusions": [],
@@ -45,13 +45,13 @@
             "objectReferences": [
                 {
                     "uuid": "a",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 },
                 {
                     "uuid": "b",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 }
             ],
             "exclusions": [],
@@ -80,13 +80,13 @@
             "objectReferences": [
                 {
                     "uuid": "a",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 },
                 {
                     "uuid": "b",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 }
             ],
             "exclusions": [],
@@ -106,13 +106,13 @@
             "objectReferences": [
                 {
                     "uuid": "a",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 },
                 {
                     "uuid": "b",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 }
             ],
             "exclusions": [],
@@ -141,13 +141,13 @@
             "objectReferences": [
                 {
                     "uuid": "a",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 },
                 {
                     "uuid": "b",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 }
             ],
             "exclusions": [],
@@ -167,13 +167,13 @@
             "objectReferences": [
                 {
                     "uuid": "a",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 },
                 {
                     "uuid": "b",
-                    "schema": "7",
-                    "register": "3"
+                    "schema": 7,
+                    "register": 3
                 }
             ],
             "exclusions": [],

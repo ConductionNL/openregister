@@ -39,6 +39,8 @@ final readonly class CodedValueRules {
 	 * @param string  $store           Whether values are stored as `uri` or as `notation`.
 	 * @param boolean $allowDeprecated Whether a deprecated concept may still be written.
 	 * @param boolean $leafOnly        Whether only leaf concepts may be written.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public string $store = 'uri',

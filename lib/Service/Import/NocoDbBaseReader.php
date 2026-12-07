@@ -74,6 +74,13 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	private const LINKS = ['LinkToAnotherRecord', 'Links'];
 
 	/**
+	 * NocoDB's view type number for a form.
+	 *
+	 * @var int
+	 */
+	private const FORM_VIEW = 1;
+
+	/**
 	 * NocoDB column types by the neutral type they read as; any other type reads as a string.
 	 *
 	 * @var array<string, string>
@@ -94,7 +101,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 		'Email'       => BaseColumn::TYPE_EMAIL,
 		'URL'         => BaseColumn::TYPE_URL,
 		'MultiSelect' => BaseColumn::TYPE_LIST,
-		'Attachment'  => BaseColumn::TYPE_LIST,
+		'Attachment'  => BaseColumn::TYPE_FILE,
 	];
 
 	/**
@@ -194,8 +201,34 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows);
+		$views = BaseViewNames::of(views: self::views(raw: ($table['views'] ?? [])));
+
+		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows, views: $views);
 	}//end table()
+
+	/**
+	 * NocoDB's views with the numeric view type 1 (form) named as `form`, so a form is not taken for a record view.
+	 *
+	 * @param mixed $raw The views as the meta API lists them.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function views(mixed $raw): array {
+		$views = [];
+		if (is_array($raw) === false) {
+			return $views;
+		}
+
+		foreach ($raw as $view) {
+			if (is_array($view) === true && ($view['type'] ?? null) === self::FORM_VIEW) {
+				$view['type'] = 'form';
+			}
+
+			$views[] = $view;
+		}
+
+		return $views;
+	}//end views()
 
 	/**
 	 * Whether a column holds a value of its own to import.
@@ -276,7 +309,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 
 		return match ($type) {
 			'MultiSelect' => self::options(raw: $raw),
-			'Attachment' => array_map(static fn (mixed $file): string => (string) (((array) $file)['url'] ?? ''), (array) $raw),
+			'Attachment' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'title', 'size' => 'size', 'mime' => 'mimetype', 'url' => 'url']),
 			'Checkbox' => (bool) $raw,
 			'Number', 'Rating', 'Year' => self::number(raw: $raw, integer: true),
 			'Decimal', 'Currency', 'Percent', 'Duration' => self::number(raw: $raw, integer: false),

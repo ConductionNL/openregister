@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * One direct invocation of a flow node: the flow and the node within its published graph.
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+ * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
  */
 final readonly class FlowNodeCall {
 	/**
@@ -34,7 +34,7 @@ final readonly class FlowNodeCall {
 	 * @param string $flowId The flow's uuid.
 	 * @param string $nodeId The node's id within the flow's published graph.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
 	 */
 	public function __construct(
 		public string $flowId,

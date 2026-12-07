@@ -137,7 +137,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "registers",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -185,7 +185,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "x",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -284,15 +284,10 @@
                 "[MCP] Tool call",
                 {
                     "tool": "openregister.registers",
-                    "arguments": {
-                        "a": 1,
-                        "nested": {
-                            "b": [
-                                true,
-                                null
-                            ]
-                        }
-                    }
+                    "argumentNames": [
+                        "a",
+                        "nested"
+                    ]
                 }
             ],
             [
@@ -320,7 +315,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "registers",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -340,15 +335,10 @@
                 "[MCP] Tool call",
                 {
                     "tool": "sources",
-                    "arguments": {
-                        "a": 1,
-                        "nested": {
-                            "b": [
-                                true,
-                                null
-                            ]
-                        }
-                    }
+                    "argumentNames": [
+                        "a",
+                        "nested"
+                    ]
                 }
             ],
             [
@@ -362,7 +352,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "openconnector.registers",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -376,15 +366,10 @@
                 "[MCP] Tool call",
                 {
                     "tool": "boom",
-                    "arguments": {
-                        "a": 1,
-                        "nested": {
-                            "b": [
-                                true,
-                                null
-                            ]
-                        }
-                    }
+                    "argumentNames": [
+                        "a",
+                        "nested"
+                    ]
                 }
             ],
             [
@@ -398,7 +383,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "typed",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -412,7 +397,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "nameless",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -426,7 +411,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "missing",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -571,15 +556,10 @@
                 "[MCP] Tool call",
                 {
                     "tool": "openregister.registers",
-                    "arguments": {
-                        "a": 1,
-                        "nested": {
-                            "b": [
-                                true,
-                                null
-                            ]
-                        }
-                    }
+                    "argumentNames": [
+                        "a",
+                        "nested"
+                    ]
                 }
             ],
             [
@@ -607,7 +587,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "registers",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -637,15 +617,10 @@
                 "[MCP] Tool call",
                 {
                     "tool": "sources",
-                    "arguments": {
-                        "a": 1,
-                        "nested": {
-                            "b": [
-                                true,
-                                null
-                            ]
-                        }
-                    }
+                    "argumentNames": [
+                        "a",
+                        "nested"
+                    ]
                 }
             ],
             [
@@ -673,7 +648,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "openconnector.registers",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -693,15 +668,10 @@
                 "[MCP] Tool call",
                 {
                     "tool": "boom",
-                    "arguments": {
-                        "a": 1,
-                        "nested": {
-                            "b": [
-                                true,
-                                null
-                            ]
-                        }
-                    }
+                    "argumentNames": [
+                        "a",
+                        "nested"
+                    ]
                 }
             ],
             [
@@ -738,7 +708,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "typed",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -767,7 +737,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "nameless",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [
@@ -787,7 +757,7 @@
                 "[MCP] Tool call",
                 {
                     "tool": "missing",
-                    "arguments": []
+                    "argumentNames": []
                 }
             ],
             [

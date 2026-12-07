@@ -18,12 +18,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -139,16 +139,16 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->objectEntityMapper = $this->createMock(originalClassName: MagicMapper::class);
-		$this->conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->objectEntityMapper = $this->createMock(MagicMapper::class);
+		$this->conditionMatcher = $this->createMock(ConditionMatcher::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->registerMapper = $this->createMock(RegisterMapper::class);
 
 		$this->handler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$this->userSession,
@@ -215,7 +215,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 	 * @return void
 	 */
 	private function mockUser(string $uid, array $groups): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->userManager->method('get')->willReturn($user);
@@ -260,7 +260,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
-		$this->assertTrue(condition: $result);
+		$this->assertTrue($result);
 
 	}//end testCascadeReturnsHardCodedTrueWhenNothingSet()
 
@@ -274,7 +274,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
-		$this->assertFalse(condition: $result);
+		$this->assertFalse($result);
 
 	}//end testCascadeUsesSchemaValueWhenSet()
 
@@ -290,7 +290,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
-		$this->assertFalse(condition: $result);
+		$this->assertFalse($result);
 
 	}//end testCascadeFallsBackToRegisterWhenSchemaUnset()
 
@@ -308,7 +308,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
-		$this->assertFalse(condition: $result);
+		$this->assertFalse($result);
 
 	}//end testCascadeFallsBackToTenantDefaultWhenSchemaAndRegisterUnset()
 
@@ -325,7 +325,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
-		$this->assertTrue(condition: $result);
+		$this->assertTrue($result);
 
 	}//end testCascadeSchemaWinsOverRegisterAndTenant()
 
@@ -342,8 +342,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
 		$this->assertFalse(
-			condition: $result,
-			message: 'Schema-level null should fall through to register-level value.'
+			$result,
+			'Schema-level null should fall through to register-level value.'
 		);
 
 	}//end testCascadeNullIsTreatedAsUnset()
@@ -359,8 +359,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		$first = $this->handler->resolveInheritFromPublic(schema: $schema);
 		$second = $this->handler->resolveInheritFromPublic(schema: $schema);
 
-		$this->assertSame(expected: $first, actual: $second);
-		$this->assertFalse(condition: $first);
+		$this->assertSame($first, $second);
+		$this->assertFalse($first);
 
 	}//end testCachingReturnsSameResultOnRepeatedCalls()
 
@@ -380,8 +380,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
 		$this->assertFalse(
-			condition: $result,
-			message: 'String "false" must be rejected as non-boolean and the cascade should reach the register-level explicit false.'
+			$result,
+			'String "false" must be rejected as non-boolean and the cascade should reach the register-level explicit false.'
 		);
 
 	}//end testCascadeStringFalseAtSchemaIsTreatedAsUnsetAndFallsThroughToRegister()
@@ -405,8 +405,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
 		$this->assertFalse(
-			condition: $result,
-			message: 'Register-level string "false" must be rejected; the cascade should reach the tenant default.'
+			$result,
+			'Register-level string "false" must be rejected; the cascade should reach the tenant default.'
 		);
 
 	}//end testCascadeStringFalseAtRegisterIsTreatedAsUnsetAndFallsThroughToTenant()
@@ -427,8 +427,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		$result = $this->handler->resolveInheritFromPublic(schema: $schema);
 
 		$this->assertTrue(
-			condition: $result,
-			message: 'Integer 0 must NOT match the strict boolean check; cascade should fall through to the tenant default.'
+			$result,
+			'Integer 0 must NOT match the strict boolean check; cascade should fall through to the tenant default.'
 		);
 
 	}//end testCascadeIntegerZeroAtSchemaIsTreatedAsUnset()
@@ -452,7 +452,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 
-		$this->assertTrue(condition: $result);
+		$this->assertTrue($result);
 
 	}//end testAnonUserGrantedWhenPublicMatchPassesAndInheritIsTrue()
 
@@ -474,7 +474,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 
-		$this->assertTrue(condition: $result);
+		$this->assertTrue($result);
 
 	}//end testAnonUserGrantedWhenPublicMatchPassesAndInheritIsFalse()
 
@@ -496,7 +496,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 
-		$this->assertTrue(condition: $result);
+		$this->assertTrue($result);
 
 	}//end testAuthUserGrantedWhenPublicMatchPassesAndInheritIsTrue()
 
@@ -518,7 +518,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 
-		$this->assertFalse(condition: $result);
+		$this->assertFalse($result);
 
 	}//end testAuthUserDeniedWhenPublicMatchPassesAndInheritIsFalse()
 
@@ -542,8 +542,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		$result = $this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 
 		$this->assertTrue(
-			condition: $result,
-			message: 'Admin must always be granted, regardless of inheritFromPublic.'
+			$result,
+			'Admin must always be granted, regardless of inheritFromPublic.'
 		);
 
 	}//end testAdminUserGrantedRegardlessOfFlag()
@@ -569,8 +569,8 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertTrue(
-			condition: $result,
-			message: 'Object owner must always be granted, regardless of inheritFromPublic.'
+			$result,
+			'Object owner must always be granted, regardless of inheritFromPublic.'
 		);
 
 	}//end testOwnerGrantedRegardlessOfFlag()
@@ -596,7 +596,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 
-		$this->assertTrue(condition: $result);
+		$this->assertTrue($result);
 
 	}//end testAuthUserGrantedViaOwnGroupEvenWhenInheritIsFalse()
 
@@ -636,7 +636,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 			20 => $this->createRegister(id: 20, authorization: ['inheritFromPublic' => false]),
 		]);
 
-		$this->assertFalse(condition: $this->handler->resolveInheritFromPublic(schema: $schema));
+		$this->assertFalse($this->handler->resolveInheritFromPublic(schema: $schema));
 
 	}//end testCascadeMostRestrictiveWinsAcrossRegisters()
 
@@ -653,7 +653,7 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 			20 => $this->createRegister(id: 20, authorization: ['inheritFromPublic' => true]),
 		]);
 
-		$this->assertTrue(condition: $this->handler->resolveInheritFromPublic(schema: $schema));
+		$this->assertTrue($this->handler->resolveInheritFromPublic(schema: $schema));
 
 	}//end testCascadeAllRegistersTrueResolvesTrue()
 
@@ -667,15 +667,15 @@ class PermissionHandlerInheritFromPublicTest extends TestCase {
 	 */
 	public function testClearInheritFromPublicCacheEvictsEntry(): void {
 		$schema = $this->createSchema(id: 1, authorization: ['inheritFromPublic' => false]);
-		$this->assertFalse(condition: $this->handler->resolveInheritFromPublic(schema: $schema));
+		$this->assertFalse($this->handler->resolveInheritFromPublic(schema: $schema));
 
 		// Mutate authorization; the cached verdict should still be served.
 		$schema->setAuthorization(['inheritFromPublic' => true]);
-		$this->assertFalse(condition: $this->handler->resolveInheritFromPublic(schema: $schema));
+		$this->assertFalse($this->handler->resolveInheritFromPublic(schema: $schema));
 
 		// After eviction the new value is resolved.
 		$this->handler->clearInheritFromPublicCache(schemaId: 1);
-		$this->assertTrue(condition: $this->handler->resolveInheritFromPublic(schema: $schema));
+		$this->assertTrue($this->handler->resolveInheritFromPublic(schema: $schema));
 
 	}//end testClearInheritFromPublicCacheEvictsEntry()
 }//end class

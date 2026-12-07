@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 
 declare(strict_types=1);
@@ -52,6 +52,16 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AuditCategory::class)]
 #[UsesClass(AuditTrailPageService::class)]
 #[UsesClass(AuditExportSource::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailLog::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
 final class AuditCategoryReadTest extends TestCase {
 
 	/** @var array<string, mixed> The request parameters. */

@@ -12,7 +12,7 @@ import type { APIRequestContext } from '@playwright/test'
  * @e2e platform-share-provider::a-read-share-grants-reading-and-nothing-else
  * @e2e platform-share-provider::a-meaningless-bit-is-refused-loudly
  *
- * openspec/changes/platform-share-provider task 2.1. Through HTTP only:
+ * openspec/changes/archive/2026-12-05-platform-share-provider task 2.1. Through HTTP only:
  * OpenRegister's own share route, core's sharing API (the platform surface,
  * `/ocs/v2.php/apps/files_sharing/api/v1/shares`) and the object API.
  *

@@ -86,6 +86,54 @@ class SampleValidationErrorsTest extends TestCase {
 	}//end testARootFailureHasNoProperty()
 
 	/**
+	 * A missing required property gets a row naming it, also inside a nested object,
+	 * and the validator's root message is not listed again.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRequiredPropertyIsNamed(): void {
+		$tree = $this->failure(
+			data: (object) ['title' => 'x', 'address' => (object) []],
+			schema: [
+				'type' => 'object',
+				'required' => ['body', 'title'],
+				'properties' => [
+					'body' => ['type' => 'string'],
+					'title' => ['type' => 'string'],
+					'address' => ['type' => 'object', 'required' => ['postcode'], 'properties' => ['postcode' => ['type' => 'string']]],
+				],
+			]
+		);
+
+		$rows = SampleValidationErrors::fromValidation(new ValidationException(message: 'Invalid', errors: $tree));
+
+		$this->assertContains('body', array_column($rows, 'property'));
+		$this->assertNotContains(null, array_column($rows, 'property'));
+		$this->assertSame('The required property body is missing.', $rows[array_search('body', array_column($rows, 'property'), true)]['message']);
+	}//end testAMissingRequiredPropertyIsNamed()
+
+	/**
+	 * A nested object missing a required property names it by its path.
+	 *
+	 * @return void
+	 */
+	public function testANestedMissingPropertyIsNamedByItsPath(): void {
+		$tree = $this->failure(
+			data: (object) ['address' => (object) []],
+			schema: [
+				'type' => 'object',
+				'properties' => [
+					'address' => ['type' => 'object', 'required' => ['postcode'], 'properties' => ['postcode' => ['type' => 'string']]],
+				],
+			]
+		);
+
+		$rows = SampleValidationErrors::fromValidation(new ValidationException(message: 'Invalid', errors: $tree));
+
+		$this->assertSame(['address/postcode'], array_column($rows, 'property'));
+	}//end testANestedMissingPropertyIsNamedByItsPath()
+
+	/**
 	 * Without an error tree the failure came from a write rule, and keeps its message.
 	 *
 	 * @return void

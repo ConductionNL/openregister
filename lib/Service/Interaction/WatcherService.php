@@ -441,7 +441,10 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
 	public function primeWatcherCounts(array $objectUuids): void {
-		$wanted = array_values(array_filter(array_unique($objectUuids), fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false));
+		$wanted = array_values(array_filter(
+			array_unique($objectUuids),
+			fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false
+		));
 		if ($wanted === []) {
 			return;
 		}
