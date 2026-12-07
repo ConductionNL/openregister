@@ -133,4 +133,51 @@ class JourneyDefinitionTest extends TestCase {
 		$this->assertTrue($this->journey(overrides: ['status' => 'draft', 'published' => true])->isPublished());
 		$this->assertFalse($this->journey(overrides: ['status' => 'draft'])->isPublished());
 	}//end testPublishedByStatusOrFlag()
+
+	/**
+	 * A repeated write's own item fields are read from the list answer, not asked; a field entry
+	 * without a name is no field, and a `next` rule that is no map is skipped.
+	 *
+	 * @return void
+	 */
+	public function testItemFieldsNamelessEntriesAndNonMapRulesAreSkipped(): void {
+		$journey = new JourneyDefinition(id: 'j', body: [
+			'status' => 'published',
+			'steps' => [
+				[
+					'id' => 'products',
+					'type' => 'form',
+					'fields' => [['label' => 'Unnamed'], 'aanvrager'],
+					'writes' => [[
+						'register' => 'r',
+						'schema' => 'product',
+						'forEach' => 'producten',
+						'mapping' => ['fields' => [['field' => JourneyDefinition::ITEM_PREFIX . 'naam'], ['field' => 'bundel']]],
+					]],
+					'next' => ['done', ['step' => 'done']],
+				],
+				['id' => 'done', 'type' => 'confirmation'],
+			],
+		]);
+
+		$this->assertSame(['aanvrager', 'bundel'], $journey->fieldsOf(stepId: 'products'));
+		$this->assertSame('done', $journey->nextAfter(stepId: 'products', answers: [], conditions: new LocalConditionEvaluator()));
+	}//end testItemFieldsNamelessEntriesAndNonMapRulesAreSkipped()
+
+	/**
+	 * Without `forEach`, a field that happens to start with the item prefix is asked like any other.
+	 *
+	 * @return void
+	 */
+	public function testTheItemPrefixOnlyMattersOnARepeatedWrite(): void {
+		$journey = new JourneyDefinition(id: 'j', body: [
+			'steps' => [[
+				'id' => 'one',
+				'type' => 'form',
+				'writes' => [['register' => 'r', 'schema' => 's', 'forEach' => ' ', 'mapping' => ['fields' => [['field' => 'item.naam']]]]],
+			]],
+		]);
+
+		$this->assertSame(['item.naam'], $journey->fieldsOf(stepId: 'one'));
+	}//end testTheItemPrefixOnlyMattersOnARepeatedWrite()
 }//end class
