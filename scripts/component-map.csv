@@ -5499,3 +5499,5 @@ Search/Service/PrivateViewCreator.php,,Search,,,,,Search
 Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
+Search/Service/SavedViews.php,,Search,,,,,Search
+Search/Service/Vectorization/ChunkVectorIndex.php,,Search,,,,,Search
