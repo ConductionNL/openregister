@@ -147,7 +147,7 @@ async function dragCard(page: Page, title: string, toValue: string): Promise<voi
 
 /** Whether a request is the object write for one record. */
 function objectWrite(title: string) {
-	return (req: Request) => req.method() === 'PUT' && req.url().includes(`/api/objects/`) && req.url().includes(uuids[title])
+	return (req: Request) => req.method() === 'PUT' && req.url().includes('/objects/') && req.url().includes(uuids[title])
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -310,7 +310,8 @@ test.describe('saved views shown as a board or a calendar', () => {
 		await dragCard(page, title, 'todo')
 		const res = await write
 		expect(res.status()).toBeGreaterThanOrEqual(400)
-		const reason = String((await res.json().catch(() => ({}))).message ?? '')
+		const problem = await res.json().catch(() => ({}))
+		const reason = String(problem.detail ?? problem.error ?? problem.message ?? '')
 		expect(reason, 'the server names why').not.toBe('')
 
 		await expect(column(page, 'done').locator('.cn-object-kanban__card').filter({ hasText: title })).toHaveCount(1)

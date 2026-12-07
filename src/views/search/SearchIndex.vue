@@ -9,7 +9,7 @@ import {
 /**
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-across-registers-global-search
  */
-import { showSuccess } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcActionButton, NcActions, NcAppContent, NcButton } from '@nextcloud/vue'
 import { toRaw } from 'vue'
@@ -1166,13 +1166,11 @@ export default {
 		 *
 		 * @param {object} payload The `move-rejected` event payload.
 		 * @param {string} [payload.reason] The server's rejection reason.
-		 * @spec exclude UI plumbing — logs the rejection reason surfaced by the shared component; the guard itself is owned by object-lifecycle
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-drag-changes-status-via-the-guarded-write-path-req-view-kanban-03
 		 * @return {void}
 		 */
 		handleKanbanMoveRejected({ reason }) {
-			if (reason) {
-				console.warn('[SearchIndex] Kanban move rejected:', reason)
-			}
+			showError(reason || t('openregister', 'The move was rejected by the server.'))
 		},
 
 		/**
