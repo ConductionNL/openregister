@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Credential\CredentialShareGrantMigration;
+use OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -66,6 +66,8 @@ class CredentialSharesToGrantsCommand extends Command {
 	 * Define the command name, description and options.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'openregister:credentials:shares-to-grants')
@@ -123,15 +125,18 @@ class CredentialSharesToGrantsCommand extends Command {
 			}
 		}
 
+		$prefix = 'DRY RUN: ';
+		if ($apply === true) {
+			$prefix = '';
+		}
+
+		$counted = 'share entries';
+		if ($rollback === true) {
+			$counted = 'migrated grants';
+		}
+
 		$output->writeln(
-			sprintf(
-				'%s%d credentials, %d %s, %d failed.',
-				($apply === true ? '' : 'DRY RUN: '),
-				$tally['credentials'],
-				$tally['lines'],
-				($rollback === true ? 'migrated grants' : 'share entries'),
-				$tally['failed']
-			)
+			sprintf('%s%d credentials, %d %s, %d failed.', $prefix, $tally['credentials'], $tally['lines'], $counted, $tally['failed'])
 		);
 
 		$this->logger->info(

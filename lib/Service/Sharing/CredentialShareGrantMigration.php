@@ -18,7 +18,7 @@
  * from grants a person made by hand.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @package  OCA\OpenRegister\Service\Sharing
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -34,15 +34,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Service\Sharing;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
-use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
+use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Throwable;
@@ -54,6 +53,20 @@ use Throwable;
  */
 class CredentialShareGrantMigration {
 	/**
+	 * The broker's register slug (CredentialBrokerService::REGISTER), named here so Core does not reach up into Integrations.
+	 *
+	 * @var string
+	 */
+	public const REGISTER = 'credential-broker';
+
+	/**
+	 * The broker's credential schema slug (CredentialBrokerService::SCHEMA).
+	 *
+	 * @var string
+	 */
+	public const SCHEMA = 'brokeredcredential';
+
+	/**
 	 * The note on every grant this migration makes; the rollback revokes only grants carrying it.
 	 *
 	 * @var string
@@ -64,7 +77,7 @@ class CredentialShareGrantMigration {
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects  Reads the credential objects.
-	 * @param ObjectSharingService      $sharing  Lists, makes and revokes grants.
+	 * @param ObjectSharingServiceInterface $sharing  Lists, makes and revokes grants.
 	 * @param IUserSession              $session  Holds the account the migration acts as.
 	 * @param IUserManager              $users    Finds the owner's account.
 	 *
@@ -72,7 +85,7 @@ class CredentialShareGrantMigration {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly ObjectSharingService $sharing,
+		private readonly ObjectSharingServiceInterface $sharing,
 		private readonly IUserSession $session,
 		private readonly IUserManager $users,
 	) {
@@ -85,6 +98,8 @@ class CredentialShareGrantMigration {
 	 * is signed in: their session would otherwise be swapped mid-request.
 	 *
 	 * @return string The refusal, or ''.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function refusal(): string {
 		$signedIn = $this->session->getUser();
@@ -99,10 +114,12 @@ class CredentialShareGrantMigration {
 	 * Every brokered credential, read without RBAC or tenant filtering.
 	 *
 	 * @return ObjectEntity[] The credentials.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function credentials(): array {
 		$rows = $this->objects->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA),
 			filters: ['_limit' => false],
 			_rbac: false,
 			_multitenancy: false
@@ -126,6 +143,8 @@ class CredentialShareGrantMigration {
 	 * @param bool         $apply      Whether to write.
 	 *
 	 * @return array<int, array{principal: string, outcome: string}> One line per entry.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function migrate(ObjectEntity $credential, bool $apply): array {
 		$entries = (new SharePrincipalDeriver())->validEntries(
@@ -174,6 +193,8 @@ class CredentialShareGrantMigration {
 	 * @param bool         $apply      Whether to write.
 	 *
 	 * @return array<int, array{principal: string, outcome: string}> One line per grant it made.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function rollBack(ObjectEntity $credential, bool $apply): array {
 		$owner = (string)$credential->getOwner();
