@@ -75,6 +75,13 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	private array $pages = [];
 
 	/**
+	 * How many runs had been stored when each page was read.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $storedBeforePage = [];
+
+	/**
 	 * A run that fired on an object.
 	 *
 	 * @param string $uuid     The run uuid.
@@ -121,6 +128,7 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 					$limit = $listing->limit;
 					$offset = $listing->offset;
 					$this->pages[] = [$limit, $offset];
+					$this->storedBeforePage[] = count($this->stored);
 					$index = 0;
 					if ($limit > 0) {
 						$index = intdiv($offset, $limit);
@@ -241,6 +249,26 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 		$this->assertCount(501, $this->stored, 'the second page must be read too');
 		$this->assertSame([[500, 0], [500, 500]], $this->pages);
 	}//end testEveryPageIsSeededNotJustTheFirst()
+
+	/**
+	 * 🔴 A PAGE IS SEEDED BEFORE THE NEXT ONE IS READ.
+	 *
+	 * Collecting every page first held the whole `flow_runs` table in memory
+	 * and ran out of memory on a large instance before a single run was
+	 * seeded. The first page's 500 runs must be stored before page two is asked for.
+	 *
+	 * @return void
+	 */
+	public function testAPageIsSeededBeforeTheNextIsRead(): void {
+		$first = [];
+		for ($i = 0; $i < 500; $i++) {
+			$first[] = $this->aRun('run-' . $i, 'obj-' . $i);
+		}
+
+		$this->step([$first, [$this->aRun('run-500', 'obj-500')]])->run($this->upgradeOutput());
+
+		$this->assertSame([0, 500], $this->storedBeforePage, 'page one must be seeded before page two is read');
+	}//end testAPageIsSeededBeforeTheNextIsRead()
 
 	/**
 	 * 🔴 A RUN THAT CANNOT BE SEEDED IS REPORTED AND SKIPPED, NOT FATAL.
