@@ -1,0 +1,5 @@
+# ovf-p1 (cloud overflow lane, no own scope)
+- 2026-12-07T10:52:24Z OVERFLOW run start
+- 2026-12-07T10:52:24Z START OVERFLOW openregister/cloudevents-purge (Ruben 7 Dec decision) branch app-lane/ovf-p1/cloudevents-purge (lease overflow-openregister-cloudevents-purge-ovf-p1)
+- 2026-12-07T10:52:24Z found the purge already built (openconnector integriq:events:purge-recursion, dry run default); docs PR openregister#13860 notes it on both tasks; merge refused -> MERGE PLEASE queued. Remaining run steps are LOCALHOST + production.
+- 2026-12-07T10:52:24Z OVERFLOW run end: openregister#13860 open (MERGE PLEASE). openconnector push is refused for this session (Claude GitHub App not on that repo). Lease released.
