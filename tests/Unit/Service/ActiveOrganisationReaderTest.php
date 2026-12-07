@@ -76,6 +76,26 @@ class ActiveOrganisationReaderTest extends TestCase {
 	}//end testNoUsableOrganisationAnswersNull()
 
 	/**
+	 * Memberships come back as UUIDs, once each, without blank ones.
+	 *
+	 * @return void
+	 */
+	public function testAnswersEveryMembershipOnceWithoutBlanks(): void {
+		$service = $this->createMock(OrganisationServiceInterface::class);
+		$organisations = [];
+		foreach (['org-a', 'org-b', ' ', 'org-a'] as $uuid) {
+			$organisation = new Organisation();
+			$organisation->setUuid($uuid);
+			$organisations[] = $organisation;
+		}
+
+		$service->method('getUserOrganisations')->willReturn($organisations);
+
+		$reader = new ActiveOrganisationReader(organisationService: $service);
+		$this->assertSame(['org-a', 'org-b'], $reader->memberOrganisationUuids());
+	}//end testAnswersEveryMembershipOnceWithoutBlanks()
+
+	/**
 	 * The contract is implemented and bound, or the controller that types against it is a 500.
 	 *
 	 * @return void
