@@ -149,3 +149,4 @@
 - 2026-12-07T14:02:01Z START phpunit-stackiq-sbom-import-edges branch app-lane/cov-unit-1/phpunit-stackiq-sbom-import-edges
 - 2026-12-07T14:02:30Z MERGED stackiq#2532 phpunit-stackiq-sbom-import-edges: SbomImportService 100%, unit lines 98.72% -> 98.74% (38672/39165), .coverage-baseline 98.24
 - 2026-12-07T14:03:51Z START phpunit-stackiq-landscape-comparison-edges branch app-lane/cov-unit-1/phpunit-stackiq-landscape-comparison-edges
+- 2026-12-07T14:04:26Z MERGED stackiq#2534 phpunit-stackiq-landscape-comparison-edges: LandscapeComparisonService 100%, unit lines 98.74% -> 98.75% (38677/39165), .coverage-baseline 98.25
