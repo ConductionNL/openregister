@@ -8341,3 +8341,4 @@ MERGE PLEASE openregister#13644 (or-x13 run 7, unit-test-coverage, independent):
 - 2026-12-07T02:41:17Z MERGE PLEASE shillinq#3661 (integriq-4 overflow): n() lookup keys in bg is lt ro, stacked on #3660 <- #3659 <- #3658 (merging #3661 alone lands all four). Same local gates green. [skip ci]
 MERGE PLEASE openregister#13646 (or-x13 run 7, unit-test-coverage, independent): command tests only + tasks.md note; tests/Unit/Command 521 green, 4/4 mutations killed. 2026-12-07T02:41:17Z
 - 2026-12-07T02:41:58Z live-pipelinq-1: RELEASE PLEASE nextcloud-vue (development b74f1818: #3167 placement menu; pipelinq My work PR waits on it). [skip ci]
+- 2026-12-07T02:43:25Z coordinator RELEASE PLEASE nextcloud-vue (2026-12-07T02:41:58Z) handled: dispatched from the laptop [skip ci]
