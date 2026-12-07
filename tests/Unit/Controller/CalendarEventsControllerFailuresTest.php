@@ -50,10 +50,25 @@ use RuntimeException;
  */
 final class CalendarEventsControllerFailuresTest extends TestCase {
 
+	/**
+	 * The object's calendar links.
+	 *
+	 * @var CalendarLinkServiceInterface&MockObject
+	 */
 	private CalendarLinkServiceInterface&MockObject $links;
 
+	/**
+	 * The calendar event writer.
+	 *
+	 * @var ObjectCalendarEventsInterface&MockObject
+	 */
 	private ObjectCalendarEventsInterface&MockObject $events;
 
+	/**
+	 * Resolves the route's object.
+	 *
+	 * @var ObjectOperationsInterface&MockObject
+	 */
 	private ObjectOperationsInterface&MockObject $objects;
 
 	/**
