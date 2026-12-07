@@ -229,7 +229,7 @@ test.describe('a flow built on the canvas', () => {
 
 		const created = page.waitForResponse(
 			(response) => response.request().method() === 'POST'
-				&& new URL(response.url()).pathname.endsWith('/apps/openregister/api/flows'),
+				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(new URL(response.url()).pathname),
 			{ timeout: 15_000 },
 		)
 		await press(save)
@@ -253,7 +253,7 @@ test.describe('a flow built on the canvas', () => {
 		await press(page.getByRole('menuitem', { name: 'Enable', exact: true }).first())
 		const updated = page.waitForResponse(
 			(response) => ['PUT', 'PATCH'].includes(response.request().method())
-				&& new URL(response.url()).pathname.includes(`/apps/openregister/api/flows/${flowUuid}`),
+				&& /\/apps\/openregister\/api\/(v1\/)?flows\//.test(new URL(response.url()).pathname) && response.url().includes(flowUuid),
 			{ timeout: 15_000 },
 		)
 		await press(save)
