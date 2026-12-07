@@ -10617,12 +10617,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param Register|null $register Optional register for routing.
 	 * @param Schema|null $schema Optional schema for routing.
 	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
+	 * @param bool $deferAnnouncement Hold the created/updated event back until
+	 *                                announceDeferredInsert() is called.
 	 *
 	 * @return ObjectEntity Inserted entity.
 	 *
 	 * @throws Exception If insertion fails.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter after $entity must stay
+	 *                                             optional: the method overrides QBMapper::insert(Entity).
 	 */
-	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false, bool $deferAnnouncement = false): Entity {
+	public function insert(
+		Entity $entity,
+		?Register $register=null,
+		?Schema $schema=null,
+		bool $failIfExists=false,
+		bool $deferAnnouncement=false
+	): Entity {
 		if ($entity instanceof ObjectEntity === false) {
 			throw new Exception('Entity must be an instance of ObjectEntity');
 		}

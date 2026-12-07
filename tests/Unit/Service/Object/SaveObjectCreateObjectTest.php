@@ -295,12 +295,17 @@ final class SaveObjectCreateObjectTest extends TestCase {
 		});
 		$unified = $this->createMock(MagicMapper::class);
 		$unified->method('find')->willThrowException(new DoesNotExistException('none'));
-		$unified->method('insert')->willReturnCallback(function (ObjectEntity $entity, $register = null, $schema = null, bool $failIfExists = false): ObjectEntity {
-			$this->trace[] = ['insert', $entity->getRegister(), $entity->getSchema(), $entity->getFolder(), $entity->getOwner(), $failIfExists];
+		$unified->method('insert')->willReturnCallback(function (ObjectEntity $entity, $register = null, $schema = null, bool $failIfExists = false, bool $deferAnnouncement = false): ObjectEntity {
+			$this->trace[] = ['insert', $entity->getRegister(), $entity->getSchema(), $entity->getFolder(), $entity->getOwner(), $failIfExists, $deferAnnouncement];
 			$entity->setName('Saved name');
 			$entity->setOrganisation('org-9');
 			$entity->setImage('img.png');
 			return $entity;
+		});
+		// The created event is announced from here, so the trace shows whether the
+		// create's audit row is written before any listener can save this object.
+		$unified->method('announceDeferredInsert')->willReturnCallback(function (ObjectEntity $inserted): void {
+			$this->trace[] = ['announce', $inserted->getUuid()];
 		});
 		$unified->method('getLastWriteAction')->willReturn($case['action'] ?? 'insert');
 		$cache = $this->createMock(CacheHandler::class);
@@ -396,6 +401,48 @@ final class SaveObjectCreateObjectTest extends TestCase {
 			permissionHandler: $this->createMock(PermissionHandler::class),
 			folderManagementHandler: $folders
 		);
+	}
+
+	/**
+	 * The create's audit row is written BEFORE the created event is announced.
+	 *
+	 * A listener on that event may save the same object (an on-create flow step).
+	 * Announced first, its update row took a lower id than the create row and the
+	 * object's history opened with that update (buildiq REQ-BQRR-003). The
+	 * announcement also has to happen when the create fails on its way there, so
+	 * the rollback case asserts it too.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testTheAuditRowIsWrittenBeforeTheCreatedEventIsAnnounced(): void {
+		foreach (self::cases() as $name => $case) {
+			$trace = array_map(static fn (array $entry): string => (string)$entry[0], $this->runCreate($case)['trace']);
+			$announced = array_search('announce', $trace, true);
+			if ($announced === false) {
+				$this->assertSame('not persisted', $name, 'only a dry run announces nothing: ' . $name);
+				continue;
+			}
+
+			$audited = array_search('audit', $trace, true);
+			if ($audited !== false) {
+				$this->assertLessThan($announced, $audited, $name . ': the audit row must precede the announcement');
+			}
+
+			$this->assertSame(true, $this->insertDeferredAnnouncement($trace, $announced), $name . ': the insert deferred its announcement');
+		}
+	}
+
+	/**
+	 * Whether the insert in this trace asked the mapper to hold its announcement back.
+	 *
+	 * @param list<string> $trace     The trace's call names.
+	 * @param int          $announced Where the announcement sits in it.
+	 *
+	 * @return bool True when an insert ran before the announcement.
+	 */
+	private function insertDeferredAnnouncement(array $trace, int $announced): bool {
+		$inserted = array_search('insert', $trace, true);
+		return $inserted !== false && $inserted < $announced;
 	}
 
 	public function testTheFileStepWritesTheFileIdsBackIntoTheCallersData(): void {

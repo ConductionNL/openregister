@@ -52,7 +52,13 @@ interface MagicObjectWriterInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter after $entity must stay optional: the method
 	 *                                             overrides QBMapper::insert(Entity) and AbstractObjectMapper::insert().
 	 */
-	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false, bool $deferAnnouncement = false): Entity;
+	public function insert(
+		Entity $entity,
+		?Register $register = null,
+		?Schema $schema = null,
+		bool $failIfExists = false,
+		bool $deferAnnouncement = false
+	): Entity;
 
 	/**
 	 * Announce an insert made with $deferAnnouncement, once the caller is done with the row.
@@ -62,6 +68,8 @@ interface MagicObjectWriterInterface {
 	 * @param ObjectEntity $inserted The object the deferred insert returned.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function announceDeferredInsert(ObjectEntity $inserted): void;
 
