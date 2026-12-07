@@ -226,6 +226,17 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['count']);
 	}
 
+	public function testADateThatDoesNotExistIsRefusedNotRolledOver(): void {
+		// 31 February parses, with a warning, as 3 March; a sync from it would silently skip three days.
+		$this->params = ['deletedSince' => '2026-02-31'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('deletedSince', $response->getData()['parameter']);
+		$this->assertSame([], $this->calls['list']);
+	}
+
 	public function testAnUnknownSchemaOrRegisterIsNotFound(): void {
 		foreach ([['schema' => 'does-not-exist'], ['register' => 'nowhere']] as $params) {
 			$this->params = $params;
