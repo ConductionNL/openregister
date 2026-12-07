@@ -77,3 +77,4 @@ PHASE 1 BUILD
 - 2026-12-06T23:24:27Z MERGED by coordinator: nextcloud-vue#3146 (status fills take --color-element-* on NC 34). Still open, MERGE PLEASE: dossiq#8647.
 - 2026-12-06T23:25:13Z MERGED by coordinator: dossiq#8647 (TrashCanOutline registered; development vitest green again). Nothing of this run left open.
 - 2026-12-06T23:58:36Z run start (app-dossiq-5-20261206T2358). PHASE 1 BUILD
+- 2026-12-07T00:00:44Z dossiq scope re-read on development f0d064b3: unchanged (drains, releases, externals, other lanes). Overflow scan: openregister or-11/or-12 tails, integriq, pipelinq, humaniq, stackiq, buildiq/planninq/versioniq (none open) all blocked or external. START OVERFLOW dossiq/count-nouns pass 5 ('{count} sub-cases' badge, delegation import '{n} update'/'{n} skip' through n()) branch app-lane/dossiq-5/count-nouns-dossiq-5 (lease overflow-dossiq-count-nouns-word-forms-5)
