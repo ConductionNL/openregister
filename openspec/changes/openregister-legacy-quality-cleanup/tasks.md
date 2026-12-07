@@ -320,6 +320,9 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       delegates); PermissionHandler and MagicRbacHandler ask it directly.
       Then 143 -> 142: RelationAnnotationValidator::declarationOf and ::isReferenceProperty moved to the stateless
       RelationPropertyShape (the validator delegates); RelationTypeResolver's class-level StaticAccess suppression is gone.
+      Then (helper-keepiq-1, 7 Dec) 142 -> 140: FormsAppRows is an instance over the database its caller holds (status and
+      submissionCount are instance methods); FormsProvider and FormLinkService ask the rows they build from their own db, and
+      FormLinkService's class-level StaticAccess suppression is gone.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
