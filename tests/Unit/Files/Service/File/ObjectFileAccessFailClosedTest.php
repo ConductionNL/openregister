@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -76,8 +76,8 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 	/** @var ObjectOperationsInterface&MockObject */
 	private ObjectOperationsInterface $objects;
 
-	/** @var PermissionHandlerInterface&MockObject */
-	private PermissionHandlerInterface $permissions;
+	/** @var ObjectAccessInterface&MockObject */
+	private ObjectAccessInterface $permissions;
 
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemas;
@@ -87,7 +87,7 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects     = $this->createMock(ObjectOperationsInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 		$this->schemas     = $this->createMock(SchemaMapperInterface::class);
 		$this->access      = new ObjectFileAccess($this->objects, $this->permissions, $this->schemas);
 	}//end setUp()
@@ -234,8 +234,7 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 						&& $ask->userId === null
 						&& $ask->objectOwner === 'ann'
 						&& $ask->object === $object
-				),
-				true
+				)
 			)
 			->willReturn(true);
 

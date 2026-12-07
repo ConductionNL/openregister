@@ -612,8 +612,10 @@
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectAccessInterface.php",
   "lib/Kernel/Contracts/Core/ObjectArchivalMetadataInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAuditEntry.php",
+  "lib/Kernel/Contracts/Core/ObjectAuditRecorderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFileRecordsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFileRightsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFilesArchiveInterface.php",
@@ -1445,7 +1447,6 @@
   "lib/Service/Rbac/CrossOrganisationMarkerChange.php",
   "lib/Service/Rbac/DefinitionWriteRightsInterface.php",
   "lib/Service/Rbac/DepartmentMatrixCompiler.php",
-  "lib/Service/Rbac/DepartmentMatrixValidator.php",
   "lib/Service/Rbac/ExplicitReveal.php",
   "lib/Service/Rbac/ExplicitRevealMasks.php",
   "lib/Service/Rbac/ExplicitRevealTrailMasker.php",
@@ -1624,9 +1625,9 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4903,
+  "Compliance": 4911,
   "Configuration": 883,
-  "Core": 35507,
+  "Core": 35324,
   "Files": 1380,
   "Integrations": 18118,
   "Kernel": 10456,
@@ -2206,6 +2207,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12258,
- "total_loc": 538121,
- "violation_degree": 0.004
+ "total_loc": 538666,
+ "violation_degree": 0.0039
 }

@@ -32,10 +32,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Files\Db\NoteVersion;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Comments\IComment;
 use OCP\IUserManager;
@@ -69,7 +69,7 @@ class NoteVersionService {
 	 * Constructor.
 	 *
 	 * @param NoteVersionMapper $mapper      Reads and writes the version rows.
-	 * @param AuditTrailMapperInterface  $auditTrail  Writes the entry on the object.
+	 * @param ObjectAuditRecorderInterface $auditTrail Writes the entry on the object (Core's audit port).
 	 * @param IUserManager      $userManager Resolves display names for the version list.
 	 * @param LoggerInterface   $logger      Logger for the paths that must not lose the edit.
 	 *
@@ -77,7 +77,7 @@ class NoteVersionService {
 	 */
 	public function __construct(
 		private readonly NoteVersionMapper $mapper,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserManager $userManager,
 		private readonly LoggerInterface $logger,
 	) {
@@ -291,8 +291,8 @@ class NoteVersionService {
 	 */
 	private function writeEditEntry(ObjectEntity $object, array $context, string $action = self::AUDIT_ACTION): bool {
 		try {
-			$this->auditTrail->recordObjectEvent(
-				event: new ObjectAuditEvent(
+			$this->auditTrail->writeObjectEvent(
+				entry: new ObjectAuditEntry(
 					object: $object,
 					action: $action,
 					context: $context

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -48,7 +48,7 @@ final class TextExtractionServiceFactory {
 	 * @param SchemaMapperInterface    $schemaMapper         Mapper for schemas.
 	 * @param RegisterMapperInterface  $registerMapper       Mapper for registers.
 	 * @param EntityRecognitionHandler $entityHandler        Handler for entity recognition.
-	 * @param SettingsServiceInterface $settingsService      Settings service.
+	 * @param AppSettingsInterface     $settingsService      Settings service.
 	 * @param RiskLevelService         $riskLevelService     Risk level computation service.
 	 * @param EmlParser                $emlParser            EML message parser.
 	 * @param SpreadsheetExtractor     $spreadsheetExtractor Extractor for spreadsheet documents.
@@ -68,7 +68,7 @@ final class TextExtractionServiceFactory {
 		SchemaMapperInterface $schemaMapper,
 		RegisterMapperInterface $registerMapper,
 		EntityRecognitionHandler $entityHandler,
-		SettingsServiceInterface $settingsService,
+		AppSettingsInterface $settingsService,
 		RiskLevelService $riskLevelService,
 		EmlParser $emlParser,
 		SpreadsheetExtractor $spreadsheetExtractor,

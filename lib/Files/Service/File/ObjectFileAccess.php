@@ -26,11 +26,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -45,7 +43,7 @@ use Throwable;
  * Reading a file asks the object read rule, through the same
  * `ObjectService::find(_rbac: true)` an object read uses, so groups,
  * `user:<uid>`, the owner rule, conditions and organisation scope all apply.
- * Changing a file asks `PermissionHandlerInterface` for `update` on the object.
+ * Changing a file asks Core's `ObjectAccessInterface` for `update` on the object.
  *
  * Every unknown answers no. An object that cannot be found, a rule that
  * cannot be read and a lookup that throws all refuse.
@@ -74,12 +72,12 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface     $objectService     Reads objects under the caller's RBAC.
-	 * @param PermissionHandlerInterface $permissionHandler Decides the update rule on one object.
+	 * @param ObjectAccessInterface      $permissionHandler Decides the update rule on one object.
 	 * @param SchemaMapperInterface      $schemaMapper      Resolves the object's schema, which carries the rule.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly SchemaMapperInterface $schemaMapper,
 	) {
 	}//end __construct()
@@ -206,8 +204,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: 'update'))
 					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
+					->about(object: $object, register: null)
 			);
 		} catch (Throwable $e) {
 			return false;
@@ -329,7 +326,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return false;
 		}
 
-		$matrix = ($block[DepartmentMatrixCompiler::KEY] ?? null);
+		$matrix = ($block[ObjectAccessInterface::MATRIX_KEY] ?? null);
 		if (is_array($matrix) === false) {
 			return false;
 		}
@@ -364,7 +361,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return null;
 		}
 
-		if (is_string($matrix[DepartmentMatrixValidator::ROWS_FROM_KEY] ?? null) === true) {
+		if (is_string($matrix[ObjectAccessInterface::MATRIX_ROWS_FROM_KEY] ?? null) === true) {
 			return true;
 		}
 
@@ -429,8 +426,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $check->schema, action: $check->verb))
 					->askedBy(userId: null, objectOwner: $check->object->getOwner())
-					->about(object: $check->object, register: null),
-				_rbac: true
+					->about(object: $check->object, register: null)
 			);
 		} catch (Throwable $e) {
 			return false;

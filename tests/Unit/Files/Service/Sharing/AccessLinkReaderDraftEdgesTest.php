@@ -104,7 +104,8 @@ class AccessLinkReaderDraftEdgesTest extends TestCase {
 				drafts: $this->drafts
 			),
 			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end setUp()
 

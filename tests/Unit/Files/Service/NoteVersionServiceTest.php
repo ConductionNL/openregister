@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
-use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\Comments\IComment;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- PHPUnit fixture properties are named by their type.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Files\Db\NoteVersion;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -29,7 +29,7 @@ use RuntimeException;
  */
 class NoteVersionServiceTest extends TestCase {
 	private NoteVersionMapper&MockObject $mapper;
-	private AuditTrailMapper&MockObject $auditTrail;
+	private ObjectAuditRecorderInterface&MockObject $auditTrail;
 	private IUserManager&MockObject $userManager;
 	private LoggerInterface&MockObject $logger;
 	private NoteVersionService $service;
@@ -38,7 +38,7 @@ class NoteVersionServiceTest extends TestCase {
 		parent::setUp();
 
 		$this->mapper = $this->createMock(NoteVersionMapper::class);
-		$this->auditTrail = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrail = $this->createMock(ObjectAuditRecorderInterface::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -178,14 +178,13 @@ class NoteVersionServiceTest extends TestCase {
 
 		$context = null;
 		$this->auditTrail->expects($this->once())
-			->method('recordObjectEvent')
-			->willReturnCallback(AuditTrailEvents::positional(
-				function (ObjectEntity $written, string $action, array $ctx) use (&$context) {
-					$this->assertSame(NoteVersionService::AUDIT_ACTION, $action);
-					$context = $ctx;
-					return new \OCA\OpenRegister\Db\AuditTrail();
+			->method('writeObjectEvent')
+			->willReturnCallback(
+				function (ObjectAuditEntry $entry) use (&$context): void {
+					$this->assertSame(NoteVersionService::AUDIT_ACTION, $entry->action);
+					$context = $entry->context;
 				}
-			));
+			);
 
 		$this->assertTrue($this->service->auditEdit($object, ['id' => 9, 'versionCount' => 1]));
 
@@ -197,7 +196,7 @@ class NoteVersionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-uuid');
 
-		$this->auditTrail->method('recordObjectEvent')
+		$this->auditTrail->method('writeObjectEvent')
 			->willThrowException(new RuntimeException('trail unavailable'));
 		$this->logger->expects($this->once())->method('error');
 
