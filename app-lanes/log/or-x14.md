@@ -53,3 +53,4 @@
 - 2026-12-07T03:59:58Z CORRECTION: the TextSearchSql PR is openregister#13692 (not #13691). [skip ci]
 - 2026-12-07T04:03:36Z PR openregister#13693 (branch app-lane/or-x14/legacy-quality-phpmd-24, stacked on #13692): HarvestSourceRules, StaticAccess 200 -> 198, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
 - 2026-12-07T04:06:11Z PR openregister#13696 (branch app-lane/or-x14/legacy-quality-phpmd-25, stacked on #13693): ExampleSetViewIds, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
+- 2026-12-07T04:07:16Z PR openregister#13697 (branch app-lane/or-x14/legacy-quality-phpmd-26, stacked on #13696): OoxmlPartNames, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
