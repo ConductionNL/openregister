@@ -269,7 +269,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       the same split for BagAddressLookup's normalisers, which pushes BagBulkLoader to CouplingBetweenObjects 13.
       Then 208 -> 203: SchemaSlugRename's plan readers (isSlugRename, problems, slugOf) moved to the stateless
       SchemaSlugRenamePlan; the rename service's statics delegate. Next: SurveyRecords::placeIn would move to an instance
-      call but every caller test mocks SurveyRecords; TextSearchConfiguration's SQL builders have six callers.
+      call but every caller test mocks SurveyRecords.
+      Then 203 -> 200: TextSearchConfiguration's SQL builders (vector, metadataVector, metadataIndexSql, query) moved to
+      the stateless TextSearchSql with every caller (SearchIndexStore, MagicSearchHandler, MagicTableIndexer, the GIN
+      migration); three method-level StaticAccess suppressions dropped, and TextSearchConfiguration goes from 11 to 7
+      public methods (TooManyPublicMethods 28 -> 27).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
