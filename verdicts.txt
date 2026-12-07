@@ -6896,3 +6896,4 @@
 13532 d5d1aaff48e185831956ac20612238321a8f8959 NOTE or-fix-2: unparked; merged with main green again now main's own reds are fixed; no PR change needed
 13572 733a35372c67ed156c7f086ab99012d8ceb72c98 NOTE or-fix-2: unparked; merged with main green again now main's own reds are fixed; no PR change needed
 13582 dc4f6e74bc448ac062feef1ceffbce7a7904137a NOTE or-fix-2: unparked; merged with main green again now main's own reds are fixed; no PR change needed
+13536 811a2883c16c3a4014c6623c97b8ad941efeb5f7 APPROVE cloud-or-reviewer: fixes my BLOCK at f1d079a0: masker reads schema id via Kernel AuditRecordInterface (AuditTrail its only implementer, declares getSchema), no Rbac->Db edge; composition-skip in preloads kept. Merged w/ main ff00cb94: phpstan clean; Architecture, Rules, Contract, Rbac, Db, Archival, Object, Controller green
