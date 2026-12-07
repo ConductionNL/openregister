@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy
  */
 class EmailSenderTest extends TestCase {
 
@@ -47,7 +48,7 @@ class EmailSenderTest extends TestCase {
 	 */
 	private array $sent = [];
 
-	private function sender(RecordingMessage $message): EmailSender {
+	private function sender(RecordingMessage $message, ?\OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy $policy = null, ?IUserManager $users = null): EmailSender {
 		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createMessage')->willReturn($message);
 		$mailer->method('send')->willReturnCallback(
@@ -58,9 +59,10 @@ class EmailSenderTest extends TestCase {
 		);
 
 		return new EmailSender(
-			userManager: $this->createMock(IUserManager::class),
+			userManager: ($users ?? $this->createMock(IUserManager::class)),
 			mailer: $mailer,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			channelPolicy: $policy
 		);
 	}
 
@@ -125,6 +127,54 @@ class EmailSenderTest extends TestCase {
 
 	public function testSendMailToAnUnknownUserHasNoAddress(): void {
 		$outcome = $this->sender(new RecordingMessage())->sendMail(uid: 'ghost', content: new MailContent(subject: 'S', body: 'B'));
+
+		$this->assertSame(EmailSender::OUTCOME_NO_ADDRESS, $outcome);
+		$this->assertCount(0, $this->sent);
+	}
+
+	/**
+	 * The email channel's kill switch, read from app config.
+	 *
+	 * @param string|null $value The stored value; null for a config read that fails.
+	 *
+	 * @return \OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy
+	 */
+	private function policy(?string $value): \OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy {
+		$config = $this->createMock(\OCP\IAppConfig::class);
+		if ($value === null) {
+			$config->method('getValueString')->willThrowException(new \RuntimeException('config table locked'));
+		} else {
+			$config->method('getValueString')->with('openregister', 'notification_channel_email_enabled', 'true')->willReturn($value);
+		}
+
+		return new \OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy(appConfig: $config, logger: $this->createMock(LoggerInterface::class));
+	}
+
+	public function testTheKillSwitchStopsMailToUsersAndToAddresses(): void {
+		foreach (['false', '0'] as $value) {
+			$sender = $this->sender(new RecordingMessage(), $this->policy($value));
+
+			$this->assertSame(EmailSender::OUTCOME_KILL_SWITCH, $sender->sendMail(uid: 'piet', content: new MailContent(subject: 'S', body: 'B')));
+			$this->assertSame(EmailSender::OUTCOME_KILL_SWITCH, $sender->sendMailTo(new MailAddressee(address: 'piet@example.nl'), new MailContent(subject: 'S', body: 'B')));
+		}
+
+		$this->assertCount(0, $this->sent);
+	}
+
+	public function testAnUnreadableKillSwitchFailsOpen(): void {
+		$outcome = $this->sender(new RecordingMessage(), $this->policy(null))->sendMailTo(new MailAddressee(address: 'piet@example.nl'), new MailContent(subject: 'S', body: 'B'));
+
+		$this->assertSame(EmailSender::OUTCOME_DISPATCHED, $outcome);
+		$this->assertCount(1, $this->sent);
+	}
+
+	public function testAUserWithoutAnEmailAddressHasNoAddress(): void {
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getEMailAddress')->willReturn('');
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->with('piet')->willReturn($user);
+
+		$outcome = $this->sender(new RecordingMessage(), $this->policy('true'), $users)->sendMail(uid: 'piet', content: new MailContent(subject: 'S', body: 'B'));
 
 		$this->assertSame(EmailSender::OUTCOME_NO_ADDRESS, $outcome);
 		$this->assertCount(0, $this->sent);

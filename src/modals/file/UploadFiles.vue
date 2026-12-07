@@ -582,7 +582,7 @@ export default {
 		 */
 		async addAttachments(specificFile) {
 			if (!this.hasObjectContext()) {
-				this.error = 'Missing object context'
+				this.error = t('openregister', 'No object selected')
 				return
 			}
 			this.loading = true
