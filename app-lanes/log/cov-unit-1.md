@@ -102,3 +102,4 @@
 - 2026-12-07T12:51:15Z START phpunit-stackiq-decision-guard-shapes branch app-lane/cov-unit-1/phpunit-stackiq-decision-guard-shapes
 - 2026-12-07T12:51:45Z MERGED stackiq#2510 phpunit-stackiq-decision-guard-shapes: ArchitectureDecisionReviewGuard 100%, unit lines 97.91% -> 97.93% (38353/39165), .coverage-baseline 97.43
 - 2026-12-07T12:52:49Z START phpunit-stackiq-compliance-verification-failures branch app-lane/cov-unit-1/phpunit-stackiq-compliance-verification-failures
+- 2026-12-07T12:53:16Z MERGED stackiq#2511 phpunit-stackiq-compliance-verification-failures: ComplianceVerificationService 100%, unit lines 97.93% -> 97.94% (38359/39165), .coverage-baseline 97.44
