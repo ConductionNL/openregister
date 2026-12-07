@@ -6,7 +6,9 @@ status: done
 
 ## Purpose
 Anonymises PDF documents by rewriting their content streams in place rather than corrupting bytes via naive string replacement. Decodes the text-relevant PDF 1.7 filter set, resolves font encodings (including Identity-H composite fonts via ToUnicode CMaps), flattens kerning arrays, and replaces every variant of a detected entity with an identifiable `[<TYPE>: <id>]` placeholder while preserving table and layout structure and scrubbing metadata to a sentinel. A post-replacement validation gate re-extracts the output and discards it if any entity text survives; image-only PDFs defer to OCR and encrypted PDFs are rejected. The capability extends the existing anonymise endpoint with no new routes and no changes to the DOCX/ODT/text branches.
+
 ## Requirements
+
 ### Requirement: `DocumentProcessingHandler::anonymizeDocument` MUST handle PDF inputs without corrupting the output
 
 The dispatch in `anonymizeDocument` MUST route inputs with `application/pdf` MIME (or `.pdf` extension fallback) to a dedicated PDF replacement path. The output PDF MUST open cleanly in standard PDF readers (Adobe Acrobat, Firefox / Chromium built-in viewers, evince) without warnings or errors. The output MUST NOT be the result of `str_ireplace` on raw PDF bytes — that operation MUST be replaced for the PDF branch.
@@ -50,27 +52,30 @@ Visual-overlay-only approaches (paint a black rectangle over the text) are expli
 
 #### Scenario: Re-extraction of the output finds no entity text
 
-- **GIVEN** a substitution map containing `"Jan Jansen"`, `"Jansen"`, `"Jan"` (all variants of one entity, all mapped to `[PERSON: 7]`)
+- **GIVEN** a substitution map containing `"Jan Jansen"`, `"Jansen"`, `"Jan"` (all variants of one entity, all mapped to the scope-local placeholder `[PERSON: 1]`)
 - **AND** an input PDF where each variant appears at least once in the text layer
 - **WHEN** `anonymizeDocument` completes successfully
 - **THEN** re-extracting the output PDF via `smalot/pdfparser` returns text that contains NONE of the three variants
-- **AND** the extracted text DOES contain `[PERSON: 7]`
+- **AND** the extracted text DOES contain `[PERSON: 1]`
 
 ### Requirement: Replacement output MUST use identifiable placeholders, not pure redaction
 
 Hard constraint #2: replacements MUST take the form `[<TYPE>: <id>]` (the established convention from `entity-relation-grondslagen`). Pure black-bar redaction is ruled out. All variants of one logical entity MUST resolve to the same placeholder text (same id) — the substitution map already enforces this; this Requirement locks the invariant at the spec level so future maintainers don't break it for layout reasons.
 
+Both `<TYPE>` and `<id>` are whatever the upstream substitution map carries for the entity. As of `anonymisation-placeholder-id-scope`, `<id>` is a **scope-local sequence number** (per-document by default, per-dossier when opted in), NOT the global `openregister_entities.id`; and `<TYPE>` is a **localized label** in the acting user's language (e.g. `PERSOON` on a Dutch instance), NOT necessarily the English type. The PDF replacer is agnostic to how either is computed — it MUST faithfully emit the placeholder text supplied in the substitution map without re-deriving, re-numbering, or re-translating. Only the upstream map changes; the PDF replacement contract is unchanged beyond this clarification.
+
 #### Scenario: Placeholder format follows `[<TYPE>: <id>]`
 
-- **GIVEN** an entity with type `PERSON`, id `7`, and value `"Jan Jansen"`
+- **GIVEN** an entity with type `PERSON`, the scope-local id `1` in the substitution map, and value `"Jan Jansen"`
 - **WHEN** `anonymizeDocument` replaces this entity in a PDF
-- **THEN** every replacement instance in the output text reads `[PERSON: 7]` (case-sensitive, with a space after the colon)
+- **THEN** every replacement instance in the output text reads `[PERSON: 1]` (case-sensitive, with a space after the colon)
+- **AND** the replacer MUST emit exactly the id from the map — it MUST NOT substitute the global entity id
 
 #### Scenario: Variants of one entity share one placeholder
 
-- **GIVEN** entity id `7` with value `"Jan Jansen"`, variants `["Jansen", "Jan"]`
+- **GIVEN** an entity with scope-local id `1`, value `"Jan Jansen"`, variants `["Jansen", "Jan"]`
 - **WHEN** `anonymizeDocument` replaces these in a PDF containing all three
-- **THEN** every replacement (regardless of which variant matched) reads `[PERSON: 7]`
+- **THEN** every replacement (regardless of which variant matched) reads `[PERSON: 1]`
 - **AND** adjacent identical placeholders separated only by whitespace / dashes / underscores ARE collapsed to a single placeholder
 
 ### Requirement: Replacement injection MUST preserve original layout
@@ -238,4 +243,3 @@ The `composer.json` repository entry pointing at `ConductionNL/sapp` MUST be vis
 - **AND** the `ddn/sapp` constraint resolves to a commit-pinned dev-version of the fork branch
   carrying the chained filter / text-replacement work
 - **AND** the CHANGELOG entry documents the fork dependency + the upstream PR series tracking it
-
