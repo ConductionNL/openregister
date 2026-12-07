@@ -79,6 +79,10 @@ exports[`ObjectDetails requests golden starts from the store pages, or the first
   "livePendingKey": "",
   "liveUnwatch": null,
   "openTaskCount": null,
+  "openedTabs": {
+    "files": false,
+    "relations": false,
+  },
   "pagination": {
     "auditTrails": {
       "currentPage": 5,
