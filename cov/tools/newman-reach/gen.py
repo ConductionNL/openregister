@@ -12,8 +12,8 @@ SKIP_ADMIN_P={ # admin writes with side effects on a shared instance (settings, 
  'emailSync#saveSettings','store#publish','kccWerkplek#setAvailabilityAction','ticketAssign#assignOldest','settings#updateUserSettings'}
 SKIP_USER_P={'bookingLink#revoke','emailSync#trigger','settings#updateUserSettings','ticketAssign#assignOldest','kccWerkplek#setAvailabilityAction'}
 SKIP_ADMIN_L={'settings#load','settings#create','settings#update','settings#reimport','setup#saveConfig'}
-SKIP_ADMIN=SKIP_ADMIN_P if APPID=='pipelinq' else SKIP_ADMIN_L
-SKIP_USER=SKIP_USER_P if APPID=='pipelinq' else set()
+SKIP_ADMIN=SKIP_ADMIN_P if APPID=='pipelinq' else SKIP_ADMIN_L|set(filter(None,os.environ.get('SKIP_ADMIN','').split(',')))
+SKIP_USER=SKIP_USER_P if APPID=='pipelinq' else set(filter(None,os.environ.get('SKIP_USER','').split(',')))
 attrs=common.method_attrs()
 def snake2camel(n):
     c,m=n.split('#'); return re.sub(r'_(\w)',lambda x:x.group(1).upper(),c)+'#'+m
@@ -90,6 +90,7 @@ def setup_items(kind):
     t=[ocs('revoke the app password of the admin','DELETE','/ocs/v2.php/core/apppassword',basic('{{'+UV+'}}','{{admin_token}}'),None,["pm.test('the app password is revoked', function () {","    pm.response.to.have.status(200);","});"]),
        ocs('revoke the app password of the non-admin user','DELETE','/ocs/v2.php/core/apppassword',basic('{{reach_user}}','{{user_token}}'),None,["pm.test('the app password is revoked', function () {","    pm.response.to.have.status(200);","});"])]
     return s,t
+FIVE=set()
 def build(kind):
     rs=[x for x in common.routes() if (x['verb']=='GET')==(kind=='read')]
     folders=collections.OrderedDict(); stats=collections.Counter()
@@ -103,7 +104,7 @@ def build(kind):
             if who=='admin' and r['name'] in SKIP_ADMIN: stats['skip_admin']+=1; continue
             if who=='user' and r['name'] in SKIP_USER: continue
             obs=p[who]
-            if obs['status']>=500 and obs['status']!=503 or obs['status']<0: stats['skip5xx']+=1; print('5xx',k,who,file=sys.stderr); continue
+            if obs['status']>=500 and obs['status']!=503 or obs['status']<0: stats['skip5xx']+=1; FIVE.add(k); continue
             its.append(item(r,who,obs,p2.get(who),throttled))
         if its: folders.setdefault(ctrl,[]).extend(its); stats['routes']+=1
     s,t=setup_items(kind)
@@ -117,3 +118,4 @@ def build(kind):
     json.dump(col,open(out,'w'),indent='\t',ensure_ascii=False); open(out,'a').write('\n')
     print(kind,dict(stats),sum(len(v) for v in folders.values()),'requests')
 build('read'); build('write')
+json.dump(sorted(FIVE),open('/tmp/claude-0/sp/five-'+APPID+'.json','w'))

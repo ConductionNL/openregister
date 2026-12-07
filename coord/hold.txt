@@ -40,3 +40,4 @@ openregister#13795 landed inside the merged #13803 squash (2f79ad3f); now empty/
 openregister#13796 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
 openregister#13800 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
 openregister#13801 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
+.github#1033 held 2026-12-07T11:02:11Z: base main of the dot-named workflow repo; COORDINATOR-LANE section 1 allows base main only for nextcloud-vue and design-system, so a local session merges it (after integriq#4435, now merged) - cloud coordinator B
