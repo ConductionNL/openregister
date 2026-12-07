@@ -88,3 +88,4 @@
 - 2026-12-07T12:38:10Z START phpunit-stackiq-attestation-answer-failures branch app-lane/cov-unit-1/phpunit-stackiq-attestation-answer-failures
 - 2026-12-07T12:38:32Z MERGED stackiq#2502 phpunit-stackiq-attestation-answer-failures: AttestationAnswerService 100%, unit lines 97.72% -> 97.75% (38283/39165), .coverage-baseline 97.25
 - 2026-12-07T12:40:02Z START phpunit-stackiq-access-review-failures branch app-lane/cov-unit-1/phpunit-stackiq-access-review-failures
+- 2026-12-07T12:40:26Z MERGED stackiq#2503 phpunit-stackiq-access-review-failures: unit lines 97.75% -> 97.77% (38292/39165), .coverage-baseline 97.27
