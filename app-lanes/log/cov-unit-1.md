@@ -130,3 +130,4 @@
 - 2026-12-07T13:42:08Z MERGED stackiq#2522 phpunit-stackiq-portfolio-config: PortfolioReportService 11/12 open lines, unit lines 98.16% -> 98.19% (38457/39165), .coverage-baseline 97.69
 - 2026-12-07T13:43:24Z START phpunit-stackiq-itsm-xlsx-cells branch app-lane/cov-unit-1/phpunit-stackiq-itsm-xlsx-cells
 - 2026-12-07T13:43:48Z MERGED stackiq#2523 phpunit-stackiq-itsm-xlsx-cells: ItsmFileImportService 24 -> 12 open lines, unit lines 98.19% -> 98.22% (38469/39165), .coverage-baseline 97.72
+- 2026-12-07T13:45:56Z START phpunit-stackiq-settings-failure-edges branch app-lane/cov-unit-1/phpunit-stackiq-settings-failure-edges
