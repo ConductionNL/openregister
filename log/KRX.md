@@ -31,3 +31,4 @@ RUNNING 2026-12-07T12:18Z
 - 2026-12-07T12:36Z workspace-demo fix/kvk-movie-sanne-claims-move-case 2f3a28a9: movie.js claim() now logs the header's buttons and loading icons before/after, which path it took (header Oppakken / under Meer / neither), the claim POST status; act() logs a 'claim first' refusal and its POST status. No product change.
 MEASURING kvk run 47819141704 (same branch and pins as 47811857316; movie kvk, push=false): read the 'claim:' / 'header' / 'act' lines in the job log (artifacts download is blocked in cloud boxes) to see why the claim does not take.
 - 2026-12-07T12:36Z lease released; next event: run 47819141704 completing (~35 min).
+RUNNING 2026-12-07T12:40Z
