@@ -92,6 +92,13 @@ class SchemasControllerTest extends TestCase {
 	 */
 	private ?\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter $identityCounter = null;
 
+	/**
+	 * Whether the container fails to hand out the user session.
+	 *
+	 * @var bool
+	 */
+	private bool $sessionUnavailable = false;
+
 	private \OCA\OpenRegister\Service\SchemaDeletionService&MockObject $schemaDeletionService;
 
 	/**
@@ -160,6 +167,10 @@ class SchemasControllerTest extends TestCase {
 		$this->container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
 			function ($id) use ($userSession, $groupManager, $schemaDeletionService, $grantCeiling) {
+				if ($id === \OCP\IUserSession::class && $this->sessionUnavailable === true) {
+					throw new \RuntimeException('session service unavailable');
+				}
+
 				if ($id === \OCP\IUserSession::class) {
 					return $userSession;
 				}
@@ -365,6 +376,17 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(401, $result->getStatus());
 	}//end testShowAnonymousUnpublishedSchemaReturns401()
+
+	public function testShowWithoutASessionServiceFailsClosedAsAnonymous(): void {
+		// The session cannot be resolved: the caller is treated as anonymous, so a private schema is 401.
+		$this->sessionUnavailable = true;
+		$this->request->method('getParam')->willReturn([]);
+		$this->schemaMapper->method('find')->willReturn($this->createRealSchema(1, 'Private'));
+
+		$result = $this->controller->show(1);
+
+		$this->assertSame(401, $result->getStatus());
+	}//end testShowWithoutASessionServiceFailsClosedAsAnonymous()
 
 	public function testShowAnonymousPublishedSchemaReturns200(): void {
 		// Anonymous + schema with public read authorization → 200.
