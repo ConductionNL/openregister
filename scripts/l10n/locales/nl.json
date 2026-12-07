@@ -7,6 +7,7 @@
 		"30": "Numeric literal; identical in every locale.",
 		"AVG / Verwerkingsregister": "The source string is already Dutch: AVG is the Dutch name for the GDPR and Verwerkingsregister the statutory register. Translating it would produce the same text.",
 		"Account": "Established English loan in Dutch UI language; core nl keeps it.",
+		"Postcode": "Postcode is the Dutch word for the postal code (PostNL, BAG); the English key borrows it. or-x12 7 Dec 2026.",
 		"App": "Established English loan in Dutch; core nl renders it identically.",
 		"Avatar": "International term, unchanged in Dutch; Nextcloud core nl renders it identically.",
 		"Beschrijving": "The source string is already Dutch (Description).",
