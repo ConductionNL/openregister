@@ -1,0 +1,1 @@
+- 2026-12-07T15:47Z coordinator: lane PG created (LANE-PG.md). Its routine starts when the specs and boards are merged.
