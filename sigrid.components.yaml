@@ -2699,7 +2699,7 @@ components:
       - ".*/lib/BackgroundJob/Support/SyncDataServices[.]php"
       - ".*/lib/BackgroundJob/Support/WebhookDeliveryStores[.]php"
       - ".*/lib/Calendar/[^/]*"
-      - ".*/lib/Command/(BagLoadCommand|FederationShareRightsCommand|FederationSharesExpiringCommand|TablesSyncCommand|TimeReconcileCommand)[.]php"
+      - ".*/lib/Command/(BagLoadCommand|CredentialSharesToGrantsCommand|FederationShareRightsCommand|FederationSharesExpiringCommand|TablesSyncCommand|TimeReconcileCommand)[.]php"
       - ".*/lib/Contacts/[^/]*"
       - ".*/lib/Contacts/Support/[^/]*"
       - ".*/lib/ContextChat/[^/]*"
