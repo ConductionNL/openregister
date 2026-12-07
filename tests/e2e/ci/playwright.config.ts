@@ -131,6 +131,12 @@ export default defineConfig({
 		// a single test's `finally`. Its outbound GitHub call is stubbed with
 		// `page.route()`, so admitting it adds no external network dependency.
 		'spec-coverage/features-roadmap-surface.spec.ts',
+		// Admitted 2026-12-07. Delete dialogs that decide before they delete
+		// (entity-management-modals): the delete-schema usage check with an
+		// unused-schema control, and a refused application delete retried.
+		// Seeds and removes its own register, schemas, object and application
+		// in try/finally; one stubbed 500 on the first DELETE only.
+		'spec-coverage/entity-modals-delete-checks.spec.ts',
 		// Admitted 2026-12-07. A source's edit and delete modals
 		// (entity-management-modals). Each test seeds its own source over the
 		// API and afterAll removes them; the one refused save is a stubbed 500
