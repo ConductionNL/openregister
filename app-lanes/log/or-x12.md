@@ -173,3 +173,4 @@
 - 2026-12-07T05:20:36Z PR openregister#13751 (branch app-lane/or-x12/schema-l10n-credential-titles): 6 credential_broker titles x36; gates green. MERGE PLEASE. Run 14 open list now: #13733 #13736 #13738 #13744 #13747 #13748 #13750 #13751. Next run: retry these merges (merge main in first: every title PR touches all l10n/*.js at different sorted positions); credential_broker Title Case schema titles to sentence case. No lease held. [skip ci]
 - 2026-12-07T05:24:00Z MERGED openregister#13733 (coordinator). [skip ci]
 - 2026-12-07T05:24:11Z MERGED openregister#13736 (coordinator). [skip ci]
+- 2026-12-07T05:24:20Z MERGED openregister#13738 (coordinator). [skip ci]
