@@ -504,3 +504,4 @@
 2026-12-06T23:47:54Z LEASE-HELD prs=- main=6d7e7ca985 integrator-cloud (lease held by integrator-20261206T204805-c32c6704 until 03:19:28Z, renewed 23:19Z; this run took nothing)
 2026-12-06T23:56:02Z STALE prs=13378,13529,13537,13565 main=6d7e7ca985 integrator-cloud (trees dbf4638163 on 960b0b5d and bdbd4557be on 6d7e7ca9 both GREEN front=skip, inherited failure only, floor PASS; main moved to b502ec02 before merge each time; rebuilding)
 2026-12-07T00:04:51Z STALE prs=13529,13537,13565 main=b502ec0208 integrator-cloud (tree 29df2fe248 GREEN front=skip, inherited failure only, floor PASS, but main moved to a315052f before merge; 3rd GREEN-stale of this set (dbf4638163, bdbd4557be, 29df2fe248); #13378 now conflicts with main; MERGE PLEASE queued)
+2026-12-07T00:19:00Z LEASE-HELD prs=- main=a315052fab integrator-cloud (lease held by integrator-20261206T204805-c32c6704 until 03:19:28Z, last tree 00:04Z; this run took nothing)
