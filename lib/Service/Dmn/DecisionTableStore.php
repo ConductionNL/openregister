@@ -169,6 +169,30 @@ class DecisionTableStore {
 	}//end findReadable()
 
 	/**
+	 * Store a new table in the register, as the caller.
+	 *
+	 * The write applies the register's RBAC and multitenancy: who may author a
+	 * table is the register's call, as for a save through the object API.
+	 *
+	 * @param array<string, mixed> $table The table, already validated.
+	 *
+	 * @return string The new table's uuid.
+	 *
+	 * @throws \Exception When the register refuses the write (rights, validation).
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function createAsCaller(array $table): string {
+		$saved = $this->objects->createObject(
+			data: $table + ['@self' => ['register' => self::REGISTER, 'schema' => self::SCHEMA]],
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		return (string)$saved->getUuid();
+	}//end createAsCaller()
+
+	/**
 	 * Find the stored row by key first, then by uuid.
 	 *
 	 * @param string $reference The table's key or uuid.

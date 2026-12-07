@@ -1,8 +1,9 @@
 <?php
 
 /**
- * A stored decision table as a DMN 1.3 download
- * (`GET /api/decision-tables/{id}/dmn`).
+ * Stored decision tables as DMN 1.3: export
+ * (`GET /api/decision-tables/{id}/dmn`) and import
+ * (`POST /api/decision-tables/import/dmn`).
  *
  * A separate controller because a decision table is an object in the
  * `decision-tables` register, not a flow: who may read one is that register's
@@ -27,10 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use Exception;
 use JsonException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnExport;
+use OCA\OpenRegister\Service\Dmn\Interchange\DmnImport;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -51,11 +55,13 @@ class DecisionTableInterchangeController extends Controller {
 	 * @param IRequest           $request The request.
 	 * @param DecisionTableStore $tables  Finds the table with the caller's own read rights.
 	 * @param DmnExport          $export  Writes a table as DMN 1.3 XML.
+	 * @param DmnImport          $import  Reads DMN 1.3 XML into a table, or a report of what it refused.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly DecisionTableStore $tables,
 		private readonly DmnExport $export,
+		private readonly DmnImport $import,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -105,4 +111,104 @@ class DecisionTableInterchangeController extends Controller {
 
 		return new DataDownloadResponse($xml, $name . '.dmn', 'application/xml');
 	}//end exportDmn()
+
+	/**
+	 * A DMN 1.3 file as a new decision table, with the report of what it did.
+	 *
+	 * Body: `xml` (or a `file` upload, or the raw body) and, for a file with
+	 * more than one decision, `decision` (its id or name). Answers 201 with
+	 * the uuid, the table and the report; 422 with the report when anything
+	 * was refused (nothing is stored); 409 when a table the caller can read
+	 * already has the key; 403 when the register refuses the caller the write.
+	 * The report is returned in every case, so a refusal names what to fix.
+	 *
+	 * @return JSONResponse The created table and report, or the refusal.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Creates, reads nothing by id: the write goes
+	 * through the register's RBAC and multitenancy
+	 * (`DecisionTableStore::createAsCaller()`), and the duplicate check reads
+	 * only tables the caller can see.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	#[NoAdminRequired]
+	public function importDmn(): JSONResponse {
+		$result = $this->import->import(xml: $this->requestedXml(), decision: $this->decisionParam());
+		$report = $result['report'];
+		$table  = $result['table'];
+		if ($table === null) {
+			return new JSONResponse(['error' => 'The DMN file was not imported.', 'report' => $report], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		$clash = $this->clash(key: (string)($table['key'] ?? ''));
+		if ($clash !== null) {
+			return new JSONResponse(['error' => $clash, 'report' => $report], Http::STATUS_CONFLICT);
+		}
+
+		try {
+			$uuid = $this->tables->createAsCaller(table: $table);
+		} catch (NotAuthorizedException $denied) {
+			return new JSONResponse(['error' => $denied->getMessage(), 'report' => $report], Http::STATUS_FORBIDDEN);
+		} catch (Exception $refused) {
+			return new JSONResponse(['error' => $refused->getMessage(), 'report' => $report], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		return new JSONResponse(['uuid' => $uuid, 'table' => $table, 'report' => $report], Http::STATUS_CREATED);
+	}//end importDmn()
+
+	/**
+	 * Why the key is taken, when a table the caller can read already carries it.
+	 *
+	 * @param string $key The imported table's key.
+	 *
+	 * @return string|null The refusal, or null when the key is free.
+	 */
+	private function clash(string $key): ?string {
+		try {
+			$existing = $this->tables->findReadable(reference: $key);
+		} catch (UnexpectedValueException $ambiguous) {
+			$existing = [$ambiguous->getMessage()];
+		}
+
+		if ($existing === null) {
+			return null;
+		}
+
+		return sprintf('A decision table with the key "%s" already exists; change the decision id or update that table.', $key);
+	}//end clash()
+
+	/**
+	 * The DMN document: the `xml` parameter, else an uploaded `file`, else the raw body.
+	 *
+	 * @return string The XML, empty when there is none.
+	 */
+	private function requestedXml(): string {
+		$xml = $this->request->getParam('xml', '');
+		if (is_string($xml) === true && trim($xml) !== '') {
+			return $xml;
+		}
+
+		$upload = $this->request->getUploadedFile('file');
+		if (is_array($upload) === true && is_string($upload['tmp_name'] ?? null) === true && is_uploaded_file($upload['tmp_name']) === true) {
+			return (string)file_get_contents($upload['tmp_name']);
+		}
+
+		return (string)file_get_contents('php://input');
+	}//end requestedXml()
+
+	/**
+	 * The decision asked for, null when none was named.
+	 *
+	 * @return string|null The id or name.
+	 */
+	private function decisionParam(): ?string {
+		$decision = $this->request->getParam('decision');
+		if (is_string($decision) === false || trim($decision) === '') {
+			return null;
+		}
+
+		return $decision;
+	}//end decisionParam()
 }//end class

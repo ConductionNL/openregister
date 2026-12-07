@@ -16,7 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\DecisionTableInterchangeController;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnExport;
+use OCA\OpenRegister\Service\Dmn\Interchange\DmnImport;
 use OCA\OpenRegister\Tests\Unit\Service\Dmn\DecisionTableStoreTest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -30,16 +33,65 @@ use UnexpectedValueException;
 class DecisionTableInterchangeControllerTest extends TestCase {
 	private DecisionTableStore $tables;
 
+	/** @var array<string, mixed> */
+	private array $params = [];
+
 	protected function setUp(): void {
 		$this->tables = $this->createMock(DecisionTableStore::class);
 	}
 
 	private function controller(): DecisionTableInterchangeController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => $this->params[$key] ?? $default);
+
 		return new DecisionTableInterchangeController(
-			request: $this->createMock(IRequest::class),
+			request: $request,
 			tables: $this->tables,
-			export: new DmnExport()
+			export: new DmnExport(),
+			import: new DmnImport(validator: new DecisionTableValidator(), export: new DmnExport())
 		);
+	}
+
+	private function exported(): string {
+		return (new DmnExport())->export(table: DecisionTableStoreTest::shippingTable());
+	}
+
+	public function testAnImportedFileIsStoredAsTheCaller(): void {
+		$this->params = ['xml' => $this->exported()];
+		$this->tables->method('findReadable')->willReturn(null);
+		$this->tables->expects($this->once())->method('createAsCaller')->with(DecisionTableStoreTest::shippingTable())->willReturn('u-9');
+
+		$response = $this->controller()->importDmn();
+
+		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
+		self::assertSame('u-9', $response->getData()['uuid']);
+		self::assertSame(DecisionTableStoreTest::shippingTable(), $response->getData()['table']);
+	}
+
+	public function testARefusedFileStoresNothingAndReturnsTheReport(): void {
+		$this->params = ['xml' => str_replace('hitPolicy="FIRST"', 'hitPolicy="COLLECT" aggregation="SUM"', $this->exported())];
+		$this->tables->expects($this->never())->method('createAsCaller');
+
+		$response = $this->controller()->importDmn();
+
+		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		self::assertSame('decisionTable@aggregation', $response->getData()['report']->refusals()[0]['element']);
+	}
+
+	public function testAKeyThatIsTakenAnswers409(): void {
+		$this->params = ['xml' => $this->exported()];
+		$this->tables->method('findReadable')->with('parcel-carrier')->willReturn(DecisionTableStoreTest::shippingTable());
+		$this->tables->expects($this->never())->method('createAsCaller');
+
+		self::assertSame(Http::STATUS_CONFLICT, $this->controller()->importDmn()->getStatus());
+	}
+
+	public function testACallerTheRegisterRefusesAnswers403(): void {
+		$this->params = ['xml' => $this->exported()];
+		$this->tables->method('findReadable')->willReturn(null);
+		$this->tables->method('createAsCaller')->willThrowException(new NotAuthorizedException('no create right'));
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->importDmn()->getStatus());
 	}
 
 	public function testATableTheCallerCannotReadAnswers404(): void {
