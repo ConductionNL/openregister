@@ -21,10 +21,10 @@ exports[`vectorization modals DOM golden file: failing 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -85,10 +85,10 @@ exports[`vectorization modals DOM golden file: narrowed 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -153,10 +153,10 @@ exports[`vectorization modals DOM golden file: nothing to process 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -211,10 +211,10 @@ exports[`vectorization modals DOM golden file: open 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -269,10 +269,10 @@ exports[`vectorization modals DOM golden file: processing 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -336,10 +336,10 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -357,7 +357,7 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
         </div>
       </div>
       <h3>Processing limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
       <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
       <h3>View selection</h3>
       <div class="info-box">
@@ -409,10 +409,10 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -430,7 +430,7 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
         </div>
       </div>
       <h3>Processing limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
       <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
       <h3>View selection</h3>
       <div class="info-box">
@@ -476,10 +476,10 @@ exports[`vectorization modals DOM golden object: nothing to process 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -497,7 +497,7 @@ exports[`vectorization modals DOM golden object: nothing to process 1`] = `
         </div>
       </div>
       <h3>Processing limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
       <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
       <h3>View selection</h3>
       <div class="info-box">
@@ -533,10 +533,10 @@ exports[`vectorization modals DOM golden object: open 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -554,7 +554,7 @@ exports[`vectorization modals DOM golden object: open 1`] = `
         </div>
       </div>
       <h3>Processing limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
       <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
       <h3>View selection</h3>
       <div class="info-box">
@@ -600,10 +600,10 @@ exports[`vectorization modals DOM golden object: processing 1`] = `
       <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -621,7 +621,7 @@ exports[`vectorization modals DOM golden object: processing 1`] = `
         </div>
       </div>
       <h3>Processing limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
       <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
       <h3>View selection</h3>
       <div class="info-box">
