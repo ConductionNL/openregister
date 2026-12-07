@@ -5,3 +5,4 @@
 4. `APP=<appid> python3 gen.py auth.json probe x <dir>`; newman run both twice with --reporters json; `python3 observe.py obs.json run*.json`
 5. Review anomalies (500s, writes that succeed, auth holes), then `APP=<appid> python3 gen.py auth.json final obs.json <app>/tests/integration`
 6. Run with `check_perf_budget.py inject` at PERF_API_BUDGET_MS=300; add budget.json exceptions for setup calls (getapppassword, cloud/users).
+7. (run 4) `ALL=1` in reach.py / gen.py counts and generates every route, not only /api (thematiq's API lives under /settings, /app-menu). gen.py final leaves out calls that answered 5xx (except 503) and writes them to `.skipped-500.txt` in the output dir (move it out before committing); enum route requirements (`a|b`) take their first value.
