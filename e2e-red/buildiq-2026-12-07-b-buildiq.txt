@@ -5,6 +5,6 @@
 - tests/e2e/release-test-gate.spec.ts:458 the owner releases anyway with a reason :: release run stored without the override reason (null)
 - tests/e2e/schema-access-scopes-rbac.spec.ts:129 REQ-OBDSA-004 :: same cause as non-admin-access (rbac-editor not in rbac-editors); green after buildiq#2179
 - tests/e2e/schema-access-scopes-rbac.spec.ts:187 REQ-OBDSA-007 :: same cause as non-admin-access (rbac-editor not in rbac-editors); green after buildiq#2179
-- tests/e2e/schema-designer-registry-field.spec.ts:208 REQ-BQRF-001 :: stored property declaration differs by one key
-- tests/e2e/screen-override-drift.spec.ts:37 layout answer layers :: not looked at yet
+- tests/e2e/schema-designer-registry-field.spec.ts:208 REQ-BQRF-001 :: OPENREGISTER: POST/GET /api/schemas turns an empty object in a property ({"config": {}}) into [] (probe on OR main 8979f3cd); spec REQ-BQRF-001 says config {}. NOTE queued for OR lanes
+- tests/e2e/screen-override-drift.spec.ts:37 layout answer layers :: NOT RED: test.fail() expected failure (OR drops appliedLayers/withheld); the list reporter shows it as a cross
 - tests/e2e/iconUpload.spec.ts:226 + tests/e2e/spec-coverage/app-icon-management.spec.ts:213 :: SANDBOX: OR refuses uploads (503) without files_antivirus
