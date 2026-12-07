@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 /**
  * The vocabularies are read from the configuration only; a top-level spelling, as the
@@ -59,8 +60,8 @@ final class SchemaTopLevelVocabulariesTest extends TestCase {
 	public function testTopLevelKindsAndRolesAreKept(): void {
 		$schema = $this->schema(['partyKinds' => self::KINDS, 'linkRoles' => self::ROLES, 'configuration' => ['allowFiles' => true]]);
 
-		$this->assertSame(['person'], array_column($schema->getPartyKinds(), 'key'));
-		$this->assertSame(['aanvrager', 'gemachtigde'], array_column($schema->getLinkRoles(), 'key'));
+		$this->assertSame(['person'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'), 'key'));
+		$this->assertSame(['aanvrager', 'gemachtigde'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'), 'key'));
 		$this->assertSame(true, ($schema->getConfiguration()['allowFiles'] ?? null), 'the fold must not lose the rest of the configuration');
 	}//end testTopLevelKindsAndRolesAreKept()
 
@@ -79,6 +80,6 @@ final class SchemaTopLevelVocabulariesTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(['organisation'], array_column($schema->getPartyKinds(), 'key'));
+		$this->assertSame(['organisation'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'), 'key'));
 	}//end testAConfigurationEntryWins()
 }//end class
