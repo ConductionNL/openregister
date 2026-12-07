@@ -104,3 +104,4 @@
 - 2026-12-07T12:52:49Z START phpunit-stackiq-compliance-verification-failures branch app-lane/cov-unit-1/phpunit-stackiq-compliance-verification-failures
 - 2026-12-07T12:53:16Z MERGED stackiq#2511 phpunit-stackiq-compliance-verification-failures: ComplianceVerificationService 100%, unit lines 97.93% -> 97.94% (38359/39165), .coverage-baseline 97.44
 - 2026-12-07T12:54:24Z START phpunit-stackiq-usage-classification-shapes branch app-lane/cov-unit-1/phpunit-stackiq-usage-classification-shapes
+- 2026-12-07T12:54:48Z MERGED stackiq#2512 phpunit-stackiq-usage-classification-shapes: UsageClassificationService 100%, unit lines 97.94% -> 97.96% (38365/39165), .coverage-baseline 97.46
