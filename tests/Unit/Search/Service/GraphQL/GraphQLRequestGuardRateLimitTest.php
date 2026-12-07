@@ -42,7 +42,8 @@ final class GraphQLRequestGuardRateLimitTest extends TestCase {
 			$this->markTestSkipped('APCu is not enabled here (run with -d apc.enable_cli=1); GraphQLRequestGuardTest covers the path without it.');
 		}
 
-		apcu_clear_cache();
+		// Only the guard's own counters: other tests may keep their own APCu entries.
+		apcu_delete(new \APCUIterator('/^openregister_graphql_rate_/'));
 	}//end setUp()
 
 	/**
