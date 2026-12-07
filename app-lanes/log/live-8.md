@@ -20,3 +20,4 @@
 - 2026-12-07T01:27:35Z OVERFLOW checked: own scope unchanged (thematiq restricted sets/demo hosts, shillinq installs/Digipoort/Mollie/OECD, decidiq main-promotion, filinq anonymiser team; learniq wcag finished by dossiq-6 #3181)
 - 2026-12-07T01:27:35Z START OVERFLOW buildiq/schema-designer-field-types REQ-BQFT-003 user picker 'No results' (ovf-1 NOTE 01:15:27Z) branch app-lane/live-8/bqft-003-user-picker
 - 2026-12-07T01:48:22Z LIVE buildiq schema-designer-field-types.spec.ts 4/4 green (REQ-BQFT-003 user picker works on development 475a20b; ovf-1 NOTE retired); no open buildiq change to tick
+- 2026-12-07T02:04:18Z LIVE learniq post-merge regression after #3181 (development 62c265a, NC 34.0.6 + PG16, OR main af9713c4, ci-seed): lesson-video-captions 1/1, wcag-structure admin 190/190, wcag-judgement admin 190/190. own-conformance-record-passes-wcag-aa archived by #3181; learniq leaves only publish-and-sign 5.2 (removal one release later)
