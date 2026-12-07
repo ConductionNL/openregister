@@ -87,3 +87,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T03:59:30Z MERGED (coordinator) nextcloud-vue#3174 (with b74ab9de). larpinq follow-up: its nc-vue bump to the next -dev (NOTE stands).
 - 2026-12-07T04:00:28Z MERGED (coordinator) nextcloud-vue#3178. dossiq follow-up branch app-lane/ovf-1/complaint-category-colours waits on the next -dev (NOTE stands).
 - 2026-12-07T04:24:22Z MERGED (coordinator) openregister#13691 (main red DbalException::wrap fixed). Lease overflow-openregister-main-red-dbal-wrap released; no ovf-1 PRs or leases open.
+- 2026-12-07T04:34:39Z OVERFLOW run start (ovf-1)
