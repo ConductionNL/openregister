@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
@@ -42,9 +43,11 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Every public method of AuditTrailMapper. Callers depend on this interface, not on the class.
  *
- * It extends the Core port through which Core records an action on one object.
+ * It extends the Core port through which Core records an action on one object, and the Core port
+ * through which Core reads the audit history ({@see AuditHistoryInterface}), so the mapper bound
+ * to this interface answers both.
  */
-interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface {
 
 	/**
 	 * The most changes one slug backfill entry lists; the rest is in the log.
