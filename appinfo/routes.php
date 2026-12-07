@@ -983,6 +983,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // both are called by a browser that has a token to send.
         ['name' => 'flow#exportBpmn', 'url' => '/api/flows/{id}/bpmn',  'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#importBpmn', 'url' => '/api/flows/import/bpmn', 'verb' => 'POST'],
+        // DMN 1.3 interchange of stored decision tables (decision-table-dmn-interchange). Export reads and
+        // import writes with the caller's RBAC on the decision-tables register; no CSRF exemption.
+        ['name' => 'decisionTableInterchange#exportDmn', 'url' => '/api/decision-tables/{id}/dmn', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'decisionTableInterchange#importDmn', 'url' => '/api/decision-tables/import/dmn', 'verb' => 'POST'],
 
         // Direct node invocation (or-flow-run-node): run ONE named node of a
         // published flow against ONE subject, authorized against that

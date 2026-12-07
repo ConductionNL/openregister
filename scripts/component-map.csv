@@ -293,6 +293,7 @@ Controller/FederationController.php,393,Controller,Integrations,Integrations/Con
 Controller/FileExtractionController.php,382,Controller,Files,Files/Controller/FileExtractionController.php,0,,Files
 Controller/FileTextController.php,496,Controller,Files,Files/Controller/FileTextController.php,0,,Files
 Controller/FlowController.php,574,Controller,Flows,Flows/Controller/FlowController.php,0,,Processes
+Controller/DecisionTableInterchangeController.php,40,Controller,Flows,Flows/Controller/DecisionTableInterchangeController.php,0,,Processes
 Controller/FlowDryRunController.php,57,Controller,Flows,Flows/Controller/FlowDryRunController.php,0,,Processes
 Controller/FlowLinksController.php,103,Controller,Flows,Flows/Controller/FlowLinksController.php,0,,Integrations
 Controller/FlowNodeRunController.php,211,Controller,Flows,Flows/Controller/FlowNodeRunController.php,0,,Processes
@@ -5283,6 +5284,13 @@ Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
 Service/Dmn/UnaryTestValue.php,,Service,,,,,Kernel
 Service/Dmn/ResolvedInputs.php,,Service,,,,,Kernel
 Service/Dmn/RuleMatch.php,,Service,,,,,Kernel
+Service/Dmn/Interchange/DmnExport.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnImport.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnImportColumns.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnMappingReport.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
 Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel
