@@ -49,3 +49,4 @@ DONE
 - 2026-12-05T20:50:19Z OVERFLOW run start
 - 2026-12-05T20:54:56Z START OVERFLOW nextcloud-vue/integration-leaf-card (last task: adoption; verify planninq/shillinq/portaliq declare chrome card, then archive) branch app-lane/humaniq/integration-leaf-card
 - 2026-12-05T20:56:12Z MERGED OVERFLOW nextcloud-vue#3024 (44296ba4) ARCHIVE integration-leaf-card: adoption task found shipped (planninq, shillinq x3, portaliq declare chrome card; decidiq leaves draw their own card), main spec created, @spec repointed, CnDetailWidgetHostLeafCard 6/6. Lease released.
+- 2026-12-07T03:58:41Z helper-humaniq-1 START live e2e sweep of humaniq development 65d059fc (lease e2e-humaniq-live-sweep) [skip ci]
