@@ -1363,7 +1363,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 			$entity->setAuthorization($authorization);
 		}
 
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		if ($authorization === null) {
 			return;
