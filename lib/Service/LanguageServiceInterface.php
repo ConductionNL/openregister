@@ -87,6 +87,16 @@ interface LanguageServiceInterface extends RequestLanguagesInterface {
 	public function setRequestedLanguageSource(string $source): void;
 
 	/**
+	 * Where the preferred language came from: the query, the Accept-Language
+	 * header, or the negotiation default when the request named none.
+	 *
+	 * @return string One of `'query'`, `'header'`, `'default'`.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
+	 */
+	public function getRequestedLanguageSource(): string;
+
+	/**
 	 * Set whether all translations should be returned.
 	 *
 	 * @param bool $returnAll True to return all translation variants
