@@ -5532,3 +5532,4 @@ Kernel/Contracts/Core/ProblemDetailsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ViewAlertsInterface.php,,Kernel,,,,,Core
 Service/ApiVersion/ApiVersions.php,,Service,,,,,Core
 Service/View/ViewAlertDeclarations.php,,Service,,,,,Core
+Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
