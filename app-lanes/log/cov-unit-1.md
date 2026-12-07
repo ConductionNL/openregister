@@ -137,3 +137,4 @@
 - 2026-12-07T13:50:08Z START phpunit-stackiq-cmdb-service-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-service-edges
 - 2026-12-07T13:50:28Z MERGED stackiq#2526 phpunit-stackiq-cmdb-service-edges: CmdbExportImportService 46 -> 16 open lines, unit lines 98.33% -> 98.40% (38540/39165), .coverage-baseline 97.90
 - 2026-12-07T13:52:37Z START phpunit-stackiq-archimate-import-edges branch app-lane/cov-unit-1/phpunit-stackiq-archimate-import-edges
+- 2026-12-07T13:53:06Z MERGED stackiq#2527 phpunit-stackiq-archimate-import-edges: ArchiMateImportService 70 -> 53 open lines, unit lines 98.40% -> 98.48% (38568/39165), .coverage-baseline 97.98
