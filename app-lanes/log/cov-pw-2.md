@@ -48,3 +48,4 @@
 - 2026-12-07T14:52:39Z MERGED dossiq#8973 intake-log-names-the-case (3/3 live twice; gate-19 714 -> 713 of 6672: three false citations removed, two real on-page ones added). FIXED: the intake log never drew the case an entry opened; now an Open the case link.
 - 2026-12-07T15:03:09Z MERGED dossiq#8985 priority-card-e2e (2/2 live twice; gate-19 713 -> 715 of 6672)
 - 2026-12-07T15:06:42Z MERGED dossiq#8993 case-page-generic-cards (1/1 live twice; gate-19 715 -> 717 of 6672). RED: case-page::share, the Access card Share button opens the sidebar on Audit trail not Sharing (nextcloud-vue CnObjectSidebar re-settles on requestedTab when CnDetailPage republishes tabs; suspect tabs watcher settleOnTab(this.requestedTab) after requestedTab reset to null).
+- 2026-12-07T15:09:03Z MERGED dossiq#8998 case-access-links-card (1/1 live twice; gate-19 717 -> 718 of 6672)
