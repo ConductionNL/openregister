@@ -196,3 +196,6 @@
 - 2026-12-07T06:48:37Z RUN START or-x12 run 16. Open: openregister#13769..#13781 stack (MERGE PLEASE). Merge main into #13781, retry merge, then survey. [skip ci]
 - 2026-12-07T06:49:26Z MERGED openregister#13781 (own call; main merged in first, parity/test:l10n/browser-en/schema-l10n 515<=515 green). It contained #13769 #13771 #13772 #13774 #13777 #13778 #13779; those closed as landed via #13781. [skip ci]
 - 2026-12-07T06:49:46Z MERGED openregister#13781 (coordinator) = the whole schema-l10n stack: main has every key and the baseline at 515 (check:schema-l10n green). #13769 #13771 #13772 #13774 #13777 #13778 #13779 closed as superseded (content on main via #13781). MERGE PLEASE lines for them are done. Nothing open, no lease held. [skip ci]
+- 2026-12-07T06:50:05Z Survey of all 32 open OR changes on main 81b1c2a2: every one is external/instance-only (blocker lines in tasks.md), decided-blocked (functional-areas on ADR-119, or-flow-migrate-definitions on the dev instance's flows table, object-write purges on production rows) or leased (unit-test-coverage slices, legacy-quality-cleanup, fix-object-read-visibility-gate). Nothing startable in scope. [skip ci]
+DONE
+- 2026-12-07T06:50:05Z OVERFLOW run start (run 16): dossiq first per OVERFLOW.md. [skip ci]
