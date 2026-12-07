@@ -317,18 +317,81 @@ x.append(req('the deleted export is not listed', 'GET', X, status(200) + t('not 
 x.append(req('cleanup: remove the delivered files', 'DELETE', DAV, status(204)))
 x.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{export_dash_id}}', status(200, 204)))
 
+# ---- 14 widget catalogue and requests
+AC = A + '/api/admin/catalogue'
+def apps_has(var, present, who_label):
+    exp = 'include' if present else 'not.include'
+    return t(f"{'lists' if present else 'does not list'} the entry for {who_label}", f"pm.expect(pm.response.json().apps.map(a => a.uuid)).to.{exp}(pm.collectionVariables.get('{var}'));")
+c = []
+c.append(req('a catalogue entry with an ftp address -> 400', 'POST', AC,
+    status(400) + t('asks for http(s)', "pm.expect(pm.response.json().error).to.eql('Give a web address that starts with http:// or https://.');"),
+    body={'name': 'Newman wiki', 'linkType': 'url', 'linkValue': 'ftp://wiki.example.org'}))
+c.append(req('a catalogue entry with an app id that is not one -> 400', 'POST', AC,
+    status(400) + t('asks for an app id', "pm.expect(pm.response.json().error).to.eql('Give the id of a Nextcloud app.');"),
+    body={'name': 'Newman wiki', 'linkType': 'app', 'linkValue': 'not an app!'}))
+c.append(req('a catalogue entry as non-admin -> 403', 'POST', AC, ADMIN_ONLY, who=USER, body={'name': 'Newman wiki', 'linkType': 'url', 'linkValue': 'https://wiki.example.org'}))
+c.append(req('add a web app to the catalogue -> 201', 'POST', AC,
+    status(201) + t('stored', "const a = pm.response.json().app;", "pm.expect(a.name).to.eql('Newman wiki');",
+        "pm.expect(a.linkType).to.eql('url');", "pm.expect(a.linkValue).to.eql('https://wiki.example.org');", "pm.expect(a.targetGroups).to.eql([]);",
+        keep('cat_app', 'a.uuid')),
+    body={'name': 'Newman wiki', 'description': 'Team wiki', 'linkType': 'url', 'linkValue': 'https://wiki.example.org'}))
+c.append(req('every user sees it in the catalogue', 'GET', A + '/api/catalogue', status(200) + apps_has('cat_app', True, 'the user'), who=USER))
+c.append(req('limit it to the admin group', 'PUT', AC + '/{{cat_app}}',
+    status(200) + t('stored', "const a = pm.response.json().app;", "pm.expect(a.name).to.eql('Newman wiki 2');", "pm.expect(a.targetGroups).to.eql(['admin']);"),
+    body={'name': 'Newman wiki 2', 'linkType': 'url', 'linkValue': 'https://wiki.example.org', 'targetGroups': ['admin']}))
+c.append(req('a user outside the group no longer sees it', 'GET', A + '/api/catalogue', status(200) + apps_has('cat_app', False, 'the user'), who=USER))
+c.append(req('an admin still does', 'GET', A + '/api/catalogue', status(200) + apps_has('cat_app', True, 'the admin')))
+c.append(req('ask for an app without a name -> 400', 'POST', A + '/api/catalogue/requests',
+    status(400) + t('asks for the name', "pm.expect(pm.response.json().error).to.eql('Give the name of the app, at most 255 characters.');"), who=USER, body={'appName': ' '}))
+c.append(req('ask for an app anonymous -> 401', 'POST', A + '/api/catalogue/requests', status(401), who=None, body={'appName': 'Newman planner'}))
+c.append(req('the user asks for a planner -> 201 open', 'POST', A + '/api/catalogue/requests',
+    status(201) + t('open, by the user', "const r = pm.response.json().request;", "pm.expect(r.status).to.eql('open');",
+        "pm.expect(r.requestedBy).to.eql(pm.collectionVariables.get('reach_user'));", "pm.expect(r.purpose).to.eql('plan sprints');",
+        keep('cat_req', 'r.uuid')), who=USER, body={'appName': 'Newman planner', 'purpose': 'plan sprints'}))
+c.append(req('the admin sees the open request', 'GET', AC,
+    status(200) + t('listed open', "const r = pm.response.json().requests.find(x => x.uuid === pm.collectionVariables.get('cat_req'));",
+        "pm.expect(r, 'listed').to.be.an('object');", "pm.expect(r.status).to.eql('open');")))
+c.append(req('the catalogue admin view as non-admin -> 403', 'GET', AC, ADMIN_ONLY, who=USER))
+c.append(req('approve as non-admin -> 403', 'POST', AC + '/requests/{{cat_req}}/approve', ADMIN_ONLY, who=USER, body={'name': 'x', 'linkType': 'app', 'linkValue': 'deck'}))
+c.append(req('approve it as the Deck app -> a catalogue entry', 'POST', AC + '/requests/{{cat_req}}/approve',
+    status(200) + t('approved and linked to a new entry', "const b = pm.response.json();", "pm.expect(b.request.status).to.eql('approved');",
+        "pm.expect(b.request.decidedBy).to.eql(pm.collectionVariables.get('adminUser'));", "pm.expect(b.request.catalogueAppId).to.eql(b.app.id);",
+        "pm.expect(b.app.name).to.eql('Newman planner');", "pm.expect(b.app.linkType).to.eql('app');", "pm.expect(b.app.linkValue).to.eql('deck');",
+        keep('cat_app2', 'b.app.uuid')),
+    body={'name': 'Newman planner', 'linkType': 'app', 'linkValue': 'deck'}))
+c.append(req('the requester now sees the approved app', 'GET', A + '/api/catalogue', status(200) + apps_has('cat_app2', True, 'the user'), who=USER))
+c.append(req('decide the same request again -> 409', 'POST', AC + '/requests/{{cat_req}}/decline',
+    status(409) + t('already decided', "pm.expect(pm.response.json().code).to.eql('request_not_open');"), body={'note': 'too late'}))
+c.append(req('the user asks for something else', 'POST', A + '/api/catalogue/requests',
+    status(201) + t('open', "const r = pm.response.json().request;", "pm.expect(r.status).to.eql('open');", keep('cat_req2', 'r.uuid')),
+    who=USER, body={'appName': 'Newman spreadsheet', 'purpose': 'budgets'}))
+c.append(req('decline without a reason -> 400', 'POST', AC + '/requests/{{cat_req2}}/decline',
+    status(400) + t('asks why', "pm.expect(pm.response.json().error).to.eql('Say why the request is declined.');"), body={}))
+c.append(req('decline it with a reason', 'POST', AC + '/requests/{{cat_req2}}/decline',
+    status(200) + t('declined with the note, no entry', "const r = pm.response.json().request;", "pm.expect(r.status).to.eql('declined');",
+        "pm.expect(r.decisionNote).to.eql('Use the spreadsheet in Files');", "pm.expect(r.catalogueAppId).to.eql(null);"),
+    body={'note': 'Use the spreadsheet in Files'}))
+c.append(req('approve an unknown request -> 404', 'POST', AC + '/requests/{{missing_id}}/approve',
+    status(404) + t('Not found', "pm.expect(pm.response.json().error).to.eql('Not found');"), body={'name': 'x', 'linkType': 'app', 'linkValue': 'deck'}))
+c.append(req('remove the entry as non-admin -> 403', 'DELETE', AC + '/{{cat_app}}', ADMIN_ONLY, who=USER))
+c.append(req('remove the web app entry', 'DELETE', AC + '/{{cat_app}}', status(200) + t('deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")))
+c.append(req('remove the approved entry', 'DELETE', AC + '/{{cat_app2}}', status(200) + t('deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")))
+c.append(req('remove it again -> 404', 'DELETE', AC + '/{{cat_app}}', status(404)))
+c.append(req('the catalogue no longer holds either', 'GET', A + '/api/catalogue', status(200) + apps_has('cat_app', False, 'the admin') + apps_has('cat_app2', False, 'the admin')))
+
 VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
-        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id']
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2']
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
              'name': 'LaunchPad API: seeded success paths',
-             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
     'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
              {'name': '11 seeded: kiosk playlist', 'item': k},
              {'name': '12 seeded: per-user settings', 'item': s},
-             {'name': '13 seeded: scheduled export', 'item': x}, teardown],
+             {'name': '13 seeded: scheduled export', 'item': x},
+             {'name': '14 seeded: app catalogue and requests', 'item': c}, teardown],
 }
 out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
 json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
