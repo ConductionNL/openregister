@@ -8,5 +8,6 @@ hr-list-export.spec.ts:234 employee exports own expenses: OR ExportRightService 
 record-audit-history.spec.ts:144 changed IBAN: humaniq EmployeeGuardedFieldListener (REQ-ECR-002) refuses a direct IBAN PUT (422 'moet worden goedgekeurd'); the test must change it through an approved change request.
 self-service-mobile.spec.ts:111 REQ-MOB-001: NC core layout links the theming manifest ('Humaniq - Nextcloud') BEFORE humaniq's Mijn HR manifest; browsers use the first link, so Add to home screen offers the wrong app. Fix: ship img/manifest.json (core then links it) and retire the head listener's second link.
 standard-reports-and-builder.spec.ts:221 contracts ending this quarter: fixture searches on a contract 'title' the EmploymentContract schema does not have; list shows no row.
+  -> FIXED humaniq#1446 (6dbc0d03): fixture without title, list opened on ?employeeId=; :221 green on NC34+PG16. Same file :279 (manager Employee export) red on EXPORT_REFUSED export-right-missing, same policy as DECISION 04:54:40Z.
 hours-process.spec.ts:620 submit draft timesheet: no cn-lifecycle-action-submit on the admin's TimesheetDetail for a 2026-07 draft; not investigated.
 payroll-period-edge-cases.spec.ts:48 2026-P13 week 53: no payslip for EMP-0701 in 2026-P13; not investigated.
