@@ -369,4 +369,46 @@ class DuplicateControllerTest extends TestCase {
 		$this->assertStringNotContainsString('->merge(', $source);
 		$this->assertStringNotContainsString('previewMerge', $source);
 	}//end testControllerCanNeverMerge()
+
+	public function testANonPositiveLimitAndANegativeOffsetFallBackToTheFirstPageOfTwenty(): void {
+		$this->request->method('getParam')->willReturnMap(
+			[
+				['threshold', null, null],
+				['limit', 20, '0'],
+				['offset', 0, '-3'],
+			]
+		);
+		$pairs = [];
+		for ($i = 0; $i < 25; $i++) {
+			$pairs[] = ['objectA' => 'a'.$i, 'objectB' => 'b'.$i, 'score' => 0.9, 'matchedOn' => ['name']];
+		}
+
+		$this->duplicates->method('findDuplicates')->willReturn($pairs);
+
+		$body = $this->controller->index('reg', 'sch')->getData();
+
+		$this->assertSame(25, $body['total']);
+		$this->assertSame(array_slice($pairs, 0, 20), $body['items']);
+	}//end testANonPositiveLimitAndANegativeOffsetFallBackToTheFirstPageOfTwenty()
+
+	public function testNearDuplicatesWithoutTheScopeServiceIsUnavailable(): void {
+		$user = $this->createMock(\OCP\IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$controller = new DuplicateController(
+			$this->request,
+			new \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices(
+				$this->duplicates,
+				$this->dismissals,
+				$this->createMock(ObjectService::class),
+				new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $this->createMock(IGroupManager::class), $this->createMock(\Psr\Log\LoggerInterface::class))
+			)
+		);
+		$this->duplicates->expects($this->never())->method('findTextGroups');
+
+		$response = $controller->nearDuplicates();
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(['error' => 'Near-duplicate detection is not available'], $response->getData());
+	}//end testNearDuplicatesWithoutTheScopeServiceIsUnavailable()
 }//end class
