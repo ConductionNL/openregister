@@ -97,8 +97,10 @@ const {
 // old locale gets reviewed, and it becomes enforced from that moment.
 const COGNATES_ENFORCED = new Set(configuredLocales())
 
-// The old value a correction record quotes: "was 'X'", "was Croatian ('X')".
-const QUOTED_OLD_VALUE = /\bwas\b[^'\u2018"(]{0,80}\(?['\u2018"]([^'\u2019"]{3,})['\u2019"]/
+// The old value a correction record quotes: "was 'X'", "was Croatian ('X')", "Was `X`".
+// The quote must follow "was" in the same clause, or "nothing was wrong; corrected to
+// 'Y'" would read the NEW value as the old one.
+const QUOTED_OLD_VALUE = /\bwas\b[^'\u2018"`(.;:]{0,60}\(?['\u2018"`]([^'\u2019"`]{3,})['\u2019"`]/i
 
 function readJson(p) {
 	return JSON.parse(fs.readFileSync(p, 'utf8'))

@@ -2212,7 +2212,7 @@ OC.L10N.register(
     "Loading n8n configuration..." : "n8n-Konfiguratioun gëtt gelueden...",
     "Loading object count…" : "Unzuel un Objeten gëtt gelueden…",
     "Loading objects…" : "Objete gi gelueden…",
-    "Loading organisations..." : "Organisatioune gi gelueden…",
+    "Loading organisations..." : "Organisatioune gi gelueden...",
     "Loading permission matrix..." : "Berechtegungsmatrix gëtt gelueden...",
     "Loading preferences..." : "Astellunge gi gelueden...",
     "Loading RBAC settings..." : "RBAC-Astellunge gi gelueden...",
