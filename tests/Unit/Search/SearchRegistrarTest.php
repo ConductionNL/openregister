@@ -89,7 +89,9 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(26, $expected);
+		$this->assertCount(28, $expected);
+		$this->assertSame(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);
