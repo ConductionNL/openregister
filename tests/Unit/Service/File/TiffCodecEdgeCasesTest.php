@@ -60,7 +60,12 @@ final class TiffCodecEdgeCasesTest extends TestCase {
 
 			$data = '';
 			foreach ($values as $value) {
-				$data .= ($type === 3) ? pack('v', $value) : pack('V', $value);
+				$format = 'V';
+				if ($type === 3) {
+					$format = 'v';
+				}
+
+				$data .= pack($format, $value);
 			}
 
 			$head .= pack('vvV', $tag, $type, count($values));
@@ -123,11 +128,15 @@ final class TiffCodecEdgeCasesTest extends TestCase {
 				'TIFF tag 273 points past the end',
 			],
 			'no strip offsets' => [
-				"II*\x00" . pack('V', 8) . pack('v', 4) . pack('vvVV', 256, 4, 1, 2) . pack('vvVV', 257, 4, 1, 1) . pack('vvVV', 258, 3, 1, 8) . pack('vvVV', 262, 3, 1, 1) . pack('V', 0),
+				"II*\x00" . pack('V', 8) . pack('v', 4) . pack('vvVV', 256, 4, 1, 2) . pack('vvVV', 257, 4, 1, 1)
+					. pack('vvVV', 258, 3, 1, 8) . pack('vvVV', 262, 3, 1, 1) . pack('V', 0),
 				'strips are missing',
 			],
 			'fewer strips than the rows need' => [self::tiff(self::grey(2, 3, [278 => [1]]), "\x10\x20"), 'do not cover the page'],
-			'strip offsets and counts that differ in number' => [self::tiff(self::grey(2, 2, [278 => [1], 273 => [8, 9], 279 => [2]]), "\x10\x20\x30\x40"), 'do not cover the page'],
+			'strip offsets and counts that differ in number' => [
+				self::tiff(self::grey(2, 2, [278 => [1], 273 => [8, 9], 279 => [2]]), "\x10\x20\x30\x40"),
+				'do not cover the page',
+			],
 			'separate planes' => [self::tiff(self::grey(2, 1, [284 => [3, [2]]]), "\x10\x20"), 'planar or bit-reversed'],
 			'reversed fill order' => [self::tiff(self::grey(2, 1, [266 => [3, [2]]]), "\x10\x20"), 'planar or bit-reversed'],
 			'samples of mixed depth' => [
@@ -172,7 +181,7 @@ final class TiffCodecEdgeCasesTest extends TestCase {
 
 		$page = (new TiffCodec())->decode($tiff, 'extra.tif')[0];
 
-		$this->assertSame("\x01\x02\x03\x04", $page['pixels'], 'The third strip lies below the page and is not read, so its impossible byte count does not matter.');
+		$this->assertSame("\x01\x02\x03\x04", $page['pixels'], 'The third strip lies below the page and is not read.');
 	}//end testStripsBeyondThePageHeightAreIgnored()
 
 	public function testEightBitWhiteIsZeroGreyIsInverted(): void {
