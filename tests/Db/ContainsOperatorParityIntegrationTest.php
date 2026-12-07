@@ -463,6 +463,6 @@ class ContainsOperatorParityIntegrationTest extends TestCase {
 		$entity->setObject($objectData);
 		$entity->setOwner(self::FIXTURE_OWNER);
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		return $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 	}//end insertTestObject()
 }

@@ -64,6 +64,8 @@ interface HandoffServiceInterface {
 	 * @throws \Exception             Underlying write-path errors (surfaced after rollback).
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function execute(
 		string $register,

@@ -138,17 +138,19 @@ test.describe('mdm-frontend — navigation group', () => {
 
 		// #C added a fifth entry ("Merge operations") to the group.
 		const entries = [
-			{ label: 'Data quality', heading: /Data Quality/i },
-			{ label: 'Duplicate candidates', heading: /Duplicate Candidates/i },
+			{ label: 'Data quality', heading: /Data quality/i },
+			{ label: 'Duplicate candidates', heading: /Duplicate candidates/i },
 			{ label: 'Master entities', heading: /Master entities/i },
 			{ label: 'Queue / sync health', heading: /Queue \/ sync health/i },
-			{ label: 'Merge operations', heading: /Merge Operations/i },
+			{ label: 'Merge operations', heading: /Merge operations/i },
 		]
 
 		for (const entry of entries) {
+			// The group header carries the first entry's name too; the entry is
+			// the last match.
 			const link = nav
 				.getByRole('link', { name: entry.label, exact: true })
-				.first()
+				.last()
 			await expect(link).toBeVisible({ timeout: 10_000 })
 			await link.click()
 			await expect(

@@ -584,13 +584,22 @@ test.describe('detail-pages — seeded detail hosts render their own record', ()
 			const e = trackErrors(page)
 			await gotoPage(page, SchemaDetails((schema as SeededSchema).id))
 
-			// The tab strip is this component's own markup — three buttons, in
-			// this order, rendered by no other page in the app.
+			// The tab strip is this component's own markup, rendered by no other
+			// page in the app. An administrator also sees Changes.
 			const tabs = page.locator('.schemaTabNav button')
-			await expect(tabs).toHaveCount(3, { timeout: 15_000 })
-			await expect(tabs.nth(0)).toHaveText(/Dashboard/)
-			await expect(tabs.nth(1)).toHaveText(/Calendar/)
-			await expect(tabs.nth(2)).toHaveText(/Workflows/)
+			await expect(tabs).toHaveText(
+				[
+					/Dashboard/,
+					/Calendar/,
+					/Workflows/,
+					/Rules/,
+					/Rights/,
+					/Changes/,
+					/Indexes/,
+					/Migrations/,
+				],
+				{ timeout: 15_000 },
+			)
 
 			// The dashboard tab is active on arrival and owns these two cards.
 			await expect(
