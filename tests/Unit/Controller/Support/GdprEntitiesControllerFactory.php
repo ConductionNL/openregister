@@ -20,7 +20,7 @@ final class GdprEntitiesControllerFactory {
 	 *
 	 * @param IRequest $request Constructor argument.
 	 * @param GdprEntityMapper $entityMapper Constructor argument.
-	 * @param EntityRelationMapper $entityRelationMapper Constructor argument.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper Constructor argument.
 	 * @param IDBConnection $db Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
@@ -33,7 +33,7 @@ final class GdprEntitiesControllerFactory {
 	public static function args(
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Db\GdprEntityMapper $entityMapper,
-		\OCA\OpenRegister\Db\EntityRelationMapper $entityRelationMapper,
+		\OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper,
 		\OCP\IDBConnection $db,
 		\Psr\Log\LoggerInterface $logger,
 		\OCP\IUserSession $userSession,

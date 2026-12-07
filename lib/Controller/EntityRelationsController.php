@@ -53,7 +53,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
@@ -79,9 +79,9 @@ class EntityRelationsController extends Controller {
 	/**
 	 * Relation mapper.
 	 *
-	 * @var EntityRelationMapperInterface
+	 * @var EntityMentionDecisionsInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private readonly EntityMentionDecisionsInterface $entityRelationMapper;
 
 	/**
 	 * Session user accessor.
@@ -228,7 +228,11 @@ class EntityRelationsController extends Controller {
 	 */
 	private function findRelation(int $id): EntityRelation|JSONResponse {
 		try {
-			return $this->entityRelationMapper->find($id);
+			// The relation store's one implementation returns the stored row.
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $relation */
+			$relation = $this->entityRelationMapper->find($id);
+			return $relation;
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(
 				data: ['error' => 'not_found', 'id' => $id],

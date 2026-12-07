@@ -19,12 +19,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -77,7 +76,7 @@ class EntityRelationsControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;
 
-	private EntityRelationMapper&MockObject $mapper;
+	private EntityMentionDecisionsInterface&MockObject $mapper;
 
 	private IUserSession&MockObject $userSession;
 
@@ -101,7 +100,7 @@ class EntityRelationsControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->mapper = $this->createMock(EntityRelationMapper::class);
+		$this->mapper = $this->createMock(EntityMentionDecisionsInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
@@ -413,13 +412,7 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->mapper
 			->expects($this->once())
 			->method('updateDecisionMetadata')
-			->with(
-				$this->callback(
-					fn (DecisionMetadataEdit $edit): bool => $edit->relation === $relation
-						&& $edit->fields === ['bases' => ['uuid-a']]
-						&& $edit->actingUser === $this->user
-				)
-			)
+			->with($this->identicalTo($relation), ['bases' => ['uuid-a']], $this->identicalTo($this->user))
 			->willReturn($updatedRelation);
 
 		$controller = $this->makeController();

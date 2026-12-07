@@ -30,7 +30,7 @@ use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -62,7 +62,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 
 	private IRequest&MockObject $request;
 
-	private EntityRelationMapper&MockObject $relations;
+	private EntityMentionDecisionsInterface&MockObject $relations;
 
 	private IUserSession&MockObject $userSession;
 
@@ -82,7 +82,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->relations = $this->createMock(EntityRelationMapper::class);
+		$this->relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->permissions = $this->createMock(PermissionHandler::class);

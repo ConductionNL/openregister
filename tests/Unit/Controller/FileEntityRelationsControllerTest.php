@@ -17,7 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FileEntityRelationsController;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCP\Files\Folder;
@@ -40,15 +40,15 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	/**
 	 * The controller, with `jan` signed in, whose folder holds the given files.
 	 *
-	 * @param list<int>                     $readable   The file ids `jan` can open.
-	 * @param EntityRelationMapperInterface $relations  The relation store.
-	 * @param DecisionVisibilityInterface   $visibility The decision mask.
+	 * @param list<int>                       $readable   The file ids `jan` can open.
+	 * @param EntityMentionDecisionsInterface $relations  The relation store.
+	 * @param DecisionVisibilityInterface     $visibility The decision mask.
 	 *
 	 * @return FileEntityRelationsController
 	 */
 	private function controller(
 		array $readable,
-		EntityRelationMapperInterface $relations,
+		EntityMentionDecisionsInterface $relations,
 		DecisionVisibilityInterface $visibility
 	): FileEntityRelationsController {
 		$user = $this->createMock(IUser::class);
@@ -86,7 +86,7 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsThePresentedRelationsWithCounts(): void {
 		$stored = [new EntityRelation(), new EntityRelation(), new EntityRelation(), new EntityRelation()];
-		$relations = $this->createMock(EntityRelationMapperInterface::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->expects($this->once())->method('findByFileId')->with(31)->willReturn($stored);
 
 		$presented = [
@@ -112,7 +112,7 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderGets403(): void {
-		$relations = $this->createMock(EntityRelationMapperInterface::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->expects($this->never())->method('findByFileId');
 		$visibility = $this->createMock(DecisionVisibilityInterface::class);
 		$visibility->expects($this->never())->method('presentAll');
@@ -131,7 +131,7 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFileIdIs400(): void {
-		$relations = $this->createMock(EntityRelationMapperInterface::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->expects($this->never())->method('findByFileId');
 
 		$response = $this->controller(

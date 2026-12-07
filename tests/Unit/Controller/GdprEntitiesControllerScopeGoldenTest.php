@@ -9,7 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
 use OCA\OpenRegister\Controller\GdprEntitiesController;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
@@ -151,7 +151,7 @@ class GdprEntitiesControllerScopeGoldenTest extends TestCase {
 		$controller = GdprEntitiesControllerFactory::create(
 			$request,
 			$this->createMock(GdprEntityMapper::class),
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMock(EntityMentionDecisionsInterface::class),
 			$db,
 			$logger,
 			$userSession,

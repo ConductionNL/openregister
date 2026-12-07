@@ -24,6 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Listener\FrozenNodeWriteListener;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -483,4 +486,20 @@ class FrozenNodeWriteListenerTest extends TestCase {
 		$this->expectException(HintException::class);
 		$listener->handle(new BeforeNodeWrittenEvent($this->fileInObjectFolder()));
 	}//end testAMapperThatCannotBeBuiltRefusesTheWrite()
+
+	/**
+	 * The account name the listener reads from the Core file-account port is today's literal, and the Files
+	 * ownership handler inherits that same value instead of declaring its own.
+	 *
+	 * @return void
+	 */
+	public function testTheAppAccountNameComesFromTheFileAccountPort(): void {
+		$this->assertSame('openregister', FileAccountInterface::APP_USER);
+		$this->assertSame(FileAccountInterface::APP_USER, FileOwnershipHandlerInterface::APP_USER);
+		$this->assertSame(FileAccountInterface::APP_USER, FileOwnershipHandler::APP_USER);
+		$this->assertSame(
+			FileAccountInterface::class,
+			(new \ReflectionClassConstant(FileOwnershipHandlerInterface::class, 'APP_USER'))->getDeclaringClass()->getName()
+		);
+	}//end testTheAppAccountNameComesFromTheFileAccountPort()
 }//end class
