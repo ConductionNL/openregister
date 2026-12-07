@@ -11,3 +11,4 @@
 - 2026-12-07T08:57:36Z START phpunit-stackiq-application branch app-lane/cov-unit-1/phpunit-stackiq-application
 - 2026-12-07T08:58:23Z MERGED stackiq#2466 phpunit-stackiq-application: Application 4% -> 84%, unit lines 95.28% -> 95.47%, .coverage-baseline 94.97
 - 2026-12-07T09:00:37Z START phpunit-stackiq-contactpersoon branch app-lane/cov-unit-1/phpunit-stackiq-contactpersoon
+- 2026-12-07T09:01:19Z MERGED stackiq#2467 phpunit-stackiq-contactpersoon: unit lines 95.47% -> 95.59%, .coverage-baseline 95.09
