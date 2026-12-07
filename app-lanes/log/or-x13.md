@@ -81,3 +81,5 @@
 - 2026-12-07T03:36:13Z PR openregister#13674 (branch app-lane/or-x13/utc-notifications): lib/Notifications gaps 256 -> 189 measured over every test folder reaching it; 14/14 mutations killed. MERGE PLEASE. [skip ci]
 - 2026-12-07T03:38:58Z START OVERFLOW openregister/unit-test-coverage (lib/Repair tail) branch app-lane/or-x13/utc-repair-2 [skip ci]
 - 2026-12-07T03:38:58Z PR openregister#13676 (branch app-lane/or-x13/utc-repair-2): lib/Repair gaps 65 -> 55; 4/4 mutations killed. MERGE PLEASE. [skip ci]
+- 2026-12-07T03:41:07Z START OVERFLOW openregister/unit-test-coverage (lib/Middleware) branch app-lane/or-x13/utc-middleware [skip ci]
+- 2026-12-07T03:41:07Z PR openregister#13679 (branch app-lane/or-x13/utc-middleware): lib/Middleware gaps 15 -> 11; 3/3 mutations killed. MERGE PLEASE. Moved each PR's tasks.md line to its own anchor so the five merge together cleanly (checked). [skip ci]
