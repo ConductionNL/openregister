@@ -153,7 +153,7 @@ describe('ApiTokenConfiguration token tests', () => {
 	it.each([
 		[{ response: { data: { message: 'Bad credentials' } }, message: 'ignored' }, 'Bad credentials'],
 		[{ message: 'Network Error' }, 'Network Error'],
-		[{}, 'Unknown error'],
+		[{}, 't:Unknown error'],
 	])('reports a failing test with the most specific message from %j', async (error, message) => {
 		axios.post.mockRejectedValue(error)
 		const state = tokens()
