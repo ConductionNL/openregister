@@ -194,3 +194,5 @@
 - 2026-12-07T15:56:19Z MERGED keepiq#2060 phpunit-keepiq-rotation-policy-edges: RotationPolicyService 100% (+13 lines)
 - 2026-12-07T15:58:56Z MERGED keepiq#2061 phpunit-keepiq-secret-type-edges: SecretTypeService 100% (+11)
 - 2026-12-07T15:58:56Z MERGED keepiq#2062 phpunit-keepiq-recovery-key-edges: RecoveryKeyService 100% (+11)
+- 2026-12-07T16:02:16Z MERGED keepiq#2064 phpunit-keepiq-application-lifecycle-refusals: ApplicationLifecycleService 121/122 (+13)
+- 2026-12-07T16:02:16Z MERGED keepiq#2065 phpunit-keepiq-secret-request-policy-edges: SecretRequestPolicy 100% (+12)
