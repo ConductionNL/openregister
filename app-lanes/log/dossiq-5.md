@@ -124,3 +124,5 @@ PHASE 1 BUILD
 - 2026-12-07T02:10:00Z PR OVERFLOW dossiq/plural-forms-fi: dossiq#8693. MERGE PLEASE queued. Lease released. START OVERFLOW dossiq/plural-forms-ca branch app-lane/dossiq-5/plural-forms-ca (lease overflow-dossiq-plural-forms-ca)
 - 2026-12-07T02:10:53Z PR OVERFLOW dossiq/plural-forms-ca: dossiq#8694. MERGE PLEASE queued. Lease released.
 - 2026-12-07T02:11:09Z START OVERFLOW dossiq/plural-forms-el branch app-lane/dossiq-5/plural-forms-el (lease overflow-dossiq-plural-forms-el)
+- 2026-12-07T02:12:06Z PR OVERFLOW dossiq/plural-forms-el: dossiq#8695. MERGE PLEASE queued. Lease released.
+- 2026-12-07T02:12:18Z START OVERFLOW dossiq/plural-forms-hu branch app-lane/dossiq-5/plural-forms-hu (lease overflow-dossiq-plural-forms-hu)
