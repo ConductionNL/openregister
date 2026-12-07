@@ -79,3 +79,4 @@
 - 2026-12-07T17:57:48Z START dossiq grant-advances-stage branch app-lane/cov-pw-2/grant-advances-stage
 - 2026-12-07T17:58:12Z MERGED dossiq#9054 grant-advances-stage (case-page::a-granted-case-with-advances; 1/1 live green three times; gate-19 741 -> 742 of 6672)
 - 2026-12-07T18:02:21Z START dossiq case-type-declared-cards branch app-lane/cov-pw-2/case-type-declared-cards
+- 2026-12-07T18:02:46Z MERGED dossiq#9055 case-type-declared-cards (case-page::a-case-type-with-the-setting, sideCards and overviewCards; 1/1 live green twice; gate-19 742 -> 744 of 6672)
