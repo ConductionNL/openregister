@@ -20,3 +20,4 @@
 - 2026-12-07T09:08:09Z START phpunit-stackiq-contactpersoon-failures branch app-lane/cov-unit-1/phpunit-stackiq-bulk-user-info
 - 2026-12-07T09:08:34Z MERGED stackiq#2470 phpunit-stackiq-contactpersoon-failures: unit lines 95.87% -> 95.93%, .coverage-baseline 95.43
 - 2026-12-07T09:08:34Z RUN END (final) cov-unit-1 phpunit stackiq: 88.82% -> 95.93% (37593/39188), 10 PRs merged #2461-#2470, lease cov-phpunit-stackiq kept for the next run.
+- 2026-12-07T09:27:23Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T092706-5bf2ddcd), continuing from 95.93%
