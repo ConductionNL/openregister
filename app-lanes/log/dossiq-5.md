@@ -204,3 +204,5 @@ PHASE 1 BUILD
 - 2026-12-07T06:59:43Z dossiq#8782 MERGED (development merged in again, nl.json conflict resolved; l10n, manifest, vitest 27/27).
 - 2026-12-07T06:59:48Z dossiq#8782 MERGED (raise-rule + priority order/colour cards). DqCaseTypePriority done except the 4th urgency level (DECISION queued). All PRs of this run merged: #8776 #8781 #8782 #8783.
 - 2026-12-07T07:06:25Z START+PR OVERFLOW dossiq/case-search-governance-body (development red) branch app-lane/dossiq-5/case-search-governance-body: dossiq#8803. Own merge refused -> MERGE PLEASE queued.
+- 2026-12-07T07:09:59Z START OVERFLOW dossiq/role-type-in-use-count branch app-lane/dossiq-5/role-type-in-use-count (lease overflow-dossiq-role-type-in-use-count). nextcloud-vue#3203 (countFrom in CnObjectListWidget) PR, MERGE PLEASE queued.
+- 2026-12-07T07:11:07Z dossiq branch app-lane/dossiq-5/role-type-in-use-count pushed (Roltypen 'In gebruik' countFrom column over role.roleType=@row.id, vitest caseTypeStatusesTabBoard 11/11, manifest, l10n, spec scenario). PR after the first nextcloud-vue -dev carrying #3203: bump lockfile, vitest, PR, merge. Lease overflow-dossiq-role-type-in-use-count kept for it.
