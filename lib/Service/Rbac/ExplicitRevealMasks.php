@@ -48,7 +48,7 @@ final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicit(mixed $definition): bool {
-		return ExplicitReveal::isExplicit(definition: $definition);
+		return ExplicitRevealRules::isExplicit(definition: $definition);
 	}//end isExplicit()
 
 	/**
@@ -61,7 +61,7 @@ final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
-		return ExplicitReveal::explicitProperties(schema: $schema);
+		return ExplicitRevealRules::explicitProperties(schema: $schema);
 	}//end explicitProperties()
 
 	/**
@@ -75,7 +75,7 @@ final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskAll(?Schema $schema, array $object): array {
-		return ExplicitReveal::maskAll(schema: $schema, object: $object);
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
 	}//end maskAll()
 
 	/**
@@ -95,6 +95,6 @@ final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 			throw new InvalidArgumentException('Only a stored schema can be masked.');
 		}
 
-		return ExplicitReveal::maskAll(schema: $schema, object: $object);
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
 	}//end masked()
 }//end class

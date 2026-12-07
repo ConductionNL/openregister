@@ -19,10 +19,12 @@ use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetTestCase;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
+ * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
@@ -119,6 +121,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
  * @uses \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun
  */
 class ExampleSetViewsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
@@ -163,7 +167,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame(['alpha/zoek-lindelaan' => 'created'], $report['views']);
-		$view = $this->savedViews[ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')];
+		$view = $this->savedViews[ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan')];
 		$this->assertSame('esra.demir', $view->getOwner());
 		$this->assertTrue($view->getIsPublic());
 		$this->assertSame('Lindelaan', $view->getQuery()['search']);
@@ -199,7 +203,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 
 		$this->assertSame(
 			[['group' => 'demo-staff', 'mode' => 'read'], ['user' => 'sanne.devries', 'mode' => 'write']],
-			$this->savedViews[ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')]->getSharedWith()
+			$this->savedViews[ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan')]->getSharedWith()
 		);
 	}//end testAViewIsWrittenWithItsShares()
 
@@ -231,7 +235,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame(
-			'[{"id":"'.ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan').'","page":"Search","name":"Lindelaan"}]',
+			'[{"id":"'.ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan').'","page":"Search","name":"Lindelaan"}]',
 			$this->userValues['esra.demir']['alpha']['pref_cn_saved_view_menu']
 		);
 	}//end testAPreferenceQuotesAViewOfItsFragment()
@@ -293,8 +297,99 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 		$this->remover->remove(set: 'demo');
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame([ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')], array_keys($this->savedViews));
+		$this->assertSame([ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan')], array_keys($this->savedViews));
 	}//end testAViewKeepsItsUuidAcrossARemove()
+
+	/**
+	 * A view lands in its owner's active organisation, as a view the owner saved would, so the owner finds it (board
+	 * DqFilterInMenu: Pieter's "Termijn deze week" opens applied from his menu); a refresh and a remove reach it there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
+	 */
+	public function testAViewIsWrittenInItsOwnersOrganisation(): void {
+		$this->activeOrganisationOf['esra.demir'] = 'org-zuiddrecht';
+		$this->withViews([$this->savedSearch()]);
+		$plan = $this->catalogue->gather(set: 'demo');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan');
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame('org-zuiddrecht', $this->savedViews[$uuid]->getOrganisation());
+		$this->assertNull($this->viewActor, 'the installing context is back afterwards');
+
+		$this->withViews([['key' => 'zoek-lindelaan', 'data' => ['name' => 'Lindelaan en Parkweg'] + $this->savedSearch()['data']]]);
+		$refresh = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
+		$this->assertTrue($refresh['ok'], (string) json_encode($refresh));
+		$this->assertSame('Lindelaan en Parkweg', $this->savedViews[$uuid]->getName());
+
+		$removed = $this->remover->remove(set: 'demo');
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->savedViews);
+	}//end testAViewIsWrittenInItsOwnersOrganisation()
+
+	/**
+	 * A view an earlier install stamped with the installing context's organisation is written again in its owner's
+	 * on the next refresh, under the same uuid, so the links and menu entries that name it hold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
+	 */
+	public function testARefreshMovesAViewOfTheInstallingContextToItsOwnersOrganisation(): void {
+		$this->withViews([$this->savedSearch()]);
+		$plan = $this->catalogue->gather(set: 'demo');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan');
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame('org-default', $this->savedViews[$uuid]->getOrganisation());
+
+		$this->activeOrganisationOf['esra.demir'] = 'org-zuiddrecht';
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
+
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame([$uuid], array_keys($this->savedViews));
+		$this->assertSame('org-zuiddrecht', $this->savedViews[$uuid]->getOrganisation());
+		$this->assertSame(['operator' => 'gte', 'threshold' => 12], $this->savedViews[$uuid]->getAlert());
+	}//end testARefreshMovesAViewOfTheInstallingContextToItsOwnersOrganisation()
+
+	/**
+	 * A remove deletes a view an earlier install left in the installing context's organisation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-views-a-set-wrote
+	 */
+	public function testARemoveDeletesAViewLeftInTheInstallingContext(): void {
+		$this->withViews([$this->savedSearch()]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->activeOrganisationOf['esra.demir'] = 'org-zuiddrecht';
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->savedViews);
+	}//end testARemoveDeletesAViewLeftInTheInstallingContext()
+
+	/**
+	 * Where the set may not act as an account, a view is written in the current context, as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutActingAsTheViewStaysInTheCurrentContext(): void {
+		$this->viewsActAsOwner = false;
+		$this->activeOrganisationOf['esra.demir'] = 'org-zuiddrecht';
+		$this->withViews([$this->savedSearch()]);
+		$plan = $this->catalogue->gather(set: 'demo');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan');
+
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
+		$this->assertSame('org-default', $this->savedViews[$uuid]->getOrganisation());
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()))['ok']);
+		$this->assertSame([$uuid], array_keys($this->savedViews), 'a refresh does not write the view again');
+		$this->assertSame('org-default', $this->savedViews[$uuid]->getOrganisation());
+	}//end testWithoutActingAsTheViewStaysInTheCurrentContext()
 
 	public function testAViewThatDisappearedIsReportedMissing(): void {
 		$this->withViews([$this->savedSearch()]);

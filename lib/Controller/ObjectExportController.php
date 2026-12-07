@@ -552,7 +552,9 @@ class ObjectExportController extends Controller {
 			);
 		}
 
-		$refusal = $rightService->refusalFor(schema: $schema);
+		// The rows are read as the caller with RBAC (ExportService), so a
+		// row grant on read may export the rows it selects (REQ-EXP-003).
+		$refusal = $rightService->refusalForFilteredList(schema: $schema);
 		if ($refusal === null) {
 			return null;
 		}

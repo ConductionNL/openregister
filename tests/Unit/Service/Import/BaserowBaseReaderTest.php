@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Import\BaserowCells;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\BaseTable;
+use OCA\OpenRegister\Service\Import\BaseViewNames;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,7 @@ use ZipArchive;
 #[CoversClass(BaseSetReader::class)]
 #[UsesClass(BaseSet::class)]
 #[UsesClass(BaseTable::class)]
+#[UsesClass(BaseViewNames::class)]
 #[UsesClass(BaseColumn::class)]
 #[CoversClass(BaserowCells::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
@@ -82,8 +84,8 @@ final class BaserowBaseReaderTest extends TestCase {
 		$this->assertSame(['Alle taken', 'Per status'], $set->table('Taken')->views);
 		$this->assertSame([], $set->table('Projecten')->views);
 		$this->assertSame(['Alle taken', 'Per status'], $set->firstRows(limit: 1)->table('Taken')->views);
-		$this->assertSame(['A', 'B'], BaseTable::viewNames(views: [['name' => 'A'], ['title' => 'B'], ['name' => 'A'], ['name' => ''], 'x', ['name' => 'F', 'type' => 'FORM']]));
-		$this->assertSame([], BaseTable::viewNames(views: null));
+		$this->assertSame(['A', 'B'], BaseViewNames::of(views: [['name' => 'A'], ['title' => 'B'], ['name' => 'A'], ['name' => ''], 'x', ['name' => 'F', 'type' => 'FORM']]));
+		$this->assertSame([], BaseViewNames::of(views: null));
 	}
 
 	public function testComputedFieldsAreLeftOutAndNumbersAreNumbers(): void {
