@@ -3625,3 +3625,35 @@ launchpad#3698 coordinator merged cloud 2026-12-07T03:28:43Z 103b6176
 nextcloud-vue#3158 coordinator merged cloud 2026-12-07T03:28:43Z f6ea4f98
 openregister#13669 coordinator merged cloud 2026-12-07T03:28:43Z 7a09d85c
 openregister#13567 coordinator merged cloud 2026-12-07T03:28:54Z 3c540302
+sapp#13
+dossiq#8685
+dossiq#8687
+dossiq#8688
+dossiq#8689
+dossiq#8690
+dossiq#8691
+dossiq#8692
+dossiq#8682
+planninq#1497
+dossiq#8693
+dossiq#8694
+integriq#4420
+dossiq#8695
+portaliq#3918
+dossiq#8696
+dossiq#8697
+dossiq#8698
+dossiq#8700
+dossiq#8699
+learniq#3183
+dossiq#8701
+buildiq#2147
+dossiq#8702
+dossiq#8703
+learniq#3184
+keepiq#2047
+dossiq#8735
+dossiq#8738
+nextcloud-vue#3172
+stackiq#2460
+keepiq#2049

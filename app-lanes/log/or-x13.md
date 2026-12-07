@@ -78,3 +78,6 @@
 - 2026-12-07T03:25:01Z START OVERFLOW openregister/unit-test-coverage (controller tail) branch app-lane/or-x13/utc-pcov-controller-7 [skip ci]
 - 2026-12-07T03:25:01Z PR openregister#13670 (branch app-lane/or-x13/utc-pcov-controller-7): ChatStream shutdown commit/rollback (no test before), deletedSince rollover refused, audit clearAll/integrity admin-only, flow lifecycle step owner-only; Controller gaps 270 -> 247; 8/8 mutations killed. Own merge not attempted again after #13667's refusal -> MERGE PLEASE. [skip ci]
 - 2026-12-07T03:29:59Z START OVERFLOW openregister/unit-test-coverage (lib/Notifications: 256 statements no test executes, measured over every test folder that reaches it) branch app-lane/or-x13/utc-notifications [skip ci]
+- 2026-12-07T03:36:13Z PR openregister#13674 (branch app-lane/or-x13/utc-notifications): lib/Notifications gaps 256 -> 189 measured over every test folder reaching it; 14/14 mutations killed. MERGE PLEASE. [skip ci]
+- 2026-12-07T03:38:58Z START OVERFLOW openregister/unit-test-coverage (lib/Repair tail) branch app-lane/or-x13/utc-repair-2 [skip ci]
+- 2026-12-07T03:38:58Z PR openregister#13676 (branch app-lane/or-x13/utc-repair-2): lib/Repair gaps 65 -> 55; 4/4 mutations killed. MERGE PLEASE. [skip ci]
