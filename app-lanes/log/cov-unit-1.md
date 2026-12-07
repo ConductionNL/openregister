@@ -176,3 +176,4 @@
 - 2026-12-07T14:53:00Z START phpunit-stackiq-cmdb-upload-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-upload-edges
 - 2026-12-07T14:54:12Z MERGED stackiq#2547 phpunit-stackiq-cmdb-upload-edges: CmdbImportController 100%, .coverage-baseline 98.47
 - 2026-12-07T14:55:19Z START phpunit-stackiq-slug-tests-run branch app-lane/cov-unit-1/phpunit-stackiq-slug-tests-run
+- 2026-12-07T14:56:02Z MERGED stackiq#2548 phpunit-stackiq-slug-tests-run: 2 SearchSelection tests sat in a double's class and never ran; moved, .coverage-baseline 98.48
