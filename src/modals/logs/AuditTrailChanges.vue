@@ -29,7 +29,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 						{{
 							auditTrailStore.auditTrailItem.userName
 							|| auditTrailStore.auditTrailItem.user
-							|| 'Unknown User'
+							|| t('openregister', 'Unknown user')
 						}}
 					</span>
 				</div>

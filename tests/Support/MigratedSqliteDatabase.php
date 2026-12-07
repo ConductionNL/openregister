@@ -140,6 +140,8 @@ class MigratedSqliteDatabase {
 	 *
 	 * SQLite names only the column, so code that recognises a violation by its
 	 * index name behaves here as it does on those servers only after this call.
+	 * The exception is the server's own DbalException where it is loaded, so
+	 * getReason() also reports REASON_UNIQUE_CONSTRAINT_VIOLATION.
 	 *
 	 * @return void
 	 */
@@ -411,11 +413,13 @@ class MigratedSqliteDatabase {
 				throw $e;
 			}
 
-			throw new \OCP\DB\Exception(
-				'SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry for key \'' . $this->violatedIndex(message: $e->getMessage()) . '\'',
-				0,
-				$e
-			);
+			$message = 'SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry for key \'' . $this->violatedIndex(message: $e->getMessage()) . '\'';
+			// The server's own wrapper also answers getReason() with REASON_UNIQUE_CONSTRAINT_VIOLATION.
+			if (class_exists(\OC\DB\Exceptions\DbalException::class) === true) {
+				throw \OC\DB\Exceptions\DbalException::wrap($e, $message);
+			}
+
+			throw new \OCP\DB\Exception($message, 0, $e);
 		}//end try
 	}//end executeStatement()
 

@@ -349,7 +349,7 @@ export default {
 					})
 					.catch((error) => {
 						console.error('Error loading Nextcloud groups:', error)
-						this.error = 'Failed to load Nextcloud groups'
+						this.error = t('openregister', 'Failed to load Nextcloud groups')
 						this.loadingGroups = false
 					})
 			}
@@ -531,7 +531,7 @@ export default {
 		refusedBlankName() {
 			// Validate required fields
 			if (!this.applicationItem.name.trim()) {
-				this.error = 'Application name is required'
+				this.error = t('openregister', 'Application name is required')
 				this.loading = false
 				return true
 			}
@@ -566,7 +566,7 @@ export default {
 		showSaveFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while saving the application'
+				error.message || t('openregister', 'An error occurred while saving the application')
 		},
 
 		/**
