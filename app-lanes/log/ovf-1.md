@@ -90,3 +90,5 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T04:34:39Z OVERFLOW run start (ovf-1)
 - 2026-12-07T04:46:37Z START OVERFLOW dossiq/zgw-lens-keys (coordinator DECISION 04:26Z on live-dossiq-1's ZGW OAS cluster 3, unowned) branch app-lane/ovf-1/zgw-lens-keys (lease overflow-dossiq-zgw-lens-keys)
 - 2026-12-07T04:46:37Z PR OVERFLOW dossiq#8753 (zaakobject PATCH drops the caseObject lenses; unit Zgw 451 green, new test red without the fix; own merge refused, MERGE PLEASE queued)
+- 2026-12-07T04:49:49Z OVERFLOW run end (ovf-1): dossiq#8753 open (ZGW zaakobject PATCH drops caseObject lenses, cluster 3; own merge refused, MERGE PLEASE queued; lease overflow-dossiq-zgw-lens-keys kept until it lands). Looked at cluster (1) deadline echo: no change. OR already accepts an unchanged echo, so VNG sends a different date; NOTE queued for live-dossiq-1's log. Clusters (5) concept mapping still free.
+- 2026-12-07T04:53:48Z MERGED (coordinator) dossiq#8753 (ZGW zaakobject PATCH drops caseObject lenses). Lease overflow-dossiq-zgw-lens-keys released; no ovf-1 PRs or leases open.

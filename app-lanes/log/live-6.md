@@ -102,3 +102,8 @@
 - 2026-12-07T04:40:28Z MERGED openregister#13721: trash rows hydrated in full (deletionWindow was null on every row), a read of a deleted object answers OBJECT_DELETED with its window (DoesNotExist path skipped absentObject); delete-window 1 failed + 6 not run -> 7/7
 - 2026-12-07T04:40:28Z NOTE queued: repeating-groups @notSupplied not persisted (needs a _not_supplied metadata column), rules-engine unevaluable calculation (DECISION)
 - 2026-12-07T04:46:44Z MERGED openregister#13724: dashboard KPI cards polled, range waits on /api/v1/dashboard/panels; dashboard 2 red -> 2/2
+- 2026-12-07T04:47:49Z MERGED openregister#13725: gallery-view accepts /api/v1/views and /api/v1/objects cover URL; 1 failed -> 1/1
+- 2026-12-07T04:49:17Z MERGED openregister#13726: audit-trail-page waits for the versioned list request carrying schema and register; 1 failed + 2 not run -> 3/3
+- 2026-12-07T04:53:30Z MERGED openregister#13730: computed-values-authored opens Actions menu, checks switch input, finds text areas; 1 failed + 1 not run -> 4/4
+- 2026-12-07T04:56:02Z MERGED openregister#13734: ChunkRelationCarryOver compared json bases with IN (PostgreSQL json = json error), every re-extraction/reindex failed on PG; index-reconciliation 3/3 failed -> 2/2
+- 2026-12-07T04:57:19Z MERGED openregister#13735: audit-shipping seeds and reads a record under the bound purpose; 1 failed -> 9/9
