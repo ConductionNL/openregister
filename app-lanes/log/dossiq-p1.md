@@ -14,3 +14,4 @@ DONE
 - 2026-12-07T12:24:57Z OVERFLOW run start
 - 2026-12-07T12:24:57Z TAKEOVER stale lease overflow-dossiq-case-appointments-for-the-resident from live-thematiq-1-20261207T073631-c930071f (silent since 07:37Z, expired 11:37Z)
 - 2026-12-07T12:24:57Z START OVERFLOW dossiq/case-appointments-for-the-resident (all 5 tasks ticked: archive) branch app-lane/dossiq-p1/case-appointments-for-the-resident
+- 2026-12-07T12:25:44Z PR dossiq#8902 OVERFLOW case-appointments-for-the-resident archived (spec synced, citations repointed). Merge refused: MERGE PLEASE queued.
