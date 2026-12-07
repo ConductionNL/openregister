@@ -6847,3 +6847,4 @@
 12205 50d60aed9eb86b97ec5f7a1b184266123a238e0a OBSOLETE helper-portaliq-3: change already archived on main (2026-12-05-object-file-added-event), spec lines all on main; commented, left open
 13592 dbec773911c32720f66e6612e96a4c6de39d16a5 REVERIFY or-fix-2: merged main af9713c4 (clean); fixed the 10 reds: main's DeepLinkRegistryServiceTest and AnnotationNotifierLinkTest stub getIdToSlugMap (via a slugMap helper) instead of findAll; phpstan clean, Architecture/BackgroundJob/Notification/Archival green, Service and Db reds identical to plain main; review needed
 12195 246e24912ccadf5e13f718582273079a1c30ec17 OBSOLETE helper-portaliq-3: change archived on main (2026-12-05-dashboard-live-updates), PR edits the unarchived tasks.md; commented, left open
+12155 f130335434da8e994e5c894a4135f079c0973ebb OBSOLETE helper-portaliq-3: change archived on main (2026-12-05-or-mcp-registration-event), PR edits the unarchived tasks.md; commented, left open
