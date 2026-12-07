@@ -94,3 +94,4 @@ DONE
 - 2026-12-07T06:13:48Z MERGED OVERFLOW openregister#13732 (merged by the coordinator): unit-test-coverage fourth lib/Service pass. Its lease is released. Still open: openregister#13773 (MERGE PLEASE), lease ...service-statements-5-dossiq-6 held 240.
 - 2026-12-07T06:23:48Z MERGED OVERFLOW openregister#13773 (merged by the coordinator): unit-test-coverage fifth lib/Service pass. Lease released; no PRs open, no leases held by this lane.
 - 2026-12-07T06:42:31Z OVERFLOW run start (dossiq-6).
+- 2026-12-07T06:43:30Z START OVERFLOW openregister/unit-test-coverage (sixth lib/Service statement-level pass: BpmnSchemaValidator, FlowRunService, MergeService) branch app-lane/dossiq-6/unit-test-coverage-service-statements-6 (lease overflow-openregister-unit-test-coverage-service-statements-6-dossiq-6)
