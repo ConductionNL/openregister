@@ -232,6 +232,11 @@ final class DmnExport {
 			return '-';
 		}
 
+		// The evaluator's set `in ("NL", "BE")` is a DMN list of values: `"NL", "BE"`.
+		if (preg_match('/^in\s*\((.*\S.*)\)$/s', trim((string)$entry), $set) === 1) {
+			return rtrim(trim($set[1]), ',');
+		}
+
 		return (string)$entry;
 
 	}//end unaryTest()
