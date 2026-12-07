@@ -268,6 +268,21 @@ final class MagicRbacRemainingBranchesTest extends TestCase {
 	}//end testARegistersPublicRuleAdmitsOrganisationlessRowsOnlyToWhoQualifies()
 
 	/**
+	 * A marked rule without a match takes its holder across organisations; when the schema's
+	 * block cannot be resolved it holds no such rule, and the organisation filter stays on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
+	 */
+	public function testAnUnresolvableBlockTakesNobodyAcrossOrganisations(): void {
+		$schema = self::zaak(['read' => [['group' => 'medewerkers', 'crossOrganisation' => true]]]);
+
+		$this->assertTrue($this->handler('pieter', ['medewerkers'])->hasConditionalRulesBypassingMultitenancy($schema));
+		$this->assertFalse($this->handler('pieter', ['medewerkers'], unresolvable: true)->hasConditionalRulesBypassingMultitenancy($schema));
+	}//end testAnUnresolvableBlockTakesNobodyAcrossOrganisations()
+
+	/**
 	 * A schema that opens up when its authorization cannot be resolved (`onUndecidable: open`)
 	 * still holds the caller to its clearance: the open result becomes the one level term.
 	 *
