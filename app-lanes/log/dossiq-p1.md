@@ -17,3 +17,4 @@ DONE
 - 2026-12-07T12:25:44Z PR dossiq#8902 OVERFLOW case-appointments-for-the-resident archived (spec synced, citations repointed). Merge refused: MERGE PLEASE queued.
 - 2026-12-07T12:36:51Z START OVERFLOW openregister/unit-test-coverage (indirect-only carriers + NotificationsListenerWiring) branch app-lane/dossiq-p1/unit-test-coverage-indirect-carriers
 - 2026-12-07T12:37:48Z PR openregister#13906 OVERFLOW unit-test-coverage indirect carriers + NotificationsListenerWiring (7 tests). Merge refused: MERGE PLEASE queued.
+- 2026-12-07T12:42:35Z openregister#13906 grown: 54 indirect-only classes + NotificationsListenerWiring + FieldTypes maps (36 tests, 3 mutations caught). MERGE PLEASE stands.
