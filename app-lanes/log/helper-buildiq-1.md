@@ -1,0 +1,2 @@
+- 2026-12-07T11:51:35Z OVERFLOW run start (buildiq: no open changes; admin-settings-tabs archived 2026-11-29)
+- 2026-12-07T11:51:35Z MERGED dossiq#8892 (501e99e5): OVERFLOW archive dossiq/case-status-on-the-openregister-edges-lifecycle (all tasks ticked; delta synced to case-status-machinery; citations repointed)
