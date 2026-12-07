@@ -95,3 +95,4 @@
 - 2026-12-07T04:56:54Z LIVE opencatalogi e2e sweep on NC 34.0.6 + PG16: 315/21/15 full; 3 app reds fixed (openregister#13706, opencatalogi#3615 #3616), hermiq-ai-tooling 4/4 + harvest 5/5 green with Redis + cron (rig), rest sandbox (guard port, no integriq, php -S perf); Dashboard axe scrollable-region open (data-dependent). Record: e2e-red/opencatalogi-2026-12-07-live-7.txt
 - 2026-12-07T04:56:54Z RUN END live-7 run 11: openregister#13706; opencatalogi#3615 #3616; COORDINATOR-QUEUE NOTE on CnDialog canClose/first focus for dialog-shell migrations. Own scope tasks unchanged (all gated). Leases released.
 - 2026-12-07T05:20:31Z START live-7 run 12 (session-20261207T052010-8ba4b4ad): rescan own scope (opencatalogi keepiq hermiq integriq), then overflow
+- 2026-12-07T05:22:15Z START live integriq e2e sweep (own scope; last full sweep 30 Nov), lease live-integriq-e2e-sweep
