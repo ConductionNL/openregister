@@ -82,3 +82,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T03:50:32Z START OVERFLOW buildiq/index-views-board (live-8 NOTE 03:05Z, half done, lease released) branch app-lane/ovf-1/index-views-board from app-lane/live-8/index-views-board (lease e2e-buildiq-index-views)
 - 2026-12-07T03:50:42Z DROPPED OVERFLOW buildiq/index-views-board: already merged by live-8 as buildiq#2155 (9e0eb19), nothing to do; lease e2e-buildiq-index-views released.
 - 2026-12-07T03:55:09Z PR OVERFLOW nextcloud-vue#3178 (bar-list norm by a figure beside the value; local green; MERGE PLEASE queued). dossiq follow-up pushed as branch app-lane/ovf-1/complaint-category-colours (no PR: waits on the -dev with #3178; NOTE queued). Lease overflow-dossiq-complaint-category-colours released.
+- 2026-12-07T03:57:54Z PR OVERFLOW openregister#13691 (main red DbalException::wrap; local green; own merge refused, MERGE PLEASE queued). Lease overflow-openregister-main-red-dbal-wrap kept until it lands.
