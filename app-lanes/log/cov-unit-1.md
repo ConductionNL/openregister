@@ -234,3 +234,4 @@
 - 2026-12-07T16:55:25Z MERGED integriq#4468 phpunit-integriq-synchronization-3: SynchronizationService 4919 -> 5208/5274 (+289)
 - 2026-12-07T16:56:10Z MERGED integriq#4469 .coverage-baseline 80.00 -> 96.81 (measured 97.31 at 5f84274 minus 0.5)
 - 2026-12-07T17:01:12Z MERGED integriq#4470 phpunit-integriq-misc-a: 10 classes to 100%, ReverseDnsResolver 4 left (real DNS), AuthenticationService 11 unit-unreachable (+~140)
+- 2026-12-07T17:03:48Z MERGED integriq#4471 phpunit-integriq-misc-b: 13 of 16 classes to 100% (EudiIssuerKeyService/CallReplayService unit-unreachable rest, MappingRuntime getFileContents buggy) (+~150)
