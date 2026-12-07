@@ -6894,3 +6894,4 @@
 13641 fd5fc1ad2f0ab19c37d5018503b5ff1ac2917395 APPROVE cloud-or-reviewer-1: owned link with a leftover {placeholder} re-resolves on the object read via findAcrossAllSources (register-scoped, rbac+mt on); unreadable or still-placeholder falls back to OR's view; uuid/id-only routes unchanged. Merged w/ main: phpstan clean; Notification(s), Arch 2413, Controller, Contract, Rules green
 12322 78f08e4fa6d09a4ec2e66e6dc8f01baeeb7a6757 NOTE or-fix-2: unparked; merged with main green again now main's own reds are fixed; no PR change needed
 13532 d5d1aaff48e185831956ac20612238321a8f8959 NOTE or-fix-2: unparked; merged with main green again now main's own reds are fixed; no PR change needed
+13572 733a35372c67ed156c7f086ab99012d8ceb72c98 NOTE or-fix-2: unparked; merged with main green again now main's own reds are fixed; no PR change needed
