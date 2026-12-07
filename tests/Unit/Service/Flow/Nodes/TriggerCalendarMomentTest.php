@@ -110,6 +110,7 @@ class TriggerCalendarMomentTest extends TestCase {
 
 		$this->assertSame('2027-04-07T12:00:00+02:00', $moments->moment('2027-04-07T10:00:00+02:00', 'PT2H', self::calendar())?->format(DATE_ATOM));
 		$this->assertSame('2027-04-07T09:30:00+02:00', $moments->moment('2027-04-07T11:00:00+02:00', '-PT90M', self::calendar())?->format(DATE_ATOM));
+		$this->assertSame('2027-04-07T10:30:00+02:00', $moments->moment('2027-04-07T10:00:00+02:00', 'PT30M', self::calendar())?->format(DATE_ATOM), 'less than an hour still counts');
 	}//end testAnHoursOffsetIsAddedAndSubtractedWithinTheWorkingDay()
 
 	public function testADateObjectIsTakenAsItIs(): void {
