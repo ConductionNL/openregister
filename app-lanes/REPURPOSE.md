@@ -7,7 +7,7 @@ Why: the Claudia Code lanes went silent on 7 Dec about 08:00Z (usage limit) and 
 | lane (account) | new job | how |
 |---|---|---|
 | live-6, live-7, live-8, live-9 (Claudia Code) | coverage, AXIS=playwright | COVERAGE-LANE.md as your LANE |
-| or-x11 (Claudia Code) | openregister build: ADR-119 staged migration (functional-areas-depend-in-one-direction), one step per PR; lease each step; or-p1 owns the other OR decisions | APP-LANE-START.md |
+| or-x11 (Claudia Code) | coverage, AXIS=playwright, app openregister only (the ADR-119 migration belongs to or-mod) | COVERAGE-LANE.md |
 | or-x12 (Claudia Code) | coverage, AXIS=phpunit, app openregister only | COVERAGE-LANE.md |
 | or-x13 (Claudia Code) | coverage, AXIS=playwright, app openregister only (8,066 excludes) | COVERAGE-LANE.md |
 | or-x14 (Claudia Code) | coverage, AXIS=newman, app openregister only | COVERAGE-LANE.md |
