@@ -162,6 +162,11 @@ export default defineConfig({
 		// Dutch as the control. Its only write is the admin's own language,
 		// put back in `finally`; the proxy is stubbed with `page.route()`.
 		'spec-coverage/features-roadmap-chrome.spec.ts',
+		// Admitted 2026-12-07. The route without its features initial state:
+		// the test strips that state from the intercepted HTML itself, so it
+		// does not depend on what the server carries. Read-only; the proxy is
+		// stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-missing-state.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
