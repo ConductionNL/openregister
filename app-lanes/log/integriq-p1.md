@@ -89,3 +89,4 @@
 - 2026-12-07T17:08:30Z correction: the development merge on keepiq#2079 was pushed by another session first (2d46f61, same tree as mine); mine not pushed. #2079 mergeable. [skip ci]
 - 2026-12-07T17:08:41Z MERGED keepiq#2079 (by the coordinator): keepiq English source and nl values em-dash free. [skip ci]
 - 2026-12-07T17:09:17Z MERGED shillinq#3685 (English source strings without an em-dash, 8 keys) by the coordinator.
+- 2026-12-07T17:10:06Z larpinq#1262: development merged in (17726464) after #1260 landed; conflict only the renamed key (branch side kept), test:l10n + build --check green, mergeable again.
