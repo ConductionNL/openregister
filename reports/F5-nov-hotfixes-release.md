@@ -2,7 +2,7 @@
 
 The 26 stable2.1 commits of this family, checked against `origin/main` at `8cf75fd98` (2026-12-07).
 
-**Counts:** 15 present · 4 ported (in 3 PRs) · 7 obsolete · 0 undecided.
+**Counts:** 14 present · 5 ported (in 3 PRs) · 7 obsolete · 0 undecided.
 **Beta PRs:** 2 present · 1 obsolete (superseded) · 1 undecided.
 
 Forward-port PRs:
