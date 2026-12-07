@@ -137,6 +137,12 @@ export default defineConfig({
 		// `page.route()`, so no external network call. No `test.skip`, no
 		// conditional-assert guards. 6/6 green against NC34 + PostgreSQL 16.
 		'spec-coverage/features-roadmap-items.spec.ts',
+		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
+		// register and schema cards, and an Audit trails row. Writes one
+		// register, three schemas and one object in beforeAll, removed in
+		// afterAll. No `test.skip`, no conditional-assert guards (the only
+		// branch steps the list pager until the seeded card is on screen).
+		'spec-coverage/admin-list-views-actions.spec.ts',
 		// Admitted 2026-08-16. The first specs here to take criterion 2's SECOND
 		// branch — they write, and they clean up after themselves. Until now the
 		// CI floor could not fail on a create, an update or a delete at all: the
