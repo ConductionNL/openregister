@@ -294,4 +294,24 @@ class ViewerReachResolverTest extends TestCase {
 				'alert' => ['recipients' => ['sales']],
 			], reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)), data: ['sharedWith' => []]);
 	}//end testRemovingTheShareAStoredGroupRecipientReachesTheViewThroughIsRefused()
+
+	/**
+	 * Recipients that are not a list name nobody, so nobody is refused; only strings are judged.
+	 *
+	 * @return void
+	 */
+	public function testRecipientsThatAreNotAListNameNobody(): void {
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$reached = new ReachedView(
+			view: ['owner' => 'annemarie', 'isPublic' => false, 'sharedWith' => []],
+			reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)
+		);
+
+		$notAList = new AlertRecipientChange(alert: ['recipients' => 'user:pieter'], previous: []);
+		$noAlert = new AlertRecipientChange(alert: null, previous: []);
+
+		$this->assertSame([], $this->resolver->refusedRecipients(reached: $reached, change: $notAList));
+		$this->assertSame([], $this->resolver->refusedRecipients(reached: $reached, change: $noAlert));
+	}//end testRecipientsThatAreNotAListNameNobody()
+
 }//end class
