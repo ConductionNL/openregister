@@ -55,3 +55,4 @@
 - 2026-12-07T11:49:17Z START phpunit-stackiq-model-exists branch app-lane/cov-unit-1/phpunit-stackiq-model-exists
 - 2026-12-07T11:51:03Z MERGED stackiq#2487 phpunit-stackiq-model-exists: checkIfModelExists searched without a schema when model_schema was unset (=== false on ?int), fixed; unit lines 97.04% -> 97.15% (38064/39180), .coverage-baseline 96.65
 - 2026-12-07T11:52:34Z START phpunit-stackiq-manual-sync branch app-lane/cov-unit-1/phpunit-stackiq-manual-sync
+- 2026-12-07T11:53:47Z MERGED stackiq#2488 phpunit-stackiq-manual-sync: performManualSync summary read missing usersCreated (PHP warning every manual sync), fixed; unit lines 97.15% -> 97.21% (38086/39180), .coverage-baseline 96.71
