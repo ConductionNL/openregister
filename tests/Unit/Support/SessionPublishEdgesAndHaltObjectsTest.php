@@ -46,6 +46,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Files\Service\File\OfficeSessionToken
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
+ * @uses \OCA\OpenRegister\Service\Config\BrokerIdentity
+ * @uses \OCA\OpenRegister\Service\Config\BrokeredPublishTarget
+ * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class SessionPublishEdgesAndHaltObjectsTest extends TestCase {
 

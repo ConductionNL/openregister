@@ -103,6 +103,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Object\EntityRead
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
+ * @uses \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources
  */
 class ExplicitRevealRoutesTest extends TestCase {
 
