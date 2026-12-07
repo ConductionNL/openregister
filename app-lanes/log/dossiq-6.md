@@ -73,3 +73,4 @@ DONE
 - 2026-12-07T03:42:28Z OVERFLOW run start (dossiq-6).
 - 2026-12-07T03:52:00Z ARCHIVE OVERFLOW openregister/example-set-quarter-dates: PR openregister#13681 (docs only, REQ-EXS-026 synced). Merge refused by the permission check, MERGE PLEASE queued. Lease overflow-openregister-example-set-quarter-dates kept until it lands.
 - 2026-12-07T03:52:05Z START OVERFLOW openregister/unit-test-coverage (lib/Service statement-level pcov, third pass: ExampleSetInstaller floor raise and lost report, TiffCodec, PdfImageBurner, Configuration/ImportHandler) branch app-lane/dossiq-6/unit-test-coverage-service-statements-3 (lease overflow-openregister-unit-test-coverage-service-statements-3-dossiq-6)
+- 2026-12-07T03:56:10Z PR OVERFLOW openregister#13688 (unit-test-coverage third pass, tests only): TiffCodec 23 -> 1 unexecuted, PdfImageBurner 13 -> 7; continuing on the same branch with ExampleSetInstaller and Configuration/ImportHandler.
