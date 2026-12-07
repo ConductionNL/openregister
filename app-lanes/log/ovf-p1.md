@@ -18,3 +18,5 @@
 - 2026-12-07T14:03:40Z OVERFLOW run end: openregister#13933 open (MERGE PLEASE). Lease released. Merges still refused for this lane's session. Sandbox tip: apt-get install php8.3-pcov php8.3-apcu works; composer-cloud.sh reused the cached vendor.
 - 2026-12-07T15:53:21Z OVERFLOW run start
 - 2026-12-07T16:35:31Z openregister#13895 CLOSED as superseded by #13965 (or-p1 archived the same change, merged 16:32Z).
+- 2026-12-07T16:51:04Z OVERFLOW run start
+- 2026-12-07T16:51:04Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2/4.3 (last 4 phpstan-baseline.neon entries -> 0, delete the file) branch app-lane/ovf-p1/phpstan-baseline-zero (lease overflow-openregister-legacy-quality-cleanup-phpstan-baseline-ovf-p1). The 15:53 run's lease service-wide-ovf-p1 left alone (no START line, may still run).
