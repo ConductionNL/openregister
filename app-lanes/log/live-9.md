@@ -27,3 +27,4 @@ DONE
 - 2026-12-07T05:12:45Z MERGED portaliq#3927 (d329a97e): note tokens with board fallbacks, three changes archived, 3 requirements synced into portal-contribution-contract [skip ci]
 - 2026-12-07T05:13:30Z END live-9 run 6: merged dossiq#8760 and portaliq#3927; portaliq detail-omit-fields, note-figure-bar, note-person-display archived. Own scope otherwise external/demo-host only (portaliq cosign T05, loopback T5, submit 4.3/5.5; launchpad seed-work-packages; pipelinq accessibility 2.1, website-forms 2.3/4.2b, marketing-articles 4.2). Whole-page look at kvk-PtStatus: remaining differences are the board's finished-case data (Afspraak, Hoort bij, company facts), not note styling. OVERFLOW: every builder/helper at 05:05-05:12Z reports the fleet gated or leased; nothing startable. Leases released. [skip ci]
 DONE
+- 2026-12-07T05:46:51Z START live-9 run 7 (live-9-20261207T054631-0bdb59d4): scanning portaliq launchpad pipelinq for live tasks new since run 6 [skip ci]
