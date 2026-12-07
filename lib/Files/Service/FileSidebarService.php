@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Files\Service;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
+use OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -67,6 +69,7 @@ class FileSidebarService {
 		'anonymized' => false,
 		'anonymizedAt' => null,
 		'anonymizedFileId' => null,
+		'textSearched' => false,
 	];
 
 	/**
@@ -339,15 +342,22 @@ class FileSidebarService {
 	 * @return list<string>
 	 */
 	private function searchableColumns(string $tableName): array {
-		// Get column names for the table to search all data columns.
-		$schemaManager = $this->db->getInner()->createSchemaManager();
-		$columns = $schemaManager->listTableColumns($tableName);
+		// The column names come from one row read through the query builder, which adds the
+		// table prefix. A schema manager reached through getInner() (not OCP API) was asked for
+		// the unprefixed name, found no such table and answered no columns, so no table was
+		// ever searched. An empty table cannot reference the file, so it needs no columns.
+		$qb = $this->db->getQueryBuilder();
+		$result = $qb->select('*')->from($tableName)->setMaxResults(1)->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+		if (is_array($row) === false) {
+			return [];
+		}
 
 		$searchColumns = [];
-		foreach ($columns as $column) {
-			$colName = $column->getName();
-			if (in_array($colName, self::SYSTEM_COLUMNS, true) === false) {
-				$searchColumns[] = $colName;
+		foreach (array_keys($row) as $colName) {
+			if (in_array((string) $colName, self::SYSTEM_COLUMNS, true) === false) {
+				$searchColumns[] = (string) $colName;
 			}
 		}
 
@@ -429,11 +439,17 @@ class FileSidebarService {
 	 *   anonymized: bool,
 	 *   anonymizedAt: string|null,
 	 *   anonymizedFileId: int|null,
+	 *   textSearched: bool,
+	 *   ceilingBytes?: int,
 	 *   archive?: array<string, mixed>
-	 * } extractionStatus is `partial` for an archive with a member that was not read.
+	 * } extractionStatus is `partial` for an archive with a member that was not read, and
+	 *   `skipped-too-large` (textSearched false, with the ceiling) for a file above the extraction ceiling.
 	 *
 	 * @spec openspec/specs/files-sidebar-tabs/spec.md
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchedMarker reads a stored summary; it has no state to inject.
 	 */
 	public function getExtractionStatus(int $fileId): array {
 		// Get chunks for this file.
@@ -456,6 +472,16 @@ class FileSidebarService {
 			'anonymized' => $this->anyAnonymized(entityRelations: $entityRelations), 'anonymizedAt' => null, 'anonymizedFileId' => null,
 		];
 
+		// A file above the extraction ceiling has its metadata chunk only: found
+		// by name and metadata, its content never read (REQ-LFH-001).
+		$status['textSearched'] = true;
+		$ceiling = TextSearchedMarker::skippedCeiling(chunks: $chunks);
+		if ($ceiling !== null) {
+			$status['extractionStatus'] = ExtractionCeiling::SKIPPED_TOO_LARGE;
+			$status['textSearched'] = false;
+			$status['ceilingBytes'] = $ceiling;
+		}
+
 		$archive = $this->archiveReport(chunks: $chunks);
 		if ($archive !== null) {
 			// An archive any member of which was not read is only partly indexed (REQ-AMS-003).
@@ -475,7 +501,7 @@ class FileSidebarService {
 	 *
 	 * @return array<string, mixed>|null The report: type, status, members read and the members not read with the reason.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	private function archiveReport(array $chunks): ?array {
 		foreach ($chunks as $chunk) {

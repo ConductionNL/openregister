@@ -110,6 +110,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\RenderStores
  * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
  * @uses \OCA\OpenRegister\Service\Object\TranslationScope
+ * @uses   \OCA\OpenRegister\Db\TranslationMapper
  */
 class RenderObjectLanguageMetaGoldenTest extends TestCase {
 
@@ -128,7 +129,7 @@ class RenderObjectLanguageMetaGoldenTest extends TestCase {
 		$this->translations = $this->createMock(TranslationHandler::class);
 		$this->translations->method('resolveTranslationsForRender')
 			->willReturnCallback(static fn (array $objectData): array => $objectData + ['resolved' => true]);
-		$this->mapper = $this->createMock(TranslationMapper::class);
+		$this->mapper = $this->createPartialMock(TranslationMapper::class, ['findOne']);
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$languages = $this->createMock(LanguageService::class);
@@ -152,7 +153,7 @@ class RenderObjectLanguageMetaGoldenTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translations,
-					translationStatusService: $this->createMock(TranslationStatusService::class),
+					translationStatus: $this->createMock(TranslationStatusService::class),
 					translationMapper: $this->mapper,
 					languageService: $languages
 				),

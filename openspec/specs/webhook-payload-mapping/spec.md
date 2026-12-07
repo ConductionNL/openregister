@@ -675,6 +675,127 @@ Because interception blocks the object write by design, the synchronous intercep
 - **WHEN** the delivery request is issued
 - **THEN** the total timeout is 30 seconds and no interception connect-timeout cap is applied
 
+### Requirement: A per-target webhook delivers only to the URL it is given (REQ-PTD-001)
+
+A webhook whose `configuration.perTargetDelivery` is true SHALL be a delivery
+template. `WebhookService::dispatchTo()` SHALL check the URL it is given with
+the same outbound guard as a stored webhook URL and queue one delivery job for
+that URL; the job SHALL send to that URL with the webhook's method, headers,
+secret and timeout, log the attempt on the webhook, and a retry SHALL go to the
+URL of the failed attempt. An event fan-out SHALL never send to a per-target
+webhook, and the target SHALL never be stored as the webhook's own URL.
+`dispatchTo()` SHALL refuse a webhook that is not per target.
+
+#### Scenario: An app sends one event to a peer
+
+- **GIVEN** a webhook with `configuration.perTargetDelivery` true
+- **WHEN** an app calls `dispatchTo()` with that webhook, an event and `https://peer.example.org/api/directory`
+- **THEN** one delivery job is queued with that URL as its target
+- **AND** the delivery is sent to that URL and logged on the webhook
+
+#### Scenario: A failed delivery is retried to the same peer
+
+- **GIVEN** a per-target delivery to a peer failed
+- **WHEN** the retry job runs
+- **THEN** the retry is sent to the URL of the failed attempt
+
+#### Scenario: The event fan-out skips the template
+
+- **GIVEN** a per-target webhook subscribed to an event
+- **WHEN** that event is dispatched to its webhooks
+- **THEN** no delivery is queued for the per-target webhook
+
+#### Scenario: An internal address is refused before anything is queued
+
+- **GIVEN** a per-target webhook
+- **WHEN** an app calls `dispatchTo()` with `http://169.254.169.254/`
+- **THEN** the call is refused and no job is queued
+
+### Requirement: A webhook may send the event payload as it is (REQ-PTD-002)
+
+A webhook whose `configuration.payloadAsIs` is true SHALL send the event
+payload itself as the request body, without the `event`/`webhook`/`data`
+envelope, the CloudEvents format or a mapping, so a receiver that reads its
+own fields at the top level keeps working when its sender moves onto
+OpenRegister's delivery. The headers, signature, timeout and retry policy SHALL
+apply as for any other webhook.
+
+#### Scenario: A peer reads the directory field it always read
+
+- **GIVEN** a webhook with `configuration.payloadAsIs` true
+- **WHEN** an event with payload `{directory, timestamp, source}` is delivered through it
+- **THEN** the request body is exactly `{directory, timestamp, source}`
+
+### Requirement: A person with the right may own webhook subscriptions
+
+A webhook SHALL have an optional owner. A user holding the `webhook.own` action
+right SHALL be able to create, list, read, update, test and delete webhooks they
+own, and read their delivery logs, through `/api/webhooks`. They SHALL NOT see
+or change any webhook they do not own; such a webhook SHALL answer 404. The
+right SHALL be seeded to administrators only. A webhook without an owner SHALL
+remain an administrator's.
+
+#### Scenario: a project owner creates a subscription
+
+- **GIVEN** an administrator who granted `webhook.own` to the group `planninq-owners`
+- **AND** a project owner in that group who can read the planninq register and its task schema
+- **WHEN** the project owner calls `POST /api/webhooks` with a URL, the object created and updated events, and `filters` naming the planninq register and task schema
+- **THEN** the response is 201 and the webhook's `owner` is the project owner
+- **AND** `GET /api/webhooks` for that owner lists only this webhook
+- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
+
+#### Scenario: another user's webhook is not found
+
+- **GIVEN** a second member of `planninq-owners`
+- **WHEN** they call `GET /api/webhooks/{id}` for the first owner's webhook
+- **THEN** the response is 404
+- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
+
+#### Scenario: a user without the right is refused as today
+
+- **GIVEN** a user who does not hold `webhook.own` and is not an administrator
+- **WHEN** they call `GET /api/webhooks`
+- **THEN** the response is 403
+- @e2e exclude {specified only; task 2.1 adds WebhooksControllerTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
+
+### Requirement: An owned webhook is limited to object events in one scope
+
+An owned webhook SHALL subscribe to one or more of the object created, updated
+and deleted events, never to an empty event list, and SHALL name one register
+and one or more schemas that its owner may read. It SHALL NOT intercept
+requests or allow private targets. A refusal SHALL name the field.
+
+#### Scenario: an owned webhook without a scope is refused
+
+- **GIVEN** the project owner from above
+- **WHEN** they call `POST /api/webhooks` with a URL and `events: []` and no `filters`
+- **THEN** the response is 422 and its message names `events`
+- @e2e exclude {specified only; task 2.2 adds OwnedWebhookValidatorTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
+
+### Requirement: An owned webhook delivers only what its owner may read
+
+Delivery for an owned webhook SHALL re-read the record as its owner, with
+object and property rules applied, and SHALL send that reading instead of the
+event's full record. It SHALL NOT deliver a record the owner cannot read, SHALL
+NOT send the previous version of an updated record, and SHALL send identifiers
+only for a deleted record. When the owner is disabled, deleted or no longer
+holds `webhook.own`, the webhook SHALL be disabled and SHALL deliver nothing.
+
+#### Scenario: a hidden property never leaves
+
+- **GIVEN** a task schema whose `budget` property the project owner may not read
+- **AND** the project owner's webhook on that schema
+- **WHEN** a manager updates a task's `budget` and `title`
+- **THEN** the receiver gets a signed POST whose `newObject` carries the new `title` and no `budget`, and no `oldObject`
+- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
+
+#### Scenario: a revoked right stops delivery
+
+- **GIVEN** the project owner's webhook
+- **WHEN** an administrator removes the owner from `planninq-owners` and a task is then updated
+- **THEN** nothing is delivered and the webhook reads `enabled: false`
+- @e2e exclude {specified only; task 3.2 adds WebhookDeliveryJobTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
+
 ## Current Implementation Status
 
 **Fully implemented.** All core requirements are in place:

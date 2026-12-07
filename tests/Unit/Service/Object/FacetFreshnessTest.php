@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -146,7 +146,8 @@ final class FacetFreshnessTest extends TestCase {
 				facetCacheVersion: $this->versions,
 				logger: $logger
 			),
-			$logger
+			$logger,
+			new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile()
 		);
 	}//end setUp()
 

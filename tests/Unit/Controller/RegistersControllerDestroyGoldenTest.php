@@ -67,6 +67,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
+ * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
  */
 class RegistersControllerDestroyGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-destroy-golden.json';
@@ -189,7 +193,6 @@ class RegistersControllerDestroyGoldenTest extends TestCase {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 
 		return RegistersControllerFactory::create(
-			'openregister',
 			$request,
 			$this->registerService(case: $case),
 			$objects,

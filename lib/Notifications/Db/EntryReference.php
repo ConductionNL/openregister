@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class EntryReference extends Entity implements JsonSerializable {
 
@@ -122,7 +122,7 @@ class EntryReference extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The recorded reference.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function jsonSerialize(): array {
 		return [

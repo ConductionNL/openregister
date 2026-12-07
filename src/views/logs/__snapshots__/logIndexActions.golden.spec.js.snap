@@ -4,7 +4,7 @@ exports[`AuditTrailIndex.exportFilteredAuditTrails exports with a broken answer 
 [
   [
     "fetch",
-    "/index.php/apps/openregister/api/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
+    "/index.php/apps/openregister/api/v1/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
   ],
   [
     "console",
@@ -22,7 +22,7 @@ exports[`AuditTrailIndex.exportFilteredAuditTrails exports with a refusal with a
 [
   [
     "fetch",
-    "/index.php/apps/openregister/api/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
+    "/index.php/apps/openregister/api/v1/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
   ],
   [
     "console",
@@ -40,7 +40,7 @@ exports[`AuditTrailIndex.exportFilteredAuditTrails exports with a refusal withou
 [
   [
     "fetch",
-    "/index.php/apps/openregister/api/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
+    "/index.php/apps/openregister/api/v1/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
   ],
   [
     "console",
@@ -58,7 +58,7 @@ exports[`AuditTrailIndex.exportFilteredAuditTrails exports with defaults without
 [
   [
     "fetch",
-    "/index.php/apps/openregister/api/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
+    "/index.php/apps/openregister/api/v1/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false",
   ],
   [
     "blob",
@@ -100,7 +100,7 @@ exports[`AuditTrailIndex.exportFilteredAuditTrails exports with given options wi
 [
   [
     "fetch",
-    "/index.php/apps/openregister/api/audit-trails/export?format=json&includeChanges=true&includeMetadata=true&action=update&size=0&ok=false",
+    "/index.php/apps/openregister/api/v1/audit-trails/export?format=json&includeChanges=true&includeMetadata=true&action=update&size=0&ok=false",
   ],
   [
     "blob",

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\SearchTrailController;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for SearchTrailController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class SearchTrailControllerTest extends TestCase {
 	private SearchTrailController $controller;
@@ -331,6 +331,53 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $this->controller->statistics();
 
 		$this->assertSame(200, $result->getStatus());
+	}
+
+	// ─── panels() tests ───
+
+	/**
+	 * The sidebar's five statistics come back in one answer, each panel with the
+	 * status and body its own endpoint gives, and one failing panel keeps to itself.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	public function testPanelsAnswersEverySidebarPanel(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'interval' ? 'daily' : $default
+		);
+		$this->searchTrailService->method('getSearchStatistics')->willReturn(['total_searches' => 7]);
+		$this->searchTrailService->method('getPopularSearchTerms')->willReturn(['terms' => [['term' => 'park']], 'total_unique_terms' => 1]);
+		$this->searchTrailService->method('getRegisterSchemaStatistics')->willThrowException(new Exception('down'));
+		$this->searchTrailService->method('getUserAgentStatistics')->willReturn(['user_agents' => [], 'browser_distribution' => []]);
+		$this->searchTrailService->expects($this->once())->method('getSearchActivity')
+			->with($this->anything(), 'daily')->willReturn(['activity' => []]);
+
+		$result = $this->controller->panels();
+
+		$this->assertSame(200, $result->getStatus());
+		$data = $result->getData();
+		$this->assertSame(['statistics', 'popularTerms', 'registerSchemaStats', 'userAgentStats', 'activity'], array_keys($data));
+		$this->assertSame(['status' => 200, 'data' => ['total_searches' => 7]], $data['statistics']);
+		$this->assertSame(200, $data['popularTerms']['status']);
+		$this->assertSame(500, $data['registerSchemaStats']['status']);
+		$this->assertSame(200, $data['userAgentStats']['status']);
+		$this->assertSame(['status' => 200, 'data' => ['activity' => []]], $data['activity']);
+	}
+
+	/**
+	 * Like each panel's own endpoint, the panels are for administrators only.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	public function testPanelsRefusesANonAdministrator(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$this->searchTrailService->expects($this->never())->method('getSearchStatistics');
+
+		$result = $this->makeControllerWithUser(user: $user, isAdmin: false)->panels();
+
+		$this->assertSame(403, $result->getStatus());
 	}
 
 	public function testStatisticsReturns500OnException(): void {
@@ -709,18 +756,18 @@ class SearchTrailControllerTest extends TestCase {
 		$prop->setAccessible(true);
 		$prop->setValue($trail, 1);
 
-		$this->searchTrailService->method('getSearchTrail')->willReturn($trail);
+		$this->searchTrailMapper->method('find')->willReturn($trail);
 
 		$result = $this->controller->destroy(1);
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
-		$this->assertStringContainsString('not implemented', $data['message']);
+		$this->assertStringNotContainsString('not implemented', $data['message']);
 	}
 
 	public function testDestroyReturns404WhenNotFound(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->willThrowException(new DoesNotExistException('Not found'));
 
 		$result = $this->controller->destroy(999);
@@ -731,7 +778,7 @@ class SearchTrailControllerTest extends TestCase {
 	}
 
 	public function testDestroyReturns500OnException(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->willThrowException(new Exception('DB error'));
 
 		$result = $this->controller->destroy(1);
@@ -744,13 +791,15 @@ class SearchTrailControllerTest extends TestCase {
 	// ─── destroyMultiple() tests ───
 
 	public function testDestroyMultipleReturnsSuccess(): void {
+		$this->request->method('getParam')->willReturn([1]);
+		$this->searchTrailMapper->method('find')->willReturn(new \OCA\OpenRegister\Db\SearchTrail());
 		$result = $this->controller->destroyMultiple();
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
 		$this->assertArrayHasKey('results', $data);
-		$this->assertStringContainsString('not implemented', $data['message']);
+		$this->assertStringNotContainsString('not implemented', $data['message']);
 	}
 
 	// ─── export() tests ───

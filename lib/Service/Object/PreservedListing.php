@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The inputs of {@see PreservedListLens::clauseFor()}.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
  */
 final class PreservedListing {
 
@@ -38,6 +38,8 @@ final class PreservedListing {
 	 * @param Schema|null $schema        The schema listed; the lens applies only where it offers the regime.
 	 * @param string      $platform      The platform short name: postgres, mysql or sqlite.
 	 * @param bool        $columnMissing Whether the table lacks the `_tmlo` column.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $mode,

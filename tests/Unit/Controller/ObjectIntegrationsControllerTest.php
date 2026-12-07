@@ -43,8 +43,10 @@ use OCA\OpenRegister\Exception\NotImplementedException;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -162,6 +164,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		?\OCA\OpenRegister\Service\ObjectService $objectService = null,
 		?\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility = null,
 		?\OCA\OpenRegister\Service\Object\PermissionHandler $permissions = null,
+		\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency $idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(),
 	): ObjectIntegrationsController {
 		$request = $request ?? $this->createMock(IRequest::class);
 		return new ObjectIntegrationsController(
@@ -176,10 +179,55 @@ class ObjectIntegrationsControllerTest extends TestCase {
 					visibility: $visibility ?? $this->passThroughVisibility(),
 					permissions: $permissions ?? $this->permissions(mayUpdate: true)
 				),
-				logger: new NullLogger()
+				logger: new NullLogger(),
+				idempotency: $idempotency
 			)
 		);
 	}//end buildController()
+
+	/**
+	 * An idempotency runner over an in-memory answer store, for the signed-in user `daan`.
+	 *
+	 * @return \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
+	 */
+	private function idempotency(): \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency {
+		$entries = new \ArrayObject();
+		$store = $this->createMock(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class);
+		$store->method('bindingFor')->willReturnCallback(fn (string $subject, array $payload): string => hash('sha256', $subject . json_encode($payload)));
+		$store->method('answerFor')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Form\IdempotentRequest $request) use ($entries): ?array {
+				$entry = $entries[$request->scope . '|' . $request->key] ?? null;
+				if ($entry !== null && $entry['binding'] !== $request->binding) {
+					throw new \OCA\OpenRegister\Exception\FormSubmitRefusedException('taken', 409);
+				}
+				return $entry['response'] ?? null;
+			}
+		);
+		$store->method('keep')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Form\IdempotentRequest $request, array $response) use ($entries): void {
+				$entries[$request->scope . '|' . $request->key] = ['binding' => $request->binding, 'response' => $response];
+			}
+		);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('daan');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		return new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(new \OCA\OpenRegister\Service\Form\IdempotentAnswerStore($store), $session);
+	}//end idempotency()
+
+	/**
+	 * A request with these params and this Idempotency-Key header.
+	 *
+	 * @param array<string, mixed> $params The params.
+	 * @param string               $key    The header value.
+	 *
+	 * @return IRequest
+	 */
+	private function keyedRequest(array $params, string $key): IRequest {
+		$request = $this->buildRequest($params);
+		$request->method('getHeader')->willReturnCallback(fn (string $name): string => $name === 'Idempotency-Key' ? $key : '');
+		return $request;
+	}//end keyedRequest()
 
 	/**
 	 * A permission handler that answers the `update` right with $mayUpdate and records the actions asked.
@@ -190,12 +238,12 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 */
 	private function permissions(bool $mayUpdate): \OCA\OpenRegister\Service\Object\PermissionHandler {
 		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (\OCA\OpenRegister\Db\Schema $schema, string $action) use ($mayUpdate): bool {
 				$this->askedActions[] = $action;
 				return $action === 'update' ? $mayUpdate : true;
 			}
-		);
+		));
 		return $permissions;
 	}//end permissions()
 
@@ -277,9 +325,8 @@ class ObjectIntegrationsControllerTest extends TestCase {
 
 	/**
 	 * The same holds for the other four verbs, which share the guard.
-	 *
-	 * @dataProvider guardedVerbProvider
 	 */
+	#[DataProvider('guardedVerbProvider')]
 	public function testEveryGuardedVerbReturns404WhenTheObjectDoesNotExist(string $verb): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('stub'));
@@ -483,6 +530,82 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->buildController($registry)->create('r', 's', 'o', 'missing')->getStatus());
 	}//end testAFailedCreateKeepsItsStatus()
 
+	/**
+	 * A create sent again under the same Idempotency-Key gets the first answer, marked as replayed, and creates nothing.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAReplayedCreateGetsTheFirstAnswer(): void {
+		$provider = new class('stub') extends _ControllerStubProvider {
+			public int $creates = 0;
+			public function create(ObjectRef $ref, array $payload): array {
+				$this->creates++;
+				return ['id' => 'entry-' . $this->creates];
+			}
+		};
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider($provider);
+		$idempotency = $this->idempotency();
+		$params = ['minutes' => 30, 'register' => 'r', 'schema' => 's', 'id' => 'o', 'integrationId' => 'stub'];
+
+		$first = $this->buildController($registry, $this->keyedRequest($params, 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+		$second = $this->buildController($registry, $this->keyedRequest($params, 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(1, $provider->creates);
+		$this->assertSame(Http::STATUS_CREATED, $first->getStatus());
+		$this->assertSame('false', $first->getHeaders()['Idempotent-Replayed']);
+		$this->assertSame(Http::STATUS_CREATED, $second->getStatus());
+		$this->assertSame(['id' => 'entry-1'], $second->getData());
+		$this->assertSame('true', $second->getHeaders()['Idempotent-Replayed']);
+	}//end testAReplayedCreateGetsTheFirstAnswer()
+
+	/**
+	 * The same key with another payload answers 409 and creates nothing.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 *
+	 * @return void
+	 */
+	public function testATakenKeyWithAnotherPayloadAnswers409(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$idempotency = $this->idempotency();
+
+		$this->buildController($registry, $this->keyedRequest(['minutes' => 30], 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+		$stub->createCalled = [];
+		$response = $this->buildController($registry, $this->keyedRequest(['minutes' => 45], 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame([], $stub->createCalled);
+	}//end testATakenKeyWithAnotherPayloadAnswers409()
+
+	/**
+	 * A create refused by the update right never reaches the idempotency store.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusedCreateNeverReachesTheKeyStore(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(new _ControllerStubProvider('stub'));
+		$store = $this->createMock(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class);
+		$store->expects($this->never())->method('reserve');
+		$idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(new \OCA\OpenRegister\Service\Form\IdempotentAnswerStore($store), $this->createMock(\OCP\IUserSession::class));
+
+		$response = $this->buildController(
+			$registry,
+			$this->keyedRequest([], 'k-1'),
+			permissions: $this->permissions(mayUpdate: false),
+			idempotency: $idempotency
+		)->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testARefusedCreateNeverReachesTheKeyStore()
+
 	public function testAnItemOfAnotherObjectAnswers404(): void {
 		$provider = new class('stub') extends _ControllerStubProvider {
 			public function delete(ObjectRef $ref, string $entityId): void {
@@ -590,6 +713,29 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->destroy('r', 's', 'o', 'stub', 'e')->getStatus());
 		$this->assertSame([], $stub->deleteCalled);
 	}//end testAnObjectWithoutAUuidIsNotFound()
+
+	/**
+	 * A provider refusing an argument answers 400 with the provider's own message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testAnInvalidArgumentFromTheProviderAnswers400(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class('stub') extends _ControllerStubProvider {
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw new \InvalidArgumentException('entityId must be numeric');
+				}//end get()
+			}
+		);
+
+		$response = $this->buildController($registry)->show('r', 's', 'o', 'stub', 'not-a-number');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entityId must be numeric'], $response->getData());
+	}//end testAnInvalidArgumentFromTheProviderAnswers400()
 
 	public function testUnknownIntegrationReturns404(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -709,4 +855,80 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$handler->method('hasPermission')->willReturn($verdict);
 		return $handler;
 	}//end permissionHandlerAnswering()
+
+	/**
+	 * A provider whose read throws the given failure.
+	 *
+	 * @param \Throwable $failure The failure.
+	 *
+	 * @return IntegrationRegistry A registry holding it under `stub`.
+	 */
+	private static function registryFailingWith(\Throwable $failure): IntegrationRegistry {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class($failure) extends _ControllerStubProvider {
+				public function __construct(private \Throwable $failure) {
+					parent::__construct('stub');
+				}
+
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw $this->failure;
+				}
+			}
+		);
+
+		return $registry;
+	}//end registryFailingWith()
+
+	/**
+	 * A provider failure answers a fixed 500 message, never the provider's own text.
+	 *
+	 * @return void
+	 */
+	public function testAProviderFailureAnswersAFixed500(): void {
+		$response = $this->buildController(self::registryFailingWith(new \RuntimeException('imap password rejected')))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['message' => 'Integration call failed'], $response->getData());
+	}//end testAProviderFailureAnswersAFixed500()
+
+	/**
+	 * A linked thing the provider cannot find answers 404 with its message.
+	 *
+	 * @return void
+	 */
+	public function testALinkedThingThatIsNotFoundAnswers404(): void {
+		$response = $this->buildController(self::registryFailingWith(new \Exception('Mail not found', Http::STATUS_NOT_FOUND)))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Mail not found'], $response->getData());
+	}//end testALinkedThingThatIsNotFoundAnswers404()
+
+	/**
+	 * An error (not an exception) carrying 404 is a 404 too.
+	 *
+	 * @return void
+	 */
+	public function testAnErrorCarrying404Answers404(): void {
+		$response = $this->buildController(self::registryFailingWith(new \Error('Gone', Http::STATUS_NOT_FOUND)))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Gone'], $response->getData());
+	}//end testAnErrorCarrying404Answers404()
+
+	/**
+	 * A provider refusing its arguments answers 400 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAProviderRefusingItsArgumentsAnswers400(): void {
+		$response = $this->buildController(self::registryFailingWith(new \InvalidArgumentException('entity id must be numeric')))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entity id must be numeric'], $response->getData());
+	}//end testAProviderRefusingItsArgumentsAnswers400()
 }//end class

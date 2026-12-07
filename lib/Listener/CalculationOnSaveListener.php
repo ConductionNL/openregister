@@ -35,6 +35,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\Support\CalculationOnSaveEngine;
 use OCA\OpenRegister\Listener\Support\CalculationOnSaveLookups;
 use OCA\OpenRegister\Listener\Support\CalculationSaveRun;
+use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\SequenceContext;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
@@ -42,7 +43,7 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleRunSubject;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
-use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -131,7 +132,7 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function process(ObjectEntity $object, bool $isUpdate): void {
 		$schema = $this->loadSchema(object: $object);
@@ -299,6 +300,18 @@ class CalculationOnSaveListener implements IEventListener {
 			return;
 		}
 
+		// Empty because an operand is absent: nothing was computed, so the stored
+		// value stays and the run log names the operand.
+		$absent = null;
+		if ($value === null) {
+			$absent = (new AbsentOperand())->firstIn(payload: $run->payload(), names: $this->engine->evaluator->referencedProperties($calc->expression));
+		}
+
+		if ($absent !== null) {
+			$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_NO_MATCH, operand: $absent, operandValue: 'null'));
+			return;
+		}
+
 		$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
 		$run->write(name: $calc->name, value: $this->serialise(value: $value));
 	}//end evaluateInto()
@@ -306,10 +319,9 @@ class CalculationOnSaveListener implements IEventListener {
 	/**
 	 * Record one calculation's verdict against the rule run log.
 	 *
-	 * A calculation has no condition, so it reaches only two of the four
-	 * verdicts: it evaluated, or it could not be evaluated. There is no
-	 * `no_match` to reach and inventing one would put a verdict in the log
-	 * that the engine can never mean.
+	 * A calculation has no condition, so it reaches three of the four
+	 * verdicts: it evaluated, it could not be evaluated, or it came out empty
+	 * because an operand it reads is absent (`no_match`, naming the operand).
 	 *
 	 * @param CalculationApplyRun $calc  The calculation in this pass (object and schema slug).
 	 * @param RuleTrace           $trace The verdict this evaluation reached.
@@ -453,7 +465,7 @@ class CalculationOnSaveListener implements IEventListener {
 		}
 
 		$config = ($schema->getConfiguration() ?? []);
-		$merged = SchemaDeclarationValidators::propertyCalculations()->merge(
+		$merged = ProcessDeclarationValidators::propertyCalculations()->merge(
 			annotation: $this->arrayOrEmpty(value: ($config['x-openregister-calculations'] ?? [])),
 			properties: $this->arrayOrEmpty(value: ($schema->getProperties() ?? []))
 		);

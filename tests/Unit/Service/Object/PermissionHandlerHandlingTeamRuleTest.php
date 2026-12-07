@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -90,6 +91,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerHandlingTeamRuleTest extends TestCase {
 
@@ -284,10 +291,9 @@ class PermissionHandlerHandlingTeamRuleTest extends TestCase {
 		$this->handler->clearPermissionCache();
 
 		return $this->handler->hasPermission(
-			schema: $schema,
-			action: $action,
-			objectOwner: $object->getOwner(),
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
 		);
 	}//end may()
 

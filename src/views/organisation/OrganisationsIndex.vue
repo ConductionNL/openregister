@@ -22,7 +22,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 			:selectedIds="selectedOrganisations"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Create Organisation')"
+			:addLabel="t('openregister', 'Create organisation')"
 			rowKey="uuid"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"
@@ -40,7 +40,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					class="activeOrgBanner">
 					<div class="activeOrgInfo">
 						<span class="activeOrgLabel">{{
-							t('openregister', 'Active Organisation:')
+							t('openregister', 'Active organisation:')
 						}}</span>
 						<span class="activeOrgName">{{
 							organisationStore.userStats.active.name
@@ -58,7 +58,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						<template #icon>
 							<SwapHorizontal :size="20" />
 						</template>
-						{{ t('openregister', 'Switch Organisation') }}
+						{{ t('openregister', 'Switch organisation') }}
 					</NcButton>
 				</div>
 			</template>
@@ -71,7 +71,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					<template #icon>
 						<AccountPlus :size="20" />
 					</template>
-					{{ t('openregister', 'Add User to Organisation') }}
+					{{ t('openregister', 'Add user to organisation') }}
 				</NcActionButton>
 			</template>
 
@@ -207,7 +207,7 @@ import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
 import IndexRowDescription from '../IndexRowDescription.vue'
-import { reloadAppData } from '../../services/AppInitializationService.js'
+import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
 import {
 	BUILTIN_ACTIONS_OFF,
@@ -343,11 +343,14 @@ export default {
 	 */
 	async mounted() {
 		try {
-			// Load Nextcloud groups into store first (needed for edit modal)
-			await organisationStore.loadNextcloudGroups()
-			// Then load organisations
-			await organisationStore.refreshOrganisationList()
-			await organisationStore.getActiveOrganisation()
+			// The Nextcloud groups (for the edit modal) and the organisations
+			// together; the list shares the app's boot read when that still
+			// runs, and its answer names the active organisation.
+			const [, listed] = await Promise.all([
+				organisationStore.loadNextcloudGroups(),
+				organisationStore.refreshOrganisationList({ shareInFlight: true }),
+			])
+			await loadActiveOrganisation(listed?.data)
 		} catch (error) {
 			console.error('Error loading organisation data:', error)
 		}
@@ -384,7 +387,7 @@ export default {
 		 */
 		activateAction(organisation) {
 			return {
-				label: t('openregister', 'Set as Active'),
+				label: t('openregister', 'Set as active'),
 				icon: Check,
 				hidden: this.isActiveOrganisation(organisation),
 				run: () => this.setActiveOrganisation(organisation.uuid),
@@ -407,7 +410,7 @@ export default {
 					run: () => this.goToOrganisation(organisation),
 				},
 				{
-					label: t('openregister', 'Add User'),
+					label: t('openregister', 'Add user'),
 					icon: AccountMultiplePlus,
 					run: () => this.openJoinModal(organisation),
 				},

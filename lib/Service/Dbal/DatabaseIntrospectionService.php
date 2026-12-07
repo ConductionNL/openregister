@@ -41,7 +41,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Source;
+use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -109,7 +109,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * table-name-ordered `schemas` list — suitable for golden-file assertions
 	 * and as the input to {@see introspect()}.
 	 *
-	 * @param Source $source The `type: database` source to introspect.
+	 * @param SourceInterface $source The `type: database` source to introspect.
 	 *
 	 * @return array{register: array<string, mixed>, schemas: array<int, array<string, mixed>>}
 	 *
@@ -117,7 +117,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	public function buildBlueprint(Source $source): array {
+	public function buildBlueprint(SourceInterface $source): array {
 		$sourceId = $this->sourceId(source: $source);
 		$tables   = $this->introspectSource(source: $source, sourceId: $sourceId);
 
@@ -136,16 +136,57 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end buildBlueprint()
 
 	/**
+	 * The user tables and views of a source, for an administrator to pick from.
+	 *
+	 * Opens the connection and reads names only: no rows, no persistence.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array{tables: array<int, string>, views: array<int, string>, chosen: array<int, string>}
+	 *
+	 * @throws DbalConnectionException When the source cannot be connected.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function listTables(SourceInterface $source): array {
+		$schemaManager = $this->tools->connectionFactory->getConnection(source: $source)->createSchemaManager();
+		$tables        = $this->userTableNames(schemaManager: $schemaManager);
+		$views         = array_values(array_diff($this->userViewNames(schemaManager: $schemaManager), $tables));
+
+		return [
+			'tables' => $tables,
+			'views' => $views,
+			'chosen' => $this->chosenTables(source: $source),
+		];
+	}//end listTables()
+
+	/**
+	 * The tables and views an administrator picked for a source; empty means all.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array<int, string> The picked names.
+	 */
+	private function chosenTables(SourceInterface $source): array {
+		$picked = (($source->getAuthConfig() ?? [])['tables'] ?? []);
+		if (is_array($picked) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($picked, fn ($name): bool => is_string($name) === true && $name !== ''));
+	}//end chosenTables()
+
+	/**
 	 * The virtual register a database source is introspected into.
 	 *
-	 * @param Source $source   The database source.
-	 * @param string $sourceId The owning source id.
+	 * @param SourceInterface $source   The database source.
+	 * @param string          $sourceId The owning source id.
 	 *
 	 * @return array<string, string> title, slug, source and description.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function registerBlueprint(Source $source, string $sourceId): array {
+	private function registerBlueprint(SourceInterface $source, string $sourceId): array {
 		return [
 			'title' => (string)($source->getTitle() ?? ('Database ' . $sourceId)),
 			'slug' => $this->slugify(value: 'db-' . $sourceId),
@@ -157,8 +198,8 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	/**
 	 * Introspect every user table and view of a source into working records, foreign keys applied.
 	 *
-	 * @param Source $source   The `type: database` source.
-	 * @param string $sourceId The source id.
+	 * @param SourceInterface $source   The `type: database` source.
+	 * @param string          $sourceId The source id.
 	 *
 	 * @return array<string, array<string, mixed>> The working records, keyed by table name.
 	 *
@@ -166,7 +207,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function introspectSource(Source $source, string $sourceId): array {
+	private function introspectSource(SourceInterface $source, string $sourceId): array {
 		$pass = new SourceIntrospection(
 			connection: $this->tools->connectionFactory->getConnection(source: $source),
 			sourceId: $sourceId
@@ -174,7 +215,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		// First pass: introspect every table/view into a working record so the
 		// second pass can resolve foreign-key targets and add inverse sides.
-		$tables = $this->workingRecords(pass: $pass);
+		$tables = $this->workingRecords(pass: $pass, only: $this->chosenTables(source: $source));
 
 		// Second pass: map single-column foreign keys onto the relation dialect
 		// and add the inverse side on the referenced schema.
@@ -187,14 +228,19 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * The working record of every user table, then of every user view not already a table.
 	 *
 	 * @param SourceIntrospection $pass The schema manager and the owning source id.
+	 * @param array<int, string>  $only The table and view names to keep; empty keeps all.
 	 *
 	 * @return array<string, array<string, mixed>> The records, keyed by table name.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function workingRecords(SourceIntrospection $pass): array {
+	private function workingRecords(SourceIntrospection $pass, array $only=[]): array {
 		$tableNames = $this->userTableNames(schemaManager: $pass->schemaManager);
 		$viewNames  = $this->userViewNames(schemaManager: $pass->schemaManager);
+		if ($only !== []) {
+			$tableNames = array_values(array_intersect($tableNames, $only));
+			$viewNames  = array_values(array_intersect($viewNames, $only));
+		}
 
 		$tables = [];
 		foreach ($tableNames as $tableName) {
@@ -290,7 +336,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * schemas (matched by source id / table name) and logs structural drift via
 	 * {@see SchemaDiffService}; it never creates duplicates.
 	 *
-	 * @param Source $source The `type: database` source to introspect.
+	 * @param SourceInterface $source The `type: database` source to introspect.
 	 *
 	 * @return array{register: int, created: array<int, string>, updated: array<int, string>, drift: array<int, array<string, mixed>>}
 	 *
@@ -298,7 +344,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	public function introspect(Source $source): array {
+	public function introspect(SourceInterface $source): array {
 		$blueprint = $this->buildBlueprint(source: $source);
 		$sourceId  = $this->sourceId(source: $source);
 
@@ -855,7 +901,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function toSchemaDefinition(array $record, bool $writable = false): array {
+	private function toSchemaDefinition(array $record, bool $writable): array {
 		return [
 			'title' => $record['title'],
 			'slug' => $record['slug'],
@@ -939,7 +985,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * Find or create the register for a source and return it.
 	 *
 	 * @param array<string, mixed> $definition The register blueprint.
-	 * @param string $sourceId The owning source id.
+	 * @param string          $sourceId The owning source id.
 	 *
 	 * @return Register The persisted register.
 	 *
@@ -984,13 +1030,13 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	/**
 	 * Resolve the source id used as the register `source` and config `sourceId`.
 	 *
-	 * @param Source $source The database source.
+	 * @param SourceInterface $source The database source.
 	 *
 	 * @return string The stable source identifier.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function sourceId(Source $source): string {
+	private function sourceId(SourceInterface $source): string {
 		$uuid = $source->getUuid();
 		if ($uuid !== null && $uuid !== '') {
 			return (string)$uuid;

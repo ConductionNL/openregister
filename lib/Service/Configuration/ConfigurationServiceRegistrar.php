@@ -31,7 +31,10 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
+use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCA\OpenRegister\Service\Configuration\CacheHandler as ConfigurationCacheHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
@@ -51,6 +54,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
@@ -67,8 +71,9 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
-use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Service\TenantKeyService;
+use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
+use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IContainer;
 use Psr\Container\ContainerInterface;
@@ -99,13 +104,23 @@ final class ConfigurationServiceRegistrar {
 			'RegisterFolderProvisioner',
 		],
 		'setNoteService' => [\OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface::class, 'NoteService'],
-		'setTaskService' => [\OCA\OpenRegister\Service\TaskService::class, 'TaskService'],
+		'setTaskService' => [\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface::class, 'TaskService'],
 		'setUserSession' => ['OCP\IUserSession', 'IUserSession'],
 		'setGroupManager' => ['OCP\IGroupManager', 'IGroupManager'],
 		'setUserManager' => ['OCP\IUserManager', 'IUserManager'],
 		'setGroupProvisioner' => [
 			\OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,
 			'GroupProvisioner',
+		],
+		// Restores product-owned groups' rights at the end of every import (REQ-RAH-003).
+		'setGroupReconciler' => [
+			\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class,
+			'GroupReconciler',
+		],
+		// Reads the rights an app gives its declared groups, recorded so the reconciler restores them (REQ-RAH-003).
+		'setDeclaredGroupRights' => [
+			\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class,
+			'DeclaredGroupRights',
 		],
 		// Classifies, versions and logs the schema changes an import makes (#4102).
 		'setSchemaVersioning' => [
@@ -117,6 +132,11 @@ final class ConfigurationServiceRegistrar {
 			\OCA\OpenRegister\Service\Archival\SelectionListSeeder::class,
 			'SelectionListSeeder',
 		],
+		// Writes the processing activities a configuration declares as drafts (REQ-PCS-001).
+		'setProcessingCatalogueSeeder' => [
+			\OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface::class,
+			'ProcessingCatalogueSeeder',
+		],
 		// Decides the slug of a seed object, so a seed cannot take a slug another
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [
@@ -126,11 +146,13 @@ final class ConfigurationServiceRegistrar {
 	];
 
 	/**
-	 * Register configuration-related services.
+	 * Register configuration-related services, and the Configuration area's own listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The component listener registrar is static; there is no instance to inject at registration time.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
@@ -156,8 +178,26 @@ final class ConfigurationServiceRegistrar {
 		$context->registerService(ConfigurationExportHandler::class, self::buildExportHandler(...));
 		$context->registerService(ConfigurationService::class, self::buildConfigurationService(...));
 
+		// Bind the translation provider the admin settings select: Nextcloud
+		// Task Processing only when an administrator chose it and confirmed
+		// that record text may be sent; the no-op identity provider otherwise
+		// (ai-translation-with-a-glossary design D-6).
+		$context->registerService(
+			TranslationProviderInterface::class,
+			static function (ContainerInterface $c) {
+				return $c->get(TranslationProviderResolver::class)->resolve();
+			}
+		);
+
 		self::registerSettingsServices(context: $context);
 		self::registerConfigurationDeploymentServices(context: $context);
+
+		// The reference-card declaration check runs inside the schema save, in its slot of SchemaDeclarationOrder.
+		$context->registerEventListener(SchemaDeclarationChecksEvent::class, ReferenceCardDeclarationCheckListener::class);
+
+		// The Configuration area subscribes its own listeners here, from its own
+		// registrar: their events have no listener from another area.
+		ConfigurationListenerRegistrar::register(context: $context);
 	}//end register()
 
 	/**
@@ -483,6 +523,9 @@ final class ConfigurationServiceRegistrar {
 
 		// Register TenantKeyService for audit-trail HMAC key management.
 		$context->registerService(TenantKeyService::class, self::buildTenantKeyService(...));
+
+		// The search settings API reads the search backend settings through Search's contract.
+		$context->registerServiceAlias(SearchBackendSettingsInterface::class, SearchBackendHandler::class);
 	}//end registerSettingsServices()
 
 	/**
@@ -518,7 +561,6 @@ final class ConfigurationServiceRegistrar {
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			db: $container->get('OCP\IDBConnection'),
 			container: $container,
-			appName: 'openregister',
 			validOpsHandler: $container->get(ValidationOperationsHandler::class),
 			searchBackendHandler: $container->get(SearchBackendHandler::class),
 			llmSettingsHandler: $container->get(LlmSettingsHandler::class),
@@ -558,7 +600,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function registerConfigurationDeploymentServices(IRegistrationContext $context): void {
 		// The shipped-baseline guard reuses the deployment value store rather
@@ -597,7 +639,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ShippedBaselineStore The store.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildShippedBaselineStore(ContainerInterface $container): ShippedBaselineStore {
 		return new ShippedBaselineStore(
@@ -613,7 +655,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ShippedConfigurationGuard The guard.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildShippedConfigurationGuard(ContainerInterface $container): ShippedConfigurationGuard {
 		$parts      = new DescriptorParts();
@@ -640,13 +682,12 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationValueStore The store.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationValueStore(ContainerInterface $container): ConfigurationValueStore {
 		return new ConfigurationValueStore(
 			values: $container->get(ConfigurationValueMapper::class),
-			appConfig: $container->get('OCP\IAppConfig'),
-			appName: 'openregister'
+			appConfig: $container->get('OCP\IAppConfig')
 		);
 	}//end buildConfigurationValueStore()
 
@@ -657,7 +698,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationDraftService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationDraftService(ContainerInterface $container): ConfigurationDraftService {
 		return new ConfigurationDraftService(
@@ -666,8 +707,7 @@ final class ConfigurationServiceRegistrar {
 			store: $container->get(ConfigurationValueStore::class),
 			registry: $container->get(ConfigurationKeyRegistry::class),
 			session: $container->get('OCP\IUserSession'),
-			appConfig: $container->get('OCP\IAppConfig'),
-			appName: 'openregister'
+			appConfig: $container->get('OCP\IAppConfig')
 		);
 	}//end buildConfigurationDraftService()
 
@@ -678,7 +718,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return DeploymentPreviewService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildDeploymentPreviewService(ContainerInterface $container): DeploymentPreviewService {
 		return new DeploymentPreviewService(
@@ -695,7 +735,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return DeploymentService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildDeploymentService(ContainerInterface $container): DeploymentService {
 		return new DeploymentService(
@@ -721,7 +761,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationExplainer The explainer.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationExplainer(ContainerInterface $container): ConfigurationExplainer {
 		return new ConfigurationExplainer(
@@ -743,7 +783,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationBundleService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function buildConfigurationBundleService(ContainerInterface $container): ConfigurationBundleService {
 		return new ConfigurationBundleService(
@@ -761,7 +801,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return SettingsDraftGate The gate.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private static function buildSettingsDraftGate(ContainerInterface $container): SettingsDraftGate {
 		return new SettingsDraftGate(
@@ -780,7 +820,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return ConfigurationSeedService The service.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private static function buildConfigurationSeedService(ContainerInterface $container): ConfigurationSeedService {
 		return new ConfigurationSeedService(

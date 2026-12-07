@@ -32,17 +32,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportRollback;
+use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\NocoDbConnection;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
-use OCA\OpenRegister\AppInfo\Application;
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewMapperInterface;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Import\ConflictPolicyNames;
 use OCA\OpenRegister\Service\Import\ImportFailedRowsCsv;
 use OCA\OpenRegister\Service\Import\ImportPreviewRefusedException;
@@ -59,6 +64,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -76,6 +82,14 @@ use Throwable;
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
  */
 class ImportPreviewController extends Controller {
+	use HandlesExceptionsTrait;
+
+	/**
+	 * Logger, read by HandlesExceptionsTrait to log the detail of a failure.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected readonly ?LoggerInterface $logger;
 
 	/**
 	 * The largest page of rows one request returns.
@@ -141,6 +155,34 @@ class ImportPreviewController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * Plans the import of a whole base export, or null where a test built the controller without it.
+	 *
+	 * @var BaseImportPlanner|null
+	 */
+	private readonly ?BaseImportPlanner $basePlanner;
+
+	/**
+	 * Queues a confirmed whole-base import, or null where a test built the controller without it.
+	 *
+	 * @var BaseImportRun|null
+	 */
+	private readonly ?BaseImportRun $baseRun;
+
+	/**
+	 * Rolls a whole-base import back, or null where a test built the controller without it.
+	 *
+	 * @var BaseImportRollback|null
+	 */
+	private readonly ?BaseImportRollback $baseRollback;
+
+	/**
+	 * Reads a running NocoDB base with a personal token, or null where a test built the controller without it.
+	 *
+	 * @var NocoDbConnection|null
+	 */
+	private readonly ?NocoDbConnection $baseConnection;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -150,7 +192,7 @@ class ImportPreviewController extends Controller {
 		IRequest $request,
 		ImportPreviewControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->service = $services->domain->service;
 		$this->previewMapper = $services->mappers->previewMapper;
 		$this->rowMapper = $services->mappers->rowMapper;
@@ -159,6 +201,11 @@ class ImportPreviewController extends Controller {
 		$this->jobList = $services->platform->jobList;
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
+		$this->basePlanner = $services->domain->basePlanner;
+		$this->baseRun = $services->domain->baseRun;
+		$this->baseRollback = $services->domain->baseRollback;
+		$this->baseConnection = $services->domain->baseConnection;
+		$this->logger = $services->logger;
 	}//end __construct()
 
 	/**
@@ -294,6 +341,203 @@ class ImportPreviewController extends Controller {
 	}//end create()
 
 	/**
+	 * Read a whole base export and propose the register it becomes. Writes nothing (REQ-IPC-006).
+	 *
+	 * The answer is the plan a person confirms: the proposed register,
+	 * schemas and relations, the per-row outcomes of links to rows outside the
+	 * export, each table's row count and the order the tables load in.
+	 * Confirming it creates a register, which only an administrator may do, so
+	 * only an administrator may ask for the proposal.
+	 *
+	 * @return JSONResponse 200 with the plan, or 400 / 401 / 403 / 500.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	#[NoAdminRequired]
+	public function proposeBase(): JSONResponse {
+		$uid = $this->currentUid();
+		if ($uid === null) {
+			return $this->authRequired();
+		}
+
+		if ($this->groupManager->isAdmin($uid) === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
+		}
+
+		if ($this->basePlanner === null) {
+			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
+		}
+
+		$source = null;
+		try {
+			$source = $this->baseSource();
+			if ($source instanceof JSONResponse) {
+				return $source;
+			}
+
+			return new JSONResponse(
+				data: $this->basePlanner->plan(format: (string)$this->request->getParam('format', 'baserow'), filePath: $source['path'])
+			);
+		} catch (InvalidArgumentException $exception) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		} catch (Throwable $exception) {
+			return new JSONResponse(data: ['error' => 'The base could not be read'], statusCode: 500);
+		} finally {
+			self::forget(source: $source);
+		}
+	}//end proposeBase()
+
+	/**
+	 * Import a whole base as confirmed: its register, its schemas, then one
+	 * preview and commit per table in dependency order (REQ-IPC-006).
+	 *
+	 * The request carries the export again (`file`, `format`), the policy,
+	 * and the administrator's changes to the proposal as JSON in `proposal`
+	 * (`register` {title, slug} and `schemas` {table: {title, slug}}), and
+	 * `trial` to import only the first 100 rows of each table. The
+	 * import runs as a bulk job; its progress and per-table outcome are read
+	 * at `/api/bulk-jobs/{id}`.
+	 *
+	 * @return JSONResponse 202 with the job, or 400 / 401 / 403 / 503.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	#[NoAdminRequired]
+	public function confirmBase(): JSONResponse {
+		$uid = $this->currentUid();
+		if ($uid === null) {
+			return $this->authRequired();
+		}
+
+		if ($this->groupManager->isAdmin($uid) === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
+		}
+
+		if ($this->baseRun === null) {
+			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
+		}
+
+		$overrides = $this->request->getParam('proposal', []);
+		if (is_string($overrides) === true) {
+			$overrides = json_decode($overrides, true);
+		}
+
+		if (is_array($overrides) === false) {
+			return new JSONResponse(data: ['error' => 'The proposal changes are not valid JSON'], statusCode: 400);
+		}
+
+		$source = null;
+		try {
+			$source = $this->baseSource();
+			if ($source instanceof JSONResponse) {
+				return $source;
+			}
+
+			$job = $this->baseRun->queue(
+				uid: $uid,
+				format: (string)$this->request->getParam('format', 'baserow'),
+				filePath: $source['path'],
+				overrides: $overrides,
+				policy: $this->request->getParam('policy'),
+				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
+				views: filter_var($this->request->getParam('views', false), FILTER_VALIDATE_BOOLEAN)
+			);
+		} catch (InvalidArgumentException $exception) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		} finally {
+			self::forget(source: $source);
+		}
+
+		return new JSONResponse(data: $job, statusCode: 202);
+	}//end confirmBase()
+
+	/**
+	 * Where the base comes from: the uploaded export, or a NocoDB base read with a personal token.
+	 *
+	 * The token is a request parameter only: it is passed to the connection
+	 * and never stored or logged. The base read through it lands in a
+	 * temporary file that forget() removes after the call.
+	 *
+	 * @return array{path: string, temporary: bool}|JSONResponse The file to read, or 400.
+	 *
+	 * @throws InvalidArgumentException When NocoDB refuses or the input is incomplete.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	private function baseSource(): array|JSONResponse {
+		$uploadedFile = $this->request->getUploadedFile('file');
+		if ($uploadedFile !== null && ($uploadedFile['tmp_name'] ?? '') !== '') {
+			return ['path' => (string)$uploadedFile['tmp_name'], 'temporary' => false];
+		}
+
+		$token = (string)$this->request->getParam('token', '');
+		if ($token === '' || strtolower((string)$this->request->getParam('format', '')) !== 'nocodb') {
+			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
+		}
+
+		if ($this->baseConnection === null) {
+			return new JSONResponse(data: ['error' => 'Reading a base over its connection is not available'], statusCode: 503);
+		}
+
+		return [
+			'path'      => $this->baseConnection->export(
+				address: (string)$this->request->getParam('address', ''),
+				baseId: (string)$this->request->getParam('baseId', ''),
+				token: $token
+			),
+			'temporary' => true,
+		];
+	}//end baseSource()
+
+	/**
+	 * Remove the temporary file a connection wrote.
+	 *
+	 * @param array{path: string, temporary: bool}|JSONResponse|null $source The source baseSource() gave.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
+	 */
+	private static function forget(array|JSONResponse|null $source): void {
+		if (is_array($source) === true && $source['temporary'] === true && is_file($source['path']) === true) {
+			@unlink($source['path']);
+		}
+	}//end forget()
+
+	/**
+	 * Roll a completed whole-base import back within seven days: the objects it
+	 * created are deleted; updated objects, the register and its types stay (REQ-WBB-001).
+	 *
+	 * @param int $id The bulk job of the import.
+	 *
+	 * @return JSONResponse 200 with the job and `report.rolledBack`, or 400 / 401 / 403 / 503.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	#[NoAdminRequired]
+	public function rollbackBase(int $id): JSONResponse {
+		$uid = $this->currentUid();
+		if ($uid === null) {
+			return $this->authRequired();
+		}
+
+		if ($this->groupManager->isAdmin($uid) === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may import a whole base, so only they may roll one back'], statusCode: 403);
+		}
+
+		if ($this->baseRollback === null) {
+			return new JSONResponse(data: ['error' => 'Rolling back a whole base is not available'], statusCode: 503);
+		}
+
+		try {
+			return new JSONResponse(data: $this->baseRollback->rollBack(jobId: $id, uid: $uid));
+		} catch (InvalidArgumentException $exception) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		}
+	}//end rollbackBase()
+
+	/**
 	 * The uuid of the run a retry names through `retryOf`, which the caller must be able to read.
 	 *
 	 * A retry is a new run naming the original as its cause (D-6). The cause
@@ -302,7 +546,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return string|null|JSONResponse The original's uuid, null for a first load, or the refusal.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	private function retriedRun(): string|null|JSONResponse {
 		$retryOf = $this->request->getParam('retryOf');
@@ -327,7 +571,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @param array<string, mixed> $params The preview parameters.
 	 *
-	 * @return JSONResponse 201 with the preview, 202 for a queued one, or 400 / 500.
+	 * @return JSONResponse 201 with the preview, 202 for a queued one, or 400, a typed status, or a generic 500.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -345,7 +589,7 @@ class ImportPreviewController extends Controller {
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
 		} catch (Throwable $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $exception, context: 'Failed to build an import preview');
 		}//end try
 	}//end runPreview()
 
@@ -417,7 +661,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -468,7 +712,7 @@ class ImportPreviewController extends Controller {
 	 * @param ImportPreview $preview    The caller's own preview.
 	 * @param string|null   $sourceHash The source file's hash, or null when none was sent.
 	 *
-	 * @return JSONResponse 200 with the committed preview, 202 for a queued commit, or 409 / 400 / 500.
+	 * @return JSONResponse 200 with the committed preview, 202 for a queued commit, or 409 / 400, a typed status, or a generic 500.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -478,10 +722,10 @@ class ImportPreviewController extends Controller {
 
 			if ($async === true) {
 				$this->jobList->add(
-					JobHandles::IMPORT_PREVIEW_RUNNER,
+					ConfigurationJobHandlesInterface::IMPORT_PREVIEW_RUNNER,
 					[
 						'preview_id' => (int)$preview->getId(),
-						'phase' => JobHandles::IMPORT_PREVIEW_PHASE_COMMIT,
+						'phase' => ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_COMMIT,
 						'source_hash' => $sourceHash,
 					]
 				);
@@ -500,7 +744,7 @@ class ImportPreviewController extends Controller {
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
 		} catch (Throwable $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $exception, context: 'Failed to commit an import preview');
 		}//end try
 	}//end runCommit()
 
@@ -527,10 +771,10 @@ class ImportPreviewController extends Controller {
 		$this->previewMapper->persist(preview: $preview);
 
 		$this->jobList->add(
-			JobHandles::IMPORT_PREVIEW_RUNNER,
+			ConfigurationJobHandlesInterface::IMPORT_PREVIEW_RUNNER,
 			[
 				'preview_id' => (int)$preview->getId(),
-				'phase' => JobHandles::IMPORT_PREVIEW_PHASE_PREVIEW,
+				'phase' => ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_PREVIEW,
 			]
 		);
 

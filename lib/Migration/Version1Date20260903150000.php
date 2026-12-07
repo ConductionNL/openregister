@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+ * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Removes the tables the external engine layer owned.
  *
- * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+ * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
  */
 class Version1Date20260903150000 extends SimpleMigrationStep {
 
@@ -87,7 +87,7 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+	 * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
 	 */
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		try {
@@ -140,7 +140,7 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+	 * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();

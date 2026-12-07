@@ -12,7 +12,7 @@
 <template>
 	<SettingsSection
 		id="search-configuration"
-		:name="t('openregister', 'Search Configuration')"
+		:name="t('openregister', 'Search configuration')"
 		:description="t('openregister', 'A search for cafe also finds Café, and reunie finds reünie.')">
 		<NcLoadingIcon v-if="loading" :size="20" />
 		<template v-else>
@@ -39,7 +39,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
-const ENDPOINT = '/apps/openregister/api/settings/search-backend'
+const ENDPOINT = '/apps/openregister/api/v1/settings/search-backend'
 
 export default {
 	name: 'SearchConfiguration',

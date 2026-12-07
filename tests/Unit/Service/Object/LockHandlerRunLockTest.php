@@ -58,6 +58,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
  * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
  * @uses \OCA\OpenRegister\Service\Object\LockStores
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 final class LockHandlerRunLockTest extends TestCase {
 
@@ -84,11 +89,11 @@ final class LockHandlerRunLockTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->registry = $this->createMock(originalClassName: RunLockRegistry::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->groups = $this->createMock(IGroupManager::class);
+		$this->registry = $this->createMock(RunLockRegistry::class);
 	}//end setUp()
 
 	/**
@@ -144,8 +149,8 @@ final class LockHandlerRunLockTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()
@@ -207,10 +212,10 @@ final class LockHandlerRunLockTest extends TestCase {
 		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
 
 		$recorded = [];
-		$this->audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$this->audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context) use (&$recorded) {
 				$recorded = ['action' => $action, 'context' => $context];
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 

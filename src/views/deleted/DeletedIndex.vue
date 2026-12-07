@@ -15,7 +15,7 @@ import {
 			<!-- Header -->
 			<div class="viewHeader">
 				<h1 class="viewHeaderTitleIndented">
-					{{ t('openregister', 'Soft Deleted Items') }}
+					{{ t('openregister', 'Soft deleted items') }}
 				</h1>
 				<p>
 					{{
@@ -42,10 +42,14 @@ import {
 					:disabled="selectedItems.length === 0"
 					:title="
 						selectedItems.length === 0
-							? 'Select one or more objects to use mass actions'
-							: `Mass actions (${selectedItems.length} selected)`
+							? t('openregister', 'Select one or more objects to use mass actions')
+							: t('openregister', '{count} selected', { count: selectedItems.length })
 					"
-					:menuName="`Mass Actions (${selectedItems.length})`">
+					:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedItems.length,
+						})
+					">
 					<template #icon>
 						<FormatListChecks :size="20" />
 					</template>
@@ -56,7 +60,7 @@ import {
 						<template #icon>
 							<Restore :size="20" />
 						</template>
-						Restore
+						{{ t('openregister', 'Restore') }}
 					</NcActionButton>
 					<NcActionButton
 						:disabled="selectedItems.length === 0"
@@ -65,7 +69,7 @@ import {
 						<template #icon>
 							<Delete :size="20" />
 						</template>
-						Purge
+						{{ t('openregister', 'Purge') }}
 					</NcActionButton>
 				</NcActions>
 			</ListActionsBar>
@@ -88,7 +92,7 @@ import {
 				:rows="paginatedItems"
 				selectable
 				:selectedIds="selectedItems"
-				:selectAllLabel="t('openregister', 'Select All')"
+				:selectAllLabel="t('openregister', 'Select all')"
 				@select="selectedItems = $event">
 				<template #column-title="{ row: item }">
 					<div class="titleContent">
@@ -144,6 +148,12 @@ import {
 				@pageChanged="onPageChanged"
 				@pageSizeChanged="onPageSizeChanged" />
 		</div>
+
+		<RestoreWithRelatedDialog
+			:show="restoreWithRelatedId !== null"
+			:objectId="restoreWithRelatedId"
+			@close="restoreWithRelatedId = null"
+			@restored="onRestoredWithRelated" />
 	</NcAppContent>
 </template>
 
@@ -160,9 +170,11 @@ import Delete from 'vue-material-design-icons/Delete.vue'
 import DeleteEmpty from 'vue-material-design-icons/DeleteEmpty.vue'
 import FormatListChecks from 'vue-material-design-icons/FormatListChecks.vue'
 import Restore from 'vue-material-design-icons/Restore.vue'
+import RestoreAlert from 'vue-material-design-icons/RestoreAlert.vue'
 import PaginationComponent from '../../components/PaginationComponent.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ListActionsBar from '../../components/shared/ListActionsBar.vue'
+import RestoreWithRelatedDialog from '../../dialogs/deleted/RestoreWithRelatedDialog.vue'
 import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLists.js'
 import eventBus from '../../eventBus.js'
 import { refreshAction } from '../../services/menuActions.js'
@@ -213,6 +225,7 @@ export default {
 		Delete,
 		FormatListChecks,
 		PaginationComponent,
+		RestoreWithRelatedDialog,
 	},
 
 	mixins: [
@@ -227,6 +240,9 @@ export default {
 	data() {
 		return {
 			selectedItems: [],
+			restoreWithRelatedId: null,
+			// Whether loadItems() has sent its first list read.
+			listRequested: false,
 		}
 	},
 
@@ -242,8 +258,8 @@ export default {
 				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
 				{ key: 'register', label: t('openregister', 'Register'), class: 'tableColumnConstrained' },
 				{ key: 'schema', label: t('openregister', 'Schema'), class: 'tableColumnConstrained' },
-				{ key: 'deleted', label: t('openregister', 'Deleted Date') },
-				{ key: 'deletedBy', label: t('openregister', 'Deleted By') },
+				{ key: 'deleted', label: t('openregister', 'Deleted date') },
+				{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
 				{ key: 'destroyableFrom', label: t('openregister', 'Destroyable from') },
 				{ key: 'daysLeft', label: t('openregister', 'Days left'), class: 'tableColumnConstrained' },
 			]
@@ -385,9 +401,14 @@ export default {
 					run: () => this.restoreItem(item),
 				},
 				{
-					label: t('openregister', 'Permanently Delete'),
+					label: t('openregister', 'Permanently delete'),
 					icon: Delete,
 					run: () => this.permanentlyDelete(item),
+				},
+				{
+					label: t('openregister', 'Restore with related records'),
+					icon: RestoreAlert,
+					run: () => this.restoreWithRelated(item),
 				},
 			]
 		},
@@ -400,7 +421,9 @@ export default {
 		 */
 		async loadItems() {
 			try {
-				await deletedStore.fetchDeleted()
+				const read = deletedStore.fetchDeleted()
+				this.listRequested = true
+				await read
 
 				// Load register and schema data if not already loaded
 				await ensureRegisterAndSchemaLists()
@@ -420,6 +443,13 @@ export default {
 			// Convert sidebar filters to API filters using @self.deleted notation
 			const apiFilters = this.convertFiltersToApiFormat(filters)
 
+			// The sidebar announces the route's filters once on mount. When they
+			// are the ones the first page was (or is being) read with, that page
+			// is already the answer: do not read it again.
+			if (this.listReadWith(apiFilters)) {
+				return
+			}
+
 			deletedStore.setDeletedFilters(apiFilters)
 
 			// Reset pagination and fetch new data
@@ -434,6 +464,24 @@ export default {
 			} catch (error) {
 				console.error('Error applying filters:', error)
 			}
+		},
+
+		/**
+		 * Whether the list shows (or is loading) its first page read with exactly
+		 * these API filters.
+		 *
+		 * @spec openspec/specs/archivering-vernietiging/spec.md
+		 * @param {object} apiFilters The filters in API format
+		 * @return {boolean} True when reading again would fetch the same page
+		 */
+		listReadWith(apiFilters) {
+			if (!this.listRequested || (deletedStore.deletedPagination?.page || 1) !== 1) {
+				return false
+			}
+			const current = deletedStore.deletedFilters || {}
+			const keys = Object.keys(apiFilters)
+			return keys.length === Object.keys(current).length
+				&& keys.every((key) => JSON.stringify(apiFilters[key]) === JSON.stringify(current[key]))
 		},
 
 		/**
@@ -501,7 +549,7 @@ export default {
 		 * @return {string} The register name
 		 */
 		getRegisterName(registerId) {
-			if (!registerId) return t('openregister', 'Unknown Register')
+			if (!registerId) return t('openregister', 'Unknown register')
 
 			const register = registerStore.registerList.find(
 				(r) => r.id === parseInt(registerId),
@@ -517,7 +565,7 @@ export default {
 		 * @return {string} The schema name
 		 */
 		getSchemaName(schemaId) {
-			if (!schemaId) return t('openregister', 'Unknown Schema')
+			if (!schemaId) return t('openregister', 'Unknown schema')
 
 			const schema = schemaStore.schemaList.find(
 				(s) => s.id === parseInt(schemaId),
@@ -643,6 +691,29 @@ export default {
 		 */
 		exportFilteredItems(_options) {
 			// TODO: Implement export functionality for deleted items
+		},
+
+		/**
+		 * Open the preview of restoring an item together with its related records.
+		 *
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
+		 * @param {object} item - The deleted item
+		 * @return {void}
+		 */
+		restoreWithRelated(item) {
+			this.restoreWithRelatedId = item.id ?? item['@self']?.id ?? null
+		},
+
+		/**
+		 * Close the related-records restore and reload the list, which the restore shortened by more than one row.
+		 *
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
+		 * @return {Promise<void>}
+		 */
+		async onRestoredWithRelated() {
+			this.restoreWithRelatedId = null
+			this.selectedItems = []
+			await this.refreshItems()
 		},
 
 		/**

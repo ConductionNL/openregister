@@ -1,5 +1,15 @@
 {
     "translations": {
+        "OpenRegister operations": "OpenRegister operations",
+        "Only administrators see the OpenRegister operations figures.": "Only administrators see the OpenRegister operations figures.",
+        "Server errors in the last %s minutes": "Server errors in the last %s minutes",
+        "no requests": "no requests",
+        "Average response time in the last %s minutes": "Average response time in the last %s minutes",
+        "No OpenRegister figures are available yet.": "No OpenRegister figures are available yet.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegister error rate is over its alert threshold",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegister response time is over its alert threshold",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.",
         "LICENSE_PLATE": "LICENSE_PLATE",
         "Marketplace": "Marketplace",
         "%1$s %2$s created": "%1$s %2$s created",
@@ -10,6 +20,8 @@
         "{schema} {title} deleted": "{schema} {title} deleted",
         "Object \"%1$s\" created": "Object \"%1$s\" created",
         "Object \"%1$s\" updated": "Object \"%1$s\" updated",
+        "New note on \"%1$s\"": "New note on \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "New note on \"%1$s\" in register \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Object \"%1$s\" assigned to you",
         "3": "3",
         "30": "30",
@@ -433,7 +445,6 @@
         "Costs": "Costs",
         "Count": "Count",
         "Counting objects...": "Counting objects...",
-        "We could not count the objects. Close this window and try again.": "We could not count the objects. Close this window and try again.",
         "Create": "Create",
         "Create API Token": "Create API Token",
         "Create Agent": "Create Agent",
@@ -891,6 +902,7 @@
         "File name is required": "File name is required",
         "File name is required (use \"name\" or \"filename\")": "File name is required (use \"name\" or \"filename\")",
         "File not available for anonymous access": "File not available for anonymous access",
+        "This file changed after it was published and is not served": "This file changed after it was published and is not served",
         "File not found": "File not found",
         "File settings saved successfully": "File settings saved successfully",
         "File settings updated successfully": "File settings updated successfully",
@@ -1641,7 +1653,6 @@
         "Register #{id}": "Register #{id}",
         "Register / Schema": "Register / Schema",
         "Register ID": "Register ID",
-        "Register Objects": "Register Objects",
         "Register Overview": "Register Overview",
         "Register Statistics": "Register Statistics",
         "Register Totals": "Register Totals",
@@ -2149,8 +2160,8 @@
         "Unique Terms": "Unique Terms",
         "Unknown": "Unknown",
         "Unknown Object": "Unknown Object",
-        "Unknown Register": "Unknown Register",
-        "Unknown Schema": "Unknown Schema",
+        "Unknown register": "Unknown register",
+        "Unknown schema": "Unknown schema",
         "Unknown error": "Unknown error",
         "Unknown widget type: {type}": "Unknown widget type: {type}",
         "Unlink email": "Unlink email",
@@ -2721,11 +2732,7 @@
         "Verify chain": "Verify chain",
         "Verifying …": "Verifying …",
         "Write an audit-trail entry for every step": "Write an audit-trail entry for every step",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n entry has no hash yet",
-            "%n entries have no hash yet"
-        ],
-        "KvK Company Register": "KvK Company Register",
+        "KvK company register": "KvK company register",
         "OpenCorporates": "OpenCorporates",
         "A flow runs a series of steps when something happens — an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "A flow runs a series of steps when something happens — an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.",
         "App": "App",
@@ -2768,66 +2775,6 @@
         "Open Flows in the menu": "Open Flows in the menu",
         "Copied": "Copied",
         "Creating…": "Creating…",
-        "_object_::_objects_": [
-            "object",
-            "objects"
-        ],
-        "_log_::_logs_": [
-            "log",
-            "logs"
-        ],
-        "_file_::_files_": [
-            "file",
-            "files"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registers"
-        ],
-        "_schema_::_schemas_": [
-            "schema",
-            "schemas"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schema",
-            "{count} schemas"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n register is missing",
-            "%n registers are missing"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n is out of date",
-            "%n are out of date"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n declared in total",
-            "%n declared in total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} email",
-            "{count} emails"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Delete {count} object",
-            "Delete {count} objects"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Object successfully deleted",
-            "Objects successfully deleted"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Purge {count} object from database",
-            "Purge {count} objects from database"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restore {count} object",
-            "Restore {count} objects"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Successfully restored {count} object",
-            "Successfully restored {count} objects"
-        ],
         "Working calendar": "Working calendar",
         "Escalation ladder": "Escalation ladder",
         "Working weekdays": "Working weekdays",
@@ -2914,10 +2861,6 @@
         "Open settings": "Open settings",
         "Add integration": "Add integration",
         "Last checked": "Last checked",
-        "_%n day left_::_%n days left_": [
-            "%n day left",
-            "%n days left"
-        ],
         "A date every year": "A date every year",
         "Accept only the most specific value": "Accept only the most specific value",
         "Add a calendar": "Add a calendar",
@@ -3270,22 +3213,6 @@
         "Whether this survey is being sent.": "Whether this survey is being sent.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Who answered. Absent entirely on an anonymous survey, not empty.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n background job records no outcome, so this list cannot show how it went.",
-            "%n background jobs record no outcome, so this list cannot show how they went."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n needs a look.",
-            "%n need a look."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platform event has no text. It fires with nothing to say.",
-            "%n platform events have no text. They fire with nothing to say."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Counted over the last hour.",
-            "Counted over the last %n hours."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.",
         "Access links": "Access links",
         "Comment": "Comment",
@@ -3313,157 +3240,7 @@
         "The value could not be saved": "The value could not be saved",
         "Audit trail export ready": "Audit trail export ready",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Your audit trail export of %1$s entries was saved to %2$s%3$s.",
-        "Open Files": "Open Files",
-        "Some objects could not be copied.": "Some objects could not be copied.",
-        "(Do not map)": "(Do not map)",
-        "An error occurred during merge": "An error occurred during merge",
-        "An error occurred during migration": "An error occurred during migration",
-        "Changed properties": "Changed properties",
-        "Choose a value for {property}": "Choose a value for {property}",
-        "Choose the target register and schema": "Choose the target register and schema",
-        "Configure the merge": "Configure the merge",
-        "Confirm the selection": "Confirm the selection",
-        "Confirm validation": "Confirm validation",
-        "Delete files": "Delete files",
-        "Drop relations": "Drop relations",
-        "Enter a custom value for {property}": "Enter a custom value for {property}",
-        "Errors": "Errors",
-        "Failed: {error}": "Failed: {error}",
-        "File actions": "File actions",
-        "Filename": "Filename",
-        "Files deleted: {count}": "Files deleted: {count}",
-        "Files on the source object ({count})": "Files on the source object ({count})",
-        "Files transferred: {count}": "Files transferred: {count}",
-        "From source: {value}": "From source: {value}",
-        "From target: {value}": "From target: {value}",
-        "Hide files": "Hide files",
-        "Hide references": "Hide references",
-        "Hide relations": "Hide relations",
-        "Incoming references ({count})": "Incoming references ({count})",
-        "Keep references as they are": "Keep references as they are",
-        "Loading objects…": "Loading objects…",
-        "Map each source property to a target property. We discard properties you leave unmapped.": "Map each source property to a target property. We discard properties you leave unmapped.",
-        "Map to target property…": "Map to target property…",
-        "Merge failed. Check the details below.": "Merge failed. Check the details below.",
-        "Merge report": "Merge report",
-        "Merge summary": "Merge summary",
-        "Migrate": "Migrate",
-        "Migrate objects": "Migrate objects",
-        "Migration details": "Migration details",
-        "Migration failed. Check the details below.": "Migration failed. Check the details below.",
-        "Migration report": "Migration report",
-        "Migration summary": "Migration summary",
-        "Move to the folder of the target object": "Move to the folder of the target object",
-        "Move to the target object": "Move to the target object",
-        "New value": "New value",
-        "No objects match your search": "No objects match your search",
-        "No objects refer to the source object": "No objects refer to the source object",
-        "No objects to merge with": "No objects to merge with",
-        "Not selected": "Not selected",
-        "Objects failed: {count}": "Objects failed: {count}",
-        "Objects in other schemas refer to the source object. You can point them to the target object.": "Objects in other schemas refer to the source object. You can point them to the target object.",
-        "Objects merged": "Objects merged",
-        "Objects migrated": "Objects migrated",
-        "Objects migrated: {count}": "Objects migrated: {count}",
-        "Old value": "Old value",
-        "Other value": "Other value",
-        "Outgoing relations ({count})": "Outgoing relations ({count})",
-        "Point references to the target object": "Point references to the target object",
-        "Properties changed: {count}": "Properties changed: {count}",
-        "Properties discarded: {count}": "Properties discarded: {count}",
-        "Properties mapped: {count}": "Properties mapped: {count}",
-        "Property mapping": "Property mapping",
-        "References updated: {count}": "References updated: {count}",
-        "Referencing object": "Referencing object",
-        "Register / schema": "Register / schema",
-        "Related": "Related",
-        "Related object": "Related object",
-        "Relation type": "Relation type",
-        "Relations dropped: {count}": "Relations dropped: {count}",
-        "Relations transferred: {count}": "Relations transferred: {count}",
-        "Remove any object you do not want to migrate.": "Remove any object you do not want to migrate.",
-        "Remove any object you want to skip. Use this after you change a schema, to apply new rules and refresh generated fields.": "Remove any object you want to skip. Use this after you change a schema, to apply new rules and refresh generated fields.",
-        "Result value": "Result value",
-        "Select objects in the list to migrate them.": "Select objects in the list to migrate them.",
-        "Select objects in the list to validate them.": "Select objects in the list to validate them.",
-        "Select the object to merge {source} into.": "Select the object to merge {source} into.",
-        "Select the target object": "Select the target object",
-        "Source object:": "Source object:",
-        "Source properties": "Source properties",
-        "Source:": "Source:",
-        "Target": "Target",
-        "Target object (result):": "Target object (result):",
-        "Target properties": "Target properties",
-        "Target property for {property}": "Target property for {property}",
-        "Target:": "Target:",
-        "The source object has no files": "The source object has no files",
-        "The source object has no outgoing relations": "The source object has no outgoing relations",
-        "Value for {property}": "Value for {property}",
-        "View files": "View files",
-        "View references": "View references",
-        "View relations": "View relations",
-        "Warnings": "Warnings",
-        "We save each object unchanged, which checks it against the current schema.": "We save each object unchanged, which checks it against the current schema.",
-        "You can merge objects from the same register and schema. Migrate objects from elsewhere first.": "You can merge objects from the same register and schema. Migrate objects from elsewhere first.",
-        "You merge {source} into {target}.": "You merge {source} into {target}.",
-        "You move objects from {source} to {target}.": "You move objects from {source} to {target}.",
-        "{id} (target ID)": "{id} (target ID)",
-        "_Choose where {count} selected object goes._::_Choose where {count} selected objects go._": [
-            "Choose where {count} selected object goes.",
-            "Choose where {count} selected objects go."
-        ],
-        "_Migrate {count} object_::_Migrate {count} objects_": [
-            "Migrate {count} object",
-            "Migrate {count} objects"
-        ],
-        "_Validate {count} object_::_Validate {count} objects_": [
-            "Validate {count} object",
-            "Validate {count} objects"
-        ],
-        "_{count} object could not be validated_::_{count} objects could not be validated_": [
-            "{count} object could not be validated",
-            "{count} objects could not be validated"
-        ],
-        "_{count} object validated_::_{count} objects validated_": [
-            "{count} object validated",
-            "{count} objects validated"
-        ],
-        "_{count} object_::_{count} objects_": [
-            "{count} object",
-            "{count} objects"
-        ],
-        "Archiving": "Archiving",
-        "Destroy, retain and transfer according to the selection list": "Destroy, retain and transfer according to the selection list",
-        "Create destruction list": "Create destruction list",
-        "Destruction list created": "Destruction list created",
-        "Destruction lists": "Destruction lists",
-        "Legal holds": "Legal holds",
-        "Transfer to e-Depot": "Transfer to e-Depot",
-        "Selection list": "Selection list",
-        "{value} records are under a legal hold and were left off the list.": "{value} records are under a legal hold and were left off the list.",
-        "List": "List",
-        "Drawn up by": "Drawn up by",
-        "Actions for this destruction list": "Actions for this destruction list",
-        "No destruction list has been drawn up yet": "No destruction list has been drawn up yet",
-        "The destruction lists could not be read": "The destruction lists could not be read",
-        "Record": "Record",
-        "Placed by": "Placed by",
-        "Since": "Since",
-        "No record is under a legal hold": "No record is under a legal hold",
-        "The legal holds could not be read": "The legal holds could not be read",
-        "Transfer": "Transfer",
-        "Records": "Records",
-        "Actions for this transfer": "Actions for this transfer",
-        "Nothing has been transferred to the e-Depot yet": "Nothing has been transferred to the e-Depot yet",
-        "The transfers could not be read": "The transfers could not be read",
-        "Categories": "Categories",
-        "No selection list has been imported": "No selection list has been imported",
-        "The selection lists could not be read": "The selection lists could not be read",
-        "e-Depot": "e-Depot",
-        "Last transfer": "Last transfer",
-        "Package": "Package",
-        "Last failure": "Last failure",
-        "No selection list is in force": "No selection list is in force",
+        "Open files": "Open files",
         "Awaiting approval": "Awaiting approval",
         "Awaiting second approval": "Awaiting second approval",
         "Destroyed": "Destroyed",
@@ -3485,7 +3262,18 @@
         "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.",
         "Note from the administrator: %s": "Note from the administrator: %s",
         "Open changelog": "Open changelog",
-        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Your saved views and the objects you watch. The objects themselves stay with your organisation."
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Your saved views and the objects you watch. The objects themselves stay with your organisation.",
+        "Its ancestor %1$s has appraisal %2$s": "Its ancestor %1$s has appraisal %2$s",
+        "Its ancestor %s could not be read": "Its ancestor %s could not be read",
+        "Scheduled report \"%s\"": "Scheduled report \"%s\"",
+        "all schemas": "all schemas",
+        "Source: %1$s / %2$s.": "Source: %1$s / %2$s.",
+        "Schedule: %s.": "Schedule: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Your scheduled report \"%s\" ran and delivered %n row.",
+            "Your scheduled report \"%s\" ran and delivered %n rows."
+        ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

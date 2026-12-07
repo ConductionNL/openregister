@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Interaction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 
 /**
@@ -32,7 +33,7 @@ use OCA\OpenRegister\Notifications\Db\Watcher;
  * Declares only what callers outside the component use; the rest of the
  * class stays its own.
  */
-interface WatcherServiceInterface {
+interface WatcherServiceInterface extends ObjectWatchersInterface {
 
 	/**
 	 * Subscribe the calling user to an object they may read.
@@ -117,7 +118,7 @@ interface WatcherServiceInterface {
 	 *
 	 * @throws NotAuthorizedException When the object carries no uuid to hang the row on.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function subscribeMentioned(AddressedObject $target, string $userId): Watcher;
 

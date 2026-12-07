@@ -25,20 +25,20 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Notifications\Controller\Support\TimelineAdminControllerServices;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TextBlockService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
-use OCA\OpenRegister\Settings\OpenRegisterAdmin;
+use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Notifications\Controller\Support\QueryText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -59,7 +59,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineAdminController extends Controller {
 
@@ -117,7 +117,7 @@ class TimelineAdminController extends Controller {
 		IRequest $request,
 		TimelineAdminControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->kinds = $services->kinds;
 		$this->references = $services->references;
@@ -141,7 +141,7 @@ class TimelineAdminController extends Controller {
 	 * Declaring, rewriting and withdrawing a kind are admin-only and guarded by
 	 * requireAdmin() below.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function kinds(): JSONResponse {
@@ -169,9 +169,9 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse The stored declaration.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function declareKind(): JSONResponse {
 		$refusal = $this->requireAdmin();
 		if ($refusal !== null) {
@@ -196,9 +196,9 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse Whether anything was withdrawn.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function withdrawKind(string $slug): JSONResponse {
 		$refusal = $this->requireAdmin();
 		if ($refusal !== null) {
@@ -232,7 +232,7 @@ class TimelineAdminController extends Controller {
 	 * render one. Declaring and withdrawing a pattern are admin-only and guarded
 	 * by requireAdmin() below.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function patterns(): JSONResponse {
@@ -251,9 +251,9 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse The stored declaration.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function declarePattern(): JSONResponse {
 		$refusal = $this->requireAdmin();
 		if ($refusal !== null) {
@@ -278,9 +278,9 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse Whether anything was withdrawn.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function withdrawPattern(string $slug): JSONResponse {
 		$refusal = $this->requireAdmin();
 		if ($refusal !== null) {
@@ -317,7 +317,7 @@ class TimelineAdminController extends Controller {
 	 * unscoped blocks plus the ones administered for those groups, so a block
 	 * scoped to a group the caller is not in is never returned.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function textBlocks(): JSONResponse {
@@ -341,9 +341,9 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse The stored block.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function declareTextBlock(): JSONResponse {
 		$refusal = $this->requireAdmin();
 		if ($refusal !== null) {
@@ -368,9 +368,9 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse Whether anything was withdrawn.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function withdrawTextBlock(string $slug): JSONResponse {
 		$refusal = $this->requireAdmin();
 		if ($refusal !== null) {

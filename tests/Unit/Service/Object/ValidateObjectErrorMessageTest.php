@@ -16,7 +16,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
+use OCA\OpenRegister\Service\Object\ValidationLookups;
+use OCP\IUserManager;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\Info\SchemaInfo;
@@ -144,7 +147,7 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testErrorGetsTheRecordedMessage(string $kind, array $case, string $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(kind: $kind, case: $case));
+		$this->assertSame($expected, $this->runCase(kind: $kind, case: $case));
 	}//end testErrorGetsTheRecordedMessage()
 
 	/**
@@ -155,7 +158,7 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/validation-error-messages.php';
 		$names    = array_merge(array_keys(self::errorCases()), array_keys(self::opisCases()));
-		$this->assertSame(expected: $names, actual: array_keys($expected));
+		$this->assertSame($names, array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -168,6 +171,18 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	 */
 	public function runCase(string $kind, array $case): string {
 		$validator = (new ReflectionClass(objectOrClass: ValidateObject::class))->newInstanceWithoutConstructor();
+		// The messages read only the preferred language; lookups without a container have none.
+		$lookups = new ValidationLookups(
+			objectMapper: $this->createMock(MagicMapperInterface::class),
+			userManager: $this->createMock(IUserManager::class)
+		);
+		\Closure::bind(
+			static function (ValidateObject $validator) use ($lookups): void {
+				$validator->lookups = $lookups;
+			},
+			null,
+			ValidateObject::class
+		)($validator);
 
 		if ($kind === 'opis') {
 			$result = (new Validator())->validate(json_decode($case[1]), $case[0]);
@@ -185,7 +200,7 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	 * @return ValidationError
 	 */
 	private function error(array $case): ValidationError {
-		$schema = $this->createMock(originalClassName: Schema::class);
+		$schema = $this->createMock(Schema::class);
 		$schema->method('info')->willReturn(new SchemaInfo(($case['schema'] ?? (object)[]), null));
 
 		$path = ($case['path'] ?? []);

@@ -30,13 +30,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\MigrationStart;
 use OCA\OpenRegister\Controller\Support\PropertyConversionChange;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\OutcomeFilter;
 use OCA\OpenRegister\Db\QueryPage;
@@ -88,7 +88,7 @@ class SchemaMigrationController extends Controller {
 		IRequest $request,
 		SchemaMigrationControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->mappers = $services->mappers;
 		$this->domain = $services->domain;
 		$this->platform = $services->platform;
@@ -342,8 +342,33 @@ class SchemaMigrationController extends Controller {
 		}
 
 		$request = new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan);
-		return new JSONResponse(['results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->sampleSize())]);
+		return new JSONResponse(
+			[
+				'results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->sampleSize()),
+				'warnings' => $this->renameWarnings(plan: $plan),
+			]
+		);
 	}//end previewMigration()
+
+	/**
+	 * The flows, notification rules and saved views that still name what the plan renames.
+	 *
+	 * Warnings only: the run does not rewrite them, so the administrator sees
+	 * them before running. Empty when the plan renames nothing.
+	 *
+	 * @param array $plan The migration plan.
+	 *
+	 * @return array The warnings.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+	 */
+	private function renameWarnings(array $plan): array {
+		if ($this->domain->renameWarnings === null) {
+			return [];
+		}
+
+		return $this->domain->renameWarnings->forPlan(plan: $plan);
+	}//end renameWarnings()
 
 	/**
 	 * Execute a migration plan over a schema's population (background).

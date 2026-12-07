@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
-use OCA\OpenRegister\Files\Db\RegisterFolderRecorder;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -39,6 +39,7 @@ use OCP\Files\NotFoundException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -107,7 +108,7 @@ class FolderManagementHandlerFolderBindGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			auditTrailMapper: $this->auditTrailMapper,
 			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecorder::class)
+			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
 		);
 
 	}//end setUp()
@@ -307,9 +308,7 @@ class FolderManagementHandlerFolderBindGoldenTest extends TestCase {
 		];
 	}//end readValues()
 
-	/**
-	 * @dataProvider readValues
-	 */
+	#[DataProvider('readValues')]
 	public function testAutoCreateRecordsTheFolderAgainstTheValueRead(?string $read): void {
 		$register = new Register();
 		$register->setFolder('7');

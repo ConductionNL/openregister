@@ -6,12 +6,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+ * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
  */
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
@@ -63,6 +63,16 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 class MagicRbacDraftVisibilityTest extends TestCase {
 
@@ -78,6 +88,8 @@ class MagicRbacDraftVisibilityTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 
 		return new MagicRbacHandler(
 			identity: new MagicMapperIdentity(

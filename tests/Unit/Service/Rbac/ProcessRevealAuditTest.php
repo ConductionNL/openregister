@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
@@ -46,6 +47,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 class ProcessRevealAuditTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * The collector under test.
@@ -127,13 +130,12 @@ class ProcessRevealAuditTest extends TestCase {
 	}//end testTheRunIsRecordedAndFlushedEvenWhenItFails()
 
 	public function testAnAdministratorsReadInARunIsCounted(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('hasPropertyAuthorization')->willReturn(true);
-		$schema->method('getPropertiesWithAuthorization')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
-				'bsn' => ['read' => ['hr'], 'audit' => true],
-				'iban' => ['read' => ['hr'], 'audit' => true],
-				'note' => ['read' => ['hr']],
+				'bsn' => ['type' => 'string', 'authorization' => ['read' => ['hr'], 'audit' => true]],
+				'iban' => ['type' => 'string', 'authorization' => ['read' => ['hr'], 'audit' => true]],
+				'note' => ['type' => 'string', 'authorization' => ['read' => ['hr']]],
 			]
 		);
 
@@ -142,6 +144,7 @@ class ProcessRevealAuditTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn(['admin']);
 
 		$states = $this->createMock(StateFieldRuleResolver::class);

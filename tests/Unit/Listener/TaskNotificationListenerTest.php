@@ -8,9 +8,9 @@
  * with the recorded action; terminal transitions and assignee changes
  * withdraw first; a dispatcher failure never propagates.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 
 declare(strict_types=1);

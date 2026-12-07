@@ -27,12 +27,14 @@ namespace OCA\OpenRegister\Search\Service;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -66,6 +68,8 @@ class ViewService {
 	 * @param ViewMapperInterface $viewMapper View mapper for database operations
 	 * @param LoggerInterface $logger Logger for error tracking
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper for presentation field validation
+	 * @param RegisterMapperInterface|null $registerMapper Reads the view's register, so its schema slug resolves
+	 *                                     inside it; last and nullable so no construction site shifts
 	 *
 	 * @return void
 	 */
@@ -73,6 +77,7 @@ class ViewService {
 		private readonly ViewMapperInterface $viewMapper,
 		private readonly LoggerInterface $logger,
 		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly ?RegisterMapperInterface $registerMapper = null,
 	) {
 	}//end __construct()
 
@@ -390,7 +395,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException When the declared alert does not read.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private function applyAlert(View $view, ?array $alert): void {
 		if ($alert === null) {
@@ -423,6 +428,33 @@ class ViewService {
 			}
 		}
 	}//end clearDefaultForUser()
+
+	/**
+	 * The view as a reader sees it with a presentation of this page only.
+	 *
+	 * A reader may switch the open view to another presentation without
+	 * changing it (REQ-VIEW-PRES-07). The board and the calendar are built on
+	 * the server, so they need that presentation for one request. It is
+	 * validated exactly as a save would be, and set on a copy that is never
+	 * stored.
+	 *
+	 * @param View  $view         The view the caller may read
+	 * @param array $presentation The presentation of this page
+	 *
+	 * @return View A copy of the view carrying that presentation
+	 *
+	 * @throws InvalidArgumentException If the presentation cannot render
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+	 */
+	public function withSessionPresentation(View $view, array $presentation): View {
+		$this->validatePresentationConfig(presentation: $presentation, query: ($view->getQuery() ?? []));
+
+		$session = clone $view;
+		$session->setPresentation($presentation);
+
+		return $session;
+	}//end withSessionPresentation()
 
 	/**
 	 * Validate a presentation config against the view's schema.
@@ -499,7 +531,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If the presentation cannot render
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private function validateGalleryPresentation(PresentationCheck $check): void {
 		$this->assertRequiredField(check: $check, path: 'gallery.titleField');
@@ -532,7 +564,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If cardFields is not a list of the schema's properties
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private function assertGalleryCardFields(PresentationCheck $check): void {
 		$this->assertOptionalPropertyList(check: $check, path: 'gallery.cardFields');
@@ -605,7 +637,7 @@ class ViewService {
 	 *
 	 * @return bool True when it can be a gallery cover.
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private static function isFileOrImageProperty(mixed $property): bool {
 		if (is_array($property) === false) {
@@ -686,7 +718,10 @@ class ViewService {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaRef);
+			// The view's own register first: a slug two registers share names
+			// the schema of the register this view queries.
+			return (new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
+				->find(schemaRef: $schemaRef, register: $check->registerRef());
 		} catch (Exception $e) {
 			throw new InvalidArgumentException(
 				'Cannot validate ' . $label . ': schema "' . $schemaRef . '" could not be resolved',

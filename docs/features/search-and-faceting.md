@@ -61,6 +61,37 @@ GET /api/objects/meldingen-register/meldingen?_search=geluidsoverlast&_content_s
 - The response envelope never leaks chunk-shaped fields (`chunk_id`, `text_content`, `score`, etc.) — every row is a normal object row.
 - On PostgreSQL, chunk matches are `ts_rank`-scored. On backends without a `tsvector` index (e.g. MariaDB), chunk matches are found via an unranked substring scan — the match set is the same, but ordering may differ.
 
+#### Search inside files on the Tables page
+
+On the Tables page, switch on **Also search inside files** next to the search box. The
+search then also finds records whose attached files contain your words, and a record
+found that way shows **Found in** with the file's name under its title. Only the name is
+shown: no text from the file appears in the list, and you only see records you may
+read. Switch it off to search the records' own fields again. The switch is remembered in
+the page address (`contentSearch=1`), so a shared link opens with it on.
+
+A search inside files looks at the best 50 matching passages, so on a very large set a
+record whose file matches weakly may be missing; narrow the search to find it.
+
+#### Change many records at once
+
+On the Tables page, pick a register and a schema, then tick the records you want to change.
+The selection bar offers two actions:
+
+- **Change a field** sets one value on every selected record. You choose the field and the
+  value, or clear the field. Only plain values are offered (text, numbers, yes/no and choice
+  lists); identifiers, files, lists and links to other records are left out, because one value
+  would overwrite what each record holds.
+- **Run a step** runs one lifecycle step on every selected record that allows it. Each step
+  shows how many of the selected records allow it.
+
+Both first show a preview: how many records will change and which are skipped, with the reason.
+Nothing is written until you apply it. The change then runs as one job in the background, with
+its progress and a per-record outcome; closing the dialog does not stop it. When every record on
+the page is ticked and more match your search, the bar offers **Select all matching**: the job
+then changes every record your search finds, not only the page. An action the instance does not
+offer is not shown.
+
 ## Field-Level Filtering
 
 Any schema property can be used as a filter parameter with comparison operators:
@@ -97,21 +128,47 @@ GET /api/objects/{register}/aanvragen?_ref[aanvrager][woonplaats][in][]=Zuiddrec
 - The operators are `eq` (the default), `ne`, `gt`, `gte`, `lt`, `lte` and `in`.
 - Several fields in one block must hold on the same referenced object. A second
   block with a suffix, `_ref[aanvrager:2][...]`, asks for an independent one.
+- A property holding a list of references (`betrokkenen`) is filtered through
+  the list: the object matches when at least one referenced object in its list
+  satisfies the whole block.
 - Only referenced objects the caller may read count: the referenced schema's
   own access rules and organisation boundary apply inside the filter, so a
   hidden object never makes a row match.
 - The filter runs inside the query, so totals and paging count only matching
   objects.
+- A reference property that names a `register` (on the property, or on its
+  `items` for a list) reads the referenced schema in that register; without one
+  the queried register is used. A register that cannot be found is refused
+  rather than replaced by the queried one.
 - Refused with HTTP 400, naming the part: an unknown property, a property that
   is not a reference, a field the referenced schema lacks, an unknown operator,
-  a chain through a second reference, a property holding a list of references
-  (not supported yet), and `_ref` on a search across several schemas.
+  a chain through a second reference, and `_ref` on a search across several
+  schemas.
 
 **Direction.** `_ref` follows a reference *out* of the queried object (where
 this object points). `_related[<schema>][<property>]` runs the other way: it
 keeps objects that rows of another schema point *to*. `_referenced[<schema>][<property>]`
 is the same direction as `_ref` but names the referenced schema itself; `_ref`
 reads it from the property.
+
+**Facets through a reference.** The same names count the queried objects per
+value of a field on the referenced object, so an index page can offer the
+applicant's place as chips:
+
+```
+GET /api/objects/{register}/aanvragen?_facets[_ref][aanvrager][woonplaats][type]=terms
+GET /api/objects/{register}/aanvragen?_facets[_ref][aanvrager][]=woonplaats
+```
+
+The result sits under `facets._ref.aanvrager.woonplaats`, a terms facet with
+buckets and a missing count. It honours the request's filters, counts each
+object once per value (also through a list of references), and counts only
+referenced objects the caller may read. A field the caller may not read is left
+out. Only `terms` is supported; another type, a malformed block, the refusals
+above, and `_facets[_ref]` on a facet request across several schemas give HTTP 400.
+
+**Search backend.** Every `_ref` filter and facet runs on the database; there
+is no separate search index to translate it for.
 
 ## Faceting
 
@@ -296,6 +353,23 @@ Key behaviours:
   the first batch's. On an instance with 1,272 searchable schemas the single
   statement was the failure: it exceeded the database's statement bounds and
   the magnifier answered nothing.
+- **The search index (PostgreSQL, off by default)** keeps one row per object
+  with all of its searchable text. With it on, one query over that index tells
+  unified search which searchable schemas can hold a hit, and only those tables
+  are searched; how a hit is matched, who may see it, and how the page is
+  ordered stay exactly as above. Measured on 300 searchable schemas with 60,000
+  objects: a term found in one schema went from about 3.1 s to about 30 ms above
+  the Nextcloud floor, and a term found nowhere to about 20 ms. A term found in
+  every schema costs what it did. Switch it on with
+  `occ config:app:set openregister search_index_enabled --value=true`; the
+  background job `SearchIndexSyncJob` fills the index in chunks every 15
+  minutes, and a schema is narrowed only once every table of it is filled.
+  Saves through OpenRegister update the index at once; a write that skips
+  OpenRegister's events (a direct database edit) is picked up by the next run
+  of the job. Terms with operators (`AND`, `OR`, `NOT`, quotes, brackets, `*`),
+  terms the administered dictionary widens with synonyms, and schemas holding
+  an object whose text was cut at 64 KB are not narrowed. The index needs the
+  `pg_trgm` extension; without it the index query reads the whole table.
 
 Apps declare their result URLs, icons, and display names via the boot-time
 deep-link registry (`DeepLinkRegistrationEvent`); the registry's optional

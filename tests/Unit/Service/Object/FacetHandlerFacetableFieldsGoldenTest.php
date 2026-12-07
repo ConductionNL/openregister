@@ -69,7 +69,7 @@ class FacetHandlerFacetableFieldsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -173,6 +173,7 @@ class FacetHandlerFacetableFieldsGoldenTest extends TestCase {
 			lookups: new FacetLookups($this->createMock(MagicMapper::class), $this->createMock(SchemaMapperInterface::class)),
 			responseCache: $this->createMock(FacetResponseCache::class),
 			logger: $logger,
+			searchProfile: new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile(),
 			propertyRbac: $rbac
 		);
 

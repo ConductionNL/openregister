@@ -6,7 +6,7 @@
  * The helpers that decide what a screen shows are pure, so they are tested
  * without a server.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -139,7 +139,7 @@ function offeredCapabilities(capabilities) {
  */
 export async function listAccessLinks() {
 	const response = await axios.get(
-		generateUrl('/apps/openregister/api/access-links'),
+		generateUrl('/apps/openregister/api/v1/access-links'),
 	)
 	return response.data?.results || []
 }
@@ -152,7 +152,7 @@ export async function listAccessLinks() {
  */
 export async function mintAccessLink(body) {
 	const response = await axios.post(
-		generateUrl('/apps/openregister/api/access-links'),
+		generateUrl('/apps/openregister/api/v1/access-links'),
 		body,
 	)
 	return response.data
@@ -167,7 +167,7 @@ export async function mintAccessLink(body) {
  */
 export async function setAccessLinkDisabled(id, disabled) {
 	const response = await axios.put(
-		generateUrl('/apps/openregister/api/access-links/{id}', { id }),
+		generateUrl('/apps/openregister/api/v1/access-links/{id}', { id }),
 		{ disabled },
 	)
 	return response.data
@@ -181,7 +181,7 @@ export async function setAccessLinkDisabled(id, disabled) {
  */
 export async function revokeAccessLink(id) {
 	await axios.delete(
-		generateUrl('/apps/openregister/api/access-links/{id}', { id }),
+		generateUrl('/apps/openregister/api/v1/access-links/{id}', { id }),
 	)
 }
 
@@ -194,7 +194,7 @@ export async function revokeAccessLink(id) {
  */
 export function publicLinkUrl(anchor, suffix = '') {
 	return (
-		generateUrl('/apps/openregister/api/public/links/{anchor}', { anchor })
+		generateUrl('/apps/openregister/api/v1/public/links/{anchor}', { anchor })
 		+ suffix
 	)
 }

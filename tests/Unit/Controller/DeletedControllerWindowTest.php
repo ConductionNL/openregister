@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -139,6 +139,14 @@ final class DeletedControllerWindowTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->windows = $this->createMock(DeletionWindowService::class);
 		$this->rights = $this->createMock(DestroyRightService::class);
@@ -172,7 +180,6 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),

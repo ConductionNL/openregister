@@ -15,14 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+ * @spec openspec/specs/schema-property-exploration/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\LanguageService;
+use OCA\OpenRegister\Service\AcceptLanguageHeader;
 
 /**
  * The `titles` modifier: `{ "<language tag>": "<name>" }` beside `title`.
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\LanguageService;
  * `title` from `titles` in that language, then its base language, and keeps
  * the stored `title` otherwise; a read without a language changes nothing.
  *
- * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+ * @spec openspec/specs/schema-property-exploration/spec.md
  */
 final class PropertyTitles {
 
@@ -53,7 +53,7 @@ final class PropertyTitles {
 	 *
 	 * @throws PropertyVocabularyException When the map, a key or a name is not acceptable.
 	 *
-	 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	public static function assert(array $property, string $path): void {
 		// Null means "not set", as it does for the other modifiers.
@@ -86,7 +86,7 @@ final class PropertyTitles {
 	 *
 	 * @return string|null The language tag, or null when the read names no language.
 	 *
-	 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	public static function requestedLanguage(mixed $langParam, mixed $acceptLanguage): ?string {
 		if (is_string($langParam) === true && trim($langParam) !== '') {
@@ -97,7 +97,7 @@ final class PropertyTitles {
 			return null;
 		}
 
-		return (LanguageService::parseAcceptLanguageHeader($acceptLanguage)[0] ?? null);
+		return (AcceptLanguageHeader::ranked(headerValue: $acceptLanguage)[0] ?? null);
 	}//end requestedLanguage()
 
 	/**
@@ -111,7 +111,7 @@ final class PropertyTitles {
 	 *
 	 * @return array The schema.
 	 *
-	 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	public static function projected(array $schema, string $language): array {
 		if (is_array($schema['properties'] ?? null) === true) {

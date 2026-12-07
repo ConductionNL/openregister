@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Records a decision, finds one, and lists a subject's decisions.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 class DecisionService {
 
@@ -67,7 +67,7 @@ class DecisionService {
 	 *
 	 * @throws InvalidArgumentException When a required value is empty or the note is too long.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function record(Decision $decision): Decision {
 		$this->assertComplete(decision: $decision);
@@ -122,7 +122,7 @@ class DecisionService {
 	 *
 	 * @return Decision|null The decision.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function find(?string $uuid): ?Decision {
 		if ($uuid === null || $uuid === '') {
@@ -144,7 +144,7 @@ class DecisionService {
 	 *
 	 * @return Decision[] The decisions.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function history(string $subjectType, string $subjectId): array {
 		return $this->decisionMapper->findForSubject(subjectType: $subjectType, subjectId: $subjectId);

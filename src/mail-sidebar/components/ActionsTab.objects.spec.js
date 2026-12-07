@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The objects requests of the mail sidebar's actions tab: the initial list,
- * a search and creating an object all go to the schema's objects endpoint.
+ * The objects requests of the mail sidebar's actions tab: a search and
+ * creating an object go to the schema's objects endpoint; nothing is read
+ * before a search.
  *
  * @spec exclude Unit test of client-side mail sidebar requests.
  */
@@ -43,7 +44,7 @@ const SCHEMA = {
 	},
 }
 const REGISTER = { id: 2, schemas: [5] }
-const OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
+const OBJECTS = '/index.php/apps/openregister/api/v1/objects/2/5'
 
 /**
  * Answer the list requests the tab makes on creation and the object lists.
@@ -53,10 +54,10 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
  */
 function serve(objectsResponse) {
 	axios.get.mockImplementation((url) => {
-		if (url.endsWith('/api/schemas')) {
+		if (url.endsWith('/api/v1/schemas')) {
 			return Promise.resolve({ data: { results: [SCHEMA] } })
 		}
-		if (url.endsWith('/api/registers')) {
+		if (url.endsWith('/api/v1/registers')) {
 			return Promise.resolve({ data: { results: [REGISTER] } })
 		}
 		return Promise.resolve({ data: objectsResponse })
@@ -77,54 +78,37 @@ beforeEach(() => {
 })
 
 describe('ActionsTab objects requests', () => {
-	it('loads the first 20 objects of each schema on creation', async () => {
+	it('reads no object on creation: nothing is searched before something is typed', async () => {
 		serve({ results: [{ id: 'a' }] })
-		const wrapper = mount(ActionsTab)
+		mount(ActionsTab, { global: { stubs: { ConnectRow: true } } })
 		await flushPromises()
 
-		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _limit: 20 }, timeout: 10000 }],
-		])
-		expect(wrapper.vm.searchResults[5]).toEqual([{ id: 'a' }])
+		expect(objectCalls()).toEqual([])
 	})
 
-	it('searches with the term and keeps a bare array result', async () => {
+	it('searches with the term, five per kind, and keeps a bare array result', async () => {
 		serve([{ id: 'b' }])
-		const wrapper = mount(ActionsTab)
+		const wrapper = mount(ActionsTab, { global: { stubs: { ConnectRow: true } } })
 		await flushPromises()
 		axios.get.mockClear()
 
-		wrapper.vm.searchTerms[5] = 'acme'
-		await wrapper.vm.searchObjects(SCHEMA)
+		await wrapper.vm.searchAll('acme')
 
 		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _search: 'acme', _limit: 20 }, timeout: 10000 }],
+			[OBJECTS, { params: { _search: 'acme', _limit: 5, _extend: 'status' }, timeout: 10000 }],
 		])
 		expect(Object.keys(objectCalls()[0][1].params)).toEqual([
 			'_search',
 			'_limit',
+			'_extend',
 		])
 		expect(wrapper.vm.searchResults[5]).toEqual([{ id: 'b' }])
-		expect(wrapper.vm.searching[5]).toBe(false)
-	})
-
-	it('reloads the initial list for an empty search', async () => {
-		serve({ results: [] })
-		const wrapper = mount(ActionsTab)
-		await flushPromises()
-		axios.get.mockClear()
-
-		await wrapper.vm.searchObjects(SCHEMA)
-		await flushPromises()
-
-		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _limit: 20 }, timeout: 10000 }],
-		])
+		expect(wrapper.vm.searchingAll).toBe(false)
 	})
 
 	it('posts a new object to the objects endpoint', async () => {
 		serve({ results: [] })
-		const wrapper = mount(ActionsTab)
+		const wrapper = mount(ActionsTab, { global: { stubs: { ConnectRow: true } } })
 		await flushPromises()
 		axios.post.mockRejectedValue(new Error('refused'))
 		jest.spyOn(console, 'error').mockImplementation(() => {})

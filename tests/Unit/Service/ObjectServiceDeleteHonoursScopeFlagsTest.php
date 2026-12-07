@@ -92,22 +92,22 @@ class ObjectServiceDeleteHonoursScopeFlagsTest extends TestCase {
 	private ReflectionClass $reflection;
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	/**
 	 * Set up fresh service + mocks before each test.
@@ -324,4 +324,56 @@ class ObjectServiceDeleteHonoursScopeFlagsTest extends TestCase {
 			_multitenancy: false
 		);
 	}//end testATransferredObjectIsRefusedForACallerWithoutScopeFilters()
+
+	/**
+	 * A find() double for a row the caller reads with its default flags.
+	 *
+	 * @return void
+	 */
+	private function stubReadableRow(): void {
+		$this->objectMapper->method('find')->willReturnCallback(
+			static function (string|int $identifier): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setUuid((string) $identifier);
+				$entity->setOrganisation('org-default');
+				return $entity;
+			}
+		);
+	}//end stubReadableRow()
+
+	/**
+	 * The Default Organisation's shipped configuration is readable from another organisation, not deletable.
+	 *
+	 * @return void
+	 */
+	public function testAShippedConfigurationRowReadFromAnotherOrganisationIsNotDeleted(): void {
+		[$register, $schema] = $this->scope();
+		$this->stubReadableRow();
+		$this->objectMapper->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->deleteHandler->expects($this->never())->method('deleteObject');
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+
+		$this->service->deleteObject(deletion: new ObjectDeletion(uuid: 'case-type-1', target: new ObjectFindTarget(register: $register, schema: $schema)));
+	}//end testAShippedConfigurationRowReadFromAnotherOrganisationIsNotDeleted()
+
+	/**
+	 * A delete that turned multitenancy off does not ask about shipped configuration.
+	 *
+	 * @return void
+	 */
+	public function testADeleteWithoutMultitenancyIsNotRefusedAsShippedConfiguration(): void {
+		[$register, $schema] = $this->scope();
+		$this->stubReadableRow();
+		$this->objectMapper->expects($this->never())->method('readsOnlyAsShippedConfiguration');
+		$this->deleteHandler->expects($this->once())->method('deleteObject')->willReturn(true);
+
+		$result = $this->service->deleteObject(
+			deletion: new ObjectDeletion(uuid: 'case-type-1', target: new ObjectFindTarget(register: $register, schema: $schema)),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertTrue($result);
+	}//end testADeleteWithoutMultitenancyIsNotRefusedAsShippedConfiguration()
 }//end class

@@ -56,8 +56,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacCollaborators
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacFallbacks
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacCollaborators
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
@@ -69,8 +69,22 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
+ * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 class MagicRbacClassificationTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -93,6 +107,8 @@ class MagicRbacClassificationTest extends TestCase {
 			$user->method('getUID')->willReturn($userId);
 			$userSession->method('getUser')->willReturn($user);
 			$groupManager->method('getUserGroupIds')->willReturn($groups);
+			// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+			$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 		}
 
 		$conditionMatcher = $this->createMock(ConditionMatcher::class);
@@ -126,7 +142,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return Schema The schema.
 	 */
-	private static function schema(?array $authorization = null, string $ceiling = 'vertrouwelijk'): Schema {
+	private static function schema(?array $authorization = null, string $ceiling = 'vertrouwelijk', array $extra = []): Schema {
 		$schema = new Schema();
 		$schema->setId(3301);
 		$schema->setProperties(['vertrouwelijkheidaanduiding' => ['type' => 'string']]);
@@ -139,7 +155,7 @@ class MagicRbacClassificationTest extends TestCase {
 					'clearances' => [['group' => 'juristen', 'level' => 'geheim'], ['group' => 'medewerkers', 'level' => 'intern']],
 					'default' => 'openbaar',
 					'ceilings' => [['scope' => 'public', 'atOrAbove' => $ceiling]],
-				],
+				] + $extra,
 			]
 		);
 
@@ -225,7 +241,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function testAPageIsFullAndTheTotalCountsOnlyAdmittedRows(): void {
 		$db = new PDO('sqlite::memory:');
@@ -256,4 +272,91 @@ class MagicRbacClassificationTest extends TestCase {
 		$this->assertSame(28, $total);
 		$this->assertSame(0, $above, 'no row above the clearance, unlabelled or unknown, is in the list');
 	}//end testAPageIsFullAndTheTotalCountsOnlyAdmittedRows()
+
+	/**
+	 * A scale that binds administrators narrows an administrator by their groups, on both SQL paths.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testABindingScaleNarrowsAnAdministrator(): void {
+		$binding = self::schema(authorization: ['read' => ['medewerkers']], extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+
+		$result = $this->handlerFor('root', ['admin', 'medewerkers'])->buildRbacConditionsSql(new RbacAccessCall(schema: $binding));
+		$this->assertFalse($result['bypass']);
+		$this->assertSame([self::IN_INTERN], $result['conditions']);
+
+		$outside = $this->handlerFor('root', ['admin'])->buildRbacConditionsSql(new RbacAccessCall(schema: $binding));
+		$this->assertSame(['bypass' => false, 'conditions' => ["`vertrouwelijkheidaanduiding` IN ('openbaar')"]], $outside);
+
+		$cleared = $this->handlerFor('root', ['admin', 'juristen'])->buildRbacConditionsSql(new RbacAccessCall(schema: $binding));
+		$this->assertSame(['bypass' => true, 'conditions' => []], $cleared);
+
+		$this->queryLog = [];
+		$this->handlerFor('root', ['admin'])->applyRbacFilters(new RbacFilterCall(qb: $this->recordingBuilder(), schema: $binding));
+		$this->assertCount(1, $this->queryLog, 'only the classification term, the rest of the bypass holds');
+		$this->assertStringContainsString("andWhere(t.`vertrouwelijkheidaanduiding` IN ('openbaar'))", $this->queryLog[0]);
+	}//end testABindingScaleNarrowsAnAdministrator()
+
+	/**
+	 * Without the key an administrator stays unfiltered on the QueryBuilder path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testADefaultScaleLeavesTheAdministratorQueryUntouched(): void {
+		$this->queryLog = [];
+		$this->handlerFor('root', ['admin'])->applyRbacFilters(new RbacFilterCall(qb: $this->recordingBuilder(), schema: self::schema()));
+
+		$this->assertSame([], $this->queryLog);
+	}//end testADefaultScaleLeavesTheAdministratorQueryUntouched()
+	/**
+	 * A read that skips RBAC is narrowed for an administrator on a binding scale, by their groups and nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testAnUnscopedReadOfABoundAdministratorIsNarrowed(): void {
+		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+
+		$this->queryLog = [];
+		$this->handlerFor('root', ['admin'])->applyAdministratorClassification(new RbacFilterCall(qb: $this->recordingBuilder(), schema: $binding));
+		$this->assertCount(1, $this->queryLog);
+		$this->assertStringContainsString("andWhere(t.`vertrouwelijkheidaanduiding` IN ('openbaar'))", $this->queryLog[0]);
+
+		$this->assertSame(
+			"`vertrouwelijkheidaanduiding` IN ('openbaar', 'intern')",
+			$this->handlerFor('root', ['admin', 'medewerkers'])->administratorClassificationSql(new RbacAccessCall(schema: $binding))
+		);
+		$this->assertNull(
+			$this->handlerFor('root', ['admin', 'juristen'])->administratorClassificationSql(new RbacAccessCall(schema: $binding)),
+			'cleared to the top: nothing narrows'
+		);
+	}//end testAnUnscopedReadOfABoundAdministratorIsNarrowed()
+
+	/**
+	 * An unscoped read stays unfiltered on a default scale, for a caller who is no administrator, and for the userless system.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testAnUnscopedReadIsOtherwiseLeftAlone(): void {
+		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+		$cases   = [
+			'default scale, administrator' => [$this->handlerFor('root', ['admin']), self::schema()],
+			'binding scale, no administrator' => [$this->handlerFor('alice', ['medewerkers']), $binding],
+			'binding scale, userless system' => [$this->handlerFor(null), $binding],
+		];
+
+		foreach ($cases as $label => [$handler, $schema]) {
+			$this->queryLog = [];
+			$handler->applyAdministratorClassification(new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema));
+			$this->assertSame([], $this->queryLog, $label);
+			$this->assertNull($handler->administratorClassificationSql(new RbacAccessCall(schema: $schema)), $label);
+		}
+	}//end testAnUnscopedReadIsOtherwiseLeftAlone()
 }//end class

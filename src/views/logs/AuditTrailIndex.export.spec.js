@@ -97,7 +97,7 @@ describe('exportFilteredAuditTrails', () => {
 		await methods.exportFilteredAuditTrails.call({}, { format: 'json', includeMetadata: true })
 
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/audit-trails/export?format=json&includeChanges=false&includeMetadata=true&register=5&dateFrom=2026-01-01',
+			'/index.php/apps/openregister/api/v1/audit-trails/export?format=json&includeChanges=false&includeMetadata=true&register=5&dateFrom=2026-01-01',
 		)
 	})
 
@@ -107,7 +107,7 @@ describe('exportFilteredAuditTrails', () => {
 		await methods.exportFilteredAuditTrails.call({}, {})
 
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false',
+			'/index.php/apps/openregister/api/v1/audit-trails/export?format=csv&includeChanges=false&includeMetadata=false',
 		)
 	})
 

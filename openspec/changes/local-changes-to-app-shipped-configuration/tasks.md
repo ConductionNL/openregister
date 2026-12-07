@@ -10,9 +10,15 @@
       migration.
 - [x] 1.2a Schemas: recorded on create and moved on a guarded update, for
       `properties`, `required` and `authorization`.
-- [ ] 1.2b Registers and the declared configuration blocks. `KEY_REGISTER`
+- [x] 1.2b Registers and the declared configuration blocks. `KEY_REGISTER`
       exists and the store is subject-agnostic; the register import path is a
       second seam in the same 5,484-line handler and is its own task.
+      > second pass: `ShippedRegisterBaseline` records `title`, `description`,
+      > `authorization` and the declared `configuration` block of an app-shipped
+      > register at `register:<slug>` under `register.shippedBaseline`, after
+      > the row is written: on create and on an applied update, never on an
+      > import the version gate skipped. Recorded only; a guarded update of a
+      > register's parts and its divergence report are not built.
 - [x] 1.2c Annotations (`x-openregister-*`), as one more part,
       `configuration`, holding only keys of `AnnotationVocabulary::KEYS`
       (the keys that survive `setConfiguration()`), read from the top level
@@ -55,8 +61,17 @@
       part is a conflict, not a deletion.
 - [x] 3.3 `decisions` is a path list, per part, and each one writes a
       `configuration.conflict.decided` row on the trail.
-- [ ] 3.3b The surface an administrator takes that decision on. The service
+- [x] 3.3b The surface an administrator takes that decision on. The service
       accepts the decisions; nothing yet offers them.
+      > third pass: a guarded import now records its kept-local conflicts, each
+      > with both definitions, beside the baseline (`schema.shippedConflicts`),
+      > so the shipped definition is still there when somebody decides.
+      > `GET /api/schemas/{id}/shipped-baseline/conflicts` lists them and
+      > `POST /api/schemas/{id}/shipped-baseline/conflicts/accept` (`path`)
+      > takes the shipped definition for one part (`ShippedConflictService`,
+      > admin only): it writes only that leaf, moves the baseline at that path,
+      > drops the conflict and writes `configuration.conflict.decided` with the
+      > actor and both definitions. It refuses without a session. No UI page yet.
 - [x] 3.4 The guard has no throw in it, and `ImportHandler` treats an
       unresolvable guard as "import as before" rather than as a failure.
 
@@ -75,10 +90,20 @@
       conflict, the per-part decision, the upstream removal both ways,
       `required` as a set, and the absent-versus-empty baseline.
 - [x] 5.2a At the service level: `testAnUnattendedUpgradeWithConflictsCompletes`.
-- [ ] 5.2b Through a real repair step against a database, which needs an
+- [x] 5.2b Through a real repair step against a database, which needs an
       instance; the seam in `ImportHandler` is covered by reading, not by a
       test that executes it.
+      > Live 5 Dec 2026 (or-x4; Nextcloud 34 + PostgreSQL 16, OpenRegister main): `ConfigurationService::importFromApp()`,
+      > the call an app's repair step makes, run unattended (no session) for a throwaway app. v1.0.0 imports the
+      > schema and records the baseline. An administrator then edits `status.description` and adds
+      > `titel.maxLength` through `PUT /api/schemas/{id}`; the explainer's `divergence` lists both as `local`.
+      > v1.1.0 changes `status.description` upstream and adds `zaaktype`: the import completes, the local
+      > description and maxLength stay, `zaaktype` lands, and `GET .../shipped-baseline/conflicts` holds one
+      > conflict with both definitions. `POST .../conflicts/accept` for that path writes the shipped
+      > "Shipped v1.1", keeps maxLength 80 and leaves no conflict.
 - [ ] 5.3 e2e: needs the surface from 2.3 to read.
+      Open (or-x4, 5 Dec): the surface is API-only (no page), and an app import has no HTTP route, so an e2e
+      cannot set up an app-shipped schema; 5.2b covers the flow against a real database.
 - [x] 5.4 Recorded in the PR body: it generalises `specs/schema-import`'s
       "Imported schemas MUST record provenance and support guarded
       update-from-source" from the standards dialects to the app-shipped

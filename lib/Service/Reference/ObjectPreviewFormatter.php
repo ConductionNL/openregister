@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -58,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
-final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
+final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, RegisterSchemaLabelsInterface, ObjectPreviewCacheInterface {
 
 	/**
 	 * Internal fields to exclude from preview properties.
@@ -117,6 +119,12 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
 			'name' => 'api',
 			'pathTemplate' => '/apps/openregister/api/objects/{registerId}/{schemaId}/{uuid}',
 			'pathPattern' => '\/apps\/openregister\/api\/objects\/(\d+)\/(\d+)\/(%s)',
+		],
+		[
+			// The versioned API path OpenRegister links to since the unversioned paths were deprecated.
+			'name' => 'api-v1',
+			'pathTemplate' => '/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}',
+			'pathPattern' => '\/apps\/openregister\/api\/v1\/objects\/(\d+)\/(\d+)\/(%s)',
 		],
 		[
 			'name' => 'direct-route',
@@ -362,7 +370,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
 	 *
 	 * @return ReferenceCardDeclaration|null The declaration.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function declaredCard(int $schemaId): ?ReferenceCardDeclaration {
 		try {
@@ -390,7 +398,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
 		if ($card !== null) {
@@ -419,7 +427,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
 	 *
 	 * @return array<int, array{label: string, value: string}> The rows.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function cardProperties(?ReferenceCardDeclaration $card, array $objectData): array {
 		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);
@@ -496,7 +504,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
 			);
 		}
 
-		return $this->l10n->t('Unknown Schema');
+		return $this->l10n->t('Unknown schema');
 	}//end resolveSchemaName()
 
 	/**
@@ -526,7 +534,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface {
 			);
 		}
 
-		return $this->l10n->t('Unknown Register');
+		return $this->l10n->t('Unknown register');
 	}//end resolveRegisterName()
 
 	/**

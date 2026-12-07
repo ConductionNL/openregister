@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,6 +46,13 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Collaboration\ObjectResourceProvider
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 class ObjectResourceProviderTest extends TestCase {
 
@@ -82,8 +89,8 @@ class ObjectResourceProviderTest extends TestCase {
 					throw new DoesNotExistException('no schema');
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn($this->configurations[(int)$id]);
+				$schema = new Schema();
+				$schema->setConfiguration($this->configurations[(int)$id]);
 				return $schema;
 			}
 		);
@@ -164,7 +171,7 @@ class ObjectResourceProviderTest extends TestCase {
 				true,
 				true
 			)
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$this->assertTrue($this->provider()->canAccessResource($this->resource('3/7/' . self::UUID), $this->user('anna')));
 	}//end testTheSignedInUserSeesWhatTheReadPathReturns()
@@ -196,7 +203,7 @@ class ObjectResourceProviderTest extends TestCase {
 			['title' => 'Zaak 2026-118', 'url' => 'https://cloud.example/apps/dossiq/zaken/x', 'icon_url' => 'https://cloud.example/icon.svg', 'description' => 'ignored']
 		);
 		$this->formatter->expects($this->once())->method('buildReference')
-			->with('https://cloud.example/apps/openregister/api/objects/3/7/' . self::UUID)
+			->with('https://cloud.example/apps/openregister/api/v1/objects/3/7/' . self::UUID)
 			->willReturn($reference);
 
 		$this->assertSame(

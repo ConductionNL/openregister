@@ -45,6 +45,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -125,6 +126,29 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\Db\Register\MagicMappingConfig
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
+ * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Exception\EncryptedFieldFilterException
+ * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
+ * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
+ * @uses   \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperUnionBatchGoldenTest extends TestCase {
 
@@ -225,16 +249,12 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertSame(['u-1', 'u-1', 'u-2', 'u-2'], $this->converted);
 	}//end testTheMergeOfManyBatchesLeavesOutAPropertyUnderAnotherSpelling()
 
-	/**
-	 * @dataProvider encryptedOrders
-	 */
+	#[DataProvider('encryptedOrders')]
 	public function testASortEncryptedInOneSchemaIsRefusedOnTheUnionPath(mixed $order): void {
 		$this->assertRefused(order: $order, pairs: [$this->pair(name: 'a'), $this->encryptedPair()]);
 	}//end testASortEncryptedInOneSchemaIsRefusedOnTheUnionPath()
 
-	/**
-	 * @dataProvider encryptedOrders
-	 */
+	#[DataProvider('encryptedOrders')]
 	public function testASortEncryptedIsRefusedOnTheSequentialPath(mixed $order): void {
 		$this->assertRefused(order: $order, pairs: [$this->encryptedPair()]);
 	}//end testASortEncryptedIsRefusedOnTheSequentialPath()
@@ -302,6 +322,68 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$outcome['events'] = $this->events;
 		return $outcome;
 	}//end runBatch()
+
+	/**
+	 * Asked for its total, the statement counts every matched row in a window over the UNION and the rows drop that column.
+	 *
+	 * @return void
+	 */
+	public function testAStatementAskedForItsTotalCarriesItInAWindow(): void {
+		$this->unionRows = [
+			['_uuid' => 'u-1', '_schema' => 2, '_union_row_total' => '37'],
+			['_uuid' => 'u-2', '_schema' => 3, '_union_row_total' => '37'],
+		];
+		$mapper = $this->makeMapper(platform: 'mysql');
+		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
+
+		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
+		$rows   = $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 2, '_offset' => 4], $pairs, [], true);
+
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$this->assertCount(1, $prepared);
+		$this->assertStringStartsWith('SELECT unioned.*, COUNT(*) OVER () AS _union_row_total FROM (SELECT ', $prepared[0]);
+		$this->assertMatchesRegularExpression('/\) unioned ORDER BY .+ LIMIT 2 OFFSET 4$/', $prepared[0]);
+		$this->assertSame([['_uuid' => 'u-1', '_schema' => 2], ['_uuid' => 'u-2', '_schema' => 3]], $rows);
+		$this->assertSame(37, $this->unionRowTotal(mapper: $mapper));
+	}//end testAStatementAskedForItsTotalCarriesItInAWindow()
+
+	/**
+	 * An empty first page means nothing matched: total 0, so the caller does not count again
+	 * (openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2). An empty later
+	 * page carries no total, so the caller counts on its own; a statement not asked for one carries no window.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPageOrAPlainStatementCarriesNoTotal(): void {
+		$this->unionRows = [];
+		$mapper = $this->makeMapper(platform: 'postgres');
+		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
+		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
+
+		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 20], $pairs, [], true));
+		$this->assertSame(0, $this->unionRowTotal(mapper: $mapper));
+
+		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 20, '_offset' => 40], $pairs, [], true));
+		$this->assertNull($this->unionRowTotal(mapper: $mapper));
+
+		$this->events = [];
+		$method->invoke($mapper, ['_search' => 'zaak'], $pairs);
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$this->assertStringNotContainsString('OVER ()', $prepared[0]);
+		$this->assertStringStartsWith('SELECT unioned.* FROM (SELECT ', $prepared[0]);
+	}//end testAnEmptyPageOrAPlainStatementCarriesNoTotal()
+
+	/**
+	 * The total the last single-statement UNION recorded.
+	 *
+	 * @param MagicMapper $mapper The mapper.
+	 *
+	 * @return int|null
+	 */
+	private function unionRowTotal(MagicMapper $mapper): ?int {
+		$property = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
+		return $property->getValue($mapper);
+	}//end unionRowTotal()
 
 	private function pair(string $name): array {
 		$register = new Register();
@@ -456,6 +538,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 				\OCA\OpenRegister\Service\DateTimeNormalizerInterface::class => $this->createMock(\OCA\OpenRegister\Service\DateTimeNormalizer::class),
 				\OCA\OpenRegister\Service\ConditionMatcher::class => $this->createMock(\OCA\OpenRegister\Service\ConditionMatcher::class),
 				\OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface::class => $this->createMock(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class),
+				\OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface::class => new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile(),
 				default => null,
 			}
 		);

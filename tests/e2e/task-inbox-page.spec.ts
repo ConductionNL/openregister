@@ -21,8 +21,8 @@
  * cell reads unavailable — a red run there is the dependency, not a
  * regression.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-inbox-surfaces-read-the-inbox-and-count-from-its-total
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-inbox-surfaces-read-the-inbox-and-count-from-its-total
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 

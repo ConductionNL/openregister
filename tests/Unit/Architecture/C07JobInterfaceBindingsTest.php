@@ -26,11 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ImportPreviewFinderInterface;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\SchemaRunMapper;
 use OCA\OpenRegister\Db\SchemaRunStoreInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface;
 use OCA\OpenRegister\Service\History\StateHistoryRebuild;
@@ -67,12 +69,12 @@ final class C07JobInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		ExampleSetDailyRefresh::class => [ExampleSetDailyRefreshInterface::class, ContractBindings::class],
-		ImportPreviewMapper::class => [ImportPreviewFinderInterface::class, DbRegistrar::class],
-		MasterRecomputeService::class => [MasterRecomputeInterface::class, ContractBindings::class],
-		SchemaMigrationService::class => [SchemaBatchMigratorInterface::class, ContractBindings::class],
+		ImportPreviewMapper::class => [ImportPreviewFinderInterface::class, ConfigurationMapperRegistrar::class],
+		MasterRecomputeService::class => [MasterRecomputeInterface::class, CoreServiceBindings::class],
+		SchemaMigrationService::class => [SchemaBatchMigratorInterface::class, CoreServiceBindings::class],
 		SchemaRunMapper::class => [SchemaRunStoreInterface::class, DbRegistrar::class],
 		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, ContractBindings::class],
-		StateHistoryRebuild::class => [StateHistoryRebuildInterface::class, ContractBindings::class],
+		StateHistoryRebuild::class => [StateHistoryRebuildInterface::class, CoreServiceBindings::class],
 		SyncScheduleService::class => [SyncScheduleInterface::class, ContractBindings::class],
 	];
 
@@ -113,10 +115,10 @@ final class C07JobInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		$bindings = constant(self::CLASSES[$class][1] . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound');
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -130,9 +132,9 @@ final class C07JobInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testNoBackgroundJobNamesTheClass(string $class, string $contract): void {
 		$this->assertSame(
-			expected: [],
-			actual: $this->filesNaming(class: $class, prefix: 'BackgroundJob/'),
-			message: 'Type against ' . $contract . ' instead.'
+			[],
+			$this->filesNaming(class: $class, prefix: 'BackgroundJob/'),
+			'Type against ' . $contract . ' instead.'
 		);
 	}//end testNoBackgroundJobNamesTheClass()
 
@@ -144,9 +146,9 @@ final class C07JobInterfaceBindingsTest extends TestCase {
 	public function testNoFileOutsideServiceNamesAHiddenClass(): void {
 		foreach (self::HIDDEN as $class) {
 			$this->assertSame(
-				expected: [],
-				actual: $this->filesNaming(class: $class, prefix: null),
-				message: 'Type against ' . self::CLASSES[$class][0] . ' instead.'
+				[],
+				$this->filesNaming(class: $class, prefix: null),
+				'Type against ' . self::CLASSES[$class][0] . ' instead.'
 			);
 		}
 	}//end testNoFileOutsideServiceNamesAHiddenClass()

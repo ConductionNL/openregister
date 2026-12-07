@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
  * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class MappingServiceExecuteMappingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mapping-execute-golden.json';
@@ -98,7 +99,7 @@ class MappingServiceExecuteMappingGoldenTest extends TestCase {
 		]);
 
 		try {
-			$actual = ['output' => $this->service()->executeMapping($mapping, $input, $list)];
+			$actual = ['output' => ($list === true ? $this->service()->executeListMapping($mapping, $input) : $this->service()->executeMapping($mapping, $input))];
 		} catch (\Throwable $e) {
 			$actual = ['threw' => get_class($e), 'message' => $e->getMessage()];
 		}

@@ -1,4 +1,5 @@
 import OrganisationsIndex from './OrganisationsIndex.vue'
+import { loadActiveOrganisation } from '../../services/AppInitializationService.js'
 import { navigationStore, organisationStore } from '../../store/store.js'
 
 /**
@@ -21,7 +22,7 @@ jest.mock('vue-material-design-icons/SwapHorizontal.vue', () => ({ __esModule: t
 jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('../../modals/organisation/SwitchOrganisationModal.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('../IndexRowDescription.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../services/AppInitializationService.js', () => ({ __esModule: true, reloadAppData: jest.fn() }))
+jest.mock('../../services/AppInitializationService.js', () => ({ __esModule: true, reloadAppData: jest.fn(), loadActiveOrganisation: jest.fn(() => Promise.resolve()) }))
 jest.mock('../../services/menuActions.js', () => ({
 	__esModule: true,
 	deleteAction: (run, options) => ({ label: 'Delete', run, ...options }),
@@ -37,6 +38,7 @@ jest.mock('../../store/store.js', () => ({
 		setOrganisationItem: jest.fn(),
 		setPagination: jest.fn(),
 		refreshOrganisationList: jest.fn(() => Promise.resolve()),
+		loadNextcloudGroups: jest.fn(() => Promise.resolve()),
 	},
 }))
 
@@ -164,10 +166,10 @@ describe('OrganisationsIndex menu and modals', () => {
 		const actions = page().organisationActions({ uuid: 'u1', owner: 'bob' })
 		expect(actions.map((action) => [action.label, Boolean(action.hidden)])).toEqual([
 			['View', false],
-			['t:Set as Active', true],
+			['t:Set as active', true],
 			['Edit', true],
 			['t:Go to organisation', true],
-			['t:Add User', false],
+			['t:Add user', false],
 			['Delete', true],
 		])
 	})
@@ -252,5 +254,28 @@ describe('OrganisationsIndex refresh', () => {
 		organisationStore.refreshOrganisationList.mockImplementation(() => Promise.reject(new Error('down')))
 		await expect(state.handleRefresh()).rejects.toThrow('down')
 		expect(state.isRefreshing).toBe(false)
+	})
+})
+
+describe('OrganisationsIndex mount', () => {
+	it('reads the groups and the organisations together, sharing a list read in flight, and takes the active organisation from the list', async () => {
+		let groupsAnswer
+		organisationStore.loadNextcloudGroups.mockImplementationOnce(() => new Promise((resolve) => { groupsAnswer = resolve }))
+		const listed = { data: { results: [], active: { uuid: 'a' } } }
+		organisationStore.refreshOrganisationList.mockImplementationOnce(() => Promise.resolve(listed))
+		const mounting = OrganisationsIndex.mounted.call(page())
+		expect(organisationStore.refreshOrganisationList).toHaveBeenCalledWith({ shareInFlight: true })
+		groupsAnswer()
+		await mounting
+		expect(loadActiveOrganisation).toHaveBeenCalledWith(listed.data)
+	})
+
+	it('logs a failed load', async () => {
+		const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+		organisationStore.refreshOrganisationList.mockImplementationOnce(() => Promise.reject(new Error('down')))
+		await OrganisationsIndex.mounted.call(page())
+		expect(logged).toHaveBeenCalledWith('Error loading organisation data:', expect.any(Error))
+		expect(loadActiveOrganisation).not.toHaveBeenCalled()
+		logged.mockRestore()
 	})
 })

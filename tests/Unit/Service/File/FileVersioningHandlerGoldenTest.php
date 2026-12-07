@@ -32,8 +32,7 @@ use OCP\IGroupManager;
 use OCA\OpenRegister\Service\File\FileSession;
 use OCA\OpenRegister\Service\File\FileVersionsPlatform;
 use Exception;
-use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
-use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCP\App\IAppManager;
 use OCP\Files\File;
@@ -236,6 +235,37 @@ class FileVersioningHandlerGoldenTest extends TestCase {
 	}//end version()
 
 	/**
+	 * A version carrying files_versions metadata with an author (empty: none recorded).
+	 *
+	 * @param int    $timestamp The timestamp.
+	 * @param string $author    The recorded author uid.
+	 *
+	 * @return object
+	 */
+	private static function authored(int $timestamp, string $author): object {
+		return new class ($timestamp, $author) {
+			public function __construct(private readonly int $ts, private readonly string $author) {
+			}
+
+			public function getTimestamp(): int {
+				return $this->ts;
+			}
+
+			public function getSize(): int {
+				return 12;
+			}
+
+			public function getSourceFileName(): string {
+				return 'oud.pdf';
+			}
+
+			public function getMetadataValue(string $key): ?string {
+				return $key === 'author' ? $this->author : null;
+			}
+		};
+	}//end authored()
+
+	/**
 	 * A fake version manager that records calls.
 	 *
 	 * @param list<object>|Exception $versions The versions, or an exception getVersionsForFile() throws.
@@ -324,29 +354,44 @@ class FileVersioningHandlerGoldenTest extends TestCase {
 	}//end testDisabled()
 
 	/**
-	 * With the manager declared as the interface Nextcloud ships, the
-	 * class_exists() check is false: the manager is never asked, the listing
-	 * holds only the current entry and every restore reports "Version not found".
+	 * With the manager declared as the interface Nextcloud ships (the earlier
+	 * class_exists() check was always false for it, so no stored version was
+	 * ever listed or restorable), the manager is asked for both.
 	 *
 	 * @return void
 	 */
-	public function testInterfaceManagerIsNeverAsked(): void {
+	public function testInterfaceManagerIsAsked(): void {
 		self::declareManager('interface');
 		$manager = self::manager([self::version(1690000000, 'Concept')]);
 		$this->services[self::MANAGER] = $manager;
 		$handler = $this->handler();
 
-		self::assertSame(['versions' => [self::current('alice')]], $handler->listVersions($this->file('/alice/files/a.pdf')));
-		try {
-			$handler->restoreVersion($this->file('/alice/files/a.pdf'), 'v-1690000000');
-			self::fail('expected exception');
-		} catch (Exception $e) {
-			self::assertSame('Version not found', $e->getMessage());
-		}
+		$listing = $handler->listVersions($this->file('/alice/files/a.pdf'))['versions'];
+		self::assertSame(['current', 'v-1690000000'], array_column($listing, 'versionId'));
+		self::assertTrue($handler->restoreVersion($this->file('/alice/files/a.pdf'), 'v-1690000000'));
 
-		self::assertSame([], $manager->calls);
-		self::assertSame(['error: [FileVersioningHandler] Failed to restore version: Version not found'], $this->logLines);
-	}//end testInterfaceManagerIsNeverAsked()
+		self::assertSame(['list as alice', 'list as alice', 'rollback 1690000000 10'], $manager->calls);
+		self::assertSame(['info: [FileVersioningHandler] Restored version v-1690000000 for file besluit.pdf'], $this->logLines);
+	}//end testInterfaceManagerIsAsked()
+
+	/**
+	 * The backend's entry for the current content is the current entry, not an
+	 * older version, and the authors files_versions recorded are the authors shown.
+	 *
+	 * @return void
+	 */
+	public function testRecordedAuthorsAndTheCurrentContent(): void {
+		self::declareManager('interface');
+		$manager = self::manager([self::authored(1700000000, 'behandelaar'), self::authored(1690000000, 'intake'), self::authored(1680000000, '')]);
+		$this->services[self::MANAGER] = $manager;
+
+		$listing = $this->handler()->listVersions($this->file('/alice/files/a.pdf'))['versions'];
+
+		self::assertSame(['current', 'v-1690000000', 'v-1680000000'], array_column($listing, 'versionId'));
+		self::assertSame(['behandelaar', 'intake', 'oud.pdf'], array_column($listing, 'author'));
+		self::assertSame(['behandelaar', 'intake', 'oud.pdf'], array_column($listing, 'authorDisplayName'));
+		self::assertSame([], $this->logLines);
+	}//end testRecordedAuthorsAndTheCurrentContent()
 
 	/**
 	 * The listing with a manager: current entry, then backend versions in order.
@@ -402,14 +447,14 @@ class FileVersioningHandlerGoldenTest extends TestCase {
 		self::assertCount(2, $this->handler()->listVersions($this->file(null))['versions']);
 
 		// An object's file is listed as the openregister account.
-		$owner = $this->createMock(FileOwnershipHandler::class);
+		$owner = $this->createMock(FileAccountInterface::class);
 		$owner->method('getUser')->willReturn($this->user('openregister'));
-		$this->services[FileOwnershipHandlerInterface::class] = $owner;
+		$this->services[FileAccountInterface::class] = $owner;
 		self::assertCount(2, $this->handler()->listVersions($this->file('/openregister/files/Open Registers/r/s/o/a.pdf'))['versions']);
 		self::assertSame(['list as alice', 'list as openregister'], $manager->calls);
 
 		// The ownership handler failing leaves no user: only the current entry.
-		$this->services[FileOwnershipHandlerInterface::class] = new Exception('no owner');
+		$this->services[FileAccountInterface::class] = new Exception('no owner');
 		self::assertSame(['versions' => [self::current('alice')]], $this->handler()->listVersions($this->file('/openregister/files/Open Registers/a.pdf')));
 
 		// No session user on a plain path: only the current entry, authored by 'system'.

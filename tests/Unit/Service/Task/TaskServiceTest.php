@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -78,6 +79,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
  * @covers \OCA\OpenRegister\Exception\TaskConflictException
  * @uses \OCA\OpenRegister\Service\Task\TaskForm
  * @uses \OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard
+ * @uses \OCA\OpenRegister\Service\Task\TaskMandateGuard
  * @uses \OCA\OpenRegister\Service\Task\TaskBlockerGuard
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
@@ -339,10 +341,10 @@ class TaskServiceTest extends TestCase {
 
 		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', createdAt: $at));
 
-		$this->assertSame(expected: $at, actual: $created->getCreated());
-		$this->assertCount(expectedCount: 1, haystack: $audited);
-		$this->assertSame(expected: 'create', actual: $audited[0]->getAction());
-		$this->assertSame(expected: $at, actual: $audited[0]->getCreated());
+		$this->assertSame($at, $created->getCreated());
+		$this->assertCount(1, $audited);
+		$this->assertSame('create', $audited[0]->getAction());
+		$this->assertSame($at, $audited[0]->getCreated());
 	}//end testAnImportDatesTheTaskAndItsCreateAuditEntry()
 
 	/**
@@ -358,8 +360,8 @@ class TaskServiceTest extends TestCase {
 
 		$created = $this->service()->import(data: ['title' => 'Taak'], actor: 'rita');
 
-		$this->assertNull(actual: $created->getCreated());
-		$this->assertNull(actual: $audited[0]->getCreated());
+		$this->assertNull($created->getCreated());
+		$this->assertNull($audited[0]->getCreated());
 	}//end testAnImportWithoutAMomentLeavesTheStampsToTheMappers()
 
 	/**
@@ -428,7 +430,7 @@ class TaskServiceTest extends TestCase {
 			actor: 'rita'
 		);
 
-		$this->assertSame(expected: [['kind' => 'group', 'ref' => 'reviewers']], actual: $captured);
+		$this->assertSame([['kind' => 'group', 'ref' => 'reviewers']], $captured);
 	}//end testANonStringCandidateGroupIsNotIndexed()
 
 	/**
@@ -910,9 +912,8 @@ class TaskServiceTest extends TestCase {
 	 * @param string $named The field the refusal names.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider sequenceFields
 	 */
+	#[DataProvider('sequenceFields')]
 	public function testCreateRefusesASequenceField(string $key, mixed $value, bool $admin, string $named): void {
 		$this->authorization->method('isAdministrator')->willReturn($admin);
 		$this->tasks->expects($this->never())->method('insert');

@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
  */
 
 declare(strict_types=1);
@@ -70,6 +70,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftListRun
  * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftTally
  * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftLister
  */
 class DraftExpiryJobTest extends TestCase {
 
@@ -189,7 +196,7 @@ class DraftExpiryJobTest extends TestCase {
 				$deleted[] = $uuid;
 				// What the real delete path does for a draft: ask the removal record to write its entry.
 				$audit = $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class);
-				$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+				$audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 					static function (ObjectEntity $object, string $action, array $context = [], ?string $actorId = null) use (&$actors): \OCA\OpenRegister\Db\AuditTrail {
 						$actors[] = $actorId;
 

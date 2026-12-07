@@ -12,7 +12,9 @@ retrofit_extensions:
 Define the authentication and authorization system for OpenRegister, supporting Nextcloud session auth, Basic Auth for API consumers, JWT bearer tokens for external systems, API key auth for MCP and service-to-service integration, and SSO integration via SAML/OIDC. The auth system MUST map all external identities to Nextcloud users via the Consumer entity and enforce consistent RBAC across every access method (REST, GraphQL, MCP, public endpoints), ensuring that a single identity model drives schema-level, property-level, and row-level security decisions.
 
 **Source**: Core OpenRegister capability; 67% of tenders require SSO/identity integration; 86% require RBAC per zaaktype.
+
 ## Requirements
+
 ### Requirement: The system MUST support multiple authentication methods with unified identity resolution
 OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basic Auth, Bearer JWT tokens, OAuth2 bearer tokens, and API keys. All methods MUST resolve to a Nextcloud user identity (via `OCP\IUserSession::setUser()`) before any RBAC evaluation occurs, ensuring that authorization decisions are independent of the authentication method used.
 
@@ -33,6 +35,14 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 - **GIVEN** an API consumer configured in OpenRegister with `authorizationType: jwt`
 - **WHEN** the consumer sends `Authorization: Bearer {jwt-token}`
 - **THEN** `AuthorizationService::authorizeJwt()` MUST parse the token, extract the `iss` claim, look up the matching Consumer via `ConsumerMapper::findAll(['name' => issuer])`, verify the HMAC signature (HS256/HS384/HS512) using the Consumer's `authorizationConfiguration.publicKey`, validate `iat` and `exp` claims, and call `$this->userSession->setUser()` with the Consumer's mapped Nextcloud user (`Consumer::getUserId()`)
+
+#### Scenario: A ZGW consumer's iat may lie up to 300 seconds ahead
+- **GIVEN** a token presented to a ZGW API (dossiq's ZGW endpoints), whose `iat` lies between 60 and 300 seconds after the moment it is checked (VNG's ZGW API test collections sign with `iat = now + 257 s`)
+- **WHEN** the serving app validates its claims with `AuthorizationService::validateZgwPayload()`
+- **THEN** the token MUST be accepted on its `iat` (`JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS` = 300)
+- **AND** an `iat` more than 300 seconds ahead MUST be refused with 'The token has an invalid issue time'
+- **AND** `nbf`, `exp` and the `jti` replay check MUST be the same as for any other consumer
+- **AND** every other consumer (`authorizeJwt()`, `validatePayload()`) MUST keep the 60 second skew
 
 #### Scenario: API key authentication for MCP and service-to-service calls
 - **GIVEN** an API consumer configured with `authorizationType: apiKey` and a map of valid keys to user IDs in `authorizationConfiguration`
@@ -491,41 +501,6 @@ When an administrator limits OpenRegister to specific Nextcloud groups (the *"Li
 - **WHEN** `alice` calls `POST`, `PUT`, `PATCH`, or `DELETE` on `/api/registers` or `/api/schemas`
 - **THEN** the request MUST NOT succeed — it is either blocked by the Nextcloud app-group restriction (non-public route) or rejected by the register/schema write authorization check (HTTP 403)
 
-### Requirement: Public read endpoints MUST require an authenticated user except for published resources
-Marking register/schema read endpoints `#[PublicPage]` also exposes them to fully anonymous callers. Register and schema **definitions** MUST NOT be served to anonymous callers unless the specific resource is published. A resource is *published* when its `published` field is set (non-null) and its `depublished` field is null. Authenticated users are unaffected and continue to receive results scoped by the existing RBAC / multitenancy rules.
-
-#### Scenario: Anonymous list returns only published registers/schemas
-- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
-- **WHEN** the caller requests `GET /api/registers` or `GET /api/schemas`
-- **THEN** the response MUST contain only resources whose `published` is non-null and `depublished` is null
-- **AND** unpublished resources MUST be absent from the result set
-
-#### Scenario: Anonymous show of an unpublished resource is rejected
-- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
-- **AND** register/schema `X` is not published
-- **WHEN** the caller requests `GET /api/registers/X` or `GET /api/schemas/X`
-- **THEN** the response MUST be HTTP 401 (authentication required)
-
-#### Scenario: Anonymous show of a published resource succeeds
-- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
-- **AND** register/schema `Y` is published (`published` set, `depublished` null)
-- **WHEN** the caller requests `GET /api/registers/Y` or `GET /api/schemas/Y`
-- **THEN** the response MUST be HTTP 200 with the resource definition
-
-#### Scenario: Authenticated read is unaffected by the published gate
-- **GIVEN** user `bob` is authenticated
-- **WHEN** `bob` reads registers/schemas
-- **THEN** the published/unpublished gate MUST NOT apply — `bob` receives every resource permitted by his RBAC scope, published or not
-
-### Requirement: The published-visibility gate MUST derive from server-side entity state
-The decision to expose a register or schema to an anonymous caller MUST be derived from the persisted `published`/`depublished` fields on the entity, never from client-supplied request parameters. This prevents an anonymous caller from bypassing the gate by asserting visibility in the request.
-
-#### Scenario: Client cannot assert published state
-- **GIVEN** an anonymous caller requests an unpublished register `X` with a query/body parameter claiming `published=true`
-- **WHEN** the read-visibility guard evaluates the request
-- **THEN** the guard MUST ignore the client-supplied value and use the entity's persisted `published`/`depublished` fields
-- **AND** the request MUST be rejected with HTTP 401
-
 ### Requirement: Object write operations MUST fail closed for anonymous callers
 Creating or updating an object MUST be denied for an anonymous caller (no resolved Nextcloud user) unless the target schema's `authorization` explicitly grants the `public` group the requested write action. A schema with no `authorization` block, or no entry for the action, MUST NOT permit anonymous writes by default. Authenticated callers are out of scope of this requirement (their write authorization is governed by the existing schema RBAC rules).
 
@@ -878,6 +853,244 @@ For external API consumers authenticating via OAuth2, the access token's `scope`
 - **WHEN** the auth-system bootstraps the token-scope translator
 - **THEN** the translator's accepted scope vocabulary MUST equal the keys of that scopes map
 - **AND** any deployment-specific scope added to OAS MUST automatically become acceptable to the translator without code changes
+
+### Requirement: Public read endpoints MUST require an authenticated user except for RBAC-public resources
+Marking register/schema read endpoints `#[PublicPage]` also exposes them to fully anonymous callers. Register and schema **definitions** MUST NOT be served to anonymous callers unless the specific resource is made public through an RBAC authorization rule that grants the `public` group `read` access (optionally time-windowed via a `publicatiedatum`/`$now` match). The legacy `published`/`depublished` entity columns are removed; the anonymous-visibility gate MUST be derived from the RBAC rule evaluation, not from those columns. Authenticated users are unaffected and continue to receive results scoped by the existing RBAC / multitenancy rules.
+
+#### Scenario: Anonymous list returns only RBAC-public registers/schemas
+- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
+- **WHEN** the caller requests `GET /api/registers` or `GET /api/schemas`
+- **THEN** the response MUST contain only resources whose authorization grants the `public` group `read` (and whose `publicatiedatum` match, if present, resolves true against `$now`)
+- **AND** resources without such a public RBAC grant MUST be absent from the result set
+
+#### Scenario: Anonymous show of a non-public resource is rejected
+- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
+- **AND** register/schema `X` has no RBAC rule granting the `public` group `read`
+- **WHEN** the caller requests `GET /api/registers/X` or `GET /api/schemas/X`
+- **THEN** the response MUST be HTTP 401 (authentication required)
+
+#### Scenario: Anonymous show of an RBAC-public resource succeeds
+- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
+- **AND** register/schema `Y` has an authorization rule `{"read": [{"group": "public"}]}` (or a `publicatiedatum` match that resolves true against `$now`)
+- **WHEN** the caller requests `GET /api/registers/Y` or `GET /api/schemas/Y`
+- **THEN** the response MUST be HTTP 200 with the resource definition
+
+#### Scenario: Time-windowed public visibility via publicatiedatum/$now
+- **GIVEN** register/schema `Z` has an authorization rule `{"read": [{"group": "public", "match": {"publicatiedatum": {"$lte": "$now"}}}]}`
+- **WHEN** an anonymous caller requests `Z` and its `publicatiedatum` is in the future
+- **THEN** the response MUST be HTTP 401
+- **AND** once `publicatiedatum` is in the past the same anonymous request MUST return HTTP 200
+
+#### Scenario: Authenticated read is unaffected by the public gate
+- **GIVEN** user `bob` is authenticated
+- **WHEN** `bob` reads registers/schemas
+- **THEN** the anonymous public gate MUST NOT apply — `bob` receives every resource permitted by his RBAC scope, public or not
+
+### Requirement: The public-visibility gate MUST derive from server-side RBAC evaluation
+The decision to expose a register or schema to an anonymous caller MUST be derived from server-side evaluation of the persisted RBAC authorization rules, never from client-supplied request parameters. This prevents an anonymous caller from bypassing the gate by asserting visibility in the request.
+
+#### Scenario: Client cannot assert public state
+- **GIVEN** an anonymous caller requests a non-public register `X` with a query/body parameter claiming `published=true` or `public=true`
+- **WHEN** the read-visibility guard evaluates the request
+- **THEN** the guard MUST ignore the client-supplied value and evaluate the entity's persisted RBAC authorization rules
+- **AND** the request MUST be rejected with HTTP 401
+
+### Requirement: A service account is a principal owned by a team (REQ-SAT-004)
+
+An integration MAY hold a service account: a principal that carries grants
+and tokens, is owned by a team rather than by a person, and cannot sign in
+interactively. Its tokens SHALL follow every rule an ordinary token
+follows, including the end date.
+
+#### Scenario: an integration survives a leaver
+
+- **GIVEN** a service account owned by a team, whose creator leaves
+- **WHEN** the creator's account is disabled
+- **THEN** the service account and its tokens keep working
+
+#### Scenario: a service account cannot sign in
+
+- **GIVEN** a service account
+- **WHEN** an interactive sign-in is attempted with it
+- **THEN** it is refused
+
+### Requirement: A machine write names its acting human when the instance or schema requires it (REQ-SAT-006)
+
+When `api.requireActingHuman` is `on`, or the target schema declares `x-openregister-acting-human: required`, a create, update or delete made through a token, a Consumer, a service account or a system caller SHALL be refused with 403 `{error: "acting-human-required"}` unless the request names a user in `X-OpenRegister-Acting-User` and `DelegationResolver::resolve(principal, actingAs, now, scope)` returns an allowed verdict for the calling principal acting as that user. A named user without such a grant SHALL be refused with 403 `{error: "acting-human-not-delegated", actingUser}`. An accepted write SHALL record `actingUser` and `actorVia` (the token or Consumer id) on its audit row. A session user acting in their own name SHALL NOT be affected, and reads SHALL NOT be affected.
+
+#### Scenario: an integration that names nobody is refused
+- **GIVEN** `api.requireActingHuman` on and a Consumer with write rights on `publicatie`
+- **WHEN** the integration creates a publication without `X-OpenRegister-Acting-User`
+- **THEN** the response is 403 `acting-human-required` and nothing is stored
+
+#### Scenario: an integration acting for a consenting officer is accepted and recorded
+- **GIVEN** officer `m.jansen` granted the Consumer `zaaksysteem-koppeling` delegation to act for her
+- **WHEN** the integration creates a publication naming `m.jansen`
+- **THEN** it is stored and its audit row names `m.jansen` as acting user and the Consumer as `actorVia`
+
+#### Scenario: naming someone who did not consent is refused
+<!-- @e2e exclude Covered by PHPUnit ActingHumanGuardTest::testANamedUserWithoutAGrantIsRefused. -->
+
+- **GIVEN** no delegation grant from `p.bakker` to the Consumer
+- **WHEN** the integration writes naming `p.bakker`
+- **THEN** the response is 403 `acting-human-not-delegated`
+
+### Requirement: An administrator provisions, lists and revokes machine credentials with a named owner (REQ-SAT-007)
+
+`POST /api/admin/machine-credentials` SHALL create a service account (REQ-SAT-004) with a required owner group, contact name, contact e-mail and purpose, and SHALL issue its token with a required grant and end date, returning the token once. `GET /api/admin/machine-credentials` SHALL list every service account token and every Consumer with owner group, contact, grant summary, expiry and last use. `DELETE /api/admin/machine-credentials/{id}` SHALL revoke it with immediate effect. All three SHALL be administrator only and SHALL write an administrative audit row. A service account SHALL be refused interactive sign-in. A page in the OpenRegister administration settings SHALL offer the same actions.
+
+#### Scenario: a functional administrator issues and later revokes a credential for a supplier
+- **GIVEN** an administrator on the machine credentials page
+- **WHEN** they provision `leverancier-scan` owned by group `team-dip`, contact `servicedesk@leverancier.nl`, read and create on `document` until 2026-12-31, and later revoke it
+- **THEN** the token is shown once, the list shows the owner, contact, grant and expiry, and after revoking a call with the token is refused with 401
+
+#### Scenario: a leaver does not break the integration
+<!-- @e2e exclude Covered by PHPUnit MachineCredentialServiceTest::testDisablingTheCreatorKeepsTheServiceAccountWorking. -->
+
+- **GIVEN** a service account provisioned by an administrator who then leaves
+- **WHEN** the administrator's account is disabled
+- **THEN** the service account's token keeps working until its end date
+
+#### Scenario: a service account cannot sign in
+<!-- @e2e exclude Covered by PHPUnit ServiceAccountLoginTest::testInteractiveLoginIsRefused on the login hook. -->
+
+- **GIVEN** a service account
+- **WHEN** an interactive sign-in is attempted with its user id
+- **THEN** it is refused
+
+### Requirement: A token or Consumer may carry a grant narrower than its user
+
+A personal API token and a Consumer SHALL accept an optional `grant` naming
+registers, schemas, verbs from the ADR-010 set except `manage`, an optional
+row condition in the RBAC match grammar and an optional `expiresAt`. The
+permission handler SHALL intersect the grant with the user's rights on every
+read, list, write and action, filtering lists at the SQL level. A grant
+wider than the issuer's own rights SHALL be refused at issue time.
+
+#### Scenario: a supplier reads only its own cases
+
+- **GIVEN** a token with grant `{schemas: ["case"], verbs: ["read"], match: {"supplier": "@self.tokenSubject"}}`
+- **WHEN** the token lists cases
+- **THEN** only cases whose `supplier` equals the token's subject are returned and a `PUT` is refused with 403
+- @e2e exclude {proposal only; task 4.1 adds tests/e2e/ci/scoped-token.spec.ts when the editor ships}
+
+#### Scenario: manage cannot be granted
+
+- **GIVEN** a user issuing a token
+- **WHEN** the grant names `manage`
+- **THEN** the issue is refused with 422
+- @e2e exclude {validator, covered by unit tests}
+
+#### Scenario: a shrunken user shrinks the token
+
+- **GIVEN** a token granting `update` on schema `case` issued by a user who later loses `update`
+- **WHEN** the token writes a case
+- **THEN** the write is refused
+- @e2e exclude {intersection, covered by PermissionHandler unit tests}
+
+### Requirement: The effective grant is visible and writes name the token
+
+`GET /api/whoami` SHALL report the effective grant of the calling principal,
+and every audit entry written through a granted token or Consumer SHALL
+carry the token or Consumer id as `actorVia`.
+
+#### Scenario: an auditor sees which token wrote
+
+- **GIVEN** a write made through token T
+- **WHEN** the object's audit trail is read
+- **THEN** the entry carries the user as actor and T as `actorVia`
+- @e2e exclude {audit field, covered by unit tests}
+
+### Requirement: A token carries a required end date and is warned before it lapses (REQ-SAT-003)
+
+Issuing a token SHALL require an end date, and a request without one SHALL
+be refused. The end date SHALL be enforced at use. The holder SHALL be
+warned before it lapses. Renewing SHALL be a deliberate act, recorded with
+the actor and the new end date.
+
+#### Scenario: a six week migration token does not last six years
+
+- **GIVEN** an issue request with no end date
+- **WHEN** it is submitted
+- **THEN** it is refused, naming the requirement
+
+#### Scenario: an expired token is refused
+
+- **GIVEN** a token past its end date
+- **WHEN** it is used
+- **THEN** the call is refused
+
+#### Scenario: the holder hears about it first
+
+- **GIVEN** a token approaching its end date
+- **WHEN** the warning period is reached
+- **THEN** the holder is notified, naming the token and the date
+- @e2e exclude {warning over time, covered by unit tests with a clock fixture}
+
+### Requirement: A token carries its own rate limit, and outbound destinations are allowlisted (REQ-SAT-005)
+
+A token MAY carry a rate limit set at issue. A call over the limit SHALL
+be refused, naming the limit. Outbound destinations for webhooks and
+automations SHALL be checked against an administered allowlist at save
+time, and a destination outside it SHALL be refused then, not at delivery.
+
+#### Scenario: one runaway integration does not take the balie down
+
+- **GIVEN** a token with a rate limit
+- **WHEN** it exceeds the limit inside the window
+- **THEN** further calls are refused, naming the limit
+- @e2e exclude {rate over time, covered by unit tests with a clock fixture}
+
+#### Scenario: a bad destination fails while somebody is watching
+
+- **GIVEN** an administered outbound allowlist
+- **WHEN** a webhook is saved with a destination outside it
+- **THEN** the save is refused, naming the allowlist
+
+### Requirement: An app's inbound endpoints can authenticate through OpenRegister's AuthorizationService
+
+Open Register's AuthorizationService SHALL offer public entry points for JWT, Basic, OAuth Bearer, API key and Nextcloud-session authentication. The JWT and API-key entry points SHALL accept a consumer source supplied by the caller, and SHALL use Open Register's own consumers when none is given. After a JWT or consumer API-key call succeeds, the service SHALL return the consumer that authenticated, including the source's own record; after a user-based mechanism it SHALL return none. Basic, OAuth and session checks SHALL honour the endpoint's users/groups allow-list. A session check SHALL require Nextcloud's CSRF check to pass. An OAuth check SHALL require the request to carry a Bearer Authorization header. A credential SHALL make its user the acting user for the current request only, never writing it into the PHP session.
+
+#### Scenario: an app brings its own consumers
+
+- **GIVEN** an app keeps its consumers as objects of its own schema and passes a consumer source over them
+- **WHEN** a JWT signed for one of those consumers is presented
+- **THEN** it is authenticated against that consumer's stored key and algorithm
+- **AND** the resolved consumer carries the app's own object
+- @e2e exclude {service API, no page; covered by AuthorizationServiceHardeningTest}
+
+#### Scenario: a session check refuses a forged cross-origin request
+
+- **GIVEN** a signed-in Nextcloud user
+- **WHEN** a session-authenticated endpoint is called without a passing CSRF check, or by a user outside its allow-list
+- **THEN** the call is refused
+- @e2e exclude {service API, no page; covered by AuthorizationServiceHardeningTest}
+
+#### Scenario: a session cookie is not a Bearer token
+
+- **GIVEN** a browser with a Nextcloud session cookie
+- **WHEN** an OAuth endpoint is called with a made-up Bearer value but the request carries no Bearer Authorization header
+- **THEN** the call is refused
+- @e2e exclude {service API, no page; covered by AuthorizationServiceHardeningTest}
+
+### Requirement: JWTs signed with RS or PS algorithms are verified, and a token is used once
+
+Open Register SHALL verify RS256/384/512 and PS256/384/512 tokens against the consumer's RSA public key (PEM or base64 of a PEM), loading only the algorithm pinned in the consumer's configuration. It SHALL refuse a token whose `iat` lies more than 60 seconds in the future, a token whose `nbf` has not been reached, and a token whose `jti` was accepted before (remembered until the token expires; refused when no distributed cache can check it). It SHALL NOT cap the lifetime a caller states in `exp` until that question is decided.
+
+#### Scenario: an RS256 token is verified with the public key
+
+- **GIVEN** a consumer configured for RS256 with an RSA public key
+- **WHEN** a token signed with the matching private key is presented
+- **THEN** it is authenticated
+- **AND** a token signed with another key, or an HS256 token using the public key as secret, is refused
+- @e2e exclude {service API, no page; covered by AuthorizationServiceHardeningTest}
+
+#### Scenario: a replayed or pre-dated token is refused
+
+- **GIVEN** a token with a `jti` that was accepted once
+- **WHEN** it is presented again, or a token with an `iat` ten minutes in the future is presented
+- **THEN** it is refused
+- @e2e exclude {service API, no page; covered by AuthorizationServiceHardeningTest}
 
 ## Current Implementation Status
 - **Fully implemented:**

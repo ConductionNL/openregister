@@ -26,12 +26,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+ * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
  */
 class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 	private const UUID = '11111111-2222-3333-4444-555555555555';
@@ -627,7 +628,6 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$request,
 			$userSession,
 			$this->createMock(IGroupManager::class),

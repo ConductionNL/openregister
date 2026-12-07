@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/brp-family-members-lookup/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Reads persons by BSN from the mock BRP register (design D4).
  *
- * @spec openspec/changes/brp-family-members-lookup/specs/integration-person-lookup/spec.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 class BrpMockRegister {
 
@@ -70,7 +70,7 @@ class BrpMockRegister {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/brp-family-members-lookup/specs/integration-person-lookup/spec.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public function persons(array $bsns): array {
 		$persons = [];
@@ -91,7 +91,7 @@ class BrpMockRegister {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/brp-family-members-lookup/specs/integration-person-lookup/spec.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public static function haalCentraalShape(array $person): array {
 		$shaped = [
@@ -104,7 +104,7 @@ class BrpMockRegister {
 				],
 				static fn ($value): bool => is_string($value) === true && $value !== ''
 			),
-			'verblijfplaats' => ($person['verblijfplaats'] ?? []),
+			'verblijfplaats' => self::placeShape(place: ($person['verblijfplaats'] ?? [])),
 			'partners' => array_values(array_filter((array)($person['partners'] ?? []), 'is_array')),
 			'kinderen' => array_values(array_filter((array)($person['kinderen'] ?? []), 'is_array')),
 		];
@@ -120,6 +120,43 @@ class BrpMockRegister {
 
 		return $shaped;
 	}//end haalCentraalShape()
+
+	/**
+	 * A flat mock address with the HaalCentraal `verblijfadres` beside it.
+	 *
+	 * The mock rows hold `straat`, `huisnummer`, `postcode` and `woonplaats`
+	 * at the top of `verblijfplaats`; HaalCentraal answers them under
+	 * `verblijfadres` (`officieleStraatnaam`, `korteStraatnaam`, ...). The
+	 * flat keys stay, so the address object id is read where it always was.
+	 *
+	 * @param mixed $place The mock `verblijfplaats`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function placeShape(mixed $place): array {
+		if (is_array($place) === false) {
+			return [];
+		}
+
+		if (isset($place['verblijfadres']) === true || isset($place['straat']) === false) {
+			return $place;
+		}
+
+		$place['verblijfadres'] = array_filter(
+			[
+				'officieleStraatnaam' => $place['straat'],
+				'korteStraatnaam' => $place['straat'],
+				'huisnummer' => ($place['huisnummer'] ?? null),
+				'huisletter' => ($place['huisletter'] ?? null),
+				'huisnummertoevoeging' => ($place['huisnummertoevoeging'] ?? null),
+				'postcode' => ($place['postcode'] ?? null),
+				'woonplaats' => ($place['woonplaats'] ?? null),
+			],
+			static fn ($value): bool => $value !== null && $value !== ''
+		);
+
+		return $place;
+	}//end placeShape()
 
 	/**
 	 * The mock object of one BSN, or null.

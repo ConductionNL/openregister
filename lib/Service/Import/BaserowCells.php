@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Import;
 
 /**
  * Converts the cells of a Baserow export: link ids as strings, select option
- * ids as their labels, decimals as numbers.
+ * ids as their labels, decimals as numbers, files as attachments.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
  */
@@ -51,6 +51,11 @@ final class BaserowCells {
 			'multiple_select' => array_map(fn (mixed $id): ?string => $this->optionLabel(optionId: $id, field: $field), (array) $raw),
 			'number' => $this->number(raw: $raw),
 			'rating' => (int) $raw,
+			// The export zip holds each file under its stored `name`; `visible_name` is what people saw.
+			'file' => BaseAttachments::fromCell(
+				raw: $raw,
+				keys: ['name' => 'visible_name', 'size' => 'size', 'mime' => 'mime_type', 'url' => 'url', 'entry' => 'name']
+			),
 			default => $raw,
 		};
 	}//end value()

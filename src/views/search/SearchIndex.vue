@@ -9,22 +9,34 @@ import {
 /**
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-across-registers-global-search
  */
+import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
-import { NcActionButton, NcActions, NcAppContent } from '@nextcloud/vue'
+import { NcActionButton, NcActions, NcAppContent, NcButton } from '@nextcloud/vue'
+import { toRaw } from 'vue'
+import Calculator from 'vue-material-design-icons/Calculator.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import DatabaseExport from 'vue-material-design-icons/DatabaseExport.vue'
 import FileDocumentPlusOutline from 'vue-material-design-icons/FileDocumentPlusOutline.vue'
 import Merge from 'vue-material-design-icons/Merge.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import EditableCell from '../../components/tables/EditableCell.vue'
+import BulkRecomputeDialog from '../../modals/object/BulkRecomputeDialog.vue'
+import BulkTransitionDialog from '../../modals/object/BulkTransitionDialog.vue'
+import MapView from '../object/MapView.vue'
+import RecordsTreeView from './RecordsTreeView.vue'
+import ViewPresentationSwitch from './ViewPresentationSwitch.vue'
 import {
+	recordOfCard as cardRecord,
 	cardSize,
 	galleryCardFields,
 	galleryCards,
 	gallerySchema,
 } from '../../services/galleryCards.js'
+import { searchWithinArea } from '../../services/geo/geoSearch.js'
+import { geoPropertyOf } from '../../services/geo/mapData.js'
 import { copyRows } from '../../services/objectCopy.js'
 import { isInlineEditable } from '../../services/propertyEditor.js'
 import {
@@ -34,6 +46,23 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
+import { bulkEditConfig, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
+import { exportErrorMessage, exportFileName, exportSelection, startExportJob } from './exportJob.js'
+import { inheritedProperties } from './inheritedProperties.js'
+import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
+import { headerSortOf, orderParams } from './searchSort.js'
+
+/**
+ * The presentation a page shows: a reader's switch for this page only, else
+ * the open view's own (REQ-VIEW-PRES-07).
+ *
+ * @param {object} vm The page
+ * @return {object|null}
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ */
+function shownPresentation(vm) {
+	return vm.sessionPresentation || vm.activeView?.presentation || null
+}
 
 /**
  * Normalize list so each row has top-level id for CnIndexPage rowKey.
@@ -47,6 +76,23 @@ function normalizeObjects(raw) {
 		const id = row['@self']?.id ?? row.id
 		return { ...row, id }
 	})
+}
+
+/**
+ * Properties with every `order` turned into a number, in the same key order.
+ *
+ * @param {object} rawProperties The properties by name
+ * @return {object} The properties, each order a number
+ */
+function withNumericOrder(rawProperties) {
+	const properties = {}
+	for (const [key, prop] of Object.entries(rawProperties)) {
+		properties[key] =
+			prop.order !== undefined
+				? { ...prop, order: Number(prop.order) }
+				: prop
+	}
+	return properties
 }
 
 /**
@@ -71,6 +117,7 @@ function extendSearch(key) {
 export default {
 	name: 'SearchIndex',
 	components: {
+		ViewPresentationSwitch,
 		NcAppContent,
 		NcActions,
 		NcActionButton,
@@ -85,8 +132,15 @@ export default {
 		FileDocumentPlusOutline,
 		Merge,
 		Pencil,
+		SwapHorizontal,
+		Calculator,
 		TrashCanOutline,
 		EditableCell,
+		BulkRecomputeDialog,
+		BulkTransitionDialog,
+		MapView,
+		NcButton,
+		RecordsTreeView,
 	},
 
 	data() {
@@ -94,7 +148,18 @@ export default {
 			objectStore,
 			navigationStore,
 			viewsStore,
+			// The selection the bulk transition dialog is open for (records-bulk-transition).
+			bulkTransition: null,
+			// The selection the recompute dialog is open for (recompute-and-reindex-on-demand).
+			bulkRecompute: null,
+			// The export job writes CSV only.
+			exportJobFormats: [{ id: 'csv', label: 'CSV (.csv)' }],
+			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
+			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
+			// A reader's switch of the open view's presentation, for this page
+			// only (REQ-VIEW-PRES-07); null shows the view's own presentation.
+			sessionPresentation: null,
 			// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
 			// shape from GET /api/views/{id}/kanban, refetched wholesale on
 			// "load more" (see fetchKanbanBoard/handleKanbanLoadMore) since the
@@ -108,10 +173,29 @@ export default {
 			// (REQ-VIEW-CAL-04), refetched on CnObjectCalendar's `range-change`.
 			calendarObjects: [],
 			calendarLoading: false,
+			// Map presentation (geometry-on-a-map REQ-GEOMAP-002): open on
+			// request for a schema with a geometry property; `mapArea` is the
+			// drawn polygon and `mapAreaObjects` the records geo-search found
+			// inside it (null while no area is drawn).
+			mapOpen: false,
+			mapArea: null,
+			mapAreaObjects: null,
+			mapLoading: false,
+			mapError: '',
 		}
 	},
 
 	computed: {
+		/**
+		 * The column header state, read back from the search's `_order`.
+		 *
+		 * @return {{sortKey: string|null, sortOrder: string}} The header state.
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+		 */
+		headerSort() {
+			return headerSortOf(objectStore.searchParams)
+		},
+
 		/**
 		 * The columns a reader with update rights may edit in their cell:
 		 * scalar text, numbers and choice lists of the searched schema.
@@ -189,6 +273,22 @@ export default {
 		},
 
 		/**
+		 * The searched register's id, as the string CnIndexPage takes.
+		 *
+		 * The index page's `register` is a string it puts into URLs. Handed the
+		 * register object, it asked for `/api/objects/[object Object]/...` on a
+		 * page opened by URL, and the list showed "An error occurred".
+		 *
+		 * @spec exclude UI plumbing — prop shape for the shared index page
+		 * @return {string}
+		 */
+		searchRegisterId() {
+			const register = objectStore.searchRegister
+			const id = register?.id ?? objectStore.searchParams?.register ?? ''
+			return id === null ? '' : String(id)
+		},
+
+		/**
 		 * Object-type slug derived from the selected register and schema.
 		 *
 		 * @spec exclude UI plumbing — derived identifier for the index page
@@ -212,30 +312,35 @@ export default {
 			if (!schema || !schema.properties) return schema
 			// Merge inherited properties from allOf parent schemas so extended schemas
 			// expose the full property set (own + inherited) for columns and form fields.
-			const allOf = schema.allOf || []
-			const inheritedProperties = {}
-			for (const ref of allOf) {
-				const schemaId = typeof ref === 'object' ? ref.id : ref
-				const parentSchema = schemaStore.schemaList.find(
-					(s) =>
-						s.id === schemaId
-						|| s.uuid === schemaId
-						|| String(s.id) === String(schemaId),
-				)
-				if (parentSchema?.properties) {
-					Object.assign(inheritedProperties, parentSchema.properties)
-				}
-			}
 			// Own properties take precedence over inherited; normalize order values
-			const rawProperties = { ...inheritedProperties, ...schema.properties }
-			const properties = {}
-			for (const [key, prop] of Object.entries(rawProperties)) {
-				properties[key] =
-					prop.order !== undefined
-						? { ...prop, order: Number(prop.order) }
-						: prop
-			}
-			return { ...schema, properties }
+			const rawProperties = { ...inheritedProperties(schema), ...schema.properties }
+			return { ...schema, properties: withNumericOrder(rawProperties) }
+		},
+
+		/**
+		 * "Change a field" on the selection strip: the listed schema's settable
+		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {{fields: Array<string>}|null}
+		 */
+		bulkEdit() {
+			return bulkEditConfig(this.normalizedSchema, this.hasSelectedRegisters && this.hasSelectedSchemas)
+		},
+
+		/**
+		 * The page's own search, for a bulk job over every matching row.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {object|null}
+		 */
+		bulkQuery() {
+			return bulkListQuery(objectStore.searchParams)
+		},
+
+		/** @return {string} The Operations page, where a bulk job left running is followed. */
+		jobsHref() {
+			return bulkJobsHref(this.$router)
 		},
 
 		/**
@@ -264,6 +369,17 @@ export default {
 		},
 
 		/**
+		 * The presentation the page shows: a reader's switch for this page,
+		 * else the open view's own.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+		 * @return {object|null}
+		 */
+		effectivePresentation() {
+			return shownPresentation(this)
+		},
+
+		/**
 		 * The active view's presentation type. A view with no `presentation`
 		 * (legacy view, or none selected) renders as `table` — unchanged from
 		 * before this dispatch existed (REQ-VIEW-PRES-01 scenario: legacy view
@@ -273,7 +389,31 @@ export default {
 		 * @return {string}
 		 */
 		presentationType() {
-			return this.activeView?.presentation?.viewType || 'table'
+			if (this.mapOpen && this.geoProperty !== null) {
+				return 'map'
+			}
+			return shownPresentation(this)?.viewType || 'table'
+		},
+
+		/**
+		 * The searched schema's geometry property, or null when it has none.
+		 * The map is offered only for a schema that has one.
+		 *
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @return {string|null}
+		 */
+		geoProperty() {
+			return geoPropertyOf(this.normalizedSchema)
+		},
+
+		/**
+		 * The records the map shows: those inside the drawn area, else the list's.
+		 *
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @return {Array<object>}
+		 */
+		mapObjects() {
+			return this.mapAreaObjects !== null ? normalizeObjects(this.mapAreaObjects) : this.normalizedObjects
 		},
 
 		/**
@@ -283,7 +423,7 @@ export default {
 		 * @return {object}
 		 */
 		kanbanConfig() {
-			return this.activeView?.presentation?.kanban || {}
+			return shownPresentation(this)?.kanban || {}
 		},
 
 		/**
@@ -293,23 +433,44 @@ export default {
 		 * @return {object}
 		 */
 		calendarConfig() {
-			return this.activeView?.presentation?.calendar || {}
+			return shownPresentation(this)?.calendar || {}
+		},
+
+		/**
+		 * The active view's tree config (`labelField`/`fields`).
+		 *
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @return {object}
+		 */
+		treeConfig() {
+			return shownPresentation(this)?.tree || {}
+		},
+
+		/**
+		 * The register the tree lists from.
+		 *
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @return {string|number}
+		 */
+		treeRegister() {
+			const register = objectStore.searchRegister
+			return register?.id ?? register?.slug ?? register ?? ''
 		},
 
 		/**
 		 * The active view's gallery config (`coverField`/`titleField`/`cardFields`/`cardSize`).
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {object}
 		 */
 		galleryConfig() {
-			return this.activeView?.presentation?.gallery || {}
+			return shownPresentation(this)?.gallery || {}
 		},
 
 		/**
 		 * The page's records as gallery cards, each with its cover thumbnail.
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {Array<object>}
 		 */
 		galleryObjects() {
@@ -319,7 +480,7 @@ export default {
 		/**
 		 * The schema the cards are drawn with: the view's title field as the title, the cover as the image.
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {object}
 		 */
 		galleryCardSchema() {
@@ -376,6 +537,18 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A schema without a geometry property has no map.
+		 *
+		 * @param {string|null} newVal The geometry property.
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		geoProperty(newVal) {
+			if (newVal === null) {
+				this.closeMap()
+			}
+		},
+
 		'navigationStore.modal': function (newVal, oldVal) {
 			if (oldVal === 'viewObject' && !newVal && this.isAddingNewObject) {
 				this.isAddingNewObject = false
@@ -392,6 +565,7 @@ export default {
 		 * @spec openspec/specs/saved-search-views/spec.md#requirement-presentation-components-are-shared-and-wired-not-owned-by-or-req-view-pres-05
 		 */
 		activeViewId(newVal) {
+			this.sessionPresentation = null
 			this.kanbanBoard = null
 			this.loadingColumns = []
 			this.calendarObjects = []
@@ -421,6 +595,67 @@ export default {
 		t,
 
 		/**
+		 * Show the records on the map.
+		 *
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		openMap() {
+			this.mapOpen = true
+		},
+
+		/**
+		 * Back to the list; a drawn area is dropped with the map.
+		 *
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		closeMap() {
+			this.mapOpen = false
+			this.handleMapAreaCleared()
+		},
+
+		/**
+		 * An area was drawn: ask geo-search for the records inside it, with
+		 * the list's active filters.
+		 *
+		 * @param {object} area The GeoJSON Polygon or MultiPolygon.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		async handleMapArea(area) {
+			this.mapArea = area
+			this.mapLoading = true
+			this.mapError = ''
+			// `this.mapArea` reads back as Vue's reactive proxy of `area`, never `area`
+			// itself, so the comparison is on the raw object. On the proxy it was
+			// always false and no answer was ever shown.
+			const stillDrawn = () => toRaw(this.mapArea) === area
+			try {
+				const results = await searchWithinArea(objectStore.searchParams, area, this.geoProperty)
+				if (stillDrawn()) {
+					this.mapAreaObjects = results
+				}
+			} catch {
+				if (stillDrawn()) {
+					this.mapAreaObjects = []
+					this.mapError = t('openregister', 'The area search failed.')
+				}
+			} finally {
+				this.mapLoading = false
+			}
+		},
+
+		/**
+		 * The area was removed: the map shows the whole list again.
+		 *
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		handleMapAreaCleared() {
+			this.mapArea = null
+			this.mapAreaObjects = null
+			this.mapError = ''
+		},
+
+		/**
 		 * Ask the list for the reader's update right on each row
 		 * (`_extend[]=@self.can`), which decides where a cell is editable.
 		 *
@@ -437,7 +672,7 @@ export default {
 		 * (records-gallery-view D-2). The schema's image field is already
 		 * rendered as `@self.image`.
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {void}
 		 */
 		requestGalleryCover() {
@@ -498,14 +733,62 @@ export default {
 		/**
 		 * Apply a sort change and re-run the search.
 		 *
+		 * The sort goes out as `_order`, the parameter the object list reads;
+		 * any other name is read as a property filter and empties the list.
+		 *
 		 * @param {object} root0 The sort event payload.
 		 * @param {string} root0.key The sort column key.
 		 * @param {string} root0.order The sort order.
-		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @return {void}
 		 */
 		handleSort({ key, order }) {
-			objectStore.updateSearchParams({ sortKey: key, sortOrder: order })
+			objectStore.updateSearchParams(orderParams(key, order))
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
+		 * Apply a personal lens (Following, Recent, Unread) from the quick
+		 * filters and re-run the search from the first page.
+		 *
+		 * @param {number} index The quick-filter tab CnIndexPage reports
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+		 * @return {void}
+		 */
+		handleLensChange(index) {
+			objectStore.updateSearchParams(lensSearchParams(index, this.personalLenses))
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
+		 * Show the open view in a presentation for this page only (a reader's
+		 * switch), or back in its own after a save. The board or calendar of
+		 * the new presentation is fetched again.
+		 *
+		 * @param {object|null} presentation The session presentation, or null
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @return {void}
+		 */
+		handleSessionPresentation(presentation) {
+			this.sessionPresentation = presentation
+			this.kanbanBoard = null
+			this.calendarObjects = []
+			if (this.presentationType === 'kanban') {
+				this.fetchKanbanBoard()
+			}
+		},
+
+		/**
+		 * Search inside attached files too, or stop doing so, and re-run the
+		 * search from the first page. A row found through a file carries
+		 * `@self.matchedFile`, which the table shows as "Found in {file}".
+		 *
+		 * @param {boolean} on Whether the "Also search inside files" switch is on
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/tasks.md#2.4
+		 * @return {void}
+		 */
+		handleContentSearch(on) {
+			objectStore.updateSearchParams({ _page: 1, _content_search: on === true ? 'true' : null })
 			objectStore.refetchSearchCollection()
 		},
 
@@ -517,7 +800,7 @@ export default {
 		 * @return {void}
 		 */
 		handlePageChanged(page) {
-			objectStore.updateSearchParams({ page })
+			objectStore.updateSearchParams({ _page: page })
 			objectStore.refetchSearchCollection()
 		},
 
@@ -529,7 +812,7 @@ export default {
 		 * @return {void}
 		 */
 		handlePageSizeChanged(limit) {
-			objectStore.updateSearchParams({ page: 1, limit })
+			objectStore.updateSearchParams({ _page: 1, _limit: limit })
 			objectStore.refetchSearchCollection()
 		},
 
@@ -542,6 +825,17 @@ export default {
 		 */
 		handleSelect(ids) {
 			objectStore.setSelectedObjects(ids)
+		},
+
+		/**
+		 * The record behind a gallery card, without the cover it was given for display.
+		 *
+		 * @param {object} card The card.
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @return {object}
+		 */
+		recordOfCard(card) {
+			return cardRecord(card)
 		},
 
 		/**
@@ -584,7 +878,7 @@ export default {
 		 * Open the save-as-template dialog for a row.
 		 *
 		 * @param {object} row The object row to keep as a template.
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 		 * @return {void}
 		 */
 		handleSaveAsTemplateRow(row) {
@@ -655,6 +949,40 @@ export default {
 		},
 
 		/**
+		 * Export the selection, or every row the filter matches, as a bulk
+		 * job that fills one CSV under Exports in the user's Files.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @return {Promise<void>}
+		 */
+		async handleMassExport() {
+			const indexPage = this.$refs.indexPage
+			const selection = exportSelection({
+				ids: this.selectedIdsForPage,
+				query: this.bulkQuery,
+				allMatching: Boolean(indexPage?.allMatchingSelected),
+			})
+			if (selection === null) {
+				indexPage?.setExportResult({ error: t('openregister', 'Select a register and schema') })
+				return
+			}
+			try {
+				const { path } = await startExportJob({
+					selection,
+					register: this.searchRegisterId,
+					schema: this.normalizedSchema?.id ?? objectStore.searchParams?.schema,
+					fileName: exportFileName(this.normalizedSchema),
+				})
+				showSuccess(t('openregister', 'The export runs in the background and fills {path} in your Files.', { path }))
+				indexPage?.setExportResult({ success: true })
+			} catch (error) {
+				indexPage?.setExportResult({
+					error: t('openregister', 'Export failed: {error}', { error: exportErrorMessage(error) }),
+				})
+			}
+		},
+
+		/**
 		 * Open the mass-validate dialog for the selected ids.
 		 *
 		 * @param {Array} ids The selected row ids.
@@ -664,6 +992,59 @@ export default {
 		handleMassValidate(ids) {
 			this.stageSelection(ids)
 			navigationStore.setDialog('massValidateObjects')
+		},
+
+		/**
+		 * Open the bulk transition dialog for the selected rows. The selection
+		 * holds one schema (the job's homogeneity guard), so the first row's
+		 * register and schema address it.
+		 *
+		 * @param {Array} ids The selected row ids.
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @return {void}
+		 */
+		handleMassTransition(ids) {
+			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const self = rows[0]?.['@self'] || {}
+			if (rows.length === 0 || !self.register || !self.schema) {
+				return
+			}
+			this.bulkTransition = {
+				register: self.register,
+				schema: self.schema,
+				ids: rows.map((r) => String(r['@self']?.id ?? r.id)),
+			}
+		},
+
+		/**
+		 * Open the recompute dialog for the selected rows, addressed like the
+		 * bulk transition: the first row's register and schema.
+		 *
+		 * @param {Array} ids The selected row ids.
+		 * @spec openspec/specs/computed-fields/spec.md
+		 * @return {void}
+		 */
+		handleMassRecompute(ids) {
+			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const self = rows[0]?.['@self'] || {}
+			if (rows.length === 0 || !self.register || !self.schema) {
+				return
+			}
+			this.bulkRecompute = {
+				register: self.register,
+				schema: self.schema,
+				ids: rows.map((r) => String(r['@self']?.id ?? r.id)),
+			}
+		},
+
+		/**
+		 * The bulk transition finished: reload the rows.
+		 *
+		 * @spec exclude UI plumbing — refetches the search after a bulk job
+		 * @return {void}
+		 */
+		handleMassTransitionDone() {
+			objectStore.refetchSearchCollection()
 		},
 
 		/**
@@ -691,7 +1072,7 @@ export default {
 			try {
 				this.kanbanBoard = await viewsStore.fetchKanbanBoard(
 					this.activeViewId,
-					params,
+					{ ...params, _presentation: this.sessionPresentation },
 				)
 			} catch (e) {
 				console.error('[SearchIndex] Error fetching kanban board:', e)
@@ -722,6 +1103,7 @@ export default {
 				const nextLimit = Math.max(offset, currentLimit) + currentLimit
 				const board = await viewsStore.fetchKanbanBoard(this.activeViewId, {
 					_limit: nextLimit,
+					_presentation: this.sessionPresentation,
 				})
 				const updatedColumn = board?.columns?.find((c) => c.value === value)
 				if (updatedColumn && this.kanbanBoard) {
@@ -805,6 +1187,7 @@ export default {
 					this.activeViewId,
 					rangeStart,
 					rangeEnd,
+					this.sessionPresentation || null,
 				)
 				this.calendarObjects = result?.objects || []
 			} catch (e) {
@@ -827,6 +1210,12 @@ export default {
 			OpenRegister only wires props/events, it does not re-implement
 			rendering locally.
 		-->
+		<ViewPresentationSwitch
+			v-if="activeView"
+			:view="activeView"
+			:presentation="effectivePresentation || { viewType: 'table' }"
+			:sessionOnly="sessionPresentation !== null"
+			@session="handleSessionPresentation" />
 		<CnIndexPage
 			v-if="presentationType === 'table'"
 			ref="indexPage"
@@ -835,7 +1224,7 @@ export default {
 			}"
 			:title="pageTitle"
 			:schema="normalizedSchema"
-			:register="objectStore.searchRegister"
+			:register="searchRegisterId"
 			:objects="normalizedObjects"
 			:store="objectStore"
 			:objectType="computedObjectType"
@@ -850,11 +1239,12 @@ export default {
 			"
 			:selectable="hasSelectedRegisters && hasSelectedSchemas"
 			:selectedIds="selectedIdsForPage"
-			:sortKey="objectStore.searchParams.sortKey"
-			:sortOrder="objectStore.searchParams.sortOrder"
+			:sortKey="headerSort.sortKey"
+			:sortOrder="headerSort.sortOrder"
 			:showTitle="false"
 			:showMassImport="false"
-			:showMassExport="false"
+			:showMassExport="hasSelectedRegisters && hasSelectedSchemas"
+			:exportFormats="exportJobFormats"
 			useAdvancedFormDialog
 			:showEditAction="false"
 			:showCopyAction="false"
@@ -863,15 +1253,31 @@ export default {
 			showMassDelete
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
+			:personalLenses="personalLenses"
+			showFollowColumn
+			showUnreadRows
+			searchInFiles
+			:bulkEdit="bulkEdit"
+			:bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"
+			:listQuery="bulkQuery"
+			:jobsHref="jobsHref"
 			@add="handleAddObject"
+			@contentSearch="handleContentSearch"
+			@quickFilterChange="handleLensChange"
 			@refresh="handleRefresh"
 			@massDelete="handleMassDelete"
 			@massCopy="handleMassCopy"
+			@massExport="handleMassExport"
 			@rowClick="handleRowClick"
 			@sort="handleSort"
 			@pageChanged="handlePageChanged"
 			@pageSizeChanged="handlePageSizeChanged"
 			@select="handleSelect">
+			<template v-if="geoProperty !== null" #header-actions>
+				<NcButton data-testid="search-open-map" @click="openMap">
+					{{ t('openregister', 'Show on map') }}
+				</NcButton>
+			</template>
 			<template
 				v-for="column in inlineEditableColumns"
 				:key="column"
@@ -893,6 +1299,26 @@ export default {
 						<DatabaseExport :size="20" />
 					</template>
 					{{ t('openregister', 'Migrate') }}
+				</NcActionButton>
+				<NcActionButton
+					:disabled="count === 0"
+					closeAfterClick
+					data-testid="mass-change-status"
+					@click="handleMassTransition(selectedIds)">
+					<template #icon>
+						<SwapHorizontal :size="20" />
+					</template>
+					{{ t('openregister', 'Change status') }}
+				</NcActionButton>
+				<NcActionButton
+					:disabled="count === 0"
+					closeAfterClick
+					data-testid="mass-recompute"
+					@click="handleMassRecompute(selectedIds)">
+					<template #icon>
+						<Calculator :size="20" />
+					</template>
+					{{ t('openregister', 'Calculate') }}
 				</NcActionButton>
 				<NcActionButton
 					:disabled="count === 0"
@@ -940,6 +1366,27 @@ export default {
 			</template>
 		</CnIndexPage>
 
+		<div
+			v-else-if="presentationType === 'map'"
+			class="search-map"
+			data-testid="search-map">
+			<div class="search-map__toolbar">
+				<NcButton data-testid="search-close-map" @click="closeMap">
+					{{ t('openregister', 'Table') }}
+				</NcButton>
+			</div>
+			<p v-if="mapError" class="search-map__error" role="alert">
+				{{ mapError }}
+			</p>
+			<MapView
+				:objects="mapObjects"
+				:geoProperty="geoProperty"
+				drawable
+				@area="handleMapArea"
+				@areaCleared="handleMapAreaCleared"
+				@objectClick="handleRowClick" />
+		</div>
+
 		<CnObjectKanban
 			v-else-if="presentationType === 'kanban'"
 			:key="`kanban-${activeViewId}`"
@@ -969,6 +1416,15 @@ export default {
 			@rangeChange="handleCalendarRangeChange"
 			@objectClick="handleRowClick" />
 
+		<RecordsTreeView
+			v-else-if="presentationType === 'tree'"
+			:key="`tree-${activeViewId}`"
+			:register="treeRegister"
+			:schema="normalizedSchema"
+			:config="treeConfig"
+			:viewKey="String(activeViewId || '')"
+			@open="handleRowClick" />
+
 		<div
 			v-else-if="presentationType === 'gallery'"
 			:key="`gallery-${activeViewId}`"
@@ -980,34 +1436,34 @@ export default {
 				:cardFields="galleryFields"
 				:loading="objectStore.searchLoading"
 				rowKey="id"
-				@click="handleRowClick">
+				@click="(card) => handleRowClick(recordOfCard(card))">
 				<template #card-actions="{ object }">
 					<NcActions>
-						<NcActionButton closeAfterClick @click="handleRowClick(object)">
+						<NcActionButton closeAfterClick @click="handleRowClick(recordOfCard(object))">
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
 							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleMergeRow(object)">
+						<NcActionButton closeAfterClick @click="handleMergeRow(recordOfCard(object))">
 							<template #icon>
 								<Merge :size="20" />
 							</template>
 							{{ t('openregister', 'Merge') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleCopyRow(object)">
+						<NcActionButton closeAfterClick @click="handleCopyRow(recordOfCard(object))">
 							<template #icon>
 								<ContentCopy :size="20" />
 							</template>
 							{{ t('openregister', 'Copy') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleSaveAsTemplateRow(object)">
+						<NcActionButton closeAfterClick @click="handleSaveAsTemplateRow(recordOfCard(object))">
 							<template #icon>
 								<FileDocumentPlusOutline :size="20" />
 							</template>
 							{{ t('openregister', 'Save as template') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleDeleteRow(object)">
+						<NcActionButton closeAfterClick @click="handleDeleteRow(recordOfCard(object))">
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
@@ -1025,10 +1481,38 @@ export default {
 				@pageChanged="handlePageChanged"
 				@pageSizeChanged="handlePageSizeChanged" />
 		</div>
+		<BulkTransitionDialog
+			v-if="bulkTransition !== null"
+			:register="bulkTransition.register"
+			:schema="bulkTransition.schema"
+			:ids="bulkTransition.ids"
+			@done="handleMassTransitionDone"
+			@close="bulkTransition = null" />
+		<BulkRecomputeDialog
+			v-if="bulkRecompute !== null"
+			:register="bulkRecompute.register"
+			:schema="bulkRecompute.schema"
+			:ids="bulkRecompute.ids"
+			@done="handleMassTransitionDone"
+			@close="bulkRecompute = null" />
 	</NcAppContent>
 </template>
 
 <style scoped>
+.search-map {
+	padding: calc(var(--default-grid-baseline) * 4);
+}
+
+.search-map__toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
+}
+
+.search-map__error {
+	color: var(--color-error-text);
+}
+
 /* The view's card size sets the grid's column width (records-gallery-view). */
 .search-gallery--small {
 	--cn-card-grid-min: 160px;

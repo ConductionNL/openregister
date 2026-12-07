@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use OCP\Migration\SimpleMigrationStep;
 use Throwable;
 
 /**
@@ -45,9 +44,9 @@ use Throwable;
  * (`IF NOT EXISTS`), and a refused statement is reported, never fatal: the
  * index is a speed-up, and the sweep is correct without it.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
  */
-class Version1Date20261113210000 extends SimpleMigrationStep {
+class Version1Date20261113210000 extends TargetedMigrationStep {
 
 	/**
 	 * The index name.
@@ -71,9 +70,9 @@ class Version1Date20261113210000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
 	 */
-	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
+	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$provider = $this->connection->getDatabaseProvider();
 		if ($provider !== IDBConnection::PLATFORM_POSTGRES && $provider !== IDBConnection::PLATFORM_SQLITE) {
 			$output->info('Skipping ' . self::INDEX . ': partial indexes exist on PostgreSQL and SQLite only.');
@@ -91,5 +90,5 @@ class Version1Date20261113210000 extends SimpleMigrationStep {
 		}
 
 		$output->info('Created ' . self::INDEX . ' (or it was already present).');
-	}//end postSchemaChange()
+	}//end afterTargetedSchemaChange()
 }//end class

@@ -17,6 +17,7 @@ use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
@@ -70,6 +71,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
  */
 class ObjectsControllerReferenceOptionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-reference-options-golden.json';
@@ -149,7 +154,8 @@ class ObjectsControllerReferenceOptionsGoldenTest extends TestCase {
 			return $service;
 		});
 		$service->method('getCurrentSchemaEntity')->willReturn(($setup['noSchema'] ?? false) ? null : $this->schema());
-		$service->method('searchObjectsPaginated')->willReturnCallback(function (...$args) use ($setup): array {
+		$service->method('searchObjectsPaginated')->willReturnCallback(function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()) use ($setup): array {
+			$args = [$query, $_rbac, $_multitenancy, $options->deleted, $options->selection->ids, $options->selection->uses, $options->views];
 			$this->calls[] = ['searchObjectsPaginated' => $args];
 			if (($setup['searchFails'] ?? false) === true) {
 				throw new RuntimeException('no search');

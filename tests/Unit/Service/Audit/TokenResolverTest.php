@@ -20,15 +20,17 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Audit;
+namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
+use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
 use OCP\Authentication\Token\IProvider as ITokenProvider;
 use OCP\Authentication\Token\IToken;
 use OCP\ISession;
@@ -69,11 +71,11 @@ final class TokenResolverTest extends TestCase {
 		return $userSession;
 	}//end userSession()
 
-	private function consumers(array $rows): ConsumerMapper {
+	private function consumers(array $rows): AccountConsumerInterface {
 		$mapper = $this->createMock(ConsumerMapper::class);
 		$mapper->method('findAll')->willReturn($rows);
 
-		return $mapper;
+		return new AccountConsumerLookup($mapper);
 	}//end consumers()
 
 	private function consumer(string $uuid, string $name): Consumer {
@@ -83,6 +85,17 @@ final class TokenResolverTest extends TestCase {
 
 		return $consumer;
 	}//end consumer()
+
+	public function testTheOwnerIsNotNamedFromAnotherSessionUser(): void {
+		$provider = $this->createMock(ITokenProvider::class);
+		$provider->method('getToken')->willReturn($this->token(14, 'Sync', 'svc-sync'));
+
+		$identity = (new TokenResolver($this->session('pw'), $provider, $this->userSession('alice', 'Alice'), $this->consumers([])))->resolve();
+
+		self::assertNotNull($identity);
+		self::assertSame('svc-sync', $identity->ownerUid());
+		self::assertNull($identity->ownerName(), 'The display name of a different session user must not be attributed to the token owner.');
+	}//end testTheOwnerIsNotNamedFromAnotherSessionUser()
 
 	public function testAnInteractiveSessionResolvesToNoToken(): void {
 		// No app password means a person is clicking, and a row naming a token

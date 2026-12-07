@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\Task;
 /**
  * Carries the committed task, its previous holder and the acting identity.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 class TaskTransitionedEvent extends AbstractTaskEvent {
 
@@ -49,7 +49,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 * @param string|null $actor The acting identity, when any.
 	 */
 	public function __construct(
-		Task $task,
+		private readonly Task $task,
 		private readonly ?string $previousAssignee = null,
 		private readonly ?string $previousState = null,
 		private readonly ?string $actor = null,
@@ -59,6 +59,17 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	}//end __construct()
 
 	/**
+	 * The task the event is about, as the Task row it was dispatched with.
+	 *
+	 * @return Task The task as persisted.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
+	 */
+	public function getTask(): Task {
+		return $this->task;
+	}//end getTask()
+
+	/**
 	 * The NAMED transition action, as the row recorded it.
 	 *
 	 * Rules address this, not the resulting state, so a completion by
@@ -66,7 +77,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 *
 	 * @return string The action, or an empty string when the row carries none.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function getAction(): string {
 		return (string)$this->getTask()->getLastAction();
@@ -77,7 +88,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 *
 	 * @return string|null The previous assignee uid.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	public function getPreviousAssignee(): ?string {
 		return $this->previousAssignee;
@@ -88,7 +99,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 *
 	 * @return string|null The previous CMMN state.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function getPreviousState(): ?string {
 		return $this->previousState;
@@ -99,7 +110,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 *
 	 * @return string|null The actor uid.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function getActor(): ?string {
 		return $this->actor;
@@ -110,7 +121,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 *
 	 * @return bool True when the previous and current assignee differ.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
 	 */
 	public function assigneeChanged(): bool {
 		return (string)$this->previousAssignee !== (string)$this->getTask()->getAssignee();

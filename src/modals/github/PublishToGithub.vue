@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === modalName"
 		:name="modalName"
 		:title="copy.title"
@@ -70,7 +70,7 @@
 			</div>
 
 			<div v-if="selectedBranch" class="formSection">
-				<h3>{{ t('openregister', 'File Path') }}</h3>
+				<h3>{{ t('openregister', 'File path') }}</h3>
 				<NcTextField
 					v-model="filePath"
 					:placeholder="copy.filePathPlaceholder"
@@ -82,7 +82,7 @@
 			</div>
 
 			<div v-if="filePath" class="formSection">
-				<h3>{{ t('openregister', 'Commit Message') }}</h3>
+				<h3>{{ t('openregister', 'Commit message') }}</h3>
 				<NcTextField
 					v-model="commitMessage"
 					:placeholder="copy.commitPlaceholder"
@@ -109,14 +109,14 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -145,7 +145,7 @@ const JSON_GET = {
 export default {
 	name: 'PublishToGithub',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcSelect,
@@ -235,21 +235,22 @@ export default {
 			success: false,
 			successMessage: '',
 
-			// Form fields
-			selectedRepository: null,
-			selectedBranch: null,
-			filePath: '',
-			commitMessage: '',
-
-			// Data
-			repositories: [],
-			branches: [],
-			loadingRepositories: true, // Start as true to show loading until repos are loaded
-			loadingBranches: false,
+			...blankPublishForm(),
+			...githubLookups(),
 		}
 	},
 
 	computed: {
+		/**
+		 * Whether this dialog is the open modal.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 */
+		isOpen() {
+			return navigationStore.modal === this.modalName
+		},
+
 		/**
 		 * @spec exclude UI state helper — enables the publish button when repo/branch/path are set.
 		 */
@@ -286,6 +287,21 @@ export default {
 
 	watch: {
 		/**
+		 * Load what the dialog shows when it opens.
+		 *
+		 * @param {boolean} open Whether the dialog is open
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 */
+		isOpen: {
+			immediate: true,
+			handler(open) {
+				if (open) {
+					this.onOpen()
+				}
+			},
+		},
+
+		/**
 		 * @param {string|object|null} newValue The selected repository
 		 * @spec exclude UI watcher — reloads branches when the selected repository changes.
 		 */
@@ -305,22 +321,29 @@ export default {
 		},
 	},
 
-	/**
-	 * @spec exclude Vue lifecycle hook — loads repositories and sets the default commit message and path.
-	 */
-	async mounted() {
-		await this.loadRepositories()
-
-		if (this.entity) {
-			this.commitMessage = `${this.copy.commitPrefix}${this.entity.title}`
-			if (!this.filePath && this.defaultFilePath) {
-				this.filePath = this.defaultFilePath
-			}
-		}
-	},
-
 	methods: {
 		t,
+
+		/**
+		 * Load the repositories and set the default commit message and path.
+		 *
+		 * Runs when the dialog opens, not when the component mounts: the
+		 * component mounts with the page (its `v-if` sits inside it), and two
+		 * of them (register and configuration publishing) sit on every page,
+		 * so loading on mount asked the GitHub proxy twice on every page load.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 */
+		async onOpen() {
+			await this.loadRepositories()
+
+			if (this.entity) {
+				this.commitMessage = `${this.copy.commitPrefix}${this.entity.title}`
+				if (!this.filePath && this.defaultFilePath) {
+					this.filePath = this.defaultFilePath
+				}
+			}
+		},
 
 		/**
 		 * @spec openspec/specs/entity-management-modals/spec.md
@@ -342,7 +365,7 @@ export default {
 
 			try {
 				const response = await fetch(
-					'/index.php/apps/openregister/api/configurations/github/repositories',
+					'/index.php/apps/openregister/api/v1/configurations/github/repositories',
 					JSON_GET,
 				)
 
@@ -358,7 +381,7 @@ export default {
 					this.restorePublishedPlace()
 				}
 			} catch (e) {
-				this.error = e.message || 'Failed to load repositories'
+				this.error = e.message || t('openregister', 'Failed to load repositories')
 				console.error('Failed to load repositories:', e)
 			} finally {
 				this.loadingRepositories = false
@@ -425,7 +448,7 @@ export default {
 
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/configurations/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
+					`/index.php/apps/openregister/api/v1/configurations/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
 					JSON_GET,
 				)
 
@@ -434,7 +457,7 @@ export default {
 
 				this.selectDefaultBranch()
 			} catch (e) {
-				this.error = e.message || 'Failed to load branches'
+				this.error = e.message || t('openregister', 'Failed to load branches')
 				console.error('Failed to load branches:', e)
 			} finally {
 				this.loadingBranches = false
@@ -495,7 +518,7 @@ export default {
 		 */
 		postPublish() {
 			return fetch(
-				`/index.php/apps/openregister/api/${this.entityPath}/${this.entity.id}/publish/github`,
+				`/index.php/apps/openregister/api/v1/${this.entityPath}/${this.entity.id}/publish/github`,
 				withRequestToken({
 					method: 'POST',
 					headers: {
@@ -542,6 +565,34 @@ export default {
 			}, 4000)
 		},
 	},
+}
+
+/**
+ * The publish form's fields before anything is chosen.
+ *
+ * @return {object} The fields
+ */
+function blankPublishForm() {
+	return {
+		selectedRepository: null,
+		selectedBranch: null,
+		filePath: '',
+		commitMessage: '',
+	}
+}
+
+/**
+ * The repositories and branches the form looks up, before they are loaded.
+ *
+ * @return {object} The lookup state
+ */
+function githubLookups() {
+	return {
+		repositories: [],
+		branches: [],
+		loadingRepositories: true, // Start as true to show loading until repos are loaded
+		loadingBranches: false,
+	}
 }
 </script>
 

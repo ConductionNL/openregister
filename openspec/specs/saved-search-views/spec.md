@@ -349,6 +349,28 @@ remain.
 - **THEN** the response is 204 and the view is gone
 - @e2e exclude {covered by ViewServiceTest::testDeleteRemovesView}
 
+### Requirement: A view read can be written back unchanged
+
+`PUT` and `PATCH /api/views/{id}` SHALL accept a body that carries the view's
+own `id`, as a client sends when it writes back the view it just read, whether
+that `id` is the stored integer or a string. The view written SHALL always be
+the one the URL names: an `id` in the body SHALL neither refuse the request
+before the access checks run nor move the write onto another view.
+
+#### Scenario: the owner writes back the read unchanged
+
+- **GIVEN** a view owned by A
+- **WHEN** A sends `GET /api/views/{id}` and then `PUT /api/views/{id}` with that response's view as the body, integer `id` included
+- **THEN** the response is 200 and the view is saved
+- @e2e exclude {route merge, covered by ViewsControllerRouteIdTest::testABodyIdOfTheStoredIntegerStillWritesTheRoutedView}
+
+#### Scenario: a body naming another view does not move the write
+
+- **GIVEN** views 7 and 9, and a caller who reaches both
+- **WHEN** the caller sends `PUT /api/views/7` with `id` 9 in the body
+- **THEN** view 7 is the one checked and saved, and view 9 is untouched
+- @e2e exclude {route merge, covered by ViewsControllerRouteIdTest::testABodyNamingAnotherViewStillWritesTheRoutedView}
+
 ### Requirement: A view can be shared with users in read or write mode
 
 `sharedWith` SHALL accept entries `{user, mode}` beside `{group, mode}`. A user
@@ -386,3 +408,223 @@ Listing views SHALL return only the caller's own views, views shared with the ca
 - **WHEN** user B, who is in the admin group, lists views
 - **THEN** A's view is absent from the list
 - @e2e exclude {list query, covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php}
+
+### Requirement: A saved view can present records as a gallery
+
+A saved view SHALL accept `presentation.viewType` `gallery` with `coverField`,
+`titleField`, `cardFields` and `cardSize`. The save MUST refuse a `coverField` that is
+not a file or image property of the view's schema, and any field that is not a
+property of that schema. `coverField` SHALL default to the schema's
+`objectImageField`.
+
+#### Scenario: A caseworker saves a gallery of buildings
+
+- **GIVEN** the schema `panden` with an image property `foto` set as its `objectImageField`
+- **WHEN** a caseworker saves a view with `viewType` `gallery`, `titleField` `adres` and card fields `bouwjaar` and `gebruiksdoel`
+- **THEN** the view reads back with that presentation and `coverField` `foto`
+- @e2e exclude {specified only; task 2.3 adds the editor path to tests/e2e/gallery-view.spec.ts}
+
+#### Scenario: A text field cannot be the cover
+
+- **GIVEN** the same schema
+- **WHEN** a client saves a gallery view with `coverField` `adres`
+- **THEN** the save is refused with a validation error naming `coverField`
+- @e2e exclude {specified only; task 1.1 adds the validation test}
+
+### Requirement: The search page renders a gallery view as cards
+
+The search page SHALL render a gallery view as a paged grid of cards with the cover,
+the title and up to four card fields, SHALL show the schema icon when a record has no
+cover or the viewer may not read it, and SHALL open the record when a card is chosen.
+
+#### Scenario: A caseworker browses buildings by photo
+
+- **GIVEN** the gallery view of `panden` and 120 buildings, 100 with a photo
+- **WHEN** a caseworker opens the view
+- **THEN** the page shows cards with photos for the buildings that have one and the schema icon for the rest
+- **AND** choosing a card opens that building's detail page
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/gallery-view.spec.ts}
+
+### Requirement: A view may declare a count alert
+
+A View SHALL accept an optional `alert` block with `operator` (`gte` or
+`lte`), `threshold`, `recipients`, `channels` and `every`, validated with the
+notification engine's recipient and channel grammar. A recipient is
+`user:<uid>` for a person or a bare Nextcloud group id, the same strings the
+app's RBAC rules use. The channels delivered are `nc-notification` (the
+default) and `email`. Only the view's owner,
+or a user with write on a shared view, SHALL set or clear it.
+
+#### Scenario: a malformed alert is refused
+
+- **GIVEN** a view update with `alert: {operator: "above", threshold: 10}`
+- **WHEN** it is saved
+- **THEN** the response is 422 naming `operator`
+
+### Requirement: A view alert fires once per crossing and re-arms
+
+A timed sweep SHALL count each due view's query under the owner's RBAC,
+SHALL dispatch the alert through the notification engine when the count
+crosses the threshold in the declared direction, SHALL then hold state
+`fired` until a later count is back across the line, and SHALL expose
+`alertState` (state, last count, last evaluated) on the view.
+
+#### Scenario: a standing backlog pages once
+
+- **GIVEN** a view with `gte 20` evaluated every 15 minutes and a count of 23 for two hours
+- **WHEN** eight sweeps run
+- **THEN** the recipients receive one notification and the view reads `fired` with last count 23
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/view-alert.spec.ts when the field ships in nextcloud-vue}
+
+#### Scenario: the crossing reaches each named person once
+
+- **GIVEN** an alert with recipients `user:alice` and `teamleads`, a group holding alice and bob
+- **WHEN** the count crosses the threshold
+- **THEN** alice and bob each receive one notification naming the view, the count and the threshold
+- **AND** a recipient this server does not have, or a channel nothing delivers, is named in the log rather than skipped in silence
+- @e2e exclude {delivery, covered by ViewAlertCrossedListenerTest; task 3.1 adds the e2e when the field ships in nextcloud-vue}
+
+#### Scenario: the alert re-arms when the backlog clears
+
+- **GIVEN** the same view in state `fired`
+- **WHEN** a sweep counts 12
+- **THEN** the view reads `armed` and the next count of 21 fires again
+- @e2e exclude {state machine, covered by sweep unit tests}
+
+#### Scenario: the count is the view's own rows
+
+- **GIVEN** a view over register 102 and schema 1683 holding three live records, with facet filters and search terms, alert `gte 4`
+- **WHEN** a sweep runs
+- **THEN** it counts the rows the view's registers, schemas, filters and search terms name, as the owner, and nothing fires
+- **AND** a view that names no register and no schema is not counted, and its state is left as it was
+- @e2e exclude {count path, covered by ViewAlertCountsTheViewQueryTest over the real ObjectService}
+
+### Requirement: The alert sweep is bounded
+
+The sweep SHALL evaluate only views whose `every` has elapsed, SHALL cap the
+number evaluated per pass, SHALL keep a watermark so no view starves, and
+SHALL count rather than list.
+
+#### Scenario: a thousand views do not stall the pass
+
+- **GIVEN** 1,000 views with alerts due at once and a cap of 200
+- **WHEN** five passes run
+- **THEN** every view is evaluated exactly once and no pass exceeds the cap
+- @e2e exclude {bounded sweep, covered by unit tests}
+
+### Requirement: A saved view can present hierarchical records as a tree
+
+A saved view SHALL accept `presentation.viewType` `tree` only on a schema that declares
+`x-openregister-hierarchy`, with a label field and optional extra fields. The save MUST
+refuse a tree view on a schema without a hierarchy.
+
+#### Scenario: A functional administrator saves a department tree
+
+- **GIVEN** the schema `afdelingen` with `x-openregister-hierarchy` whose parent is `bovenliggendeAfdeling`
+- **WHEN** a functional administrator saves a view with `viewType` `tree` and label field `naam`
+- **THEN** the view reads back with that presentation
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
+
+#### Scenario: A flat schema cannot be a tree
+
+- **GIVEN** the schema `meldingen` without a hierarchy
+- **WHEN** a client saves a tree view on it
+- **THEN** the save is refused with a validation error naming the missing hierarchy
+- @e2e exclude {specified only; task 1.1 adds the validation test}
+
+### Requirement: The tree loads one level at a time with child counts
+
+A tree view SHALL show the root records with their child counts, and SHALL load a
+node's children only when it is opened, paged and filtered like any list. The objects
+list SHALL return `@self.childCount` for a schema with a hierarchy when asked with
+`_childCount=true`, computed without a query per object.
+
+#### Scenario: A user opens a branch
+
+- **GIVEN** a department tree with 4 directorates and 23 teams under them
+- **WHEN** a user opens the tree view and then the directorate `Ruimte`
+- **THEN** the first screen shows 4 directorates with their team counts
+- **AND** opening `Ruimte` shows its teams, loaded by that one request
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
+
+### Requirement: A record under an unreadable parent stays visible
+
+When a readable record's parent is not readable by the viewer, the tree SHALL show the
+record at the top level marked as having a hidden parent.
+
+#### Scenario: A team whose directorate is restricted
+
+- **GIVEN** a team the user may read under a directorate the user may not read
+- **WHEN** the user opens the tree view
+- **THEN** the team appears at the top level with a note that its parent is hidden
+- @e2e exclude {specified only; task 1.3 adds the API test}
+
+### Requirement: A user moves through the tree and opens a record from it
+
+A tree view SHALL let a user open and close branches with the mouse and with the keyboard, and choosing a node SHALL open that record's page. Opening a branch SHALL keep the branches already open, and going back from a record SHALL return to the tree as the user left it.
+
+#### Scenario: A user browses to a team and opens it
+- **GIVEN** the department tree with the directorate `Ruimte` and its team `Vergunningen`
+- **WHEN** a user opens `Ruimte` and chooses `Vergunningen`
+- **THEN** the record page of `Vergunningen` opens
+- **AND** going back shows the tree with `Ruimte` still open
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
+
+#### Scenario: A keyboard user browses the same tree
+- **GIVEN** the same tree with focus on `Ruimte`
+- **WHEN** the user presses the right arrow, the down arrow and Enter
+- **THEN** `Ruimte` opens, focus moves to its first team, and that team's record page opens
+- **AND** the left arrow on an open branch closes it
+- @e2e exclude {specified only; task 2.2 drives the tree by keyboard in tests/e2e/tree-view.spec.ts}
+
+### Requirement: The view editor sets a view's presentation (REQ-VIEW-PRES-06)
+
+The save form and the edit modal of a saved view on the Tables page SHALL let the user choose the view type `table`, `kanban` or `calendar` and the fields the view save validates for that type. A field picker SHALL offer only properties of the view's schema that can serve its role. The form SHALL send the chosen `presentation` with the view, and SHALL show a refusal from the save on the field it names without closing.
+
+#### Scenario: each view type offers the fields the save validates
+
+- **GIVEN** the save form or the edit modal of a saved view
+- **WHEN** the user picks the view type Board
+- **THEN** the form offers `groupByField` with optional `cardFields` and `columnOrder`
+- **AND** for the view type Calendar it offers `dateField` with optional `endDateField`
+- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
+
+#### Scenario: a caseworker saves a board grouped by status
+
+- **GIVEN** a schema `verzoeken` with an enum property `status` and the Tables page filtered to it
+- **WHEN** the caseworker opens the save form, picks the view type Board and the group field `status`, and saves
+- **THEN** the saved view reads back with `presentation.viewType` `kanban` and `presentation.kanban.groupByField` `status`
+- **AND** the Tables page draws the view as a board with one column per status value
+- @e2e exclude {specified only; covered by tests/e2e/ci/saved-view-presentation-picker.spec.ts (archived change saved-view-presentation-picker, task 3.1)}
+
+#### Scenario: a schema without a date cannot be a calendar
+
+- **GIVEN** a schema with no property of format `date` or `date-time`
+- **WHEN** the user opens the save form
+- **THEN** the Calendar choice is disabled and says the schema has no date field
+- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
+
+#### Scenario: a refused field stays on screen
+
+- **GIVEN** an edit modal for a calendar view whose `dateField` was removed from the schema since
+- **WHEN** the user saves
+- **THEN** the modal stays open with the save's message under the date field picker
+- @e2e exclude {specified only; task 3.1 covers it in the same e2e file}
+
+### Requirement: The Tables page switches the open view's presentation (REQ-VIEW-PRES-07)
+
+The Tables page SHALL show the open view's presentation and SHALL let the user switch among the presentations its schema supports. A switch by a user who may edit the view SHALL save the new presentation on the view. A switch by a user who may not edit it SHALL change only the current page and SHALL offer to save the result as a new view.
+
+#### Scenario: the owner switches a table to a calendar
+
+- **GIVEN** a view owned by the user, presented as a table, on a schema with a date field `ontvangstdatum`
+- **WHEN** the user switches it to Calendar and picks `ontvangstdatum`
+- **THEN** the page draws the calendar and the view reads back with `presentation.viewType` `calendar`
+- @e2e exclude {specified only; task 3.1 covers it}
+
+#### Scenario: a shared view is not changed by a reader
+
+- **GIVEN** a public view the user may read but not edit
+- **WHEN** the user switches it to Board
+- **THEN** the page draws the board, the view's stored presentation is unchanged, and the page offers "Save as new view"
+- @e2e exclude {specified only; task 3.1 covers it}

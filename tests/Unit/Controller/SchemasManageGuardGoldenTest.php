@@ -43,7 +43,19 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Controller\SchemasController
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses   \OCA\OpenRegister\Controller\Support\SchemaPlatform
+ * @uses   \OCA\OpenRegister\Controller\Support\SchemaSemantics
+ * @uses   \OCA\OpenRegister\Controller\Support\SchemaServices
+ * @uses   \OCA\OpenRegister\Controller\Support\SchemasControllerServices
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
+ * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
  */
 final class SchemasManageGuardGoldenTest extends TestCase {
 	/**
@@ -85,7 +97,6 @@ final class SchemasManageGuardGoldenTest extends TestCase {
 		$container->method('get')->willThrowException(new RuntimeException('no session'));
 
 		return SchemasControllerFactory::create(
-			'openregister',
 			$request,
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,

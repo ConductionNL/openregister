@@ -1,0 +1,459 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Controller;
+
+use OCA\OpenRegister\Controller\FlowWebhookController;
+use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
+use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
+use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
+use OCP\AppFramework\Http;
+use OCP\ICache;
+use OCP\ICacheFactory;
+use OCP\IRequest;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use RuntimeException;
+
+/**
+ * The public address of an incoming-webhook trigger: a signed call queues one
+ * run; every refusal answers the same 404 and queues nothing.
+ *
+ * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+ */
+class FlowWebhookControllerTest extends TestCase {
+
+	private const TOKEN = 'abababababababababababababababab';
+
+	private const SECRET = 'the-trigger-secret';
+
+	private const BODY = '{"order": "A-1042", "status": "paid"}';
+
+	/**
+	 * Request headers.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $headers = [];
+
+	/**
+	 * In-memory distributed cache.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $cache = [];
+
+	/**
+	 * @var FlowRunServiceInterface&MockObject
+	 */
+	private FlowRunServiceInterface&MockObject $runs;
+
+	/**
+	 * Whether the flow is enabled.
+	 *
+	 * @var boolean
+	 */
+	private bool $enabled = true;
+
+	/**
+	 * Extra config on the trigger node (its authentication declaration).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $config = [];
+
+	/**
+	 * The trigger's stored secret.
+	 *
+	 * @var string
+	 */
+	private string $secret = self::SECRET;
+
+	/**
+	 * Whether the trigger's flow has been deleted since the address was issued.
+	 *
+	 * @var bool
+	 */
+	private bool $flowGone = false;
+
+	/**
+	 * The token the flow's trigger node now carries; null for the issued one.
+	 *
+	 * @var string|null
+	 */
+	private ?string $nodeToken = null;
+
+	/**
+	 * @var FlowRunAdvancerInterface&MockObject
+	 */
+	private FlowRunAdvancerInterface&MockObject $advancer;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->headers = [];
+		$this->cache = [];
+		$this->enabled = true;
+		$this->config = [];
+		$this->secret = self::SECRET;
+		$this->runs = $this->createMock(FlowRunServiceInterface::class);
+		$this->advancer = $this->createMock(FlowRunAdvancerInterface::class);
+	}//end setUp()
+
+	/**
+	 * The controller over one trigger on flow-1, receiving a body.
+	 *
+	 * @param string $body The raw body.
+	 *
+	 * @return FlowWebhookController
+	 */
+	private function controller(string $body=self::BODY): FlowWebhookController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturnCallback(fn (string $name): string => ($this->headers[$name] ?? ''));
+		$raw = $this->createMock(RawRequestBody::class);
+		$raw->method('read')->willReturnCallback(static fn (int $max): string => substr($body, 0, $max));
+		$secrets = $this->createMock(FlowWebhookSecrets::class);
+		$secrets->method('find')->willReturnCallback(
+			fn (string $token): ?array => ($token === self::TOKEN ? ['flow' => 'flow-1', 'node' => 'hook', 'secret' => $this->secret] : null)
+		);
+		$flows = $this->createMock(FlowMapperInterface::class);
+		$flows->method('findByUuid')->willReturnCallback(
+			function (string $uuid): Flow {
+				if ($this->flowGone === true) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('deleted');
+				}
+
+				$flow = new Flow();
+				$flow->setUuid($uuid);
+				$flow->setEnabled($this->enabled);
+				$flow->setOwner('admin');
+				$flow->setNodes([['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => (['runAs' => 'betalingen', 'token' => ($this->nodeToken ?? self::TOKEN)] + $this->config)]]);
+				return $flow;
+			}
+		);
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(fn (string $key): mixed => ($this->cache[$key] ?? null));
+		$cache->method('set')->willReturnCallback(
+			function (string $key, mixed $value, int $ttl=0): bool {
+				$this->cache[$key] = $value;
+				return true;
+			}
+		);
+		$caches = $this->createMock(ICacheFactory::class);
+		$caches->method('createDistributed')->willReturn($cache);
+
+		$parts = $this->createMock(IncomingRequestParts::class);
+		$parts->method('httpMethod')->willReturn('POST');
+		$parts->method('query')->willReturn(['expand' => 'owner']);
+		$parts->method('headers')->willReturnCallback(
+			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
+		);
+
+		return new FlowWebhookController('openregister', $request, new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts), $secrets, $flows, $this->runs, $caches, new NullLogger(), $this->advancer);
+	}//end controller()
+
+	/**
+	 * Sign a body as the caller does.
+	 *
+	 * @param string $body   The body.
+	 * @param string $secret The secret.
+	 *
+	 * @return void
+	 */
+	private function sign(string $body=self::BODY, string $secret=self::SECRET): void {
+		$this->headers['X-OpenRegister-Signature'] = 'sha256=' . hash_hmac('sha256', $body, $secret);
+	}//end sign()
+
+	/**
+	 * A queued run.
+	 *
+	 * @param string $uuid Its id.
+	 *
+	 * @return FlowRun
+	 */
+	private static function queued(string $uuid): FlowRun {
+		$run = new FlowRun();
+		$run->setUuid($uuid);
+
+		return $run;
+	}//end queued()
+
+	public function testASignedCallQueuesOneRunWithTheBodyAsInput(): void {
+		$this->sign();
+		$this->runs->expects($this->once())->method('queueRun')->with(
+			'flow-1',
+			$this->callback(static fn (FlowRunQueueOptions $o): bool => $o->trigger === 'webhook' && $o->context['payload'] === ['order' => 'A-1042', 'status' => 'paid'])
+		)->willReturn(self::queued(uuid: 'R1'));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		$this->assertSame(['runId' => 'R1'], $response->getData());
+	}//end testASignedCallQueuesOneRunWithTheBodyAsInput()
+
+	public function testAWrongSignatureIsTheSameNotFoundAsAnUnknownAddress(): void {
+		$this->sign(secret: 'another-secret');
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$wrong = $this->controller()->receive(token: self::TOKEN);
+		$unknown = $this->controller()->receive(token: str_repeat('cd', 16));
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $wrong->getStatus());
+		$this->assertSame([$wrong->getStatus(), $wrong->getData()], [$unknown->getStatus(), $unknown->getData()]);
+	}//end testAWrongSignatureIsTheSameNotFoundAsAnUnknownAddress()
+
+	public function testAMissingSignatureIsRefused(): void {
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAMissingSignatureIsRefused()
+
+	public function testADisabledFlowRefusesACorrectlySignedCall(): void {
+		$this->enabled = false;
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testADisabledFlowRefusesACorrectlySignedCall()
+
+	public function testAFlowDeletedSinceTheAddressWasIssuedIsNotFound(): void {
+		$this->flowGone = true;
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAFlowDeletedSinceTheAddressWasIssuedIsNotFound()
+
+	public function testATriggerWhoseTokenChangedNoLongerAnswersTheOldAddress(): void {
+		$this->nodeToken = str_repeat('ef', 16);
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testATriggerWhoseTokenChangedNoLongerAnswersTheOldAddress()
+
+	public function testARepeatedDeliveryReturnsTheFirstRun(): void {
+		$this->sign();
+		$this->headers['X-Delivery-Id'] = '7f3a';
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$first = $this->controller()->receive(token: self::TOKEN);
+		$retry = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(['runId' => 'R1'], $first->getData());
+		$this->assertSame(Http::STATUS_ACCEPTED, $retry->getStatus());
+		$this->assertSame(['runId' => 'R1'], $retry->getData());
+	}//end testARepeatedDeliveryReturnsTheFirstRun()
+
+	public function testABodyOverOneMegabyteIsRefused(): void {
+		$body = '"' . str_repeat('x', FlowWebhookController::MAX_BODY) . '"';
+		$this->sign(body: $body);
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, $this->controller(body: $body)->receive(token: self::TOKEN)->getStatus());
+	}//end testABodyOverOneMegabyteIsRefused()
+
+	public function testASignedBodyThatIsNotJsonIsRefused(): void {
+		$this->sign(body: 'not json');
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(body: 'not json')->receive(token: self::TOKEN)->getStatus());
+	}//end testASignedBodyThatIsNotJsonIsRefused()
+
+	public function testARefusedRunAnswersNotFound(): void {
+		$this->sign();
+		$this->runs->method('queueRun')->willThrowException(new RuntimeException('no acting identity'));
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testARefusedRunAnswersNotFound()
+	public function testTheCallIsBoundUnderRequestWithPathQueryHeadersAndDecodedBody(): void {
+		$this->sign();
+		$this->headers['X-Delivery-Id'] = 'd-1';
+		$seen = null;
+		$this->runs->expects($this->once())->method('queueRun')->willReturnCallback(
+			static function (string $flow, FlowRunQueueOptions $o) use (&$seen): FlowRun {
+				$seen = $o->context;
+				return self::queued(uuid: 'R1');
+			}
+		);
+
+		$this->controller()->receive(token: self::TOKEN, path: 'orders/A-1042/');
+
+		$this->assertSame(
+			[
+				'method' => 'POST',
+				'path' => 'orders/A-1042',
+				'segments' => ['orders', 'A-1042'],
+				'query' => ['expand' => 'owner'],
+				'headers' => ['content-type' => 'application/json', 'x-delivery-id' => 'd-1'],
+				'body' => ['order' => 'A-1042', 'status' => 'paid'],
+			],
+			$seen['request']
+		);
+		$this->assertArrayNotHasKey('x-openregister-signature', $seen['request']['headers'], 'The signature is a credential and stays out of the stored run.');
+	}//end testTheCallIsBoundUnderRequestWithPathQueryHeadersAndDecodedBody()
+
+	public function testASharedSecretTriggerRefusesACallWithoutItWith401AndQueuesNothing(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testASharedSecretTriggerRefusesACallWithoutItWith401AndQueuesNothing()
+
+	public function testASharedSecretTriggerRefusesAWrongSecret(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->headers['X-OpenRegister-Secret'] = 'guessed';
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASharedSecretTriggerRefusesAWrongSecret()
+
+	public function testASharedSecretTriggerAcceptsTheSecret(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->headers['X-OpenRegister-Secret'] = self::SECRET;
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASharedSecretTriggerAcceptsTheSecret()
+
+	public function testASharedSecretTriggerWithoutAStoredSecretRejectsRatherThanOpens(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->secret = '';
+		$this->headers['X-OpenRegister-Secret'] = '';
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASharedSecretTriggerWithoutAStoredSecretRejectsRatherThanOpens()
+
+	public function testAnUnknownMethodRejectsEvenASignedCall(): void {
+		$this->config = ['authentication' => 'basic'];
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAnUnknownMethodRejectsEvenASignedCall()
+
+	public function testNoneDeclaredAcceptsAnUnsignedCall(): void {
+		$this->config = ['authentication' => 'none'];
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testNoneDeclaredAcceptsAnUnsignedCall()
+
+	public function testAnEmptyDeclarationIsTheSignatureNotNone(): void {
+		$this->config = ['authentication' => ''];
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAnEmptyDeclarationIsTheSignatureNotNone()
+
+	/**
+	 * The run as the inline advance leaves it.
+	 *
+	 * @param string                    $status Its status.
+	 * @param list<array<string, mixed>> $jsons  The items' json.
+	 *
+	 * @return FlowRun
+	 */
+	private static function ended(string $status, array $jsons=[]): FlowRun {
+		$run = self::queued(uuid: 'R1');
+		$run->setStatus($status);
+		$run->setItems(array_map(static fn (array $json): array => ['json' => $json], $jsons));
+		$run->setContext([]);
+
+		return $run;
+	}//end ended()
+
+	public function testADeclaredResponseAnswersWithTheLookedUpObject(): void {
+		$this->config = ['response' => ['status' => 200, 'headers' => ['X-Order' => 'A-1042'], 'body' => ['var' => 'json']]];
+		$this->sign();
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->expects($this->once())->method('advance')->willReturn(
+			self::ended(status: FlowRun::STATUS_COMPLETED, jsons: [['order' => 'A-1042', 'amount' => 125]])
+		);
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['order' => 'A-1042', 'amount' => 125], $response->getData());
+		$this->assertSame('A-1042', $response->getHeaders()['X-Order']);
+	}//end testADeclaredResponseAnswersWithTheLookedUpObject()
+
+	public function testWithoutABodyExpressionTheFirstItemIsTheBody(): void {
+		$this->config = ['response' => ['status' => 201]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_COMPLETED, jsons: [['id' => 7], ['id' => 8]]));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['id' => 7], $response->getData());
+	}//end testWithoutABodyExpressionTheFirstItemIsTheBody()
+
+	public function testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess(): void {
+		$this->config = ['response' => ['status' => 200]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_FAILED));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame('R1', $response->getData()['runId']);
+		$this->assertNotEmpty($response->getData()['error']);
+	}//end testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess()
+
+	public function testARunThatThrowsAnswersAnErrorStatus(): void {
+		$this->config = ['response' => ['status' => 200]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willThrowException(new RuntimeException('node failed'));
+
+		$this->assertSame(500, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testARunThatThrowsAnswersAnErrorStatus()
+
+	public function testWithoutADeclaredResponseTheCallIsOnlyQueued(): void {
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->expects($this->never())->method('advance');
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testWithoutADeclaredResponseTheCallIsOnlyQueued()
+
+	public function testARunThatReachesItsEndNodeAnswersTheDeclaredResponse(): void {
+		$this->config = ['response' => ['status' => 201]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_STOPPED, jsons: [['id' => 7]]));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['id' => 7], $response->getData());
+	}//end testARunThatReachesItsEndNodeAnswersTheDeclaredResponse()
+
+	public function testASuspendedRunAnswersAnErrorStatus(): void {
+		$this->config = ['response' => ['status' => 200]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_SUSPENDED));
+
+		$this->assertSame(500, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASuspendedRunAnswersAnErrorStatus()
+}//end class

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
 use OCP\IUser;
@@ -75,7 +75,7 @@ class SharerFolderAccess {
 	 * Constructor.
 	 *
 	 * @param IManager         $shareManager Core's share manager.
-	 * @param ObjectFileAccess $fileAccess   What the signed-in user may do with an object's files.
+	 * @param ObjectFileRightsInterface $fileAccess   What the signed-in user may do with an object's files.
 	 * @param GrantManageGuard $grantManage  Who may manage an object's grants.
 	 * @param IUserManager     $userManager  Resolves a view's holder.
 	 * @param IGroupManager    $groupManager The holder's groups.
@@ -84,7 +84,7 @@ class SharerFolderAccess {
 	 */
 	public function __construct(
 		private readonly IManager $shareManager,
-		private readonly ObjectFileAccess $fileAccess,
+		private readonly ObjectFileRightsInterface $fileAccess,
 		private readonly GrantManageGuard $grantManage,
 		private readonly IUserManager $userManager,
 		private readonly IGroupManager $groupManager,
@@ -126,15 +126,36 @@ class SharerFolderAccess {
 		$views = $this->viewsOn(folder: $folder, owner: $owner);
 		$this->endStaleViews(object: $object, views: $views);
 
+		$viewRights = self::viewRights(held: $held);
 		foreach ($views as $view) {
 			if ($view->getSharedWith() === $uid) {
-				$this->keepRights(view: $view, held: $held);
+				$this->keepRights(view: $view, held: $viewRights);
 				return;
 			}
 		}
 
-		$this->openView(folder: $folder, owner: $owner, uid: $uid, held: $held);
+		$this->openView(folder: $folder, owner: $owner, uid: $uid, held: $viewRights);
 	}//end ensureFor()
+
+	/**
+	 * The rights a sharer view carries: what the sharer holds, plus the re-share bit.
+	 *
+	 * Nextcloud 34 checks a share against the node as the SHARER reaches it
+	 * (files_sharing's RestrictInteractionListener): without the share bit on
+	 * the view, every share and link an owner makes of an object answered
+	 * "You are not allowed to share". The view exists only for a caller who
+	 * passed the manage-grants check, and the shares made through it still drop
+	 * the re-share bit, so a recipient cannot pass the object on.
+	 *
+	 * @param int $held The rights the sharer holds on the object's files.
+	 *
+	 * @return int The view's permission mask.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 */
+	private static function viewRights(int $held): int {
+		return ($held | Constants::PERMISSION_SHARE);
+	}//end viewRights()
 
 	/**
 	 * End one user's view of an object's folder when that user may no longer share the object.
@@ -283,11 +304,11 @@ class SharerFolderAccess {
 		}
 
 		$held = Constants::PERMISSION_READ;
-		if ($this->fileAccess->mayChangeFiles(object: $object, verb: ObjectFileAccess::ADD_FILES) === true) {
+		if ($this->fileAccess->mayChangeFiles(object: $object, verb: ObjectFileRightsInterface::ADD_FILES) === true) {
 			$held |= (Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE);
 		}
 
-		if ($this->fileAccess->mayChangeFiles(object: $object, verb: ObjectFileAccess::DELETE_FILES) === true) {
+		if ($this->fileAccess->mayChangeFiles(object: $object, verb: ObjectFileRightsInterface::DELETE_FILES) === true) {
 			$held |= Constants::PERMISSION_DELETE;
 		}
 

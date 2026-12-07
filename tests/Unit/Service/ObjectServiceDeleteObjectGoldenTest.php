@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use Exception;
@@ -113,11 +114,14 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\DraftCaller
  * @uses \OCA\OpenRegister\Service\Object\DraftSubject
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  */
 class ObjectServiceDeleteObjectGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * Whether the running scenario is a retention sweep.
@@ -193,7 +197,7 @@ class ObjectServiceDeleteObjectGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -406,6 +410,7 @@ class ObjectServiceDeleteObjectGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->user(uid: 'alice'));
 		$groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groupManager);
 		$groupManager->method('getUserGroupIds')->willReturnCallback(
 			fn (IUser $user): array => $user->getUID() === 'admin' ? ['admin'] : ['users']
 		);

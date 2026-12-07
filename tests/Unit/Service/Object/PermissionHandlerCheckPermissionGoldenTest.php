@@ -10,7 +10,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -29,6 +29,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * PermissionHandler::checkPermission() refuses exactly what hasPermission() answers false, for every caller,
@@ -60,6 +61,15 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\AppPrincipalContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerCheckPermissionGoldenTest extends TestCase {
 
@@ -210,13 +220,10 @@ class PermissionHandlerCheckPermissionGoldenTest extends TestCase {
 		}
 
 		return $this->handler($case['session'])->hasPermission(
-			schema: $schema,
-			action: $case['action'],
-			userId: $userId,
-			objectOwner: ($case['extra']['objectOwner'] ?? null),
-			_rbac: $case['rbac'],
-			object: $object,
-			register: ($case['extra']['register'] ?? null)
+			ask: (new PermissionAsk(schema: $schema, action: $case['action']))
+				->askedBy(userId: $userId, objectOwner: ($case['extra']['objectOwner'] ?? null))
+				->about(object: $object, register: ($case['extra']['register'] ?? null)),
+			_rbac: $case['rbac']
 		);
 	}//end answered()
 

@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ class SelectielijstResolver {
 	 *
 	 * @return array<string, string> The provenance keys, possibly empty.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function provenanceOf(ObjectEntity $entry): array {
 		return $this->selectielijstProvenance(entry: $entry);
@@ -91,7 +91,7 @@ class SelectielijstResolver {
 	 *
 	 * @return ObjectEntity|null The entry, or null when unconfigured or absent.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function entryFor(string $category): ?ObjectEntity {
 		return $this->findSelectielijstEntry(category: $category);
@@ -121,7 +121,7 @@ class SelectielijstResolver {
 	 *
 	 * Split out from lookupSelectielijstEntry because `getObject()` drops the
 	 * `@self` envelope, and the envelope is where the row's own version and
-	 * update timestamp live. Gap B1 in openspec/changes/archival-conformance:
+	 * update timestamp live. Gap B1 in openspec/changes/archive/2026-11-30-archival-conformance:
 	 * without them a disposal decision can say WHICH list it came from but not
 	 * WHICH VERSION OF THAT LIST, and the same category carries different
 	 * retention periods across selectielijst revisions. Five years on, that is
@@ -179,6 +179,10 @@ class SelectielijstResolver {
 	 * filter would report "no such category" on an instance that holds it, and
 	 * every nomination would fall back to the schema default without saying so.
 	 *
+	 * The filter names the magic column `categorie` itself: a magic table has
+	 * no `object` JSON column, so `object->categorie` matched no row and every
+	 * lookup missed (no retention period, every per-object category refused).
+	 *
 	 * @param string         $category The selectielijst category code.
 	 * @param RegisterSchema $table    The selectielijst register and schema.
 	 *
@@ -190,7 +194,7 @@ class SelectielijstResolver {
 		return $this->storage->catalog->tables()->findAllListed(
 			request: new MagicListRequest(
 				table: $table,
-				query: new ListQuery(limit: self::SELECTION_LIST_ROW_CAP, filters: ['object->categorie' => $category])
+				query: new ListQuery(limit: self::SELECTION_LIST_ROW_CAP, filters: ['categorie' => $category])
 			)
 		);
 	}//end rowsFor()
@@ -211,7 +215,7 @@ class SelectielijstResolver {
 	 *
 	 * @return ObjectEntity|null The applicable row.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	private function pickApplicableRow(array $results): ?ObjectEntity {
 		if (empty($results) === true) {

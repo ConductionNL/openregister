@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\WholeSetExportActionInterface;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileServiceInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
@@ -64,7 +65,7 @@ use OCA\OpenRegister\Service\Export\ProfileProjection;
  *
  * @spec openspec/specs/data-import-export/spec.md
  */
-class ExportWholeSetAction implements BulkActionInterface {
+class ExportWholeSetAction implements WholeSetExportActionInterface {
 
 	/**
 	 * The action id.
@@ -260,7 +261,7 @@ class ExportWholeSetAction implements BulkActionInterface {
 	 * @return BulkActionResult What happened, or what would happen.
 	 */
 	private function exportRow(WholeSetExportRun $run): BulkActionResult {
-		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID());
+		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID(), object: $run->step->object);
 		if ($refusal !== null) {
 			return $this->refuse(run: $run, refusal: $refusal);
 		}
@@ -355,7 +356,7 @@ class ExportWholeSetAction implements BulkActionInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException When the export folder is not a folder.
+	 * @throws RuntimeException When the export folder is not a folder, or the file is not a writable file.
 	 * @throws \OCP\Files\NotPermittedException When the Files folder refuses the write.
 	 */
 	private function append(ExportProfile $profile, ?int $schemaId, IUser $actor, string $line): void {
@@ -380,9 +381,11 @@ class ExportWholeSetAction implements BulkActionInterface {
 			$folder->newFile(path: $filename, content: $this->writer->csvOpeningFor(profile: $profile));
 		}
 
+		// A target that is not a file, or cannot be opened, fails the row: a
+		// silent return would report a row as written that the extract lacks.
 		$file = $folder->get(path: $filename);
 		if ($file instanceof File === false) {
-			return;
+			throw new RuntimeException('The path ' . self::FOLDER . '/' . $filename . ' is not a file.');
 		}
 
 		// Append rather than rewrite. A whole-set extract rewriting the file it
@@ -390,7 +393,7 @@ class ExportWholeSetAction implements BulkActionInterface {
 		// one shape a datawarehouse extract cannot afford.
 		$handle = $file->fopen('a');
 		if (is_resource($handle) === false) {
-			return;
+			throw new RuntimeException('The file ' . $filename . ' could not be opened for writing.');
 		}
 
 		fwrite($handle, $line);
@@ -414,7 +417,7 @@ class ExportWholeSetAction implements BulkActionInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	private function recordRow(ExportProfile $profile, IUser $actor, File $file, string $filename): void {
 		if ($this->runs === null) {

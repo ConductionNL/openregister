@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform;
@@ -195,7 +195,8 @@ class AnonymisationBackendProbeTest extends TestCase {
 			new AnonymisationBackendCollaborators(
 				$this->fileSettingsHandler,
 				$this->logger,
-				$this->createMock(ConnectionReporter::class)
+				$this->createMock(ConnectionReporter::class),
+				new \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion()
 			)
 		);
 	}//end service()

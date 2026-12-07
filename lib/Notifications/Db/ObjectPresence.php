@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 
 declare(strict_types=1);
@@ -94,7 +94,7 @@ class ObjectPresence extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function jsonSerialize(): array {
 		return [

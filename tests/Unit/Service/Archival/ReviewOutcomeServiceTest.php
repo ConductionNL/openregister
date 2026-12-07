@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -83,6 +83,19 @@ class ReviewOutcomeServiceTest extends TestCase {
 			$this->service->apply(
 				entryUuid: 'obj-1',
 				given: new ReviewerAnswer(answer: DestructionReviewService::ANSWER_DESTROY, reason: 'Past its date')
+			)
+		);
+	}
+
+	public function testAnonymisingTouchesTheRecordNotAtAllAndHandsNothingOn(): void {
+		$this->objectMapper->expects($this->never())->method('find');
+		$this->objectMapper->expects($this->never())->method('update');
+		$this->transferListService->expects($this->never())->method($this->anything());
+
+		$this->assertNull(
+			$this->service->apply(
+				entryUuid: 'obj-1',
+				given: new ReviewerAnswer(answer: DestructionReviewService::ANSWER_ANONYMISE, reason: 'Keep the statistics')
 			)
 		);
 	}

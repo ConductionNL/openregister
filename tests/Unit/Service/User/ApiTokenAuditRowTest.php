@@ -1,0 +1,121 @@
+<?php
+
+/**
+ * ApiTokenAuditRow builds the audit entry of a minted or revoked API token.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\User;
+
+use DateTimeImmutable;
+use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
+use OCA\OpenRegister\Service\User\ApiTokenAuditRow;
+use OCP\IUser;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Service\User\ApiTokenAuditRow
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ */
+final class ApiTokenAuditRowTest extends TestCase {
+
+	/**
+	 * A user with this id and display name.
+	 *
+	 * @param string $uid  The id.
+	 * @param string $name The display name.
+	 *
+	 * @return IUser
+	 */
+	private function user(string $uid, string $name): IUser {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$user->method('getDisplayName')->willReturn($name);
+
+		return $user;
+	}//end user()
+
+	/**
+	 * The entry names the actor, the token's id, name and lifetime and the owner, nothing else.
+	 *
+	 * @return void
+	 */
+	public function testTheEntryCopiesOnlyTheTokensIdNameAndLifetime(): void {
+		$before = new DateTimeImmutable();
+		$entry  = (new ApiTokenAuditRow())->row(
+			action: ApiTokenAuditRow::CREATED,
+			token: ['id' => 'tok1', 'name' => 'gis', 'expires' => '2027-01-01T00:00:00+00:00', 'token' => 'secret', 'hash' => 'h', 'preview' => 'cret'],
+			ownerId: 'jan',
+			actor: $this->user(uid: 'beheerder', name: 'Beheerder')
+		);
+
+		$this->assertInstanceOf(AuditEntry::class, $entry);
+		$this->assertSame('api-token.created', $entry->action);
+		$this->assertSame('beheerder', $entry->user);
+		$this->assertSame('Beheerder', $entry->userName);
+		$this->assertSame(
+			['token' => ['id' => 'tok1', 'name' => 'gis', 'expires' => '2027-01-01T00:00:00+00:00'], 'owner' => 'jan'],
+			$entry->changed
+		);
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $entry->uuid);
+		$this->assertGreaterThanOrEqual($before, $entry->created);
+		$this->assertNull($entry->objectUuid);
+	}//end testTheEntryCopiesOnlyTheTokensIdNameAndLifetime()
+
+	/**
+	 * Without an actor the entry reads as the system, and missing token fields stay empty.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnActorTheEntryReadsAsTheSystem(): void {
+		$entry = (new ApiTokenAuditRow())->row(action: ApiTokenAuditRow::REVOKED, token: [], ownerId: 'jan', actor: null);
+
+		$this->assertSame('api-token.revoked', $entry->action);
+		$this->assertSame('system', $entry->user);
+		$this->assertSame('System', $entry->userName);
+		$this->assertSame(['token' => ['id' => '', 'name' => '', 'expires' => null], 'owner' => 'jan'], $entry->changed);
+	}//end testWithoutAnActorTheEntryReadsAsTheSystem()
+
+	/**
+	 * The trail's writer stores the same row the class built before it handed over an entry.
+	 *
+	 * @return void
+	 */
+	public function testTheTrailStoresTheSameRowAsBefore(): void {
+		$stored = [];
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())->method('insertAuditTrails')->willReturnCallback(
+			function (array $entries) use (&$stored): array {
+				$stored = $entries;
+				return $entries;
+			}
+		);
+		$entry = (new ApiTokenAuditRow())->row(action: ApiTokenAuditRow::CREATED, token: ['id' => 'tok1', 'name' => 'gis'], ownerId: 'jan', actor: $this->user(uid: 'beheerder', name: 'Beheerder'));
+
+		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(entries: [$entry]);
+
+		$this->assertCount(1, $stored);
+		$row = $stored[0];
+		$this->assertInstanceOf(AuditTrail::class, $row);
+		$this->assertSame($entry->uuid, $row->getUuid());
+		$this->assertSame('api-token.created', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
+		$this->assertSame('Beheerder', $row->getUserName());
+		$this->assertSame($entry->changed, $row->getChanged());
+		$this->assertSame($entry->created->format('U.u'), $row->getCreated()?->format('U.u'));
+		$this->assertNull($row->getObjectUuid());
+		$this->assertNull($row->getRegister());
+		$this->assertNull($row->getSchema());
+	}//end testTheTrailStoresTheSameRowAsBefore()
+}//end class

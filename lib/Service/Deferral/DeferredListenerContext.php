@@ -68,7 +68,7 @@ final class DeferredListenerContext {
 	 *
 	 * @return CauseFrame|null The cause and its run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function getCause(): ?CauseFrame {
 		return $this->cause;

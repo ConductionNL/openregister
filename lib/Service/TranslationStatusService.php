@@ -34,10 +34,18 @@ use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCP\IUserSession;
 
-class TranslationStatusService implements TranslationStatusServiceInterface {
+class TranslationStatusService implements
+	TranslationStatusServiceInterface,
+	DerivedTranslationsInterface,
+	TranslationCompletenessInterface,
+	TranslationCompletenessBatchInterface
+{
 	/**
 	 * Constructor.
 	 *
@@ -151,6 +159,34 @@ class TranslationStatusService implements TranslationStatusServiceInterface {
 		$counts = $this->translationMapper->getCompletenessByObject($objectUuid);
 		return array_map(fn ($count): array => $this->completenessEntry(count: $count, total: $total), $counts);
 	}//end completenessForObject()
+
+	/**
+	 * Per-object completeness ratio per language for many objects of one schema, in one query.
+	 *
+	 * Each entry equals what completenessForObject() answers for that object; every
+	 * asked uuid is a key, an object without translated slots maps to an empty array.
+	 * A schema without translatable properties asks the store nothing.
+	 *
+	 * @param list<string> $objectUuids The object UUIDs.
+	 * @param Schema       $schema      Their schema.
+	 *
+	 * @return array<string, array<string, array{translated: int, total: int, ratio: float}>>
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function completenessForObjects(array $objectUuids, Schema $schema): array {
+		$out = array_fill_keys($objectUuids, []);
+		$total = count($this->translationHandler->getTranslatableProperties($schema));
+		if ($total === 0 || $out === []) {
+			return $out;
+		}
+
+		foreach ($this->translationMapper->getCompletenessByObjects(array_keys($out)) as $uuid => $counts) {
+			$out[$uuid] = array_map(fn ($count): array => $this->completenessEntry(count: $count, total: $total), $counts);
+		}
+
+		return $out;
+	}//end completenessForObjects()
 
 	/**
 	 * One language's completeness entry; the ratio is capped at 1 and rounded to 2dp.

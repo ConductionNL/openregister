@@ -9,7 +9,7 @@ import { t } from './l10n.js'
 </script>
 
 <template>
-	<NcDialog :name="t('openregister', 'Merge objects')" size="large" noClose>
+	<CnDialog :name="t('openregister', 'Merge objects')" size="large" noClose>
 		<!-- Register and Schema Information -->
 		<div class="detail-grid">
 			<div class="detail-item">
@@ -536,7 +536,7 @@ import { t } from './l10n.js'
 							}}</strong>
 							<div class="object-meta">
 								<span class="object-id"
-									>ID:
+									>{{ t('openregister', 'ID:') }}
 									{{
 										selectedTargetObject?.['@self']?.id
 										|| selectedTargetObject?.id
@@ -557,7 +557,7 @@ import { t } from './l10n.js'
 							}}</strong>
 							<div class="object-meta">
 								<span class="object-id"
-									>ID:
+									>{{ t('openregister', 'ID:') }}
 									{{
 										sourceObject?.['@self']?.id
 										|| sourceObject?.id
@@ -571,7 +571,7 @@ import { t } from './l10n.js'
 									|| t('openregister', 'Untitled')
 								}}</span>
 								<span class="object-status deleted"
-									>Status: Deleted</span
+									>{{ t('openregister', 'Status') }}: {{ t('openregister', 'Deleted') }}</span
 								>
 							</div>
 						</div>
@@ -744,14 +744,14 @@ import { t } from './l10n.js'
 				{{ t('openregister', 'Merge objects') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -837,7 +837,7 @@ export default {
 	name: 'MergeObject',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcCheckboxRadioSwitch,
 		NcEmptyContent,
@@ -956,7 +956,7 @@ export default {
 		 */
 		async fetchMergeCandidates() {
 			const response = await fetch(
-				`/index.php/apps/openregister/api/objects/${registerStore.registerItem.id}/${schemaStore.schemaItem.id}?_search=${this.searchTerm}`,
+				`/index.php/apps/openregister/api/v1/objects/${registerStore.registerItem.id}/${schemaStore.schemaItem.id}?_search=${this.searchTerm}`,
 			)
 			const data = await response.json()
 
@@ -1351,7 +1351,7 @@ export default {
 			const schema = schemaStore.schemaItem?.id
 			const objectId = this.sourceObject?.['@self']?.id
 			if (register && schema && objectId) {
-				return `/index.php/apps/openregister/api/objects/${register}/${schema}/${objectId}/used`
+				return `/index.php/apps/openregister/api/v1/objects/${register}/${schema}/${objectId}/used`
 			}
 			return ''
 		},

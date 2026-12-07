@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -293,9 +294,8 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 	 * @param array<int, string>   $expected   The pairs counted, as "r_s".
 	 *
 	 * @return void
-	 *
-	 * @dataProvider filterCases
 	 */
+	#[DataProvider('filterCases')]
 	public function testStatisticsFiltersIncludeAndExcludePairs(mixed $registerId, mixed $schemaId, array $exclude, array $expected): void {
 		$stats = $this->handler()->getStatistics(new StatisticsScope(registerId: $registerId, schemaId: $schemaId, exclude: $exclude));
 		$this->assertSame($expected, $this->countedPairs());
@@ -411,4 +411,73 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 		);
 		$this->assertAllFindsBypassAccess();
 	}//end testChartsFilterAndBypassAccess()
+
+	/**
+	 * Inside rememberPairCounts() each pair is counted once, however many statistics calls walk it.
+	 *
+	 * @return void
+	 */
+	public function testAPairIsCountedOnceInsideTheWindow(): void {
+		$handler = $this->handler();
+
+		$answers = $handler->rememberPairCounts(
+			work: static fn (): array => [
+				$handler->getStatistics(),
+				$handler->getStatistics(scope: new StatisticsScope(registerId: 1)),
+				$handler->getStatistics(scope: new StatisticsScope(registerId: 1, schemaId: 10)),
+			]
+		);
+
+		$this->assertSame(110 + 111 + 210 + 312, $answers[0]['total']);
+		$this->assertSame(110 + 111, $answers[1]['total']);
+		$this->assertSame(110, $answers[2]['total']);
+		$this->assertSame(['1_10', '1_11', '2_10', '3_12'], $this->countedPairs());
+	}//end testAPairIsCountedOnceInsideTheWindow()
+
+	/**
+	 * Outside the window nothing is kept: a later call counts again, so a count after a write is never stale.
+	 *
+	 * @return void
+	 */
+	public function testCountsDoNotOutliveTheWindow(): void {
+		$handler = $this->handler();
+
+		$handler->rememberPairCounts(work: static fn (): array => $handler->getStatistics(scope: new StatisticsScope(registerId: 2)));
+		$handler->getStatistics(scope: new StatisticsScope(registerId: 2));
+		$handler->getStatistics(scope: new StatisticsScope(registerId: 2));
+
+		$this->assertSame(['2_10', '2_10', '2_10'], $this->countedPairs());
+	}//end testCountsDoNotOutliveTheWindow()
+
+	/**
+	 * A nested window shares the outer one, and the window closes even when the work throws.
+	 *
+	 * @return void
+	 */
+	public function testANestedWindowSharesTheOuterOneAndAThrowCloses(): void {
+		$handler = $this->handler();
+
+		$handler->rememberPairCounts(
+			work: static function () use ($handler): void {
+				$handler->getStatistics(scope: new StatisticsScope(registerId: 3));
+				$handler->rememberPairCounts(work: static fn (): array => $handler->getStatistics(scope: new StatisticsScope(registerId: 3)));
+				$handler->getStatistics(scope: new StatisticsScope(registerId: 3));
+			}
+		);
+		$this->assertSame(['3_12'], $this->countedPairs());
+
+		try {
+			$handler->rememberPairCounts(
+				work: static function (): void {
+					throw new Exception('boom');
+				}
+			);
+			$this->fail('the work\'s exception must reach the caller.');
+		} catch (Exception $e) {
+			$this->assertSame('boom', $e->getMessage());
+		}
+
+		$handler->getStatistics(scope: new StatisticsScope(registerId: 3));
+		$this->assertSame(['3_12', '3_12'], $this->countedPairs(), 'the window closed with the throw.');
+	}//end testANestedWindowSharesTheOuterOneAndAThrowCloses()
 }//end class

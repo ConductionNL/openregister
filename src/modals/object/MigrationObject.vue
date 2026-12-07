@@ -4,7 +4,7 @@ import { n, t } from './l10n.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			n(
 				'openregister',
@@ -418,13 +418,13 @@ import { n, t } from './l10n.js'
 				{{ t('openregister', 'Migrate objects') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -452,7 +452,7 @@ import { failedTransfer } from './transferResult.js'
  * @throws {Error} With the server's error when the migration is refused
  */
 async function postMigration(request) {
-	const response = await fetch('/index.php/apps/openregister/api/migrate', withRequestToken({
+	const response = await fetch('/index.php/apps/openregister/api/v1/migrate', withRequestToken({
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -472,7 +472,7 @@ export default {
 	components: {
 		SelectedObjectsList,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
@@ -556,7 +556,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await fetch(
-					'/index.php/apps/openregister/api/registers?_extend[]=schemas',
+					'/index.php/apps/openregister/api/v1/registers?_extend[]=schemas',
 				)
 				const data = await response.json()
 				this.availableRegisters = data.results || []
@@ -802,7 +802,7 @@ export default {
  * @return {Promise<object>} The schema
  */
 async function fetchSchema(id) {
-	const response = await fetch(`/index.php/apps/openregister/api/schemas/${id}`)
+	const response = await fetch(`/index.php/apps/openregister/api/v1/schemas/${id}`)
 	return response.json()
 }
 </script>

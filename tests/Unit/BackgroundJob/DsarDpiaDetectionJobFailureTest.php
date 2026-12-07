@@ -51,6 +51,11 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Gdpr\DpiaDetectionRun
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class DsarDpiaDetectionJobFailureTest extends TestCase {
 

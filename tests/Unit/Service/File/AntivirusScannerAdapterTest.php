@@ -45,7 +45,8 @@ final class AntivirusScannerAdapterTest extends TestCase {
 	}
 
 	/**
-	 * A factory whose getScanner() takes the path, as newer releases do.
+	 * A factory whose getScanner() takes the path and the size, as
+	 * files_antivirus 6.x does (both parameters required).
 	 */
 	private static function factory(object $status, ?array &$asked=null): object {
 		$asked ??= [];
@@ -64,11 +65,14 @@ final class AntivirusScannerAdapterTest extends TestCase {
 		return new class ($scanner) {
 			public array $paths = [];
 
+			public array $sizes = [];
+
 			public function __construct(public readonly object $scanner) {
 			}
 
-			public function getScanner(string $path): object {
+			public function getScanner(?string $path, ?int $size): object {
 				$this->paths[] = $path;
+				$this->sizes[] = $size;
 				return $this->scanner;
 			}
 		};
@@ -104,6 +108,7 @@ final class AntivirusScannerAdapterTest extends TestCase {
 		$this->assertSame(AntivirusScan::CLEAN, $scan->status);
 		$this->assertSame('files_antivirus:daemon', $scan->engine);
 		$this->assertSame(['a.pdf'], $factory->paths, 'the path is named to getScanner()');
+		$this->assertSame([4], $factory->sizes, 'the size is given to getScanner(), files_antivirus 6.x requires it');
 		$this->assertSame(['%PDF'], $factory->scanner->scanned);
 	}
 

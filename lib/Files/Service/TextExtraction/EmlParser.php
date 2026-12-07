@@ -141,7 +141,7 @@ class EmlParser {
 	 *
 	 * @throws EmlParseException On a parse failure; the message names the cause class only.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function parseBytes(string $bytes): EmlStructure {
 		try {
@@ -242,7 +242,7 @@ class EmlParser {
 	 *
 	 * @return array<int, string> The ids, without their brackets.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	private static function messageIds(IMessage $message, string $name): array {
 		$header = $message->getHeader($name);

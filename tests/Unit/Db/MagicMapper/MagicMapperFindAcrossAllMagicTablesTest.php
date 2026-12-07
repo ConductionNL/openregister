@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -271,6 +272,13 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$identifier = ($bound[2][0] ?? null);
 		$slugParam = ($bound[3][0] ?? null);
 		$uriParam = ($bound[4][0] ?? null);
+		// The uuid-only pass binds one value per branch: the uuid.
+		if (str_contains($sql, '"_id" = ?') === false) {
+			$identifier = $idParam;
+			$idParam = null;
+			$slugParam = null;
+			$uriParam = null;
+		}
 
 		// Only filter deleted rows when the generated SQL says so.
 		$excludeDeleted = str_contains($sql, 'IS NULL');
@@ -450,7 +458,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 *
 	 * @return MagicMapper
 	 */
-	private function makeMapper(): MagicMapper {
+	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null): MagicMapper {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
 			fn (string $key, $default = null) => ($key === 'dbtableprefix' ? 'oc_' : $default)
@@ -458,7 +466,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id) {
+			function (string $id) use ($cacheFactory) {
 				return match ($id) {
 					DateTimeNormalizerInterface::class => $this->createMock(DateTimeNormalizer::class),
 					\OCA\OpenRegister\Service\ConditionMatcher::class => $this->createMock(
@@ -467,6 +475,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					\OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface::class => $this->createMock(
 						\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class
 					),
+					\OCP\ICacheFactory::class => $cacheFactory,
 					default => null,
 				};
 			}
@@ -563,6 +572,72 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	/*
 	 * ------------------------------------------------------------------- tests
 	 */
+
+	/**
+	 * An in-memory distributed cache factory.
+	 *
+	 * @return \OCP\ICacheFactory
+	 */
+	private function memoryCacheFactory(): \OCP\ICacheFactory {
+		$store = [];
+		$cache = $this->createMock(\OCP\ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
+			return $store[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, $value, int $ttl = 0) use (&$store): bool {
+			$store[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+		return $factory;
+	}//end memoryCacheFactory()
+
+	/**
+	 * A uuid found once is looked up again in the table that held it only.
+	 *
+	 * @return void
+	 */
+	public function testASecondLookupOfAUuidReadsOnlyTheTableItWasFoundIn(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d01';
+		for ($schemaId = 2; $schemaId <= 6; $schemaId++) {
+			$this->givenLiveTable(registerId: 1, schemaId: $schemaId, rows: []);
+		}
+
+		$this->givenLiveTable(registerId: 3, schemaId: 4, rows: [$this->row(id: 7, uuid: $uuid, slug: 's', uri: 'u')]);
+		$mapper = $this->makeMapper(cacheFactory: $this->memoryCacheFactory());
+
+		$mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+		$this->preparedSql = [];
+		$second = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame($uuid, $second['object']->getUuid());
+		$this->assertSame(3, $second['register']->getId());
+		$locates = $this->unionQueries();
+		$this->assertCount(1, $locates);
+		$this->assertStringContainsString('openregister_table_3_4', $locates[0]);
+		$this->assertStringNotContainsString('openregister_table_1_2', $locates[0]);
+	}//end testASecondLookupOfAUuidReadsOnlyTheTableItWasFoundIn()
+
+	/**
+	 * A remembered table that no longer holds the uuid falls back to the full scan.
+	 *
+	 * @return void
+	 */
+	public function testAStaleRememberedTableFallsBackToTheFullScan(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d02';
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: []);
+		$this->givenLiveTable(registerId: 3, schemaId: 4, rows: [$this->row(id: 7, uuid: $uuid, slug: 's', uri: 'u')]);
+		$factory = $this->memoryCacheFactory();
+		$factory->createDistributed('openregister_magic_location')->set('loc:' . $uuid, 'openregister_table_1_2', 3600);
+
+		$found = $this->makeMapper(cacheFactory: $factory)->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame($uuid, $found['object']->getUuid());
+		$this->assertSame(4, $found['schema']->getId());
+		$this->assertSame('openregister_table_3_4', $factory->createDistributed('openregister_magic_location')->get('loc:' . $uuid));
+	}//end testAStaleRememberedTableFallsBackToTheFullScan()
 
 	/**
 	 * An object is found by its UUID, and the context comes back with it.
@@ -905,4 +980,120 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertStringContainsString('`oc_openregister_table_1_2`', $union);
 		$this->assertStringNotContainsString('"_uuid"', $union);
 	}//end testLocateQueryQuotesIdentifiersPerPlatform()
+
+	/**
+	 * Put an object index double into a mapper.
+	 *
+	 * @param MagicMapper $mapper   The mapper.
+	 * @param bool        $readable Whether the index is complete.
+	 * @param string[]    $tables   What locate() answers.
+	 *
+	 * @return ObjectIndexMapper&MockObject
+	 */
+	private function withIndex(MagicMapper $mapper, bool $readable, array $tables): ObjectIndexMapper {
+		$index = $this->createMock(ObjectIndexMapper::class);
+		$index->method('isReadable')->willReturn($readable);
+		$index->method('locate')->willReturn($tables);
+
+		$property = new \ReflectionProperty(MagicMapper::class, 'objectIndex');
+		$property->setAccessible(true);
+		$property->setValue($mapper, $index);
+
+		return $index;
+	}//end withIndex()
+
+	/**
+	 * A complete index sends the lookup to the one table it names; no union over the others.
+	 *
+	 * @return void
+	 */
+	public function testACompleteIndexProbesOnlyTheTableItNames(): void {
+		$uuid = '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d';
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: []);
+		$this->givenLiveTable(registerId: 1, schemaId: 3, rows: [$this->row(id: 7, uuid: $uuid, slug: 's', uri: 'u')]);
+		$this->givenLiveTable(registerId: 4, schemaId: 5, rows: []);
+
+		$mapper = $this->makeMapper();
+		$this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_3']);
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame($uuid, $found['object']->getUuid());
+		foreach ($this->unionQueries() as $sql) {
+			$this->assertStringContainsString("'openregister_table_1_3'", $sql);
+			$this->assertStringNotContainsString("'openregister_table_1_2'", $sql);
+			$this->assertStringNotContainsString("'openregister_table_4_5'", $sql);
+		}
+	}//end testACompleteIndexProbesOnlyTheTableItNames()
+
+	/**
+	 * A complete index that knows nothing of the identifier ends the lookup: no scan at all.
+	 *
+	 * @return void
+	 */
+	public function testACompleteIndexMissIsNotFoundWithoutAScan(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 1, uuid: 'a', slug: 'unindexed', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$this->withIndex(mapper: $mapper, readable: true, tables: []);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'unindexed'));
+			$this->fail('A complete index miss must be not found.');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$this->assertSame([], $this->unionQueries(), 'no table may be scanned once the index is complete');
+	}//end testACompleteIndexMissIsNotFoundWithoutAScan()
+
+	/**
+	 * An index entry whose row is gone (a stale entry) does not produce an object.
+	 *
+	 * @return void
+	 */
+	public function testAStaleIndexEntryIsNotFound(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: []);
+
+		$mapper = $this->makeMapper();
+		$this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_2', 'openregister_table_9_9']);
+
+		$this->expectException(DoesNotExistException::class);
+		$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'gone-slug'));
+	}//end testAStaleIndexEntryIsNotFound()
+
+	/**
+	 * While the index is still being filled, the scan finds what it finds today.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteIndexFallsBackToTheScan(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 3, uuid: 'x', slug: 'only-in-the-table', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: false, tables: []);
+		$index->expects($this->never())->method('locate');
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'only-in-the-table'));
+
+		$this->assertSame('x', $found['object']->getUuid());
+		$this->assertNotSame([], $this->unionQueries());
+	}//end testAnIncompleteIndexFallsBackToTheScan()
+
+	/**
+	 * A numeric identifier also matches a table's own `_id`, which the index does not hold: it still scans.
+	 *
+	 * @return void
+	 */
+	public function testANumericIdentifierStillScans(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 42, uuid: 'n', slug: 's', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: []);
+		$index->expects($this->never())->method('locate');
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: '42'));
+
+		$this->assertSame('n', $found['object']->getUuid());
+	}//end testANumericIdentifierStillScans()
 }//end class

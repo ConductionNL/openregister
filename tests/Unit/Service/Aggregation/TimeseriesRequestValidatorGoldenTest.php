@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
@@ -101,8 +101,8 @@ class TimeseriesRequestValidatorGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testValidate(array $input): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		try {
 			$actual = ['query' => get_object_vars((new TimeseriesRequestValidator())->validate($input, $schema))];

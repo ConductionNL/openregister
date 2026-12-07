@@ -47,7 +47,7 @@ class DataMigrationTest extends TestCase {
 		$this->organisationMapper = $this->createMock(OrganisationMapper::class);
 		$this->output = $this->createMock(IOutput::class);
 
-		$this->migration = new Version1Date20250801000000($this->connection);
+		$this->migration = new Version1Date20250801000000();
 	}
 
 	/**

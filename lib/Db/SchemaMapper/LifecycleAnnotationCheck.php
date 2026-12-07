@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -57,6 +57,14 @@ final class LifecycleAnnotationCheck {
 	 * that is a lifecycle an author believes is wired and a user sees as a dead
 	 * timeline.
 	 *
+	 * The three state field-rule codes join them because the requirement says
+	 * so (object-lifecycle: "Schema-save validation SHALL refuse a field the
+	 * schema does not declare, a state the lifecycle does not declare, and a
+	 * transition inputs entry naming a field hidden in the target state").
+	 * Stored advisory, a required field that does not exist blocks every move
+	 * into that state with a refusal the user cannot satisfy. No schema shipped
+	 * in openregister or dossiq trips any of the three.
+	 *
 	 * @var array<int, string>
 	 */
 	private const BLOCKING_CODES = [
@@ -68,6 +76,9 @@ final class LifecycleAnnotationCheck {
 		'lifecycle-autowhen-graph-unsupported',
 		'lifecycle-provider-invalid',
 		'lifecycle-provider-mode-conflict',
+		'lifecycle-state-field-missing',
+		'lifecycle-state-unknown',
+		'lifecycle-input-hidden-in-target',
 	];
 
 	/**
@@ -108,7 +119,7 @@ final class LifecycleAnnotationCheck {
 			return;
 		}
 
-		$errors = SchemaDeclarationValidators::lifecycle()->validate($annotation->shape());
+		$errors = ProcessDeclarationValidators::lifecycle()->validate($annotation->shape());
 		if (count($errors) === 0) {
 			return;
 		}

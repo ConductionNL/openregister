@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class MagicTableIndexDescribeTest extends TestCase {
 

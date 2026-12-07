@@ -31,7 +31,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\WebhookService;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -93,7 +93,7 @@ class ObjectsControllerGeoTest extends TestCase {
 				$this->createMock(IGroupManager::class),
 				$this->createMock(ExportService::class),
 				$this->createMock(ImportService::class),
-				$this->createMock(WebhookService::class),
+				$this->createMock(IEventDispatcher::class),
 				$this->createMock(LoggerInterface::class),
 				null,
 				null,
@@ -247,7 +247,7 @@ class ObjectsControllerGeoTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 			// No geo feature builder wired -> 501.
 		);
@@ -288,7 +288,7 @@ class ObjectsControllerGeoTest extends TestCase {
 				$this->createMock(IGroupManager::class),
 				$this->createMock(ExportService::class),
 				$this->createMock(ImportService::class),
-				$this->createMock(WebhookService::class),
+				$this->createMock(IEventDispatcher::class),
 				$this->createMock(LoggerInterface::class),
 				$parser,
 				$applier
@@ -327,7 +327,7 @@ class ObjectsControllerGeoTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			null,
 			null,
@@ -361,6 +361,68 @@ class ObjectsControllerGeoTest extends TestCase {
 		// The total is recomputed from the filtered set, not left at the listing's.
 		$this->assertSame(1, $data['total']);
 	}//end testGeoSearchPostFiltersOnlyTheRbacScopedRows()
+
+	/**
+	 * The geo-search body's own keys are withheld from its listing, and only while it runs.
+	 *
+	 * A filter on a property the schema does not declare matches nothing, so a
+	 * `geometry` key read as a filter emptied every geo-search.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 */
+	public function testTheGeoSearchBodyIsWithheldFromItsListingOnly(): void {
+		$parser = $this->createMock(GeoFilterParser::class);
+		$parser->method('fromGeoSearchBody')->willReturn([['op' => 'within', 'geometry' => []]]);
+		$applier = $this->createMock(GeoFilterApplier::class);
+		$applier->method('applyAll')->willReturnArgument(0);
+
+		$controller = $this->controllerWithGeoSearch($this->scopedRows(), $parser, $applier);
+		$withheld = new \ReflectionProperty(ObjectsController::class, 'withheldListParams');
+		$during = null;
+		$controller->method('index')->willReturnCallback(
+			function () use (&$during, $withheld, $controller): JSONResponse {
+				$during = $withheld->getValue($controller);
+				return new JSONResponse(['results' => $this->scopedRows(), 'total' => 2]);
+			}
+		);
+		$this->request->method('getParams')->willReturn(['geometry' => ['within' => []], 'property' => 'locatie']);
+
+		$controller->geoSearch('reg', 'sch', $this->createMock(ObjectService::class));
+
+		$this->assertSame(['geometry', 'property'], $during, 'the listing read the body as filters');
+		$this->assertSame([], $withheld->getValue($controller), 'a later listing on the same controller would lose its filters');
+	}//end testTheGeoSearchBodyIsWithheldFromItsListingOnly()
+
+	/**
+	 * A withheld parameter reaches no listing query; every other parameter still does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 */
+	public function testAWithheldParameterReachesNoListingQuery(): void {
+		$controller = $this->controllerWithGeoSearch([], null, null);
+		$this->request->method('getParams')->willReturn(['geometry' => ['within' => []], 'property' => 'locatie', 'naam' => 'Jordaan', '_limit' => 5]);
+		$build = new \ReflectionMethod(ObjectsController::class, 'buildListingQuery');
+		$withheld = new \ReflectionProperty(ObjectsController::class, 'withheldListParams');
+		$listing = ['register' => 'reg', 'schema' => 'sch', 'resolved' => ['register' => 1, 'schema' => 2]];
+
+		$withheld->setValue($controller, ['geometry', 'property']);
+		$service = $this->createMock(ObjectService::class);
+		$service->expects($this->once())->method('buildSearchQuery')
+			->with(['naam' => 'Jordaan', '_limit' => 5], 1, 2)
+			->willReturn([]);
+		$build->invoke($controller, $listing, $service);
+
+		$withheld->setValue($controller, []);
+		$plain = $this->createMock(ObjectService::class);
+		$plain->expects($this->once())->method('buildSearchQuery')
+			->with(['geometry' => ['within' => []], 'property' => 'locatie', 'naam' => 'Jordaan', '_limit' => 5], 1, 2)
+			->willReturn([]);
+		$build->invoke($controller, $listing, $plain);
+	}//end testAWithheldParameterReachesNoListingQuery()
 
 	public function testGeoSearchReturns422ForAnUnparseableGeometry(): void {
 		$parser = $this->createMock(GeoFilterParser::class);

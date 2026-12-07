@@ -10,7 +10,7 @@ import {
 
 <template>
 	<div>
-		<NcDialog
+		<CnDialog
 			v-if="navigationStore.modal === 'viewObject'"
 			:name="getModalTitle()"
 			size="large"
@@ -20,7 +20,7 @@ import {
 				<div v-if="showRegisterSchemaSelection" class="selection-step">
 					<div class="selection-container">
 						<h3>
-							{{ t('openregister', 'Select Register and Schema') }}
+							{{ t('openregister', 'Select register and schema') }}
 						</h3>
 						<p class="selection-hint">
 							{{
@@ -41,7 +41,7 @@ import {
 								<NcSelect
 									id="register-select"
 									v-model="selectedRegisterForNewObject"
-									inputLabel="Selected Register For New Object"
+									:inputLabel="t('openregister', 'Register')"
 									:options="availableRegisters"
 									label="title"
 									trackBy="id"
@@ -60,7 +60,7 @@ import {
 								<NcSelect
 									id="schema-select"
 									v-model="selectedSchemaForNewObject"
-									inputLabel="Selected Schema For New Object"
+									:inputLabel="t('openregister', 'Schema')"
 									:options="availableSchemas"
 									label="title"
 									trackBy="id"
@@ -77,7 +77,7 @@ import {
 								<template #icon>
 									<ArrowRight :size="20" />
 								</template>
-								{{ t('openregister', 'Continue to Properties') }}
+								{{ t('openregister', 'Continue to properties') }}
 							</NcButton>
 						</div>
 					</div>
@@ -100,12 +100,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Property
+													{{ t('openregister', 'Property') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 											</tr>
 										</thead>
@@ -334,6 +334,35 @@ import {
 																)
 															" />
 
+														<!-- Geometry properties: a map that writes GeoJSON (geometry-on-a-map 3.2) -->
+														<GeometryEditor
+															v-else-if="
+																getPropertyInputComponent(
+																	key,
+																)
+																=== 'GeometryEditor'
+															"
+															:value="
+																geometryValueFor(
+																	propertyValue(key, value),
+																)
+															"
+															:geoType="
+																currentSchema?.properties?.[key]?.format
+																	|| currentSchema?.properties?.[key]?.type
+															"
+															:label="
+																getPropertyDisplayName(
+																	key,
+																)
+															"
+															@input="
+																updatePropertyValue(
+																	key,
+																	$event,
+																)
+															" />
+
 														<!-- Translatable properties: one input per register language (REQ-RFCE-001) -->
 														<TranslationFieldEditor
 															v-else-if="
@@ -458,12 +487,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnActions">
-													Actions
+													{{ t('openregister', 'Actions') }}
 												</th>
 											</tr>
 										</thead>
@@ -553,13 +582,13 @@ import {
 											variant="secondary"
 											size="small"
 											@click="formatJSON">
-											Format JSON
+											{{ t('openregister', 'Format JSON') }}
 										</NcButton>
 									</div>
 									<span
 										v-if="!isValidJson(jsonData)"
 										class="error-message">
-										Invalid JSON format
+										{{ t('openregister', 'Invalid JSON format') }}
 									</span>
 								</div>
 							</AppTab>
@@ -607,7 +636,7 @@ import {
 														:aria-label="
 															t(
 																'openregister',
-																'Select All',
+																'Select all',
 															)
 														"
 														@update:modelValue="
@@ -617,22 +646,22 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Name
+													{{ t('openregister', 'Name') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Size
+													{{ t('openregister', 'Size') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Type
+													{{ t('openregister', 'Type') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Labels
+													{{ t('openregister', 'Labels') }}
 												</th>
 												<th
 													scope="col"
@@ -646,10 +675,14 @@ import {
 														:title="
 															selectedAttachments.length
 															=== 0
-																? 'Select one or more files to use mass actions'
-																: `Mass actions (${selectedAttachments.length} selected)`
+																? t('openregister', 'Select one or more files to use mass actions')
+																: t('openregister', '{count} selected', { count: selectedAttachments.length })
 														"
-														:menuName="`Mass Actions (${selectedAttachments.length})`">
+														:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedAttachments.length,
+						})
+					">
 														<template #icon>
 															<FormatListChecks
 																:size="20" />
@@ -675,16 +708,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
-															{{
-																selectedAttachments.length
-															}}
-															file{{
-																selectedAttachments.length
-																> 1
-																	? 's'
-																	: ''
-															}}
+															{{ t('openregister', 'Delete selected ({count})', { count: selectedAttachments.length }) }}
 														</NcActionButton>
 													</NcActions>
 												</th>
@@ -739,7 +763,7 @@ import {
 															!attachment.accessUrl
 															&& !attachment.downloadUrl
 														"
-														title="Not shared"
+														:title="t('openregister', 'Not shared')"
 														class="warningIcon"
 														:size="20" />
 													<!-- Show published icon if file is shared -->
@@ -763,7 +787,7 @@ import {
 												</td>
 												<td class="tableColumnConstrained">
 													{{
-														attachment?.type || 'No type'
+														attachment?.type || t('openregister', 'No type')
 													}}
 												</td>
 												<td class="tableColumnConstrained">
@@ -856,7 +880,7 @@ import {
 																<OpenInNew
 																	:size="20" />
 															</template>
-															View
+															{{ t('openregister', 'View') }}
 														</NcActionButton>
 														<NcActionButton
 															@click="
@@ -867,7 +891,7 @@ import {
 															<template #icon>
 																<Tag :size="20" />
 															</template>
-															Labels
+															{{ t('openregister', 'Labels') }}
 														</NcActionButton>
 														<NcActionButton
 															:disabled="
@@ -892,7 +916,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
+															{{ t('openregister', 'Delete') }}
 														</NcActionButton>
 													</NcActions>
 												</td>
@@ -902,11 +926,11 @@ import {
 								</div>
 								<NcEmptyContent
 									v-else
-									name="No files attached"
+									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
-											? 'Save the object first to attach files'
-											: 'No files have been attached to this object'
+											? t('openregister', 'Save the object first to attach files')
+											: t('openregister', 'No files have been attached to this object')
 									">
 									<template #icon>
 										<FileOutline :size="64" />
@@ -947,7 +971,7 @@ import {
 			</div>
 
 			<template #actions>
-				<CloseCancelButton label="Close" @click="closeModal" />
+				<CloseCancelButton :label="t('openregister', 'Close')" @click="closeModal" />
 				<NcButton
 					v-if="!isNewObject"
 					@click="
@@ -959,13 +983,13 @@ import {
 					<template #icon>
 						<Upload :size="20" />
 					</template>
-					Add File
+					{{ t('openregister', 'Add file') }}
 				</NcButton>
 				<NcButton v-if="!isNewObject" @click="viewAuditTrails">
 					<template #icon>
 						<TextBoxOutline :size="20" />
 					</template>
-					Audit Trails
+					{{ t('openregister', 'Audit trails') }}
 				</NcButton>
 				<NcButton variant="primary" :disabled="isSaving" @click="saveObject">
 					<template #icon>
@@ -983,12 +1007,13 @@ import {
 					}}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showWarning } from '@nextcloud/dialogs'
 import {
 	NcActionButton,
@@ -997,7 +1022,6 @@ import {
 	NcCheckboxRadioSwitch,
 	NcCounterBubble,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1022,6 +1046,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import Tag from 'vue-material-design-icons/Tag.vue'
 import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
+import GeometryEditor from '../../components/geo/GeometryEditor.vue'
 import TranslationFieldEditor from '../../components/i18n/TranslationFieldEditor.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
@@ -1037,6 +1062,7 @@ import AppTabs from '../../components/tabs/AppTabs.vue'
 import { uploadSizeLabel } from '../../services/byteSize.js'
 import { stringToDate } from '../../services/dateUtils.js'
 import { updateFileLabels } from '../../services/fileMetadata.js'
+import { parseGeometryText } from '../../services/geo/geometryValue.js'
 import { getTheme } from '../../services/getTheme.js'
 import {
 	editorFor,
@@ -1067,7 +1093,7 @@ import {
  * @return {string|number} The value or 'Not set'
  */
 function orNotSet(value) {
-	return value || 'Not set'
+	return value || t('openregister', 'Not set')
 }
 
 /**
@@ -1461,11 +1487,11 @@ const INLINE_TYPES = ['string', 'number', 'integer', 'boolean']
  * object's register, schema and id.
  */
 const RELATION_TABS = [
-	{ title: 'Emails', component: 'EmailsTab' },
-	{ title: 'Events', component: 'EventsTab' },
-	{ title: 'Contacts', component: 'ContactsTab' },
-	{ title: 'Deck', component: 'DeckTab' },
-	{ title: 'Relations', component: 'RelationsTab' },
+	{ title: t('openregister', 'Emails'), component: 'EmailsTab' },
+	{ title: t('openregister', 'Events'), component: 'EventsTab' },
+	{ title: t('openregister', 'Contacts'), component: 'ContactsTab' },
+	{ title: t('openregister', 'Deck'), component: 'DeckTab' },
+	{ title: t('openregister', 'Relations'), component: 'RelationsTab' },
 ]
 
 /**
@@ -1501,7 +1527,7 @@ export default {
 	name: 'ViewObject',
 	components: {
 		RecordTemplatePicker,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCounterBubble,
@@ -1513,6 +1539,7 @@ export default {
 		NcActionButton,
 		NcEmptyContent,
 		NcSelect,
+		GeometryEditor,
 		TranslationFieldEditor,
 		CodeMirror,
 		AppTabs,
@@ -2028,7 +2055,7 @@ export default {
 			const schemaName =
 				this.currentSchema?.title
 				|| this.currentSchema?.name
-				|| 'Unknown Schema'
+				|| t('openregister', 'Unknown schema')
 
 			return `${name} (${schemaName})`
 		},
@@ -2039,8 +2066,8 @@ export default {
 		async loadTitles() {
 			// Only load titles if we have an existing object with @self data
 			if (!objectStore.objectItem || !objectStore.objectItem['@self']) {
-				this.registerTitle = 'Not set'
-				this.schemaTitle = 'Not set'
+				this.registerTitle = t('openregister', 'Not set')
+				this.schemaTitle = t('openregister', 'Not set')
 				return
 			}
 
@@ -2051,8 +2078,8 @@ export default {
 				objectStore.objectItem['@self'].schema,
 			)
 
-			this.registerTitle = register?.title || 'Not set'
-			this.schemaTitle = schema?.title || 'Not set'
+			this.registerTitle = register?.title || t('openregister', 'Not set')
+			this.schemaTitle = schema?.title || t('openregister', 'Not set')
 		},
 
 		/**
@@ -2165,7 +2192,7 @@ export default {
 		 * @param {object} applied The applied template.
 		 * @param {object} applied.values The values that still fit.
 		 * @return {void}
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 */
 		applyRecordTemplate({ values }) {
 			this.formData = { ...this.blankObjectData(), ...(values || {}) }
@@ -2218,7 +2245,7 @@ export default {
 		 */
 		async saveObject() {
 			if (!this.currentRegister || !this.currentSchema) {
-				this.error = 'Register and schema are required'
+				this.error = t('openregister', 'Register and schema are required')
 				return
 			}
 
@@ -2228,7 +2255,7 @@ export default {
 			try {
 				this.markSaved(await this.storeObject(this.objectPayload()))
 			} catch (e) {
-				this.error = e.message || 'Failed to save object'
+				this.error = e.message || t('openregister', 'Failed to save object')
 				this.success = false
 			} finally {
 				this.isSaving = false
@@ -2312,7 +2339,7 @@ export default {
 				const parsed = JSON.parse(this.jsonData)
 				this.formData = parsed
 			} catch {
-				this.error = 'Invalid JSON format'
+				this.error = t('openregister', 'Invalid JSON format')
 			} finally {
 				this.$nextTick(() => {
 					this.isInternalUpdate = false
@@ -2941,11 +2968,29 @@ export default {
 		},
 
 		/**
-		 * @param {string} key
-		 * @param {unknown} value
-		 * @spec exclude display helper checking property editability (const/immutable)
+		 * Whether the object's own `@self.readOnlyProperties` lists this property:
+		 * the reader may see it but its authorization rule does not let them
+		 * change it. A hint the form follows; the server still refuses the write.
+		 * A new record has no stored `@self`, so nothing is read-only there.
+		 *
+		 * @param {string} key The property
+		 * @return {boolean} True when the reader may not change it
+		 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+		 */
+		isReadOnlyForReader(key) {
+			const readOnly = objectStore?.objectItem?.['@self']?.readOnlyProperties
+			return Array.isArray(readOnly) && readOnly.includes(key)
+		},
+
+		/**
+		 * @param {string} key The property
+		 * @param {unknown} value Its current value, for the immutable check
+		 * @spec exclude display helper checking property editability (read-only for the reader, const, immutable)
 		 */
 		isPropertyEditable(key, value) {
+			// The server says this reader may see the field but not change it.
+			if (this.isReadOnlyForReader(key)) return false
+
 			const schemaProperty = this.currentSchema?.properties?.[key]
 
 			// If no schema property, allow editing (it's a free-form property)
@@ -2970,11 +3015,15 @@ export default {
 		},
 
 		/**
-		 * @param {string} key
-		 * @param {unknown} value
+		 * @param {string} key The property
+		 * @param {unknown} value Its current value, named in the immutable warning
 		 * @spec exclude display helper building editability warning text
 		 */
 		getEditabilityWarning(key, value) {
+			if (this.isReadOnlyForReader(key)) {
+				return t('openregister', 'Read only')
+			}
+
 			const schemaProperty = this.currentSchema?.properties?.[key]
 
 			if (schemaProperty?.const !== undefined) {
@@ -3011,6 +3060,21 @@ export default {
 		},
 
 		/**
+		 * A stored geometry as an object for the geometry editor: a value kept
+		 * as JSON text is read, anything else that is no object is none.
+		 *
+		 * @param {object|string|null} value The stored value.
+		 * @return {object|null}
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 */
+		geometryValueFor(value) {
+			if (typeof value === 'string') {
+				return parseGeometryText(value).value
+			}
+			return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+		},
+
+		/**
 		 * @param {string} key
 		 * @spec exclude display helper mapping schema type to input component
 		 */
@@ -3028,6 +3092,7 @@ export default {
 					select: 'NcSelect',
 					file: 'file',
 					translation: 'TranslationFieldEditor',
+					geometry: 'GeometryEditor',
 				}[editor] || 'NcTextField'
 			)
 		},

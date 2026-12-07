@@ -242,7 +242,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetRegisterWithSlugString(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$result = $this->service->setRegister('my-register');
@@ -256,7 +256,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetRegisterWithNumericIdUsesMapper(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$result = $this->service->setRegister(42);
@@ -274,7 +274,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetSchemaWithSchemaObject(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$result = $this->service->setSchema($schema);
 		$this->assertSame($this->service, $result);
 
@@ -286,7 +286,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetSchemaWithNumericIdUsesMapper(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$result = $this->service->setSchema(5);
@@ -300,7 +300,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetSchemaWithSlugString(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$result = $this->service->setSchema('my-schema');
@@ -336,7 +336,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetObjectWithEntity(): void {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = new ObjectEntity();
 
 		$result = $this->service->setObject($entity);
 		$this->assertSame($this->service, $result);
@@ -350,7 +350,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetObjectWithIdNoContext(): void {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = new ObjectEntity();
 		$this->objectEntityMapper->method('find')->willReturn($entity);
 
 		$result = $this->service->setObject(123);
@@ -387,7 +387,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testPrepareFindAllConfigSetsRegister(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'prepareFindAllConfig');
 
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$config = ['filters' => ['register' => 'my-reg']];
@@ -405,7 +405,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testPrepareFindAllConfigSetsSchema(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'prepareFindAllConfig');
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$config = ['filters' => ['schema' => 'my-schema']];
@@ -414,6 +414,31 @@ class ObjectServiceDeepTest extends TestCase {
 		$this->assertArrayHasKey('filters', $result);
 
 	}//end testPrepareFindAllConfigSetsSchema()
+
+	/**
+	 * Test scalarFilter reads the register or schema scope from the flat
+	 * filter first and from a filter nested under `@self` next, the shape
+	 * consuming apps send (`['@self' => ['register' => …, 'schema' => …]]`).
+	 * Without the nested read such a findAll() ran unscoped and found nothing.
+	 *
+	 * @return void
+	 */
+	public function testScalarFilterReadsTheNestedSelfScope(): void {
+		$method = new \ReflectionMethod(ObjectService::class, 'scalarFilter');
+
+		$nested = ['filters' => ['@self' => ['register' => '28', 'schema' => '706'], 'transaction' => 't-1']];
+		$this->assertSame('28', $method->invoke($this->service, $nested, 'register'));
+		$this->assertSame('706', $method->invoke($this->service, $nested, 'schema'));
+
+		$both = ['filters' => ['register' => 'flat', '@self' => ['register' => 'nested']]];
+		$this->assertSame('flat', $method->invoke($this->service, $both, 'register'));
+
+		$this->assertNull($method->invoke($this->service, ['filters' => ['@self' => ['register' => ['a', 'b']]]], 'register'));
+		$this->assertNull($method->invoke($this->service, ['filters' => ['@self' => ['owner' => 'alice']]], 'register'));
+		$this->assertNull($method->invoke($this->service, ['filters' => ['@self' => 'scalar']], 'register'));
+		$this->assertNull($method->invoke($this->service, [], 'schema'));
+
+	}//end testScalarFilterReadsTheNestedSelfScope()
 
 	// =========================================================================
 	// extractUuidAndNormalizeObject (private)
@@ -508,7 +533,7 @@ class ObjectServiceDeepTest extends TestCase {
 		$method = new \ReflectionMethod(ObjectService::class, 'checkSavePermissions');
 
 		// Set schema context.
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->service->setSchema($schema);
 
 		$this->permissionHandler->expects($this->once())
@@ -562,7 +587,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testCheckSavePermissionsCreateWhenUuidNotFound(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'checkSavePermissions');
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->service->setSchema($schema);
 
 		$this->objectEntityMapper->method('find')
@@ -608,8 +633,8 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testNormalizeDateValuesConvertsDatetime(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'normalizeDateValues');
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'startDate' => ['type' => 'string', 'format' => 'date'],
 		]);
 		$this->service->setSchema($schema);
@@ -629,8 +654,8 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testNormalizeDateValuesSkipsValidDate(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'normalizeDateValues');
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'startDate' => ['type' => 'string', 'format' => 'date'],
 		]);
 		$this->service->setSchema($schema);
@@ -650,8 +675,8 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testNormalizeDateValuesSkipsNonDateFormat(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'normalizeDateValues');
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'email' => ['type' => 'string', 'format' => 'email'],
 		]);
 		$this->service->setSchema($schema);
@@ -706,7 +731,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindByRelationsDelegates(): void {
-		$obj = $this->createMock(ObjectEntity::class);
+		$obj = new ObjectEntity();
 		$this->objectEntityMapper->method('findByRelation')->willReturn([$obj]);
 
 		$result = $this->service->findByRelations('some-uuid');
@@ -722,7 +747,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testFindByRelationsExactMatch(): void {
 		$this->objectEntityMapper->expects($this->once())
 			->method('findByRelation')
-			->with('uuid-123', 'uuid-123', false)
+			->with('uuid-123')
 			->willReturn([]);
 
 		$result = $this->service->findByRelations('uuid-123', false);

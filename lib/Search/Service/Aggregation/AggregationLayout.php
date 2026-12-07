@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
  * The grouping, time buckets, metric list and running-total flag of one aggregation request:
  * together they decide whether the answer is one value, a values map, groups or buckets.
  *
- * Built only by AggregationQuery::create(), after the request rules passed.
+ * Passed to AggregationQuery::create(), which validates it before building the query.
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
@@ -36,12 +36,14 @@ final readonly class AggregationLayout {
 	 * @param array<string, mixed>|null                                $dateBucket Optional date-bucket spec; `{field, start, end, gap}`.
 	 * @param array<int, array{metric: string, field?: ?string}>|null $metrics    Optional multi-metric list.
 	 * @param bool                                                     $cumulative Optional running-total flag (REQ-AGG-103).
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
-		public ?array $groupBy,
-		public ?array $dateBucket,
-		public ?array $metrics,
-		public bool $cumulative,
+		public ?array $groupBy = null,
+		public ?array $dateBucket = null,
+		public ?array $metrics = null,
+		public bool $cumulative = false,
 	) {
 	}//end __construct()
 }//end class

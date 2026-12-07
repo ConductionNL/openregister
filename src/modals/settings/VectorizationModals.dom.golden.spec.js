@@ -70,23 +70,23 @@ function mockStub(name) {
 }
 
 const ANSWERS = {
-	'/apps/openregister/api/files/types': {
+	'/apps/openregister/api/v1/files/types': {
 		success: true,
 		data: [
 			{ mime: 'application/pdf', name: 'PDF', fileCount: 1, chunkCount: 4 },
 			{ mime: 'text/plain', name: 'Text', fileCount: 3, chunkCount: 1 },
 		],
 	},
-	'/apps/openregister/api/settings/objects/vectorize': {
+	'/apps/openregister/api/v1/settings/objects/vectorize': {
 		data: { vectorizeAllViews: false, enabledViews: [2], batchSize: 50 },
 	},
-	'/apps/openregister/api/views': {
+	'/apps/openregister/api/v1/views': {
 		results: [
 			{ id: 1, name: 'First view' },
 			{ id: 2, name: 'Second view' },
 		],
 	},
-	'/apps/openregister/api/objects/vectorize/stats': { total_objects: 4321 },
+	'/apps/openregister/api/v1/objects/vectorize/stats': { success: true, stats: { total_objects: 4321, views: [2] } },
 }
 
 const FILE_PROPS = {

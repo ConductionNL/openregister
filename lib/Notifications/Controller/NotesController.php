@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Notifications\Controller\Support\AddressedObject;
 use OCA\OpenRegister\Notifications\Controller\Support\NotePath;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteStep;
@@ -39,11 +38,17 @@ use OCA\OpenRegister\Notifications\Controller\Support\ObjectNote;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Files\Service\NoteJournalExporter;
+use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Exception\NoteWriteRefusedException;
+use OCA\OpenRegister\Exception\ExportTooLargeException;
+use OCA\OpenRegister\Exception\OfficeServerRequiredException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -109,7 +114,7 @@ class NotesController extends Controller {
 		IRequest $request,
 		NotesControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->noteService = $services->noteService;
 		$this->objectService = $services->objectService;
@@ -142,7 +147,7 @@ class NotesController extends Controller {
 	}//end index()
 
 	/**
-	 * Download an object's notes as a Markdown journal sheet, oldest first.
+	 * Download an object's notes as a journal sheet, oldest first: Markdown, or PDF with `?format=pdf`.
 	 *
 	 * The sheet holds exactly the notes the caller may list: the same
 	 * visibility filter as {@see index()} applies, so a caller without
@@ -152,12 +157,12 @@ class NotesController extends Controller {
 	 * @param string $schema   The schema slug or identifier
 	 * @param string $id       The ID of the object
 	 *
-	 * @return DataDownloadResponse|JSONResponse The Markdown file, or the refusal
+	 * @return DataDownloadResponse|JSONResponse The Markdown or PDF file, or the refusal
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function journal(
 		string $register,
@@ -168,6 +173,10 @@ class NotesController extends Controller {
 			$object = $this->validateObject(path: new NotePath(register: $register, schema: $schema, id: $id));
 			if ($object === null) {
 				return $this->notFound(what: 'Object');
+			}
+
+			if ($this->request->getParam('format') === 'pdf') {
+				return $this->pdfJournal(object: $object);
 			}
 
 			$markdown = (new NoteJournalExporter())->markdown(
@@ -186,6 +195,57 @@ class NotesController extends Controller {
 			contentType: 'text/markdown; charset=utf-8'
 		);
 	}//end journal()
+
+	/**
+	 * The journal sheet as a PDF, through the PDF export format.
+	 *
+	 * Refused with 501 when no office server converts to PDF (or none is
+	 * wired), and with the export's own refusal when there are too many notes.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The PDF file, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 */
+	private function pdfJournal(ObjectEntity $object): DataDownloadResponse|JSONResponse {
+		$export = $this->services->export;
+		if ($export === null || $export->isPdfAvailable() === false) {
+			$refusal = new OfficeServerRequiredException();
+			return new JSONResponse(data: $refusal->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
+		}
+
+		try {
+			$table = (new NoteJournalExporter())->table(
+				title: $this->journalTitle(object: $object),
+				notes: $this->everyVisibleNote(object: $object)
+			);
+			$pdf   = $export->renderRowsToPdf(
+				title: $table['title'],
+				columns: $table['columns'],
+				rows: $table['rows'],
+				wholeCells: $table['wholeCells']
+			);
+		} catch (OfficeServerRequiredException $e) {
+			return new JSONResponse(data: $e->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
+		} catch (ExportTooLargeException $e) {
+			return new JSONResponse(
+				data: [
+					'error' => 'export_too_large',
+					'message' => $e->getMessage(),
+					'rowCount' => $e->getRowCount(),
+					'maxRows' => $e->getMaxRows(),
+				],
+				statusCode: ExportTooLargeException::HTTP_STATUS
+			);
+		}
+
+		return new DataDownloadResponse(
+			data: $pdf,
+			filename: 'journal-' . (string)$object->getUuid() . '.pdf',
+			contentType: 'application/pdf'
+		);
+	}//end pdfJournal()
 
 	/**
 	 * Every note on the object the caller may list, page by page up to a cap.
@@ -454,7 +514,7 @@ class NotesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lock(
 		string $register,
@@ -639,10 +699,21 @@ class NotesController extends Controller {
 			return $refusal;
 		}
 
+		$audience = $this->audienceOf(data: $data);
+		if ($audience['refusal'] !== null) {
+			return $audience['refusal'];
+		}
+
 		$parentId = $this->parentIdOf(data: $data);
 		$readable = null;
 		if ($parentId !== null) {
 			$readable = $this->services->visibility->effectiveFilter(object: $object, requested: null);
+			// A note for groups the writer is not in cannot be answered: to them it does not exist.
+			try {
+				$this->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $parentId);
+			} catch (Exception $e) {
+				return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+			}
 		}
 
 		try {
@@ -652,15 +723,62 @@ class NotesController extends Controller {
 					message: $data['message'],
 					visibility: $this->visibilityOf(data: $data),
 					parentId: $parentId,
-					readable: $readable
+					readable: $readable,
+					audienceGroups: $audience['groups']
 				)
 			);
 		} catch (InvalidNoteParentException $e) {
 			return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+		} catch (EntriesClosedException $e) {
+			return new JSONResponse(data: $e->toResponseBody(), statusCode: $e->getHttpStatus());
 		}
 
 		return $this->projected(target: $target, note: $note);
 	}//end createOn()
+
+	/**
+	 * The groups a new note is restricted to, checked, or the refusal.
+	 *
+	 * The same rules as an entry for named groups: a list of group ids, never
+	 * on a public note, and only on an instance that can resolve groups.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function audienceOf(array $data): array {
+		$requested = ($data['audienceGroups'] ?? null);
+		if ($requested === null || $requested === [] || $requested === '') {
+			return ['groups' => [], 'refusal' => null];
+		}
+
+		$audience = $this->services->audience;
+		if ($audience === null || $audience->canRestrict() === false) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'This instance cannot restrict a note to groups'], statusCode: 400)];
+		}
+
+		try {
+			$groups = $audience->fromPayload(value: $requested);
+		} catch (TimelineValidationException $e) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'audienceGroups must be a list of group ids'], statusCode: 400)];
+		}
+
+		if ($groups === []) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'This instance cannot restrict a note to groups'], statusCode: 400)];
+		}
+
+		if ($this->services->visibility->normalise(value: $this->visibilityOf(data: $data)) === TimelineVisibilityService::PUBLIC_ENTRY) {
+			$error = 'A note for named groups is internal and cannot be public';
+
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => $error], statusCode: 400)];
+		}
+
+		return ['groups' => $groups, 'refusal' => null];
+	}//end audienceOf()
 
 	/**
 	 * The note a new note replies to, from the request; null for a top-level note.
@@ -672,7 +790,7 @@ class NotesController extends Controller {
 	 *
 	 * @return int|null The parent id; 0 for an unusable id, which no note has.
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	private function parentIdOf(array $data): ?int {
 		$raw = ($data['parentId'] ?? null);

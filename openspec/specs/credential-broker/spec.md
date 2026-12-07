@@ -356,27 +356,70 @@ field).
 ### Requirement: Background acting-user resolution
 
 `CredentialBrokerService::request` SHALL accept an optional `actingUserId`
-honored ONLY for in-process trusted callers when no user session exists; the
-owner guard SHALL then evaluate ownership against `actingUserId`. When a user
+honored ONLY for in-process trusted callers when no user session exists. For a
+`personal` credential the owner guard SHALL then evaluate ownership against
+`actingUserId`. For an `organisation` credential the organisation guard SHALL
+admit a sessionless caller asserting `actingUserId` only when that user exists,
+is enabled, and is a REAL member of the credential's organisation. A Nextcloud
+administrator who is not on the organisation's member list SHALL NOT be admitted
+on this path, although the session path keeps admitting administrators. When a user
 session exists, the session identity SHALL win unconditionally. The HTTP
-controller SHALL NEVER forward an acting user — on the HTTP path identity
-remains session-only. All guard ordering and fail-closed behaviour SHALL be
-unchanged.
+controller SHALL NEVER forward an acting user, and both broker endpoints SHALL
+refuse a caller without a session, so on the HTTP path identity remains
+session-only. All guard ordering, the provider allow-rules, the host-lock and
+the fail-closed behaviour SHALL be unchanged.
 
 #### Scenario: Background job acts for its configuring user
 
 - **WHEN** a background job (no user session) invokes the broker in-process with `actingUserId` set to the credential owner's id
 - **THEN** the owner guard evaluates against `actingUserId` and the call proceeds through the remaining guards
 
+#### Scenario: Background task acts for a member of the credential's organisation
+
+- **GIVEN** an `organisation` credential for organisation O that allows the calling app
+- **AND** an enabled user U who is a member of O
+- **WHEN** a background task (no user session) invokes `request()` in-process with `actingUserId` U
+- **THEN** the organisation guard admits the call
+- **AND** the secret is read from the organisation vault and injected by the broker
+
+#### Scenario: Background task for a non-member is refused
+
+- **GIVEN** an `organisation` credential for organisation O
+- **WHEN** a background task invokes `request()` with an `actingUserId` that is not a member of O, does not exist, or is disabled
+- **THEN** the broker denies the call before any secret is read
+
+#### Scenario: A background task for an administrator outside the organisation is refused
+
+- **GIVEN** an `organisation` credential for organisation O
+- **AND** a Nextcloud administrator A who is not on O's member list
+- **WHEN** a background task invokes `request()` with `actingUserId` A and no session
+- **THEN** the broker denies the call before any secret is read
+- **AND** A, signed in, may still use the credential through the session path
+
+#### Scenario: A background call inside a user switch is still judged as background
+
+- **GIVEN** trusted code answers a background task for user U inside a `runAs()` switch, so a session user exists
+- **WHEN** it calls the PHP-internal `requestForBackgroundUser()` with `actingUserId` U
+- **THEN** every guard ignores the session and only the sessionless rules apply
+- **AND** an administrator switched in by `runAs()` who is not a member of the credential's organisation is refused
+- **AND** a call naming no user is refused
+
+#### Scenario: A personal credential serves only its owner in the background
+
+- **GIVEN** a `personal` credential owned by user A
+- **WHEN** a background task invokes `request()` with `actingUserId` B
+- **THEN** the broker denies the call before any secret is read
+
 #### Scenario: Session identity cannot be overridden
 
 - **WHEN** a caller with an active user session passes an `actingUserId` differing from the session user
-- **THEN** the owner guard evaluates against the session user, ignoring `actingUserId`
+- **THEN** the owner and organisation guards evaluate against the session user, ignoring `actingUserId`
 
 #### Scenario: HTTP callers cannot supply an acting user
 
 - **WHEN** an HTTP request to the broker endpoint carries any acting-user parameter
-- **THEN** the controller ignores it entirely and the owner guard uses only the session identity
+- **THEN** the controller ignores it entirely and the guards use only the session identity
+- **AND** a request without a session is refused before the broker is called
 
 ### Requirement: The catalogue may describe an OAuth2 provider
 
@@ -659,3 +702,294 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** the `anthropic` entry's title is "Anthropic Claude API-sleutel"
 - **AND** an entry without a Dutch translation keeps its English title
+
+### Requirement: An organisation credential names and lets the admin choose its organisation
+
+`GET /api/credentials/organisations` SHALL list the organisations the caller may
+manage (a Nextcloud administrator: every organisation; anyone else: the ones they
+own), each with uuid, name and whether it is the caller's active organisation.
+`GET /api/credentials?scope=organisation&organisation=<uuid>` SHALL list that
+organisation's credentials only when the caller has access to it, and SHALL answer
+403 otherwise. `POST /api/credentials` with `scope=organisation` SHALL keep
+re-checking that the caller may manage the organisation it names, whatever the
+client sent, defaulting to the caller's active organisation when none is named.
+
+#### Scenario: The picker lists the organisations the admin may manage
+
+- **GIVEN** an administrator whose active organisation is O
+- **WHEN** they request `GET /api/credentials/organisations`
+- **THEN** every organisation is listed, and only O is flagged active
+
+#### Scenario: Another organisation's credentials are listed on request
+
+- **GIVEN** a caller with access to organisation P
+- **WHEN** they request `GET /api/credentials?scope=organisation&organisation=P`
+- **THEN** only P's organisation credentials are returned
+
+#### Scenario: A foreign organisation is never trusted from the client
+
+- **GIVEN** a caller without access to organisation Q
+- **WHEN** they list `scope=organisation&organisation=Q`, or create a credential naming Q
+- **THEN** the server answers 403 and stores nothing
+
+### Requirement: Credential scope
+
+A `credential` object SHALL carry a `scope` property whose value is `personal` or `organisation`, defaulting to `personal` when absent, plus an `organisation` property (an OpenRegister organisation UUID) that MUST be present when `scope` is `organisation` and MUST NOT act as an access key for a personal credential.
+
+#### Scenario: Absent scope defaults to personal
+
+- **WHEN** a `credential` object is read with no `scope` property
+- **THEN** it is treated as `scope = personal`
+- **AND** its access control and secret storage behave exactly as the pre-existing personal credential
+
+#### Scenario: Organisation credential requires an organisation
+
+- **WHEN** a credential is created with `scope = organisation`
+- **THEN** an `organisation` UUID MUST be supplied (defaulting to the caller's active organisation when omitted)
+- **AND** the object records the provisioning admin in `owner` for attribution only, never as the access-control key
+
+### Requirement: Organisation secret storage
+
+An organisation credential's secret SHALL be stored in the Nextcloud vault under a single reserved system identity keyed by the credential UUID, never under an individual user, so that membership changes never orphan it and different organisations never collide.
+
+#### Scenario: Organisation secret stored under the system identity
+
+- **WHEN** an organisation credential is created or rotated
+- **THEN** its secret is written to `ICredentialsManager` under the system identity keyed by the credential UUID
+- **AND** no `credential` object property holds the secret value
+- **AND** a personal credential's secret continues to be stored under its owning user, unchanged
+
+#### Scenario: Vault owner is selected from scope at read and write
+
+- **WHEN** the broker resolves, or the controller writes/rotates, a credential's secret
+- **THEN** the vault owner is derived from the credential's `scope` by a single shared selector (system identity for organisation, owner uid for personal)
+- **AND** the vault key is used only after the access guards have admitted the caller
+
+### Requirement: Organisation broker guard
+
+The broker's owner guard SHALL dispatch on `scope` such that a `personal` credential is admitted only when the acting user equals its `owner` (unchanged), and an `organisation` credential is admitted only when the acting user is a member of the credential's `organisation`; the existing allowedApps, provider allow-rule, and host-lock guards then apply to both scopes.
+
+When a user session exists it is AUTHORITATIVE for the organisation branch: membership is resolved against the session user and any asserted acting organisation is ignored, so a request-context caller can never escalate via an assertion. When NO session exists, an `organisation` credential MAY be admitted for a trusted in-process caller that asserts an `actingOrganisationId` equal to the credential's `organisation` (openregister#450); this is the only sessionless admit path, it is honored ONLY without a session, and the value SHALL NOT be settable from request input — the HTTP-routed broker call passes none, and the assertion is reachable only through the non-routed in-process resolution path. The match keeps resolution decoupled from any individual user's membership (ADR-064 Rule 4): the sessionless `actingUserId` fallback SHALL NOT be consulted for the organisation branch, so org scope is never recoupled to one user.
+
+#### Scenario: Organisation member drives an organisation credential
+
+- **WHEN** an authenticated member of the credential's organisation triggers a broker call for an app listed in `allowedApps`
+- **THEN** the call is admitted and the secret is injected server-side from the system vault
+- **AND** the personal owner-equality branch is not evaluated for this credential
+
+#### Scenario: Non-member is denied an organisation credential
+
+- **WHEN** a user who is not a member of the credential's organisation triggers a broker call against it
+- **THEN** the broker denies the call before any provider call is made
+
+#### Scenario: Routed organisation call still requires a session
+
+- **WHEN** an HTTP-routed broker call for an organisation credential has no authenticated user session
+- **THEN** the broker denies it (the routed path asserts no acting organisation, and the sessionless `actingUserId` fallback applies to personal credentials only)
+
+#### Scenario: Sessionless in-process caller resolves an organisation credential by matching assertion
+
+- **WHEN** a trusted in-process caller with no user session resolves an organisation-scoped inject-only credential and asserts an `actingOrganisationId`
+- **THEN** the credential is admitted and its organisation-scoped secret is returned only when the asserted organisation equals the credential's `organisation`
+- **AND** it is denied when the assertion is absent, empty, or does not match
+
+#### Scenario: A session ignores an asserted acting organisation
+
+- **WHEN** a broker call for an organisation credential has an authenticated user session AND also carries an `actingOrganisationId`
+- **THEN** membership is resolved against the session user and the asserted organisation is ignored, so a session member is admitted despite a wrong assertion and a session non-member is denied despite a matching one
+
+#### Scenario: Personal guard is unchanged
+
+- **WHEN** a broker call resolves a personal (or scope-absent) credential
+- **THEN** it is admitted only when the acting user equals the credential `owner`, identical to the behaviour before organisation scope existed
+
+### Requirement: Organisation credential administration
+
+Creating, updating, or deleting an `organisation` credential SHALL require the caller to be an administrator of that organisation (or a Nextcloud administrator), while listing organisation credentials returns the metadata of the caller's active organisation to any member and never returns a secret.
+
+#### Scenario: Only an org admin creates an organisation credential
+
+- **WHEN** a non-admin member POSTs a credential with `scope = organisation`
+- **THEN** the request is denied
+- **AND** an administrator of that organisation (or a Nextcloud admin) performing the same POST succeeds
+
+#### Scenario: Members list organisation credentials without secrets
+
+- **WHEN** a member requests `GET /api/credentials?scope=organisation`
+- **THEN** the response lists the active organisation's credential metadata
+- **AND** no secret value is present in any listed credential
+
+#### Scenario: Personal API is unchanged
+
+- **WHEN** a client calls `GET /api/credentials` with no scope, or `POST` with no `scope` field
+- **THEN** the personal credential path is used with identical behaviour to before this change
+
+### Requirement: Provider resolution consults the shipped catalogue first, then an admitted declaration
+
+`CredentialBrokerService` SHALL resolve a credential's provider by looking up the
+shipped, runtime-immutable catalogue first and, only when that yields nothing, an
+app declaration that is currently admitted. Any other outcome MUST deny. A
+pending, rejected, revoked, invalid, or digest-drifted declaration MUST NOT
+resolve, and the shipped catalogue MUST remain unwritable at runtime.
+
+#### Scenario: A reviewed provider resolves from the catalogue
+
+- **WHEN** a credential names `mollie`
+- **THEN** the shipped catalogue entry is used and no declaration is consulted
+
+#### Scenario: An admitted declaration resolves
+
+- **WHEN** a credential names `alpha:codeberg` and that declaration is admitted
+- **THEN** the declared entry is used
+
+#### Scenario: An unknown or non-admitted provider denies
+
+- **WHEN** a credential names a provider that is neither in the catalogue nor an
+  admitted declaration
+- **THEN** the broker denies with HTTP 403 and a secret-free reason
+
+### Requirement: A declared provider is guarded by the same four guards as a reviewed provider
+
+A resolved declaration SHALL yield the same provider entry shape as a catalogue
+entry, so the owner/organisation guard, the allowed-app guard, the allow-rule
+guard, and the host-lock guard MUST run unchanged and in the same order for a
+declared provider. No guard may be skipped, reordered, or weakened for a declared
+provider.
+
+#### Scenario: The host-lock applies to a declared baseUrl
+
+- **WHEN** a caller supplies a path that would resolve to a host other than the
+  declared `baseUrl` host
+- **THEN** the host-lock guard denies with HTTP 403
+
+#### Scenario: The allow-rule guard applies to declared rules
+
+- **WHEN** a caller requests a method and path not matched by any declared
+  allow-rule
+- **THEN** the allow-rule guard denies with HTTP 403
+
+#### Scenario: Denials remain secret-free
+
+- **WHEN** any guard denies a declared-provider call
+- **THEN** the logged reason carries only the credential UUID and a static reason
+  and never any part of the secret
+
+### Requirement: Minting against a declared provider validates admission and forces app scope
+
+`CredentialController::create()` SHALL accept a namespaced declared provider
+identifier only when that declaration is currently admitted, and MUST set the new
+credential's `allowedApps` to exactly the declaring app. Minting against a
+pending, rejected, revoked, or unknown declaration MUST be refused.
+
+#### Scenario: Minting against a pending declaration is refused
+
+- **WHEN** a user creates a credential for a declared provider awaiting approval
+- **THEN** the request is refused and no vault secret is written
+
+#### Scenario: Minting forces the declaring app as the only allowed app
+
+- **WHEN** a user creates a credential for the admitted provider `alpha:codeberg`
+  and supplies `allowedApps: ["alpha", "beta"]`
+- **THEN** the stored credential has `allowedApps` equal to `["alpha"]`
+
+#### Scenario: Reviewed providers keep their existing mint behaviour
+
+- **WHEN** a user creates a credential for `github`
+- **THEN** provider validation and `allowedApps` handling are exactly as before
+  this change
+
+### Requirement: GitHub shop allow-rules
+
+The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET /search/repositories`, `GET /user`, `POST /user/repos`, `POST /orgs/*/repos`, `PATCH /repos/*/git/refs/*` and `PUT /repos/*/topics`. None of the six SHALL permit issues, pull requests, workflows, webhooks or deletes. Other entries SHALL stay unchanged and change only through a reviewed release.
+
+#### Scenario: Repository search allowed with query parameters
+
+- **WHEN** a brokered call for a `github` credential requests
+  `GET /search/repositories?q=topic:nextcloud-app&per_page=25`
+- **THEN** the query string is stripped for rule matching and the
+  `GET /search/repositories` allow-rule matches, so the call proceeds host-locked to
+  `api.github.com`
+
+#### Scenario: Token identity lookup allowed and distinct from user-repos
+
+- **WHEN** a brokered call requests `GET /user`
+- **THEN** the `GET /user` allow-rule matches exactly and the call proceeds
+- **AND** the already-shipped `GET /user/repos` rule is unaffected (a call to
+  `GET /user/repos` still matches its own rule, and `GET /user` does not match
+  `/user/repos`)
+
+#### Scenario: Repository creation under the user and an organisation
+
+- **WHEN** a brokered call requests `POST /user/repos`, or `POST /orgs/conduction/repos`
+- **THEN** the corresponding new allow-rule (`POST /user/repos` /
+  `POST /orgs/*/repos`) matches and the call proceeds host-locked to `api.github.com`
+- **AND** a `GET` on `/user/repos` still matches only its own read rule, never the
+  create rule (method + path are matched together)
+
+#### Scenario: Existing repo reads and writes remain covered
+
+- **WHEN** a brokered call requests `GET /repos/owner/repo/contents/path`,
+  `GET /repos/owner/repo/git/trees/main`, `PUT /repos/owner/repo/contents/file`, or
+  `POST /repos/owner/repo/git/blobs`
+- **THEN** each is permitted by the pre-existing `github` rules (the `GET /repos/*`
+  glob spans path separators), so no additional GET contents/git rule is added
+
+#### Scenario: Branch ref update allowed, repo-settings PATCH denied
+
+- **WHEN** a brokered call requests `PATCH /repos/owner/repo/git/refs/heads/main`
+  (fast-forwarding a branch to a new commit during publish)
+- **THEN** the `PATCH /repos/*/git/refs/*` allow-rule matches and the call proceeds
+  host-locked to `api.github.com`
+- **AND** a `PATCH /repos/owner/repo` call (repository settings) matches no rule and
+  the broker denies it with the static 403
+
+#### Scenario: Discovery-topic write allowed
+
+- **WHEN** a brokered call requests `PUT /repos/owner/repo/topics` (setting the
+  `openbuild-app` discovery topic on a freshly published repository)
+- **THEN** the `PUT /repos/*/topics` allow-rule matches and the call proceeds
+  host-locked to `api.github.com`
+
+#### Scenario: Out-of-scope GitHub calls stay denied
+
+- **WHEN** a brokered call requests an issues, pull-request, workflow, webhook, or
+  delete path (e.g. `POST /repos/owner/repo/issues`, `DELETE /repos/owner/repo`), or
+  any other path not in the `github` rule set
+- **THEN** no `github` allow-rule matches and the broker denies the call with the
+  static 403, failing closed
+
+### Requirement: A credential can reference a secret held in an outside vault
+
+A brokered credential MAY declare `custody: "outside"` with a `vaultRef` naming
+an `outside-vault` connection credential, a secret path and a key. The broker
+SHALL read that secret from the vault each time an authorized call needs it,
+SHALL keep it only for the duration of the request, and SHALL NOT write it to
+the custody leaf, the database, a log or a response.
+
+#### Scenario: an administrator keeps a source password in HashiCorp Vault
+
+- **GIVEN** an administrator who created an `outside-vault` connection to the organisation's Vault, and a source credential with `vaultRef: { path: "integriq/zaaksysteem", key: "password" }`
+- **WHEN** integriq calls the source through the credential broker's proxy
+- **THEN** the call carries the password read from the vault at that moment
+- **AND** the credential page shows the path and the last read time, and no stored secret exists for that credential
+
+#### Scenario: the vault refuses the read
+
+- **GIVEN** the same credential after the vault revoked the AppRole
+- **WHEN** integriq calls the source
+- **THEN** the broker answers with an upstream error naming the vault connection, not the source
+- **AND** the credential's `lastError` holds a fixed sentence without the vault's response body
+- @e2e exclude {specified only; covered by OutsideVaultReader unit test in task 2.1}
+
+### Requirement: Authorization is decided before an outside secret is read
+
+The broker SHALL apply the owner and membership guard and the allowed-app
+guard to an outside credential exactly as to a held one, and SHALL NOT contact
+the outside vault for a caller the guards refuse.
+
+#### Scenario: an app that is not allowed gets nothing
+
+- **GIVEN** an outside credential whose `allowedApps` lists only integriq
+- **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
+- **THEN** the broker refuses the app and makes no request to the vault
+- @e2e exclude {specified only; covered by CredentialBrokerServiceTest in task 2.2}

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use Opis\JsonSchema\Errors\ValidationError;
@@ -76,6 +77,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
  * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class MigrationHandlerRemovesSourceRowTest extends TestCase {
 
@@ -354,13 +357,13 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 	 */
 	private function audit(): AuditTrailMapper {
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context): AuditTrail {
 				$this->auditEntries[] = [$action, $context];
 				return new AuditTrail();
 			}
 		));
-		$audit->method('createAuditTrail')->willReturnCallback(
+		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(
 			function (ObjectEntity $old, ObjectEntity $new, string $action): AuditTrail {
 				if ($this->auditFails === true) {
 					throw new Exception('audit down');
@@ -369,7 +372,7 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 				$this->auditEntries[] = [$action, [$old->getObject(), $new->getObject()]];
 				return new AuditTrail();
 			}
-		);
+		));
 		return $audit;
 	}//end audit()
 

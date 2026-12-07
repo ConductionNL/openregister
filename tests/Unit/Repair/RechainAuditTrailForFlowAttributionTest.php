@@ -19,13 +19,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
-use OCA\OpenRegister\Repair\Support\RepairPlatform;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -112,8 +111,10 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 			->willReturn(['rechained' => 3, 'tombstonesPreserved' => 1]);
 
 		$step = new RechainAuditTrailForFlowAttribution(
-			new RepairPlatform($this->emptyDb(), $this->config(store: $store), new NullLogger()),
-			$hashes
+			db: $this->emptyDb(),
+			config: $this->config(store: $store),
+			logger: new NullLogger(),
+			hashes: $hashes
 		);
 
 		$step->run($this->createMock(IOutput::class));
@@ -143,8 +144,10 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes->expects($this->never())->method('rechainAll');
 
 		$step = new RechainAuditTrailForFlowAttribution(
-			new RepairPlatform($this->emptyDb(), $this->config(writable: false, store: $store), new NullLogger()),
-			$hashes
+			db: $this->emptyDb(),
+			config: $this->config(writable: false, store: $store),
+			logger: new NullLogger(),
+			hashes: $hashes
 		);
 
 		$output = $this->createMock(IOutput::class);
@@ -154,6 +157,38 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 
 		$this->assertArrayNotHasKey(RechainAuditTrailForFlowAttribution::DONE_KEY, $store);
 	}//end testItRefusesToReSealWhenTheVerdictCannotBeStored()
+
+	/**
+	 * A config backend that THROWS on the verdict write refuses the re-seal the
+	 * same way a silently dropped write does, and names the failure.
+	 */
+	public function testItRefusesToReSealWhenTheVerdictWriteThrows(): void {
+		$hashes = $this->createMock(AuditHashService::class);
+		$hashes->expects($this->never())->method('rechainAll');
+
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$config->method('setValueString')->willThrowException(new \RuntimeException('appconfig is read-only'));
+
+		$step = new RechainAuditTrailForFlowAttribution(
+			db: $this->emptyDb(),
+			config: $config,
+			logger: new NullLogger(),
+			hashes: $hashes
+		);
+
+		$warnings = [];
+		$output   = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$step->run($output);
+
+		$this->assertContains('Could not store the pre-verification verdict: appconfig is read-only', $warnings);
+	}//end testItRefusesToReSealWhenTheVerdictWriteThrows()
 
 	/**
 	 * 🔴 It does not run twice.
@@ -169,8 +204,10 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes->expects($this->never())->method('rechainAll');
 
 		$step = new RechainAuditTrailForFlowAttribution(
-			new RepairPlatform($this->emptyDb(), $this->config(store: $store), new NullLogger()),
-			$hashes
+			db: $this->emptyDb(),
+			config: $this->config(store: $store),
+			logger: new NullLogger(),
+			hashes: $hashes
 		);
 
 		$output = $this->createMock(IOutput::class);
@@ -191,8 +228,10 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes->method('rechainAll')->willThrowException(new RuntimeException('lock unavailable'));
 
 		$step = new RechainAuditTrailForFlowAttribution(
-			new RepairPlatform($this->emptyDb(), $this->config(store: $store), new NullLogger()),
-			$hashes
+			db: $this->emptyDb(),
+			config: $this->config(store: $store),
+			logger: new NullLogger(),
+			hashes: $hashes
 		);
 
 		try {
@@ -215,8 +254,10 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 
 	public function testItNamesItselfForTheRepairRunner(): void {
 		$step = new RechainAuditTrailForFlowAttribution(
-			new RepairPlatform($this->emptyDb(), $this->config(), new NullLogger()),
-			$this->createMock(AuditHashService::class)
+			db: $this->emptyDb(),
+			config: $this->config(),
+			logger: new NullLogger(),
+			hashes: $this->createMock(AuditHashService::class)
 		);
 
 		$this->assertStringContainsString('audit chain', strtolower($step->getName()));

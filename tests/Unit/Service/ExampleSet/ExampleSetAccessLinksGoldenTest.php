@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
 use OCA\OpenRegister\Service\ExampleSet\FilledRow;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -80,8 +81,8 @@ class ExampleSetAccessLinksGoldenTest extends TestCase {
 			'label null' => ['', ''],
 			'label text' => ['', ''],
 			'capabilities text' => ['capabilities is not a list', 'capabilities is not a list'],
-			'capability unknown' => ['capability "own" is not one of read, comment, upload', 'capability "own" is not one of read, comment, upload'],
-			'capability number' => ['capability 1 is not one of read, comment, upload', 'capability 1 is not one of read, comment, upload'],
+			'capability unknown' => ['capability "own" is not one of read, comment, upload, edit', 'capability "own" is not one of read, comment, upload, edit'],
+			'capability number' => ['capability 1 is not one of read, comment, upload, edit', 'capability 1 is not one of read, comment, upload, edit'],
 			'capabilities empty' => ['', ''],
 			'object not of set' => ['', 'object "obj-9" is not an object the set writes'],
 			'object missing' => ['', 'object null is not an object the set writes'],
@@ -110,9 +111,8 @@ class ExampleSetAccessLinksGoldenTest extends TestCase {
 	 * @param string               $refusalIn What refusalIn() answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRefusal(array $data, array $users, array $context, string $refusal, string $refusalIn): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');

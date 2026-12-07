@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadNoticeClearingInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectOwnershipControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectSharingControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -104,9 +105,8 @@ final class ObjectEndpointRouteAddressTest extends TestCase {
 	 * @param array<int, string> $extra      Route parameters after the id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testTheRouteAddressIsWhatTheBoundaryResolves(string $controller, string $action, array $extra): void {
 		$instance = $this->controller(kind: $controller);
 
@@ -158,7 +158,7 @@ final class ObjectEndpointRouteAddressTest extends TestCase {
 			request: $request,
 			services: new ObjectReadStateControllerServices(
 				readState: $this->createMock(ReadStateServiceInterface::class),
-				clearing: $this->createMock(NotificationClearingServiceInterface::class),
+				clearing: $this->createMock(ReadNoticeClearingInterface::class),
 				objectService: $this->objectService(),
 				logger: $logger
 			)

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\IRequest;
@@ -48,6 +49,8 @@ use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -103,13 +106,15 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 * @param IRequest|null           $request   The current request.
 	 * @param ContainerInterface|null $container The DI container.
 	 * @param LensResolver|null       $lens      The lens resolver.
+	 * @param TranslationCompletenessInterface|null $completeness The completeness service (default: the status service mock).
 	 *
 	 * @return RenderObject
 	 */
 	private function render(
 		?IRequest $request = null,
 		?ContainerInterface $container = null,
-		?LensResolver $lens = null
+		?LensResolver $lens = null,
+		?TranslationCompletenessInterface $completeness = null
 	): RenderObject {
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -127,7 +132,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationHandler,
-					translationStatusService: $this->translationStatus,
+					translationStatus: ($completeness ?? $this->translationStatus),
 					translationMapper: $this->createMock(TranslationMapper::class),
 					languageService: $this->createMock(LanguageService::class)
 				),
@@ -140,7 +145,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
 				logger: $this->logger,
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryptionHandler: null, lensResolver: $lens),
+				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryption: null, lensResolver: $lens, archivalReading: new \OCA\OpenRegister\Service\Archival\RecordArchivalReading(logger: $this->logger)),
 				request: $request,
 				container: $container
 			),
@@ -597,6 +602,237 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testTranslationCompletenessIsAttachedAndAFailureIsOnlyLogged()
 
 	/**
+	 * A container answering only the watcher markers.
+	 *
+	 * @param ObjectWatchMarkersInterface $watchers The watcher service.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerWithWatchers(ObjectWatchMarkersInterface $watchers): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($watchers): object {
+				if ($id === ObjectWatchMarkersInterface::class) {
+					return $watchers;
+				}
+
+				throw new RuntimeException('not in this test: '.$id);
+			}
+		);
+
+		return $container;
+	}//end containerWithWatchers()
+
+	/**
+	 * A watcher service for a signed-in reader, answering counts from a map.
+	 *
+	 * @param bool               $maySee Whether the reader may see counts.
+	 * @param array<string, int> $counts The counts by uuid.
+	 *
+	 * @return ObjectWatchMarkersInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function watchers(bool $maySee, array $counts = []): ObjectWatchMarkersInterface {
+		$watchers = $this->createMock(ObjectWatchMarkersInterface::class);
+		$watchers->method('callerUid')->willReturn('alice');
+		$watchers->method('maySeeWatchers')->willReturn($maySee);
+		$watchers->method('watcherCount')->willReturnCallback(fn (string $uuid): int => ($counts[$uuid] ?? 0));
+
+		return $watchers;
+	}//end watchers()
+
+	/**
+	 * A page primes the watcher counts of all its rows once, on the first row that may show one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAPagePrimesItsWatcherCountsOnce(): void {
+		$this->givenSchema();
+		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2, 'u-3' => 5]);
+		$watchers->expects($this->once())->method('primeWatcherCounts')->with(['u-1', 'u-2', 'u-3']);
+
+		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame([2, 0, 5], array_map(fn (ObjectEntity $row): ?int => (fn () => $this->watcherCount)->call($row), $rows));
+	}//end testAPagePrimesItsWatcherCountsOnce()
+
+	/**
+	 * A reader who may see no count, and a single read, prime nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testNoPrimeWithoutAVisibleCountOrOutsideAPage(): void {
+		$this->givenSchema();
+		$hidden = $this->watchers(maySee: false);
+		$hidden->expects($this->never())->method('primeWatcherCounts');
+		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$single = $this->watchers(maySee: true, counts: [self::UUID => 4]);
+		$single->expects($this->never())->method('primeWatcherCounts');
+		$render = $this->render(container: $this->containerWithWatchers($single));
+		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity())));
+	}//end testNoPrimeWithoutAVisibleCountOrOutsideAPage()
+
+	/**
+	 * Entities of schema 7 with the given uuids.
+	 *
+	 * @param list<string> $uuids The uuids.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function pageOf(array $uuids): array {
+		return array_map(
+			function (string $uuid): ObjectEntity {
+				$entity = $this->entity();
+				$entity->setUuid($uuid);
+				return $entity;
+			},
+			$uuids
+		);
+	}//end pageOf()
+
+	/**
+	 * A page render asks the completeness of all its rows once, and no row asks on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testAPageAsksTheCompletenessOfItsRowsOnce(): void {
+		$schema = $this->givenSchema();
+		$nl     = ['nl' => ['translated' => 1, 'total' => 1, 'ratio' => 1.0]];
+		$this->translationStatus->expects($this->once())->method('completenessForObjects')
+			->with(['u-1', 'u-2', 'u-3'], $schema)
+			->willReturn(['u-1' => $nl, 'u-2' => [], 'u-3' => $nl]);
+		$this->translationStatus->expects($this->never())->method('completenessForObject');
+
+		$rows = $this->render()->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame([$nl, null, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
+	}//end testAPageAsksTheCompletenessOfItsRowsOnce()
+
+	/**
+	 * A failed page ask leaves every row to ask on its own, and the page prime does not outlive the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testAFailedPageAskFallsBackPerRowAndThePrimeEndsWithThePage(): void {
+		$this->givenSchema();
+		$nl = ['nl' => ['translated' => 1, 'total' => 1, 'ratio' => 1.0]];
+		$this->translationStatus->method('completenessForObjects')
+			->willReturnOnConsecutiveCalls($this->throwException(new RuntimeException('boom')), ['u-1' => []]);
+		$this->translationStatus->expects($this->exactly(3))->method('completenessForObject')->willReturn($nl);
+		$messages = $this->collectDebugMessages();
+
+		$render = $this->render();
+		$rows   = $render->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
+		$this->assertContains('[RenderObject] page translation completeness lookup failed; rows ask one by one: boom', $messages->getArrayCopy());
+
+		// The second page primes u-1 as untranslated; a later single read of u-1 asks again.
+		$this->assertNull($render->renderEntities(entities: $this->pageOf(['u-1']))[0]->getTranslationCompleteness());
+		$single = $this->entity();
+		$single->setUuid('u-1');
+		$this->assertSame($nl, $render->renderEntity(entity: $single)->getTranslationCompleteness());
+	}//end testAFailedPageAskFallsBackPerRowAndThePrimeEndsWithThePage()
+
+	/**
+	 * A completeness service without the batch contract is asked per row, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testACompletenessServiceWithoutTheBatchContractIsAskedPerRow(): void {
+		$this->givenSchema();
+		$nl           = ['nl' => ['translated' => 1, 'total' => 1, 'ratio' => 1.0]];
+		$completeness = $this->createMock(TranslationCompletenessInterface::class);
+		$completeness->expects($this->exactly(2))->method('completenessForObject')->willReturn($nl);
+
+		$rows = $this->render(completeness: $completeness)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
+	}//end testACompletenessServiceWithoutTheBatchContractIsAskedPerRow()
+
+	/**
+	 * A container answering only the read-state marker.
+	 *
+	 * @param ObjectUnreadMarkerInterface $readState The read-state service.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerWithReadState(ObjectUnreadMarkerInterface $readState): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($readState): object {
+				if ($id === ObjectUnreadMarkerInterface::class) {
+					return $readState;
+				}
+
+				throw new RuntimeException('not in this test: '.$id);
+			}
+		);
+
+		return $container;
+	}//end containerWithReadState()
+
+	/**
+	 * A read-state service for a reader, answering unread from a set.
+	 *
+	 * @param string|null  $uid    The reader, null for anonymous.
+	 * @param list<string> $unread The unread uuids.
+	 *
+	 * @return ObjectUnreadMarkerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function readState(?string $uid, array $unread = []): ObjectUnreadMarkerInterface {
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
+		$readState->method('callerUid')->willReturn($uid);
+		$readState->method('isUnreadForCaller')->willReturnCallback(fn (string $uuid): bool => in_array($uuid, $unread, true));
+
+		return $readState;
+	}//end readState()
+
+	/**
+	 * A page asks the read state of all its rows once, on its first row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAPagePrimesItsReadStateOnce(): void {
+		$this->givenSchema();
+		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
+		$readState->expects($this->once())->method('primeUnreadMarkers')->with(['u-1', 'u-2', 'u-3']);
+
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame([false, true, false], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
+	}//end testAPagePrimesItsReadStateOnce()
+
+	/**
+	 * An anonymous page and a single read prime nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testNoReadStatePrimeForAnonymousOrOutsideAPage(): void {
+		$this->givenSchema();
+		$anonymous = $this->readState(uid: null);
+		$anonymous->expects($this->never())->method('primeUnreadMarkers');
+		$this->render(container: $this->containerWithReadState($anonymous))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$single = $this->readState(uid: 'anna', unread: [self::UUID]);
+		$single->expects($this->never())->method('primeUnreadMarkers');
+		$this->render(container: $this->containerWithReadState($single))->renderEntity(entity: $this->entity());
+	}//end testNoReadStatePrimeForAnonymousOrOutsideAPage()
+
+	/**
 	 * Registry state is read only for an annotated schema; a failure is only logged.
 	 *
 	 * @return void
@@ -655,14 +891,17 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testALanguageMetaFailureIsOnlyLogged()
 
 	/**
-	 * An unknown schema is looked up the same number of times on every render.
+	 * An unknown schema is looked up once per render.
 	 *
-	 * getSchema() caches only hits, so each lookup of a missing schema is a query.
+	 * getSchema() remembers a miss as well as a hit, so the eight places a render
+	 * asks for the entity's schema cost one lookup (was eight queries).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testAMissingSchemaIsLookedUpAFixedNumberOfTimes(): void {
-		$this->schemaMapper->expects($this->exactly(8))
+		$this->schemaMapper->expects($this->once())
 			->method('find')
 			->willThrowException(new \Exception('not found'));
 

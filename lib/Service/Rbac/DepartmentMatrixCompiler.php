@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use DateTimeInterface;
 /**
  * Compiles an `authorization.matrix` block into conditional scopes.
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class DepartmentMatrixCompiler {
 
@@ -89,7 +89,8 @@ class DepartmentMatrixCompiler {
 	public const ACTIONS = ['read', 'create', 'update', 'delete', 'share', 'handle', 'readFiles', 'addFiles', 'deleteFiles'];
 
 	/**
-	 * The verb `handle` falls back to when no voter claims it.
+	 * The verb `handle` falls back to when neither a voter nor the schema's own
+	 * declared actions claim it.
 	 *
 	 * @var string
 	 */
@@ -128,7 +129,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Rules per action.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function compile(array $matrix, array $ownValues): array {
@@ -143,7 +144,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Rules per action.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function compileAt(array $matrix, MatrixCaller $caller): array {
 		$run = new MatrixCompileRun(caller: $caller, field: trim((string)($matrix['field'] ?? '')));
@@ -211,7 +212,7 @@ class DepartmentMatrixCompiler {
 	 * @return void
 	 *         Scopes by action, keyed by group and `where`.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function gatherByActionGroup(array $rows, MatrixCompileRun $run): void {
 		foreach ($rows as $row) {
@@ -258,7 +259,10 @@ class DepartmentMatrixCompiler {
 	 */
 	private function hasLapsed(array $row, DateTimeInterface $now): bool {
 		return array_key_exists(GrantConstraints::UNTIL_KEY, $row) === true
-			&& (new GrantConstraints())->reaches(entry: [GrantConstraints::UNTIL_KEY => $row[GrantConstraints::UNTIL_KEY]], point: new ConstraintPoint(area: [], now: $now)) === false;
+			&& (new GrantConstraints())->reaches(
+				entry: [GrantConstraints::UNTIL_KEY => $row[GrantConstraints::UNTIL_KEY]],
+				point: new ConstraintPoint(area: [], now: $now)
+			) === false;
 	}//end hasLapsed()
 
 	/**
@@ -327,7 +331,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return array<string, mixed>|null The block with the matrix's rules in it.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function merge(?array $authorization, array $compiled): ?array {
 		if (empty($compiled) === true) {
@@ -379,7 +383,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return string[] The caller's own values, prefix stripped.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function valuesFromGroups(?array $source, array $userGroups): array {
 		$values = [];
@@ -433,7 +437,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return string The verb the engine enforces.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function resolveAction(string $action, array $claimedVerbs = []): string {
 		if ($action !== 'handle') {
@@ -514,7 +518,10 @@ class DepartmentMatrixCompiler {
 				continue;
 			}
 
-			$actions[] = $this->resolveAction(action: $action);
+			// A schema that declares `handle` in x-openregister-action has
+			// claimed the verb and enforces it under its own key, so a row
+			// granting it compiles to `handle`; elsewhere it stays `update`.
+			$actions[] = $this->resolveAction(action: $action, claimedVerbs: $this->declaredActions);
 		}
 
 		return array_values(array_unique($actions));

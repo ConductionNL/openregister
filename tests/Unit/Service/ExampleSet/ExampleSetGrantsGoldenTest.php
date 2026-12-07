@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants;
 use OCA\OpenRegister\Service\ExampleSet\FilledRow;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -132,9 +133,8 @@ class ExampleSetGrantsGoldenTest extends TestCase {
 	 * @param string               $refusalIn What refusalIn() answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRefusal(array $data, array $users, array $context, string $refusal, string $refusalIn): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');

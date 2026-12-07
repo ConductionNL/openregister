@@ -47,6 +47,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
  * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 final class ViewServiceTreeTest extends TestCase {
 
@@ -83,7 +86,8 @@ final class ViewServiceTreeTest extends TestCase {
 
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(
-			static fn (string|int $id): Schema => ['afdelingen' => $afdelingen, 'legacy' => $legacy, 'meldingen' => $meldingen, 'blank' => $blank][$id]
+			static fn (string|int $id): Schema => (['afdelingen' => $afdelingen, 'legacy' => $legacy, 'meldingen' => $meldingen, 'blank' => $blank][$id]
+				?? throw new \OCP\AppFramework\Db\DoesNotExistException('no schema '.$id))
 		);
 
 		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas);
@@ -106,6 +110,7 @@ final class ViewServiceTreeTest extends TestCase {
 			'an unknown label' => ['afdelingen', ['labelField' => 'nope'], 'Presentation tree.labelField "nope" is not a property of the view\'s schema'],
 			'an unknown extra field' => ['afdelingen', ['labelField' => 'naam', 'fields' => ['code', 'nope']], 'Presentation tree.fields ""nope"" is not a property of the view\'s schema'],
 			'extra fields not a list' => ['afdelingen', ['labelField' => 'naam', 'fields' => 'code'], 'Presentation tree.fields must be a list of property names'],
+			'a schema that cannot be found' => ['onbekend', ['labelField' => 'naam'], 'Cannot validate tree: schema "onbekend" could not be resolved'],
 		];
 	}//end trees()
 

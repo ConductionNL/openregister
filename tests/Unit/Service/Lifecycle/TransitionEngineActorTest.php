@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -50,6 +50,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * The `update` check is the actor's when one is given.
@@ -59,6 +60,18 @@ use RuntimeException;
  * that message proves the check let the caller through.
  *
  * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class TransitionEngineActorTest extends TestCase {
 
@@ -131,7 +144,7 @@ class TransitionEngineActorTest extends TestCase {
 
 		$permission = $this->createMock(PermissionHandler::class);
 		$permission->method('hasPermission')->willReturnCallback(
-			static fn (Schema $schema, string $action, ?string $userId = null): bool => $action === 'update' && $userId === 'handler'
+			static fn (PermissionAsk $ask): bool => $ask->action === 'update' && $ask->userId === 'handler'
 		);
 
 		return new TransitionEngine(

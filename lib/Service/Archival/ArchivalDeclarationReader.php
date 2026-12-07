@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ class ArchivalDeclarationReader {
 	 *
 	 * @return array<string, mixed> An archive block, or an empty array when nothing asks for archiving.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function read(ObjectEntity $object, Schema $schema): array {
 		// `?? []` is not belt-and-braces: `Schema`'s class docblock declares
@@ -144,7 +144,8 @@ class ArchivalDeclarationReader {
 	private function periodFor(ObjectEntity $object, array $annotation): ?string {
 		try {
 			$createdAt = ($object->getCreated() ?? new DateTimeImmutable());
-			$evaluation = $this->retention->evaluate(annotation: $annotation, row: $this->rowOf(object: $object), createdAt: $createdAt);
+			$subject    = new AnnotatedRow(annotation: $annotation, row: $this->rowOf(object: $object), createdAt: $createdAt);
+			$evaluation = $this->retention->evaluate(subject: $subject);
 		} catch (Throwable $error) {
 			$this->logger->warning(
 				'[ArchivalDeclarationReader] ' . (string)$object->getUuid()

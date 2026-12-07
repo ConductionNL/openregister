@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Schemas;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -38,7 +39,7 @@ use OCP\IUserSession;
  * may add to it, which is the same answer the read rule gives, so a person
  * cannot create a field they would not then be allowed to see.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 class ScopedPropertyGovernance {
 
@@ -104,7 +105,8 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return bool Whether the caller may add.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function mayAddAtScope(string $scope): bool {
 		$user = $this->userSession->getUser();
@@ -112,13 +114,11 @@ class ScopedPropertyGovernance {
 			return false;
 		}
 
-		$groups = $this->groupManager->getUserGroupIds($user);
-
-		if (in_array('admin', $groups, true) === true) {
+		if (AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user) === true) {
 			return true;
 		}
 
-		return in_array($scope, $groups, true);
+		return in_array($scope, $this->groupManager->getUserGroupIds($user), true);
 	}//end mayAddAtScope()
 
 	/**
@@ -131,7 +131,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @throws ScopedPropertyException When the caller is outside the scope.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function assertMayAddAtScope(string $scope, string $path = ''): void {
 		if ($this->mayAddAtScope(scope: $scope) === true) {
@@ -153,7 +153,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return int The ceiling.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function ceiling(): int {
 		$configured = (int)$this->appConfig->getValueInt('openregister', self::CEILING_KEY, self::DEFAULT_CEILING);
@@ -174,7 +174,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function countAtScope(Schema $schema, ScopedField $field): int {
 		$count = 0;
@@ -222,7 +222,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @throws ScopedPropertyException When the scope is full.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function assertBelowCeiling(Schema $schema, ScopedField $field): void {
 		$ceiling = $this->ceiling();
@@ -240,7 +240,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return int The period, in days.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function unusedAfterDays(): int {
 		return max(1, (int)$this->appConfig->getValueInt(
@@ -269,7 +269,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return array<int, array{property: string, scope: string, values: int|null, state: string}> The report.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function unusedReport(Schema $schema, ScopedPropertyCensus $census): array {
 		$report = [];
@@ -335,7 +335,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @throws ScopedPropertyException When the property is not scoped.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function promote(Schema $schema, string $property): array {
 		$properties = ($schema->getProperties() ?? []);
@@ -368,7 +368,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function promotionRecord(ScopedPropertyPromotion $promotion, DateTimeImmutable $stampedAt): array {
 		return [

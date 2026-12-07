@@ -15,6 +15,7 @@ use OCA\OpenRegister\AppHost\Controller\GenericHealthController;
 use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
+use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCA\OpenRegister\AppHost\ObservabilityRegistrar;
 use OCP\AppFramework\IAppContainer;
@@ -39,7 +40,7 @@ class ObservabilityRegistrarTest extends TestCase {
 		ObservabilityRegistrar::register(context: $context, appId: 'openregister');
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\AppHost\Observability\ManifestLoader',
 				'OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor',
 				'OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource',
@@ -48,14 +49,31 @@ class ObservabilityRegistrarTest extends TestCase {
 				'OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource',
 				'OCA\OpenRegister\AppHost\Observability\PrometheusRenderer',
 				'OCA\OpenRegister\AppHost\IMetricsProvider::openregister',
+				'OCA\OpenRegister\AppHost\IHealthCheckProvider::openregister',
 				'OCA\OpenRegister\AppHost\Observability\MetricsEngine',
 				'AppHost\Controller\GenericHealthController',
 				'AppHost\Controller\GenericMetricsController',
+				'AppHost\Controller\GenericReadinessController',
 			],
-			actual: $context->services
+			$context->services
 		);
-		$this->assertCount(expectedCount: 0, haystack: $context->listeners);
+		$this->assertCount(0, $context->listeners);
 	}//end testRegistersTheServicesInOrder()
+
+	/**
+	 * OpenRegister registers its operations dashboard widget; another app id does not.
+	 *
+	 * @return void
+	 */
+	public function testOnlyOpenRegisterRegistersTheOperationsWidget(): void {
+		$own = new RecordingRegistrationContext();
+		ObservabilityRegistrar::register(context: $own, appId: 'openregister');
+		$this->assertSame([\OCA\OpenRegister\Dashboard\OperationsDashboardWidget::class], $own->widgets);
+
+		$leaf = new RecordingRegistrationContext();
+		ObservabilityRegistrar::register(context: $leaf, appId: 'leafapp');
+		$this->assertSame([], $leaf->widgets);
+	}//end testOnlyOpenRegisterRegistersTheOperationsWidget()
 
 	/**
 	 * The health and metrics controllers are built for the app id passed in.
@@ -67,12 +85,13 @@ class ObservabilityRegistrarTest extends TestCase {
 		ObservabilityRegistrar::register(context: $context, appId: 'openregister');
 
 		$services = [
-			'OCP\IRequest' => $this->createMock(originalClassName: IRequest::class),
-			ManifestLoader::class => $this->createMock(originalClassName: ManifestLoader::class),
-			HealthCheckExecutor::class => $this->createMock(originalClassName: HealthCheckExecutor::class),
-			MetricsEngine::class => $this->createMock(originalClassName: MetricsEngine::class),
+			'OCP\IRequest' => $this->createMock(IRequest::class),
+			ManifestLoader::class => $this->createMock(ManifestLoader::class),
+			HealthCheckExecutor::class => $this->createMock(HealthCheckExecutor::class),
+			MetricsEngine::class => $this->createMock(MetricsEngine::class),
+			MetricsAccessGuard::class => $this->createMock(MetricsAccessGuard::class),
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => $services[$id]
 		);
@@ -80,11 +99,11 @@ class ObservabilityRegistrarTest extends TestCase {
 		$health  = ($context->factories['AppHost\Controller\GenericHealthController'])($container);
 		$metrics = ($context->factories['AppHost\Controller\GenericMetricsController'])($container);
 
-		$this->assertInstanceOf(expected: GenericHealthController::class, actual: $health);
-		$this->assertInstanceOf(expected: GenericMetricsController::class, actual: $metrics);
+		$this->assertInstanceOf(GenericHealthController::class, $health);
+		$this->assertInstanceOf(GenericMetricsController::class, $metrics);
 		$appName = new ReflectionProperty(class: \OCP\AppFramework\Controller::class, property: 'appName');
-		$this->assertSame(expected: 'openregister', actual: $appName->getValue(object: $health));
-		$this->assertSame(expected: 'openregister', actual: $appName->getValue(object: $metrics));
+		$this->assertSame('openregister', $appName->getValue(object: $health));
+		$this->assertSame('openregister', $appName->getValue(object: $metrics));
 	}//end testTheControllersCarryTheAppId()
 
 	/**
@@ -100,7 +119,7 @@ class ObservabilityRegistrarTest extends TestCase {
 		ObservabilityRegistrar::register(context: $context, appId: 'openregister');
 
 		$doubles   = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles, &$container, $context) {
 				if (isset($doubles[$id]) === false) {
@@ -114,11 +133,11 @@ class ObservabilityRegistrarTest extends TestCase {
 		foreach ($context->factories as $name => $factory) {
 			$service = $factory($container);
 			if (class_exists(class: $name) === true) {
-				$this->assertInstanceOf(expected: $name, actual: $service, message: $name);
+				$this->assertInstanceOf($name, $service, $name);
 				continue;
 			}
 
-			$this->assertIsObject(actual: $service, message: $name);
+			$this->assertIsObject($service, $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -137,7 +156,7 @@ class ObservabilityRegistrarTest extends TestCase {
 	private function serviceFor(string $id, array $factories, IAppContainer $container): object {
 		$class = new ReflectionClass(objectOrClass: $id);
 		if ($class->isFinal() === false) {
-			return $this->createMock(originalClassName: $id);
+			return $this->createMock($id);
 		}
 
 		if (isset($factories[$id]) === true) {

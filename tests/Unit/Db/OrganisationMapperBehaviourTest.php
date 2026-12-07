@@ -70,6 +70,12 @@ class OrganisationMapperBehaviourTest extends TestCase {
 	/** @var LoggerInterface The logger handed to the mapper. */
 	private LoggerInterface $logger;
 
+	/** @var list<array{0: string, 1: string, 2: string, 3: string}> setUserValue() calls on IConfig */
+	private array $userValueWrites = [];
+
+	/** @var Exception|null Thrown by IConfig::setUserValue() when set */
+	private ?Exception $userValueFailure = null;
+
 	private function mapper(array $rows = [], ?IDBConnection $db = null): OrganisationMapper {
 		$this->queryLog = [];
 		$this->builderCount = 0;
@@ -91,6 +97,15 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		);
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnMap([['dbtableprefix', 'oc_', 'nc_']]);
+		$config->method('setUserValue')->willReturnCallback(
+			function (string $userId, string $appName, string $key, string $value): void {
+				if ($this->userValueFailure !== null) {
+					throw $this->userValueFailure;
+				}
+
+				$this->userValueWrites[] = [$userId, $appName, $key, $value];
+			}
+		);
 		$this->logger ??= $this->createMock(LoggerInterface::class);
 
 		return new OrganisationMapper($db, $this->logger, new EntityEventPublisher(dispatcher: $dispatcher), new ConfigServices($appConfig, $config));
@@ -329,6 +344,28 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		$this->assertStringContainsString('WHERE uuid = :org_uuid', $this->preparedSql[0]);
 	}
 
+	public function testAParentChainIsReadOncePerRequestUntilAnOrganisationIsWritten(): void {
+		$this->preparedQueue = [['p1'], ['p9'], ['p2']];
+		$mapper = $this->mapper();
+		$this->assertSame(['p1'], $mapper->findParentChain('o1'));
+		$this->assertSame(['p1'], $mapper->findParentChain('o1'));
+		$this->assertSame(['p9'], $mapper->findParentChain('o9'));
+		$this->assertCount(2, $this->preparedSql);
+
+		$organisation = new Organisation();
+		$organisation->setName('New');
+		$mapper->insert($organisation);
+		$this->assertSame(['p2'], $mapper->findParentChain('o1'));
+		$this->assertCount(3, $this->preparedSql);
+	}
+
+	public function testAFailedParentChainIsNotKept(): void {
+		$this->preparedQueue = [new Exception('boom'), ['p1']];
+		$mapper = $this->mapper();
+		$this->assertSame([], $mapper->findParentChain('o1'));
+		$this->assertSame(['p1'], $mapper->findParentChain('o1'));
+	}
+
 	public function testChainsAreEmptyWhenTheQueryFails(): void {
 		$this->preparedQueue = [new Exception('boom'), new Exception('boom')];
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -461,9 +498,10 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		$this->appValues = ['defaultOrganisation' => 'dflt'];
 		$mapper = $this->mapper([[], []]);
 		$this->assertSame('dflt', $mapper->getActiveOrganisationWithFallback('alice'));
-		$this->assertContains('#3 insert(preferences)', $this->queryLog);
+		$this->assertSame([['alice', 'openregister', 'active_organisation', 'dflt']], $this->userValueWrites);
+		$this->assertNotContains('#2 insert(preferences)', $this->queryLog, 'no raw SQL on preferences');
 		$this->assertSame('dflt', $mapper->getActiveOrganisationUuidForUser('alice'));
-		$this->assertSame(3, $this->builderCount, 'the stored default is cached');
+		$this->assertSame(1, $this->builderCount, 'the stored default is cached');
 	}
 
 	public function testFallbackIsNullWithoutADefault(): void {
@@ -473,29 +511,19 @@ class OrganisationMapperBehaviourTest extends TestCase {
 
 	public function testFallbackStillReturnsTheDefaultWhenStoringItFails(): void {
 		$this->appValues = ['defaultOrganisation' => 'dflt'];
-		$db = $this->createMock(IDBConnection::class);
-		$calls = 0;
-		$db->method('getQueryBuilder')->willReturnCallback(function () use (&$calls): IQueryBuilder {
-			$calls++;
-			if ($calls === 2) {
-				throw new Exception('read only');
-			}
-
-			return $this->recordingBuilder();
-		});
+		$this->userValueFailure = new Exception('read only');
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('read only'));
-		$this->assertSame('dflt', $this->mapper([[]], $db)->getActiveOrganisationWithFallback('alice'));
+		$this->assertSame('dflt', $this->mapper([[]])->getActiveOrganisationWithFallback('alice'));
 	}
 
-	public function testSetActiveOrganisationUpdatesAnExistingPreference(): void {
-		$mapper = $this->mapper([[['userid' => 'alice']]]);
+	public function testSetActiveOrganisationWritesThroughUserConfig(): void {
+		$mapper = $this->mapper();
 		$mapper->setActiveOrganisationForUser('alice', 'o9');
-		$this->assertContains('#2 update(preferences, NULL)', $this->queryLog);
-		$this->assertContains('#2 param :p4 = o9, 2', $this->queryLog);
-		$this->assertNotContains('#3 insert(preferences)', $this->queryLog);
+		$this->assertSame([['alice', 'openregister', 'active_organisation', 'o9']], $this->userValueWrites);
+		$this->assertSame(0, $this->builderCount, 'no raw SQL on preferences');
 		$this->assertSame('o9', $mapper->getActiveOrganisationUuidForUser('alice'));
-		$this->assertSame(2, $this->builderCount);
+		$this->assertSame(0, $this->builderCount, 'the written value is memoised');
 	}
 
 	public function testEntityRbacEnforcementOnlyWhenEnabled(): void {

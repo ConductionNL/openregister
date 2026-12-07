@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -66,6 +67,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class Wave12BulkSafeguardsTest extends TestCase {
 
@@ -274,7 +276,7 @@ class Wave12BulkSafeguardsTest extends TestCase {
 		$this->permissionHandler
 			->expects($this->once())
 			->method('hasPermission')
-			->with($schema, 'create', 'alice')
+			->with(...PermissionAskArgs::with($schema, 'create', 'alice'))
 			->willReturn(false);
 
 		$result = $this->initResult(1);

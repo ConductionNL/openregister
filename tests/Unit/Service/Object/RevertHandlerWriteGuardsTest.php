@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -61,8 +62,16 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Service\Object\RevertStores
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\Object\StoredObjectUpdate
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class RevertHandlerWriteGuardsTest extends TestCase {
+	/**
+	 * The Core port that names the writing flow run, or null when the container cannot serve it.
+	 *
+	 * @var CurrentFlowRunInterface|null
+	 */
+	private ?CurrentFlowRunInterface $currentRun = null;
+
 
 	private const OBJ = 'obj-4105-0000-0000-0000-000000000001';
 
@@ -150,14 +159,15 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 */
 	private function handler(): RevertHandler {
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn (Schema $schema, string $action, ...$rest): bool => ($this->mayUpdate === true && $action === 'update' && $schema === $this->schema && in_array($this->current, $rest, true) === true)
-		);
+		));
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id) => match ($id) {
 				'userId' => 'alice',
+				CurrentFlowRunInterface::class => $this->currentRun ?? throw new \RuntimeException('no flow run port'),
 				default => throw new \RuntimeException('unexpected service ' . $id),
 			}
 		);
@@ -191,7 +201,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testRevertIsWrittenThroughTheSavePathAsARevert(): void {
 		$this->validator->method('validateObject')->willReturn($this->valid());
@@ -222,7 +232,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testARevertToATimeOrAnEntryNamesThatPoint(): void {
 		$this->validator->method('validateObject')->willReturn($this->valid());
@@ -292,7 +302,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
 	 */
 	public function testArchivedObjectRefusesRevert(): void {
 		$this->current->setArchived(['by' => 'anna', 'at' => '2026-09-12T00:00:00+00:00', 'reason' => 'closed']);
@@ -325,6 +335,25 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 
 		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
 	}//end testNoUpdatePermissionRefusesRevertBeforeTheLock()
+
+	/**
+	 * A Default Organisation row the caller reads only as shipped configuration
+	 * is not reverted, even with update permission, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testShippedConfigurationOfAnotherOrganisationIsNotReverted(): void {
+		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->current)->willReturn(true);
+
+		$this->save->expects($this->never())->method('updateObject');
+		$this->audit->expects($this->never())->method('revertObjectWith');
+		$this->events->expects($this->never())->method('dispatchTyped');
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->expectExceptionMessage('You do not have permission to revert this object');
+
+		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
+	}//end testShippedConfigurationOfAnotherOrganisationIsNotReverted()
 
 	/**
 	 * An object locked by someone else refuses a revert, names the holder, and is checked before the freeze.
@@ -360,6 +389,36 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	}//end testTheCallersOwnLockAllowsRevert()
 
 	/**
+	 * A run lock admits the revert of the run that took it: the run is read through the Core current-run port.
+	 *
+	 * @return void
+	 */
+	public function testARunLockAdmitsTheRunTheCurrentRunPortNames(): void {
+		$this->current->setLocked(['kind' => ObjectEntity::LOCK_KIND_RUN, 'runUuid' => 'run-1', 'user' => 'alice', 'expiration' => (new \DateTime('+1 hour'))->format('c')]);
+		$this->validator->method('validateObject')->willReturn($this->valid());
+		$this->currentRun = $this->createMock(CurrentFlowRunInterface::class);
+		$this->currentRun->method('currentRunUuid')->willReturn('run-1');
+
+		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
+
+		$this->assertCount(1, $this->saved);
+	}//end testARunLockAdmitsTheRunTheCurrentRunPortNames()
+
+	/**
+	 * A container that cannot serve the current-run port reads as a person writing, so a run lock refuses (fail closed).
+	 *
+	 * @return void
+	 */
+	public function testARunLockRefusesWhenNoCurrentRunCanBeRead(): void {
+		$this->current->setLocked(['kind' => ObjectEntity::LOCK_KIND_RUN, 'runUuid' => 'run-1', 'user' => 'alice', 'expiration' => (new \DateTime('+1 hour'))->format('c')]);
+		$this->save->expects($this->never())->method('updateObject');
+
+		$this->expectException(\OCA\OpenRegister\Exception\LockedException::class);
+
+		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
+	}//end testARunLockRefusesWhenNoCurrentRunCanBeRead()
+
+	/**
 	 * Restored data that the current schema no longer allows is refused before it is written.
 	 *
 	 * @return void
@@ -387,7 +446,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testAVersionWithoutANowRequiredFieldIsNotRestored(): void {
 		$this->schema->setRequired(['title', 'einddatum']);

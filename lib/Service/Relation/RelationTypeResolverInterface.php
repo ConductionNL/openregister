@@ -50,7 +50,7 @@ interface RelationTypeResolverInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function descriptors(?Schema $schema, string $language = 'nl'): array;
 }//end interface

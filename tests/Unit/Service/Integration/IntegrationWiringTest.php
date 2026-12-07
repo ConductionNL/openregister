@@ -39,7 +39,14 @@ use OCA\OpenRegister\Service\Integration\PropertyReferenceTypeValidator;
 use OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator;
 use OCA\OpenRegister\Service\Integration\Providers\TimeProvider;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
+use OCA\OpenRegister\Listener\CalendarObjectChangedListener;
+use OCA\OpenRegister\Listener\MailMessageLinksListener;
+use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Calendar\Events\CalendarObjectUpdatedEvent;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
  * @uses \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  */
 class IntegrationWiringTest extends TestCase {
 
@@ -117,6 +125,43 @@ class IntegrationWiringTest extends TestCase {
 		$this->assertNotSame([], $this->aliases);
 	}//end testEveryContractIsAliasedToItsService()
 
+	/**
+	 * The mail-sidebar link service is bound by Integrations, not by Notifications.
+	 *
+	 * @return void
+	 */
+	public function testTheMailLinkServiceIsBoundByIntegrationsOnly(): void {
+		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
+		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+	}//end testTheMailLinkServiceIsBoundByIntegrationsOnly()
+
+	/**
+	 * The CloudEvent formatter and the webhook interception cache are bound by
+	 * Integrations, the area of the webhook services that use them, not by Notifications.
+	 *
+	 * @return void
+	 */
+	public function testTheWebhookHelpersAreBoundByIntegrationsOnly(): void {
+		$helpers = [
+			\OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface::class      => \OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter::class,
+			\OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface::class => \OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache::class,
+		];
+		foreach ($helpers as $contract => $service) {
+			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+		}
+	}//end testTheWebhookHelpersAreBoundByIntegrationsOnly()
+
+	/**
+	 * The request metrics port the middleware and the object cache type on is answered by the Integrations recorder.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestMetricsPortIsAnsweredByTheRecorder(): void {
+		$this->assertSame(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class]);
+		$this->assertTrue(is_a(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, \OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class, true));
+	}//end testTheRequestMetricsPortIsAnsweredByTheRecorder()
+
 	public function testTheRegistryAndSemanticValidatorFactoriesBuildFromTheContainer(): void {
 		$this->registerAll();
 		$container = $this->createMock(ContainerInterface::class);
@@ -170,6 +215,12 @@ class IntegrationWiringTest extends TestCase {
 				return true;
 			}
 		);
+		$loader = null;
+		$registry->method('setBuiltinLoader')->willReturnCallback(
+			static function (callable $installed) use (&$loader): void {
+				$loader = $installed;
+			}
+		);
 		$logger->expects($this->once())->method('warning')->with(
 			'OpenRegister: integration provider failed to construct and was dropped from the registry: {provider} — {message}',
 			$this->callback(
@@ -180,17 +231,26 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::boot($server);
+		$this->assertSame([], $built, 'boot() constructs no provider.');
+		$this->assertIsCallable($loader);
+		$loader();
 
 		$this->assertSame(array_values($built), $added);
 		$this->assertSame(FilesProvider::class, array_key_first($built));
 		$this->assertSame(TimeProvider::class, array_key_last($built));
 		$this->assertArrayNotHasKey(NotesProvider::class, $built);
-		$this->assertCount(25, $added);
+		$this->assertCount(26, $added);
 	}//end testBootAddsEveryBuiltinProviderAndDropsOneThatFailsToConstruct()
 
 	public function testAFailingProviderIsDroppedSilentlyWithoutALogger(): void {
 		$registry = $this->createMock(IntegrationRegistry::class);
 		$registry->expects($this->never())->method('addProvider');
+		$loader = null;
+		$registry->method('setBuiltinLoader')->willReturnCallback(
+			static function (callable $installed) use (&$loader): void {
+				$loader = $installed;
+			}
+		);
 		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			static function (string $id) use ($registry): mixed {
@@ -203,7 +263,71 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::boot($server);
+		$this->assertIsCallable($loader);
+		$loader();
 	}//end testAFailingProviderIsDroppedSilentlyWithoutALogger()
+
+	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
+		$provider = $this->createMock(ObjectSourceProvider::class);
+		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
+		$server = $this->createMock(ContainerInterface::class);
+		$asked  = [];
+		$server->method('get')->willReturnCallback(
+			static function (string $id) use (&$asked, $registry, $provider): mixed {
+				$asked[] = $id;
+				return match ($id) {
+					ObjectSourceRegistry::class => $registry,
+					default => $provider,
+				};
+			}
+		);
+		$loader = null;
+		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
+			static function (callable $given) use (&$loader): void {
+				$loader = $given;
+			}
+		);
+
+		IntegrationWiring::bootObjectSources($server);
+		$this->assertSame([ObjectSourceRegistry::class], $asked, 'bootObjectSources() resolves no provider.');
+
+		$loader($registry);
+		$this->assertSame([ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], $asked);
+	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
+
+	public function testBootObjectSourcesLogsAProviderThatCannotBeResolved(): void {
+		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$registry->expects($this->never())->method('addProvider');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[ObjectSource] could not register '.OpenConnectorHttpProvider::class.': openconnector missing');
+		$server = $this->createMock(ContainerInterface::class);
+		$server->method('get')->willReturnCallback(
+			static function (string $id) use ($registry, $logger): mixed {
+				return match ($id) {
+					ObjectSourceRegistry::class => $registry,
+					LoggerInterface::class => $logger,
+					default => throw new RuntimeException('openconnector missing'),
+				};
+			}
+		);
+		$registry->method('addLoader')->willReturnCallback(
+			static function (callable $loader) use ($registry): void {
+				$loader($registry);
+			}
+		);
+
+		IntegrationWiring::bootObjectSources($server);
+	}//end testBootObjectSourcesLogsAProviderThatCannotBeResolved()
+
+	public function testBootObjectSourcesSkipsQuietlyWithoutARegistry(): void {
+		$server = $this->createMock(ContainerInterface::class);
+		$server->expects($this->once())->method('get')->with(ObjectSourceRegistry::class)
+			->willThrowException(new RuntimeException('not bound'));
+
+		IntegrationWiring::bootObjectSources($server);
+	}//end testBootObjectSourcesSkipsQuietlyWithoutARegistry()
 
 	public function testTheLeafLoaderReadsTheLeafCatalogueWhenCalled(): void {
 		$loader   = null;
@@ -230,4 +354,41 @@ class IntegrationWiringTest extends TestCase {
 
 		IntegrationWiring::bootLeafRegistry($server);
 	}//end testTheLeafLoaderIsSkippedWithoutARegistry()
+	public function testTheInboundCalendarLinkListenersAreRegistered(): void {
+		$listeners = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener, int $priority = 0) use (&$listeners): void {
+				$listeners[] = [$event, $listener, $priority];
+			}
+		);
+
+		IntegrationWiring::register($context);
+
+		$this->assertContains(
+			[CalendarObjectUpdatedEvent::class, CalendarObjectChangedListener::class, CalendarLinkListenerRegistrar::PRIORITY],
+			$listeners
+		);
+	}//end testTheInboundCalendarLinkListenersAreRegistered()
+
+	/**
+	 * Mail's message events reach the email link listener after Mail's own listeners.
+	 *
+	 * @return void
+	 */
+	public function testTheMailMessageLinkListenerIsRegisteredAfterMail(): void {
+		$listeners = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener, int $priority = 0) use (&$listeners): void {
+				$listeners[] = [$event, $listener, $priority];
+			}
+		);
+
+		IntegrationWiring::register($context);
+
+		foreach (MailMessageLinksListener::EVENTS as $event) {
+			$this->assertContains([$event, MailMessageLinksListener::class, -1], $listeners);
+		}
+	}//end testTheMailMessageLinkListenerIsRegisteredAfterMail()
 }//end class

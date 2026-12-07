@@ -100,6 +100,37 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	}//end findByEndpoint()
 
 	/**
+	 * The number of logs findByEndpoints() lists unbounded, counted in the database.
+	 *
+	 * @param int[] $endpointIds Endpoint IDs; an empty list matches nothing
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countByEndpoints(array $endpointIds): int {
+		if ($endpointIds === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->where(
+				$qb->expr()->in(
+					'endpoint_id',
+					$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
+				)
+			);
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countByEndpoints()
+
+	/**
 	 * Find logs of any of the given endpoints, newest first
 	 *
 	 * @param int[]     $endpointIds Endpoint IDs to filter logs by; an empty list matches nothing
@@ -195,7 +226,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	public function findPage(array $endpointIds, ListQuery $query): array {
 		return [
 			$this->findByEndpoints(endpointIds: $endpointIds, query: $query),
-			count($this->findByEndpoints(endpointIds: $endpointIds, query: ListQuery::unbounded())),
+			$this->countByEndpoints(endpointIds: $endpointIds),
 		];
 	}//end findPage()
 

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\FlowPublishOptions;
 use OCA\OpenRegister\AppHost\Listener\ApplicationPublishListener;
@@ -427,7 +428,7 @@ abstract class ManifestScheduleHarness extends TestCase {
 	private function flowLocator(FlowMapper $flowMapper): FlowLocator {
 		return new FlowLocator(
 			new FlowLocatorStores($flowMapper, $this->createMock(FlowTriggerMapper::class), $this->createMock(FlowVersionMapper::class)),
-			$this->createMock(ObjectOperationsInterface::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 			$this->logger
 		);
 	}
@@ -479,7 +480,8 @@ abstract class ManifestScheduleHarness extends TestCase {
 				return match ($id) {
 					\OCA\OpenRegister\Db\FlowVersionMapperInterface::class => $versions,
 					FlowTenantMembership::class => $membership,
-					'OCA\OpenRegister\Db\FlowMapper' => $flowMapper,
+					'OCA\OpenRegister\Db\FlowMapper',
+					\OCA\OpenRegister\Db\FlowMapperInterface::class => $flowMapper,
 					IUserSession::class => $this->createConfiguredMock(IUserSession::class, ['getUser' => $this->user()]),
 					default => throw new DoesNotExistException($id),
 				};

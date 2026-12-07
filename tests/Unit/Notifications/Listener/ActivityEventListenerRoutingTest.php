@@ -73,8 +73,8 @@ class ActivityEventListenerRoutingTest extends TestCase {
 	}
 
 	public function testAnObjectUpdatePublishesTheNewAndOldObject(): void {
-		$new = $this->createMock(ObjectEntity::class);
-		$old = $this->createMock(ObjectEntity::class);
+		$new = new ObjectEntity();
+		$old = new ObjectEntity();
 		$event = $this->createMock(ObjectUpdatedEvent::class);
 		$event->method('getNewObject')->willReturn($new);
 		$event->method('getOldObject')->willReturn($old);

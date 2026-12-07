@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class DraftRemovalFrameTest extends TestCase {
 
@@ -56,7 +57,7 @@ class DraftRemovalFrameTest extends TestCase {
 	 */
 	private function record(): DraftRemovalRecord {
 		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$trail->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context, ?string $actorId): AuditTrail {
 				$this->actors[] = $actorId;
 				return new AuditTrail();

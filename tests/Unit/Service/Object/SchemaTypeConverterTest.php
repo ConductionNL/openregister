@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,9 +43,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * String
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider stringCoercionProvider
-	 */
+	#[DataProvider('stringCoercionProvider')]
 	public function testStringCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'string'), $message);
 	}//end testStringCoercion()
@@ -70,9 +69,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Boolean
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider booleanCoercionProvider
-	 */
+	#[DataProvider('booleanCoercionProvider')]
 	public function testBooleanCoercion(mixed $input, bool $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'boolean'), $message);
 	}//end testBooleanCoercion()
@@ -102,9 +99,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Integer
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider integerCoercionProvider
-	 */
+	#[DataProvider('integerCoercionProvider')]
 	public function testIntegerCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'integer'), $message);
 	}//end testIntegerCoercion()
@@ -123,9 +118,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Number
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider numberCoercionProvider
-	 */
+	#[DataProvider('numberCoercionProvider')]
 	public function testNumberCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'number'), $message);
 	}//end testNumberCoercion()
@@ -144,16 +137,12 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Array / Object
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider arrayCoercionProvider
-	 */
+	#[DataProvider('arrayCoercionProvider')]
 	public function testArrayCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'array'), $message);
 	}//end testArrayCoercion()
 
-	/**
-	 * @dataProvider arrayCoercionProvider
-	 */
+	#[DataProvider('arrayCoercionProvider')]
 	public function testObjectCoercion(mixed $input, mixed $expected, string $message): void {
 		// Object schema type behaves identically to array per design and existing helper.
 		$this->assertSame($expected, $this->converter->convertValue($input, 'object'), $message);
@@ -174,9 +163,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Null
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider nullPreservationProvider
-	 */
+	#[DataProvider('nullPreservationProvider')]
 	public function testNullPreserved(string $schemaType): void {
 		$this->assertNull(
 			$this->converter->convertValue(null, $schemaType),
@@ -268,8 +255,7 @@ class SchemaTypeConverterTest extends TestCase {
 
 		$restored = $this->converter->restoreStringTypedValues(
 			['title' => 'probe', 'notes' => $decoded],
-			['title' => ['type' => 'string'], 'notes' => ['type' => 'string']],
-			['title']
+			array_diff_key(['title' => ['type' => 'string'], 'notes' => ['type' => 'string']], array_flip(['title']))
 		);
 
 		$this->assertSame($stored, $restored['notes'], 'the untouched value goes back as it was stored');
@@ -279,8 +265,7 @@ class SchemaTypeConverterTest extends TestCase {
 	public function testAnArrayTheCallerSuppliedIsLeftAloneSoValidationStillRefusesIt(): void {
 		$restored = $this->converter->restoreStringTypedValues(
 			['notes' => [['status' => 'open']]],
-			['notes' => ['type' => 'string']],
-			['notes']
+			array_diff_key(['notes' => ['type' => 'string']], array_flip(['notes']))
 		);
 
 		$this->assertIsArray(
@@ -306,11 +291,10 @@ class SchemaTypeConverterTest extends TestCase {
 
 		$restored = $this->converter->restoreStringTypedValues(
 			['title' => $decoded, 'stage' => 'won'],
-			[
+			array_diff_key([
 				'title' => ['type' => 'string', 'translatable' => true],
 				'stage' => ['type' => 'string'],
-			],
-			['stage']
+			], array_flip(['stage']))
 		);
 
 		$this->assertSame(['nl' => '[Demo] Webshop'], $restored['title']);
@@ -319,8 +303,7 @@ class SchemaTypeConverterTest extends TestCase {
 	public function testAnArrayTypedPropertyIsNeverEncoded(): void {
 		$restored = $this->converter->restoreStringTypedValues(
 			['tags' => ['a', 'b']],
-			['tags' => ['type' => 'array']],
-			[]
+			['tags' => ['type' => 'array']]
 		);
 
 		$this->assertSame(['a', 'b'], $restored['tags']);
@@ -329,8 +312,7 @@ class SchemaTypeConverterTest extends TestCase {
 	public function testAUnionOfStringAndNullIsStillStringTyped(): void {
 		$restored = $this->converter->restoreStringTypedValues(
 			['notes' => ['a' => 1]],
-			['notes' => ['type' => ['string', 'null']]],
-			[]
+			['notes' => ['type' => ['string', 'null']]]
 		);
 
 		$this->assertSame('{"a":1}', $restored['notes']);
@@ -339,8 +321,7 @@ class SchemaTypeConverterTest extends TestCase {
 	public function testAUnionThatAdmitsArrayIsLeftAlone(): void {
 		$restored = $this->converter->restoreStringTypedValues(
 			['notes' => ['a' => 1]],
-			['notes' => ['type' => ['string', 'array']]],
-			[]
+			['notes' => ['type' => ['string', 'array']]]
 		);
 
 		$this->assertSame(['a' => 1], $restored['notes'], 'the array form is valid there, so there is nothing to restore');
@@ -354,8 +335,7 @@ class SchemaTypeConverterTest extends TestCase {
 				'count' => ['type' => 'integer'],
 				'flag' => ['type' => 'boolean'],
 				'empty' => ['type' => 'string'],
-			],
-			[]
+			]
 		);
 
 		$this->assertSame(
@@ -367,8 +347,7 @@ class SchemaTypeConverterTest extends TestCase {
 	public function testAPropertyTheSchemaDoesNotDeclareIsLeftAlone(): void {
 		$restored = $this->converter->restoreStringTypedValues(
 			['stray' => ['a' => 1]],
-			['notes' => ['type' => 'string']],
-			[]
+			['notes' => ['type' => 'string']]
 		);
 
 		$this->assertSame(['a' => 1], $restored['stray'], 'no declaration, no claim about the stored shape');
@@ -380,8 +359,7 @@ class SchemaTypeConverterTest extends TestCase {
 		// property was stored as written and must stay that way.
 		$restored = $this->converter->restoreStringTypedValues(
 			['contact' => ['name' => 'A', 'history' => ['x']]],
-			['contact' => ['type' => 'object']],
-			[]
+			['contact' => ['type' => 'object']]
 		);
 
 		$this->assertSame(['name' => 'A', 'history' => ['x']], $restored['contact']);
@@ -393,8 +371,7 @@ class SchemaTypeConverterTest extends TestCase {
 		// back a different string for the same value.
 		$restored = $this->converter->restoreStringTypedValues(
 			['notes' => ['url' => 'https://example.org/a/b', 'who' => 'Renée']],
-			['notes' => ['type' => 'string']],
-			[]
+			['notes' => ['type' => 'string']]
 		);
 
 		$this->assertSame('{"url":"https://example.org/a/b","who":"Renée"}', $restored['notes']);
@@ -405,8 +382,7 @@ class SchemaTypeConverterTest extends TestCase {
 
 		$restored = $this->converter->restoreStringTypedValues(
 			['notes' => $this->converter->convertValue($stored, 'string')],
-			['notes' => ['type' => 'string']],
-			[]
+			['notes' => ['type' => 'string']]
 		);
 
 		$this->assertSame($stored, $restored['notes'], 'decode then encode is the identity for what a read handed back');

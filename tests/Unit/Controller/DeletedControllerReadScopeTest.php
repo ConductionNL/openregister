@@ -78,6 +78,14 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParams')->willReturn([]);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->auditTrails = $this->createMock(AuditTrailMapper::class);
@@ -97,7 +105,6 @@ class DeletedControllerReadScopeTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),
@@ -197,12 +204,18 @@ class DeletedControllerReadScopeTest extends TestCase {
 	 */
 	public function testNonAdminStatisticsCountOnlyTheCallersReadScope(): void {
 		$this->signIn(uid: 'burger', isAdmin: false);
-		[, $countArgs] = $this->captureScanArguments();
+		$calls = [];
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
+			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): array {
+				$calls[] = [$_rbac, $_multitenancy, array_keys($since)];
+				return ['total' => 1, 'since' => array_fill_keys(array_keys($since), 0)];
+			}
+		);
 
 		$response = $this->controller->statistics();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([true, true, null], $countArgs->args, 'The deleted count must be the caller\'s own reach, unfiltered.');
+		$this->assertSame([[true, true, ['week', 'today']]], $calls, 'One walk, in the caller\'s own reach, for the total, this week and today.');
 	}//end testNonAdminStatisticsCountOnlyTheCallersReadScope()
 
 	/**
@@ -266,13 +279,16 @@ class DeletedControllerReadScopeTest extends TestCase {
 	/**
 	 * Record the arguments the two cross-table scans are called with.
 	 *
+	 * @param int $count What the deleted count answers.
+	 *
 	 * @return array{0: \stdClass, 1: \stdClass} The list and count call arguments, filled in when called.
 	 */
-	private function captureScanArguments(): array {
+	private function captureScanArguments(int $count = 0): array {
 		$listArgs = new \stdClass();
 		$listArgs->args = null;
 		$countArgs = new \stdClass();
 		$countArgs->args = null;
+		$countArgs->calls = [];
 
 		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
 			static function (...$args) use ($listArgs): array {
@@ -281,9 +297,10 @@ class DeletedControllerReadScopeTest extends TestCase {
 			}
 		);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (...$args) use ($countArgs): int {
-				$countArgs->args = $args;
-				return 0;
+			static function (...$args) use ($countArgs, $count): int {
+				$countArgs->args    = $args;
+				$countArgs->calls[] = $args;
+				return $count;
 			}
 		);
 

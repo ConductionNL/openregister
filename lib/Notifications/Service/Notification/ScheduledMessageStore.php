@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\IDBConnection;
 /**
  * `openregister_scheduled_messages` behind the sweep.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
@@ -69,9 +69,11 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @param int $limit The most rows to return.
 	 *
-	 * @return array<int, array<string, mixed>> The rows, in the policy's shape.
+	 * @return array<int, array<string, mixed>> The rows, in the policy's shape, plus the
+	 *                                          channel and bound object the sweep's audit
+	 *                                          entries are written against.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
 	public function open(int $limit): array {
 		$qb = $this->db->getQueryBuilder();
@@ -85,7 +87,10 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 		$result = $qb->executeQuery();
 		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
-			$rows[] = self::rowOf(row: $row);
+			$rows[] = self::rowOf(row: $row) + [
+				'channel' => (string)($row['channel'] ?? ''),
+				'objectUuid' => (string)($row['object_uuid'] ?? ''),
+			];
 		}
 
 		$result->closeCursor();
@@ -101,7 +106,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return bool True when exactly this call changed the row.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
 	public function compareAndSet(array $expect, array $set): bool {
 		$qb = $this->db->getQueryBuilder();
@@ -122,7 +127,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
 	public function record(string $id, array $fields): void {
 		$qb = $this->db->getQueryBuilder();
@@ -139,7 +144,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return string The new row id.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function insert(array $message): string {
 		$now = gmdate('Y-m-d H:i:s');
@@ -177,7 +182,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function forObject(string $objectUuid, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
@@ -205,7 +210,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return array<string, mixed>|null The row, or null when there is none.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function find(string $id): ?array {
 		$qb = $this->db->getQueryBuilder();

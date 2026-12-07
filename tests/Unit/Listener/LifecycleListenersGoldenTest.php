@@ -63,6 +63,7 @@ use OCP\IL10N;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -132,6 +133,13 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * @uses \OCA\OpenRegister\Service\Rules\ConditionJudgement
  * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
  * @uses \OCA\OpenRegister\Service\Rules\RuleTraceValue
+ * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionForm
+ * @uses \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
  */
 class LifecycleListenersGoldenTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
@@ -375,9 +383,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A schema that does not declare a usable lifecycle leaves every listener idle.
-	 *
-	 * @dataProvider idleConfigurations
 	 */
+	#[DataProvider('idleConfigurations')]
 	public function testAnUndeclaredLifecycleLeavesTheEditAlone(array $configuration): void {
 		$this->schema($configuration);
 		$this->executor->expects($this->never())->method('run');
@@ -430,9 +437,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * The gate does not read a chain when the lifecycle field did not move to a text value or no transition allows it.
-	 *
-	 * @dataProvider editsTheGateSkips
 	 */
+	#[DataProvider('editsTheGateSkips')]
 	public function testEditsThatDoNotMoveTheStateAreSkipped(array $old, array $new): void {
 		$this->schema(
 			$this->chain(['transition' => 'submit', 'approvers' => [['role' => 'clerks', 'min' => 1]]])
@@ -713,9 +719,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * The highest tier at or below the amount wins, the first one on a tie; it is numbered 1.
-	 *
-	 * @dataProvider highestTierAmounts
 	 */
+	#[DataProvider('highestTierAmounts')]
 	public function testTheHighestTierAtOrBelowTheAmountIsProvisioned(int $amount, ?string $role): void {
 		$this->schema($this->chain(['transition' => 'submit', 'amountField' => 'amount', 'approvers' => $this->approvers()]));
 		$captured = [];
@@ -777,9 +782,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A create on a schema without a lifecycle block, or without a field or an initial, stays as it came.
-	 *
-	 * @dataProvider createsLeftAlone
 	 */
+	#[DataProvider('createsLeftAlone')]
 	public function testACreateWithoutADeclaredInitialIsLeftAlone(array $configuration): void {
 		$this->schema($configuration);
 		$event = new ObjectCreatingEvent(object: $this->object(['status' => 'free']));
@@ -816,9 +820,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A half reference, as a map or a token, resolves nothing and reads no reference.
-	 *
-	 * @dataProvider halfReferences
 	 */
+	#[DataProvider('halfReferences')]
 	public function testAHalfReferenceResolvesNothing(mixed $initial): void {
 		$this->schema(['x-openregister-lifecycle' => ['field' => 'status', 'initial' => $initial]]);
 		$this->references->expects($this->never())->method('resolveAll');
@@ -844,9 +847,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A reference fills the field from the related object, on the object's own register and organisation.
-	 *
-	 * @dataProvider fullReferences
 	 */
+	#[DataProvider('fullReferences')]
 	public function testAReferenceFillsTheField(mixed $initial): void {
 		$this->schema(
 			[
@@ -980,9 +982,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A state that is not non-empty text is refused before any transition is read.
-	 *
-	 * @dataProvider invalidStates
 	 */
+	#[DataProvider('invalidStates')]
 	public function testAnInvalidStateValueIsRefused(mixed $value): void {
 		$this->schema($this->lifecycle());
 		$event = $this->update(['status' => 'draft'], ['status' => $value]);
@@ -1171,9 +1172,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * An unchanged state on a self-loop, and a number that equals a declared target, run no actions and open no approval.
-	 *
-	 * @dataProvider editsThatLookLikeATransition
 	 */
+	#[DataProvider('editsThatLookLikeATransition')]
 	public function testOnlyAChangeToTextIsATransition(array $old, array $new): void {
 		$this->schema(
 			$this->lifecycle(

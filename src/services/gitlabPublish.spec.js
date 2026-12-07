@@ -3,7 +3,7 @@
  * subgroups stay in the namespace, empty optional values are left to the
  * server's defaults, and a path that names no project is refused.
  *
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

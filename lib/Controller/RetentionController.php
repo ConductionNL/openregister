@@ -30,10 +30,12 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -42,7 +44,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
@@ -61,6 +63,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class RetentionController extends Controller {
+	use HandlesExceptionsTrait;
+
 	/**
 	 * Statuses in which a destruction list can be approved or rejected.
 	 *
@@ -78,9 +82,9 @@ class RetentionController extends Controller {
 	/**
 	 * Settings handler
 	 *
-	 * @var ArchivalSettingsReaderInterface
+	 * @var ArchivalSettingsInterface
 	 */
-	private readonly ArchivalSettingsReaderInterface $settingsHandler;
+	private readonly ArchivalSettingsInterface $settingsHandler;
 
 	/**
 	 * Save object service
@@ -141,16 +145,14 @@ class RetentionController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $appName App name
 	 * @param IRequest $request Request
 	 * @param RetentionControllerServices $services The retention controller services.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		RetentionControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->retentionService = $services->domain->retentionService;
 		$this->settingsHandler = $services->domain->settingsHandler;
 		$this->saveObject = $services->domain->saveObject;
@@ -189,7 +191,7 @@ class RetentionController extends Controller {
 			$approval->userId = $this->currentUserId();
 			return $this->approveReviewable(listObject: $listObject, approval: $approval);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Destruction list approval failed');
 		}
 	}//end approveDestructionList()
 
@@ -321,7 +323,7 @@ class RetentionController extends Controller {
 
 			return $this->reject(listObject: $listObject, reason: $reason);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Destruction list rejection failed');
 		}
 	}//end rejectDestructionList()
 
@@ -422,13 +424,10 @@ class RetentionController extends Controller {
 				);
 			}
 
+			// A missing object throws DoesNotExistException from find(); handleApiException answers 404.
 			$object = $this->objectMapper->find($objectId, null, null, false, false, false);
 
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
-
-			$this->retentionService->placeHold($object, new HoldOrder($reason, $this->ownerKeyParam()));
+			$this->retentionService->placeHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
 			$this->objectMapper->update($object);
 
 			// Create audit trail.
@@ -448,7 +447,7 @@ class RetentionController extends Controller {
 				]
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Legal hold placement failed');
 		}//end try
 	}//end placeLegalHold()
 
@@ -471,13 +470,10 @@ class RetentionController extends Controller {
 				return new JSONResponse(['error' => 'Release reason is required'], 400);
 			}
 
+			// A missing object throws DoesNotExistException from find(); handleApiException answers 404.
 			$object = $this->objectMapper->find($id, null, null, false, false, false);
 
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
-
-			$this->retentionService->releaseHold($object, new HoldOrder($reason, $this->ownerKeyParam()));
+			$this->retentionService->releaseHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
 			$this->objectMapper->update($object);
 
 			// Create audit trail.
@@ -496,7 +492,7 @@ class RetentionController extends Controller {
 				]
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Legal hold release failed');
 		}//end try
 	}//end releaseLegalHold()
 
@@ -537,7 +533,7 @@ class RetentionController extends Controller {
 
 			// Queue via background job for large datasets.
 			$this->jobList->add(
-				\OCA\OpenRegister\BackgroundJob\JobHandles::BULK_LEGAL_HOLD,
+				\OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface::BULK_LEGAL_HOLD,
 				[
 					'schemaId' => $schemaId,
 					'reason' => $reason,
@@ -552,7 +548,7 @@ class RetentionController extends Controller {
 				]
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Bulk legal hold placement failed');
 		}//end try
 	}//end placeBulkLegalHold()
 

@@ -205,3 +205,118 @@ The audit cause vocabulary SHALL include `lookup`: a read the code made while se
 - **WHEN** an auditor filters the audit trail on cause `person`
 - **THEN** only the reads people made directly are returned
 - @e2e exclude {the cause filter is the existing REQ-RCN-001 filter; `lookup` is one more value in it}
+
+### Requirement: Changes to authorisation rules, API tokens and record types are on the audit trail
+
+The audit trail SHALL hold an entry for every administrator action that changes who may do what, not only for changes to records. Creating, changing or deleting a schema or a register, changing a schema's authorisation rules, and creating or revoking an API token SHALL each write one entry naming the actor, the moment, the item changed and what changed. A token value or other secret SHALL never be written to the entry.
+
+#### Scenario: A changed authorisation rule is traceable
+- **GIVEN** a schema `meldingen` whose read rule lists the group `behandelaars`
+- **WHEN** an administrator adds the group `stagiairs` to that rule
+- **THEN** the audit trail holds an entry naming the administrator, `meldingen`, and the rule before and after
+
+#### Scenario: A revoked token is traceable without its value
+- **GIVEN** an API token `koppeling-gis` owned by user `jan`
+- **WHEN** an administrator revokes it
+- **THEN** the audit trail holds an entry naming the administrator, `koppeling-gis` and `jan`
+- **AND** the entry holds no token value
+
+#### Scenario: A deleted record type is traceable
+- **GIVEN** a schema `oude-meldingen` without objects
+- **WHEN** an administrator deletes it
+- **THEN** the audit trail holds an entry naming the administrator and `oude-meldingen`
+
+### Requirement: Every audit entry names the cause of the write (REQ-RCN-001)
+
+Every audit entry SHALL carry a cause drawn from a closed vocabulary: a
+person acting directly, a scheduled job, an import, a migration, a rule, or
+a cascade from another write. The cause SHALL be derived on the server from
+the acting context and SHALL NOT be settable by a client; a cause supplied
+in a request SHALL be ignored and the attempt SHALL be recorded. Where the
+cause is a run or another write, the entry SHALL name it, so the entry
+points at the import, the job, the rule or the originating write that
+produced it. The audit read and the audit export SHALL filter on cause and
+on the named run.
+
+#### Scenario: eight hundred records changed by one load
+
+- **GIVEN** an import that updated eight hundred objects
+- **WHEN** the audit trail is filtered on cause `import` for that run
+- **THEN** the eight hundred entries are returned and no others
+
+#### Scenario: a cascade names the write that caused it
+
+- **GIVEN** a delete that cascades to five referenced objects
+- **WHEN** the audit entry of one of the five is read
+- **THEN** its cause is `cascade` and it names the originating write
+
+#### Scenario: a client cannot claim to be a migration
+
+- **GIVEN** a request carrying a cause field
+- **WHEN** the object is written
+- **THEN** the entry's cause is the one derived from the acting context
+- **AND** the attempt to supply a cause is recorded
+- @e2e exclude {request handling, covered by unit tests}
+
+#### Scenario: a create carrying a cause marks the created object only
+
+- **GIVEN** a create request carrying a cause field, with a nested object that cascades
+- **WHEN** the objects are written
+- **THEN** the audit entry of the created object records the attempt
+- **AND** the audit entry of the nested object does not
+- @e2e exclude {request handling, covered by unit tests}
+
+### Requirement: The cause survives deferred work (REQ-RCN-002)
+
+A write made by a background job on behalf of an earlier act SHALL carry the
+cause and the actor of that act, not the system. The cause SHALL travel with
+the acting context that deferred listeners already forward to their jobs.
+
+#### Scenario: a projection written overnight still names its origin
+
+- **GIVEN** a save that defers a projection to a background job
+- **WHEN** the job writes and the audit entry is read
+- **THEN** it names the original actor and the cause of the save that deferred it
+
+#### Scenario: a scheduled job with no earlier act reads as scheduled
+
+- **GIVEN** a nightly retention pass with no originating user act
+- **WHEN** its writes are audited
+- **THEN** the cause is `scheduled job` and names the job
+- @e2e exclude {background job, covered by unit tests}
+
+### Requirement: The audit trail page browses, filters and exports entries (REQ-ADS-001)
+
+OpenRegister SHALL offer an audit trail page listing entries newest first with the action, the object, the register and schema, the user and the time, paginated server-side. A sidebar SHALL filter the list by register, schema, action, user and a date range, and SHALL offer to show only entries with changes. An export action SHALL download the entries that match the current filters, in CSV, JSON, XML or TXT, through `GET /api/audit-trails/export`. Opening an entry SHALL show its full record including the changed values before and after. The page and the export SHALL return only entries the caller may read.
+
+#### Scenario: An administrator filters on one object's changes
+- **GIVEN** the audit trail page with entries for several schemas
+- **WHEN** the administrator picks schema `melding`, action update and a date range in the sidebar
+- **THEN** only update entries for `melding` in that range are listed
+- @e2e exclude {task 2.1 adds tests/e2e/ci/audit-trail-page.spec.ts}
+
+#### Scenario: The export follows the filters
+- **GIVEN** the same filters set
+- **WHEN** the administrator exports as CSV
+- **THEN** the file holds exactly the filtered entries
+- @e2e exclude {task 2.1}
+
+#### Scenario: An entry shows what changed
+- **GIVEN** an update entry where `status` went from `nieuw` to `in behandeling`
+- **WHEN** the administrator opens the entry
+- **THEN** the old and the new value of `status` are shown
+- @e2e exclude {task 2.1}
+
+### Requirement: The audit-trail list counts its total without reading the rows
+
+The total of `GET /api/audit-trails` (without a cursor) SHALL be counted by the
+database with the same filters as the listed page, without reading or hydrating
+the matching rows. The total SHALL equal the number of rows the unbounded list
+with those filters returns.
+
+#### Scenario: a long trail
+- **GIVEN** an audit trail of 4,028 rows
+- **WHEN** an administrator reads `GET /api/audit-trails?_limit=50`
+- **THEN** the answer SHALL hold 50 rows and `total` 4,028 (for the category asked)
+- **AND** no more than the 50 listed rows SHALL be read from the database
+- @e2e exclude {rows read have no screen; covered by AuditTrailCountTrailTest and the live comparison}

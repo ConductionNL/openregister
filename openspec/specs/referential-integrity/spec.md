@@ -433,6 +433,320 @@ A schema property whose values cite rows of another schema by a key property (a 
 - **WHEN** the relation index is built
 - **THEN** the relation MUST be left out and a warning logged
 
+### Requirement: An object's tree along its declared parent property can be read (REQ-OTR-001)
+
+OpenRegister SHALL return the descendants, the ancestors, or both of one object along
+the parent property its schema declares (`x-openregister-hierarchy.parent`, else
+`x-openregister-party.parentProperty`), each with its level, its parent and its name.
+The walk MUST stop at the declared `maxDepth`, at the requested depth and at the
+instance node cap, MUST never visit an object twice, and MUST say in `truncatedBy`
+which bound stopped it when more objects exist past it. A schema without a declared
+parent SHALL answer with the root alone.
+
+#### Scenario: a holding's subsidiaries by level
+
+- **GIVEN** an organisation schema declaring `x-openregister-party` with `parentProperty` `parentOrganisation`
+- **AND** a holding with two subsidiaries, one of which has a subsidiary of its own
+- **WHEN** a client reads the tree of the holding
+- **THEN** it gets four nodes with levels 0, 1, 1 and 2, each with its name and parent
+- @e2e exclude {API read, covered by ObjectTreeServiceTest with a real schema fragment}
+
+#### Scenario: a cycle in the data ends the walk
+
+- **GIVEN** three organisations whose parents form a cycle
+- **WHEN** a client reads the tree of one of them
+- **THEN** each organisation appears once and the answer returns
+- @e2e exclude {cycle guard, covered by ObjectTreeServiceTest}
+
+#### Scenario: a level wider than the node cap is not read in full
+
+- **GIVEN** a holding with fifty subsidiaries and an instance node cap of ten
+- **WHEN** a client reads the holding's tree
+- **THEN** the level is read with a row limit of at most one more than the cap still admits, never in full
+- **AND** `truncated` is true with `truncatedBy` `cap`
+- @e2e exclude {work bound, covered by ObjectTreeServiceTest}
+
+#### Scenario: a depth below the tree's height is reported
+
+- **GIVEN** the holding of the first scenario
+- **WHEN** a client reads its tree with depth 1
+- **THEN** it gets the holding and its two subsidiaries
+- **AND** `truncated` is true with `truncatedBy` `depth`
+- @e2e exclude {bound logic, covered by ObjectTreeServiceTest}
+
+### Requirement: The tree read honours the caller's read access (REQ-OTR-002)
+
+Every node of the tree SHALL pass the caller's read access. A node the caller may not
+read MUST be left out together with everything reached only through it, and the walk up
+MUST stop at the first ancestor the caller may not read. A root the caller may not read
+SHALL be answered with 404 before anything is walked.
+
+#### Scenario: a hidden subsidiary is not returned
+
+- **GIVEN** the holding of REQ-OTR-001 and a user who may read the holding, the second subsidiary and the grandchild, but not the first subsidiary
+- **WHEN** that user reads the holding's tree
+- **THEN** only the holding and the second subsidiary are returned
+- @e2e exclude {RBAC pruning, covered by ObjectTreeServiceTest; a live check is task 3.1}
+
+#### Scenario: an unreadable root is not found
+
+- **GIVEN** an organisation the user may not read
+- **WHEN** the user requests its tree
+- **THEN** the answer is 404 and no level is read
+- @e2e exclude {covered by ObjectRelationsControllerTreeTest}
+
+#### Scenario: a failing access check is an incomplete tree
+
+- **GIVEN** a holding with subsidiaries and an access check that cannot be established
+- **WHEN** a client reads the holding's tree
+- **THEN** no subsidiary is returned
+- **AND** `truncated` is true with `truncatedBy` `unreadable`, not `null`
+- @e2e exclude {fail-closed path, covered by ObjectTreeServiceTest}
+
+#### Scenario: the topmost ancestor does not name a hidden parent
+
+- **GIVEN** a subsidiary below a parent the caller may read, which is below a grandparent the caller may not
+- **WHEN** the caller reads the subsidiary's ancestors
+- **THEN** the parent is returned with `parent` null
+- @e2e exclude {RBAC pruning, covered by ObjectTreeServiceTest}
+
+### Requirement: The tree carries only what the caller may read of an object's properties (REQ-OTR-003)
+
+The `fields` a client names SHALL be read from the object as every other read of it
+renders it: a `writeOnly` property is never returned, a property whose `authorization.read`
+the caller does not satisfy is never returned, and an encrypted property is returned
+decrypted for a caller who may read it. This holds for the root and for every ancestor
+and descendant, and `fields` is a projection of that result.
+
+#### Scenario: a write-only secret is not returned by naming it
+
+- **GIVEN** a schema property `secret` with `writeOnly: true` and a property the caller's groups may not read
+- **WHEN** the caller reads the tree with both names in `fields`
+- **THEN** neither value is returned on any node
+- @e2e exclude {redaction seam, covered by ObjectTreeServiceTest}
+
+### Requirement: The tree read honours doelbinding (REQ-OTR-004)
+
+On a register or schema that asks for a declared purpose, the tree read (and the relation
+graph and its CSV) SHALL refuse a request that names none, with the same 403 body the
+object read answers, after the read check and before anything is walked.
+
+#### Scenario: a purpose-bound schema refuses an unbound tree read
+
+- **GIVEN** a schema that requires a declared purpose and a caller who may read the object
+- **WHEN** the caller reads the tree without a purpose
+- **THEN** the answer is 403 and no level is read
+- @e2e exclude {covered by ObjectRelationsControllerTreeTest}
+
+### Requirement: A reference property declares how it reads from both sides
+
+A `$ref` property MAY carry `x-openregister-relation` with `label`,
+`inverseLabel` and `symmetric`, or a `type` naming an entry of the schema's
+`x-openregister-relation-types` vocabulary. Schema validation SHALL refuse
+an `inverseLabel` on a symmetric relation and a `type` the vocabulary does
+not hold. Labels SHALL be i18n keys.
+
+#### Scenario: a symmetric relation with an inverse label is refused
+
+- **GIVEN** a property with `x-openregister-relation: {label: "duplicate of", inverseLabel: "duplicated by", symmetric: true}`
+- **WHEN** the schema is saved
+- **THEN** the save fails with HTTP 422 naming the property
+
+#### Scenario: a vocabulary key is shared by two properties
+
+- **GIVEN** a schema declaring `x-openregister-relation-types: [{key: "blocks", label: "blocks", inverseLabel: "blocked by"}]` and two properties with `type: "blocks"`
+- **WHEN** the schema is saved and read back
+- **THEN** both properties resolve to the same label pair
+- @e2e exclude {a schema read with no object in it; asserted in tests/Unit/Service/Relation/RelationTypeResolverTest.php}
+
+### Requirement: Relation rows carry the property and the label for each direction
+
+`GET .../uses` SHALL return, per row, the property name and its `label`.
+`GET .../used` SHALL return, per row, the referencing property name and its
+`inverseLabel`, falling back to the property title and to a generic
+"referenced by" when the property declares no relation.
+
+#### Scenario: the far side reads "blocked by"
+
+- **GIVEN** case A whose `blocks` property references case B, with `inverseLabel` "blocked by"
+- **WHEN** `GET .../B/used` is called
+- **THEN** the row for A carries property `blocks` and label "blocked by"
+
+#### Scenario: an unannotated reference still reads
+
+- **GIVEN** a property `owner` with a `$ref` and no relation annotation
+- **WHEN** `GET .../used` is called on the referenced object
+- **THEN** the row carries property `owner`, the property's title as label and "referenced by" as the inverse label
+- @e2e exclude {needs a second schema declaring nothing, which the e2e register does not carry; asserted in tests/Unit/Service/Relation/RelationTypeResolverTest.php and tests/Unit/Service/Object/RelationHandlerLabelsTest.php}
+
+### Requirement: A split keeps its provenance, and a relation may declare inheritance (REQ-RTI-003)
+
+Creating an object from an entry of another object SHALL record a typed
+relation to the source object and to the entry it came from. A relation
+type MAY declare which properties a new child takes from its parent at
+creation, from classification, confidentiality and responsible principal.
+Inheritance SHALL happen once, at creation, SHALL be recorded on the
+relation, and a later change to the parent SHALL NOT change the child.
+
+#### Scenario: one melding becomes two zaken, traceably
+
+- **GIVEN** an object with a timeline entry
+- **WHEN** a new object is created from that entry
+- **THEN** a typed relation names the source object and the entry
+
+#### Scenario: a sub-case starts with the parent's access triad
+
+- **GIVEN** a relation type declaring inheritance of classification, confidentiality and responsible principal
+- **WHEN** a child is created under a parent
+- **THEN** the child carries the parent's three values and the relation records that it inherited them
+
+#### Scenario: reclassifying the parent does not reclassify the child
+
+- **GIVEN** that child
+- **WHEN** the parent's classification changes
+- **THEN** the child's classification is unchanged
+
+### Requirement: An external address and a reference in prose are relation rows (REQ-RTI-004)
+
+A web address outside the product MAY be a relation target, carrying a
+title and a type, and SHALL appear wherever relations appear. A reference
+recorded from text on an object SHALL create a typed relation row on both
+sides, and removing the text SHALL remove the row.
+
+#### Scenario: a link to another system is part of the record
+
+- **GIVEN** an external address added as a relation with a title and a type
+- **WHEN** the object's relations are read
+- **THEN** it is listed like any other relation
+
+#### Scenario: the graph follows from the prose
+
+- **GIVEN** a declared reference pattern and a note naming another object
+- **WHEN** the note is saved
+- **THEN** both objects hold a typed relation, and deleting the text removes it
+- @e2e exclude {the pattern resolution that turns a note into a reference is owned by timeline-entries-are-records; this change owns the row, driven over HTTP in tests/newman/openregister-relation-types.postman_collection.json and asserted in tests/Unit/Service/Relation/ObjectRelationServiceTest.php}
+
+### Requirement: The relation graph is readable and exportable within a bounded depth (REQ-RTI-005)
+
+The system SHALL answer, for a root object and a requested depth within an
+administered maximum, the objects reachable along relations, with the
+relation type and direction on each edge. The answer SHALL say whether it
+was truncated by the depth or by a result cap, and SHALL be exportable.
+
+#### Scenario: what is this case linked to
+
+- **GIVEN** an object with relations two steps deep
+- **WHEN** the graph is requested at depth two
+- **THEN** the objects and the typed, directed edges between them are returned
+
+#### Scenario: a truncated graph says so
+
+- **GIVEN** a request at a depth above the administered maximum
+- **WHEN** it runs
+- **THEN** the answer is bounded at the maximum and is marked truncated
+
+### Requirement: The relations of a record answer who else is affected (REQ-RTE-001)
+
+The system SHALL answer, for a root object, the objects and the parties
+reachable along the relation types the caller names, within the administered
+depth. Each entry SHALL carry the path that reached it, the relation type of
+each edge and its direction. The answer SHALL be evaluated for the calling
+principal, SHALL never include a record the caller may not read, and SHALL
+report truncation by depth or by cap exactly as the graph read does.
+
+#### Scenario: who else hears about this decision
+
+- **GIVEN** a case referencing two objects, each referencing a party, within the administered depth
+- **WHEN** the affected set is read for the relation types that carry an interest
+- **THEN** both objects and both parties are returned, each with the path that reached it
+
+#### Scenario: a record the caller may not read is absent
+
+- **GIVEN** a reachable object the caller has no read access to
+- **WHEN** the affected set is read
+- **THEN** that object is not in the answer
+- @e2e exclude {access evaluation, covered by unit tests}
+
+#### Scenario: a truncated answer says so
+
+- **GIVEN** a graph deeper than the administered maximum
+- **WHEN** the affected set is read
+- **THEN** the answer is bounded and marked truncated
+- @e2e exclude {traversal bound, covered by unit tests}
+
+### Requirement: A branch of the walk is pruned, and the prune is reported (REQ-RTE-002)
+
+The affected-set read SHALL accept relation types to exclude, and SHALL NOT
+traverse past an excluded edge. The answer SHALL list what was excluded: the
+relation type, and the node the walk stopped at. An excluded branch SHALL
+NOT be silently omitted.
+
+#### Scenario: the archive branch is not notified
+
+- **GIVEN** a root whose relations include an archival reference reaching forty objects
+- **WHEN** the affected set is read excluding that relation type
+- **THEN** none of the forty is in the answer
+- **AND** the exclusion is reported naming the relation type and the node it stopped at
+
+#### Scenario: nothing excluded behaves as the unpruned walk
+
+- **GIVEN** the same root and no exclusions
+- **WHEN** the affected set is read
+- **THEN** the answer equals the unpruned walk and reports no exclusions
+
+### Requirement: Two parties hold a typed, reciprocal relationship for a period (REQ-RTE-003)
+
+A relationship between two parties SHALL be its own record, naming both
+parties, a relationship type, and the period it runs. A relationship type
+SHALL declare the party kind permitted at each end, a label and a reciprocal
+label, drawn from the same vocabulary a record relation uses. A relationship
+whose ends do not match the declared kinds SHALL be refused with HTTP 422
+naming the end, and a party SHALL NOT hold a relationship to itself. Reading
+a party SHALL return its relationships with the label for the direction it
+is read from.
+
+#### Scenario: a guardian and a ward are one fact read two ways
+
+- **GIVEN** a relationship type `guardian of` with reciprocal label `in guardianship of` and two person parties
+- **WHEN** the relationship is created and each party is read
+- **THEN** the first reads `guardian of` the second and the second reads `in guardianship of` the first
+
+#### Scenario: an organisation cannot be somebody's guardian
+
+- **GIVEN** a relationship type declaring person at both ends
+- **WHEN** a relationship is created with an organisation at one end
+- **THEN** it is refused with HTTP 422 naming that end
+- @e2e exclude {validator, covered by unit tests}
+
+#### Scenario: an ended relationship stops being current
+
+- **GIVEN** a relationship whose period has passed
+- **WHEN** the party's current relationships are read
+- **THEN** it is not among them and is still readable as history
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+### Requirement: Incoming references are found on every supported database
+
+The system MUST find an object's incoming references (`_relations_contains`, the reverse view
+`referenced-by`, `usedBy`) on PostgreSQL and on MySQL/MariaDB alike, and MUST match a relation
+stored as a reference URL that ends in the object's uuid.
+
+#### Scenario: The magic tables are listed on MySQL/MariaDB
+- **GIVEN** an instance on MySQL or MariaDB with magic tables `oc_openregister_table_<register>_<schema>`
+- **WHEN** `getExistingRegisterSchemaTables()` runs
+- **THEN** it MUST read `information_schema.tables` limited to the connection's own database
+- **AND** MUST return every magic table, not an empty list
+
+#### Scenario: A relation stored as an object URL is found
+- **GIVEN** a record whose `_relations` holds `https://host/index.php/apps/openregister/api/objects/5/12/<uuid>`
+- **WHEN** a search runs with `_relations_contains=<uuid>`
+- **THEN** the record MUST be returned, on PostgreSQL and on MySQL/MariaDB
+
+#### Scenario: A uuid is not read as a pattern
+- **GIVEN** a `_relations_contains` value holding `%` or `_`
+- **WHEN** the URL-suffix match is built
+- **THEN** those characters MUST be escaped, so they match only themselves
+
 ## Current Implementation Status
 
 **Substantially implemented.** Core referential integrity logic exists:

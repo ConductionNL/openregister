@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -72,11 +73,12 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->assertContains('xlsx', $result['enabledFileTypes']);
 		$this->assertCount(11, $result['enabledFileTypes']);
 		$this->assertFalse($result['ocrEnabled']);
-		$this->assertSame(100, $result['maxFileSizeMB']);
+		$this->assertSame(['maxBytes' => 104857600], $result['textExtraction']);
+		$this->assertArrayNotHasKey('maxFileSizeMB', $result);
 		$this->assertSame('objects', $result['extractionScope']);
 		$this->assertSame('llphant', $result['textExtractor']);
 		$this->assertSame('background', $result['extractionMode']);
-		$this->assertSame(100, $result['maxFileSize']);
+		$this->assertArrayNotHasKey('maxFileSize', $result);
 		$this->assertSame(10, $result['batchSize']);
 		$this->assertSame('', $result['dolphinApiEndpoint']);
 		$this->assertSame('', $result['dolphinApiKey']);
@@ -118,7 +120,8 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->assertSame(100, $result['chunkOverlap']);
 		$this->assertCount(2, $result['enabledFileTypes']);
 		$this->assertTrue($result['ocrEnabled']);
-		$this->assertSame(50, $result['maxFileSizeMB']);
+		$this->assertSame(['maxBytes' => 52428800], $result['textExtraction']);
+		$this->assertArrayNotHasKey('maxFileSizeMB', $result);
 	}
 
 	/**
@@ -154,11 +157,10 @@ class FileSettingsHandlerTest extends TestCase {
 			'chunkOverlap' => 50,
 			'enabledFileTypes' => ['txt', 'pdf'],
 			'ocrEnabled' => true,
-			'maxFileSizeMB' => 50,
+			'textExtraction' => ['maxBytes' => 52428800],
 			'extractionScope' => 'all',
 			'textExtractor' => 'dolphin',
 			'extractionMode' => 'immediate',
-			'maxFileSize' => 200,
 			'batchSize' => 20,
 			'dolphinApiEndpoint' => 'http://dolphin:8080',
 			'dolphinApiKey' => 'dk-123',
@@ -177,11 +179,10 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->assertSame(50, $result['chunkOverlap']);
 		$this->assertCount(2, $result['enabledFileTypes']);
 		$this->assertTrue($result['ocrEnabled']);
-		$this->assertSame(50, $result['maxFileSizeMB']);
+		$this->assertSame(['maxBytes' => 52428800], $result['textExtraction']);
 		$this->assertSame('all', $result['extractionScope']);
 		$this->assertSame('dolphin', $result['textExtractor']);
 		$this->assertSame('immediate', $result['extractionMode']);
-		$this->assertSame(200, $result['maxFileSize']);
 		$this->assertSame(20, $result['batchSize']);
 		$this->assertSame('http://dolphin:8080', $result['dolphinApiEndpoint']);
 		$this->assertSame('dk-123', $result['dolphinApiKey']);
@@ -209,11 +210,12 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->assertSame(200, $result['chunkOverlap']);
 		$this->assertCount(11, $result['enabledFileTypes']);
 		$this->assertFalse($result['ocrEnabled']);
-		$this->assertSame(100, $result['maxFileSizeMB']);
+		$this->assertSame(['maxBytes' => 104857600], $result['textExtraction']);
+		$this->assertArrayNotHasKey('maxFileSizeMB', $result);
 		$this->assertSame('objects', $result['extractionScope']);
 		$this->assertSame('llphant', $result['textExtractor']);
 		$this->assertSame('background', $result['extractionMode']);
-		$this->assertSame(100, $result['maxFileSize']);
+		$this->assertArrayNotHasKey('maxFileSize', $result);
 		$this->assertSame(10, $result['batchSize']);
 		$this->assertSame('', $result['dolphinApiEndpoint']);
 		$this->assertSame('', $result['dolphinApiKey']);
@@ -251,11 +253,11 @@ class FileSettingsHandlerTest extends TestCase {
 	 * not empty; an unbounded one let a single tick attempt
 	 * MAX_PENDING_WINDOWS x batchSize files.
 	 *
-	 * @dataProvider provideBatchSizes
 	 *
 	 * @param mixed $given    The value as supplied by the caller.
 	 * @param int   $expected The value that must be stored.
 	 */
+	#[DataProvider('provideBatchSizes')]
 	public function testBatchSizeIsBoundedOnWrite(mixed $given, int $expected): void {
 		$result = $this->handler->updateFileSettingsOnly(['batchSize' => $given]);
 
@@ -268,11 +270,11 @@ class FileSettingsHandlerTest extends TestCase {
 	 * the cron job hands it straight to extractPendingFiles() with nothing in
 	 * between — so a bound that only guards the write path leaves them exposed.
 	 *
-	 * @dataProvider provideBatchSizes
 	 *
 	 * @param mixed $given    The value already stored in appconfig.
 	 * @param int   $expected The value that must come back out.
 	 */
+	#[DataProvider('provideBatchSizes')]
 	public function testBatchSizeIsBoundedOnRead(mixed $given, int $expected): void {
 		$this->appConfig->method('getValueString')
 			->willReturn(json_encode(['batchSize' => $given]));
@@ -352,7 +354,7 @@ class FileSettingsHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
 	 */
 	public function testTheReviewDefaultIsKeptAndChecked(): void {
 		$stored = '';
@@ -386,5 +388,54 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('decidr');
 		$this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decidr']]);
+	}
+
+	/**
+	 * A save that names only some keys keeps the stored value of every other
+	 * key. A save of the anonymisation block alone used to put entity
+	 * recognition back to off, so every later anonymise call answered
+	 * detection_disabled.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
+	 *
+	 * @return void
+	 */
+	public function testAPartialSaveKeepsTheStoredValueOfEveryOtherKey(): void {
+		$stored = '';
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored): bool {
+				if ($key === 'fileManagement') {
+					$stored = $value;
+				}
+
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				if ($key === 'fileManagement') {
+					return $stored;
+				}
+
+				return $default;
+			}
+		);
+
+		$this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => true, 'entityRecognitionMethod' => 'regex', 'chunkSize' => 500]);
+
+		$result = $this->handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.6]]);
+		$this->assertTrue($result['entityRecognitionEnabled']);
+		$this->assertSame('regex', $result['entityRecognitionMethod']);
+		$this->assertSame(500, $result['chunkSize']);
+		$this->assertSame(0.6, $result['anonymisation']['confidenceThreshold']);
+
+		$read = $this->handler->getFileSettingsOnly();
+		$this->assertTrue($read['entityRecognitionEnabled']);
+		$this->assertSame('regex', $read['entityRecognitionMethod']);
+
+		// A key the save names is taken as sent; null still means the default.
+		$this->assertFalse($this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
+		$this->assertSame('auto', $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
+		$this->assertSame(500, $this->handler->getFileSettingsOnly()['chunkSize']);
 	}
 }

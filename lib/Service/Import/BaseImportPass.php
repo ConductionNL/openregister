@@ -1,0 +1,185 @@
+<?php
+
+/**
+ * BaseImportPass: a whole-base import in progress, and the rows it writes per table.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Import
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Import;
+
+use OCP\IUser;
+
+/**
+ * The base, the confirmed proposal, where it was written, and which object
+ * each source row became so far. Turns a table's rows into import rows keyed
+ * by property, with every link written as the uuid of its target's object.
+ *
+ * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ */
+final class BaseImportPass {
+
+	/**
+	 * Object uuid by table and source row id.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private array $uuids = [];
+
+	/**
+	 * The tables whose first pass left a link out, by name.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $pendingLinks = [];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param BaseSet              $set        The base.
+	 * @param array<string, mixed> $proposal   The confirmed proposal.
+	 * @param int                  $registerId The register written.
+	 * @param array<string, int>   $schemaIds  The schema written per table.
+	 * @param string               $policy     The conflict policy.
+	 * @param IUser|null           $user       The actor.
+	 */
+	public function __construct(
+		public readonly BaseSet $set,
+		public readonly array $proposal,
+		public readonly int $registerId,
+		public readonly array $schemaIds,
+		public readonly string $policy,
+		public readonly ?IUser $user,
+	) {
+	}//end __construct()
+
+	/**
+	 * Remember which object a source row became.
+	 *
+	 * @param string $table The table.
+	 * @param string $rowId The source row id.
+	 * @param string $uuid  The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function remember(string $table, string $rowId, string $uuid): void {
+		$this->uuids[$table][$rowId] = $uuid;
+	}//end remember()
+
+	/**
+	 * The uuid a row of a table was imported as, or null when it was not.
+	 *
+	 * @param string $table The source table.
+	 * @param string $rowId The source row id.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	public function uuidOf(string $table, string $rowId): ?string {
+		return ($this->uuids[$table][$rowId] ?? null);
+	}//end uuidOf()
+
+	/**
+	 * The tables that need a second pass for the links their first pass left out.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function pendingLinks(): array {
+		return array_map('strval', array_keys($this->pendingLinks));
+	}//end pendingLinks()
+
+	/**
+	 * A table's rows as import rows.
+	 *
+	 * A link into a table not written yet, or into the table itself, is left
+	 * out unless `$withDeferred`; a link to a row that became no object is dropped.
+	 *
+	 * @param string $table        The table.
+	 * @param bool   $withDeferred Whether this is the pass after every table is written.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function rowsOf(string $table, bool $withDeferred): array {
+		$source = $this->set->table(name: $table);
+		if ($source === null) {
+			return [];
+		}
+
+		$names = (array) ($this->proposal['schemas'][$table]['columns'] ?? []);
+		$rows  = [];
+		foreach ($source->rows as $rowId => $values) {
+			$row = [BaseImportRun::SOURCE_ID => (string) $rowId];
+			foreach ($source->columns as $column) {
+				$property = (string) ($names[$column->name] ?? $column->name);
+				$value    = ($values[$column->name] ?? null);
+				if ($column->type === BaseColumn::TYPE_FILE) {
+					$row[$property] = BaseAttachments::names(cell: $value);
+					continue;
+				}
+
+				if ($column->isLink() === false) {
+					$row[$property] = $value;
+					continue;
+				}
+
+				$target = (string) $column->linkTable;
+				if ($withDeferred === false && (isset($this->uuids[$target]) === false || $target === $table)) {
+					$this->pendingLinks[$table] = true;
+					continue;
+				}
+
+				$row[$property] = $this->linked(target: $target, ids: (array) $value, multiple: $column->multiple);
+			}
+
+			$rows[] = $row;
+		}//end foreach
+
+		return $rows;
+	}//end rowsOf()
+
+	/**
+	 * The uuids a link cell's source ids became; one, or null, for a single link.
+	 *
+	 * @param string            $target   The linked table.
+	 * @param array<int, mixed> $ids      The source row ids.
+	 * @param bool              $multiple Whether the link holds several rows.
+	 *
+	 * @return list<string>|string|null
+	 */
+	private function linked(string $target, array $ids, bool $multiple): array|string|null {
+		$uuids = [];
+		foreach ($ids as $id) {
+			$uuid = ($this->uuids[$target][(string) $id] ?? null);
+			if ($uuid !== null) {
+				$uuids[] = $uuid;
+			}
+		}
+
+		if ($multiple === true) {
+			return $uuids;
+		}
+
+		return ($uuids[0] ?? null);
+	}//end linked()
+}//end class

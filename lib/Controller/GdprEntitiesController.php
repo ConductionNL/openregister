@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
@@ -44,6 +45,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * GdprEntitiesController handles GDPR entity management operations
@@ -125,16 +127,14 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * GdprEntitiesController constructor
 	 *
-	 * @param string $appName Application name
 	 * @param IRequest $request HTTP request object
 	 * @param GdprEntitiesControllerServices $services The gdpr entities controller services.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		GdprEntitiesControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->entityMapper = $services->mappers->entityMapper;
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 		$this->db = $services->platform->db;
@@ -474,7 +474,7 @@ class GdprEntitiesController extends Controller {
 		$entity = $this->entityMapper->find($id);
 
 		if ($this->isOutsideCallerOrganisations(entity: $entity) === true) {
-			throw new \OCP\AppFramework\Db\DoesNotExistException('Entity not found');
+			throw new DoesNotExistException('Entity not found');
 		}
 
 		return $entity;

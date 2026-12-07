@@ -273,7 +273,7 @@ class ExportProfile extends Entity implements JsonSerializable {
 	 *
 	 * @return int|null Seconds, or null when the profile keeps its files.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	public function getRetentionSeconds(): ?int {
 		if ($this->retentionDays === null) {

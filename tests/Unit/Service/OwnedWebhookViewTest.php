@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -37,7 +38,6 @@ use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
@@ -106,7 +106,7 @@ final class OwnedWebhookViewTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($uid === 'piet' ? $owner : null));
 
-		$auth = $this->createMock(OpenRegisterActionAuthService::class);
+		$auth = $this->createMock(ActionCheckInterface::class);
 		$auth->method('can')->willReturnCallback(
 			static function (IUser $user, string $action) use ($mayOwn, $matrixUp): bool {
 				if ($matrixUp === false) {
@@ -245,6 +245,16 @@ final class OwnedWebhookViewTest extends TestCase {
 		self::assertNull($this->view(owner: $this->piet())->view(webhook: self::hook(), event: new WebhookEvent(name: ObjectCreatedEvent::class, payload: ['action' => 'create'])));
 		self::assertSame([], $this->disabled, 'An unreadable object does not disable the webhook.');
 	}//end testAnObjectTheOwnerCannotReadIsNotDelivered()
+
+	/**
+	 * holdsTheRight asks the action matrix for the webhook-ownership right, and answers what it says.
+	 *
+	 * @return void
+	 */
+	public function testHoldsTheRightAsksForTheOwnershipRight(): void {
+		self::assertTrue($this->view(owner: $this->piet())->holdsTheRight(user: $this->piet()));
+		self::assertFalse($this->view(owner: $this->piet(), mayOwn: false)->holdsTheRight(user: $this->piet()));
+	}//end testHoldsTheRightAsksForTheOwnershipRight()
 
 	public function testAnotherEventIsNotDelivered(): void {
 		self::assertNull($this->view(owner: $this->piet())->view(webhook: self::hook(), event: new WebhookEvent(name: RegisterCreatedEvent::class, payload: ['register' => []])));
@@ -395,7 +405,7 @@ final class OwnedWebhookViewTest extends TestCase {
 
 		$view = new OwnedWebhookView(
 			users: $users,
-			actionAuth: $this->createMock(OpenRegisterActionAuthService::class),
+			actionAuth: $this->createMock(ActionCheckInterface::class),
 			webhooks: $webhooks,
 			container: $container,
 			logger: $logger

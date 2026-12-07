@@ -5,7 +5,7 @@ exports[`RegistersIndex.warmupNamesCache answers bare 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -31,7 +31,7 @@ exports[`RegistersIndex.warmupNamesCache answers grew 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -57,7 +57,7 @@ exports[`RegistersIndex.warmupNamesCache answers newOnly 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -83,7 +83,7 @@ exports[`RegistersIndex.warmupNamesCache answers noData 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -109,7 +109,7 @@ exports[`RegistersIndex.warmupNamesCache answers notSuccess 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -135,7 +135,7 @@ exports[`RegistersIndex.warmupNamesCache answers oldOnly 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -161,7 +161,7 @@ exports[`RegistersIndex.warmupNamesCache answers same 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -187,7 +187,7 @@ exports[`RegistersIndex.warmupNamesCache answers shrunk 1`] = `
   "error": [],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -217,7 +217,7 @@ exports[`RegistersIndex.warmupNamesCache fails with emptyServerMessage 1`] = `
   ],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -244,7 +244,7 @@ exports[`RegistersIndex.warmupNamesCache fails with nothing 1`] = `
   ],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -271,7 +271,7 @@ exports[`RegistersIndex.warmupNamesCache fails with plainMessage 1`] = `
   ],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -298,7 +298,7 @@ exports[`RegistersIndex.warmupNamesCache fails with responseWithoutData 1`] = `
   ],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {
@@ -325,7 +325,7 @@ exports[`RegistersIndex.warmupNamesCache fails with serverMessage 1`] = `
   ],
   "post": [
     [
-      "http://localhost/index.php/apps/openregister/api/settings/cache/warmup-names",
+      "http://localhost/index.php/apps/openregister/api/v1/settings/cache/warmup-names",
       {},
       {
         "headers": {

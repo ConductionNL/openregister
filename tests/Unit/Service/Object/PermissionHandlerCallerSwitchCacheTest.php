@@ -9,12 +9,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -52,6 +53,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\AppPrincipalContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerCallerSwitchCacheTest extends TestCase {
 
@@ -85,9 +91,9 @@ class PermissionHandlerCallerSwitchCacheTest extends TestCase {
 		$schema->setId(5);
 		$schema->setAuthorization(['read' => ['editors']]);
 
-		$this->assertTrue($handler->hasPermission(schema: $schema, action: 'read'));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read')));
 
 		$current = null;
-		$this->assertFalse($handler->hasPermission(schema: $schema, action: 'read'));
+		$this->assertFalse($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read')));
 	}//end testANullUserIsAnsweredForWhoeverTheSessionHoldsNow()
 }//end class

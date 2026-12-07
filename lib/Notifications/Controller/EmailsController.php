@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use Exception;
 use OCA\OpenRegister\Controller\Trait\ChecksObjectUpdateRight;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices;
 use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -64,13 +64,6 @@ class EmailsController extends Controller {
 	 * @var ObjectOperationsInterface
 	 */
 	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * User session.
-	 *
-	 * @var \OCP\IUserSession
-	 */
-	private readonly \OCP\IUserSession $userSession;
 
 	/**
 	 * Logger.
@@ -112,13 +105,12 @@ class EmailsController extends Controller {
 		IRequest $request,
 		EmailsControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->emailService = $services->domain->emailService;
 		$this->emailLinkService = $services->domain->emailLinkService;
 		$this->objectService = $services->objectAccess->objectService;
 		$this->permissions = $services->objectAccess->permissions;
-		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
 		$this->replyThreads = $services->replyThreads;
 	}//end __construct()
@@ -484,7 +476,7 @@ class EmailsController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: ReplyThreadService keeps only objects the
 	 *   caller can read through ObjectService::find() with RBAC and multitenancy on.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(): JSONResponse {
 		if ($this->replyThreads === null) {

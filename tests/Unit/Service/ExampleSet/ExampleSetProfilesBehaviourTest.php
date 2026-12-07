@@ -241,6 +241,28 @@ class ExampleSetProfilesBehaviourTest extends TestCase {
 	}//end testAbsenceAndStatusAreWritten()
 
 	/**
+	 * A status that carries its stamp is written with that stamp, so Nextcloud does not take it for stale presence.
+	 *
+	 * @return void
+	 */
+	public function testAStampedStatusIsWrittenWithItsStamp(): void {
+		$this->user(uid: 'anna');
+
+		$this->subject()->apply(
+			uid: 'anna',
+			profile: ['status' => ['status' => 'online', 'message' => 'Aanwezig', 'icon' => '', 'stampedAt' => 1796428800]] + self::EMPTY
+		);
+
+		$this->assertSame(
+			expected: [
+				['setStatus', 'anna', 'online', 1796428800, true],
+				['setCustomMessage', 'anna', null, 'Aanwezig', null],
+			],
+			actual: $this->calls
+		);
+	}//end testAStampedStatusIsWrittenWithItsStamp()
+
+	/**
 	 * A status without a message sets no custom message, and one without an icon sets a null icon.
 	 *
 	 * @return void

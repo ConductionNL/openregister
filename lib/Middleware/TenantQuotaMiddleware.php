@@ -59,14 +59,12 @@ class TenantQuotaMiddleware extends Middleware {
 	];
 
 	/**
-	 * Environment-based bandwidth quota multipliers.
+	 * The organisation the JSON answer afterController() saw counts against,
+	 * until beforeOutput() measures its rendered body.
+	 *
+	 * @var string|null
 	 */
-	private const ENV_BANDWIDTH_MULTIPLIER = [
-		TenantLifecycleServiceInterface::ENV_DEVELOPMENT => 5,
-		TenantLifecycleServiceInterface::ENV_TEST => 3,
-		TenantLifecycleServiceInterface::ENV_ACCEPTANCE => 2,
-		TenantLifecycleServiceInterface::ENV_PRODUCTION => 1,
-	];
+	private ?string $bandwidthOrg = null;
 
 	/**
 	 * Constructor
@@ -100,7 +98,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCP\AppFramework\Http\TenantQuotaExceededException
+	 * @throws TenantQuotaExceededException
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
@@ -139,27 +137,40 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function afterController(string|Controller $controller, string $methodName, Response $response): Response {
-		$this->trackResponseBandwidth(response: $response);
+		// The body is measured in beforeOutput(), once Nextcloud has rendered it:
+		// encoding the data here as well cost a second json_encode of every
+		// JSON answer (16 ms for a 2.6 MB register list).
+		$this->bandwidthOrg = null;
+		if ($response instanceof JSONResponse === true) {
+			$this->bandwidthOrg = $this->loadOrganisation(where: ' in afterController')?->getUuid();
+		}
+
 		return $response;
 	}//end afterController()
 
 	/**
-	 * Add the size of a response to the bandwidth of the active organisation, when there is one.
+	 * Add the size of the rendered JSON body to the bandwidth of the active organisation.
 	 *
-	 * @param Response $response The response
+	 * @param string|Controller $controller The controller
+	 * @param string            $methodName The method
+	 * @param string            $output     The body Nextcloud rendered
 	 *
-	 * @return void
+	 * @return string The body, unchanged
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
-	private function trackResponseBandwidth(Response $response): void {
-		$orgUuid = $this->loadOrganisation(where: ' in afterController')?->getUuid();
-		if ($orgUuid === null) {
-			return;
+	public function beforeOutput(string|Controller $controller, string $methodName, string $output): string {
+		$orgUuid = $this->bandwidthOrg;
+		$this->bandwidthOrg = null;
+		if ($orgUuid !== null) {
+			$this->trackBandwidth(orgUuid: $orgUuid, contentLength: strlen($output));
 		}
 
-		$this->trackBandwidth(orgUuid: $orgUuid, contentLength: $this->contentLength(response: $response));
-	}//end trackResponseBandwidth()
+		return $output;
+	}//end beforeOutput()
 
 	/**
 	 * Handle exceptions thrown during quota/status checks.
@@ -335,28 +346,6 @@ class TenantQuotaMiddleware extends Middleware {
 
 		$this->bumpCounter(key: $this->hourKey(prefix: 'or_bw', orgUuid: $orgUuid), amount: $contentLength);
 	}//end trackBandwidth()
-
-	/**
-	 * The size of a response's body: the encoded JSON data, 0 for anything else.
-	 *
-	 * @param Response $response The response
-	 *
-	 * @return int The content length in bytes
-	 *
-	 * @spec openspec/specs/tenant-quotas/spec.md
-	 */
-	private function contentLength(Response $response): int {
-		if ($response instanceof JSONResponse === false) {
-			return 0;
-		}
-
-		$encoded = json_encode($response->getData());
-		if ($encoded === false) {
-			return 0;
-		}
-
-		return strlen($encoded);
-	}//end contentLength()
 
 	/**
 	 * The response for a refused organisation status.

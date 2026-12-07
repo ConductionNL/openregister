@@ -18,7 +18,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Timeline;
+namespace OCA\OpenRegister\Tests\Unit\Service\Timeline;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry;
@@ -255,7 +255,7 @@ class TimelineEntryGoldenTest extends TestCase {
 
 	private function writeService(TimelineEntryService $entries, ?callable $failing = null): TimelineWriteService {
 		$notes = $this->createMock(NoteService::class);
-		$notes->method('createNote')->willReturnCallback(
+		$notes->method('createEntryNote')->willReturnCallback(
 			function (NoteDraft $draft): array {
 				$this->log[] = 'note '.json_encode([$draft->objectUuid, $draft->message, $draft->visibility]);
 				return ['id' => 41];

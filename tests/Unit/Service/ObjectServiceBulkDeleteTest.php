@@ -44,6 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -55,18 +56,31 @@ use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
+use OCA\OpenRegister\Service\Object\CascadingHandler;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
+use OCA\OpenRegister\Service\Object\MergeHandler;
+use OCA\OpenRegister\Service\Object\MigrationHandler;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IUserManager;
 
 /**
  * Locks the accounting and the archival refusal of the bulk delete loop.
  */
 class ObjectServiceBulkDeleteTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * The archival retention annotation a schema carries to become immutable.
@@ -177,8 +191,17 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$this->inject('objectMapper', $objectMapper);
 		$this->inject('schemaMapper', $schemaMapper);
 		$this->inject('registerMapper', $registerMapper);
-		$this->inject('deleteHandler', $this->deleteHandler);
-		$this->inject('cacheHandler', $this->createMock(CacheHandler::class));
+		$this->inject('removal', new ObjectRemovalServices(
+			deleteHandler: $this->deleteHandler,
+			cascadingHandler: $this->createMock(originalClassName: CascadingHandler::class),
+			mergeHandler: $this->createMock(originalClassName: MergeHandler::class),
+			migrationHandler: $this->createMock(originalClassName: MigrationHandler::class)
+		));
+		$this->inject('storage', new ObjectStorageServices(
+			fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
+			cacheHandler: $this->createMock(CacheHandler::class),
+			objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+		));
 		$this->inject('logger', $this->createMock(LoggerInterface::class));
 	}//end buildService()
 
@@ -343,7 +366,7 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$this->schemas[13]->setAppendOnly(true);
 		$draft->setStatus('draft');
 		$this->buildService([$draft]);
-		$this->inject('userSession', $this->createMock(IUserSession::class));
+		$this->inject('caller', new ObjectCallerServices(userSession: $this->createMock(IUserSession::class), userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
 
@@ -358,9 +381,8 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 	 * @param string $status The stored archiefstatus.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider transferredStatuses
 	 */
+	#[DataProvider('transferredStatuses')]
 	public function testTransferredRowIsRefusedWhileTheRestOfTheBatchProceeds(string $status): void {
 		$transferred = $this->givenObject(uuid: 'uuid-transferred', schemaId: 11);
 		$transferred->setRetention(['archiefstatus' => $status]);
@@ -448,9 +470,9 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groupManager);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
-		$this->inject('userSession', $session);
-		$this->inject('groupManager', $groupManager);
+		$this->inject('caller', new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $groupManager));
 	}//end signIn()
 
 	/**

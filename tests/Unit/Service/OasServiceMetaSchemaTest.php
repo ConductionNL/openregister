@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\OasValidationException;
+use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
@@ -62,6 +63,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
  * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
  * @uses \OCA\OpenRegister\Exception\OasValidationException
+ * @uses \OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  */
 class OasServiceMetaSchemaTest extends TestCase {
 
@@ -172,7 +176,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 
 		$this->expectException(OasValidationException::class);
 
-		$this->service()->createOas(null, true);
+		$this->service()->createStrictOas(null);
 
 	}//end testAStrictRunFailsOnAViolation()
 
@@ -191,7 +195,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 		);
 
 		$service = $this->service();
-		$oas     = $service->createOas(null, true);
+		$oas     = $service->createStrictOas(null);
 
 		$this->assertArrayHasKey('openapi', $oas);
 		$this->assertContains('[OasService] meta-schema validation pass errored: schema too deep', $warnings);
@@ -246,4 +250,50 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$this->assertContains(['OAS validation: Top-level tag "Lonely" is declared but not referenced by any operation.', 'unused_tag'], $warnings);
 
 	}//end testAWarningIsLoggedAtWarningLevel()
+	/**
+	 * With the remembering check wired in, the same document is judged once
+	 * across generations, and its findings still reach the report every time.
+	 *
+	 * @return void
+	 */
+	public function testTheVerdictIsRememberedAcrossGenerations(): void {
+		$this->validator->expects($this->once())->method('validate')->willReturn([['path' => '/paths', 'message' => 'must be object']]);
+		$stored = [];
+		$cache  = $this->createMock(\OCP\ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$stored): mixed {
+			return $stored[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$stored): bool {
+			$stored[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('findAll')->willReturn([]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('findMultiple')->willReturn([]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://or.example' . $path);
+		$service = new OasService(
+			new OasSources($registers, $schemas, $urls, $this->logger),
+			$this->validator,
+			null,
+			new OasMetaSchemaCheck($factory, null)
+		);
+
+		$first  = $service->createOas();
+		$firstErrors = $service->getLastValidationReport()->getErrors();
+		$second = $service->createOas();
+		$first['x-nl-api-design-rules'] = $second['x-nl-api-design-rules'];
+		$this->assertSame($first, $second);
+		$this->assertSame($firstErrors, $service->getLastValidationReport()->getErrors());
+		$this->assertContains('meta-schema-violation', array_column($service->getLastValidationReport()->getErrors(), 'code'));
+
+		$this->expectException(OasValidationException::class);
+		$service->createStrictOas(null);
+
+	}//end testTheVerdictIsRememberedAcrossGenerations()
 }//end class

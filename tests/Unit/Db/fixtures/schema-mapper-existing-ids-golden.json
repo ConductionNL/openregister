@@ -1,0 +1,24 @@
+{
+    "ids, numeric strings, a slug and a repeat": {
+        "ids": {
+            "3": 3,
+            "4": 4
+        },
+        "queries": [
+            "#1 select(id)",
+            "#1 from(openregister_schemas, NULL)",
+            "#1 param :p1 = [3,4,999], 101",
+            "#1 expr.in(id, :p1, NULL)",
+            "#1 where(in(id, :p1, NULL))",
+            "#1 executeQuery()"
+        ]
+    },
+    "no ids reads nothing": {
+        "ids": [],
+        "queries": []
+    },
+    "only a slug reads nothing": {
+        "ids": [],
+        "queries": []
+    }
+}

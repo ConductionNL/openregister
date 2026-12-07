@@ -12,6 +12,7 @@
 .phpunit.cache/
 
 /node_modules/
+/node_modules
 /docs/node_modules/
 
 # Third-party hunspell dictionaries for the l10n audit spell pass. Fetched by
@@ -21,6 +22,8 @@
 /docs/build/
 /docs/.docusaurus/
 /js/
+# nextcloud-vue's stylesheet, copied by webpack.config.js (scripts/library-stylesheet-copy.js)
+/css/nextcloud-vue.css
 /custom_apps/
 /config/
 
@@ -153,3 +156,6 @@ bom-*.cdx.json
 
 # Local docker compose settings; .env.example is the committed template
 .env
+
+# Generated OpenAPI document scripts/lint-oas.sh writes and lints.
+oas-ci.json

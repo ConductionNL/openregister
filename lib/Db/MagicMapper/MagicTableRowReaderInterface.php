@@ -52,6 +52,8 @@ interface MagicTableRowReaderInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @return ObjectEntity The found object.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findInRegisterSchemaTable(
 		string|int $identifier, Register $register, Schema $schema, bool $_rbac = true, bool $_multitenancy = true,
@@ -99,6 +101,8 @@ interface MagicTableRowReaderInterface {
 	 * @param bool $includeDeleted Whether to include soft-deleted rows.
 	 *
 	 * @return array<string, ObjectEntity> Found entities keyed by uuid; missing uuids are simply absent.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findObjectsByUuidsInRegisterSchema(Register $register, Schema $schema, array $uuids, bool $includeDeleted = false): array;
 
@@ -119,9 +123,8 @@ interface MagicTableRowReaderInterface {
 	/**
 	 * Search objects in register+schema-specific table
 	 *
-	 * @param array $query Search query parameters
-	 * @param Register $register The register context for table selection
-	 * @param Schema $schema The schema for table selection
+	 * @param RegisterSchema $table The register and schema whose table to use
+	 * @param array          $query Search query parameters
 	 *
 	 * @throws Exception If search operation fails
 	 *
@@ -129,7 +132,7 @@ interface MagicTableRowReaderInterface {
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
-	public function searchObjectsInRegisterSchemaTable(array $query, Register $register, Schema $schema): array;
+	public function searchObjectsInRegisterSchemaTable(RegisterSchema $table, array $query): array;
 
 	/**
 	 * Count objects in a register+schema specific table.
@@ -164,7 +167,7 @@ interface MagicTableRowReaderInterface {
 	 * @throws RuntimeException When the count query does not answer with a number.
 	 * @throws Exception        When the count query fails.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function countObjectsOrFail(array $query, Register $register, Schema $schema): int;
 

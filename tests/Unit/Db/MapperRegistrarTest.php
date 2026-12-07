@@ -1,7 +1,7 @@
 <?php
 
 /**
- * MapperRegistrar registers the hand-built mappers in a fixed order.
+ * MapperRegistrar registers the hand-built Core mappers in a fixed order (the entity relation mapper is built by FilesMapperRegistrar).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,14 +28,12 @@ class MapperRegistrarTest extends TestCase {
 		MapperRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Db\SchemaMapper',
 				'OCA\OpenRegister\Db\RegisterMapper',
-				'OCA\OpenRegister\Db\WebhookMapper',
 				'OCA\OpenRegister\Db\MagicMapper',
-				'OCA\OpenRegister\Db\EntityRelationMapper',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -51,16 +49,16 @@ class MapperRegistrarTest extends TestCase {
 		MapperRegistrar::register(context: $context);
 
 		$doubles = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
-				$doubles[$id] ??= $this->createMock(originalClassName: $id);
+				$doubles[$id] ??= $this->createMock($id);
 				return $doubles[$id];
 			}
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -74,11 +72,11 @@ class MapperRegistrarTest extends TestCase {
 		MapperRegistrar::register(context: $context);
 
 		$asked = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$asked) {
 				$asked[] = $id;
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
@@ -94,6 +92,6 @@ class MapperRegistrarTest extends TestCase {
 			file_put_contents($fixture, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 		}
 
-		$this->assertSame(expected: json_decode((string) file_get_contents($fixture), true), actual: $actual);
+		$this->assertSame(json_decode((string) file_get_contents($fixture), true), $actual);
 	}//end testEveryFactoryAsksForItsServicesInOrder()
 }//end class

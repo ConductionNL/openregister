@@ -17,12 +17,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymiser-backend-selection/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform;
@@ -83,7 +83,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 			new AnonymisationBackendCollaborators(
 				$this->fileSettingsHandler,
 				$this->logger,
-				$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+				$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class),
+				new \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion()
 			)
 		);
 	}
@@ -124,7 +125,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 
 		$state = $this->makeService()->getState();
 
-		$this->assertFalse($state->entityRecognitionEnabled);
+		$this->assertFalse($state->recognitionEnabled);
 		$this->assertSame(BackendState::METHOD_REGEX, $state->effectiveMethod);
 	}
 
@@ -286,7 +287,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 			new AnonymisationBackendCollaborators(
 				$this->fileSettingsHandler,
 				$this->logger,
-				$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+				$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class),
+				new \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion()
 			)
 		);
 
@@ -312,7 +314,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 			new AnonymisationBackendCollaborators(
 				$this->fileSettingsHandler,
 				$this->logger,
-				$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+				$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class),
+				new \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion()
 			)
 		);
 
@@ -344,7 +347,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 			new AnonymisationBackendCollaborators(
 				$this->fileSettingsHandler,
 				$this->logger,
-				$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+				$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class),
+				new \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion()
 			)
 		);
 
@@ -364,7 +368,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
 	 */
 	private function serviceReportingTo(array &$reports): AnonymisationBackendService {
-		$reporter = $this->getMockBuilder(className: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+		$reporter = $this->getMockBuilder(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['report'])
 			->getMock();
@@ -381,6 +385,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 				fileSettingsHandler: $this->fileSettingsHandler,
 				logger: $this->logger,
 				connectionReporter: $reporter,
+				patterns: new \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion(),
 			)
 		);
 	}
@@ -399,8 +404,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 
 		$this->serviceReportingTo(reports: $reports)->testConnection(method: BackendState::METHOD_OPENANONYMISER);
 
-		$this->assertCount(expectedCount: 1, haystack: $reports);
-		$this->assertSame(expected: ['anonymiser', 'configured'], actual: array_slice($reports[0], 0, 2));
+		$this->assertCount(1, $reports);
+		$this->assertSame(['anonymiser', 'configured'], array_slice($reports[0], 0, 2));
 	}
 
 	/**
@@ -417,8 +422,8 @@ class AnonymisationBackendServiceTest extends TestCase {
 
 		$this->serviceReportingTo(reports: $reports)->testConnection(method: BackendState::METHOD_OPENANONYMISER);
 
-		$this->assertSame(expected: ['anonymiser', 'unconfigured'], actual: array_slice($reports[0], 0, 2));
-		$this->assertStringContainsString(needle: 'ExApp', haystack: $reports[0][2]);
+		$this->assertSame(['anonymiser', 'unconfigured'], array_slice($reports[0], 0, 2));
+		$this->assertStringContainsString('ExApp', $reports[0][2]);
 	}
 
 	/**
@@ -440,7 +445,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$service->probe(method: BackendState::METHOD_OPENANONYMISER);
 		$service->getState();
 
-		$this->assertSame(expected: [], actual: $reports);
+		$this->assertSame([], $reports);
 	}
 
 	/**
@@ -469,7 +474,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [
+			[
 				['anonymiser', 'configured', 'The OpenAnonymiser ExApp is enabled and detected through AppAPI.'],
 				['anonymiser', 'unconfigured', 'AppAPI is not installed. Install AppAPI, then the OpenAnonymiser ExApp.'],
 				['anonymiser', 'unconfigured', 'The OpenAnonymiser ExApp is not installed. Install it through AppAPI.'],
@@ -477,7 +482,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 				['anonymiser', 'error', 'The OpenAnonymiser connection test failed: ' . ProbeResult::ERROR_HTTP_5XX . '.'],
 				['anonymiser', 'error', 'The OpenAnonymiser connection test failed: unknown error.'],
 			],
-			actual: $reports
+			$reports
 		);
 	}
 }

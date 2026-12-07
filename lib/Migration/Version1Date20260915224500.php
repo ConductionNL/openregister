@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -38,14 +38,13 @@ use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Create the configuration deployment tables.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
-class Version1Date20260915224500 extends SimpleMigrationStep {
+class Version1Date20260915224500 extends TargetedMigrationStep {
 
 	/**
 	 * Change the database schema.
@@ -56,9 +55,9 @@ class Version1Date20260915224500 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
@@ -72,7 +71,7 @@ class Version1Date20260915224500 extends SimpleMigrationStep {
 
 		return $schema;
 
-	}//end changeSchema()
+	}//end changeTargetedSchema()
 
 	/**
 	 * Create the draft set table.
@@ -82,7 +81,7 @@ class Version1Date20260915224500 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function createSetsTable(ISchemaWrapper $schema, IOutput $output): void {
 		if ($schema->hasTable('openregister_config_sets') === true) {
@@ -119,7 +118,7 @@ class Version1Date20260915224500 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function createDraftsTable(ISchemaWrapper $schema, IOutput $output): void {
 		if ($schema->hasTable('openregister_config_drafts') === true) {
@@ -160,7 +159,7 @@ class Version1Date20260915224500 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function createDeploymentsTable(ISchemaWrapper $schema, IOutput $output): void {
 		if ($schema->hasTable('openregister_config_deployments') === true) {
@@ -202,7 +201,7 @@ class Version1Date20260915224500 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function createValuesTable(ISchemaWrapper $schema, IOutput $output): void {
 		if ($schema->hasTable('openregister_config_values') === true) {

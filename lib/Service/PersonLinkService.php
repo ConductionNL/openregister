@@ -23,6 +23,7 @@ use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use Throwable;
 
 /**
@@ -35,7 +36,7 @@ use Throwable;
  * checked against the schema's `linkRoles` when it declares any, and
  * every write ends in an event.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md
+ * @spec openspec/specs/people-on-objects/spec.md
  */
 class PersonLinkService implements PersonLinkServiceInterface {
 
@@ -61,7 +62,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @return array<string, mixed> The listing: `results`, `total`, `byRole` and the schema's `roles`.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function listForObject(string $objectUuid, ?int $schemaId): array {
 		$listing = $this->targets->contacts->getContactsForObject($objectUuid);
@@ -102,7 +103,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function roleVocabulary(?int $schemaId): array {
 		if ($schemaId === null) {
@@ -115,7 +116,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 			return [];
 		}
 
-		return $schema->getLinkRoles();
+		return (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles');
 	}//end roleVocabulary()
 
 	/**
@@ -130,7 +131,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 400 for a role outside the vocabulary or a payload naming no person, 404 for an unknown user or contact.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function linkPerson(PersonLinkTarget $target, array $payload): ContactLink {
 		$role = $this->roleOf(payload: $payload);
@@ -153,7 +154,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 404 when the person has no such link, 400 for a role outside the vocabulary.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function changeLink(PersonLinkChange $change): ContactLink {
 		$link = $this->findLink(ref: $change->ref);
@@ -178,7 +179,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 404 when the person has no such link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function removeLinks(PersonLinkRef $ref): int {
 		$targets = $this->unlinkTargets(ref: $ref);
@@ -419,7 +420,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 400 naming the allowed keys.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	private function assertRoleAllowed(?int $schemaId, ?string $role): void {
 		$vocabulary = $this->roleVocabulary(schemaId: $schemaId);

@@ -27,7 +27,6 @@ use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Controller\Support\ConfigurationAction;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ConfigurationControllerServices;
 use OCA\OpenRegister\Controller\Support\ConfigurationImport;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
@@ -35,6 +34,7 @@ use OCA\OpenRegister\Controller\Support\GitHubPublishRun;
 use OCA\OpenRegister\Controller\Support\RepositoryCallFailure;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabProjectRef;
@@ -182,7 +182,7 @@ class ConfigurationController extends Controller {
 		IRequest $request,
 		ConfigurationControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->session = $services->session;
 
 		$this->configurationMapper = $services->mappers->configurationMapper;
@@ -772,8 +772,8 @@ class ConfigurationController extends Controller {
 	}//end discover()
 
 	/**
-	 * Search configurations on a source. The GitLab search always runs; a
-	 * GitHub request then replaces its result with the GitHub search.
+	 * Search configurations on the requested source only. A GitHub search no
+	 * longer calls GitLab first, so a GitLab outage cannot fail it.
 	 *
 	 * @param string               $source The lower-cased source
 	 * @param array<string, mixed> $data   The request parameters
@@ -789,12 +789,11 @@ class ConfigurationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Invalid source. Must be "github" or "gitlab"'], statusCode: 400);
 		}
 
-		$results = $this->searchGitLab(search: $search, page: $page);
 		if ($source === 'github') {
-			$results = $this->searchGitHub(search: $search, page: $page);
+			return new JSONResponse(data: $this->searchGitHub(search: $search, page: $page), statusCode: 200);
 		}
 
-		return new JSONResponse(data: $results, statusCode: 200);
+		return new JSONResponse(data: $this->searchGitLab(search: $search, page: $page), statusCode: 200);
 	}//end discoverIn()
 
 	/**
@@ -1240,6 +1239,8 @@ class ConfigurationController extends Controller {
 	 * @return string The URL
 	 *
 	 * @throws Exception With code 400 when the URL may not be fetched
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function safeFetchUrl(mixed $url): string {
 		if (empty($url) === true) {
@@ -1730,7 +1731,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with publish result
 	 *
-	 * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function publishToGitLab(int $id): JSONResponse {
 		// Authorization: like publishToGitHub, this writes with the shared

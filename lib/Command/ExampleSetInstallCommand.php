@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
@@ -167,7 +168,7 @@ class ExampleSetInstallCommand extends Command {
 
 		$adopt = array_values(array_filter(array_map('strval', (array) $input->getOption('adopt'))));
 		if ($input->getOption('check') === true) {
-			return $this->reportCheck(result: $this->installer->check(plan: $plan, adopt: $adopt), output: $output);
+			return $this->reportCheck(result: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt)), output: $output);
 		}
 
 		$password = '';
@@ -180,7 +181,7 @@ class ExampleSetInstallCommand extends Command {
 		}
 
 		$plan['refresh'] = ($input->getOption('refresh') === true);
-		$report          = $this->installer->install(plan: $plan, adopt: $adopt, password: $password);
+		$report          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		if ($report['refusals'] !== []) {
 			$this->printRefusals(refusals: $report['refusals'], output: $output);
 			$output->writeln('<error>The set was refused, so none of its accounts, groups or objects was written.</error>');
@@ -400,13 +401,40 @@ class ExampleSetInstallCommand extends Command {
 			$output->writeln('<comment>Skipped (optional): '.$line.'</comment>');
 		}
 
-		$problems = ['Not written: ' => $report['dropped'], 'Not on the instance: ' => $report['missing'], 'Written but not kept: ' => $report['lost']];
+		$problems = [
+			'Not written: '          => $report['dropped'],
+			'File refused: '         => ($report['refusedFiles'] ?? []),
+			'Not on the instance: '  => $report['missing'],
+			'Written but not kept: ' => $report['lost'],
+		];
 		foreach ($problems as $words => $lines) {
 			foreach ($lines as $line) {
 				$output->writeln('<error>'.$words.$line.'</error>');
 			}
 		}
+
+		$this->printRefusedFiles(refused: ($report['refusedFiles'] ?? []), output: $output);
 	}//end printOutstanding()
+
+	/**
+	 * Print how many of the set's files the instance refused, when any was.
+	 *
+	 * @param array<int, string> $refused One line per refused file, each naming the file and why.
+	 * @param OutputInterface    $output  The command output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function printRefusedFiles(array $refused, OutputInterface $output): void {
+		if ($refused === []) {
+			return;
+		}
+
+		$output->writeln(
+			'<error>'.count($refused).' file(s) of the set refused; their objects were written without them.</error>'
+		);
+	}//end printRefusedFiles()
 
 	/**
 	 * The words for an outcome.

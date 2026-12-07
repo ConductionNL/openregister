@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\DecisionInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -56,9 +57,9 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getSupersedes()
  * @method void setSupersedes(?string $supersedes)
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
-class Decision extends Entity implements JsonSerializable {
+class Decision extends Entity implements JsonSerializable, DecisionInterface {
 
 	/**
 	 * The decision's own uuid, by which subjects link to it.
@@ -119,7 +120,7 @@ class Decision extends Entity implements JsonSerializable {
 	/**
 	 * Declare the column types.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function __construct() {
 		$this->addType(fieldName: 'uuid', type: 'string');
@@ -139,7 +140,7 @@ class Decision extends Entity implements JsonSerializable {
 	 *     verdict: string|null, decidedBy: string|null, decidedAt: string|null,
 	 *     note: string|null, supersedes: string|null}
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function jsonSerialize(): array {
 		return [

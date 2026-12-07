@@ -64,6 +64,13 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	private readonly TaskTemporalProjection $temporal;
 
 	/**
+	 * Absences read in this request, by user id.
+	 *
+	 * @var array<string, array{id: string, start: string, end: string, replacement: string|null}|null>
+	 */
+	private array $absences = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TaskMapper $tasks The datastore queries.
@@ -95,6 +102,10 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *                                         open, for the derived `blocked`
 	 *                                         flag. Absent, no row is blocked.
 	 * @param TaskVerbList|null $verbs The per-row `can` list; without it a row read for someone carries an empty one.
+	 * @param TaskSubstitution|null $substitution Says whether a user
+	 *                                            assignee is away and until
+	 *                                            when; absent, rows carry no
+	 *                                            absence fields.
 	 */
 	public function __construct(
 		private readonly TaskMapper $tasks,
@@ -104,6 +115,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 		private readonly ?TaskSubjectLocator $locator = null,
 		private readonly ?TaskBlockerMapperInterface $blockers = null,
 		private readonly ?TaskVerbList $verbs = null,
+		private readonly ?TaskSubstitution $substitution = null,
 	) {
 		$this->temporal = new TaskTemporalProjection();
 	}//end __construct()
@@ -123,9 +135,46 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function inbox(TaskInboxCriteria $criteria, ?TaskInboxPage $page = null): array {
+		return $this->page(criteria: $criteria, page: $page, forms: null);
+	}//end inbox()
+
+	/**
+	 * One inbox page whose rows also carry the form each task presents.
+	 *
+	 * The same page as {@see self::inbox()}, with each row merged with the
+	 * resolver's description (`form`, `requireChecklist`, `behaviours`), the
+	 * surface the single read already answers. A list that works its tasks in
+	 * place (a record's tasks tab) then draws a task's form without a second
+	 * request per row. A row whose form cannot be described keeps its other
+	 * fields: the list never fails over a derived surface.
+	 *
+	 * @param TaskInboxCriteria         $criteria Scope, filters, sort and identity.
+	 * @param TaskInboxPage|null        $page     The page window; the first 25 when null.
+	 * @param TaskFormResolverInterface $forms    Describes each task's form.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+	 */
+	public function inboxWithForms(TaskInboxCriteria $criteria, ?TaskInboxPage $page, TaskFormResolverInterface $forms): array {
+		return $this->page(criteria: $criteria, page: $page, forms: $forms);
+	}//end inboxWithForms()
+
+	/**
+	 * One inbox page, with each row's form when a resolver is given.
+	 *
+	 * @param TaskInboxCriteria              $criteria Scope, filters, sort and identity.
+	 * @param TaskInboxPage|null             $page     The page window; the first 25 when null.
+	 * @param TaskFormResolverInterface|null $forms    Describes each task's form; null leaves rows without it.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function page(TaskInboxCriteria $criteria, ?TaskInboxPage $page, ?TaskFormResolverInterface $forms): array {
 		$page = ($page ?? new TaskInboxPage());
 
 		if (trim($criteria->uid) === '') {
@@ -140,11 +189,56 @@ class TaskInboxService implements TaskInboxServiceInterface {
 		$listing = new InboxListing(subjects: $subjects, now: $this->temporal->now(), openBlockers: $openBlockers, caller: $criteria->uid);
 		$results = [];
 		foreach ($tasks as $task) {
-			$results[] = $this->row(task: $task, listing: $listing);
+			$results[] = array_merge($this->row(task: $task, listing: $listing), $this->formSurface(task: $task, forms: $forms));
 		}
 
 		return $page->envelope(results: $results, total: $total);
-	}//end inbox()
+	}//end page()
+
+	/**
+	 * The form a task presents, as its row carries it; empty without a resolver or when it fails.
+	 *
+	 * @param TaskInterface                  $task  The task.
+	 * @param TaskFormResolverInterface|null $forms The resolver, or null.
+	 *
+	 * @return array<string, mixed> The `form`, `requireChecklist` and `behaviours` keys, or none.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+	 */
+	private function formSurface(TaskInterface $task, ?TaskFormResolverInterface $forms): array {
+		if ($forms === null) {
+			return [];
+		}
+
+		try {
+			return $forms->describe(task: $task);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				message: '[TaskInboxService] Task form not described for the list row',
+				context: ['task' => (string)$task->getUuid(), 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end formSurface()
+
+	/**
+	 * The inbox total for a criteria, without reading a page of rows.
+	 *
+	 * Exactly the `total` inbox() answers for the same criteria.
+	 *
+	 * @param TaskInboxCriteria $criteria Who asks and what they select.
+	 *
+	 * @return int The number of tasks.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function count(TaskInboxCriteria $criteria): int {
+		if (trim($criteria->uid) === '') {
+			return 0;
+		}
+
+		return $this->tasks->countInbox(criteria: $criteria);
+	}//end count()
 
 	/**
 	 * One task as an API row: stored fields, DERIVED temporal projection,
@@ -158,7 +252,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function row(TaskInterface $task, InboxListing $listing): array {
 		$row = $task->jsonSerialize();
@@ -173,6 +267,8 @@ class TaskInboxService implements TaskInboxServiceInterface {
 			$row['delivery'] = $this->deliveryState(task: $task);
 		}
 
+		$row = array_merge($row, $this->absenceFields(task: $task));
+
 		// The verbs the reader may run now (record-tasks-tab D-4), only when the
 		// row is read FOR someone: a notification or a job has no reader to ask.
 		if ($listing->caller !== null) {
@@ -181,6 +277,39 @@ class TaskInboxService implements TaskInboxServiceInterface {
 
 		return $row;
 	}//end row()
+
+	/**
+	 * Whether a user assignee is away, and until when, so a requester sees
+	 * work that waits on somebody absent (design D-6). Asked once per person
+	 * per request.
+	 *
+	 * @param TaskInterface $task The task.
+	 *
+	 * @return array{assigneeAbsent?: bool, absentUntil?: string|null} The fields, none without a substitution service.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 */
+	private function absenceFields(TaskInterface $task): array {
+		if ($this->substitution === null) {
+			return [];
+		}
+
+		$assignee = trim((string)$task->getAssignee());
+		if ((string)$task->getPerformerType() !== TaskInterface::PERFORMER_USER || $assignee === '') {
+			return ['assigneeAbsent' => false, 'absentUntil' => null];
+		}
+
+		if (array_key_exists($assignee, $this->absences) === false) {
+			$this->absences[$assignee] = $this->substitution->absenceOf(uid: $assignee);
+		}
+
+		$absence = $this->absences[$assignee];
+
+		return [
+			'assigneeAbsent' => ($absence !== null),
+			'absentUntil' => $absence['end'] ?? null,
+		];
+	}//end absenceFields()
 
 	/**
 	 * The subject context of a task, when the listing read one.
@@ -231,7 +360,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed> {state, channels, requestedAt, deliveredAt}.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public function deliveryState(TaskInterface $task): array {
 		$rows = null;
@@ -280,7 +409,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Context by object uuid.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function subjectContextsFor(array $tasks): array {
 		return $this->subjectContexts(tasks: $tasks);
@@ -299,7 +428,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	public function enrich(TaskInterface $task, ?string $caller = null): array {
 		$listing = new InboxListing(
@@ -322,7 +451,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<int, string> The open blocker uuids.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	private function openBlockers(array $tasks): array {
 		$uuids = self::blockerUuids(tasks: $tasks);
@@ -518,7 +647,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The context row, or null without an identity.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	private function contextRow(array $serialised): ?array {
 		$self = ($serialised['@self'] ?? null);

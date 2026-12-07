@@ -125,6 +125,12 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class CascadeCreateRightsTest extends TestCase {
 
@@ -201,11 +207,13 @@ class CascadeCreateRightsTest extends TestCase {
 	/**
 	 * A save handler whose own nested save only records what it is asked to write.
 	 *
-	 * @param PermissionHandler $permissions The permission handler it asks.
+	 * @param PermissionHandler    $permissions          The permission handler it asks.
+	 * @param LoggerInterface|null $logger               The logger, a null logger when none.
+	 * @param bool                 $shippedConfiguration Whether the mapper reads every target only as shipped configuration.
 	 *
 	 * @return SaveObject
 	 */
-	private function saveHandler(PermissionHandler $permissions, ?LoggerInterface $logger = null): SaveObject {
+	private function saveHandler(PermissionHandler $permissions, ?LoggerInterface $logger = null, bool $shippedConfiguration = false): SaveObject {
 		$handler = $this->getMockBuilder(SaveObject::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['saveObject'])
@@ -229,6 +237,9 @@ class CascadeCreateRightsTest extends TestCase {
 		$reflection->getProperty('urlGenerator')->setValue($handler, $this->createMock(IURLGenerator::class));
 		$reflection->getProperty('permissionHandler')->setValue($handler, $permissions);
 		$reflection->getProperty('logger')->setValue($handler, $logger ?? new NullLogger());
+		$mapper = $this->createMock(MagicMapper::class);
+		$mapper->method('readsOnlyAsShippedConfiguration')->willReturn($shippedConfiguration);
+		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
 
 		return $handler;
 	}//end saveHandler()
@@ -307,7 +318,25 @@ class CascadeCreateRightsTest extends TestCase {
 		$handler = $this->saveHandler(permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]));
 
 		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
+	}
+
+	public function testAShippedConfigurationRowReadFromAnotherOrganisationIsNotWrittenBack(): void {
+		$handler = $this->saveHandler(
+			permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]),
+			shippedConfiguration: true
+		);
+
+		$this->expectException(NotAuthorizedException::class);
+		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
+	}
+
+	public function testAnEnclosingSaveWithRbacOffWritesBackIntoShippedConfiguration(): void {
+		$handler = $this->saveHandler(permissions: $this->permissions(), shippedConfiguration: true);
+		$handler->enterCascadeScope(_rbac: false);
+
+		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
+		$this->addToAssertionCount(1);
 	}
 
 	public function testAnEnclosingSaveWithRbacOffSkipsTheRelatedUpdateCheck(): void {
@@ -315,7 +344,7 @@ class CascadeCreateRightsTest extends TestCase {
 		$handler->enterCascadeScope(_rbac: false);
 
 		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}
 
 	public function testANestedObjectTheCallerMayNotCreateIsRefused(): void {
@@ -325,25 +354,25 @@ class CascadeCreateRightsTest extends TestCase {
 			self::cascadeNote(handler: $handler);
 			$this->fail('A clerk created a note through a cascade.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertStringContainsString(needle: "'mallory'", haystack: $e->getMessage());
-			$this->assertStringContainsString(needle: "'create'", haystack: $e->getMessage());
+			$this->assertStringContainsString("'mallory'", $e->getMessage());
+			$this->assertStringContainsString("'create'", $e->getMessage());
 		}
 
-		$this->assertSame(expected: [], actual: $this->saves);
+		$this->assertSame([], $this->saves);
 	}
 
 	public function testANestedObjectTheCallerMayCreateIsCreated(): void {
 		$handler = $this->saveHandler(permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]));
 
-		$this->assertSame(expected: self::CREATED, actual: self::cascadeNote(handler: $handler));
-		$this->assertCount(expectedCount: 1, haystack: $this->saves);
+		$this->assertSame(self::CREATED, self::cascadeNote(handler: $handler));
+		$this->assertCount(1, $this->saves);
 	}
 
 	public function testAnEnclosingSaveWithRbacOffSkipsTheCheck(): void {
 		$handler = $this->saveHandler(permissions: $this->permissions());
 		$handler->enterCascadeScope(_rbac: false);
 
-		$this->assertSame(expected: self::CREATED, actual: self::cascadeNote(handler: $handler));
+		$this->assertSame(self::CREATED, self::cascadeNote(handler: $handler));
 	}
 
 	public function testANestedSaveWithRbacOnInsideASaveWithRbacOffSkipsTheCheck(): void {
@@ -351,7 +380,7 @@ class CascadeCreateRightsTest extends TestCase {
 		$handler->enterCascadeScope(_rbac: false);
 		$handler->enterCascadeScope(_rbac: true);
 
-		$this->assertSame(expected: self::CREATED, actual: self::cascadeNote(handler: $handler));
+		$this->assertSame(self::CREATED, self::cascadeNote(handler: $handler));
 	}
 
 	public function testAScopeWithRbacOnStillChecks(): void {
@@ -411,7 +440,7 @@ class CascadeCreateRightsTest extends TestCase {
 
 		$data = self::onParent(handler: $handler, method: 'cascadeObjects', args: [$parentSchema, ['note' => ['text' => 'boom']], []]);
 
-		$this->assertSame(expected: ['note' => ['text' => 'boom']], actual: $data);
+		$this->assertSame(['note' => ['text' => 'boom']], $data);
 	}
 
 	/**
@@ -472,21 +501,21 @@ class CascadeCreateRightsTest extends TestCase {
 			self::relatedNote(handler: $handler);
 			$this->fail('The refusal was swallowed.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertSame(expected: 'no', actual: $e->getMessage());
+			$this->assertSame('no', $e->getMessage());
 		}
 
-		$this->assertSame(expected: [], actual: $this->saves);
+		$this->assertSame([], $this->saves);
 	}
 
 	public function testThePreValidationCascadeCreatesWhatTheCallerMayCreate(): void {
-		$this->assertSame(expected: self::CREATED, actual: self::relatedNote(handler: $this->cascadingHandler(refusal: null)));
-		$this->assertSame(expected: [['text' => 'new', 'incident' => 'p-1']], actual: $this->saves);
+		$this->assertSame(self::CREATED, self::relatedNote(handler: $this->cascadingHandler(refusal: null)));
+		$this->assertSame([['text' => 'new', 'incident' => 'p-1']], $this->saves);
 	}
 
 	public function testThePreValidationCascadeFindsTheSchemaInAnyCase(): void {
 		$created = $this->cascadingHandler(refusal: null)->createRelatedObject(objectData: ['text' => 'new'], target: (new CascadeTarget(parentUuid: 'p-1', register: 10))->with(definition: ['$ref' => '#/components/schemas/NOTE', 'inversedBy' => 'incident']));
 
-		$this->assertSame(expected: self::CREATED, actual: $created);
+		$this->assertSame(self::CREATED, $created);
 	}
 
 	public function testAnotherFailureInThePreValidationCascadeStillAnswersNull(): void {

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
@@ -90,6 +91,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ConstraintPoint
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
@@ -130,19 +134,19 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 		string $registerSlug = 'zaken',
 		?DerivedGrantStore $derived = null,
 	): PermissionHandler {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(false);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_ENFORCING);
 
@@ -150,9 +154,9 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 			$session,
 			$userManager,
 			$groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
-			$this->createMock(originalClassName: ConditionMatcher::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
+			$this->createMock(ConditionMatcher::class),
 			$appConfig,
 			new NullLogger(),
 			$this->containerWith(registerSlug: $registerSlug),
@@ -182,11 +186,11 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 		$register->setSlug($registerSlug);
 		$register->setConfiguration([]);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getFirstRegisterWithSchema')->willReturn(9);
 		$registerMapper->method('find')->willReturn($register);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($registerMapper): mixed {
 				if ($id === RegisterMapperInterface::class) {
@@ -227,7 +231,7 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 	 * @return DerivedGrantStore The store.
 	 */
 	private function storeAnswering(array $grants): DerivedGrantStore {
-		$store = $this->createMock(originalClassName: DerivedGrantStore::class);
+		$store = $this->createMock(DerivedGrantStore::class);
 		$store->method('grantsFor')->willReturn($grants);
 
 		return $store;
@@ -243,11 +247,10 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
 		$this->assertFalse(
 			$handler->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					['read' => [['group' => 'waarnemers', 'until' => '2020-01-01T00:00:00+01:00']]]
-				),
-				action: 'read',
-				userId: 'ana'
+				), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testAGrantThatEndedNoLongerAdmits()
@@ -265,11 +268,10 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
 		$this->assertTrue(
 			$handler->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					['read' => [['group' => 'waarnemers', 'until' => date('c', strtotime('+10 years'))]]]
-				),
-				action: 'read',
-				userId: 'ana'
+				), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testTheSameGrantWithItsEndAheadStillAdmits()
@@ -292,11 +294,10 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 		$granted = $this->handlerFor(userId: 'ana', groups: ['gasten']);
 		$this->assertTrue(
 			$granted->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					['read' => [['user' => 'ana', 'until' => date('c', strtotime('+10 years'))]]]
-				),
-				action: 'read',
-				userId: 'ana'
+				), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			),
 			'the assignee could not read it while the step was open, so the refusal below proves nothing'
 		);
@@ -304,9 +305,8 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 		$expired = $this->handlerFor(userId: 'ana', groups: ['gasten']);
 		$this->assertFalse(
 			$expired->hasPermission(
-				schema: $this->schemaWith(['read' => [['user' => 'ana', 'until' => $deadline]]]),
-				action: 'read',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => [['user' => 'ana', 'until' => $deadline]]]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testAStepsGrantDiesWithTheStep()
@@ -324,13 +324,13 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
 		$inside = $this->handlerFor(userId: 'noor', groups: ['beheerders'], registerSlug: 'zaken');
 		$this->assertTrue(
-			$inside->hasPermission(schema: $this->schemaWith($block), action: 'manage', userId: 'noor'),
+			$inside->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith($block), action: 'manage'))->askedBy(userId: 'noor', objectOwner: null)),
 			'the scoped grant does not administer the register it names'
 		);
 
 		$outside = $this->handlerFor(userId: 'noor', groups: ['beheerders'], registerSlug: 'besluiten');
 		$this->assertFalse(
-			$outside->hasPermission(schema: $this->schemaWith($block), action: 'manage', userId: 'noor'),
+			$outside->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith($block), action: 'manage'))->askedBy(userId: 'noor', objectOwner: null)),
 			'the scoped grant administers a register it does not name'
 		);
 	}//end testScopedManageDoesNotReachAnotherRegister()
@@ -352,9 +352,8 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
 		$this->assertTrue(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['read' => ['behandelaars']]),
-				action: 'read',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testADerivedGroupIsMatchedLikeAnyOther()
@@ -373,9 +372,8 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
 		$this->assertFalse(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['read' => ['behandelaars']]),
-				action: 'read',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testTheSameCallerWithoutTheDerivationIsRefused()
@@ -403,9 +401,8 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 		);
 		$this->assertTrue(
 			$inside->hasPermission(
-				schema: $this->schemaWith(['read' => ['behandelaars']]),
-				action: 'read',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 
@@ -417,9 +414,8 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 		);
 		$this->assertFalse(
 			$outside->hasPermission(
-				schema: $this->schemaWith(['read' => ['behandelaars']]),
-				action: 'read',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			),
 			'the derived group reached a register the rule does not name'
 		);
@@ -442,11 +438,34 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 
 		$this->assertFalse(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['read' => ['behandelaars']]),
-				action: 'read',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			),
 			'a derived admin group bypassed the rules'
 		);
 	}//end testADerivedAdminGroupIsNotAnAdministratorBypass()
+	/**
+	 * A derivation can never make somebody an app principal.
+	 *
+	 * `app:<id>` is the principal ObjectService::runForOrganisationAsApp() acts
+	 * as; a claim that derived it would let a signed-in person write where only
+	 * that app may.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testADerivedAppPrincipalIsNotHeld(): void {
+		$store = $this->storeAnswering([['groups' => ['app:portaliq'], 'role' => null, 'scopedTo' => null, 'until' => null]]);
+
+		$handler = $this->handlerFor(userId: 'ana', groups: ['gasten'], derived: $store);
+
+		$this->assertFalse(
+			$handler->hasPermission(
+				ask: (new PermissionAsk(schema: $this->schemaWith(['create' => ['app:portaliq']]), action: 'create'))
+					->askedBy(userId: 'ana', objectOwner: null)
+			),
+			'a derived app principal was matched'
+		);
+	}//end testADerivedAppPrincipalIsNotHeld()
 }//end class

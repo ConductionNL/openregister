@@ -41,7 +41,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 /**
  * Reads and projects the public timeline of one object.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
  */
 class PublicTimeline implements PublicTimelineInterface {
 
@@ -95,7 +95,7 @@ class PublicTimeline implements PublicTimelineInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The entries, each with exactly the keys in {@see self::KEYS}.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
 		$records = $this->records(object: $object, limit: $limit);
@@ -106,6 +106,11 @@ class PublicTimeline implements PublicTimelineInterface {
 			$commentId = $record['commentId'] ?? null;
 			if ($commentId !== null) {
 				$noteIdsWithARecord[(string)$commentId] = true;
+			}
+
+			// A withdrawn record still claims its note, so the note does not come back on its own.
+			if (($record['withdrawn'] ?? null) !== null) {
+				continue;
 			}
 
 			$projected[] = $this->fromRecord(row: $record);
@@ -160,7 +165,11 @@ class PublicTimeline implements PublicTimelineInterface {
 		try {
 			$entries = $this->entries->listForObject(
 				object: $object,
-				query: new ListQuery(limit: $limit, offset: 0, filters: ['visibility' => TimelineVisibilityService::PUBLIC_ENTRY])
+				query: new ListQuery(
+					limit: $limit,
+					offset: 0,
+					filters: ['visibility' => TimelineVisibilityService::PUBLIC_ENTRY, 'withdrawn' => true]
+				)
 			);
 		} catch (Throwable $failure) {
 			$this->logger->warning(

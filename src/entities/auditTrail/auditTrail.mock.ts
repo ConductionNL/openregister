@@ -51,7 +51,7 @@ export function mockAuditTrailData(): TAuditTrail[] {
 				'@self': {
 					old: {
 						id: '578ac900-b191-4668-9fcf-6a12b297b3a1',
-						uri: 'http://nextcloud.local/index.php/apps/openregister/api/objects/woo/woo_verzoeken_en_besluiten/578ac900-b191-4668-9fcf-6a12b297b3a1',
+						uri: 'http://nextcloud.local/index.php/apps/openregister/api/v1/objects/woo/woo_verzoeken_en_besluiten/578ac900-b191-4668-9fcf-6a12b297b3a1',
 						version: '0.0.1',
 						register: '4',
 						schema: '22',
@@ -60,7 +60,7 @@ export function mockAuditTrailData(): TAuditTrail[] {
 					},
 					new: {
 						id: '578ac900-b191-4668-9fcf-6a12b297b3a1',
-						uri: 'http://nextcloud.local/index.php/apps/openregister/api/objects/woo/woo_verzoeken_en_besluiten/578ac900-b191-4668-9fcf-6a12b297b3a1',
+						uri: 'http://nextcloud.local/index.php/apps/openregister/api/v1/objects/woo/woo_verzoeken_en_besluiten/578ac900-b191-4668-9fcf-6a12b297b3a1',
 						version: '0.0.1',
 						register: '4',
 						schema: '22',

@@ -40,8 +40,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\CompanyLookupControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface;
 use OCA\OpenRegister\Service\Integration\Providers\KvkLookupInterface;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
@@ -68,7 +68,7 @@ class CompanyLookupController extends Controller {
 	 *
 	 * @var OpenCorporatesSearchInterface
 	 */
-	private readonly OpenCorporatesSearchInterface $openCorporatesProvider;
+	private readonly OpenCorporatesSearchInterface $openCorporates;
 
 	/**
 	 * Builds the search either leaf takes.
@@ -87,9 +87,9 @@ class CompanyLookupController extends Controller {
 		IRequest $request,
 		CompanyLookupControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->kvkProvider = $services->kvkProvider;
-		$this->openCorporatesProvider = $services->openCorporatesProvider;
+		$this->openCorporates = $services->openCorporates;
 		$this->searches = $services->searches;
 	}//end __construct()
 
@@ -183,7 +183,7 @@ class CompanyLookupController extends Controller {
 		$page = (int)$this->request->getParam('page', 1);
 
 		$search = $this->searches->search(query: $query, limit: $limit, page: $page)->narrowedBy(criteria: ['jurisdiction' => $jurisdiction]);
-		$result = $this->openCorporatesProvider->searchCompanies($search);
+		$result = $this->openCorporates->searchCompanies($search);
 
 		return $this->relay(result: $result, sourceLabel: 'opencorporates');
 	}//end openCorporatesSearch()

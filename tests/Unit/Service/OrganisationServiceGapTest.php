@@ -291,8 +291,7 @@ class OrganisationServiceGapTest extends TestCase {
 			->method('getUser')
 			->willReturn($user);
 
-		$organisation = $this->createMock(Organisation::class);
-		$organisation->method('hasUser')->willReturn(false);
+		$organisation = new Organisation();
 
 		$this->organisationMapper
 			->method('findByUuid')
@@ -387,7 +386,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 * @return void
 	 */
 	public function testHasAccessToOrganisationReturnsFalseWhenNoUser(): void {
-		$org = $this->createMock(Organisation::class);
+		$org = new Organisation();
 
 		$this->organisationMapper
 			->method('findByUuid')
@@ -407,7 +406,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 * @return void
 	 */
 	public function testHasAccessToOrganisationReturnsTrueForAdmin(): void {
-		$org = $this->createMock(Organisation::class);
+		$org = new Organisation();
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 
@@ -433,8 +432,8 @@ class OrganisationServiceGapTest extends TestCase {
 	 * @return void
 	 */
 	public function testHasAccessToOrganisationChecksUserMembership(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('hasUser')->willReturn(true);
+		$org = new Organisation();
+		$org->setUsers(['testuser']);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
@@ -460,11 +459,11 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function testUserHasAccessToOrganisationChecksTheNamedUserWithoutASession(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('hasUser')->willReturnCallback(static fn (string $uid): bool => $uid === 'bob');
+		$org = new Organisation();
+		$org->setUsers(['bob']);
 
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
 		$this->userSession->expects($this->never())->method('getUser');
@@ -479,7 +478,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function testUserHasAccessToOrganisationDeniesEmptyUserAndUnknownOrganisation(): void {
 		$this->organisationMapper->method('findByUuid')
@@ -495,11 +494,11 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function testIsMemberOfOrganisationIgnoresAdminStatus(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('hasUser')->willReturnCallback(static fn (string $uid): bool => $uid === 'bob');
+		$org = new Organisation();
+		$org->setUsers(['bob']);
 
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -517,7 +516,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function testGetManageableOrganisationsByRole(): void {
 		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');

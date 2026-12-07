@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * Removes one owner's draft from a destination.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
  */
 class DraftDiscard {
 
@@ -65,7 +65,7 @@ class DraftDiscard {
 	 * @return bool True when the draft was removed; false when it is unknown, not a draft,
 	 *              someone else's, its destination does not exist, or the delete failed.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
 	 */
 	public function discard(DiscardDraftRequest $request): bool {
 		$destination = $request->destination;

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterJson
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
 final class EntityEditAuditorTest extends TestCase {
 

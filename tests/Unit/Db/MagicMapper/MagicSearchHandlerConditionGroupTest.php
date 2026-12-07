@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -40,12 +40,30 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\FieldComparison
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\TypedColumnRef
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Exception\ConditionGroupException
+ * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses   \OCA\OpenRegister\Support\NullFilter
  */
 class MagicSearchHandlerConditionGroupTest extends TestCase {
 
@@ -238,9 +256,8 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $leaf    The refused leaf.
 	 * @param string               $message The refusal.
-	 *
-	 * @dataProvider refusedLeaves
 	 */
+	#[DataProvider('refusedLeaves')]
 	public function testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths(array $leaf, string $message): void {
 		$tree = ['type' => 'AND', 'children' => [['field' => 'place', 'operator' => 'eq', 'value' => 'x'], ['type' => 'OR', 'children' => [$leaf]]]];
 		foreach (['builder', 'raw'] as $path) {

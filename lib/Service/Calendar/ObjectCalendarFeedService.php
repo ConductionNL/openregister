@@ -41,7 +41,9 @@ use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IDateTimeZone;
 use OCP\IUser;
@@ -56,7 +58,7 @@ use Throwable;
  *
  * @spec openspec/specs/calendar-provider/spec.md#requirement-schema-calendar-configuration
  */
-class ObjectCalendarFeedService {
+class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 
 	/**
 	 * The most objects one feed read walks. A calendar client that needs more
@@ -74,13 +76,6 @@ class ObjectCalendarFeedService {
 	private array $declarationCache = [];
 
 	/**
-	 * Builds one VEVENT per declared date.
-	 *
-	 * @var ObjectDateEventBuilder
-	 */
-	private readonly ObjectDateEventBuilder $eventBuilder;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectCalendarFeedSources   $sources   The stores the object calendar feed reads from.
@@ -92,7 +87,6 @@ class ObjectCalendarFeedService {
 		private readonly ObjectCalendarFeedRendering $rendering,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->eventBuilder = $rendering->eventBuilder;
 	}//end __construct()
 
 	/**
@@ -131,7 +125,7 @@ class ObjectCalendarFeedService {
 	 */
 	private function renderAs(IUser $user, CalendarFeedToken $token): ?string {
 		try {
-			return $this->sources->objects->runAs(
+			return $this->sources->objects()->runAs(
 				$user,
 				function () use ($token): ?string {
 					return $this->renderAsCurrentUser(token: $token);
@@ -188,11 +182,11 @@ class ObjectCalendarFeedService {
 	 *
 	 * @return ObjectDateEvents|null The events, or null.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		try {
-			return $this->sources->objects->runAs(
+			return $this->sources->objects()->runAs(
 				$user,
 				function () use ($scopeType, $scopeId): ?ObjectDateEvents {
 					return $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId);
@@ -264,7 +258,7 @@ class ObjectCalendarFeedService {
 	private function objectEvents(ObjectEntity $object, DateTimeZone $timeZone): array {
 		$events = [];
 		foreach ($this->declarationsFor(object: $object) as $declaration) {
-			$event = $this->eventBuilder->build(
+			$event = $this->rendering->eventBuilder()->build(
 				occurrence: new ObjectDateOccurrence(
 					object: $object,
 					schemaId: (string)$object->getSchema(),
@@ -376,21 +370,25 @@ class ObjectCalendarFeedService {
 		}
 
 		if ($views === null) {
-			$query['@self'] = ['schema' => $scope['schemaId']];
+			$query['@self'] = ['schema' => [$scope['schemaId']]];
 		}
 
-		$results = $this->sources->objects->searchObjects(
+		// The paginated search: a schema without its register resolves no
+		// single magic table, while a one-item schema list is a multi-schema
+		// search that finds the owning register(s) itself.
+		$page = $this->sources->objects()->searchObjectsPaginated(
 			query: $query,
 			_rbac: true,
 			_multitenancy: true,
-			views: $views
+			options: new SearchOptions(views: $views)
 		);
 
+		$results = ($page['results'] ?? []);
 		if (is_array($results) === false) {
 			return [];
 		}
 
-		return $results;
+		return array_values($results);
 	}//end listObjects()
 
 	/**
@@ -476,6 +474,26 @@ class ObjectCalendarFeedService {
 
 		return ObjectDateDeclaration::allFromConfig(calendarConfig: $config);
 	}//end declarationsOn()
+
+	/**
+	 * Whether a schema's calendar configuration declares date kinds.
+	 *
+	 * The platform calendar asks this before it renders a schema through this
+	 * generator; an unreadable declaration throws, as it does for the feed.
+	 *
+	 * @param array<string, mixed> $calendarConfig The schema's calendar provider configuration.
+	 *
+	 * @return boolean True when at least one date kind is declared.
+	 *
+	 * @throws Throwable When the declaration cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectDateDeclaration::allFromConfig is the declaration's named constructor.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-a-date-property-declares-what-kind-of-date-it-is-req-odf-002
+	 */
+	public function declaresDates(array $calendarConfig): bool {
+		return ObjectDateDeclaration::allFromConfig(calendarConfig: $calendarConfig) !== [];
+	}//end declaresDates()
 
 	/**
 	 * The time zone a timed event publishes in.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
 use OCA\OpenRegister\Controller\GdprEntitiesController;
@@ -60,7 +60,6 @@ class GdprEntitiesControllerTest extends TestCase {
 		$this->organisationService->method('getUserOrganisations')->willReturn([]);
 
 		$this->controller = GdprEntitiesControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->entityMapper,
 			$this->entityRelationMapper,
@@ -443,8 +442,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testShowSuccess(): void {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn(['id' => 1, 'type' => 'EMAIL']);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->willReturn([]);
 
@@ -458,19 +456,15 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testShowSuccessWithRelations(): void {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn([
-			'id' => 1,
-			'type' => 'EMAIL',
-			'value' => 'test@example.com',
-		]);
+		$entity = new GdprEntity();
+		$entity->setId(1);
+		$entity->setType('EMAIL');
+		$entity->setValue('test@example.com');
 
-		$relation = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
-		$relation->method('jsonSerialize')->willReturn([
-			'id' => 10,
-			'entityId' => 1,
-			'objectId' => 42,
-		]);
+		$relation = new \OCA\OpenRegister\Db\EntityRelation();
+		$relation->setId(10);
+		$relation->setEntityId(1);
+		$relation->setObjectId(42);
 
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->willReturn([$relation]);
@@ -481,18 +475,17 @@ class GdprEntitiesControllerTest extends TestCase {
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
 		$this->assertCount(1, $data['relations']);
-		$this->assertEquals(10, $data['relations'][0]['id']);
+		$this->assertSame(10, $data['relations'][0]['id']);
+		$this->assertSame(1, $data['relations'][0]['entityId']);
+		$this->assertSame(42, $data['relations'][0]['objectId']);
 	}
 
 	public function testShowSuccessWithMultipleRelations(): void {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn(['id' => 1]);
+		$entity = new GdprEntity();
 
-		$relation1 = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
-		$relation1->method('jsonSerialize')->willReturn(['id' => 10]);
+		$relation1 = new \OCA\OpenRegister\Db\EntityRelation();
 
-		$relation2 = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
-		$relation2->method('jsonSerialize')->willReturn(['id' => 11]);
+		$relation2 = new \OCA\OpenRegister\Db\EntityRelation();
 
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->willReturn([$relation1, $relation2]);
@@ -558,15 +551,17 @@ class GdprEntitiesControllerTest extends TestCase {
 			'category' => 'identity',
 		];
 
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn($entityData);
+		$entity = new GdprEntity();
+		foreach ($entityData as $field => $value) {
+			$entity->{'set' . ucfirst($field)}($value);
+		}
 		$this->entityMapper->method('find')->with(5)->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->with(5)->willReturn([]);
 
 		$result = $this->controller->show(5);
 
 		$data = $result->getData();
-		$this->assertEquals($entityData, $data['data']);
+		$this->assertSame($entityData, array_intersect_key($data['data'], $entityData));
 		$this->assertEmpty($data['relations']);
 	}
 
@@ -819,7 +814,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testDestroySuccess(): void {
-		$entity = $this->createMock(GdprEntity::class);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
 
 		$result = $this->controller->destroy(1);
@@ -860,7 +855,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testDestroyExceptionOnDelete(): void {
-		$entity = $this->createMock(GdprEntity::class);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityMapper->method('delete')
 			->willThrowException(new \Exception('Delete failed'));
@@ -887,7 +882,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testDestroyCallsDeleteOnMapper(): void {
-		$entity = $this->createMock(GdprEntity::class);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->with(7)->willReturn($entity);
 		$this->entityMapper->expects($this->once())->method('delete')->with($entity);
 
@@ -932,7 +927,6 @@ class GdprEntitiesControllerTest extends TestCase {
 		$organisationService->method('getActiveOrganisation')->willReturn($orgs[0] ?? null);
 
 		return GdprEntitiesControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->entityMapper,
 			$this->entityRelationMapper,
@@ -950,7 +944,6 @@ class GdprEntitiesControllerTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$controller = GdprEntitiesControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->entityMapper,
 			$this->entityRelationMapper,

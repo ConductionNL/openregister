@@ -231,11 +231,12 @@ final class UserTaskConfig {
 			'candidateGroups' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateGroups'] ?? null))),
 			'candidateRole' => $this->nullIfEmpty(value: trim((string)($config['candidateRole'] ?? ''))),
 			'routingStrategy' => $this->nullIfEmpty(value: trim((string)($config['routingStrategy'] ?? ''))),
-			'routingFallback' => $this->nullIfEmpty(value: trim((string)($config['routingFallback'] ?? ''))),
+			'routingFallback' => $this->nullIfEmpty(value: PrincipalReference::storedString(value: ($config['routingFallback'] ?? ''))),
 			'dueAt' => $this->common->renderedOrNull(value: ($config['dueAt'] ?? null), json: $json),
 			'expiresAt' => $this->common->renderedOrNull(value: ($config['expiresAt'] ?? null), json: $json),
 			'onTimeout' => $this->nullIfEmpty(value: trim((string)($config['onTimeout'] ?? ''))),
 			'onReject' => $this->nullIfEmpty(value: trim((string)($config['onReject'] ?? ''))),
+			'requiredMandate' => $this->nullIfEmpty(value: trim((string)($config['requiredMandate'] ?? ''))),
 			'metadata' => [
 				'flowNodeType' => $nodeType,
 				'flowNode' => $step->nodeId,

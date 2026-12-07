@@ -684,10 +684,17 @@
             "#1 param :p1 = o-1, 2",
             "#1 expr.eq(object_uuid, :p1, NULL)",
             "#1 where(eq(object_uuid, :p1, NULL))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p2 = , 2",
+            "#1 expr.eq(audience_groups, :p2, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p2, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p2, NULL)))",
             "#1 orderBy(pinned, DESC)",
             "#1 addOrderBy(created, DESC)",
             "#1 setMaxResults(50)",
             "#1 setFirstResult(0)",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
             "#1 executeQuery()"
         ]
     },
@@ -699,13 +706,20 @@
             "#1 param :p1 = o-1, 2",
             "#1 expr.eq(object_uuid, :p1, NULL)",
             "#1 where(eq(object_uuid, :p1, NULL))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p2 = , 2",
+            "#1 expr.eq(audience_groups, :p2, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p2, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p2, NULL)))",
             "#1 orderBy(pinned, DESC)",
             "#1 addOrderBy(created, DESC)",
             "#1 setMaxResults(5)",
             "#1 setFirstResult(10)",
-            "#1 param :p2 = public, 2",
-            "#1 expr.eq(visibility, :p2, NULL)",
-            "#1 andWhere(eq(visibility, :p2, NULL))",
+            "#1 param :p3 = public, 2",
+            "#1 expr.eq(visibility, :p3, NULL)",
+            "#1 andWhere(eq(visibility, :p3, NULL))",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
             "#1 executeQuery()"
         ]
     },
@@ -721,6 +735,13 @@
             "#1 where(iLike(message, :p1, NULL))",
             "#1 orderBy(created, DESC)",
             "#1 setMaxResults(50)",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p2 = , 2",
+            "#1 expr.eq(audience_groups, :p2, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p2, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p2, NULL)))",
             "#1 executeQuery()"
         ]
     },
@@ -740,9 +761,16 @@
             "#1 param :p3 = public, 2",
             "#1 expr.eq(visibility, :p3, NULL)",
             "#1 andWhere(eq(visibility, :p3, NULL))",
-            "#1 param :p4 = call, 2",
-            "#1 expr.eq(kind, :p4, NULL)",
-            "#1 andWhere(eq(kind, :p4, NULL))",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p4 = , 2",
+            "#1 expr.eq(audience_groups, :p4, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p4, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p4, NULL)))",
+            "#1 param :p5 = call, 2",
+            "#1 expr.eq(kind, :p5, NULL)",
+            "#1 andWhere(eq(kind, :p5, NULL))",
             "#1 executeQuery()"
         ]
     },
@@ -760,6 +788,13 @@
             "#1 where(iLike(message, :p1, NULL))",
             "#1 orderBy(created, DESC)",
             "#1 setMaxResults(1)",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p2 = , 2",
+            "#1 expr.eq(audience_groups, :p2, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p2, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p2, NULL)))",
             "#1 executeQuery()"
         ]
     },
@@ -775,6 +810,13 @@
             "#1 where(eq(follow_up, :p1, NULL))",
             "#1 orderBy(created, ASC)",
             "#1 setMaxResults(50)",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p2 = , 2",
+            "#1 expr.eq(audience_groups, :p2, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p2, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p2, NULL)))",
             "#1 executeQuery()"
         ]
     },
@@ -791,9 +833,16 @@
             "#1 param :p2 = [\"o-1\"], 102",
             "#1 expr.in(object_uuid, :p2, NULL)",
             "#1 andWhere(in(object_uuid, :p2, NULL))",
-            "#1 param :p3 = call, 2",
-            "#1 expr.eq(kind, :p3, NULL)",
-            "#1 andWhere(eq(kind, :p3, NULL))",
+            "#1 expr.isNull(withdrawn_at)",
+            "#1 andWhere(isNull(withdrawn_at))",
+            "#1 expr.isNull(audience_groups)",
+            "#1 param :p3 = , 2",
+            "#1 expr.eq(audience_groups, :p3, NULL)",
+            "#1 expr.orX(isNull(audience_groups), eq(audience_groups, :p3, NULL))",
+            "#1 andWhere(orX(isNull(audience_groups), eq(audience_groups, :p3, NULL)))",
+            "#1 param :p4 = call, 2",
+            "#1 expr.eq(kind, :p4, NULL)",
+            "#1 andWhere(eq(kind, :p4, NULL))",
             "#1 executeQuery()"
         ]
     },
@@ -1331,6 +1380,25 @@
             "#1 where(eq(object_uuid, :p1, NULL))",
             "#1 executeQuery()"
         ]
+    },
+    "watcher countsForObjects": {
+        "result": {
+            "o-1": 2
+        },
+        "queries": [
+            "#1 select(object_uuid)",
+            "#1 selectAlias(COUNT(*), watcher_count)",
+            "#1 from(openregister_watchers, NULL)",
+            "#1 param :p1 = [\"o-1\",\"o-2\"], 102",
+            "#1 expr.in(object_uuid, :p1, NULL)",
+            "#1 where(in(object_uuid, :p1, NULL))",
+            "#1 groupBy(object_uuid)",
+            "#1 executeQuery()"
+        ]
+    },
+    "watcher countsForObjects none": {
+        "result": [],
+        "queries": []
     },
     "watcher subscribe existing": {
         "result": "OCA\\OpenRegister\\Notifications\\Db\\Watcher#7 updated:",

@@ -40,7 +40,67 @@ use ReflectionNamedType;
  * declares a form, rather than a hand-kept list, so a new form is checked the
  * day it lands.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\FilterNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\MergeNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TransitionNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowExecution
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TagStepConfig
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
  */
@@ -113,9 +173,9 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 		$nodes = 'OCA\\OpenRegister\\Service\\Flow\\Nodes\\';
 		return [
 			'object trigger names one subject' => [$nodes . 'TriggerObjectNode', [
-				'event' => ['select', true, '/apps/openregister/api/flow/event-catalog'],
-				'register' => ['select', true, '/apps/openregister/api/registers'],
-				'schema' => ['select', true, '/apps/openregister/api/schemas'],
+				'event' => ['select', true, '/apps/openregister/api/v1/flow/event-catalog'],
+				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
 			]],
 			'schedule needs a cron and an account, and may name a timezone' => [$nodes . 'TriggerScheduleNode', [
 				'cron' => ['text', true, null],
@@ -151,7 +211,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'onLimit' => ['text', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
-				'flowId' => ['select', true, '/apps/openregister/api/flows'],
+				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
 			]],
@@ -181,15 +241,15 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'slot' => ['text', false, null],
 			]],
 			'object read picks a register and schema' => [$nodes . 'ObjectReadNode', [
-				'register' => ['select', true, '/apps/openregister/api/registers'],
-				'schema' => ['select', true, '/apps/openregister/api/schemas'],
+				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
 				'fanOut' => ['boolean', false, null],
 				'limit' => ['number', false, null],
 				'output' => ['text', false, null],
 			]],
 			'link object names a target or a handoff, neither required alone' => [$nodes . 'LinkObjectNode', [
-				'register' => ['select', false, '/apps/openregister/api/registers'],
-				'schema' => ['select', false, '/apps/openregister/api/schemas'],
+				'register' => ['select', false, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', false, '/apps/openregister/api/v1/schemas'],
 				'relation' => ['text', false, null],
 				'handoff' => ['text', false, null],
 			]],

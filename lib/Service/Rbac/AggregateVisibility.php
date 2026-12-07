@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules and SystemOperationContext are process-wide.
  *
- * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class AggregateVisibility implements AggregateVisibilityInterface {
 
@@ -86,7 +86,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether the summary may be shown.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function maySummarise(?Schema $schema, string $property): bool {
 		if ($schema === null) {
@@ -166,7 +166,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether some row could show it.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
 		if ($schema->getPropertyAuthorization($property) === null) {
@@ -190,7 +190,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function isMaskedExplicit(?Schema $schema, string $property): bool {
 		if ($schema === null) {
@@ -198,7 +198,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		}
 
 		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
-		if (ExplicitReveal::isExplicit(definition: $definition) === false) {
+		if (ExplicitRevealRules::isExplicit(definition: $definition) === false) {
 			return false;
 		}
 
@@ -224,7 +224,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether its values may be summarised.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool {
 		if ($this->isMaskedExplicit(schema: $schema, property: $property) === true) {
@@ -249,7 +249,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return array{allowed: array<int, string>, withheld: array<int, string>} The split.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function partition(?Schema $schema, array $fields): array {
 		$allowed  = [];

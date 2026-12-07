@@ -21,14 +21,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+ * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
-use OCA\OpenRegister\Db\Decision;
+use OCA\OpenRegister\Kernel\Contracts\DecisionInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 
 /**
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
  * dispatched for the decider themselves or for an administrator, who always
  * may, and never under `open` ownership.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+ * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
  */
 class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 
@@ -60,7 +60,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	/**
 	 * Constructor.
 	 *
-	 * @param Decision              $decision The decision someone wants to change.
+	 * @param DecisionInterface     $decision The decision someone wants to change.
 	 * @param string                $actorId  The user who wants to change it.
 	 * @param ReviewPolicyInterface $policy   The policy that applies.
 	 * @param array<string, mixed>  $subject  What the decision is on: subjectType,
@@ -68,10 +68,10 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *                                        schema, objectUuid and fileId.
 	 * @param bool                  $allowed  OpenRegister's own answer from the policy.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
 	public function __construct(
-		private readonly Decision $decision,
+		private readonly DecisionInterface $decision,
 		string $actorId,
 		ReviewPolicyInterface $policy,
 		array $subject,
@@ -83,11 +83,11 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	/**
 	 * The decision someone wants to change.
 	 *
-	 * @return Decision The decision.
+	 * @return DecisionInterface The decision.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
-	public function getDecision(): Decision {
+	public function getDecision(): DecisionInterface {
 		return $this->decision;
 	}//end getDecision()
 
@@ -99,7 +99,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
 	public function allow(): void {
 		if ($this->refused === true) {
@@ -117,7 +117,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
 	public function refuse(string $reason): void {
 		$this->refused = true;
@@ -130,7 +130,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return bool True when the change may go through.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
 	public function isAllowed(): bool {
 		return $this->allowed;
@@ -141,7 +141,7 @@ class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-answer-who-supervises-req-dec-002
 	 */
 	public function getReason(): ?string {
 		return $this->reason;

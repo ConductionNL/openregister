@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -45,6 +46,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -88,6 +90,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperSequentialPairsGoldenTest extends TestCase {
 
@@ -160,7 +167,8 @@ class MagicMapperSequentialPairsGoldenTest extends TestCase {
 			->getMock();
 
 		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(
-			static function (array $query, Register $register, Schema $schema): array {
+			static function (RegisterSchema $table, array $query): array {
+				[$register, $schema] = [$table->register, $table->schema];
 				if ($schema->getSlug() === 'kapot') {
 					throw new Exception('table missing');
 				}
@@ -241,13 +249,13 @@ class MagicMapperSequentialPairsGoldenTest extends TestCase {
 	/**
 	 * Rows, their tags and the log lines match the recorded golden.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @param array<int, array{0: ?string, 1: int}> $pairSpec The pairs.
 	 * @param array<string, mixed>                  $query    The query.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testSequentialPairsMatchGolden(array $pairSpec, array $query): void {
 		$pairs = array_map(static fn (array $spec): array => self::pair($spec[0], $spec[1]), $pairSpec);
 		$results = $this->mapper()->searchAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);

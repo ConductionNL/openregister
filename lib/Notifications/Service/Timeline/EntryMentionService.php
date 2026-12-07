@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,7 +46,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class EntryMentionService {
 
@@ -98,7 +99,7 @@ class EntryMentionService {
 	 *
 	 * @return array<int,string> The uids named, each once, in the order written.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function parse(?string $text): array {
 		if (is_string($text) === false || trim($text) === '') {
@@ -191,7 +192,7 @@ class EntryMentionService {
 	 *
 	 * @return array<int,string> The uids notified and subscribed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function apply(WrittenEntry $written, ?string $register = null, ?string $schema = null): array {
 		$author = $this->principals->userSession->getUser()?->getUID();
@@ -211,7 +212,7 @@ class EntryMentionService {
 		foreach ($this->parse(text: $run->written->message) as $uid) {
 			// Naming yourself is not a mention. It notifies you of your
 			// own sentence and subscribes you to a case you are on.
-			if ($uid !== $run->author && $this->pullIn(run: $run, uid: $uid) === true) {
+			if ($uid !== $run->author && $this->inAudience(run: $run, uid: $uid) === true && $this->pullIn(run: $run, uid: $uid) === true) {
 				$this->notify(run: $run, uid: $uid);
 				$pulled[] = $uid;
 			}
@@ -219,6 +220,39 @@ class EntryMentionService {
 
 		return $pulled;
 	}//end pullInNamed()
+
+	/**
+	 * Whether a named principal is in one of the groups the entry is for.
+	 *
+	 * An entry for named groups notifies and subscribes its members only;
+	 * without the group manager nobody is (fails closed).
+	 *
+	 * @param MentionRun $run The entry.
+	 * @param string     $uid The named principal.
+	 *
+	 * @return boolean True for an entry without groups, or a member of one of them.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function inAudience(MentionRun $run, string $uid): bool {
+		$audience = $run->written->entry->audienceGroupList();
+		if ($audience === []) {
+			return true;
+		}
+
+		$groups = $this->principals->groups;
+		if ($groups === null) {
+			return false;
+		}
+
+		foreach ($audience as $group) {
+			if ($groups->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end inAudience()
 
 	/**
 	 * Subscribe one named principal, when they may read the object.
@@ -263,7 +297,7 @@ class EntryMentionService {
 	 *
 	 * @return boolean True when they may read it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayRead(ObjectEntity $object, string $userId): bool {
 		try {
@@ -283,12 +317,10 @@ class EntryMentionService {
 		}
 
 		return $this->readCheck->permissions->hasPermission(
-			schema: $schema,
-			action: 'read',
-			userId: $userId,
-			objectOwner: $object->getOwner(),
-			_rbac: true,
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $userId, objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
 		);
 	}//end mayRead()
 

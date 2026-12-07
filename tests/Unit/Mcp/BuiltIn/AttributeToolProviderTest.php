@@ -36,6 +36,7 @@ use OCA\OpenRegister\Mcp\ToolScanSubject;
 use OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\AnnotationFixtureService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\AttributeFixtureService;
+use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\EnvelopeFixtureService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\HintScopeFixtureService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\ReachFixtureService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\ThrowingFixtureService;
@@ -46,6 +47,7 @@ use RuntimeException;
 
 require_once __DIR__ . '/../Fixtures/AnnotationFixtureService.php';
 require_once __DIR__ . '/../Fixtures/AttributeFixtureService.php';
+require_once __DIR__ . '/../Fixtures/EnvelopeFixtureService.php';
 require_once __DIR__ . '/../Fixtures/HintScopeFixtureService.php';
 require_once __DIR__ . '/../Fixtures/ReachFixtureService.php';
 require_once __DIR__ . '/../Fixtures/ThrowingFixtureService.php';
@@ -261,7 +263,7 @@ class AttributeToolProviderTest extends TestCase {
 				$this->assertSame('pipelinq.createLead', $invocation->toolId);
 				$this->assertFalse($invocation->resultSummary['isError']);
 				$this->assertSame('lead-1', $invocation->about->objectUuid);
-				return $this->createMock(AuditTrail::class);
+				return new AuditTrail();
 			});
 
 		$provider->invokeTool('pipelinq.createLead', ['email' => 'a@example.com']);
@@ -284,7 +286,7 @@ class AttributeToolProviderTest extends TestCase {
 						&& $invocation->about == new AuditedObject(null, null, null, null);
 				})
 			)
-			->willReturn($this->createMock(AuditTrail::class));
+			->willReturn(new AuditTrail());
 
 		try {
 			$provider->invokeTool('pipelinq.privilegedAction', ['id' => 'x']);
@@ -294,6 +296,26 @@ class AttributeToolProviderTest extends TestCase {
 		}
 
 	}//end testFailedInvocationIsStillAuditedWithErrorSummary()
+
+	public function testAWrappedRecordAndARefusalEnvelopeAreAuditedAsWhatTheyAre(): void {
+		$provider = $this->provider($this->entriesFor(new EnvelopeFixtureService(), 'opencatalogi'), 'opencatalogi');
+
+		$rows = [];
+		$this->auditTrailMapper->expects($this->exactly(2))
+			->method('recordToolInvocation')
+			->willReturnCallback(function (ToolInvocation $invocation) use (&$rows) {
+				$rows[] = $invocation;
+				return new AuditTrail();
+			});
+
+		$provider->invokeTool('opencatalogi.createDraft', ['title' => 'Besluit']);
+		$provider->invokeTool('opencatalogi.publish', ['id' => 'pub-7']);
+
+		$this->assertSame(['isError' => false, 'id' => 'pub-7'], $rows[0]->resultSummary);
+		$this->assertSame('pub-7', $rows[0]->about->objectUuid);
+		$this->assertSame(['isError' => true, 'error' => 'not_permitted'], $rows[1]->resultSummary);
+		$this->assertNull($rows[1]->about->objectUuid);
+	}//end testAWrappedRecordAndARefusalEnvelopeAreAuditedAsWhatTheyAre()
 
 	public function testAuditFailureDoesNotMaskSuccessfulResult(): void {
 		$instance = new AttributeFixtureService();

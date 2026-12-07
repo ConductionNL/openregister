@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\TenantUsageMapper;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationUsageService;
@@ -42,6 +43,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -79,7 +81,11 @@ class OrganisationLifecycleAuditTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->auditor = new OrganisationLifecycleAuditor($this->trail, $session, new NullLogger());
+		$this->auditor = new OrganisationLifecycleAuditor(
+			auditEntries: new AuditEntryWriter(mapper: $this->trail),
+			userSession: $session,
+			logger: new NullLogger()
+		);
 
 		$this->organisations = $this->createMock(OrganisationMapper::class);
 		$this->organisations->method('update')->willReturnArgument(0);
@@ -116,12 +122,12 @@ class OrganisationLifecycleAuditTest extends TestCase {
 	}//end lifecycle()
 
 	/**
-	 * @dataProvider transitions
 	 *
 	 * @param string $method The lifecycle method.
 	 * @param string $from   The status before.
 	 * @param string $to     The status after.
 	 */
+	#[DataProvider('transitions')]
 	public function testEachTransitionWritesOneEntry(string $method, string $from, string $to): void {
 		$this->lifecycle()->{$method}($this->organisation($from));
 
@@ -201,7 +207,11 @@ class OrganisationLifecycleAuditTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with($this->stringContains('Could not record a change'), $this->callback(static fn (array $context): bool => $context['exception'] === 'down'));
-		$auditor = new OrganisationLifecycleAuditor($trail, $this->createMock(IUserSession::class), $logger);
+		$auditor = new OrganisationLifecycleAuditor(
+			auditEntries: new AuditEntryWriter(mapper: $trail),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $logger
+		);
 
 		$auditor->recordStatus($this->organisation('suspended'), 'active');
 	}//end testAFailingTrailDoesNotFailTheChange()

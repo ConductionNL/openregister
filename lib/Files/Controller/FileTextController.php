@@ -24,26 +24,32 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
+use OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityResult;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface;
+use InvalidArgumentException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
+use OCP\Files\NotFoundException;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -103,6 +109,13 @@ class FileTextController extends Controller {
 	private readonly ManualEntityService $manualEntityService;
 
 	/**
+	 * The redaction profile an anonymisation runs under; null when the policy is not wired.
+	 *
+	 * @var RedactionProfileApplierInterface|null
+	 */
+	private readonly ?RedactionProfileApplierInterface $profiles;
+
+	/**
 	 * The session bundle, which answers the admin check.
 	 *
 	 * @var ControllerSession
@@ -133,18 +146,20 @@ class FileTextController extends Controller {
 		IRequest $request,
 		FileTextControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->textExtractor = $services->domain->textExtractor;
 		$this->fileService = $services->domain->fileService;
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 		$this->logger = $services->session->logger;
 		$this->manualEntityService = $services->domain->manualEntityService;
+		$this->profiles = $services->domain->profiles;
 		$this->userSession = $services->session->userSession;
 		$this->session = $services->session;
 		$this->fileAccess = new CallerFileAccess(
 			fileReadScope: $services->domain->fileReadScope,
 			userSession: $services->session->userSession,
-			rootFolder: $services->platform->rootFolder
+			rootFolder: $services->platform->rootFolder,
+			fileChangeScope: $services->domain->fileChangeScope
 		);
 	}//end __construct()
 
@@ -188,7 +203,7 @@ class FileTextController extends Controller {
 	 * @return JSONResponse JSON response with file text or error
 	 *
 	 * @spec openspec/specs/api-test-coverage/spec.md
-	 * @spec openspec/changes/search-file-text-and-vector-facade/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-search-file-text-and-vector-facade/tasks.md#task-1.1
 	 */
 	public function getFileText(int $fileId): JSONResponse {
 		// IDOR guard: the text of a file is its content, so it is served only
@@ -232,6 +247,70 @@ class FileTextController extends Controller {
 			return $this->failed(action: 'Failed to get file text', message: 'Failed to retrieve file text', e: $e, fileId: $fileId);
 		}//end try
 	}//end getFileText()
+
+	/**
+	 * Store text a caller already extracted as the content of a file, with its word boxes.
+	 *
+	 * Body `{text, words?, entityTypes?}`: `words` is `[{text, page, box: {x, y, w, h}}]`
+	 * with the box relative to the image (0 to 1). The text is chunked and searched
+	 * like extracted text, entities are detected in it, and the words let a finding
+	 * on a scan or a photo be placed and burned when the file is anonymised. The
+	 * caller must be able to change the file; the answer is the stored text's shape,
+	 * as `GET` gives it.
+	 *
+	 * @param int $fileId Nextcloud file ID
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @return JSONResponse 200 with the stored text, 400 on a bad body, 403 or 404 without access.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 */
+	public function provideFileText(int $fileId): JSONResponse {
+		$refusal = $this->refuseNonJsonBody(route: 'PUT /api/files/{fileId}/text');
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// Same 404 as GET for a file the caller cannot open, so ids are not probed.
+		if ($this->hasFileAccess(fileId: $fileId) === false) {
+			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		if ($this->fileAccess->mayChange(fileId: $fileId) === false) {
+			return $this->providedTextFailure(message: 'You may not change this file.', fileId: $fileId, statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		try {
+			$provided = (new ProvidedTextBody())->toRequest(
+				fileId: $fileId,
+				params: $this->request->getParams(),
+				policyContext: (new PolicyContextParam())->from(request: $this->request)
+			);
+			$this->textExtractor->extractFromProvidedText(request: $provided);
+		} catch (InvalidArgumentException $e) {
+			return $this->providedTextFailure(message: $e->getMessage(), fileId: $fileId, statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException) {
+			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
+		} catch (\Exception $e) {
+			return $this->failed(action: 'Failed to store provided file text', message: 'Failed to store the provided text', e: $e, fileId: $fileId);
+		}
+
+		return $this->getFileText(fileId: $fileId);
+	}//end provideFileText()
+
+	/**
+	 * A refused provided-text request.
+	 *
+	 * @param string $message    The message for the caller.
+	 * @param int    $fileId     The file.
+	 * @param int    $statusCode The HTTP status.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function providedTextFailure(string $message, int $fileId, int $statusCode): JSONResponse {
+		return new JSONResponse(data: ['success' => false, 'message' => $message, 'fileId' => $fileId], statusCode: $statusCode);
+	}//end providedTextFailure()
 
 	/**
 	 * Bulk extract text from multiple files
@@ -379,18 +458,12 @@ class FileTextController extends Controller {
 			);
 
 			$fileNode = $this->fileService->getFileById($fileId);
-			$refusal  = $this->anonymizeRefusal(fileNode: $fileNode);
-			if ($refusal !== null) {
-				return $refusal;
+			$plan = $this->anonymizationPlan(fileId: $fileId, fileNode: $fileNode);
+			if ($plan instanceof JSONResponse) {
+				return $plan;
 			}
 
-			$entities = $this->anonymizationEntities(fileId: $fileId);
-			if ($entities === []) {
-				return $this->anonymizeFailure(
-					message: 'No entities detected in this file. Run text extraction first.',
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
+			[$entities, $profile] = $plan;
 
 			// The anonymizeDocument call marks the relation rows itself, so this controller MUST NOT
 			// mark them again (a second UPDATE would overwrite anonymized_value).
@@ -400,7 +473,8 @@ class FileTextController extends Controller {
 					entities: $entities,
 					scope: $this->requestedPlaceholderScope(),
 					fileKey: $this->requestedDossierKey(),
-					preserveStructure: $this->requestedPreserveStructure()
+					preserveStructure: $this->requestedPreserveStructure(),
+					profile: $profile
 				)
 			);
 
@@ -408,9 +482,12 @@ class FileTextController extends Controller {
 			$isComplete       = (count($residualEntities) === 0);
 			$responseData     = ['success' => true, 'complete' => $isComplete, 'message' => $this->anonymizedMessage(isComplete: $isComplete)]
 				+ $this->anonymizedFileIds(fileId: $fileId, anonymizedFile: $anonymizedFile)
-				+ ['entities_replaced' => count($entities), 'residual_count' => count($residualEntities), 'residual_entities' => $residualEntities];
+				+ ['entities_replaced' => count($entities), 'residual_count' => count($residualEntities), 'residual_entities' => $residualEntities]
+				+ ['profile' => self::profileSummary(profile: $profile)];
 
 			return $this->anonymizedFileResponse(responseData: $responseData);
+		} catch (ReviewRequiredException $e) {
+			return new JSONResponse(data: $e->toRefusal(), statusCode: Http::STATUS_CONFLICT);
 		} catch (PdfAnonymisationException $e) {
 			return $this->pdfAnonymisationFailure(exception: $e, fileId: $fileId);
 		} catch (\Exception $e) {
@@ -426,6 +503,50 @@ class FileTextController extends Controller {
 			);
 		}//end try
 	}//end anonymizeFile()
+
+	/**
+	 * Check that a file may be anonymised and pick the entities to replace under the requested profile.
+	 *
+	 * @param int       $fileId   The file id.
+	 * @param File|null $fileNode The file node.
+	 *
+	 * @return JSONResponse|array The refusal, or [entities, profile].
+	 */
+	private function anonymizationPlan(int $fileId, ?File $fileNode): JSONResponse|array {
+		$refusal = $this->anonymizeRefusal(fileNode: $fileNode);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// The anonymised copy is a new file in the original's folder, so an
+		// object's file needs the object's addFiles right, not only read.
+		if ($this->fileAccess->objectAllowsAddingBeside(fileId: $fileId) === false) {
+			return $this->anonymizeFailure(message: 'You may not add files to this file\'s folder', statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		$entities = $this->anonymizationEntities(fileId: $fileId);
+		if ($entities === []) {
+			return $this->anonymizeFailure(
+				message: 'No entities detected in this file. Run text extraction first.',
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		try {
+			[$entities, $profile] = $this->underProfile(entities: $entities);
+		} catch (InvalidArgumentException $unknownProfile) {
+			return $this->anonymizeFailure(message: $unknownProfile->getMessage(), statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		if ($entities === []) {
+			return $this->anonymizeFailure(
+				message: 'The redaction profile keeps every entity in this file visible; nothing to replace.',
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return [$entities, $profile];
+	}//end anonymizationPlan()
 
 	/**
 	 * Log a failed file-text action and answer 500.
@@ -484,6 +605,49 @@ class FileTextController extends Controller {
 	}//end anonymizeFailure()
 
 	/**
+	 * The entities under the redaction profile this call runs with, and that profile.
+	 *
+	 * The profile comes from the request's `policyContext` (`profile`, `documentType`),
+	 * else a binding or the organisation default; without the redaction policy wired
+	 * the entities stand as they are.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The reviewed entities.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, mixed>|null}
+	 *
+	 * @throws InvalidArgumentException When the call names an unknown profile or two profiles bind its type.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private function underProfile(array $entities): array {
+		$profiles = $this->profiles;
+		if ($profiles === null) {
+			return [$entities, null];
+		}
+
+		$applied = $profiles->apply(entities: $entities, policyContext: (new PolicyContextParam())->from(request: $this->request));
+
+		return [$applied['entities'], $applied['profile']];
+	}//end underProfile()
+
+	/**
+	 * The profile as the answer names it: without its mask forms.
+	 *
+	 * @param array<string, mixed>|null $profile The profile the run was under.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function profileSummary(?array $profile): ?array {
+		if ($profile === null) {
+			return null;
+		}
+
+		unset($profile['maskForms']);
+
+		return $profile;
+	}//end profileSummary()
+
+	/**
 	 * The detected entities of a file, one per distinct value, in the shape anonymizeDocument expects.
 	 *
 	 * Rows the operator flagged with skip_anonymization=true are excluded by the mapper.
@@ -505,6 +669,7 @@ class FileTextController extends Controller {
 			$entities[] = [
 				'text'       => $value,
 				'entityType' => $entity['entity_type'],
+				'policyMatch' => ($entity['policy_match'] ?? null),
 				// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
 				'key'        => substr(md5($value . $entity['entity_type']), 0, 8),
 			];
@@ -623,6 +788,12 @@ class FileTextController extends Controller {
 		$structureResult = $this->fileService->getLastStructurePreservation();
 		if ($structureResult !== null) {
 			$responseData['structurePreservation'] = $structureResult->jsonSerialize();
+		}
+
+		// Route and count only, never a value (REQ-RRS-001).
+		$verification = $this->fileService->getLastVerification();
+		if ($verification !== null) {
+			$responseData['verification'] = $verification;
 		}
 
 		return new JSONResponse(data: $responseData);

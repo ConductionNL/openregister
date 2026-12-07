@@ -14,7 +14,7 @@
 				</template>
 				<template #action>
 					<NcButton @click="$router.push('/entities')">
-						{{ t('openregister', 'Back to Entities') }}
+						{{ t('openregister', 'Back to entities') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>
@@ -58,7 +58,7 @@
 				<!-- Entity Information Card -->
 				<div class="card">
 					<div class="cardHeader">
-						<h2>{{ t('openregister', 'Entity Information') }}</h2>
+						<h2>{{ t('openregister', 'Entity information') }}</h2>
 					</div>
 
 					<EntityStatsTable
@@ -157,6 +157,18 @@
 										})
 									}}
 								</span>
+								<span
+									v-if="decidedElsewhere(relation)"
+									class="relationDecidedElsewhere"
+									data-testid="relation-decided-elsewhere">
+									{{ t('openregister', 'Decided by another reviewer') }}
+								</span>
+								<span
+									v-if="capacityLine(relation)"
+									class="relationCapacity"
+									data-testid="relation-capacity">
+									{{ capacityLine(relation) }}
+								</span>
 							</div>
 							<div class="relationActions">
 								<NcButton
@@ -166,7 +178,7 @@
 									<template #icon>
 										<EyeOutline :size="20" />
 									</template>
-									{{ t('openregister', 'View Object') }}
+									{{ t('openregister', 'View object') }}
 								</NcButton>
 								<NcButton
 									v-if="relation.fileId"
@@ -175,7 +187,19 @@
 									<template #icon>
 										<EyeOutline :size="20" />
 									</template>
-									{{ t('openregister', 'View File') }}
+									{{ t('openregister', 'View file') }}
+								</NcButton>
+								<NcButton
+									v-if="canConfirmCapacity(relation)"
+									variant="primary"
+									data-testid="relation-confirm-capacity"
+									:disabled="confirmingCapacity === relation.id"
+									@click="confirmRelationCapacity(relation)">
+									<template #icon>
+										<NcLoadingIcon v-if="confirmingCapacity === relation.id" :size="20" />
+										<CheckCircleOutline v-else :size="20" />
+									</template>
+									{{ t('openregister', 'Confirm capacity') }}
 								</NcButton>
 							</div>
 						</div>
@@ -200,6 +224,7 @@ import {
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
+import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
@@ -208,6 +233,7 @@ import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
 import ListActionsBar from '../../components/shared/ListActionsBar.vue'
 import EntityStatsTable from './EntityStatsTable.vue'
 import { displayDateTime } from '../../services/displayDateTime.js'
+import { canConfirmCapacity, capacityLine, confirmCapacity } from '../../services/entityCapacity.js'
 import { refreshAction } from '../../services/menuActions.js'
 
 /**
@@ -254,6 +280,7 @@ export default {
 		DatabaseOutline,
 		TextBoxOutline,
 		EyeOutline,
+		CheckCircleOutline,
 	},
 
 	data() {
@@ -263,6 +290,7 @@ export default {
 			loading: true,
 			loadingRelations: false,
 			error: null,
+			confirmingCapacity: null,
 		}
 	},
 
@@ -274,6 +302,48 @@ export default {
 		refreshAction,
 
 		t,
+
+		canConfirmCapacity,
+
+		capacityLine,
+
+		/**
+		 * Whether another reviewer decided this detection and the review policy
+		 * hides that decision from the reader (the server sends `decision: "hidden"`
+		 * and no ground).
+		 *
+		 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+		 * @param {object} relation The relation as the server presented it
+		 * @return {boolean} True when the decision is someone else's and hidden
+		 */
+		decidedElsewhere(relation) {
+			return relation?.decision === 'hidden'
+		},
+
+		/**
+		 * Confirm the suggested capacity of one relation and show what the
+		 * server recorded, the policy's decision included.
+		 *
+		 * @param {object} relation The relation
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
+		 */
+		async confirmRelationCapacity(relation) {
+			this.confirmingCapacity = relation.id
+			try {
+				const answer = await confirmCapacity(relation)
+				this.relations = this.relations.map(
+					(candidate) => (candidate.id === relation.id ? { ...candidate, ...answer } : candidate),
+				)
+			} catch (error) {
+				showError(
+					error?.response?.data?.error
+						|| t('openregister', 'Could not confirm the capacity'),
+				)
+			} finally {
+				this.confirmingCapacity = null
+			}
+		},
 
 		/**
 		 * Load entity from the API
@@ -305,7 +375,7 @@ export default {
 		 */
 		entityUrl() {
 			const entityId = this.$route.params.id
-			return generateUrl('/apps/openregister/api/entities/{id}', {
+			return generateUrl('/apps/openregister/api/v1/entities/{id}', {
 				id: entityId,
 			})
 		},
@@ -386,7 +456,7 @@ export default {
 			if (relation.objectId) {
 				return t('openregister', 'Object #{id}', { id: relation.objectId })
 			}
-			return t('openregister', 'Text Chunk #{id}', { id: relation.chunkId })
+			return t('openregister', 'Text chunk #{id}', { id: relation.chunkId })
 		},
 
 		/**
@@ -540,6 +610,16 @@ export default {
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
 	margin-bottom: 12px;
+}
+
+.relationCapacity {
+	color: var(--color-main-text);
+	font-weight: bold;
+}
+
+.relationDecidedElsewhere {
+	color: var(--color-text-maxcontrast);
+	font-style: italic;
 }
 
 .relationActions {

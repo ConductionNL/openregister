@@ -7,19 +7,17 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
-		name="Delete Schema Objects"
+		:name="t('openregister', 'Delete objects')"
 		:loading="loading"
-		:closeLabel="success ? 'Close' : 'Cancel'"
-		confirmLabel="Delete All Objects"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete objects')"
 		:showConfirm="!success && !loading && !error && objectCount > 0"
 		@cancel="closeDialog"
 		@confirm="confirmDeletion()">
 		<!-- Confirmation State -->
 		<div v-if="!success && !loading">
 			<p>
-				Are you sure you want to delete <strong>all objects</strong> in the
-				schema <strong>{{ schemaStore.schemaItem?.title }}</strong
-				>?
+				{{ t('openregister', 'Are you sure you want to delete all objects in the schema {schema}?', { schema: schemaStore.schemaItem?.title }) }}
 			</p>
 
 			<!-- Dynamic Warning/Danger Messages -->
@@ -33,7 +31,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<AlertCircle :size="20" />
 					</template>
 					<template #title>
-						{{ t('openregister', 'Soft Delete Mode') }}
+						{{ t('openregister', 'Soft delete mode') }}
 					</template>
 					{{
 						t(
@@ -49,7 +47,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<AlertCircle :size="20" />
 					</template>
 					<template #title>
-						{{ t('openregister', 'Permanent Delete Mode') }}
+						{{ t('openregister', 'Permanent delete mode') }}
 					</template>
 					{{
 						t(
@@ -109,28 +107,27 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		<div v-if="loading" class="loading-container">
 			<NcLoadingIcon :size="40" />
 			<p>
-				Deleting objects from schema '{{ schemaStore.schemaItem?.title }}'...
+				{{ t('openregister', 'Deleting objects from schema {schema}…', { schema: schemaStore.schemaItem?.title }) }}
 			</p>
 			<p class="loading-subtitle">
-				This may take a moment for large datasets.
+				{{ t('openregister', 'This may take a moment for large datasets.') }}
 			</p>
 		</div>
 
 		<!-- Success State -->
 		<div v-if="success" class="success-container">
 			<NcNoteCard type="success">
-				<h3>Deletion Completed Successfully</h3>
+				<h3>{{ t('openregister', 'Deletion completed successfully') }}</h3>
 				<p>
-					<strong>Objects deleted:</strong>
-					{{ deletionResult?.deleted_count || 0 }}
+					{{ t('openregister', 'Objects deleted: {count}', { count: deletionResult?.deleted_count || 0 }) }}
 				</p>
-				<p><strong>Schema:</strong> {{ schemaStore.schemaItem?.title }}</p>
+				<p><strong>{{ t('openregister', 'Schema') }}:</strong> {{ schemaStore.schemaItem?.title }}</p>
 			</NcNoteCard>
 		</div>
 
 		<!-- Error State -->
 		<NcNoteCard v-if="error" type="error">
-			<h3>Deletion Failed</h3>
+			<h3>{{ t('openregister', 'Deletion failed') }}</h3>
 			<p>{{ error }}</p>
 		</NcNoteCard>
 
@@ -223,7 +220,7 @@ export default {
 				// Refresh schema stats after successful deletion
 				await schemaStore.getSchemaStats(schemaStore.schemaItem.id)
 			} catch (err) {
-				this.error = err.message || 'An error occurred during deletion'
+				this.error = err.message || t('openregister', 'An error occurred during deletion')
 				console.error('Deletion error:', err)
 			} finally {
 				this.loading = false
@@ -240,7 +237,7 @@ export default {
 		 */
 		async deleteObjectsIn(register) {
 			const response = await postJson(
-				`/index.php/apps/openregister/api/bulk/${register.id}/${schemaStore.schemaItem.id}/delete-schema`,
+				`/index.php/apps/openregister/api/v1/bulk/${register.id}/${schemaStore.schemaItem.id}/delete-schema`,
 				{ hardDelete: this.hardDelete.includes('hardDelete') },
 			)
 			return bulkResultOf(response, 'Deletion')

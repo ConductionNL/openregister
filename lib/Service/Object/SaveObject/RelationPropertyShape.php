@@ -60,6 +60,33 @@ final readonly class RelationPropertyShape {
 	}//end uuidIn()
 
 	/**
+	 * The id of the schema the relation points to, when the property holds one.
+	 *
+	 * A stored schema keeps `$ref` (or `items.$ref` on a list) as the target
+	 * schema's id; a slug or a path is not an id and gives null.
+	 *
+	 * @return int|null The schema id, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function targetSchemaId(): ?int {
+		$ref = ($this->property['$ref'] ?? null);
+		if ($ref === null && is_array($this->property['items'] ?? null) === true) {
+			$ref = ($this->property['items']['$ref'] ?? null);
+		}
+
+		if (is_string($ref) === true && ctype_digit($ref) === true) {
+			$ref = (int)$ref;
+		}
+
+		if (is_int($ref) === true && $ref > 0) {
+			return $ref;
+		}
+
+		return null;
+	}//end targetSchemaId()
+
+	/**
 	 * Check if the property is a relation (references another object).
 	 *
 	 * A relation has a $ref pointing to another schema, has format: uuid, or

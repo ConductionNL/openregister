@@ -20,12 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Bindings;
 
+use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRoleOccupantsInterface;
+use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
+use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
+use OCA\OpenRegister\Service\ContactLinkRoleOccupants;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
-use OCA\OpenRegister\Service\Party\PartySearchInterface;
-use OCA\OpenRegister\Service\Party\PartySearchService;
-use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
-use OCA\OpenRegister\Service\Rbac\DenyEnforcementModeInterface;
+use OCA\OpenRegister\Service\SearchedPartyRelationshipRecords;
 
 /**
  * Contract => service map for access control.
@@ -45,8 +47,9 @@ final class AccessBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
-		DenyEnforcementModeInterface::class => DenyEnforcementMode::class,
-		PartySearchInterface::class => PartySearchService::class,
 		OAuth2InstanceHostInterface::class => OAuth2InstanceHost::class,
+		ConsumerGrantsInterface::class => ConsumerGrantListing::class,
+		ObjectRoleOccupantsInterface::class => ContactLinkRoleOccupants::class,
+		PartyRelationshipRecordsInterface::class => SearchedPartyRelationshipRecords::class,
 	];
 }//end class

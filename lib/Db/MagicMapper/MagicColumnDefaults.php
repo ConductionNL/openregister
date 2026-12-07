@@ -1,0 +1,200 @@
+<?php
+
+/**
+ * MagicColumnDefaults: keep the DEFAULT of a magic table's property columns in step with its schema.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Db
+ * @package  OCA\OpenRegister\Db\MagicMapper
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-property-columns-default-follows-its-schema-req-mtc-004
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Db\MagicMapper;
+
+use OCP\IDBConnection;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Set, change or drop the DEFAULT of every property column whose live default
+ * differs from the `default` its schema property declares now.
+ *
+ * A table only received its defaults when it was created or a column was
+ * added, so a property that later lost or changed its `default` kept the old
+ * one and every new row still got it. Metadata columns (`_` prefix) keep the
+ * defaults OpenRegister gives them; a non-scalar default is left alone.
+ *
+ * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-property-columns-default-follows-its-schema-req-mtc-004
+ */
+final class MagicColumnDefaults {
+	/**
+	 * Live types that cannot carry a literal DEFAULT on MySQL/MariaDB.
+	 *
+	 * @var list<string>
+	 */
+	private const MYSQL_NO_DEFAULT = ['text', 'tinytext', 'mediumtext', 'longtext', 'json', 'blob', 'longblob', 'mediumblob'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IDBConnection   $db     The connection, for quoting a string default.
+	 * @param MagicDdlRunner  $ddl    Runs the statements.
+	 * @param LoggerInterface $logger Receives the outcome.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-property-columns-default-follows-its-schema-req-mtc-004
+	 */
+	public function __construct(
+		private readonly IDBConnection $db,
+		private readonly MagicDdlRunner $ddl,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Bring every shared property column's default in line with its schema.
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array<string> The column names whose default changed.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-property-columns-default-follows-its-schema-req-mtc-004
+	 */
+	public function apply(TableStructureSync $sync): array {
+		$changed = [];
+		foreach ($sync->columns->shared() as [$columnName, $columnDef]) {
+			if ($this->concerns(sync: $sync, columnName: $columnName, columnDef: $columnDef) === false) {
+				continue;
+			}
+
+			$wanted = ($columnDef['default'] ?? null);
+			if ($this->matches(wanted: $wanted, live: $this->liveDefault(raw: $sync->columns->current[$columnName]['default'] ?? null)) === true) {
+				continue;
+			}
+
+			if ($this->change(sync: $sync, columnName: $columnName, wanted: $wanted) === true) {
+				$changed[] = $columnName;
+			}
+		}
+
+		return $changed;
+	}//end apply()
+
+	/**
+	 * Whether a column is one this step manages.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column name.
+	 * @param array              $columnDef  The required definition.
+	 *
+	 * @return bool True for a property column with a scalar (or no) default.
+	 */
+	private function concerns(TableStructureSync $sync, string $columnName, array $columnDef): bool {
+		if (str_starts_with($columnName, '_') === true || ($columnDef['autoincrement'] ?? false) === true) {
+			return false;
+		}
+
+		$wanted = ($columnDef['default'] ?? null);
+		if ($wanted !== null && is_scalar($wanted) === false) {
+			return false;
+		}
+
+		$liveType = strtolower((string)($sync->columns->current[$columnName]['type'] ?? ''));
+
+		return $sync->isPostgres === true || in_array($liveType, self::MYSQL_NO_DEFAULT, true) === false;
+	}//end concerns()
+
+	/**
+	 * The live default as a plain value: null for none, else the unquoted,
+	 * uncast text information_schema reports.
+	 *
+	 * PostgreSQL reports `'open'::character varying`, `false` or `0`; MySQL
+	 * reports `open` or `0`; MariaDB reports `'open'`, `0` and `NULL` for none.
+	 *
+	 * @param mixed $raw The column_default value.
+	 *
+	 * @return string|null The value, or null when the column has no default.
+	 */
+	private function liveDefault(mixed $raw): ?string {
+		if ($raw === null) {
+			return null;
+		}
+
+		$text = trim((string)$raw);
+		if ($text === '' || strtoupper($text) === 'NULL' || preg_match('/^NULL::/i', $text) === 1) {
+			return null;
+		}
+
+		$text = (string)preg_replace('/::[a-z_ ."]+(\([0-9, ]+\))?(\[\])?$/i', '', $text);
+		if (preg_match("/^\((.*)\)$/s", $text, $match) === 1) {
+			$text = $match[1];
+		}
+
+		if (preg_match("/^'(.*)'$/s", $text, $match) === 1) {
+			return str_replace("''", "'", $match[1]);
+		}
+
+		return $text;
+	}//end liveDefault()
+
+	/**
+	 * Whether the live default already is the wanted one.
+	 *
+	 * @param mixed       $wanted The schema's default, scalar or null.
+	 * @param string|null $live   The live default, see liveDefault().
+	 *
+	 * @return bool True when no statement is needed.
+	 */
+	private function matches(mixed $wanted, ?string $live): bool {
+		if ($wanted === null || $live === null) {
+			return $wanted === null && $live === null;
+		}
+
+		if (is_bool($wanted) === true) {
+			$truth = ['true' => true, 't' => true, '1' => true, "b'1'" => true, 'false' => false, 'f' => false, '0' => false, "b'0'" => false];
+
+			return ($truth[strtolower($live)] ?? null) === $wanted;
+		}
+
+		if ((is_int($wanted) === true || is_float($wanted) === true) && is_numeric($live) === true) {
+			return (float)$live === (float)$wanted;
+		}
+
+		return $live === (string)$wanted;
+	}//end matches()
+
+	/**
+	 * Set or drop one column's default.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column name.
+	 * @param mixed              $wanted     The schema's default, scalar or null.
+	 *
+	 * @return bool Whether the statement succeeded.
+	 */
+	private function change(TableStructureSync $sync, string $columnName, mixed $wanted): bool {
+		$action = 'DROP DEFAULT';
+		if ($wanted !== null) {
+			$action = 'SET DEFAULT ' . (new MagicColumnAdder(db: $this->db, logger: $this->logger))->defaultLiteral(default: $wanted);
+		}
+
+		$this->logger->debug(
+			message: '[MagicMapper] Changing column default to follow its schema',
+			context: ['tableName' => $sync->tableName, 'columnName' => $columnName, 'default' => $wanted]
+		);
+
+		return $this->ddl->attempt(
+			sql: 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $sync->columnSql()->quote(name: $columnName) . ' ' . $action,
+			failure: new MagicDdlFailure(message: '[MagicMapper] Failed to change column default', context: ['columnName' => $columnName])
+		);
+	}//end change()
+}//end class

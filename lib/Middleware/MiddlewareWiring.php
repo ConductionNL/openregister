@@ -42,10 +42,35 @@ final class MiddlewareWiring {
 	 * @return void
 	 */
 	public static function register(IRegistrationContext $context): void {
+		self::registerRequestGuards(context: $context);
+		self::registerResponseMiddlewares(context: $context);
+		self::registerErrorMappers(context: $context);
+		self::registerApiSurface(context: $context);
+	}//end register()
+
+	/**
+	 * Register the middlewares that guard a request before it reaches a controller, first among them the problem-details renderer.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerRequestGuards(IRegistrationContext $context): void {
 		// Serves the API's JSON errors as RFC 9457 problem details. Registered
 		// FIRST because Nextcloud runs afterController in reverse order, so it
 		// sees the final response of every other middleware.
 		$context->registerMiddleware(ProblemDetailsMiddleware::class);
+
+		// Register the AddressAllowlistMiddleware (instance-hardening-controls
+		// REQ-IHC-003): a request to the administration surface or the API from
+		// an address outside that surface's administered allowlist is refused
+		// with a bare 403 before any controller runs. An empty list is unbound.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class);
+
+		// Register the PrincipalBarMiddleware (instance-hardening-controls
+		// REQ-IHC-005, D-6): a write by an account an administrator barred is
+		// refused with the bar's reason; reads and earlier writes stay.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PrincipalBarMiddleware::class);
 
 		// Register the LanguageMiddleware for Accept-Language header parsing.
 		$context->registerMiddleware(LanguageMiddleware::class);
@@ -57,9 +82,16 @@ final class MiddlewareWiring {
 		// validation against per-operation OAS schemas. Activates only on
 		// POST/PUT/PATCH with `?_validate=true`; pass-through otherwise.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\OasValidationMiddleware::class);
+	}//end registerRequestGuards()
 
-		self::registerResponseMiddlewares(context: $context);
-
+	/**
+	 * Register the rate limiter, CORS and chat compatibility, and the middlewares that turn a thrown refusal into its HTTP answer.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerErrorMappers(IRegistrationContext $context): void {
 		// Register the RateLimitMiddleware to wire SecurityService brute-force
 		// protection into the inbound API auth path (issue #1834). Records
 		// failed Basic/Bearer/session auth on protected endpoints (keyed on
@@ -103,6 +135,11 @@ final class MiddlewareWiring {
 		// clear HTTP 400 instead of a silent zero-row result or a bare 500.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware::class);
 
+		// A request on behalf of a portal subject (X-Portal-Subject) reads only
+		// the properties marked `portal: read|edit` and changes only `edit` ones
+		// (a-property-says-what-the-portal-may-do-with-it).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PortalPropertyMiddleware::class);
+
 		// A refused `_where` condition tree answers 400 with the node path of
 		// the refused node (list-query-condition-groups).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class);
@@ -119,7 +156,16 @@ final class MiddlewareWiring {
 		// filter on a multi-schema facet route that cannot honour it — onto an
 		// HTTP 400 with the exception's message, not an uncaught 500.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware::class);
+	}//end registerErrorMappers()
 
+	/**
+	 * Register the maintenance gate, the API version and caller middlewares and the last app-scoped and global middlewares, in that order.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerApiSurface(IRegistrationContext $context): void {
 		// Register the MaintenanceModeMiddleware (admin-operations-console
 		// D-6): while maintenance mode holds, every controller but the
 		// operations console is refused with the administered message, so the
@@ -156,10 +202,28 @@ final class MiddlewareWiring {
 		// read and list responses (schema-breaking-change-notice).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class);
 
+		// Binds the grant of the personal API token (app password) that opened
+		// the request, and refuses a call over its rate limit (scoped-api-tokens
+		// 1.1c). Global, because a token reaches OpenRegister's objects through
+		// other apps' controllers too, and the ceiling must hold there as well.
+		$context->registerMiddleware(PersonalTokenGrantMiddleware::class, global: true);
+
+
+		// A save that a `warn` validation let through carries the warning on
+		// its response (rules-compose-read-transitions-and-time, task 4.3b).
+		$context->registerMiddleware(SaveWarningsMiddleware::class);
+
+		// Counts, times and classifies each request for the request metrics
+		// (production-observability). Registered as the last app-scoped
+		// middleware: Nextcloud runs afterException in reverse order, so it
+		// sees an exception before any other middleware turns it into a
+		// response, and its afterController gets the response it became.
+		$context->registerMiddleware(RequestMetricsMiddleware::class);
+
 		// An anonymous caller gets no user ids in a record's `@self`. Global, because
 		// other apps answer public requests with OpenRegister's records too.
 		$context->registerMiddleware(AnonymousEnvelopeMiddleware::class, global: true);
-	}//end register()
+	}//end registerApiSurface()
 
 	/**
 	 * Register the middlewares that act on what the request collected.

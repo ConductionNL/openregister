@@ -9,7 +9,109 @@ count cannot be reviewed and the review is the whole point.
 it; the denominator moves as apps ship schemas, and a stale denominator makes
 an audit read as complete when it is not.
 
-## The numbers
+## Re-run 2026-11-29 on every app's `development` head (current)
+
+Re-run with `docs/scripts/rbac-public-endpoint-survey.py <workspace>` over a
+sparse checkout of `lib/` per app, every app read from `origin/development`
+(openregister from `origin/main`, abdb1d7d8). The fleet renamed most apps
+since August; the old name is given where it differs.
+
+| app (was) | ref | marked | UNMARKED |
+| --- | --- | --- | --- |
+| dossiq (procest) | a4fe519 | 1 | **144** |
+| learniq (scholiq) | 1a89622 | 170 | **10** |
+| integriq (openconnector) | 37e5f14 | 9 | **48** |
+| humaniq | a841a63 | 64 | **39** |
+| openregister | abdb1d7 | 20 | **33** |
+| pipelinq | 4d37df1 | 1 | **25** |
+| larpinq (larpingapp) | 41e427a | 1 | **9** |
+| launchpad | a9a7d5f | 0 | **5** |
+| shillinq | 94cdfc3 | 108 | **4** |
+| stackiq (softwarecatalog) | 406b7de | 28 | **2** |
+| decidiq (decidesk) | 87439c6 | 39 | 0 |
+| filinq (docudesk) | eab4c05 | 82 | 0 |
+| hermiq | 8626e71 | 51 | 0 |
+| portaliq | 08f1b7e | 65 | 0 |
+| planninq | a3d9cac | 23 | 0 |
+| buildiq (openbuild) | f392858 | 6 | 0 |
+| opencatalogi | 130f215 | 6 | 0 |
+| petstore | cfc5899 | 3 | 0 |
+| nextcloud-app-template | d42dfce | 1 | 0 |
+| keepiq (doriath) · thematiq · versioniq | 6e0b2b7 · 3272384 · 0a63be4 | 0 | 0 |
+| **total** | | **678** | **319** |
+
+**319 of 997 declared schemas (32%) are governed by no authorization block**,
+neither their own nor their register's, down from 504 of 571 (88%). shillinq,
+hermiq, portaliq, filinq and planninq marked their schemas since August;
+decidiq and most of learniq are covered by a register-level block; dossiq grew
+to 144 unmarked.
+
+**A third way the survey goes wrong, found in this re-run:** apps now ship a
+generated `*_mock_register.json` beside their own register, and it repeats the
+schemas WITHOUT their authorization blocks. Read in glob order into a
+name-keyed map, `decidiq_mock_register.json` overwrote `decidesk_register.json`
+and reported decidiq's marked `Decision` as unmarked. The script now reads the
+app's own register first and never lets a mock or example register overwrite
+a schema it already declared.
+
+**A fourth way, also found in this re-run: the cascade is schema -> register ->
+default.** A schema without a block of its own is governed by its register's
+block. The first pass of this re-run counted only the schema's own block and
+reported decidiq's eight ORI schemas as unmarked, while the `decidiq` register
+declares `read: ["authenticated", "public"]`. Confirmed live (NC 34, MariaDB):
+an anonymous `GET /apps/decidiq/api/ori/v1/memberships` lists an org-less
+membership on main AND under the flip, because the register's rule decides.
+The script now counts a schema as marked when a register in the same file that
+lists it declares authorization.
+
+### The public-endpoint instrument, re-run
+
+**19 unmarked schemas across 6 apps are named in a `#[PublicPage]` controller**
+(26 before the register cascade was counted; decidiq's row is kept below
+because it is the case that taught it).
+Each was read at its call site.
+
+| app | schema | what the public endpoint does with it | intent |
+| --- | --- | --- | --- |
+| decidiq | `Person` `Membership` `GovernanceBody` `Meeting` `AgendaItem` `VotingRound` `Vote` `Minutes` | `OriController` (ORI 1.4 open council data) reads them through `ObjectService` with RBAC on, as an anonymous caller | **already public**: the `decidiq` register grants `public` read; nothing to add |
+| dossiq | `case` `caseType` `document` `informatieobject` `subsidieAanvraag` `zaakinformatieobject` | ZGW ZRC/BRC/Subsidieregister controllers; the caller authenticates with a JWT, no Nextcloud session (several hits are request-body keys) | **authenticated**: the ADR-091 population, never `public` |
+| integriq | `consumer` `endpoint` `event_subscription` `notificaties_abonnement` `rule` `source` | gateway, IdP broker and subscriber endpoints that authenticate the consumer themselves; most hits are request parameters | **authenticated**: the ADR-091 population |
+| openregister | `form` `journey` | `PublicFormDefinition` and `JourneyRunService` read with `_rbac: false`: the form's own `access` decides who opens it | **authenticated**: the flip does not reach these reads |
+| openregister | `tree` | a `?tree=` query parameter of `VocabularyController`, not the schema | **authenticated** (false positive) |
+| larpinq | `character` `player` | `saveObjectWithAppAuthority('character', ...)`; `player` is an audience constant | **authenticated** (app authority, false positive) |
+| launchpad | `Dashboard` | public share and kiosk pages, gated by their own token | **authenticated** (cloud lanes do not take launchpad work; its local agents confirm) |
+| pipelinq | `client` | an audience constant and a request parameter | **authenticated** (false positive) |
+
+## Decision on Task 1 (29 Nov 2026)
+
+Delegated by Ruben to the coordinator, option (a): **the keyword first pass in
+this document is the fleet's statement**, with the public set narrowed to the
+schemas a `#[PublicPage]` controller actually reads. `contact` and
+`ContactDetail` stay authenticated. An app's builder can mark a schema public
+or restricted later in its own PR; the decision is reversible.
+
+Applied to the re-run above, **the intended-public set among the unmarked
+schemas is empty**: the one genuinely anonymous surface (decidiq ORI) is
+already opened by its register. Every unmarked schema takes the new
+authenticated default, and Task 2 has nothing left to mark.
+
+**What still gates Task 3 (the flip):** dossiq's ZGW surfaces and integriq's
+self-authenticating endpoints read
+OpenRegister with no Nextcloud user. Under the flip they get nothing, so
+ADR-091's migration path (or an app-authority read on those paths) has to land
+first. dossiq is the current app in the finish order, so landing the flip
+before this would be an outage on the app the fleet is finishing.
+
+**How wide the flip is in practice, measured live (NC 34, MariaDB, decidiq's
+register block removed so membership is truly unmarked):** with organisation
+multitenancy on (the default) an anonymous in-process read of an unmarked
+schema already returns nothing on main: the organisation filter and row
+visibility refuse it before the RBAC default is consulted. The default decides
+only where those layers do not narrow (org-less rows read with multitenancy off
+or `_multitenancy: false`), which is the shape of the portaliq measurement in
+the proposal. The flip makes that last rung refuse too.
+
+## The numbers (2026-08-15, superseded by the re-run above)
 
 **504 of 571 declared schemas (88%) carry no authorization block**, across 15
 apps.

@@ -49,7 +49,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider' => [
-			'OCA\OpenRegister\Service\TaskService',
+			'OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface',
 			'OCA\OpenRegister\Db\RegisterMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
 			'OCA\OpenRegister\Service\ObjectService',
@@ -73,6 +73,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\XwikiLinkService' => [
 			'OCA\OpenRegister\Db\XwikiLinkMapperInterface',
 			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCP\ICacheFactory',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\KvkProvider' => [
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter',
@@ -84,6 +85,20 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter',
 			'OCP\App\IAppManager',
 			'OCP\IL10N',
+			'Psr\Log\LoggerInterface',
+		],
+		'OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider' => [
+			'OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface',
+			'OCP\IL10N',
+		],
+		'OCA\OpenRegister\Service\Integration\ExternalRegisterLookup' => [
+			'OCA\OpenRegister\Db\RegisterMapperInterface',
+			'OCA\OpenRegister\Db\SchemaMapperInterface',
+			'OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface',
+			'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider',
+			'OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade',
+			'OCP\ICacheFactory',
+			'OCP\AppFramework\Utility\ITimeFactory',
 			'Psr\Log\LoggerInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider' => [
@@ -124,7 +139,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\Integration\Providers\EmailProvider' => [
 			'OCA\OpenRegister\Notifications\Service\EmailServiceInterface',
 			'OCA\OpenRegister\Service\EmailLinkService',
-			'OCP\App\IAppManager',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\ActivityProvider' => [
@@ -191,14 +205,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\ActivityFilterService' => [
 			'OCP\IDBConnection',
 			'OCA\OpenRegister\Service\LinkServiceRuntime',
-		],
-		'OCA\OpenRegister\Service\FlowLinkService' => [
-			'OCA\OpenRegister\Db\FlowLinkMapperInterface',
-			'OCP\IDBConnection',
-			'OCP\App\IAppManager',
-			'OCP\IUserSession',
-			'OCP\IGroupManager',
-			'Psr\Log\LoggerInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\MapsProvider' => [
 			'OCP\IDBConnection',
@@ -280,7 +286,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
 			'OCP\IUserSession',
 			'Psr\Log\LoggerInterface',
 		],
@@ -288,7 +293,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
 			'OCA\OpenRegister\Service\Object\ValidateObject',
 		],
 		'OCA\OpenRegister\Service\Schema\SchemaMigrationService' => [
@@ -296,7 +300,12 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
+		],
+		'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider' => [
+			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface',
+			'OCA\OpenRegister\Db\MappingMapperInterface',
+			'OCA\OpenRegister\Service\MappingService',
+			'Psr\Log\LoggerInterface',
 		],
 	];
 
@@ -307,7 +316,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 	 */
 	private function registeredFactories(): array {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -328,11 +337,11 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 	 */
 	private function build(callable $factory): array {
 		$reads     = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$reads): object {
 				$reads[] = $id;
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
@@ -351,10 +360,10 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		$actual    = [];
 		foreach ($factories as $name => $factory) {
 			[$service, $reads] = $this->build(factory: $factory);
-			$this->assertInstanceOf(expected: $name, actual: $service);
+			$this->assertInstanceOf($name, $service);
 			$actual[$name] = $reads;
 		}
 
-		$this->assertSame(expected: self::EXPECTED, actual: $actual);
+		$this->assertSame(self::EXPECTED, $actual);
 	}//end testEveryFactoryBuildsItsServiceFromTheExpectedEntries()
 }//end class

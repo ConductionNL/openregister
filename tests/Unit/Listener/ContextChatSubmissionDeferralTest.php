@@ -19,9 +19,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener
- * @uses \OCA\OpenRegister\BackgroundJob\JobHandles
+ * @uses \OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
@@ -123,15 +124,13 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider events
-	 */
+	#[DataProvider('events')]
 	public function testEachEventEnqueuesOneEntryInsteadOfCallingContextChat(Event $event): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: true));
 
 		$this->deferral->expects($this->once())->method('defer')->with(
-			JobHandles::CONTEXT_CHAT_SUBMISSION,
+			IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
 			['uuid' => 'obj-uuid-1', 'schemaId' => '5'],
 			ListenerDeferralInterface::DEFAULT_CHUNK_SIZE,
 			'obj-uuid-1'

@@ -60,6 +60,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNodeInterface;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -121,6 +122,9 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// and PHPStan says so.
 		$nodes = ($flow->getNodes() ?? []);
 
+		// A webhook that answers its caller needs the run to finish inside the call.
+		FlowWebhookResponse::refuseOnAsync(flow: $flow);
+
 		$registry = $this->registry();
 		if ($registry === null) {
 			return;
@@ -130,7 +134,14 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// property of the request, not of a node, and reading it per node would
 		// invite the impression that different nodes could be saved by different
 		// people.
-		$run = new FlowTriggerValidationRun(registry: $registry, savedBy: $this->savingUid());
+		// A disabled flow never fires, so a schedule trigger on it may leave
+		// `runAs` empty until an administrator names the account; switching
+		// the flow on is a save like any other and validates in full.
+		$run = new FlowTriggerValidationRun(
+			registry: $registry,
+			savedBy: $this->savingUid(),
+			enabled: ($flow->getEnabled() === true)
+		);
 
 		$stamped = false;
 		foreach ($nodes as $index => $node) {
@@ -205,7 +216,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 			return null;
 		}
 
-		$config = $this->checkedConfig(node: $node, resolved: $resolved);
+		$config = $this->checkedConfig(node: $node, resolved: $resolved, enabled: $run->enabled);
 
 		return $this->stampedNode(node: $node, stamped: $this->validateDelegation(config: $config, savedBy: $run->savedBy));
 	}//end validateNode()
@@ -281,19 +292,31 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	/**
 	 * Let the trigger refuse its config; the config when it passes.
 	 *
+	 * A schedule trigger on a DISABLED flow is asked through
+	 * {@see TriggerScheduleNodeInterface::validateConfigWhileDisabled()}, which
+	 * accepts an empty `runAs`. Every other trigger, and every enabled flow,
+	 * is asked through validateConfig() as before.
+	 *
 	 * @param array<string, mixed> $node     The stored node.
 	 * @param IFlowNode            $resolved The trigger node.
+	 * @param boolean              $enabled  Whether the flow is saved switched on.
 	 *
 	 * @return array<string, mixed> The config the node accepted.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	private function checkedConfig(array $node, IFlowNode $resolved): array {
+	private function checkedConfig(array $node, IFlowNode $resolved, bool $enabled): array {
 		$config = $this->configOf(node: $node);
 
 		// The node's own message goes through unchanged: it names the key and
 		// says why, which is the point of asking the node rather than
 		// re-implementing its rules out here.
+		if ($enabled === false && $resolved instanceof TriggerScheduleNodeInterface) {
+			$resolved->validateConfigWhileDisabled($config);
+
+			return $config;
+		}
+
 		$resolved->validateConfig($config);
 
 		return $config;

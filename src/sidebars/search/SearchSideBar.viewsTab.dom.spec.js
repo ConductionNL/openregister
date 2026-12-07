@@ -243,7 +243,7 @@ describe('search sidebar views tab', () => {
 				{ id: 3, name: 'Dogs' },
 			],
 		})
-		expect(titles(wrapper)).toEqual(['Untitled View', 'Cats', 'Dogs'])
+		expect(titles(wrapper)).toEqual(['Untitled view', 'Cats', 'Dogs'])
 
 		await wrapper.setData({ viewSearchQuery: 'FELINE' })
 
@@ -336,7 +336,7 @@ describe('search sidebar views tab', () => {
 		await button(wrapper.find('.viewRow'), 'Remove from favorites').trigger('click')
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/views/7', {
+		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/views/7', {
 			method: 'PATCH',
 			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
 			body: JSON.stringify({ favoredBy: ['other'] }),
@@ -386,7 +386,7 @@ describe('search sidebar active facet filters', () => {
 			},
 		})
 
-		expect(wrapper.find('.active-facets-title').text()).toBe('Active Filters')
+		expect(wrapper.find('.active-facets-title').text()).toBe('Active filters')
 		expect(labels(wrapper)).toEqual(['Register', 'Colour of thing'])
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
 		const colour = selects[selects.length - 1]

@@ -216,6 +216,53 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 	}//end testOrganisationsAreRecordedOnlyWhenCreated()
 
 	/**
+	 * An organisation created but not completed is still recorded, so remove deletes it, and its error is refused.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed(): void {
+		$this->instance->method('ensure')->willReturn(
+			value: ['uuid' => 'u-new', 'created' => true, 'error' => 'its members could not join the default organisation: down']
+		);
+		$this->record->expects($this->once())->method('write')
+			->with('demo', ['registers' => [], 'organisations' => ['u-new']]);
+		$book = ['registers' => [], 'organisations' => []];
+
+		$result = $this->subject->ensure(plan: ['set' => 'demo', 'organisations' => [['slug' => 'waterland']]], record: $book);
+
+		$this->assertSame(
+			['OpenRegister organisation "waterland" could not be created or completed: its members could not join the default organisation: down'],
+			$result['refusals']
+		);
+		$this->assertSame(['u-new'], $book['organisations']);
+	}//end testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed()
+
+	/**
+	 * Only the organisation named after the set becomes its members' active organisation.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheSetsOwnOrganisationIsMadeActive(): void {
+		$asked = [];
+		$this->instance->method('ensure')->willReturnCallback(
+			function (array $declared, array $made, bool $active) use (&$asked): array {
+				$asked[$declared['slug']] = $active;
+				return ['uuid' => 'u-'.$declared['slug'], 'created' => false, 'error' => ''];
+			}
+		);
+		$book = ['registers' => [], 'organisations' => []];
+		$plan = ['set' => 'zuiddrecht', 'organisations' => [['slug' => 'zuiddrecht'], ['slug' => 'waterland']]];
+
+		$this->subject->ensure(plan: $plan, record: $book);
+
+		$this->assertSame(['zuiddrecht' => true, 'waterland' => false], $asked);
+	}//end testOnlyTheSetsOwnOrganisationIsMadeActive()
+
+	/**
 	 * The fill context carries the cast, the day, the service accounts by key, and the instance's organisations.
 	 *
 	 * @return void

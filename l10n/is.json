@@ -1068,7 +1068,7 @@
         "Ground": "Forsenda",
         "Group Quota": "Hópakvóti",
         "Groups": "Hópar",
-        "HNSW index": "HNSW index",
+        "HNSW index": "HNSW-skrá",
         "HTML preview": "HTML forskoðun",
         "HTTP Method": "HTTP aðferð",
         "HTTP method used to send webhook requests": "HTTP aðferð notuð til að senda vefkrókbeiðnir",
@@ -1151,7 +1151,7 @@
         "Key": "Lykill",
         "Keyword GIN index": "GIN-vísir fyrir lykilorð",
         "Kill switch — stop all flow execution now": "Neyðarrof — stöðva alla keyrslu flæða núna",
-        "KvK Company Register": "KvK-fyrirtækjaskrá",
+        "KvK company register": "KvK-fyrirtækjaskrá",
         "LLM Configuration": "LLM stilling",
         "LLM actions menu": "LLM aðgerðavalmynd",
         "LLM configuration saved successfully": "LLM stilling vistuð",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Skrá #{id}",
         "Register / Schema": "Skrá / Skema",
         "Register ID": "Skrárauðkenni",
-        "Register Objects": "Skrárhlutir",
         "Register Overview": "Yfirlit skráar",
         "Register Statistics": "Tölfræði skráar",
         "Register Totals": "Heildarfjöldi skráar",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Einstök hugtök",
         "Unknown": "Óþekkt",
         "Unknown Object": "Óþekktur hlutur",
-        "Unknown Register": "Óþekkt skrá",
-        "Unknown Schema": "Óþekkt skema",
+        "Unknown register": "Óþekkt skrá",
+        "Unknown schema": "Óþekkt skema",
         "Unknown error": "Óþekkt villa",
         "Unknown widget type: {type}": "Óþekkt gluggategund: {type}",
         "Unlink email": "Aftengja tölvupóst",
@@ -2585,10 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper gáttarnúmer (valkvætt, sjálfgefið 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F VIÐVÖRUN UM VARANLEGA EYÐINGU \\u26A0\\uFE0F\n\nÞú ert að fara að VARANLEGA eyða ÖLLUM hlutum fyrir skema \"{schema}\":\n\n\\u2022 Virkir hlutir: {active}\n\\u2022 Mjúkt eyddir hlutir: {deleted}\n\\u2022 Heildartala: {total}\n\nÞessir hlutir verða að fullu fjarlægðir úr gagnagrunninum og ER EKKI HÆGT AÐ ENDURHEIMTA þá.\n\nErtu algerlega viss?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F VIÐVÖRUN UM VARANLEGA EYÐINGU \\u26A0\\uFE0F\n\nÞú ert að fara að VARANLEGA eyða {count} mjúkt eyddum hlutum fyrir skema \"{schema}\".\n\nÞessir hlutir verða að fullu fjarlægðir úr gagnagrunninum og ER EKKI HÆGT AÐ ENDURHEIMTA þá.\n\nErtu algerlega viss?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n færsla hefur ekki enn tætigildi",
-            "%n færslur hafa ekki enn tætigildi"
-        ],
         "across {count} registers": "í {count} gagnaskrám",
         "and accessible to all users in selected groups (or all users if no groups selected).": "og aðgengilegt öllum notendum í völdum hópum (eða öllum notendum ef engir hópar valdir).",
         "and add the files there.": "og bættu skrárnar við þar.",
@@ -2756,66 +2751,6 @@
         "Open Flows in the menu": "Opnaðu Flæði í valmyndinni",
         "Copied": "Afritað",
         "Creating…": "Bý til…",
-        "_object_::_objects_": [
-            "hlutur",
-            "hlutir"
-        ],
-        "_log_::_logs_": [
-            "skráning",
-            "skráningar"
-        ],
-        "_file_::_files_": [
-            "skrá",
-            "skrár"
-        ],
-        "_register_::_registers_": [
-            "skrá",
-            "skrár"
-        ],
-        "_schema_::_schemas_": [
-            "skema",
-            "skemu"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} skema",
-            "{count} skemu"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n skrá vantar",
-            "%n skrár vantar"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n er úrelt",
-            "%n eru úrelt"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n skráð alls",
-            "%n skráð alls"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} tölvupóstur",
-            "{count} tölvupóstar"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Eyða {count} hlut",
-            "Eyða {count} hlutum"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Hlutur eytt",
-            "Hlutir eyddir"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Hreinsa {count} hlut úr gagnagrunni",
-            "Hreinsa {count} hluti úr gagnagrunni"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Endurheimta {count} hlut",
-            "Endurheimta {count} hluti"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} hlutur endurheimtur",
-            "{count} hlutir endurheimtir"
-        ],
         "A message identity the notification subsystem resolves.": "Auðkenni skilaboða sem tilkynningakerfið leysir úr.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Reiknaðar reglur um frídaga. Tegund fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Tegund easter: {offset, name}, hliðrun í dögum frá páskadegi. Tegund observedShift: föst dagsetning með skyldufærslu.",
         "Date": "Dagsetning",
@@ -2904,10 +2839,6 @@
         "Open settings": "Opna stillingar",
         "Add integration": "Bæta við samþættingu",
         "Last checked": "Síðast athugað",
-        "_%n day left_::_%n days left_": [
-            "%n dagur eftir",
-            "%n dagar eftir"
-        ],
         "A date every year": "Dagsetning á hverju ári",
         "Accept only the most specific value": "Samþykkja aðeins nákvæmasta gildið",
         "Add a calendar": "Bæta við dagatali",
@@ -3260,22 +3191,6 @@
         "Whether this survey is being sent.": "Hvort þessi könnun sé í sendingu.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Hver svaraði. Algjörlega fjarverandi í nafnlausri könnun, ekki tómt.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Hvers vegna það var aldrei sent, í orðum. Staðan stöðvað án ástæðu er gat sem enginn getur útskýrt.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n bakgrunnsverk skráir enga niðurstöðu, svo þessi listi getur ekki sýnt hvernig það fór.",
-            "%n bakgrunnsverk skrá enga niðurstöðu, svo þessi listi getur ekki sýnt hvernig þau fóru."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n þarf athugun.",
-            "%n þurfa athugun."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n pallsatburður hefur engan texta. Hann fer í gang án þess að hafa neitt að segja.",
-            "%n pallsatburðir hafa engan texta. Þeir fara í gang án þess að hafa neitt að segja."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Talið yfir síðustu klukkustund.",
-            "Talið yfir síðustu %n klukkustundir."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Tengill veitir einhverjum án aðgangs aðgang að þessum hlut. Hann rennur út á völdum degi og öll notkun er skráð.",
         "Access links": "Aðgangstenglar",
         "Comment": "Athugasemd",
@@ -3312,7 +3227,54 @@
         "Object \"%1$s\" assigned to you": "Hlutur \"%1$s\" úthlutað þér",
         "Audit trail export ready": "Útflutningur endurskoðunarslóðar er tilbúinn",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Útflutningur endurskoðunarslóðar með %1$s færslum var vistaður í %2$s%3$s.",
-        "Open Files": "Opna Skrár"
+        "Open files": "Opna Skrár",
+        "Its ancestor %1$s has appraisal %2$s": "Yfirfærða færslan %1$s hefur matið %2$s",
+        "Its ancestor %s could not be read": "Ekki tókst að lesa yfirfærðu færsluna %s",
+        "OpenRegister operations": "Rekstur OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Aðeins stjórnendur sjá rekstrartölur OpenRegister.",
+        "Server errors in the last %s minutes": "Villur á þjóni síðustu %s mínútur",
+        "no requests": "engar beiðnir",
+        "Average response time in the last %s minutes": "Meðalsvartími síðustu %s mínútur",
+        "No OpenRegister figures are available yet.": "Engar tölur frá OpenRegister eru tiltækar enn.",
+        "OpenRegister error rate is over its alert threshold": "Villuhlutfall OpenRegister er yfir viðvörunarmörkum",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% beiðna síðustu %2$s mínútur mistókust með villu á þjóni; mörkin eru %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Svartími OpenRegister er yfir viðvörunarmörkum",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svartími við 95. hundraðshlutamark var %2$s ms síðustu %1$s mínútur; mörkin eru %3$s ms.",
+        "This file changed after it was published and is not served": "Þessari skrá var breytt eftir birtingu og hún er ekki afhent",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skemanu \"%1$s\" var breytt á þann hátt að það getur brotið notkun þína á því (útgáfa %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Ósamhæf breyting á skemanu \"%1$s\" var tekin upp sem útgáfa %2$s. Skoðaðu breytingaskrána fyrir næsta kall.",
+        "Note from the administrator: %s": "Athugasemd frá stjórnanda: %s",
+        "Open changelog": "Opna breytingaskrá",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vistuðu yfirlitin þín og hlutirnir sem þú fylgist með. Hlutirnir sjálfir verða áfram hjá fyrirtækinu þínu.",
+        "Scheduled report \"%s\"": "Áætluð skýrsla \"%s\"",
+        "all schemas": "öll skemu",
+        "Source: %1$s / %2$s.": "Uppruni: %1$s / %2$s.",
+        "Schedule: %s.": "Tímaáætlun: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Útflutningurinn (%1$s) er yfir %2$s MB mörkum fyrir viðhengi í tölvupósti og var ekki hengdur við. Hann var í staðinn vistaður í Nextcloud-skránum þínum á %3$s%4$s.",
+        "LICENSE_PLATE": "BÍLNÚMER",
+        "New note on \"%1$s\"": "Ný athugasemd við \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Ný athugasemd við \"%1$s\" í skránni \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Áætlaða skýrslan þín \"%s\" var keyrð og skilaði %n línu.",
+            "Áætlaða skýrslan þín \"%s\" var keyrð og skilaði %n línum."
+        ],
+        "_%n record_::_%n records_": [
+            "%n færsla",
+            "%n færslur"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n flokkur",
+            "%n flokkar"
+        ],
+        "Awaiting approval": "Bíður samþykkis",
+        "Awaiting second approval": "Bíður annars samþykkis",
+        "Destroyed": "Fargað",
+        "Transferring": "Í flutningi",
+        "Transferred": "Flutt",
+        "Partly failed": "Mistókst að hluta",
+        "Stored": "Geymt",
+        "Destruction list": "Förgunarlisti",
+        "Destruction list of %s": "Förgunarlisti fyrir %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

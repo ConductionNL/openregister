@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\BackgroundJob\AuditExportSource;
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
@@ -36,7 +36,7 @@ use OCP\BackgroundJob\IJobList;
 /**
  * The audit page's list and export.
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
  */
 class AuditTrailPageService implements AuditTrailPageServiceInterface {
 
@@ -63,7 +63,7 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When a period bound is not a date.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	public function page(AuditTrailQuery $query, int $limit, int $cursor): array {
 		$page = $this->source->pageQuery->page(
@@ -90,7 +90,7 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When a period bound or the format is not valid.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function export(AuditTrailQuery $query, string $format, bool $includeChanges, ?string $actor): array {
 		return $this->exportRows(export: new AuditTrailExport(query: $query, format: $format, includeChanges: $includeChanges, actor: $actor));
@@ -103,18 +103,18 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @return array{queued: bool, rows: int, file: array{content: string, filename: string, contentType: string}|null} The outcome.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function exportRows(AuditTrailExport $export): array {
 		$query = $export->query;
 		$collected = $this->source->pageQuery->collect(
 			criteria: new AuditTrailCriteria(filters: $query->filters, search: $query->search),
-			ceiling: JobHandles::AUDIT_TRAIL_EXPORT_INLINE_LIMIT
+			ceiling: ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT
 		);
 
 		if ($collected['truncated'] === true) {
 			$this->jobList->add(
-				JobHandles::AUDIT_TRAIL_EXPORT,
+				ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT,
 				[
 					'actor' => $export->actor,
 					'filters' => $query->filters,
@@ -144,7 +144,7 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @return AuditTrailQuery The query.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	public function query(array $filters, ?string $search): AuditTrailQuery {
 		return new AuditTrailQuery(filters: $filters, search: $search);

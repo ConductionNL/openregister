@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -51,11 +52,13 @@ class CallerOrganisationsHoldTest extends TestCase {
 	/**
 	 * A mapper whose organisation handler decides the given scope.
 	 *
-	 * @param array{mode: string, uuids: array<int, string>}|null $scope The scope, null for no handler.
+	 * @param array{mode: string, uuids: array<int, string>}|null $scope         The scope, null for no handler.
+	 * @param bool                                                $adminOverride Whether the admin bypass is on.
+	 * @param string|null                                         $default       The configured Default Organisation.
 	 *
 	 * @return MagicMapper
 	 */
-	private function mapper(?array $scope, bool $adminOverride = true): MagicMapper {
+	private function mapper(?array $scope, bool $adminOverride = true, ?string $default = null): MagicMapper {
 		$class = new ReflectionClass(MagicMapper::class);
 		$mapper = $class->newInstanceWithoutConstructor();
 		if ($scope === null) {
@@ -64,7 +67,8 @@ class CallerOrganisationsHoldTest extends TestCase {
 
 		$handler = $this->createMock(MagicOrganizationHandler::class);
 		$handler->method('isAdminOverrideEnabled')->willReturn($adminOverride);
-		$handler->method('resolveOrganizationScope')->willReturnCallback(
+		$handler->method('defaultOrganisation')->willReturn($default);
+		$handler->method('resolveWriteScope')->willReturnCallback(
 			function (bool $adminBypassEnabled = false, ?int $registerId = null, ?int $schemaId = null) use ($scope): array {
 				$this->asked[] = [$adminBypassEnabled, $registerId, $schemaId];
 				return $scope;
@@ -137,15 +141,40 @@ class CallerOrganisationsHoldTest extends TestCase {
 	}//end scopes()
 
 	/**
-	 * @dataProvider scopes
 	 *
 	 * @param array<int, string> $uuids
 	 */
+	#[DataProvider('scopes')]
 	public function testTheScopeHoldsTheRowAsTheReadFilterWould(string $mode, array $uuids, ?string $organisation, bool $held): void {
 		$this->assertSame($held, OrganisationScopeMembership::holds(['mode' => $mode, 'uuids' => $uuids], $organisation));
 	}
 
 	public function testAScopeWithoutUuidsHoldsNoOrganisation(): void {
 		$this->assertFalse(OrganisationScopeMembership::holds(['mode' => MagicOrganizationHandler::SCOPE_IN], 'org-a'));
+	}
+
+	public function testADefaultOrganisationRowOutsideTheCallersOrganisationsIsReadOnlyAsShippedConfiguration(): void {
+		$mapper = $this->mapper(scope: ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']], default: 'org-default');
+
+		$this->assertFalse($mapper->callerOrganisationsHold(self::row(organisation: 'org-default')));
+		$this->assertTrue($mapper->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
+	}
+
+	public function testTheDefaultOrganisationsOwnMembersHoldItsRows(): void {
+		$mapper = $this->mapper(scope: ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-default']], default: 'org-default');
+
+		$this->assertFalse($mapper->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
+	}
+
+	public function testAnotherOrganisationsRowIsNotShippedConfiguration(): void {
+		$mapper = $this->mapper(scope: ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']], default: 'org-default');
+
+		$this->assertFalse($mapper->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-b')));
+	}
+
+	public function testWithoutADefaultOrganisationNothingIsShippedConfiguration(): void {
+		$mapper = $this->mapper(scope: ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']]);
+		$this->assertFalse($mapper->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
+		$this->assertFalse($this->mapper(scope: null)->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
 	}
 }//end class

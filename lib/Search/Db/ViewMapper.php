@@ -38,7 +38,6 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Symfony\Component\Uid\Uuid;
-use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -164,7 +163,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @psalm-return array<int, View>
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
 	public function findWithAlerts(int $limit): array {
 		$qb = $this->db->getQueryBuilder();
@@ -404,7 +403,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Create a new view from an Entity
 	 *
-	 * @param Entity $entity The view entity to create
+	 * @param View $entity The view entity to create
 	 *
 	 * @return View The created view
 	 * @throws \Exception If user doesn't have create permission
@@ -438,7 +437,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Update an existing view
 	 *
-	 * @param Entity $entity The view entity to update
+	 * @param View $entity The view entity to update
 	 *
 	 * @return View The updated view
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
@@ -467,7 +466,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Delete a view
 	 *
-	 * @param Entity $entity The view entity to delete
+	 * @param View $entity The view entity to delete
 	 *
 	 * @return View The deleted view
 	 * @throws \Exception If user doesn't have delete permission or access to this organisation

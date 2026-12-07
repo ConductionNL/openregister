@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\FlowEngineRegistrationListener;
+use OCA\OpenRegister\WorkflowEngine\RegisterObjectEntityInterface;
 use OCP\EventDispatcher\Event;
+use OCP\WorkflowEngine\Events\RegisterEntitiesEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
 use OCP\WorkflowEngine\IManager;
 use OCP\WorkflowEngine\IOperation;
@@ -64,6 +66,49 @@ final class FlowEngineRegistrationListenerTest extends TestCase {
 
 		$this->assertSame(['OCA\OpenRegister\WorkflowEngine\RunFlowOperation'], $asked);
 	}//end testTheOperationIsResolvedByItsClassName()
+
+	/**
+	 * Registering the operation also queues the static script that gives the
+	 * Flow rule builder its flow-name input, and that script is shipped.
+	 *
+	 * Without the script the operation still appears in Flow settings, but an
+	 * administrator has nowhere to type the flow name, so the rule cannot be
+	 * saved from the UI. Runs in its own process for the same reason as above.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/visual-flow-builder/tasks.md
+	 */
+	#[RunInSeparateProcess]
+	public function testRegisteringTheOperationQueuesTheFlowNameInput(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->createMock(IOperation::class));
+
+		(new FlowEngineRegistrationListener($container))->handle(
+			new RegisterOperationsEvent($this->createMock(IManager::class))
+		);
+
+		$scripts = (new \ReflectionProperty(\OCP\Util::class, 'scripts'))->getValue();
+		$this->assertContains('openregister/js/openregister-flow-operator', $scripts['openregister'] ?? []);
+		$this->assertFileExists(dirname(__DIR__, 3) . '/js/openregister-flow-operator.js');
+	}//end testRegisteringTheOperationQueuesTheFlowNameInput()
+
+	/**
+	 * The entity registration: the engine is handed the register-object entity
+	 * resolved by its id, and nothing else is registered for that event.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterObjectEntityIsHandedToTheEngine(): void {
+		$entity = $this->createMock(RegisterObjectEntityInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')
+			->with(RegisterObjectEntityInterface::ENTITY_ID)->willReturn($entity);
+		$event = $this->createMock(RegisterEntitiesEvent::class);
+		$event->expects($this->once())->method('registerEntity')->with($entity);
+
+		(new FlowEngineRegistrationListener($container))->handle($event);
+	}//end testTheRegisterObjectEntityIsHandedToTheEngine()
 
 	/**
 	 * Any other event registers nothing.

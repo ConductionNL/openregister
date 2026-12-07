@@ -32,7 +32,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
 
 use OCA\OpenRegister\Db\ConfigurationValue;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\IAppConfig;
 
 /**
@@ -55,16 +56,21 @@ use OCP\IAppConfig;
 class ConfigurationValueStore {
 
 	/**
+	 * The app the instance keys live under.
+	 *
+	 * @var string
+	 */
+	private string $appName = AppIdentity::APP_ID;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationValueMapper $values    The layered value rows.
 	 * @param IAppConfig               $appConfig Nextcloud's app configuration.
-	 * @param string                   $appName   The app the instance keys live under.
 	 */
 	public function __construct(
 		private readonly ConfigurationValueMapper $values,
 		private readonly IAppConfig $appConfig,
-		private readonly string $appName = 'openregister'
 	) {
 
 	}//end __construct()
@@ -78,7 +84,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return ConfigurationSnapshot What the address holds, and where it came from.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function read(string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot {
 		return $this->readAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
@@ -92,7 +98,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return ConfigurationSnapshot What the address holds, and where it came from.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function readAt(ConfigurationAddress $address): ConfigurationSnapshot {
 		$row = $this->rowAt(address: $address);
@@ -147,7 +153,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return array<string, mixed> The undo entry for this write.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function write(ConfigurationAddress $address, ConfigurationWrite $write): array {
 		$undo = $this->undoEntryFor(layer: $address->layer, configKey: $address->configKey);
@@ -232,7 +238,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return array<string, mixed> The undo entry for this removal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function remove(string $layer, ?string $layerRef, string $configKey): array {
 		return $this->removeAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
@@ -246,7 +252,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return array<string, mixed> The undo entry for this removal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function removeAt(ConfigurationAddress $address): array {
 		$undo = $this->undoEntryFor(layer: $address->layer, configKey: $address->configKey);
@@ -274,7 +280,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return integer How many addresses were put back.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function restore(array $undoEntries): int {
 		$restored = 0;
@@ -341,7 +347,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return array<string, mixed> The undo entry.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function undoEntryFor(string $layer, string $configKey): array {
 		if ($layer !== ConfigurationLayer::INSTANCE) {
@@ -375,7 +381,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return string The app-config string.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function encode(mixed $value): string {
 		if (is_array($value) === true) {
@@ -404,7 +410,7 @@ class ConfigurationValueStore {
 	 *
 	 * @return mixed The decoded value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function decode(string $raw): mixed {
 		if ($raw === '') {

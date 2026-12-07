@@ -12,13 +12,13 @@ import {
 	<NcAppSidebar
 		ref="sidebar"
 		v-model="activeTab"
-		:name="t('openregister', 'Audit Trail Management')"
+		:name="t('openregister', 'Audit trail management')"
 		:subtitle="t('openregister', 'Filter and manage audit trail entries')"
 		:subname="t('openregister', 'Export, view, or delete audit trails')"
 		:open="navigationStore.sidebarState.auditTrail"
 		@update:open="(e) => navigationStore.setSidebarState('auditTrail', e)">
 		<ScopeFiltersTab
-			:title="t('openregister', 'Filter Audit Trails')"
+			:title="t('openregister', 'Filter audit trails')"
 			:hint="
 				t(
 					'openregister',
@@ -66,24 +66,24 @@ import {
 		<StatisticsSidebarTab>
 			<!-- Statistics Section -->
 			<div class="statsSection">
-				<h3>{{ t('openregister', 'Audit Trail Statistics') }}</h3>
+				<h3>{{ t('openregister', 'Audit trail statistics') }}</h3>
 				<SidebarStatCard
 					:value="totalAuditTrails"
-					:label="t('openregister', 'Total Audit Trails')" />
+					:label="t('openregister', 'Total audit trails')" />
 				<SidebarStatCard
 					:value="createCount"
-					:label="t('openregister', 'Create Operations')" />
+					:label="t('openregister', 'Create operations')" />
 				<SidebarStatCard
 					:value="updateCount"
-					:label="t('openregister', 'Update Operations')" />
+					:label="t('openregister', 'Update operations')" />
 				<SidebarStatCard
 					:value="deleteCount"
-					:label="t('openregister', 'Delete Operations')" />
+					:label="t('openregister', 'Delete operations')" />
 			</div>
 
 			<!-- Action Distribution -->
 			<div class="actionDistribution">
-				<h4>{{ t('openregister', 'Action Distribution') }}</h4>
+				<h4>{{ t('openregister', 'Action distribution') }}</h4>
 				<CountListItem
 					v-for="(action, index) in actionDistribution"
 					:key="index"
@@ -100,7 +100,7 @@ import {
 
 			<!-- Top Objects -->
 			<div class="topObjects">
-				<h4>{{ t('openregister', 'Most Active Objects') }}</h4>
+				<h4>{{ t('openregister', 'Most active objects') }}</h4>
 				<CountListItem
 					v-for="(object, index) in topObjects"
 					:key="index"
@@ -142,6 +142,7 @@ import {
 	addJoinedValues,
 	addPresent,
 	addScopeIds,
+	isoDate,
 } from '../../services/trailFilters.js'
 import { routeBoundFilters, selectedScope } from '../routeBoundFilters.js'
 import { auditActionOptions } from './trailOptions.js'
@@ -206,6 +207,8 @@ export default {
 
 	data() {
 		return {
+			// Whether the list has answered since mount (see the list watcher).
+			firstListSeen: false,
 			actionOptions: auditActionOptions(),
 			activeTab: 'filters-tab',
 			selectedActions: [],
@@ -227,7 +230,14 @@ export default {
 	watch: {
 		'auditTrailStore.auditTrailList': function () {
 			this.updateFilteredCount()
-			this.loadStatistics()
+			// mounted() reads the statistics while the first list page loads;
+			// they do not depend on the list, so its first answer does not
+			// read them again. A later list change (a refresh, a deletion)
+			// still does.
+			if (this.firstListSeen) {
+				this.loadStatistics()
+			}
+			this.firstListSeen = true
 			this.loadActionDistribution()
 			this.loadTopObjects()
 		},
@@ -267,7 +277,7 @@ export default {
 		 * @return {string} The label
 		 */
 		entriesLabel(count) {
-			return t('openregister', '{count} entries', { count })
+			return n('openregister', '{count} entry', '{count} entries', count, { count })
 		},
 
 
@@ -445,6 +455,7 @@ export default {
 		 *
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 		 * @spec openspec/specs/enhanced-audit-trail/spec.md
+		 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 		 */
 		applyFiltersToStore() {
 			const filters = {}
@@ -452,8 +463,8 @@ export default {
 			addScopeIds(filters, selectedScope())
 			addJoinedValues(filters, ['user', this.selectedUsers])
 			addPresent(filters, [
-				['dateFrom', this.dateFrom],
-				['dateTo', this.dateTo],
+				['dateFrom', isoDate(this.dateFrom)],
+				['dateTo', isoDate(this.dateTo)],
 				['object', this.objectFilter],
 			])
 			if (this.showOnlyWithChanges) filters.onlyWithChanges = true

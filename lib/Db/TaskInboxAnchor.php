@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Db;
  * VALUE carried into the WHERE, not a behaviour switch.
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
- * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
  */
 final class TaskInboxAnchor {
 
@@ -52,11 +52,19 @@ final class TaskInboxAnchor {
 	 *                                    are listed too. An object or run anchor
 	 *                                    lists them regardless: the case shows what
 	 *                                    waits and on what.
+	 * @param string|null $flowId         Restrict to tasks the runs of this flow raised.
+	 *                                    A filter, not an anchor: scope, visibility
+	 *                                    and the blocked and external rules still apply.
+	 * @param string|null $nodeId         Restrict to tasks of this flow node.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function __construct(
 		public readonly ?string $objectUuid = null,
 		public readonly ?string $runUuid = null,
 		public readonly bool $includeBlocked = false,
+		public readonly ?string $flowId = null,
+		public readonly ?string $nodeId = null,
 	) {
 	}//end __construct()
 }//end class

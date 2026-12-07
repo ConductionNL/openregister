@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\MoveObject;
 use OCA\OpenRegister\Service\Object\MoveObjectInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
@@ -55,10 +55,10 @@ final class F07InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string, string}>
 	 */
 	private const CLASSES = [
-		MoveObject::class => [MoveObjectInterface::class, ContractBindings::class, 'Service/'],
-		ObjectSlugHandler::class => [ObjectSlugTargetInterface::class, ContractBindings::class, 'Service/'],
-		SchemaTypeConverter::class => [SchemaTypeConverterInterface::class, ContractBindings::class, 'Service/'],
-		UpsertOnKeyHandler::class => [UpsertOnKeyHandlerInterface::class, ContractBindings::class, 'Service/'],
+		MoveObject::class => [MoveObjectInterface::class, CoreServiceBindings::class, 'Service/'],
+		ObjectSlugHandler::class => [ObjectSlugTargetInterface::class, CoreServiceBindings::class, 'Service/'],
+		SchemaTypeConverter::class => [SchemaTypeConverterInterface::class, CoreServiceBindings::class, 'Service/'],
+		UpsertOnKeyHandler::class => [UpsertOnKeyHandlerInterface::class, CoreServiceBindings::class, 'Service/'],
 	];
 
 	/**
@@ -87,10 +87,10 @@ final class F07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract, string $registrar, string $component): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound in ' . $registrar);
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound in ' . $registrar);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -114,7 +114,7 @@ final class F07InterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . $contract . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . $contract . ' instead.');
 	}//end testNoFileOutsideTheComponentNamesTheClass()
 
 	/**

@@ -15,12 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
+
+use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
 
 /**
  * A step type that an author may only put in a flow when they hold a named right.
@@ -35,11 +37,11 @@ namespace OCA\OpenRegister\Service\Flow;
 interface IFlowNodeRequiresRight {
 
 	/**
-	 * The prefix every node right starts with.
+	 * The prefix every node right starts with; the node map's own (Core) prefix.
 	 *
 	 * @var string
 	 */
-	public const RIGHT_PREFIX = 'flow.node.';
+	public const RIGHT_PREFIX = NodeRightsMapInterface::RIGHT_PREFIX;
 
 	/**
 	 * The right a step with this configuration needs, or null when it needs none.
@@ -51,7 +53,7 @@ interface IFlowNodeRequiresRight {
 	 *
 	 * @return string|null The right, or null.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function requiredRight(array $config): ?string;
 
@@ -63,7 +65,7 @@ interface IFlowNodeRequiresRight {
 	 *
 	 * @return array<string, string> Descriptions keyed by right.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function declaredRights(): array;
 }//end interface

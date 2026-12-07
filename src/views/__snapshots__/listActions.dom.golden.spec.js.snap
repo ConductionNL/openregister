@@ -131,31 +131,24 @@ exports[`list page action menus golden auditTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Changes</slot-default>
+<slot-default> View changes</slot-default>
 <slot-icon>
 <x-comparehorizontal size="20">
 </x-comparehorizontal>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Copy Data</slot-default>
+<slot-default> t:Copy data</slot-default>
 <slot-icon>
 <x-contentcopy size="20">
 </x-contentcopy>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Delete</slot-default>
-<slot-icon>
-<x-delete size="20">
-</x-delete>
 </slot-icon>
 </x-ncactionbutton>
 </slot-default>
@@ -167,24 +160,17 @@ exports[`list page action menus golden auditTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Copy Data</slot-default>
+<slot-default> t:Copy data</slot-default>
 <slot-icon>
 <x-contentcopy size="20">
 </x-contentcopy>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Delete</slot-default>
-<slot-icon>
-<x-delete size="20">
-</x-delete>
 </slot-icon>
 </x-ncactionbutton>
 </slot-default>
@@ -199,9 +185,12 @@ exports[`list page action menus golden auditTrails 2`] = `
 [
   [
     "t:Export",
+    [
+      "auditTrailStore.listFilters",
+    ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "auditTrailStore.setAuditTrailItem",
       1,
@@ -212,7 +201,7 @@ exports[`list page action menus golden auditTrails 2`] = `
     ],
   ],
   [
-    "t:View Changes",
+    "t:View changes",
     [
       "auditTrailStore.setAuditTrailItem",
       1,
@@ -223,21 +212,10 @@ exports[`list page action menus golden auditTrails 2`] = `
     ],
   ],
   [
-    "t:Copy Data",
+    "t:Copy data",
   ],
   [
-    "Delete",
-    [
-      "auditTrailStore.setAuditTrailItem",
-      1,
-    ],
-    [
-      "navigationStore.setDialog",
-      "deleteAuditTrail",
-    ],
-  ],
-  [
-    "t:View Details",
+    "t:View details",
     [
       "auditTrailStore.setAuditTrailItem",
       2,
@@ -248,18 +226,7 @@ exports[`list page action menus golden auditTrails 2`] = `
     ],
   ],
   [
-    "t:Copy Data",
-  ],
-  [
-    "Delete",
-    [
-      "auditTrailStore.setAuditTrailItem",
-      2,
-    ],
-    [
-      "navigationStore.setDialog",
-      "deleteAuditTrail",
-    ],
+    "t:Copy data",
   ],
 ]
 `;
@@ -290,7 +257,7 @@ exports[`list page action menus golden card 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -304,7 +271,7 @@ exports[`list page action menus golden card 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Publish Configuration to GitLab</slot-default>
+<slot-default> t:Publish configuration to GitLab</slot-default>
 <slot-icon>
 <x-clouduploadoutline size="20">
 </x-clouduploadoutline>
@@ -339,7 +306,7 @@ exports[`list page action menus golden card 2`] = `
     "Edit",
   ],
   [
-    "Export",
+    "t:Export",
   ],
   [
     "Publish",
@@ -353,7 +320,7 @@ exports[`list page action menus golden card 2`] = `
     ],
   ],
   [
-    "t:Publish Configuration to GitLab",
+    "t:Publish configuration to GitLab",
     [
       "configurationStore.setConfigurationItem",
       1,
@@ -377,12 +344,12 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 </x-cogoutline> Found <span class="configBadge configBadge--app">x</span>
 <span class="configBadge configBadge--discovered">
 <x-magnify size="16">
-</x-magnify> Discovered </span>
+</x-magnify> t:Discovered</span>
 </h2>
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import</slot-default>
+<slot-default> t:Import</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -404,7 +371,7 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 exports[`list page action menus golden cardDiscovered 2`] = `
 [
   [
-    "Import",
+    "t:Import",
   ],
 ]
 `;
@@ -416,10 +383,10 @@ exports[`list page action menus golden cardRemote 1`] = `
 <x-cogoutline size="20">
 </x-cogoutline> Remote <span class="configBadge configBadge--external">
 <x-cloud size="16">
-</x-cloud> External </span>
+</x-cloud> t:External</span>
 <span class="configBadge configBadge--update">
 <x-update size="16">
-</x-update> Update Available </span>
+</x-update> t:Update available</span>
 </h2>
 <x-ncactions>
 <slot-default>
@@ -431,14 +398,14 @@ exports[`list page action menus golden cardRemote 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Preview Update</slot-default>
+<slot-default> t:Preview update</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Check Version</slot-default>
+<slot-default> t:Check version</slot-default>
 <slot-icon>
 <x-sync size="20">
 </x-sync>
@@ -452,7 +419,7 @@ exports[`list page action menus golden cardRemote 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -478,7 +445,7 @@ exports[`list page action menus golden cardRemote 1`] = `
 </x-tag> v1</span>
 <span class="metaItem">
 <x-update size="16">
-</x-update> v2 available </span>
+</x-update> t:{version} available{"version":"v2"}</span>
 </div>
 </div>
 </div>"
@@ -490,16 +457,16 @@ exports[`list page action menus golden cardRemote 2`] = `
     "View",
   ],
   [
-    "Preview Update",
+    "t:Preview update",
   ],
   [
-    "Check Version",
+    "t:Check version",
   ],
   [
     "Edit",
   ],
   [
-    "Export",
+    "t:Export",
   ],
   [
     "Delete",
@@ -522,23 +489,23 @@ exports[`list page action menus golden configurations 1`] = `
 <div class="viewActions">
 <div class="viewModeSwitchContainer">
 <x-nccheckboxradioswitch modelvalue="table" title="See configurations as cards" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="cards">
-<slot-default> Cards</slot-default>
+<slot-default>t:Cards</slot-default>
 </x-nccheckboxradioswitch>
 <x-nccheckboxradioswitch modelvalue="table" title="See configurations as a table" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="table">
-<slot-default> Table</slot-default>
+<slot-default>t:Table</slot-default>
 </x-nccheckboxradioswitch>
 </div>
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Create Configuration</slot-default>
+<slot-default> t:Create configuration</slot-default>
 <slot-icon>
 <x-plus size="20">
 </x-plus>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import Configuration</slot-default>
+<slot-default> t:Import configuration</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -555,8 +522,32 @@ exports[`list page action menus golden configurations 1`] = `
 </x-ncactions>
 </div>
 </div>
+<div class="configurationBackupActions">
+<x-ncbutton variant="secondary">
+<slot-default> t:Make an encrypted backup</slot-default>
+<slot-icon>
+<span aria-hidden="true" class="material-design-icon lock-icon" role="img">
+<svg fill="currentColor" class="material-design-icon__svg" width="20" height="20" viewBox="0 0 24 24">
+<path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z">
+</path>
+</svg>
+</span>
+</slot-icon>
+</x-ncbutton>
+<x-ncbutton variant="secondary">
+<slot-default> t:Restore a backup</slot-default>
+<slot-icon>
+<span aria-hidden="true" class="material-design-icon backup-restore-icon" role="img">
+<svg fill="currentColor" class="material-design-icon__svg" width="20" height="20" viewBox="0 0 24 24">
+<path d="M12,3A9,9 0 0,0 3,12H0L4,16L8,12H5A7,7 0 0,1 12,5A7,7 0 0,1 19,12A7,7 0 0,1 12,19C10.5,19 9.09,18.5 7.94,17.7L6.5,19.14C8.04,20.3 9.94,21 12,21A9,9 0 0,0 21,12A9,9 0 0,0 12,3M14,12A2,2 0 0,0 12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12Z">
+</path>
+</svg>
+</span>
+</slot-icon>
+</x-ncbutton>
+</div>
 <div>
-<div data-stub="CnDataTable" data-loading="false" rowclicktoview="" selectalllabel="t:Select All">
+<div data-stub="CnDataTable" data-loading="false" rowclicktoview="" selectalllabel="t:Select all">
 <table>
 <thead>
 <tr>
@@ -564,8 +555,8 @@ exports[`list page action menus golden configurations 1`] = `
 </th>
 <th>t:Title</th>
 <th>t:Source</th>
-<th>t:Local Version</th>
-<th>t:Remote Version</th>
+<th>t:Local version</th>
+<th>t:Remote version</th>
 <th>t:Status</th>
 <th>t:Updated</th>
 <th>t:Actions</th>
@@ -587,7 +578,7 @@ exports[`list page action menus golden configurations 1`] = `
 <div class="statusPillsContainer">
 <span class="configBadge configBadge--external">
 <x-cloud size="16">
-</x-cloud> External </span>
+</x-cloud> t:External</span>
 </div>
 </td>
 <td>-</td>
@@ -609,7 +600,7 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -641,10 +632,10 @@ exports[`list page action menus golden configurations 1`] = `
 <div class="statusPillsContainer">
 <span class="configBadge configBadge--external">
 <x-cloud size="16">
-</x-cloud> External </span>
+</x-cloud> t:External</span>
 <span class="configBadge configBadge--update">
 <x-update size="16">
-</x-update> Update Available </span>
+</x-update> t:Update available</span>
 </div>
 </td>
 <td>-</td>
@@ -666,21 +657,21 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Check Version</slot-default>
+<slot-default> t:Check version</slot-default>
 <slot-icon>
 <x-sync size="20">
 </x-sync>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Preview Update</slot-default>
+<slot-default> t:Preview update</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -709,7 +700,7 @@ exports[`list page action menus golden configurations 1`] = `
 exports[`list page action menus golden configurations 2`] = `
 [
   [
-    "Create Configuration",
+    "t:Create configuration",
     [
       "configurationStore.setConfigurationItem",
       null,
@@ -720,7 +711,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Import Configuration",
+    "t:Import configuration",
     [
       "navigationStore.setModal",
       "importConfiguration",
@@ -755,7 +746,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Export",
+    "t:Export",
     [
       "configurationStore.setConfigurationItem",
       1,
@@ -799,10 +790,10 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Check Version",
+    "t:Check version",
   ],
   [
-    "Preview Update",
+    "t:Preview update",
     [
       "configurationStore.setConfigurationItem",
       2,
@@ -813,7 +804,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Export",
+    "t:Export",
     [
       "configurationStore.setConfigurationItem",
       2,
@@ -842,7 +833,7 @@ exports[`list page action menus golden deleted 1`] = `
 <slot-default>
 <div class="viewContainer">
 <div class="viewHeader">
-<h1 class="viewHeaderTitleIndented">t:Soft Deleted Items</h1>
+<h1 class="viewHeaderTitleIndented">t:Soft deleted items</h1>
 <p>t:Manage and restore soft deleted items from your registers</p>
 </div>
 <div class="viewActionsBar">
@@ -853,14 +844,14 @@ exports[`list page action menus golden deleted 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton disabled="true" closeafterclick="">
-<slot-default> Restore</slot-default>
+<slot-default> t:Restore</slot-default>
 <slot-icon>
 <x-restore size="20">
 </x-restore>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton disabled="true" closeafterclick="">
-<slot-default> Purge</slot-default>
+<slot-default> t:Purge</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -885,7 +876,7 @@ exports[`list page action menus golden deleted 1`] = `
 </x-ncactions>
 </div>
 </div>
-<div data-stub="CnDataTable" data-loading="false" class="itemsTable" selectalllabel="t:Select All">
+<div data-stub="CnDataTable" data-loading="false" class="itemsTable" selectalllabel="t:Select all">
 <table>
 <thead>
 <tr>
@@ -894,8 +885,8 @@ exports[`list page action menus golden deleted 1`] = `
 <th>t:Title</th>
 <th>t:Register</th>
 <th>t:Schema</th>
-<th>t:Deleted Date</th>
-<th>t:Deleted By</th>
+<th>t:Deleted date</th>
+<th>t:Deleted by</th>
 <th>t:Destroyable from</th>
 <th>t:Days left</th>
 <th>t:Actions</th>
@@ -910,8 +901,8 @@ exports[`list page action menus golden deleted 1`] = `
 <strong>1</strong>
 </div>
 </td>
-<td>t:Unknown Register</td>
-<td>t:Unknown Schema</td>
+<td>t:Unknown register</td>
+<td>t:Unknown schema</td>
 <td>t:Unknown</td>
 <td>t:Unknown</td>
 <td>t:No purge date set</td>
@@ -927,10 +918,21 @@ exports[`list page action menus golden deleted 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Permanently Delete</slot-default>
+<slot-default> t:Permanently delete</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Restore with related records</slot-default>
+<slot-icon>
+<span class="material-design-icon restore-alert-icon" aria-hidden="true" role="img">
+<svg fill="currentColor" class="material-design-icon__svg" width="20" height="20" viewBox="0 0 24 24">
+<path d="M13 3C8 3 4 7 4 12H1L4.9 15.9L5 16L9 12H6C6 8.1 9.1 5 13 5S20 8.1 20 12 16.9 19 13 19C11.1 19 9.3 18.2 8.1 16.9L6.7 18.3C8.3 20 10.5 21 13 21C18 21 22 17 22 12S18 3 13 3M12 15H14V17H12V15M12 7H14V13H12V7">
+</path>
+</svg>
+</span>
 </slot-icon>
 </x-ncactionbutton>
 </slot-default>
@@ -948,10 +950,10 @@ exports[`list page action menus golden deleted 1`] = `
 exports[`list page action menus golden deleted 2`] = `
 [
   [
-    "Restore",
+    "t:Restore",
   ],
   [
-    "Purge",
+    "t:Purge",
   ],
   [
     "Refresh",
@@ -986,7 +988,7 @@ exports[`list page action menus golden deleted 2`] = `
     ],
   ],
   [
-    "t:Permanently Delete",
+    "t:Permanently delete",
     [
       "deletedStore.setSelectedForBulkAction",
       [
@@ -1005,6 +1007,13 @@ exports[`list page action menus golden deleted 2`] = `
       "permanentlyDeleteMultiple",
     ],
   ],
+  [
+    "t:Restore with related records",
+    [
+      "deletedStore.previewRestore",
+      1,
+    ],
+  ],
 ]
 `;
 
@@ -1014,7 +1023,7 @@ exports[`list page action menus golden organisations 1`] = `
 <x-index>
 <x-bar>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User to Organisation</slot-default>
+<slot-default> t:Add user to organisation</slot-default>
 <slot-icon>
 <x-accountplus size="20">
 </x-accountplus>
@@ -1038,14 +1047,14 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Set as Active</slot-default>
+<slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
 </x-check>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User</slot-default>
+<slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
 </x-accountmultipleplus>
@@ -1079,14 +1088,14 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Set as Active</slot-default>
+<slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
 </x-check>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User</slot-default>
+<slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
 </x-accountmultipleplus>
@@ -1120,7 +1129,7 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User</slot-default>
+<slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
 </x-accountmultipleplus>
@@ -1161,7 +1170,7 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User</slot-default>
+<slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
 </x-accountmultipleplus>
@@ -1187,7 +1196,7 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Set as Active</slot-default>
+<slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
 </x-check>
@@ -1208,7 +1217,7 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User</slot-default>
+<slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
 </x-accountmultipleplus>
@@ -1249,7 +1258,7 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Set as Active</slot-default>
+<slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
 </x-check>
@@ -1270,7 +1279,7 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Add User</slot-default>
+<slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
 </x-accountmultipleplus>
@@ -1294,7 +1303,7 @@ exports[`list page action menus golden organisations 1`] = `
 exports[`list page action menus golden organisations 2`] = `
 [
   [
-    "t:Add User to Organisation",
+    "t:Add user to organisation",
     [
       "navigationStore.setModal",
       "joinOrganisation",
@@ -1308,14 +1317,14 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Set as Active",
+    "t:Set as active",
     [
       "organisationStore.setActiveOrganisationById",
       "o1",
     ],
   ],
   [
-    "t:Add User",
+    "t:Add user",
     [
       "navigationStore.setTransferData",
       {
@@ -1335,14 +1344,14 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Set as Active",
+    "t:Set as active",
     [
       "organisationStore.setActiveOrganisationById",
       "o1",
     ],
   ],
   [
-    "t:Add User",
+    "t:Add user",
     [
       "navigationStore.setTransferData",
       {
@@ -1373,7 +1382,7 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Add User",
+    "t:Add user",
     [
       "navigationStore.setTransferData",
       {
@@ -1404,7 +1413,7 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Add User",
+    "t:Add user",
     [
       "navigationStore.setTransferData",
       {
@@ -1424,7 +1433,7 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Set as Active",
+    "t:Set as active",
     [
       "organisationStore.setActiveOrganisationById",
       "o3",
@@ -1449,7 +1458,7 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Add User",
+    "t:Add user",
     [
       "navigationStore.setTransferData",
       {
@@ -1480,7 +1489,7 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Set as Active",
+    "t:Set as active",
     [
       "organisationStore.setActiveOrganisationById",
       "o3",
@@ -1505,7 +1514,7 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "t:Add User",
+    "t:Add user",
     [
       "navigationStore.setTransferData",
       {
@@ -1551,7 +1560,7 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Warmup Names Cache</slot-default>
+<slot-default> t:Warmup names cache</slot-default>
 <slot-icon>
 <x-clouduploadoutline size="20">
 </x-clouduploadoutline>
@@ -1585,17 +1594,28 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View API Documentation</slot-default>
+<slot-default> View API documentation</slot-default>
 <slot-icon>
 <x-api size="20">
 </x-api>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Download API Specification</slot-default>
+<slot-default> t:Download API specification</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Check Dutch API design rules</slot-default>
+<slot-icon>
+<span class="material-design-icon clipboard-check-outline-icon" aria-hidden="true" role="img">
+<svg fill="currentColor" class="material-design-icon__svg" width="20" height="20" viewBox="0 0 24 24">
+<path d="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M7,7H17V5H19V19H5V5H7V7M7.5,13.5L9,12L11,14L15.5,9.5L17,11L11,17L7.5,13.5Z">
+</path>
+</svg>
+</span>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton title="" closeafterclick="" disabled="false">
@@ -1606,7 +1626,7 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-informationoutline size="20">
 </x-informationoutline>
@@ -1642,17 +1662,28 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View API Documentation</slot-default>
+<slot-default> View API documentation</slot-default>
 <slot-icon>
 <x-api size="20">
 </x-api>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Download API Specification</slot-default>
+<slot-default> t:Download API specification</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Check Dutch API design rules</slot-default>
+<slot-icon>
+<span class="material-design-icon clipboard-check-outline-icon" aria-hidden="true" role="img">
+<svg fill="currentColor" class="material-design-icon__svg" width="20" height="20" viewBox="0 0 24 24">
+<path d="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M7,7H17V5H19V19H5V5H7V7M7.5,13.5L9,12L11,14L15.5,9.5L17,11L11,17L7.5,13.5Z">
+</path>
+</svg>
+</span>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton title="t:Cannot delete: objects are still attached" closeafterclick="" disabled="true">
@@ -1663,7 +1694,7 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-informationoutline size="20">
 </x-informationoutline>
@@ -1694,11 +1725,11 @@ exports[`list page action menus golden registers 2`] = `
     "t:View APIs",
     [
       "open",
-      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Fapps%2Fopenregister%2Fapi%2Fregisters%2Foas",
+      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Fapps%2Fopenregister%2Fapi%2Fv1%2Fregisters%2Foas",
     ],
   ],
   [
-    "t:Warmup Names Cache",
+    "t:Warmup names cache",
   ],
   [
     "Edit",
@@ -1730,18 +1761,25 @@ exports[`list page action menus golden registers 2`] = `
     ],
   ],
   [
-    "t:View API Documentation",
+    "t:View API documentation",
     [
       "registerStore.setRegisterItem",
       1,
     ],
     [
       "open",
-      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fregisters%2F1%2Foas",
+      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fv1%2Fregisters%2F1%2Foas",
     ],
   ],
   [
-    "t:Download API Specification",
+    "t:Download API specification",
+    [
+      "registerStore.setRegisterItem",
+      1,
+    ],
+  ],
+  [
+    "t:Check Dutch API design rules",
     [
       "registerStore.setRegisterItem",
       1,
@@ -1759,7 +1797,7 @@ exports[`list page action menus golden registers 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "registerStore.setRegisterItem",
       1,
@@ -1799,18 +1837,25 @@ exports[`list page action menus golden registers 2`] = `
     ],
   ],
   [
-    "t:View API Documentation",
+    "t:View API documentation",
     [
       "registerStore.setRegisterItem",
       2,
     ],
     [
       "open",
-      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fregisters%2F2%2Foas",
+      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fv1%2Fregisters%2F2%2Foas",
     ],
   ],
   [
-    "t:Download API Specification",
+    "t:Download API specification",
+    [
+      "registerStore.setRegisterItem",
+      2,
+    ],
+  ],
+  [
+    "t:Check Dutch API design rules",
     [
       "registerStore.setRegisterItem",
       2,
@@ -1828,7 +1873,7 @@ exports[`list page action menus golden registers 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "registerStore.setRegisterItem",
       2,
@@ -1950,7 +1995,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <slot-default>
 <div class="viewContainer">
 <div class="viewHeader">
-<h1 class="viewHeaderTitleIndented">t:Search Trails</h1>
+<h1 class="viewHeaderTitleIndented">t:Search trails</h1>
 <p>View and analyze search trail logs with advanced filtering and analytics capabilities</p>
 </div>
 <div class="viewActionsBar">
@@ -1961,7 +2006,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Cleanup Old Trails</slot-default>
+<slot-default> t:Cleanup old trails</slot-default>
 <slot-icon>
 <x-broom size="20">
 </x-broom>
@@ -1983,16 +2028,16 @@ exports[`list page action menus golden searchTrails 1`] = `
 <thead>
 <tr>
 <th class="tableColumnCheckbox">
-<x-nccheckboxradioswitch modelvalue="false" indeterminate="false" aria-label="t:Select All">
+<x-nccheckboxradioswitch modelvalue="false" indeterminate="false" aria-label="t:Select all">
 </x-nccheckboxradioswitch>
 </th>
-<th scope="col" class="searchTermColumn">t:Search Term</th>
+<th scope="col" class="searchTermColumn">t:Search term</th>
 <th scope="col" class="timestampColumn">t:Timestamp</th>
 <th scope="col" class="tableColumnConstrained">t:Register</th>
 <th scope="col" class="tableColumnConstrained">t:Schema</th>
 <th scope="col" class="tableColumnConstrained">t:User</th>
 <th scope="col" class="tableColumnConstrained">t:Results</th>
-<th scope="col" class="tableColumnConstrained">t:Execution Time</th>
+<th scope="col" class="tableColumnConstrained">t:Execution time</th>
 <th scope="col" class="tableColumnActions">t:Actions</th>
 </tr>
 </thead>
@@ -2020,14 +2065,14 @@ exports[`list page action menus golden searchTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Rerun Search</slot-default>
+<slot-default> t:Rerun search</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -2067,7 +2112,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
@@ -2095,7 +2140,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 exports[`list page action menus golden searchTrails 2`] = `
 [
   [
-    "t:Cleanup Old Trails",
+    "t:Cleanup old trails",
   ],
   [
     "Refresh",
@@ -2104,14 +2149,14 @@ exports[`list page action menus golden searchTrails 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "info",
-      "t:Search Trail Details",
+      "t:Search trail details",
     ],
   ],
   [
-    "t:Rerun Search",
+    "t:Rerun search",
     [
       "push",
       {
@@ -2136,10 +2181,10 @@ exports[`list page action menus golden searchTrails 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "info",
-      "t:Search Trail Details",
+      "t:Search trail details",
     ],
   ],
   [
@@ -2337,7 +2382,7 @@ exports[`list page index-page settings golden applications 1`] = `
 
 exports[`list page index-page settings golden applications 2`] = `
 {
-  "addLabel": "t:Add Application",
+  "addLabel": "t:Add application",
   "columns": [
     {
       "key": "name",
@@ -2422,7 +2467,7 @@ exports[`list page index-page settings golden organisations 1`] = `
 
 exports[`list page index-page settings golden organisations 2`] = `
 {
-  "addLabel": "t:Create Organisation",
+  "addLabel": "t:Create organisation",
   "columns": [
     {
       "key": "name",
@@ -2509,7 +2554,7 @@ exports[`list page index-page settings golden registers 1`] = `
 exports[`list page index-page settings golden registers 2`] = `
 {
   "activeFilters": {},
-  "addLabel": "t:Add Register",
+  "addLabel": "t:Add register",
   "columns": [
     {
       "key": "title",
@@ -2634,7 +2679,7 @@ exports[`list page index-page settings golden schemas 1`] = `
 exports[`list page index-page settings golden schemas 2`] = `
 {
   "activeFilters": {},
-  "addLabel": "t:Add Schema",
+  "addLabel": "t:Add schema",
   "columns": [
     {
       "key": "title",
@@ -2645,6 +2690,23 @@ exports[`list page index-page settings golden schemas 2`] = `
       "key": "properties",
       "label": "t:Properties",
       "type": "integer",
+    },
+    {
+      "enum": [
+        "open",
+        "internal",
+        "confidential",
+        "strictly-confidential",
+      ],
+      "enumLabels": {
+        "confidential": "t:Confidential",
+        "internal": "t:Internal",
+        "open": "t:Public",
+        "strictly-confidential": "t:Strictly confidential",
+      },
+      "key": "classification",
+      "label": "t:Classification",
+      "sortable": true,
     },
     {
       "key": "created",
@@ -2715,7 +2777,7 @@ exports[`list page index-page settings golden sources 1`] = `
 
 exports[`list page index-page settings golden sources 2`] = `
 {
-  "addLabel": "t:Add Source",
+  "addLabel": "t:Add source",
   "columns": [
     {
       "key": "title",

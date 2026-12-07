@@ -68,13 +68,8 @@ final class IntegrationRegistrar {
 	}//end register()
 
 	/**
-	 * Resolve every BuiltinProviders/* class and register it with the
-	 * shared IntegrationRegistry.
-	 *
-	 * Kept separate from the DI registration in register() because
-	 * addProvider() needs the registry instance — i.e. it has to run after
-	 * the container has fully bootstrapped. `boot()` is the canonical
-	 * post-registration hook for that.
+	 * Install the loader that adds every built-in provider to the shared
+	 * IntegrationRegistry on the registry's first read.
 	 *
 	 * @param mixed $server Server container (passed in from boot()).
 	 *
@@ -85,6 +80,21 @@ final class IntegrationRegistrar {
 	public static function boot($server): void {
 		IntegrationWiring::boot(server: $server);
 	}//end boot()
+
+	/**
+	 * Add this component's object-source providers to the shared ObjectSourceRegistry.
+	 *
+	 * Application::boot() calls it once, after ObjectSourceRegistrar::boot().
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 */
+	public static function bootObjectSources($server): void {
+		IntegrationWiring::bootObjectSources(server: $server);
+	}//end bootObjectSources()
 
 	/**
 	 * Install the lazy leaf loader on the shared IntegrationRegistry.

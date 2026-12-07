@@ -36,6 +36,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Tests\Unit\Support\IntegrityAuditTrailDouble;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -118,7 +119,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = IntegrityAuditTrailDouble::create(test: $this);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ReferentialIntegrityService(
@@ -502,12 +503,12 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 				analysis: $this->analysisWithCascade(targets: [$this->target(uuid: 'uuid-1')]),
 				origin: new CascadeDeleteOrigin(userId: 'bob', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
 			);
-			$this->fail(message: 'The cascade should be refused.');
+			$this->fail('The cascade should be refused.');
 		} catch (HookStoppedException $refusal) {
-			$this->assertStringNotContainsString(needle: 'Alice', haystack: $refusal->getMessage());
+			$this->assertStringNotContainsString('Alice', $refusal->getMessage());
 			$this->assertSame(
-				expected: ['message' => $refusal->getMessage(), 'code' => 'object-locked', 'status' => 423],
-				actual: $refusal->getErrors()
+				['message' => $refusal->getMessage(), 'code' => 'object-locked', 'status' => 423],
+				$refusal->getErrors()
 			);
 		}
 	}//end testARefusedTargetDoesNotNameItsLockHolder()
@@ -791,8 +792,8 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 			->willReturn(
 				[
 					'object' => $object,
-					'register' => $this->createMock(\OCA\OpenRegister\Db\Register::class),
-					'schema' => $this->createMock(\OCA\OpenRegister\Db\Schema::class),
+					'register' => new \OCA\OpenRegister\Db\Register(),
+					'schema' => new \OCA\OpenRegister\Db\Schema(),
 				]
 			);
 

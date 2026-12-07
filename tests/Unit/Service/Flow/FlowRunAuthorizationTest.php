@@ -56,10 +56,11 @@ class FlowRunAuthorizationTest extends TestCase {
 	 * @param string|null $uid     The signed-in uid, or null for none.
 	 * @param bool        $isAdmin Whether they are an administrator.
 	 * @param bool        $mayEdit Whether they hold `flow.update`.
+	 * @param array       $groups  Their group ids.
 	 *
 	 * @return FlowAccess The double.
 	 */
-	private function access(?string $uid, bool $isAdmin = false, bool $mayEdit = false): FlowAccess {
+	private function access(?string $uid, bool $isAdmin = false, bool $mayEdit = false, array $groups = []): FlowAccess {
 		$access = $this->createMock(FlowAccess::class);
 
 		if ($uid === null) {
@@ -74,6 +75,7 @@ class FlowRunAuthorizationTest extends TestCase {
 
 		$access->method('callerIsAdmin')->willReturn($isAdmin);
 		$access->method('may')->willReturn($mayEdit);
+		$access->method('groupIdsOf')->willReturn($groups);
 
 		return $access;
 	}//end access()
@@ -118,18 +120,60 @@ class FlowRunAuthorizationTest extends TestCase {
 	}//end testTheOwnerMayRunTheirOwnFlow()
 
 	/**
-	 * The second control: a holder of `flow.update` may run somebody else's.
+	 * 🔴 Holding `flow.update` no longer runs somebody else's flow (Ruben,
+	 * 5 Dec 2026): running a flow that is not yours takes a `run` share.
 	 *
 	 * @return void
 	 */
-	public function testAHolderOfTheEditingRightMayRunSomebodyElsesFlow(): void {
+	public function testTheEditingRightAloneNoLongerRunsSomebodyElsesFlow(): void {
 		$authorization = new FlowRunAuthorization(access: $this->access(uid: 'bram', mayEdit: true));
 
-		$this->assertTrue(
-			$authorization->mayRun(flow: $this->flow(owner: 'anja')),
-			'the right an administrator can narrow is the bar for running a flow that is not yours'
-		);
-	}//end testAHolderOfTheEditingRightMayRunSomebodyElsesFlow()
+		$this->assertSame(FlowRunAuthorization::NOT_YOURS, $authorization->verdictFor(flow: $this->flow(owner: 'anja')));
+	}//end testTheEditingRightAloneNoLongerRunsSomebodyElsesFlow()
+
+	/**
+	 * The second control: a `run` share to the caller, directly or through a group, runs the flow.
+	 *
+	 * @return void
+	 */
+	public function testARunShareRunsSomebodyElsesFlow(): void {
+		$direct = $this->flow(owner: 'anja');
+		$direct->applyShares([['type' => 'user', 'id' => 'bram', 'permission' => 'run']]);
+		$this->assertTrue((new FlowRunAuthorization(access: $this->access(uid: 'bram')))->mayRun(flow: $direct));
+
+		$viaGroup = $this->flow(owner: 'anja');
+		$viaGroup->applyShares([['type' => 'group', 'id' => 'finance', 'permission' => 'run']]);
+		$this->assertTrue((new FlowRunAuthorization(access: $this->access(uid: 'bram', groups: ['finance'])))->mayRun(flow: $viaGroup));
+
+		$everyone = $this->flow(owner: 'anja');
+		$everyone->applyShares([['type' => 'group', 'id' => 'authenticated', 'permission' => 'run']]);
+		$this->assertTrue((new FlowRunAuthorization(access: $this->access(uid: 'bram')))->mayRun(flow: $everyone));
+	}//end testARunShareRunsSomebodyElsesFlow()
+
+	/**
+	 * 🔴 A `read` share is visibility only: the run is refused (design D10).
+	 *
+	 * @return void
+	 */
+	public function testAReadShareDoesNotRun(): void {
+		$flow = $this->flow(owner: 'anja');
+		$flow->applyShares([['type' => 'user', 'id' => 'bram', 'permission' => 'read']]);
+
+		$this->assertSame(FlowRunAuthorization::NOT_YOURS, (new FlowRunAuthorization(access: $this->access(uid: 'bram')))->verdictFor(flow: $flow));
+	}//end testAReadShareDoesNotRun()
+
+	/**
+	 * A revoked share refuses on the next run: the decision reads the flow as stored now.
+	 *
+	 * @return void
+	 */
+	public function testARevokedShareIsRefused(): void {
+		$flow = $this->flow(owner: 'anja');
+		$flow->applyShares([['type' => 'user', 'id' => 'bram', 'permission' => 'run']]);
+		$flow->applyShares([]);
+
+		$this->assertFalse((new FlowRunAuthorization(access: $this->access(uid: 'bram')))->mayRun(flow: $flow));
+	}//end testARevokedShareIsRefused()
 
 	/**
 	 * The third control: an administrator may.

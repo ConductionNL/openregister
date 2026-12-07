@@ -23,11 +23,13 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,6 +48,8 @@ use Symfony\Component\Uid\Uuid;
  * @psalm-suppress UnusedClass
  */
 class ConfigurationsController extends Controller {
+	use AnswersResourceWrites;
+
 
 	/**
 	 * Source types whose configurations are local (isLocal = true).
@@ -92,7 +96,7 @@ class ConfigurationsController extends Controller {
 		IRequest $request,
 		ConfigurationsControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->configurationMapper = $services->records->configurationMapper;
 		$this->configurationService = $services->records->configurationService;
@@ -126,10 +130,6 @@ class ConfigurationsController extends Controller {
 
 		unset($filters['_route']);
 
-		$searchParams = [];
-		$searchConditions = [];
-		$filters = $filters;
-
 		// Admins bypass multitenancy so they can see all configurations.
 		// Non-admin authenticated users see only their tenant's configurations.
 		$multitenancy = ($this->isCurrentUserAdmin() === false);
@@ -137,12 +137,8 @@ class ConfigurationsController extends Controller {
 		// Return all configurations that match the search conditions.
 		return new JSONResponse(
 			data: [
-				'results' => $this->configurationMapper->findAll(
-					limit: null,
-					offset: null,
-					filters: $filters,
-					searchConditions: $searchConditions,
-					searchParams: $searchParams,
+				'results' => $this->configurationMapper->findListing(
+					query: ListQuery::unbounded(filters: $filters),
 					_multitenancy: $multitenancy
 				),
 			]
@@ -194,7 +190,11 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data = self::newConfigurationData(params: $this->request->getParams());
+		$data    = self::newConfigurationData(params: $this->request->getParams());
+		$missing = $this->missingField(data: $data, fields: ['title']);
+		if ($missing !== null) {
+			return $missing;
+		}
 
 		try {
 			return new JSONResponse(
@@ -202,7 +202,7 @@ class ConfigurationsController extends Controller {
 				statusCode: 201
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to create configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
 		}
 	}//end create()
 
@@ -241,7 +241,7 @@ class ConfigurationsController extends Controller {
 	 * @return bool True when sourceType is missing, null or empty.
 	 */
 	private static function hasNoSourceType(array $data): bool {
-		return isset($data['sourceType']) === false || $data['sourceType'] === null || $data['sourceType'] === '';
+		return isset($data['sourceType']) === false || $data['sourceType'] === '';
 	}//end hasNoSourceType()
 
 	/**
@@ -329,7 +329,7 @@ class ConfigurationsController extends Controller {
 				data: $this->configurationMapper->updateFromArray(id: $id, data: $data)
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to update configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'update');
 		}
 	}//end update()
 
@@ -407,7 +407,7 @@ class ConfigurationsController extends Controller {
 			$this->configurationMapper->delete($configuration);
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to delete configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'delete');
 		}
 	}//end destroy()
 
@@ -541,15 +541,17 @@ class ConfigurationsController extends Controller {
 	/**
 	 * Link the imported registers, schemas and objects to the configuration.
 	 *
-	 * `$result['objects']` IS NOT UNIFORMLY ENTITIES. ImportHandler
-	 * appends an ObjectEntity in two places and a bare id in two others
-	 * (`$result['objects'][] = $existingObject->getId()`), so a
-	 * descriptor that carries seed objects reached
+	 * `$result['objects']` WAS NOT UNIFORMLY ENTITIES. ImportHandler
+	 * appended an ObjectEntity in two places and a bare id in two others
+	 * (the seed paths), so a descriptor that carries seed objects reached
 	 * `$obj->getId()` on an int and died with a TypeError. That is an
 	 * `Error`, not an `Exception`, so the catch in import() did not see it
 	 * either: the endpoint answered 500 with Nextcloud's HTML error page
 	 * instead of the JSON it documents. Measured on stackiq's register,
 	 * whose import was the only one of eighteen to fail this way.
+	 *
+	 * ImportHandler now records the entity at every site; idsOf() still takes
+	 * either shape, so this link never depends on which one a producer hands it.
 	 *
 	 * @param Configuration $configuration The imported configuration.
 	 * @param array         $result        The import result.
@@ -574,7 +576,7 @@ class ConfigurationsController extends Controller {
 	 *
 	 * @return array<int, int|string> The ids, with anything unusable dropped.
 	 *
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/specs/configuration-import/spec.md#requirement-the-import-endpoint-answers-in-json-req-cim-001
+	 * @spec openspec/specs/configuration-import/spec.md#requirement-the-import-endpoint-answers-in-json-req-cim-001
 	 */
 	private static function idsOf(mixed $items): array {
 		if (is_array($items) === false) {

@@ -711,7 +711,7 @@ class VectorSearchHandler {
 	 */
 	private function hybridVectorResults(VectorQuery $query): array {
 		try {
-			return $this->semanticSearch(query: new VectorQuery(embedding: $query->embedding, limit: $query->limit * 2));
+			return $this->semanticSearch(query: new VectorQuery(embedding: $query->embedding, limit: $query->limit * 2, filters: $query->filters));
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[VectorSearchHandler] Vector search failed in hybrid search',

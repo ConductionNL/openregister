@@ -18,7 +18,7 @@
 						:menuName="t('openregister', 'Actions')">
 						<template #icon>
 							<LockOutline
-								v-if="objectStore.objectItem.locked"
+								v-if="lockInfo"
 								:size="20" />
 							<DotsHorizontal v-else :size="20" />
 						</template>
@@ -28,27 +28,27 @@
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
-							v-if="!objectStore.objectItem.locked"
+							v-if="!lockInfo"
 							closeAfterClick
 							@click="navigationStore.setModal('lockObject')">
 							<template #icon>
 								<LockOutline :size="20" />
 							</template>
-							Lock
+							{{ t('openregister', 'Lock') }}
 						</NcActionButton>
 						<NcActionButton
-							v-if="objectStore.objectItem.locked"
+							v-if="lockInfo"
 							closeAfterClick
 							@click="
-								objectStore.unlockObject(objectStore.objectItem.id)
+								unlockRecord()
 							">
 							<template #icon>
 								<LockOpenOutline :size="20" />
 							</template>
-							Unlock
+							{{ t('openregister', 'Unlock') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -56,7 +56,7 @@
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -65,7 +65,37 @@
 							<template #icon>
 								<FolderOutline :size="20" />
 							</template>
-							Open Folder
+							{{ t('openregister', 'Open folder') }}
+						</NcActionButton>
+						<NcActionButton
+							v-if="canTranslateObject"
+							closeAfterClick
+							@click="openTranslate">
+							<template #icon>
+								<Translate :size="20" />
+							</template>
+							{{ t('openregister', 'Translate') }}
+						</NcActionButton>
+						<NcActionButton
+							closeAfterClick
+							data-testid="object-export-pdf"
+							@click="exportPdf">
+							<template #icon>
+								<FilePdfBox :size="20" />
+							</template>
+							{{ t('openregister', 'Export {name}', { name: 'PDF' }) }}
+						</NcActionButton>
+						<NcActionButton
+							v-for="handoff in offeredHandoffs"
+							:key="'handoff-' + handoff.id"
+							closeAfterClick
+							:disabled="handoff.disabled || handoffBusy"
+							:data-testid="'object-handoff-' + handoff.id"
+							@click="executeHandoff(handoff)">
+							<template #icon>
+								<SendOutline :size="20" />
+							</template>
+							{{ handoffLabel(handoff) }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="followToggle"
@@ -74,34 +104,38 @@
 							<template #icon>
 								<EmailMarkAsUnread :size="20" />
 							</template>
-							Mark as unread
+							{{ t('openregister', 'Mark as unread') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
 
 				<NcNoteCard
-					v-if="objectStore.objectItem.locked"
+					v-if="lockInfo"
 					type="warning"
 					:showClose="false">
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
-					This object is locked by {{ objectStore.objectItem.locked.user }}
 					{{
-						objectStore.objectItem.locked.process
-							? `for process "${objectStore.objectItem.locked.process}"`
-							: ''
-					}}
-					until
-					{{
-						new Date(
-							objectStore.objectItem.locked.expiration,
-						).toLocaleString()
+						lockInfo.process
+							? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lockInfo.user, process: lockInfo.process, date: new Date(lockInfo.expiration).toLocaleString() })
+							: t('openregister', 'This object is locked by {user} until {date}', { user: lockInfo.user, date: new Date(lockInfo.expiration).toLocaleString() })
 					}}
 				</NcNoteCard>
 
+				<!--
+					A change held for approval (records-change-held-for-approval 4.1):
+					the delta, the submitter and the approver's task, above the record.
+				-->
+				<PendingChangePanel
+					v-if="relationContext"
+					:register="relationContext.register"
+					:schema="relationContext.schema"
+					:objectId="String(relationContext.id)"
+					:published="objectStore.objectItem" />
+
 				<span
-					><b>Uri:</b>
+					><b>{{ t('openregister', 'Object URI:') }}</b>
 					{{
 						objectStore.objectItem['@self']?.uri
 						|| objectStore.objectItem.uri
@@ -109,7 +143,7 @@
 				>
 				<div class="detailGrid">
 					<div class="gridContent gridFullWidth">
-						<b>Register:</b>
+						<b>{{ t('openregister', 'Register:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.register
@@ -118,7 +152,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Schema:</b>
+						<b>{{ t('openregister', 'Schema:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.schema
@@ -127,7 +161,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Folder:</b>
+						<b>{{ t('openregister', 'Folder:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.folder
@@ -137,7 +171,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Updated:</b>
+						<b>{{ t('openregister', 'Updated:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.updated
@@ -146,7 +180,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Created:</b>
+						<b>{{ t('openregister', 'Created:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.created
@@ -160,7 +194,7 @@
 					<AppTabs contentClass="mt-3" justified>
 						<AppTab :title="t('openregister', 'Data')" active>
 							<pre class="json-display"><!-- do not remove this comment
-                                -->{{ JSON.stringify(objectStore.objectItem.object, null, 2) }}
+                                -->{{ objectDataJson }}
                             </pre>
 						</AppTab>
 						<!--
@@ -247,6 +281,13 @@
 								:objectId="relationContext.id" />
 						</AppTab>
 						<AppTab :title="t('openregister', 'Files')">
+							<template #title>
+								{{ t('openregister', 'Files') }}
+								<NcCounterBubble
+									v-if="unreadBadges.files"
+									class="tab-unread"
+									:count="unreadBadges.files" />
+							</template>
 							<NcButton
 								@click="openFolder(objectStore.objectItem.folder)">
 								<template #icon>
@@ -293,15 +334,23 @@
 									</template>
 									<template #indicator>
 										<div class="fileLabelsContainer">
-											<NcCounterBubble
+											<span
 												v-for="label of attachment.labels"
-												:key="label">
+												:key="label"
+												class="fileLabel">
 												{{ label }}
-											</NcCounterBubble>
+											</span>
 										</div>
 									</template>
 									<template #subname>
-										{{ attachment?.type || 'Geen type' }}
+										{{ attachment?.type || t('openregister', 'No type') }}
+										<!-- The SHA-256 sealed when the file was published (published-file-digest 2.5). -->
+										<span
+											v-if="attachment?.publishedDigest?.sha256"
+											class="fileDigest"
+											:title="attachment.publishedDigest.sha256">
+											{{ `SHA-256 ${attachment.publishedDigest.sha256.slice(0, 12)}…` }}
+										</span>
 									</template>
 									<template #actions>
 										<NcActionButton
@@ -310,7 +359,7 @@
 											<template #icon>
 												<OpenInNew :size="20" />
 											</template>
-											Bekijk bestand
+											{{ t('openregister', 'View file') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -334,7 +383,7 @@
 							</div>
 
 							<div v-if="objectStore.files?.results?.length === 0">
-								Nog geen bijlage toegevoegd
+								{{ t('openregister', 'No attachments yet') }}
 							</div>
 
 							<div
@@ -347,39 +396,74 @@
 									:size="64"
 									class="loadingIcon"
 									appearance="dark"
-									name="Bijlagen aan het laden" />
+									:name="t('openregister', 'Loading attachments…')" />
 							</div>
 						</AppTab>
 						<AppTab :title="t('openregister', 'Syncs')">
+							<template #title>
+								{{ t('openregister', 'Syncs') }}
+								<NcCounterBubble
+									v-if="unreadBadges.syncs"
+									class="tab-unread"
+									:count="unreadBadges.syncs" />
+							</template>
 							<div class="tabPanel">
 								{{ t('openregister', 'No synchronizations found') }}
 							</div>
 						</AppTab>
-						<AppTab v-if="relationContext" title="Emails">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Emails')">
+							<template #title>
+								{{ t('openregister', 'Emails') }}
+								<NcCounterBubble
+									v-if="unreadBadges.emails"
+									class="tab-unread"
+									:count="unreadBadges.emails" />
+							</template>
 							<EmailsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Events">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Events')">
+							<template #title>
+								{{ t('openregister', 'Events') }}
+								<NcCounterBubble
+									v-if="unreadBadges.events"
+									class="tab-unread"
+									:count="unreadBadges.events" />
+							</template>
 							<EventsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Contacts">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Contacts')">
+							<template #title>
+								{{ t('openregister', 'Contacts') }}
+								<NcCounterBubble
+									v-if="unreadBadges.contacts"
+									class="tab-unread"
+									:count="unreadBadges.contacts" />
+							</template>
 							<ContactsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Deck">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Deck')">
+							<template #title>
+								{{ t('openregister', 'Deck') }}
+								<NcCounterBubble
+									v-if="unreadBadges.deck"
+									class="tab-unread"
+									:count="unreadBadges.deck" />
+							</template>
 							<DeckTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Relations">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Relations')">
 							<RelationsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
@@ -473,7 +557,32 @@
 						</AppTab>
 						<AppTab
 							v-if="objectStore.auditTrails"
-							:title="t('openregister', 'Audit Trails')">
+							:title="t('openregister', 'Audit trails')">
+							<!--
+								The flow runs that changed this object
+								(flow-object-attribution), from its audit rows. A
+								pruned run is still listed by its identifiers.
+							-->
+							<section
+								v-if="flowRuns.length"
+								class="objectFlowRuns"
+								data-testid="object-flow-runs">
+								<h3>{{ t('openregister', 'Runs') }}</h3>
+								<ul>
+									<li v-for="flowRun in flowRuns" :key="flowRun.run">
+										<router-link
+											:to="{ name: 'flow-run-detail', params: { uuid: flowRun.run } }">
+											{{ t('openregister', 'Run {id}', { id: flowRun.run.slice(0, 8) }) }}
+										</router-link>
+										<span
+											v-if="flowRun.nodes.length"
+											class="objectFlowRuns__nodes">{{ flowRun.nodes.join(' › ') }}</span>
+										<span
+											v-if="flowRun.lastAt"
+											class="objectFlowRuns__when">{{ new Date(flowRun.lastAt).toLocaleString() }}</span>
+									</li>
+								</ul>
+							</section>
 							<div v-if="objectStore.auditTrails?.results?.length">
 								<NcListItem
 									v-for="(auditTrail, key) in objectStore
@@ -512,7 +621,7 @@
 											<template #icon>
 												<Eye :size="20" />
 											</template>
-											View details
+											{{ t('openregister', 'View details') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -536,8 +645,22 @@
 									" />
 							</div>
 							<div v-if="!objectStore.auditTrails?.results?.length">
-								No audit trails found
+								{{ t('openregister', 'No audit trails found') }}
 							</div>
+						</AppTab>
+						<!--
+							Drafts (records-draft-versions 5.1, 5.2): named drafts of
+							this object beside the published version. Edit, compare,
+							preview, promote and discard; a promotion replaces the
+							published object shown here.
+						-->
+						<AppTab v-if="relationContext" :title="t('openregister', 'Drafts')">
+							<DraftsTab
+								:register="relationContext.register"
+								:schema="relationContext.schema"
+								:objectId="relationContext.id"
+								:published="objectStore.objectItem"
+								@promoted="objectStore.setObjectItem($event)" />
 						</AppTab>
 					</AppTabs>
 				</div>
@@ -553,11 +676,17 @@ import {
 	CnObjectAccessTab,
 	CnObjectMetadataWidget,
 	CnPagination,
-	CnTasksTab,
 	useIntegrationRegistry,
 } from '@conduction/nextcloud-vue'
+// The library's root entry does not export CnTasksTab (only CnObjectSidebar
+// from its folder), so a named import from '@conduction/nextcloud-vue' is
+// undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
+// the component file directly, as App.vue does for CnObjectSidebar.
+// @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
+import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
+import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -575,14 +704,19 @@ import EmailMarkAsUnread from 'vue-material-design-icons/EmailMarkAsUnread.vue'
 import ExclamationThick from 'vue-material-design-icons/ExclamationThick.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
 import FileOutline from 'vue-material-design-icons/FileOutline.vue'
+import FilePdfBox from 'vue-material-design-icons/FilePdfBox.vue'
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import LockOpenOutline from 'vue-material-design-icons/LockOpenOutline.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import SendOutline from 'vue-material-design-icons/SendOutline.vue'
 import TimelineQuestionOutline from 'vue-material-design-icons/TimelineQuestionOutline.vue'
+import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ObjectAccessLinks from '../../components/access-links/ObjectAccessLinks.vue'
+import DraftsTab from '../../components/object-drafts/DraftsTab.vue'
+import PendingChangePanel from '../../components/object-drafts/PendingChangePanel.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
 import EmailsTab from '../../components/object-relations/EmailsTab.vue'
@@ -593,8 +727,21 @@ import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
-import { navigationStore, objectStore } from '../../store/store.js'
-import { followProps, recordAddress, sendReadState } from './recordFollow.js'
+import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import { objectDataJson } from './objectDataJson.js'
+import { flowRunsOf } from './objectFlowRuns.js'
+import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
+import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
+import {
+	fetchRecordCan,
+	followProps,
+	recordAddress,
+	schemaMatches,
+	schemaNotifiesWatchers,
+	sendReadState,
+	unreadBadges,
+} from './recordFollow.js'
+import { downloadRecordPdf } from './recordPdf.js'
 
 /**
  * Register the live target's object type with the store, once.
@@ -685,6 +832,8 @@ export default {
 		DotsHorizontal,
 		EmailMarkAsUnread,
 		Pencil,
+		SendOutline,
+		Translate,
 		TrashCanOutline,
 		TimelineQuestionOutline,
 		Eye,
@@ -692,6 +841,7 @@ export default {
 		LockOpenOutline,
 		FolderOutline,
 		FileOutline,
+		FilePdfBox,
 		ExclamationThick,
 		OpenInNew,
 		EmailsTab,
@@ -700,6 +850,8 @@ export default {
 		DeckTab,
 		RelationsTab,
 		ReferencedByTab,
+		DraftsTab,
+		PendingChangePanel,
 		CnIntegrationWidget,
 		CnObjectAccessTab,
 		CnObjectMetadataWidget,
@@ -752,21 +904,128 @@ export default {
 			fileLoading: false,
 			pagination: initialPagination(),
 			readMarkedFor: null,
+			// What the Follow toggle needs beside the record (D-4, D-6), for followContext.id.
+			followContext: { id: null, notifies: null, can: null },
 			// Open flow tasks on this record, for the Tasks tab badge; null until known.
 			openTaskCount: null,
+			// The register's languages and the schema's translatable properties, for the Translate action.
+			translation: { key: '', languages: [], translatable: [] },
+			handoffs: { key: '', items: [] },
+			handoffBusy: false,
 		}
 	},
 
 	computed: {
 		/**
+		 * What the Data tab prints: the record's properties without `@self`.
+		 *
+		 * @spec openspec/changes/object-data-tab-shows-the-data/tasks.md
+		 * @return {string}
+		 */
+		objectDataJson() {
+			return objectDataJson(objectStore.objectItem)
+		},
+
+		/**
+		 * The register and schema the Translate action is judged on, as one key.
+		 *
+		 * @return {string} `<register>-<schema>`, or '' without a record.
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 */
+		translationKey() {
+			const ctx = this.relationContext
+			return ctx ? `${ctx.register}-${ctx.schema}` : ''
+		},
+
+		/**
+		 * The record the handoff list belongs to: register, schema and id.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		handoffKey() {
+			const ctx = this.relationContext
+			return ctx ? `${ctx.register}-${ctx.schema}-${ctx.id}` : ''
+		},
+
+		/**
+		 * The handoff entries of the actions menu, for the shown record only.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		offeredHandoffs() {
+			if (this.handoffs.key === '' || this.handoffs.key !== this.handoffKey) {
+				return []
+			}
+			return offeredHandoffs(this.handoffs.items)
+		},
+
+		/**
+		 * Whether the Translate action is shown: an administrator, on a schema
+		 * with a translatable property in a register with more than one language.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 */
+		canTranslateObject() {
+			return this.translation.key !== ''
+				&& this.translation.key === this.translationKey
+				&& canTranslate({
+					isAdmin: getCurrentUser()?.isAdmin === true,
+					languages: this.translation.languages,
+					translatable: this.translation.translatable,
+				})
+		},
+
+		/**
+		 * The flow runs that changed this object, from its loaded audit rows.
+		 *
+		 * @return {Array<object>} The runs, newest first.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
+		 */
+		flowRuns() {
+			return flowRunsOf(objectStore.auditTrails?.results)
+		},
+
+		/**
 		 * The Follow toggle's props from the record's `@self`, or null when
 		 * the record has no address (design D-1, D-6).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {object|null}
 		 */
 		followToggle() {
-			return followProps(objectStore?.objectItem)
+			const item = objectStore?.objectItem
+			const context = this.followContext.id === recordAddress(item)?.id ? this.followContext : {}
+			return followProps(item, context)
+		},
+
+		/**
+		 * The unread count per tab from the record's `@self.unreadCounts`,
+		 * shown as a badge on the tab (task 2.3).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+		 * @return {{[key: string]: number}}
+		 */
+		unreadBadges() {
+			return unreadBadges(objectStore?.objectItem)
+		},
+
+		/**
+		 * The lock on the open record, or null when it is not locked.
+		 *
+		 * The object API answers the lock in the record's `@self` block; the
+		 * bare `locked` key is read too for an item handed in flattened.
+		 *
+		 * @return {object|null} `{ user, process, expiration, ... }`, or null
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		lockInfo() {
+			const item = objectStore?.objectItem
+			const lock = item?.['@self']?.locked ?? item?.locked ?? null
+			return lock !== null && typeof lock === 'object' && !Array.isArray(lock) ? lock : null
 		},
 
 		/**
@@ -842,6 +1101,35 @@ export default {
 	},
 
 	watch: {
+		handoffKey: {
+			/**
+			 * Read the record's handoffs when another record is shown.
+			 *
+			 * @spec openspec/specs/semantic-object-handoff/spec.md
+			 * @return {void}
+			 */
+			handler() {
+				this.loadHandoffs()
+			},
+
+			immediate: true,
+		},
+
+		translationKey: {
+			/**
+			 * Read the register's languages and the schema's properties when the
+			 * record changes register or schema.
+			 *
+			 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+			 * @return {void}
+			 */
+			handler() {
+				this.loadTranslationFacts()
+			},
+
+			immediate: true,
+		},
+
 		'pagination.files.currentPage': {
 			/**
 			 * Reload files when the files page changes.
@@ -892,6 +1180,7 @@ export default {
 			this.getAuditTrails()
 			this.getRelations()
 			this.markReadAfterRender()
+			this.loadFollowContext()
 			this.countOpenTasks()
 		}
 		this.syncLiveSubscription()
@@ -912,6 +1201,7 @@ export default {
 			this.countOpenTasks()
 			this.syncLiveSubscription()
 			this.markReadAfterRender()
+			this.loadFollowContext()
 		}
 	},
 
@@ -927,11 +1217,198 @@ export default {
 
 	methods: {
 		/**
+		 * Read the handoffs the record's schema declares. A failed read (or a
+		 * schema that declares none) leaves the menu without handoff entries.
+		 *
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async loadHandoffs() {
+			const key = this.handoffKey
+			const ctx = this.relationContext
+			this.handoffs = { key: '', items: [] }
+			if (!ctx) {
+				return
+			}
+			try {
+				const { data } = await axios.get(generateUrl(handoffsPath(ctx)))
+				if (this.handoffKey === key) {
+					this.handoffs = { key, items: Array.isArray(data?.handoffs) ? data.handoffs : [] }
+				}
+			} catch {
+				this.handoffs = { key: '', items: [] }
+			}
+		},
+
+		/**
+		 * The menu label of one handoff entry: the receiving app's schema when
+		 * one is installed, otherwise why it waits.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @return {string}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		handoffLabel(handoff) {
+			if (handoff.state === 'available') {
+				return t('openregister', 'Hand over to {provider}', { provider: handoff.provider || handoff.kind })
+			}
+			if (handoff.state === 'queued') {
+				return t('openregister', 'Waiting for an app that can receive {kind}', { kind: handoff.kind })
+			}
+			return t('openregister', 'Queue for an app that can receive {kind}', { kind: handoff.kind })
+		},
+
+		/**
+		 * Run one handoff, then show the record again with its new relation.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async executeHandoff(handoff) {
+			const ctx = this.relationContext
+			if (!ctx || handoff.disabled || this.handoffBusy) {
+				return
+			}
+			this.handoffBusy = true
+			try {
+				const { data } = await axios.post(generateUrl(handoffsPath(ctx, handoff.id)))
+				if (data?.status === 'parked') {
+					showSuccess(t('openregister', 'Queued until an app that can receive {kind} is installed.', { kind: handoff.kind }))
+				} else {
+					showSuccess(t('openregister', 'Handed over to {provider}.', { provider: handoff.provider || handoff.kind }))
+				}
+				await this.reloadAfterHandoff()
+			} catch (error) {
+				showError(t('openregister', 'Failed: {error}', { error: error?.response?.data?.message || error?.message || '' }))
+				await this.loadHandoffs()
+			} finally {
+				this.handoffBusy = false
+			}
+		},
+
+		/**
+		 * Show the handed-over record fresh: its status, its relations and
+		 * what it can still hand over.
+		 *
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async reloadAfterHandoff() {
+			const target = this.liveTarget()
+			if (target) {
+				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(target.ctx.register)}/${encodeURIComponent(target.ctx.schema)}/${encodeURIComponent(target.uuid)}`))
+				if (data && this.liveTarget()?.key === target.key) {
+					objectStore.setObjectItem(data)
+				}
+			}
+			this.getRelations()
+			await this.loadHandoffs()
+		},
+
+		/**
+		 * Release the lock on the open record, and show it released.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		async unlockRecord() {
+			const ctx = this.relationContext
+			if (ctx === null) {
+				return
+			}
+
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
+			const item = objectStore.objectItem
+			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
+		},
+
+		/**
+		 * Read what the Translate action needs, for administrators only: the
+		 * register's languages and the schema's translatable properties. A
+		 * failed read leaves the action hidden.
+		 *
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @return {Promise<void>}
+		 */
+		async loadTranslationFacts() {
+			const key = this.translationKey
+			const ctx = this.relationContext
+			this.translation = { key: '', languages: [], translatable: [] }
+			if (!ctx || getCurrentUser()?.isAdmin !== true) {
+				return
+			}
+			try {
+				// The page has loaded this record's register and schema into the
+				// stores already: read them there, and ask the server only for
+				// one that is not (another record's, or not loaded yet).
+				const [register, schema] = await Promise.all([
+					sameRecord(registerStore.registerItem, ctx.register)
+						|| axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)).then(({ data }) => data),
+					sameRecord(schemaStore.schemaItem, ctx.schema)
+						|| axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)).then(({ data }) => data),
+				])
+				if (this.translationKey === key) {
+					this.translation = {
+						key,
+						languages: registerLanguages(register),
+						translatable: translatableProperties(schema),
+					}
+				}
+			} catch {
+				// The action stays hidden; the page works without it.
+				this.translation = { key: '', languages: [], translatable: [] }
+			}
+		},
+
+		/**
+		 * Open the Translate dialog for this record.
+		 *
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @return {void}
+		 */
+		openTranslate() {
+			const target = this.liveTarget()
+			if (!target) {
+				return
+			}
+			navigationStore.setTransferData({
+				uuid: target.uuid,
+				languages: this.translation.languages,
+				onTranslated: (result) => this.saveTranslations(result),
+			})
+			navigationStore.setDialog('bulkTranslate')
+		},
+
+		/**
+		 * Save the translated values on the record, as the bulk-translate
+		 * contract asks the caller to, and show the saved record.
+		 *
+		 * @param {object} result The bulk-translate answer.
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @return {Promise<void>}
+		 */
+		async saveTranslations(result) {
+			const target = this.liveTarget()
+			const updated = withTranslations(objectStore.objectItem, result)
+			if (!target || !updated) {
+				return
+			}
+			registerLiveType(target)
+			const saved = await objectStore.saveObject(target.type, updated)
+			if (saved) {
+				objectStore.setObjectItem(saved)
+				return
+			}
+			showError(t('openregister', 'The translations could not be saved on the object.'))
+		},
+
+		/**
 		 * Mark the shown record read once its data has rendered, once per
 		 * record (design D-3). A page without a record (a failed load) sends
 		 * nothing.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markReadAfterRender() {
@@ -946,11 +1423,79 @@ export default {
 		},
 
 		/**
+		 * "Export PDF": download the record's readable fields as a PDF in the
+		 * house style; a refusal is shown, not downloaded.
+		 *
+		 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+		 * @return {Promise<void>}
+		 */
+		async exportPdf() {
+			const address = recordAddress(objectStore?.objectItem)
+			if (address === null) {
+				return
+			}
+
+			const result = await downloadRecordPdf(address)
+			if (result.ok === false) {
+				showError(t('openregister', 'Export failed: {error}', { error: result.message }))
+			}
+		},
+
+		/**
+		 * Learn what the Follow toggle needs that the record may not carry:
+		 * whether its schema notifies followers (the D-4 tooltip), and, for a
+		 * record reached from a list read without it, `@self.can` (D-6). A
+		 * failure keeps the toggle's defaults: notifying, no picker.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+		 * @return {Promise<void>}
+		 */
+		async loadFollowContext() {
+			const item = objectStore?.objectItem
+			const address = recordAddress(item)
+			if (address === null || this.followContext.id === address.id) {
+				return
+			}
+
+			this.followContext = { id: address.id, notifies: null, can: null }
+			const needsCan = item['@self']?.can === undefined
+			const [schema, can] = await Promise.all([
+				this.recordSchema(address.schema),
+				needsCan ? fetchRecordCan(address) : Promise.resolve(null),
+			])
+			if (this.followContext.id !== address.id) {
+				return
+			}
+
+			this.followContext = { id: address.id, notifies: schemaNotifiesWatchers(schema), can }
+		},
+
+		/**
+		 * The record's schema: the one the schema store holds when it is that
+		 * schema, else read from the API; null when it cannot be read.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+		 * @param {string} reference The record's `@self.schema`
+		 * @return {Promise<object|null>}
+		 */
+		async recordSchema(reference) {
+			if (schemaMatches(schemaStore?.schemaItem, reference)) {
+				return schemaStore.schemaItem
+			}
+
+			try {
+				return await schemaStore.getSchema(reference)
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * "Mark as unread": send `DELETE .../read-state` and leave the page,
 		 * so the list the user returns to shows the record unread (design D-3).
 		 * When the server refuses, the user stays on the record.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markUnread() {
@@ -971,7 +1516,7 @@ export default {
 		 * Show the server's message when a Follow change failed; the toggle
 		 * has flipped itself back already (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} message The server's message
 		 * @return {void}
 		 */
@@ -982,7 +1527,7 @@ export default {
 		/**
 		 * The record went away or access was withdrawn: reload the page (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		onRecordGone() {
@@ -997,7 +1542,7 @@ export default {
 		 * audience as the tab (`scope=all`), one row fetched, `total` read.
 		 * A failure leaves the badge off rather than showing a wrong number.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @return {Promise<void>}
 		 */
 		async countOpenTasks() {
@@ -1008,7 +1553,7 @@ export default {
 			}
 
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
 					params: { objectUuid: String(context.id), scope: 'all', isTerminal: 'false', limit: 1 },
 				})
 				this.openTaskCount = Number(data?.total) || 0
@@ -1020,7 +1565,7 @@ export default {
 		/**
 		 * Take the open count the Tasks tab reports once it has loaded or changed.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @param {number} count The open tasks the tab lists.
 		 * @return {void}
 		 */
@@ -1164,7 +1709,7 @@ export default {
 		 * Reset the live state after a failed subscribe.
 		 *
 		 * @param {string} key The subscription key
-		 * @param {*} e The failure
+		 * @param {Error|object} e The failure
 		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		liveFailed(key, e) {
@@ -1212,18 +1757,21 @@ export default {
 		 * @return {void}
 		 */
 		getFiles() {
+			// filesPlugin installs `fetchFiles` as the action and `getFiles` as a
+			// GETTER, so the old `typeof getFiles` guard skipped every fetch and
+			// the Files tab always read "no attachment" (as getRelations below).
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getFiles !== 'function'
+				|| typeof objectStore.fetchFiles !== 'function'
 			) {
 				return
 			}
 			this.fileLoading = true
 
 			objectStore
-				.getFiles(objectStore.objectItem.id, {
-					limit: this.pagination.files.limit,
-					page: this.pagination.files.currentPage,
+				.fetchFiles(objectStore.currentType, objectStore.objectItem.id, {
+					_limit: this.pagination.files.limit,
+					_page: this.pagination.files.currentPage,
 				})
 				.finally(() => {
 					this.fileLoading = false
@@ -1371,7 +1919,7 @@ export default {
 		 * ends up showing the near label.
 		 *
 		 * @param {object} relation - The relation row
-		 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+		 * @spec openspec/specs/referential-integrity/spec.md
 		 * @return {string}
 		 */
 		relationLabel(relation) {
@@ -1479,8 +2027,50 @@ h4 {
 </style>
 
 <style scoped>
+/* The unread badge beside a tab's label (record-star-follow-and-unread-on-screen 2.3). */
+.tab-unread {
+	display: inline-flex;
+	margin-inline-start: 6px;
+	vertical-align: middle;
+}
+
+.objectFlowRuns {
+	margin-bottom: 16px;
+}
+
+.objectFlowRuns ul {
+	list-style: none;
+	padding: 0;
+}
+
+.objectFlowRuns li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 4px 0;
+}
+
+.objectFlowRuns__nodes,
+.objectFlowRuns__when {
+	color: var(--color-text-maxcontrast);
+}
+
 .fileLabelsContainer {
 	display: inline-flex;
 	gap: 3px;
+}
+
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.85em;
+}
+
+.fileDigest {
+	margin-inline-start: 8px;
+	font-family: var(--font-face-monospace, monospace);
+	color: var(--color-text-maxcontrast);
 }
 </style>

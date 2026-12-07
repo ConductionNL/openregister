@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
@@ -120,7 +120,6 @@ class CredentialProviderLabelsTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$session,
 			$this->createMock(IGroupManager::class),

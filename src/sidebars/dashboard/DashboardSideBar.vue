@@ -47,7 +47,7 @@ import {
 
 			<!-- Orphaned Items Section -->
 			<SidebarStatsSection
-				:title="t('openregister', 'Orphaned Items')"
+				:title="t('openregister', 'Orphaned items')"
 				:loading="dashboardStore.loading">
 				<div v-if="orphanedItems" class="statsContainer">
 					<StatisticsTotalsTable :stats="orphanedItems.stats" />
@@ -101,9 +101,7 @@ export default {
 		 * @return {object | null}
 		 */
 		systemTotals() {
-			return dashboardStore.registers.find(
-				(register) => register.title === 'System Totals',
-			)
+			return dashboardStore.getSystemTotals
 		},
 
 		/**
@@ -113,9 +111,7 @@ export default {
 		 * @return {object | null}
 		 */
 		orphanedItems() {
-			return dashboardStore.registers.find(
-				(register) => register.title === 'Orphaned Items',
-			)
+			return dashboardStore.getOrphanedItems
 		},
 
 
@@ -125,12 +121,30 @@ export default {
 		 * @return {Array<object>} The rows
 		 */
 		registerCountRows() {
+			if (dashboardStore.registers.length > 0) {
+				return [
+					{
+						label: t('openregister', 'Registers'),
+						count: this.filteredRegisters.length,
+					},
+					{ label: t('openregister', 'Schemas'), count: this.totalSchemas },
+				]
+			}
+			// The Dashboard reads the totals only: count from the register and
+			// schema lists, in the scope the totals were read for.
+			const register = registerStore.registerItem
+			let schemas = schemaStore.schemaList?.length || 0
+			if (schemaStore.schemaItem) {
+				schemas = 1
+			} else if (register) {
+				schemas = register.schemas?.length || 0
+			}
 			return [
 				{
 					label: t('openregister', 'Registers'),
-					count: this.filteredRegisters.length,
+					count: register ? 1 : (registerStore.registerList?.length || 0),
 				},
-				{ label: t('openregister', 'Schemas'), count: this.totalSchemas },
+				{ label: t('openregister', 'Schemas'), count: schemas },
 			]
 		},
 

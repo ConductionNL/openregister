@@ -23,15 +23,10 @@ namespace OCA\OpenRegister\Service\File;
 use Closure;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Files\File;
-use OCP\FilesMetadata\Exceptions\FilesMetadataNotFoundException;
-use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -54,7 +49,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 class PublishedDigestService {
 
@@ -107,16 +102,14 @@ class PublishedDigestService {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileDigestMapper          $digests         The digest records.
-	 * @param AuditTrailMapperInterface $auditTrails     The sealing audit insert path.
-	 * @param IFilesMetadataManager     $metadataManager The files metadata store.
-	 * @param IDBConnection             $db              The connection the publication is one transaction on.
-	 * @param LoggerInterface           $logger          The logger.
+	 * @param FileDigestMapper     $digests The digest records.
+	 * @param PublishedDigestTrail $trail   The audit seal and the files metadata stamp.
+	 * @param IDBConnection        $db      The connection the publication is one transaction on.
+	 * @param LoggerInterface      $logger  The logger.
 	 */
 	public function __construct(
 		private readonly FileDigestMapper $digests,
-		private readonly AuditTrailMapperInterface $auditTrails,
-		private readonly IFilesMetadataManager $metadataManager,
+		private readonly PublishedDigestTrail $trail,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 	) {
@@ -139,17 +132,16 @@ class PublishedDigestService {
 	 *
 	 * @throws Exception When the digest cannot be computed, recorded or sealed, or the share cannot be created.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function publishSealed(ObjectEntity $object, File $file, Closure $makePublic): FileDigest {
 		$record = $this->newRecord(object: $object, file: $file);
-		$auditRow = $this->auditRow(object: $object, record: $record);
-		$record->setAuditTrailUuid($auditRow->getUuid());
+		$record->setAuditTrailUuid($this->trail->newSealUuid());
 
 		$this->db->beginTransaction();
 		try {
 			$record = $this->recordDigest(record: $record);
-			$this->sealDigest(auditRow: $auditRow);
+			$this->trail->sealPublication(object: $object, record: $record);
 			$makePublic();
 			$this->db->commit();
 		} catch (Throwable $e) {
@@ -175,12 +167,12 @@ class PublishedDigestService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function closePublication(int $fileId): void {
 		try {
-			$this->digests->closeOpenForFile(fileId: $fileId, at: new DateTime());
-			$this->removeMetadata(fileId: $fileId);
+			$this->digests->closeOpenForFile(fileId: $fileId, moment: new DateTime());
+			$this->trail->removeMetadata(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[PublishedDigestService] Could not close the digest record of an unpublished file: ' . $e->getMessage(),
@@ -198,7 +190,7 @@ class PublishedDigestService {
 	 *
 	 * @throws Exception When the file cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function digestOf(File $file): array {
 		try {
@@ -238,7 +230,7 @@ class PublishedDigestService {
 	 *
 	 * @throws Exception When the file cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function verify(FileDigest $record, File $file): array {
 		$recorded = (string)$record->getSha256();
@@ -256,6 +248,36 @@ class PublishedDigestService {
 	}//end verify()
 
 	/**
+	 * The uuid and the chain hashes of the audit row that sealed a publication.
+	 *
+	 * @param FileDigest $record The record.
+	 *
+	 * @return array{uuid: string|null, hash: string|null, previousHash: string|null} The seal; the hashes null when the row cannot be read.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 */
+	public function sealOf(FileDigest $record): array {
+		return $this->trail->sealOf(record: $record);
+	}//end sealOf()
+
+	/**
+	 * Mark the open record of a published file whose bytes changed, for the operations console.
+	 *
+	 * Written apart from the audit row, and before it, so the console still
+	 * lists the file when the audit write fails or the object is gone.
+	 *
+	 * @param FileDigest $record  The open record.
+	 * @param string     $current The digest the file has now, '' when it is gone or unreadable.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 */
+	public function flagMismatch(FileDigest $record, string $current): void {
+		$this->digests->flagMismatch(id: (int)$record->getId(), moment: new DateTime(), current: $current);
+	}//end flagMismatch()
+
+	/**
 	 * Write the audit row of a published file whose bytes changed.
 	 *
 	 * @param ObjectEntity $object  The object the file belongs to.
@@ -264,24 +286,10 @@ class PublishedDigestService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function recordMismatch(ObjectEntity $object, FileDigest $record, string $current): void {
-		$row = $this->auditTrails->buildEntry(change: new AuditedChange(old: $object, new: $object, action: self::MISMATCH_ACTION));
-		$row->setChanged(
-			array_merge(
-				($row->getChanged() ?? []),
-				[
-					'fileId' => $record->getFileId(),
-					'objectUuid' => $record->getObjectUuid(),
-					'recorded' => $record->getSha256(),
-					'current' => $current,
-					'publishedAuditRow' => $record->getAuditTrailUuid(),
-				]
-			)
-		);
-
-		$this->auditTrails->insertAuditTrails(entries: [$row]);
+		$this->trail->recordMismatch(object: $object, record: $record, current: $current);
 	}//end recordMismatch()
 
 	/**
@@ -312,35 +320,6 @@ class PublishedDigestService {
 	}//end newRecord()
 
 	/**
-	 * The `file.published` audit row of a record: the file id, the object uuid, the digest and the size.
-	 *
-	 * Built through the mapper's own row builder, so it names the actor, the
-	 * register, the schema and the retention of the object like any other row
-	 * about that object.
-	 *
-	 * @param ObjectEntity $object The object the file belongs to.
-	 * @param FileDigest   $record The record.
-	 *
-	 * @return AuditTrail The row, not yet inserted.
-	 */
-	private function auditRow(ObjectEntity $object, FileDigest $record): AuditTrail {
-		$row = $this->auditTrails->buildEntry(change: new AuditedChange(old: $object, new: $object, action: self::ACTION));
-		$row->setChanged(
-			array_merge(
-				($row->getChanged() ?? []),
-				[
-					'fileId' => $record->getFileId(),
-					'objectUuid' => $record->getObjectUuid(),
-					'sha256' => $record->getSha256(),
-					'size' => $record->getSize(),
-				]
-			)
-		);
-
-		return $row;
-	}//end auditRow()
-
-	/**
 	 * Insert the record, close the earlier open ones, and write the file's metadata.
 	 *
 	 * @param FileDigest $record The new record.
@@ -352,54 +331,13 @@ class PublishedDigestService {
 	private function recordDigest(FileDigest $record): FileDigest {
 		try {
 			$record = $this->digests->insert(entity: $record);
-			$this->digests->closeOpenForFile(fileId: (int)$record->getFileId(), at: $record->getPublishedAt(), keepId: $record->getId());
+			$this->digests->closeOpenForFile(fileId: (int)$record->getFileId(), moment: $record->getPublishedAt(), keepId: $record->getId());
 
-			$metadata = $this->metadataManager->getMetadata((int)$record->getFileId(), true);
-			$metadata->setString(self::METADATA_KEY, (string)$record->getSha256());
-			$this->metadataManager->saveMetadata($metadata);
+			$this->trail->stampMetadata(fileId: (int)$record->getFileId(), sha256: (string)$record->getSha256());
 		} catch (Throwable $e) {
 			throw new Exception('The file was not published: its digest could not be recorded: ' . $e->getMessage(), 0, $e);
 		}
 
 		return $record;
 	}//end recordDigest()
-
-	/**
-	 * Write the audit row through the sealing insert path.
-	 *
-	 * @param AuditTrail $auditRow The row.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the row cannot be written.
-	 */
-	private function sealDigest(AuditTrail $auditRow): void {
-		try {
-			$this->auditTrails->insertAuditTrails(entries: [$auditRow]);
-		} catch (Throwable $e) {
-			throw new Exception('The file was not published: its digest could not be sealed in the audit trail: ' . $e->getMessage(), 0, $e);
-		}
-	}//end sealDigest()
-
-	/**
-	 * Remove the digest from the file's metadata.
-	 *
-	 * @param int $fileId The Nextcloud file id.
-	 *
-	 * @return void
-	 */
-	private function removeMetadata(int $fileId): void {
-		try {
-			$metadata = $this->metadataManager->getMetadata($fileId);
-		} catch (FilesMetadataNotFoundException $e) {
-			return;
-		}
-
-		if ($metadata->hasKey(self::METADATA_KEY) === false) {
-			return;
-		}
-
-		$metadata->unset(self::METADATA_KEY);
-		$this->metadataManager->saveMetadata($metadata);
-	}//end removeMetadata()
 }//end class

@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -41,12 +41,18 @@ use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExportService
+ * @uses \OCA\OpenRegister\Service\Export\ExportRequest
+ * @uses \OCA\OpenRegister\Service\Export\ExportTable
+ * @uses \OCA\OpenRegister\Service\Export\SheetTitle
+ * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
+ * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\SchemaProperty
  */
 class ExportServiceTsvTest extends TestCase {
 
@@ -62,7 +68,6 @@ class ExportServiceTsvTest extends TestCase {
 
 		$this->service = new ExportService(
 			$this->createMock(RegisterMapper::class),
-			$this->createMock(IUserManager::class),
 			$this->createMock(IGroupManager::class),
 			$this->objectService,
 			$this->createMock(CacheHandler::class),

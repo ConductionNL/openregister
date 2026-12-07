@@ -27,17 +27,24 @@ jest.mock('vue-material-design-icons/Refresh.vue', () => ({ __esModule: true, de
 jest.mock('../../dialogs/Dialogs.vue', () => ({ __esModule: true, default: { name: 'Dialogs', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/ApiTokenConfiguration.vue', () => ({ __esModule: true, default: { name: 'ApiTokenConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/CacheManagement.vue', () => ({ __esModule: true, default: { name: 'CacheManagement', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/DeclaredCredentialProviders.vue', () => ({ __esModule: true, default: { name: 'DeclaredCredentialProviders', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/EdepotHostKeyConfiguration.vue', () => ({ __esModule: true, default: { name: 'EdepotHostKeyConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/ExportKeysConfiguration.vue', () => ({ __esModule: true, default: { name: 'ExportKeysConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/FederatedTrustConfiguration.vue', () => ({ __esModule: true, default: { name: 'FederatedTrustConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/FileConfiguration.vue', () => ({ __esModule: true, default: { name: 'FileConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/IntegrationRegistry.vue', () => ({ __esModule: true, default: { name: 'IntegrationRegistry', render: () => null } }))
 jest.mock('./sections/FlowConfiguration.vue', () => ({ __esModule: true, default: { name: 'FlowConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LlmConfiguration.vue', () => ({ __esModule: true, default: { name: 'LlmConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/LoadSheddingConfiguration.vue', () => ({ __esModule: true, default: { name: 'LoadSheddingConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LogIntegrity.vue', () => ({ __esModule: true, default: { name: 'LogIntegrity', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/MultitenancyConfiguration.vue', () => ({ __esModule: true, default: { name: 'MultitenancyConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/OrganisationConfiguration.vue', () => ({ __esModule: true, default: { name: 'OrganisationConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/PermissionMatrix.vue', () => ({ __esModule: true, default: { name: 'PermissionMatrix', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/PushNotificationsConfiguration.vue', () => ({ __esModule: true, default: { name: 'PushNotificationsConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/NotificationRuleReach.vue', () => ({ __esModule: true, default: { name: 'NotificationRuleReach', render: () => null } }))
 jest.mock('./sections/RbacConfiguration.vue', () => ({ __esModule: true, default: { name: 'RbacConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/ReadEventVisibilityConfiguration.vue', () => ({ __esModule: true, default: { name: 'ReadEventVisibilityConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/ActionRights.vue', () => ({ __esModule: true, default: { name: 'ActionRights', render: () => null } }))
 jest.mock('./sections/RegisterDescriptors.vue', () => ({ __esModule: true, default: { name: 'RegisterDescriptors', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/RetentionConfiguration.vue', () => ({ __esModule: true, default: { name: 'RetentionConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/SearchConfiguration.vue', () => ({ __esModule: true, default: { name: 'SearchConfiguration', props: ['pushStatus'], render: () => null } }))
@@ -138,12 +145,67 @@ describe('Settings', () => {
 		const clear = jest.spyOn(store, 'clearAppStoreCache').mockImplementation(() => {})
 		const wrapper = await mountIt()
 		const button = wrapper.find('.stub-NcButton')
-		expect(button.text()).toBe('Clear App Store Cache')
+		expect(button.text()).toBe('Clear app store cache')
 		await button.trigger('click')
 		expect(clear).toHaveBeenCalledWith('all')
 		store.clearingAppStoreCache = true
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing...')
+		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing…')
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
+
+	describe('tabs (admin-settings-tabs)', () => {
+		/**
+		 * The names of the sections drawn in one slot of the shell.
+		 *
+		 * @param {object} wrapper The mounted page.
+		 * @param {string} slot The shell slot (`default`, `tab-access`, ...).
+		 * @return {string[]} The section stub names, in order.
+		 */
+		function sectionsIn(wrapper, slot) {
+			const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
+			const render = shell.vm.$slots[slot]
+			if (!render) return []
+			return render({}).map((vnode) => vnode.type?.name).filter((name) => typeof name === 'string')
+		}
+
+		it('draws one underline strip of eight tabs, the open one in the fragment, mounted lazily', async () => {
+			const shell = (await mountIt()).findComponent({ name: 'CnAdminSettingsShell' })
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations'])
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.label)).toEqual(['General', 'Access', 'Flows and calendars', 'Retention and logs', 'Search and text', 'Notifications', 'Cache and load', 'Integrations'])
+			expect(shell.vm.$attrs.tabsVariant).toBe('underline')
+			expect(shell.vm.$attrs.look).toBe('board')
+			expect(shell.vm.$attrs).toHaveProperty('tabInFragment')
+			expect(shell.vm.$attrs.tabInFragment).not.toBe(false)
+			expect(shell.vm.$attrs).toHaveProperty('lazyTabs')
+			expect(shell.vm.$attrs.lazyTabs).not.toBe(false)
+		})
+
+		it('puts the overview on the first tab and every other section under its own tab', async () => {
+			const wrapper = await mountIt()
+			expect(sectionsIn(wrapper, 'default')).toEqual(['StatisticsOverview', 'RegisterDescriptors'])
+			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'MachineCredentials', 'ActionRights', 'ReadEventVisibilityConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-flows')).toEqual(['FlowConfiguration', 'WorkingCalendars'])
+			expect(sectionsIn(wrapper, 'tab-retention')).toEqual(['RetentionConfiguration', 'LogIntegrity', 'EdepotHostKeyConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-notifications')).toEqual(['PushNotificationsConfiguration', 'NotificationRuleReach'])
+			expect(sectionsIn(wrapper, 'tab-cache')).toEqual(['CacheManagement', 'LoadSheddingConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual(['DeclaredCredentialProviders', 'FederatedTrustConfiguration', 'ExportKeysConfiguration', 'IntegrationRegistry'])
+		})
+
+		it('has a panel for every tab but the first, and keeps the dialogs outside the tabs', async () => {
+			const wrapper = await mountIt()
+			const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
+			const slots = Object.keys(shell.vm.$slots)
+			for (const tab of shell.vm.$attrs.tabs.slice(1)) {
+				expect(slots).toContain(`tab-${tab.id}`)
+			}
+			expect(slots).not.toContain('tab-general')
+			for (const slot of slots) {
+				expect(sectionsIn(wrapper, slot)).not.toContain('Dialogs')
+			}
+			expect(wrapper.findComponent({ name: 'Dialogs' }).exists()).toBe(true)
+		})
+	})
 })
+

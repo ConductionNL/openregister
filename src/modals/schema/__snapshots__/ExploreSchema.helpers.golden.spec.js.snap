@@ -87,32 +87,32 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
 [
   {
     "key": "none",
-    "label": "None",
+    "label": "[None]",
     "value": "",
   },
   {
     "key": "date",
-    "label": "Date (YYYY-MM-DD)",
+    "label": "[Date (YYYY-MM-DD)]",
     "value": "date",
   },
   {
     "key": "date-time",
-    "label": "Date Time (ISO 8601)",
+    "label": "[Date and time (ISO 8601)]",
     "value": "date-time",
   },
   {
     "key": "time",
-    "label": "Time (HH:MM:SS)",
+    "label": "[Time (HH:MM:SS)]",
     "value": "time",
   },
   {
     "key": "email",
-    "label": "Email",
+    "label": "[Email]",
     "value": "email",
   },
   {
     "key": "url",
-    "label": "URL",
+    "label": "[URL]",
     "value": "url",
   },
   {
@@ -122,12 +122,12 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
   },
   {
     "key": "hostname",
-    "label": "Hostname",
+    "label": "[Hostname]",
     "value": "hostname",
   },
   {
     "key": "color",
-    "label": "Color (Hex)",
+    "label": "[Colour (hex)]",
     "value": "color",
   },
 ]
@@ -136,7 +136,7 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
 exports[`ExploreSchema.updateSchema request posts only the selected properties, then refreshes and closes 1`] = `
 [
   [
-    "/index.php/apps/openregister/api/schemas/7/update-from-exploration",
+    "/index.php/apps/openregister/api/v1/schemas/7/update-from-exploration",
     {
       "body": "{"properties":{"name":{"type":"string","title":"Name","description":"The name","required":true,"facetable":false},"age":{"type":"integer","title":"Age"}}}",
       "headers": {

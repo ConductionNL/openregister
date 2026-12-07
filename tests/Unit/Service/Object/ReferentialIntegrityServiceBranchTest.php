@@ -7,6 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\RefusedDeletion;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Tests\Unit\Support\IntegrityAuditTrailDouble;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -45,7 +46,7 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = IntegrityAuditTrailDouble::create(test: $this);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ReferentialIntegrityService(
@@ -69,14 +70,11 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 		return $factory;
 	}
 
-	private function createObjectMock(string $uuid, ?string $schemaId = null): ObjectEntity&MockObject {
-		$mock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getUuid', 'getSchema', 'getRegister'])
-			->addMethods(['getDeleted'])
-			->getMock();
-		$mock->method('getUuid')->willReturn($uuid);
-		$mock->method('getSchema')->willReturn($schemaId);
-		$mock->method('getDeleted')->willReturn(null);
+	private function createObjectMock(string $uuid, ?string $schemaId = null): ObjectEntity {
+		$mock = new ObjectEntity();
+		$mock->setUuid($uuid);
+		$mock->setSchema($schemaId);
+		$mock->setDeleted(null);
 		return $mock;
 	}
 

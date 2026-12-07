@@ -43,6 +43,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Db\MagicMapper
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
@@ -109,6 +111,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperRefusedCreateComposedTest extends TestCase {
 
@@ -322,7 +327,7 @@ class MagicMapperRefusedCreateComposedTest extends TestCase {
 		return $out;
 	}
 
-	/** @dataProvider deleteMoments */
+	#[DataProvider('deleteMoments')]
 	public function testDeleteBeforeAnyRead(int $find, string $kind): void {
 		$this->onFind[$find] = function () use ($kind): void {
 			if ($kind === 'soft') {

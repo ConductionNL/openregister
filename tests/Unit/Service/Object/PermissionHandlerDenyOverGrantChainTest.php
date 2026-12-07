@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
@@ -111,6 +112,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 
@@ -159,19 +164,19 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 		array $registerRoles = [],
 		?ObjectGrantResolver $grants = null,
 	): PermissionHandler {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(false);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_ENFORCING);
 
@@ -181,9 +186,9 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 			$userSession,
 			$userManager,
 			$groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
-			$this->createMock(originalClassName: ConditionMatcher::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
+			$this->createMock(ConditionMatcher::class),
 			$appConfig,
 			$logger,
 			$this->containerWith(registerRoles: $registerRoles),
@@ -209,11 +214,11 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 		$register->setSlug('zaken');
 		$register->setConfiguration(['roles' => $registerRoles]);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getFirstRegisterWithSchema')->willReturn(9);
 		$registerMapper->method('find')->willReturn($register);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($registerMapper): mixed {
 				if ($id === RegisterMapperInterface::class) {
@@ -282,9 +287,8 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 
 		$this->assertTrue(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['roles' => ['behandelaar' => ['behandelaars']]]),
-				action: 'update',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['roles' => ['behandelaar' => ['behandelaars']]]), action: 'update'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testARoleGrantIsAGrant()
@@ -313,11 +317,11 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 			]
 		);
 
-		$this->assertFalse($handler->hasPermission(schema: $schema, action: 'update', userId: 'ana'));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'ana', objectOwner: null)));
 
 		// And the verb the deny does not name is untouched, so the refusal is
 		// about `update` and not about the caller.
-		$this->assertTrue($handler->hasPermission(schema: $schema, action: 'read', userId: 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 	}//end testADenyBeatsARoleGrant()
 
 	/**
@@ -337,23 +341,21 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 		$granting = $this->handlerFor(userId: 'ana', groups: ['senioren'], registerRoles: $roles);
 		$this->assertTrue(
 			$granting->hasPermission(
-				schema: $this->schemaWith(['roles' => ['senior behandelaar' => ['senioren']]]),
-				action: 'update',
-				userId: 'ana'
+				ask: (new PermissionAsk(schema: $this->schemaWith(['roles' => ['senior behandelaar' => ['senioren']]]), action: 'update'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 
 		$denying = $this->handlerFor(userId: 'ana', groups: ['senioren'], registerRoles: $roles);
 		$this->assertFalse(
 			$denying->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					[
 						'roles' => ['senior behandelaar' => ['senioren']],
 						'deny' => ['update' => ['senioren']],
 					]
-				),
-				action: 'update',
-				userId: 'ana'
+				), action: 'update'))
+					->askedBy(userId: 'ana', objectOwner: null)
 			)
 		);
 	}//end testADenyBeatsAGrantInheritedThroughExtends()
@@ -368,22 +370,21 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPrivateObjectRefusesACallerTheSchemaAdmits(): void {
-		$grants = $this->createMock(originalClassName: ObjectGrantResolver::class);
+		$grants = $this->createMock(ObjectGrantResolver::class);
 		$grants->method('isGranted')->willReturn(false);
 
 		$handler = $this->handlerFor(userId: 'ana', groups: ['gasten'], grants: $grants);
 		$schema = $this->schemaWith(['read' => ['gasten']]);
 
 		// The schema admits this caller on an ordinary row.
-		$this->assertTrue($handler->hasPermission(schema: $schema, action: 'read', userId: 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 
 		// And refuses them the private one, because they hold no grant on it.
 		$this->assertFalse(
 			$handler->hasPermission(
-				schema: $schema,
-				action: 'read',
-				userId: 'ana',
-				object: $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE])
+				ask: (new PermissionAsk(schema: $schema, action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
+					->about(object: $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE]), register: null)
 			)
 		);
 	}//end testAPrivateObjectRefusesACallerTheSchemaAdmits()
@@ -394,17 +395,16 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPerObjectGrantOpensAPrivateObject(): void {
-		$grants = $this->createMock(originalClassName: ObjectGrantResolver::class);
+		$grants = $this->createMock(ObjectGrantResolver::class);
 		$grants->method('isGranted')->willReturn(true);
 
 		$handler = $this->handlerFor(userId: 'ana', groups: ['gasten'], grants: $grants);
 
 		$this->assertTrue(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['read' => ['gasten']]),
-				action: 'read',
-				userId: 'ana',
-				object: $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE])
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['gasten']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
+					->about(object: $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE]), register: null)
 			)
 		);
 	}//end testAPerObjectGrantOpensAPrivateObject()
@@ -421,17 +421,16 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testADenyBeatsAGrantHeldOutsideTheBlock(): void {
-		$grants = $this->createMock(originalClassName: ObjectGrantResolver::class);
+		$grants = $this->createMock(ObjectGrantResolver::class);
 		$grants->method('isGranted')->willReturn(true);
 
 		$handler = $this->handlerFor(userId: 'ana', groups: ['gasten'], grants: $grants);
 
 		$this->assertFalse(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['read' => ['gasten'], 'deny' => ['read' => ['gasten']]]),
-				action: 'read',
-				userId: 'ana',
-				object: $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE])
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['gasten'], 'deny' => ['read' => ['gasten']]]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
+					->about(object: $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE]), register: null)
 			)
 		);
 	}//end testADenyBeatsAGrantHeldOutsideTheBlock()
@@ -446,22 +445,21 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testADenyOnTheObjectBeatsTheGrantOnTheObject(): void {
-		$grants = $this->createMock(originalClassName: ObjectGrantResolver::class);
+		$grants = $this->createMock(ObjectGrantResolver::class);
 		$grants->method('isGranted')->willReturn(true);
 
 		$handler = $this->handlerFor(userId: 'ana', groups: ['gasten'], grants: $grants);
 
 		$this->assertFalse(
 			$handler->hasPermission(
-				schema: $this->schemaWith(['read' => ['gasten']]),
-				action: 'read',
-				userId: 'ana',
-				object: $this->objectWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['gasten']]), action: 'read'))
+					->askedBy(userId: 'ana', objectOwner: null)
+					->about(object: $this->objectWith(
 					[
 						'scope' => ObjectScopeResolver::SCOPE_PRIVATE,
 						'deny' => ['read' => ['gasten']],
 					]
-				)
+				), register: null)
 			)
 		);
 	}//end testADenyOnTheObjectBeatsTheGrantOnTheObject()

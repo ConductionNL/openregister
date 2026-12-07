@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * Never leaves ArchivalNominationService.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class NominationRun {
 

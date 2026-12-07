@@ -9,7 +9,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): bare success 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -36,7 +36,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): empty object 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -61,7 +61,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): full answer 1`] 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -93,7 +93,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -118,7 +118,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): not successful 1
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -143,7 +143,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): not successful, 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -173,7 +173,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -203,7 +203,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): rejected with se
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -228,7 +228,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): same cache 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -255,7 +255,7 @@ exports[`settings store actions golden clearAllAuditTrails([]): shrunk cache 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/audit-trails/clear-all",
+      "url:/apps/openregister/api/v1/audit-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -282,7 +282,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): bare success 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [],
@@ -309,7 +309,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): empty object 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [
@@ -334,7 +334,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): full answer 1`] 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [],
@@ -366,7 +366,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [
@@ -391,7 +391,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): not successful 1
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [
@@ -416,7 +416,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): not successful, 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [
@@ -446,7 +446,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [
@@ -476,7 +476,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): rejected with se
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [
@@ -501,7 +501,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): same cache 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [],
@@ -528,7 +528,7 @@ exports[`settings store actions golden clearAllBlobObjects([]): shrunk cache 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/objects/clear-blob",
+      "url:/apps/openregister/api/v1/objects/clear-blob",
     ],
   ],
   "shownErrors": [],
@@ -557,7 +557,7 @@ exports[`settings store actions golden clearAllCaches([]): bare success 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -566,7 +566,7 @@ exports[`settings store actions golden clearAllCaches([]): bare success 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -645,7 +645,7 @@ exports[`settings store actions golden clearAllCaches([]): empty object 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -654,7 +654,7 @@ exports[`settings store actions golden clearAllCaches([]): empty object 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -774,7 +774,7 @@ exports[`settings store actions golden clearAllCaches([]): full answer 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -783,7 +783,7 @@ exports[`settings store actions golden clearAllCaches([]): full answer 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -907,7 +907,7 @@ exports[`settings store actions golden clearAllCaches([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -941,7 +941,7 @@ exports[`settings store actions golden clearAllCaches([]): not successful 1`] = 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -973,7 +973,7 @@ exports[`settings store actions golden clearAllCaches([]): not successful, no re
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -1008,7 +1008,7 @@ exports[`settings store actions golden clearAllCaches([]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -1043,7 +1043,7 @@ exports[`settings store actions golden clearAllCaches([]): rejected with server 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -1109,7 +1109,7 @@ exports[`settings store actions golden clearAllCaches([]): same cache 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -1118,7 +1118,7 @@ exports[`settings store actions golden clearAllCaches([]): same cache 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -1273,7 +1273,7 @@ exports[`settings store actions golden clearAllCaches([]): shrunk cache 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -1282,7 +1282,7 @@ exports[`settings store actions golden clearAllCaches([]): shrunk cache 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -1401,7 +1401,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): bare success 1`
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -1428,7 +1428,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): empty object 1`
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -1453,7 +1453,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): full answer 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -1485,7 +1485,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -1510,7 +1510,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): not successful 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -1535,7 +1535,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): not successful,
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -1565,7 +1565,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): rejected 1`] = 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -1595,7 +1595,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): rejected with s
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [
@@ -1620,7 +1620,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): same cache 1`] 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -1647,7 +1647,7 @@ exports[`settings store actions golden clearAllSearchTrails([]): shrunk cache 1`
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/search-trails/clear-all",
+      "url:/apps/openregister/api/v1/search-trails/clear-all",
     ],
   ],
   "shownErrors": [],
@@ -1676,7 +1676,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): bare succes
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1706,7 +1706,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): empty objec
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1778,7 +1778,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): full answer
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1813,7 +1813,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): no data 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1847,7 +1847,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): not success
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1879,7 +1879,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): not success
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1914,7 +1914,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): rejected 1`
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -1949,7 +1949,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): rejected wi
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -2015,7 +2015,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): same cache 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -2087,7 +2087,7 @@ exports[`settings store actions golden clearAppStoreCache(["apps"]): shrunk cach
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "apps",
@@ -2119,7 +2119,7 @@ exports[`settings store actions golden clearAppStoreCache([]): bare success 1`] 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2149,7 +2149,7 @@ exports[`settings store actions golden clearAppStoreCache([]): empty object 1`] 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2221,7 +2221,7 @@ exports[`settings store actions golden clearAppStoreCache([]): full answer 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2256,7 +2256,7 @@ exports[`settings store actions golden clearAppStoreCache([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2290,7 +2290,7 @@ exports[`settings store actions golden clearAppStoreCache([]): not successful 1`
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2322,7 +2322,7 @@ exports[`settings store actions golden clearAppStoreCache([]): not successful, n
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2357,7 +2357,7 @@ exports[`settings store actions golden clearAppStoreCache([]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2392,7 +2392,7 @@ exports[`settings store actions golden clearAppStoreCache([]): rejected with ser
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2458,7 +2458,7 @@ exports[`settings store actions golden clearAppStoreCache([]): same cache 1`] = 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2530,7 +2530,7 @@ exports[`settings store actions golden clearAppStoreCache([]): shrunk cache 1`] 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache/appstore",
+      "url:/apps/openregister/api/v1/settings/cache/appstore",
       {
         "data": {
           "type": "all",
@@ -2560,7 +2560,7 @@ exports[`settings store actions golden clearCache(["names"]): bare success 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2569,7 +2569,7 @@ exports[`settings store actions golden clearCache(["names"]): bare success 1`] =
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -2644,7 +2644,7 @@ exports[`settings store actions golden clearCache(["names"]): empty object 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2670,7 +2670,7 @@ exports[`settings store actions golden clearCache(["names"]): full answer 1`] = 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2679,7 +2679,7 @@ exports[`settings store actions golden clearCache(["names"]): full answer 1`] = 
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -2799,7 +2799,7 @@ exports[`settings store actions golden clearCache(["names"]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2829,7 +2829,7 @@ exports[`settings store actions golden clearCache(["names"]): not successful 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2855,7 +2855,7 @@ exports[`settings store actions golden clearCache(["names"]): not successful, no
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2886,7 +2886,7 @@ exports[`settings store actions golden clearCache(["names"]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2921,7 +2921,7 @@ exports[`settings store actions golden clearCache(["names"]): rejected with serv
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2951,7 +2951,7 @@ exports[`settings store actions golden clearCache(["names"]): same cache 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -2960,7 +2960,7 @@ exports[`settings store actions golden clearCache(["names"]): same cache 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3069,7 +3069,7 @@ exports[`settings store actions golden clearCache(["names"]): shrunk cache 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -3078,7 +3078,7 @@ exports[`settings store actions golden clearCache(["names"]): shrunk cache 1`] =
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3193,7 +3193,7 @@ exports[`settings store actions golden clearCache([]): bare success 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3202,7 +3202,7 @@ exports[`settings store actions golden clearCache([]): bare success 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3277,7 +3277,7 @@ exports[`settings store actions golden clearCache([]): empty object 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3303,7 +3303,7 @@ exports[`settings store actions golden clearCache([]): full answer 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3312,7 +3312,7 @@ exports[`settings store actions golden clearCache([]): full answer 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3432,7 +3432,7 @@ exports[`settings store actions golden clearCache([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3462,7 +3462,7 @@ exports[`settings store actions golden clearCache([]): not successful 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3488,7 +3488,7 @@ exports[`settings store actions golden clearCache([]): not successful, no reason
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3519,7 +3519,7 @@ exports[`settings store actions golden clearCache([]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3554,7 +3554,7 @@ exports[`settings store actions golden clearCache([]): rejected with server erro
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3584,7 +3584,7 @@ exports[`settings store actions golden clearCache([]): same cache 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3593,7 +3593,7 @@ exports[`settings store actions golden clearCache([]): same cache 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3702,7 +3702,7 @@ exports[`settings store actions golden clearCache([]): shrunk cache 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -3711,7 +3711,7 @@ exports[`settings store actions golden clearCache([]): shrunk cache 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3828,7 +3828,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): bare succe
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -3837,7 +3837,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): bare succe
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -3916,7 +3916,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): empty obje
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -3925,7 +3925,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): empty obje
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -4045,7 +4045,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): full answe
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4054,7 +4054,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): full answe
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -4178,7 +4178,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): no data 1`
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4212,7 +4212,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): not succes
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4244,7 +4244,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): not succes
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4279,7 +4279,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): rejected 1
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4314,7 +4314,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): rejected w
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4380,7 +4380,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): same cache
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4389,7 +4389,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): same cache
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -4544,7 +4544,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): shrunk cac
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "names",
@@ -4553,7 +4553,7 @@ exports[`settings store actions golden clearSpecificCache(["names"]): shrunk cac
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -4672,11 +4672,11 @@ exports[`settings store actions golden confirmRebase([]): bare success 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -4735,11 +4735,11 @@ exports[`settings store actions golden confirmRebase([]): empty object 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -4797,11 +4797,11 @@ exports[`settings store actions golden confirmRebase([]): full answer 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -4905,7 +4905,7 @@ exports[`settings store actions golden confirmRebase([]): no data 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -4933,7 +4933,7 @@ exports[`settings store actions golden confirmRebase([]): not successful 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -4961,7 +4961,7 @@ exports[`settings store actions golden confirmRebase([]): not successful, no rea
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -4994,7 +4994,7 @@ exports[`settings store actions golden confirmRebase([]): rejected 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -5027,7 +5027,7 @@ exports[`settings store actions golden confirmRebase([]): rejected with server e
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -5055,11 +5055,11 @@ exports[`settings store actions golden confirmRebase([]): same cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -5152,11 +5152,11 @@ exports[`settings store actions golden confirmRebase([]): shrunk cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -5257,7 +5257,7 @@ exports[`settings store actions golden discoverFiles([]): bare success 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5279,7 +5279,7 @@ exports[`settings store actions golden discoverFiles([]): empty object 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5343,7 +5343,7 @@ exports[`settings store actions golden discoverFiles([]): full answer 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5365,7 +5365,7 @@ exports[`settings store actions golden discoverFiles([]): no data 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5391,7 +5391,7 @@ exports[`settings store actions golden discoverFiles([]): not successful 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5415,7 +5415,7 @@ exports[`settings store actions golden discoverFiles([]): not successful, no rea
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5442,7 +5442,7 @@ exports[`settings store actions golden discoverFiles([]): rejected 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5473,7 +5473,7 @@ exports[`settings store actions golden discoverFiles([]): rejected with server e
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5535,7 +5535,7 @@ exports[`settings store actions golden discoverFiles([]): same cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5599,7 +5599,7 @@ exports[`settings store actions golden discoverFiles([]): shrunk cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/discover",
+      "url:/apps/openregister/api/v1/files/discover",
       {
         "limit": 100,
       },
@@ -5623,7 +5623,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): bare su
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5642,7 +5642,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): empty o
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5703,7 +5703,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): full an
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5722,7 +5722,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): no data
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5745,7 +5745,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): not suc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5766,7 +5766,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): not suc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5790,7 +5790,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5814,7 +5814,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5869,7 +5869,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): same ca
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5930,7 +5930,7 @@ exports[`settings store actions golden getAnonymisationBackendState([]): shrunk 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/admin/anonymisation/backend-state",
+      "url:/apps/openregister/api/v1/admin/anonymisation/backend-state",
     ],
   ],
   "shownErrors": [],
@@ -5951,7 +5951,7 @@ exports[`settings store actions golden getChatStats([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -5970,7 +5970,7 @@ exports[`settings store actions golden getChatStats([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6031,7 +6031,7 @@ exports[`settings store actions golden getChatStats([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6050,7 +6050,7 @@ exports[`settings store actions golden getChatStats([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6073,7 +6073,7 @@ exports[`settings store actions golden getChatStats([]): not successful 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6094,7 +6094,7 @@ exports[`settings store actions golden getChatStats([]): not successful, no reas
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6122,7 +6122,7 @@ exports[`settings store actions golden getChatStats([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6150,7 +6150,7 @@ exports[`settings store actions golden getChatStats([]): rejected with server er
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6205,7 +6205,7 @@ exports[`settings store actions golden getChatStats([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6266,7 +6266,7 @@ exports[`settings store actions golden getChatStats([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/chat/stats",
+      "url:/apps/openregister/api/v1/chat/stats",
     ],
   ],
   "shownErrors": [],
@@ -6287,7 +6287,7 @@ exports[`settings store actions golden getExtractionStats([]): bare success 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6310,7 +6310,7 @@ exports[`settings store actions golden getExtractionStats([]): empty object 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6333,7 +6333,7 @@ exports[`settings store actions golden getExtractionStats([]): full answer 1`] =
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6361,7 +6361,7 @@ exports[`settings store actions golden getExtractionStats([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6384,7 +6384,7 @@ exports[`settings store actions golden getExtractionStats([]): not successful 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6411,7 +6411,7 @@ exports[`settings store actions golden getExtractionStats([]): not successful, n
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6439,7 +6439,7 @@ exports[`settings store actions golden getExtractionStats([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6463,7 +6463,7 @@ exports[`settings store actions golden getExtractionStats([]): rejected with ser
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6484,7 +6484,7 @@ exports[`settings store actions golden getExtractionStats([]): same cache 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6509,7 +6509,7 @@ exports[`settings store actions golden getExtractionStats([]): shrunk cache 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/files/stats",
+      "url:/apps/openregister/api/v1/files/stats",
     ],
   ],
   "shownErrors": [],
@@ -6548,7 +6548,7 @@ exports[`settings store actions golden getFileSettings([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6602,7 +6602,7 @@ exports[`settings store actions golden getFileSettings([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6679,7 +6679,7 @@ exports[`settings store actions golden getFileSettings([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6758,7 +6758,7 @@ exports[`settings store actions golden getFileSettings([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6797,7 +6797,7 @@ exports[`settings store actions golden getFileSettings([]): not successful 1`] =
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6854,7 +6854,7 @@ exports[`settings store actions golden getFileSettings([]): not successful, no r
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6913,7 +6913,7 @@ exports[`settings store actions golden getFileSettings([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -6954,7 +6954,7 @@ exports[`settings store actions golden getFileSettings([]): rejected with server
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -7025,7 +7025,7 @@ exports[`settings store actions golden getFileSettings([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -7154,7 +7154,7 @@ exports[`settings store actions golden getFileSettings([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
     ],
   ],
   "shownErrors": [],
@@ -7243,7 +7243,7 @@ exports[`settings store actions golden getLlmSettings([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7285,7 +7285,7 @@ exports[`settings store actions golden getLlmSettings([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7356,7 +7356,7 @@ exports[`settings store actions golden getLlmSettings([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7429,7 +7429,7 @@ exports[`settings store actions golden getLlmSettings([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7462,7 +7462,7 @@ exports[`settings store actions golden getLlmSettings([]): not successful 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7507,7 +7507,7 @@ exports[`settings store actions golden getLlmSettings([]): not successful, no re
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7554,7 +7554,7 @@ exports[`settings store actions golden getLlmSettings([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7589,7 +7589,7 @@ exports[`settings store actions golden getLlmSettings([]): rejected with server 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7654,7 +7654,7 @@ exports[`settings store actions golden getLlmSettings([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7771,7 +7771,7 @@ exports[`settings store actions golden getLlmSettings([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -7846,7 +7846,7 @@ exports[`settings store actions golden getLlmUsageStats([]): bare success 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -7865,7 +7865,7 @@ exports[`settings store actions golden getLlmUsageStats([]): empty object 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -7926,7 +7926,7 @@ exports[`settings store actions golden getLlmUsageStats([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -7945,7 +7945,7 @@ exports[`settings store actions golden getLlmUsageStats([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -7968,7 +7968,7 @@ exports[`settings store actions golden getLlmUsageStats([]): not successful 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -7989,7 +7989,7 @@ exports[`settings store actions golden getLlmUsageStats([]): not successful, no 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -8013,7 +8013,7 @@ exports[`settings store actions golden getLlmUsageStats([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -8037,7 +8037,7 @@ exports[`settings store actions golden getLlmUsageStats([]): rejected with serve
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -8092,7 +8092,7 @@ exports[`settings store actions golden getLlmUsageStats([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -8153,7 +8153,7 @@ exports[`settings store actions golden getLlmUsageStats([]): shrunk cache 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/llm/usage",
+      "url:/apps/openregister/api/v1/settings/llm/usage",
     ],
   ],
   "shownErrors": [],
@@ -8174,7 +8174,7 @@ exports[`settings store actions golden getVectorStats([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8197,7 +8197,7 @@ exports[`settings store actions golden getVectorStats([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8260,7 +8260,7 @@ exports[`settings store actions golden getVectorStats([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8323,7 +8323,7 @@ exports[`settings store actions golden getVectorStats([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8346,7 +8346,7 @@ exports[`settings store actions golden getVectorStats([]): not successful 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8373,7 +8373,7 @@ exports[`settings store actions golden getVectorStats([]): not successful, no re
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8408,7 +8408,7 @@ exports[`settings store actions golden getVectorStats([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8448,7 +8448,7 @@ exports[`settings store actions golden getVectorStats([]): rejected with server 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8512,7 +8512,7 @@ exports[`settings store actions golden getVectorStats([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8611,7 +8611,7 @@ exports[`settings store actions golden getVectorStats([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/vectors/stats",
+      "url:/apps/openregister/api/v1/vectors/stats",
     ],
   ],
   "shownErrors": [],
@@ -8814,7 +8814,7 @@ exports[`settings store actions golden loadCacheStats([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -8889,7 +8889,7 @@ exports[`settings store actions golden loadCacheStats([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -8963,7 +8963,7 @@ exports[`settings store actions golden loadCacheStats([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -9078,7 +9078,7 @@ exports[`settings store actions golden loadCacheStats([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -9099,7 +9099,7 @@ exports[`settings store actions golden loadCacheStats([]): not successful 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -9176,7 +9176,7 @@ exports[`settings store actions golden loadCacheStats([]): not successful, no re
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -9256,7 +9256,7 @@ exports[`settings store actions golden loadCacheStats([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [
@@ -9286,7 +9286,7 @@ exports[`settings store actions golden loadCacheStats([]): rejected with server 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [
@@ -9311,7 +9311,7 @@ exports[`settings store actions golden loadCacheStats([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -9420,7 +9420,7 @@ exports[`settings store actions golden loadCacheStats([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -9535,7 +9535,7 @@ exports[`settings store actions golden loadFlowSettings([]): bare success 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9554,7 +9554,7 @@ exports[`settings store actions golden loadFlowSettings([]): empty object 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9573,7 +9573,7 @@ exports[`settings store actions golden loadFlowSettings([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9598,7 +9598,7 @@ exports[`settings store actions golden loadFlowSettings([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9617,7 +9617,7 @@ exports[`settings store actions golden loadFlowSettings([]): not successful 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9636,7 +9636,7 @@ exports[`settings store actions golden loadFlowSettings([]): not successful, no 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9660,7 +9660,7 @@ exports[`settings store actions golden loadFlowSettings([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9684,7 +9684,7 @@ exports[`settings store actions golden loadFlowSettings([]): rejected with serve
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9703,7 +9703,7 @@ exports[`settings store actions golden loadFlowSettings([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9728,7 +9728,7 @@ exports[`settings store actions golden loadFlowSettings([]): shrunk cache 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
     ],
   ],
   "shownErrors": [],
@@ -9755,7 +9755,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): bar
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9777,7 +9777,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): emp
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9841,7 +9841,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): ful
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9863,7 +9863,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): no 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9889,7 +9889,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): not
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9913,7 +9913,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): not
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9947,7 +9947,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): rej
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -9981,7 +9981,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): rej
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -10039,7 +10039,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): sam
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -10103,7 +10103,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([]): shr
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 0,
       },
@@ -10127,7 +10127,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): b
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10149,7 +10149,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): e
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10213,7 +10213,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): f
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10235,7 +10235,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): n
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10261,7 +10261,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): n
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10285,7 +10285,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): n
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10319,7 +10319,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): r
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10353,7 +10353,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): r
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10411,7 +10411,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): s
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10475,7 +10475,7 @@ exports[`settings store actions golden loadMassValidateMemoryPrediction([25]): s
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/mass-validate/memory-prediction",
+      "url:/apps/openregister/api/v1/settings/mass-validate/memory-prediction",
       {
         "maxObjects": 25,
       },
@@ -10497,7 +10497,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): bare succes
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10516,7 +10516,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): empty objec
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10535,7 +10535,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): full answer
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10568,7 +10568,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): no data 1`]
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10587,7 +10587,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): not success
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10606,7 +10606,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): not success
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10630,7 +10630,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): rejected 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10654,7 +10654,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): rejected wi
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10673,7 +10673,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): same cache 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10706,7 +10706,7 @@ exports[`settings store actions golden loadMultitenancySettings([]): shrunk cach
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
   ],
   "shownErrors": [],
@@ -10739,7 +10739,7 @@ exports[`settings store actions golden loadRbacSettings([]): bare success 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10758,7 +10758,7 @@ exports[`settings store actions golden loadRbacSettings([]): empty object 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10777,7 +10777,7 @@ exports[`settings store actions golden loadRbacSettings([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10816,7 +10816,7 @@ exports[`settings store actions golden loadRbacSettings([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10835,7 +10835,7 @@ exports[`settings store actions golden loadRbacSettings([]): not successful 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10854,7 +10854,7 @@ exports[`settings store actions golden loadRbacSettings([]): not successful, no 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10878,7 +10878,7 @@ exports[`settings store actions golden loadRbacSettings([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10902,7 +10902,7 @@ exports[`settings store actions golden loadRbacSettings([]): rejected with serve
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10921,7 +10921,7 @@ exports[`settings store actions golden loadRbacSettings([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10960,7 +10960,7 @@ exports[`settings store actions golden loadRbacSettings([]): shrunk cache 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
   ],
   "shownErrors": [],
@@ -10999,7 +10999,7 @@ exports[`settings store actions golden loadRetentionSettings([]): bare success 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11031,7 +11031,7 @@ exports[`settings store actions golden loadRetentionSettings([]): empty object 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11050,7 +11050,7 @@ exports[`settings store actions golden loadRetentionSettings([]): full answer 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11122,7 +11122,7 @@ exports[`settings store actions golden loadRetentionSettings([]): no data 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11141,7 +11141,7 @@ exports[`settings store actions golden loadRetentionSettings([]): not successful
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11175,7 +11175,7 @@ exports[`settings store actions golden loadRetentionSettings([]): not successful
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11212,7 +11212,7 @@ exports[`settings store actions golden loadRetentionSettings([]): rejected 1`] =
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11236,7 +11236,7 @@ exports[`settings store actions golden loadRetentionSettings([]): rejected with 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11255,7 +11255,7 @@ exports[`settings store actions golden loadRetentionSettings([]): same cache 1`]
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11321,7 +11321,7 @@ exports[`settings store actions golden loadRetentionSettings([]): shrunk cache 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
   ],
   "shownErrors": [],
@@ -11393,19 +11393,19 @@ exports[`settings store actions golden loadSettings([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11446,19 +11446,19 @@ exports[`settings store actions golden loadSettings([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11481,19 +11481,19 @@ exports[`settings store actions golden loadSettings([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11646,19 +11646,19 @@ exports[`settings store actions golden loadSettings([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11681,19 +11681,19 @@ exports[`settings store actions golden loadSettings([]): not successful 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11738,19 +11738,19 @@ exports[`settings store actions golden loadSettings([]): not successful, no reas
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11808,19 +11808,19 @@ exports[`settings store actions golden loadSettings([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11860,19 +11860,19 @@ exports[`settings store actions golden loadSettings([]): rejected with server er
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -11895,19 +11895,19 @@ exports[`settings store actions golden loadSettings([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12048,19 +12048,19 @@ exports[`settings store actions golden loadSettings([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12213,7 +12213,7 @@ exports[`settings store actions golden loadStats([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12266,7 +12266,7 @@ exports[`settings store actions golden loadStats([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12318,7 +12318,7 @@ exports[`settings store actions golden loadStats([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12411,7 +12411,7 @@ exports[`settings store actions golden loadStats([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12432,7 +12432,7 @@ exports[`settings store actions golden loadStats([]): not successful 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12487,7 +12487,7 @@ exports[`settings store actions golden loadStats([]): not successful, no reason 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12545,7 +12545,7 @@ exports[`settings store actions golden loadStats([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [
@@ -12575,7 +12575,7 @@ exports[`settings store actions golden loadStats([]): rejected with server error
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [
@@ -12600,7 +12600,7 @@ exports[`settings store actions golden loadStats([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12687,7 +12687,7 @@ exports[`settings store actions golden loadStats([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -12780,7 +12780,7 @@ exports[`settings store actions golden loadVersionInfo([]): bare success 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12807,7 +12807,7 @@ exports[`settings store actions golden loadVersionInfo([]): empty object 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12828,7 +12828,7 @@ exports[`settings store actions golden loadVersionInfo([]): full answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12895,7 +12895,7 @@ exports[`settings store actions golden loadVersionInfo([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12916,7 +12916,7 @@ exports[`settings store actions golden loadVersionInfo([]): not successful 1`] =
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12945,7 +12945,7 @@ exports[`settings store actions golden loadVersionInfo([]): not successful, no r
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -12977,7 +12977,7 @@ exports[`settings store actions golden loadVersionInfo([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -13003,7 +13003,7 @@ exports[`settings store actions golden loadVersionInfo([]): rejected with server
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -13024,7 +13024,7 @@ exports[`settings store actions golden loadVersionInfo([]): same cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -13085,7 +13085,7 @@ exports[`settings store actions golden loadVersionInfo([]): shrunk cache 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/version",
+      "url:/apps/openregister/api/v1/settings/version",
     ],
   ],
   "shownErrors": [],
@@ -13154,7 +13154,7 @@ exports[`settings store actions golden loadWarmupInterval([]): bare success 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13175,7 +13175,7 @@ exports[`settings store actions golden loadWarmupInterval([]): empty object 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13238,7 +13238,7 @@ exports[`settings store actions golden loadWarmupInterval([]): full answer 1`] =
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13262,7 +13262,7 @@ exports[`settings store actions golden loadWarmupInterval([]): no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13287,7 +13287,7 @@ exports[`settings store actions golden loadWarmupInterval([]): not successful 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13310,7 +13310,7 @@ exports[`settings store actions golden loadWarmupInterval([]): not successful, n
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13336,7 +13336,7 @@ exports[`settings store actions golden loadWarmupInterval([]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13362,7 +13362,7 @@ exports[`settings store actions golden loadWarmupInterval([]): rejected with ser
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13419,7 +13419,7 @@ exports[`settings store actions golden loadWarmupInterval([]): same cache 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13485,7 +13485,7 @@ exports[`settings store actions golden loadWarmupInterval([]): shrunk cache 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
     ],
   ],
   "shownErrors": [],
@@ -13511,7 +13511,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13538,7 +13538,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13607,7 +13607,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13645,7 +13645,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13676,7 +13676,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13705,7 +13705,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13737,7 +13737,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13769,7 +13769,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13832,7 +13832,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13912,7 +13912,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true,"model"
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
         "model": "x",
@@ -13952,7 +13952,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): bar
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -13974,7 +13974,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): emp
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14038,7 +14038,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): ful
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14071,7 +14071,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): no 
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14097,7 +14097,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): not
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14121,7 +14121,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): not
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14148,7 +14148,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): rej
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14179,7 +14179,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): rej
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14241,7 +14241,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): sam
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14316,7 +14316,7 @@ exports[`settings store actions golden patchLlmSettings([{"enabled":true}]): shr
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "enabled": true,
       },
@@ -14351,7 +14351,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): bare s
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14377,7 +14377,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): empty 
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14445,7 +14445,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): full a
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14482,7 +14482,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): no dat
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14512,7 +14512,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): not su
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14540,7 +14540,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): not su
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14571,7 +14571,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): reject
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14602,7 +14602,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): reject
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14664,7 +14664,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): same c
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14743,7 +14743,7 @@ exports[`settings store actions golden patchLlmSettings([{"model":"x"}]): shrunk
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -14780,7 +14780,7 @@ exports[`settings store actions golden performClearCache([]): bare success 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -14789,7 +14789,7 @@ exports[`settings store actions golden performClearCache([]): bare success 1`] =
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -14865,7 +14865,7 @@ exports[`settings store actions golden performClearCache([]): empty object 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -14893,7 +14893,7 @@ exports[`settings store actions golden performClearCache([]): full answer 1`] = 
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -14902,7 +14902,7 @@ exports[`settings store actions golden performClearCache([]): full answer 1`] = 
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -15023,7 +15023,7 @@ exports[`settings store actions golden performClearCache([]): no data 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15055,7 +15055,7 @@ exports[`settings store actions golden performClearCache([]): not successful 1`]
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15083,7 +15083,7 @@ exports[`settings store actions golden performClearCache([]): not successful, no
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15116,7 +15116,7 @@ exports[`settings store actions golden performClearCache([]): rejected 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15153,7 +15153,7 @@ exports[`settings store actions golden performClearCache([]): rejected with serv
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15185,7 +15185,7 @@ exports[`settings store actions golden performClearCache([]): same cache 1`] = `
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15194,7 +15194,7 @@ exports[`settings store actions golden performClearCache([]): same cache 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -15304,7 +15304,7 @@ exports[`settings store actions golden performClearCache([]): shrunk cache 1`] =
   "requests": [
     [
       "delete",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
       {
         "data": {
           "type": "all",
@@ -15313,7 +15313,7 @@ exports[`settings store actions golden performClearCache([]): shrunk cache 1`] =
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -15431,11 +15431,11 @@ exports[`settings store actions golden rebase([]): bare success 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -15492,11 +15492,11 @@ exports[`settings store actions golden rebase([]): empty object 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -15594,11 +15594,11 @@ exports[`settings store actions golden rebase([]): full answer 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -15700,7 +15700,7 @@ exports[`settings store actions golden rebase([]): no data 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -15729,7 +15729,7 @@ exports[`settings store actions golden rebase([]): not successful 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -15756,7 +15756,7 @@ exports[`settings store actions golden rebase([]): not successful, no reason 1`]
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -15786,7 +15786,7 @@ exports[`settings store actions golden rebase([]): rejected 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -15816,7 +15816,7 @@ exports[`settings store actions golden rebase([]): rejected with server error 1`
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
   ],
   "shownErrors": [
@@ -15877,11 +15877,11 @@ exports[`settings store actions golden rebase([]): same cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -16014,11 +16014,11 @@ exports[`settings store actions golden rebase([]): shrunk cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/rebase",
+      "url:/apps/openregister/api/v1/settings/rebase",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/statistics",
+      "url:/apps/openregister/api/v1/settings/statistics",
     ],
   ],
   "shownErrors": [],
@@ -16117,7 +16117,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): bare s
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16161,7 +16161,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): empty 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16229,7 +16229,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): full a
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16313,7 +16313,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): no dat
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16343,7 +16343,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): not su
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16391,7 +16391,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): not su
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16440,7 +16440,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): reject
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16471,7 +16471,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): reject
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16533,7 +16533,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): same c
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16653,7 +16653,7 @@ exports[`settings store actions golden saveFileSettings([{"maxSize":1}]): shrunk
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/files",
+      "url:/apps/openregister/api/v1/settings/files",
       {
         "maxSize": 1,
       },
@@ -16739,7 +16739,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): bare su
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -16777,7 +16777,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): empty o
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -16845,7 +16845,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): full an
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -16923,7 +16923,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): no data
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -16953,7 +16953,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): not suc
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -16995,7 +16995,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): not suc
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -17038,7 +17038,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): rejecte
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -17069,7 +17069,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): rejecte
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -17131,7 +17131,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): same ca
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -17245,7 +17245,7 @@ exports[`settings store actions golden saveLlmSettings([{"model":"x"}]): shrunk 
   "requests": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "model": "x",
       },
@@ -17325,7 +17325,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17353,7 +17353,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17423,7 +17423,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17459,7 +17459,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17491,7 +17491,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17521,7 +17521,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17558,7 +17558,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17598,7 +17598,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17665,7 +17665,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17743,7 +17743,7 @@ exports[`settings store actions golden saveSettings([{"multitenancy":{"b":2}}]):
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "b": 2,
       },
@@ -17781,7 +17781,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): bare success
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -17809,7 +17809,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): empty object
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -17879,7 +17879,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): full answer 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -17907,7 +17907,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): no data 1`] 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -17939,7 +17939,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): not successf
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -17969,7 +17969,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): not successf
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -18002,7 +18002,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): rejected 1`]
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -18035,7 +18035,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): rejected wit
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -18099,7 +18099,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): same cache 1
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -18169,7 +18169,7 @@ exports[`settings store actions golden saveSettings([{"other":4}]): shrunk cache
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "other": 4,
       },
@@ -18199,7 +18199,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): bare su
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18227,7 +18227,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): empty o
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18297,7 +18297,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): full an
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18333,7 +18333,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): no data
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18365,7 +18365,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): not suc
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18395,7 +18395,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): not suc
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18432,7 +18432,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): rejecte
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18472,7 +18472,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): rejecte
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18539,7 +18539,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): same ca
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18617,7 +18617,7 @@ exports[`settings store actions golden saveSettings([{"rbac":{"a":1}}]): shrunk 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "a": 1,
       },
@@ -18655,7 +18655,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): ba
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -18696,7 +18696,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): em
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -18766,7 +18766,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): fu
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -18847,7 +18847,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): no
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -18879,7 +18879,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): no
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -18924,7 +18924,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): no
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -18974,7 +18974,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): re
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -19014,7 +19014,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): re
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -19081,7 +19081,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): sa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -19198,7 +19198,7 @@ exports[`settings store actions golden saveSettings([{"retention":{"c":3}}]): sh
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "c": 3,
       },
@@ -19281,7 +19281,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): bare success 1
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19309,7 +19309,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): empty object 1
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19379,7 +19379,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): full answer 1`
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19414,7 +19414,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): no data 1`] = 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19446,7 +19446,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): not successful
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19476,7 +19476,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): not successful
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19509,7 +19509,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): rejected 1`] =
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19542,7 +19542,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): rejected with 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19606,7 +19606,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): same cache 1`]
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19678,7 +19678,7 @@ exports[`settings store actions golden saveWarmupInterval([120]): shrunk cache 1
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/cache/warmup-interval",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-interval",
       {
         "interval": 120,
       },
@@ -19710,7 +19710,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): bare
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19732,7 +19732,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): empt
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19796,7 +19796,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): full
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19818,7 +19818,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): no d
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19844,7 +19844,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): not 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19868,7 +19868,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): not 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19900,7 +19900,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): reje
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19932,7 +19932,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): reje
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -19990,7 +19990,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): same
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -20054,7 +20054,7 @@ exports[`settings store actions golden testAnonymisationBackend(["regex"]): shru
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/admin/anonymisation/test-connection",
+      "url:/apps/openregister/api/v1/admin/anonymisation/test-connection",
       {
         "method": "regex",
       },
@@ -20078,7 +20078,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): bar
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20100,7 +20100,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): emp
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20164,7 +20164,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): ful
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20186,7 +20186,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): no 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20212,7 +20212,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): not
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20236,7 +20236,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): not
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20266,7 +20266,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): rej
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20296,7 +20296,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): rej
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20354,7 +20354,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): sam
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20418,7 +20418,7 @@ exports[`settings store actions golden testDolphinConnection([{"url":"d"}]): shr
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-dolphin",
+      "url:/apps/openregister/api/v1/settings/files/test-dolphin",
       {
         "url": "d",
       },
@@ -20442,7 +20442,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): ba
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20464,7 +20464,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): em
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20528,7 +20528,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): fu
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20550,7 +20550,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): no
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20576,7 +20576,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): no
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20600,7 +20600,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): no
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20627,7 +20627,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): re
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20654,7 +20654,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): re
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20712,7 +20712,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): sa
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20776,7 +20776,7 @@ exports[`settings store actions golden testLlmConnection([{"provider":"p"}]): sh
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/llm/test",
+      "url:/apps/openregister/api/v1/settings/llm/test",
       {
         "provider": "p",
       },
@@ -20800,7 +20800,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -20822,7 +20822,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -20886,7 +20886,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -20908,7 +20908,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -20934,7 +20934,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -20958,7 +20958,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -20988,7 +20988,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -21018,7 +21018,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -21076,7 +21076,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -21140,7 +21140,7 @@ exports[`settings store actions golden testOpenAnonymiserConnection([{"url":"o"}
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-openanonymiser",
+      "url:/apps/openregister/api/v1/settings/files/test-openanonymiser",
       {
         "url": "o",
       },
@@ -21164,7 +21164,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): ba
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21186,7 +21186,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): em
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21250,7 +21250,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): fu
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21272,7 +21272,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): no
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21298,7 +21298,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): no
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21322,7 +21322,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): no
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21352,7 +21352,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): re
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21382,7 +21382,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): re
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21440,7 +21440,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): sa
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21504,7 +21504,7 @@ exports[`settings store actions golden testPresidioConnection([{"url":"p"}]): sh
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/files/test-presidio",
+      "url:/apps/openregister/api/v1/settings/files/test-presidio",
       {
         "url": "p",
       },
@@ -21528,7 +21528,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): bare s
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21550,7 +21550,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): empty 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21614,7 +21614,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): full a
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21636,7 +21636,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): no dat
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21662,7 +21662,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): not su
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21686,7 +21686,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): not su
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21713,7 +21713,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): reject
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21744,7 +21744,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): reject
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21806,7 +21806,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): same c
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21870,7 +21870,7 @@ exports[`settings store actions golden triggerFileExtraction(["failed"]): shrunk
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/retry-failed",
+      "url:/apps/openregister/api/v1/files/retry-failed",
       {
         "limit": 100,
       },
@@ -21894,7 +21894,7 @@ exports[`settings store actions golden triggerFileExtraction([]): bare success 1
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -21916,7 +21916,7 @@ exports[`settings store actions golden triggerFileExtraction([]): empty object 1
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -21980,7 +21980,7 @@ exports[`settings store actions golden triggerFileExtraction([]): full answer 1`
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22002,7 +22002,7 @@ exports[`settings store actions golden triggerFileExtraction([]): no data 1`] = 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22028,7 +22028,7 @@ exports[`settings store actions golden triggerFileExtraction([]): not successful
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22052,7 +22052,7 @@ exports[`settings store actions golden triggerFileExtraction([]): not successful
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22079,7 +22079,7 @@ exports[`settings store actions golden triggerFileExtraction([]): rejected 1`] =
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22110,7 +22110,7 @@ exports[`settings store actions golden triggerFileExtraction([]): rejected with 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22172,7 +22172,7 @@ exports[`settings store actions golden triggerFileExtraction([]): same cache 1`]
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22236,7 +22236,7 @@ exports[`settings store actions golden triggerFileExtraction([]): shrunk cache 1
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/files/extract",
+      "url:/apps/openregister/api/v1/files/extract",
       {
         "limit": 100,
       },
@@ -22260,7 +22260,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22290,7 +22290,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22362,7 +22362,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22398,7 +22398,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22432,7 +22432,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22464,7 +22464,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22499,7 +22499,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22534,7 +22534,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22600,7 +22600,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22678,7 +22678,7 @@ exports[`settings store actions golden updateFlowSettings([{"retentionDays":3}])
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings",
+      "url:/apps/openregister/api/v1/settings",
       {
         "flow": {
           "retentionDays": 3,
@@ -22716,7 +22716,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22744,7 +22744,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22814,7 +22814,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22850,7 +22850,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22882,7 +22882,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22912,7 +22912,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22945,7 +22945,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -22978,7 +22978,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -23042,7 +23042,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -23120,7 +23120,7 @@ exports[`settings store actions golden updateMultitenancySettings([{"enabled":fa
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/multitenancy",
+      "url:/apps/openregister/api/v1/settings/multitenancy",
       {
         "enabled": false,
       },
@@ -23158,7 +23158,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23186,7 +23186,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23256,7 +23256,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23292,7 +23292,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23324,7 +23324,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23354,7 +23354,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23387,7 +23387,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23420,7 +23420,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23484,7 +23484,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23562,7 +23562,7 @@ exports[`settings store actions golden updateRbacSettings([{"enabled":false}]): 
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/rbac",
+      "url:/apps/openregister/api/v1/settings/rbac",
       {
         "enabled": false,
       },
@@ -23600,7 +23600,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23641,7 +23641,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23711,7 +23711,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23792,7 +23792,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23824,7 +23824,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23869,7 +23869,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23915,7 +23915,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -23948,7 +23948,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -24012,7 +24012,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -24129,7 +24129,7 @@ exports[`settings store actions golden updateRetentionSettings([{"objectArchiveR
   "requests": [
     [
       "put",
-      "url:/apps/openregister/api/settings/retention",
+      "url:/apps/openregister/api/v1/settings/retention",
       {
         "objectArchiveRetention": 5,
       },
@@ -24212,11 +24212,11 @@ exports[`settings store actions golden warmupNamesCache([]): bare success 1`] = 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -24295,11 +24295,11 @@ exports[`settings store actions golden warmupNamesCache([]): empty object 1`] = 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [
@@ -24419,11 +24419,11 @@ exports[`settings store actions golden warmupNamesCache([]): full answer 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -24547,7 +24547,7 @@ exports[`settings store actions golden warmupNamesCache([]): no data 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
   ],
   "shownErrors": [
@@ -24576,11 +24576,11 @@ exports[`settings store actions golden warmupNamesCache([]): not successful 1`] 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [
@@ -24663,11 +24663,11 @@ exports[`settings store actions golden warmupNamesCache([]): not successful, no 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [
@@ -24751,7 +24751,7 @@ exports[`settings store actions golden warmupNamesCache([]): rejected 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
   ],
   "shownErrors": [
@@ -24781,7 +24781,7 @@ exports[`settings store actions golden warmupNamesCache([]): rejected with serve
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
   ],
   "shownErrors": [
@@ -24842,11 +24842,11 @@ exports[`settings store actions golden warmupNamesCache([]): same cache 1`] = `
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],
@@ -25001,11 +25001,11 @@ exports[`settings store actions golden warmupNamesCache([]): shrunk cache 1`] = 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/settings/cache/warmup-names",
+      "url:/apps/openregister/api/v1/settings/cache/warmup-names",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/cache",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
   "shownErrors": [],

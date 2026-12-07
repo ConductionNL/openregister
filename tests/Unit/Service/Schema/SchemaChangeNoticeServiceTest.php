@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\RouteCallers;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
 use OCP\BackgroundJob\IJobList;
@@ -44,12 +45,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Service\ApiCaller\RouteCallers
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
@@ -125,12 +131,10 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private function service(): SchemaChangeNoticeService {
 		return new SchemaChangeNoticeService(
-			$this->callers,
-			$this->recorder,
+			new RouteCallers(recorder: $this->recorder, records: $this->callers),
 			$this->followers,
 			$this->changelog,
-			$this->registers,
-			$this->schemas,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
 			$this->permissions,
 			$this->users,
 			$this->notifications,
@@ -149,7 +153,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	public function testTheGateShowsTwoSuppliersAndTheFollowers(): void {
 		$this->followers->method('countFollowers')->with(12)->willReturn(1);
-		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding'];
+		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'];
 		$this->callers->expects($this->once())->method('countCallersOfRoutes')
 			->with($prefixes, $this->callback(static fn (DateTime $from): bool => abs($from->getTimestamp() - strtotime('-90 days')) < 60))
 			->willReturn(2);
@@ -189,7 +193,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 		);
 		$this->followers->method('findUids')->with(12)->willReturn(['piet', 'jan']);
 		$this->permissions->method('hasPermission')->willReturnCallback(
-			static fn (Schema $schema, string $action, ?string $userId): bool => $action === 'read' && $userId !== 'kees'
+			static fn (PermissionAsk $ask): bool => $ask->action === 'read' && $ask->userId !== 'kees'
 		);
 
 		$this->assertSame(['jan', 'piet'], $this->service()->recipients(self::melding()));

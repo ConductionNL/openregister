@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
@@ -214,7 +214,6 @@ class CredentialBrokerActingUserTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		$controller = CredentialControllerFactory::create(
-			'openregister',
 			$request,
 			$userSession,
 			$this->createMock(IGroupManager::class),

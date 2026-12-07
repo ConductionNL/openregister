@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Db\Entity;
 
@@ -45,6 +46,9 @@ interface MagicObjectWriterInterface {
 	 * @return ObjectEntity Inserted entity.
 	 *
 	 * @throws Exception If insertion fails.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter after $entity must stay optional: the method
+	 *                                             overrides QBMapper::insert(Entity) and AbstractObjectMapper::insert().
 	 */
 	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity;
 
@@ -87,7 +91,7 @@ interface MagicObjectWriterInterface {
 	 * @return ObjectEntity The inserted object entity.
 	 */
 	public function insertObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, bool $dispatchEvents = true, bool $failIfExists = false
+		ObjectEntity $entity, Register $register, Schema $schema, bool $dispatchEvents, bool $failIfExists
 	): ObjectEntity;
 
 	/**
@@ -149,9 +153,8 @@ interface MagicObjectWriterInterface {
 	/**
 	 * Save objects to register+schema-specific table
 	 *
-	 * @param array $objects Array of object data to save
-	 * @param Register $register The register context for table selection
-	 * @param Schema $schema The schema for table selection
+	 * @param RegisterSchema $table   The register and schema whose table to use
+	 * @param array          $objects Array of object data to save
 	 *
 	 * @throws Exception If save operation fails
 	 *
@@ -159,7 +162,7 @@ interface MagicObjectWriterInterface {
 	 *
 	 * @psalm-return list<non-empty-string>
 	 */
-	public function saveObjectsToRegisterSchemaTable(array $objects, Register $register, Schema $schema): array;
+	public function saveObjectsToRegisterSchemaTable(RegisterSchema $table, array $objects): array;
 
 	/**
 	 * Perform bulk upsert operation on register+schema table
@@ -195,6 +198,9 @@ interface MagicObjectWriterInterface {
 	 * @return array Array of complete objects with object_status field
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter must stay optional: the method implements
+	 *                                             AbstractObjectMapper::ultraFastBulkSave(array, array).
 	 */
 	public function ultraFastBulkSave(
 		array $insertObjects = [], array $updateObjects = [], ?Register $register = null, ?Schema $schema = null,
@@ -219,4 +225,17 @@ interface MagicObjectWriterInterface {
 	 * @throws Exception If register/schema context cannot be resolved.
 	 */
 	public function restoreObject(string $uuid): ObjectEntity;
+
+	/**
+	 * Add a UUID to one object's `_relations`, touching only that column and `_updated`.
+	 *
+	 * No version bump; when the row changed, the object's update event is dispatched.
+	 *
+	 * @param RegisterSchema $table       The register and schema whose table to use.
+	 * @param string         $uuid        The object pointed at.
+	 * @param string         $relatedUuid The object that points at it.
+	 *
+	 * @return int Rows updated: 0 when the object is missing, deleted or already holds the UUID.
+	 */
+	public function appendRelation(RegisterSchema $table, string $uuid, string $relatedUuid): int;
 }//end interface

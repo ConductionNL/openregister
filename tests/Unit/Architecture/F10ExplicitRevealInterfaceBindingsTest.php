@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
@@ -51,7 +51,7 @@ final class F10ExplicitRevealInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		ExplicitReveal::class => [ExplicitRevealInterface::class, ContractBindings::class],
+		ExplicitReveal::class => [ExplicitRevealInterface::class, CoreServiceBindings::class],
 	];
 
 	/**
@@ -74,18 +74,18 @@ final class F10ExplicitRevealInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheKeysAndMasksAreUnchanged(): void {
-		$this->assertSame(expected: 'reveal', actual: ExplicitReveal::KEY);
-		$this->assertSame(expected: 'explicit', actual: ExplicitReveal::EXPLICIT);
+		$this->assertSame('reveal', ExplicitReveal::KEY);
+		$this->assertSame('explicit', ExplicitReveal::EXPLICIT);
 
 		$definition = ['type' => 'string', 'authorization' => [ExplicitRevealInterface::KEY => ExplicitRevealInterface::EXPLICIT]];
-		$this->assertTrue(condition: ExplicitRevealMasks::isExplicit(definition: $definition));
-		$this->assertSame(expected: ExplicitReveal::isExplicit(definition: ['type' => 'string']), actual: ExplicitRevealMasks::isExplicit(definition: ['type' => 'string']));
+		$this->assertTrue(ExplicitRevealMasks::isExplicit(definition: $definition));
+		$this->assertSame(ExplicitReveal::isExplicit(definition: ['type' => 'string']), ExplicitRevealMasks::isExplicit(definition: ['type' => 'string']));
 
 		$schema = new Schema();
 		$schema->setProperties(['bsn' => $definition, 'name' => ['type' => 'string']]);
-		$this->assertSame(expected: ExplicitReveal::explicitProperties(schema: $schema), actual: ExplicitRevealMasks::explicitProperties(schema: $schema));
+		$this->assertSame(ExplicitReveal::explicitProperties(schema: $schema), ExplicitRevealMasks::explicitProperties(schema: $schema));
 		$object = ['bsn' => '123456789', 'name' => 'Ada'];
-		$this->assertSame(expected: ExplicitReveal::maskAll(schema: $schema, object: $object), actual: ExplicitRevealMasks::maskAll(schema: $schema, object: $object));
+		$this->assertSame(ExplicitReveal::maskAll(schema: $schema, object: $object), ExplicitRevealMasks::maskAll(schema: $schema, object: $object));
 	}//end testTheKeysAndMasksAreUnchanged()
 
 	/**
@@ -98,9 +98,9 @@ final class F10ExplicitRevealInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -114,8 +114,8 @@ final class F10ExplicitRevealInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -134,7 +134,7 @@ final class F10ExplicitRevealInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

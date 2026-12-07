@@ -13,7 +13,7 @@ import AuditTrailSideBar from './AuditTrailSideBar.vue'
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s) => s,
+	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() } }))
 jest.mock('vue-material-design-icons/CogOutline.vue', () => ({}))
@@ -129,13 +129,20 @@ describe('AuditTrailSideBar counts and statistics', () => {
 		expect(vm.topObjects).toEqual([{ name: 'b' }])
 	})
 
-	it('reloads everything when the list changes', () => {
+	it('recounts on the list\'s first answer without reading the statistics mount() reads, and reloads everything on a later change', () => {
 		const vm = sidebar({ updateFilteredCount: jest.fn(), loadStatistics: jest.fn(), loadActionDistribution: jest.fn(), loadTopObjects: jest.fn() })
-		AuditTrailSideBar.watch['auditTrailStore.auditTrailList'].call(vm)
-		expect(vm.updateFilteredCount).toHaveBeenCalled()
-		expect(vm.loadStatistics).toHaveBeenCalled()
-		expect(vm.loadActionDistribution).toHaveBeenCalled()
-		expect(vm.loadTopObjects).toHaveBeenCalled()
+		const onList = AuditTrailSideBar.watch['auditTrailStore.auditTrailList']
+
+		onList.call(vm)
+		expect(vm.updateFilteredCount).toHaveBeenCalledTimes(1)
+		expect(vm.loadStatistics).not.toHaveBeenCalled()
+		expect(vm.loadActionDistribution).toHaveBeenCalledTimes(1)
+		expect(vm.loadTopObjects).toHaveBeenCalledTimes(1)
+
+		onList.call(vm)
+		expect(vm.loadStatistics).toHaveBeenCalledTimes(1)
+		expect(vm.loadActionDistribution).toHaveBeenCalledTimes(2)
+		expect(vm.loadTopObjects).toHaveBeenCalledTimes(2)
 	})
 })
 
@@ -202,6 +209,20 @@ describe('AuditTrailSideBar filters', () => {
 		vm.applyFiltersToStore()
 		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledTimes(1)
 		expect(auditTrailStore.refreshAuditTrailList).toHaveBeenCalledTimes(1)
+	})
+
+	// REQ-ADS-001: the date range reaches the server as text it can read.
+	it('sends the date range as ISO 8601 text', () => {
+		auditTrailStore.auditTrailFilters = {}
+		const vm = sidebar({
+			dateFrom: new Date('2026-11-25T08:00:00.000Z'),
+			dateTo: new Date('2026-11-26T17:30:00.000Z'),
+		})
+		vm.applyFiltersToStore()
+		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledWith({
+			dateFrom: '2026-11-25T08:00:00.000Z',
+			dateTo: '2026-11-26T17:30:00.000Z',
+		})
 	})
 
 	it('clears every filter and the scope', () => {

@@ -7,7 +7,7 @@
   so what it shows is what an import does. Runs 400 ms after the last change;
   an answer to an older request is dropped when a newer one is on its way.
 
-  @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+  @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -219,7 +219,7 @@ export default {
 		 *
 		 * @return {Array<{name: string, value: string}>} The fields.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		resultFields() {
 			return Object.entries(this.result?.data || {}).map(([name, value]) => ({
@@ -238,7 +238,7 @@ export default {
 		 *
 		 * @param {object|null} definition The new definition.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		definition(definition) {
 			if (definition === null) {
@@ -258,7 +258,7 @@ export default {
 		/**
 		 * Forget the last result and drop any request still on its way.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		clear() {
 			clearTimeout(this.timer)
@@ -274,7 +274,7 @@ export default {
 		 * @param {string} column The source column.
 		 * @param {string} value The value.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		setValue(column, value) {
 			this.sample = { ...this.sample, [column]: value }
@@ -284,7 +284,7 @@ export default {
 		/**
 		 * Test once the user stops typing, if there is anything to test.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		schedule() {
 			clearTimeout(this.timer)
@@ -302,7 +302,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		async run() {
 			clearTimeout(this.timer)

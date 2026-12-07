@@ -26,8 +26,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\UserService;
+use OCA\OpenRegister\Service\User\UserAccountStores;
+use OCA\OpenRegister\Service\User\UserPlatform;
+use OCA\OpenRegister\Service\User\UserStorage;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
@@ -46,6 +50,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -220,19 +225,26 @@ class UserServiceProfileGoldenTest extends TestCase {
 			}
 		);
 		return new UserService(
-			$this->createMock(IUserManager::class),
-			$this->createMock(IUserSession::class),
-			$this->config,
-			$this->groupManager,
-			$this->accountManager,
-			$logger,
-			$this->organisationService,
-			$this->createMock(IEventDispatcher::class),
-			$this->createMock(IAvatarManager::class),
-			$this->createMock(AuditTrailMapper::class),
-			$this->createMock(ISecureRandom::class),
-			$this->db,
-			$this->l10nFactory
+			directory: new UserAccountStores(
+				userManager: $this->createMock(IUserManager::class),
+				groupManager: $this->groupManager,
+				accountManager: $this->accountManager,
+				avatarManager: $this->createMock(IAvatarManager::class)
+			),
+			platform: new UserPlatform(
+				userSession: $this->createMock(IUserSession::class),
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				l10nFactory: $this->l10nFactory,
+				logger: $logger
+			),
+			storage: new UserStorage(
+				config: $this->config,
+				db: $this->db,
+				auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+				secureRandom: $this->createMock(ISecureRandom::class),
+				auditEntries: $this->createMock(AuditEntryWriterInterface::class)
+			),
+			organisationService: $this->organisationService
 		);
 	}//end service()
 
@@ -516,10 +528,10 @@ class UserServiceProfileGoldenTest extends TestCase {
 	 * @param string               $expectedLang   Pinned language
 	 * @param string               $expectedLocale Pinned locale
 	 *
-	 * @dataProvider quotaAndLocaleCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('quotaAndLocaleCases')]
 	public function testQuotaAndLocale(array $userValues, array $expectedQuota, string $expectedLang, string $expectedLocale): void {
 		$this->groupManager->method('getUserGroups')->willReturn([]);
 		$this->accountManager->method('getAccount')->willReturn($this->account([]));

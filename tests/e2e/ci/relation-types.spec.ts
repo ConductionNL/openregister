@@ -7,7 +7,7 @@ import type { APIRequestContext } from '@playwright/test'
  * TYPED RELATIONS WITH DECLARED INVERSES, end to end, over the HTTP API.
  *
  * Scenario anchors, in the portable `<spec>::<slug>` form so they still
- * resolve once `openspec/changes/relation-types-with-inverses/specs/` is
+ * resolve once `openspec/changes/archive/2026-12-05-relation-types-with-inverses/specs/` is
  * archived into `openspec/specs/`:
  *
  * @e2e relation-types-with-inverses::a-symmetric-relation-with-an-inverse-label-is-refused

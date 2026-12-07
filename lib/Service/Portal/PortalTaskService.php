@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 
 declare(strict_types=1);
@@ -41,6 +41,8 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskCompleteViaAppException;
 use OCA\OpenRegister\Exception\TaskValidationException;
@@ -60,7 +62,7 @@ use Psr\Log\LoggerInterface;
  * layer (service, mapper, inbox rows, temporal projection) to the file
  * service and the subject value; each import is one side of that join.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 class PortalTaskService implements PortalTaskServiceInterface {
 
@@ -86,11 +88,13 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * @param PortalTaskSources $sources The task service, the task rows, the inbox and the temporal projection.
 	 * @param FileWriterInterface $files Stores uploads onto the case object.
 	 * @param LoggerInterface $logger Diagnostics.
+	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans every upload before any is stored; without it uploads are refused.
 	 */
 	public function __construct(
 		private readonly PortalTaskSources $sources,
 		private readonly FileWriterInterface $files,
 		private readonly LoggerInterface $logger,
+		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
 
 	}//end __construct()
@@ -105,7 +109,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function listForSubject(PortalSubject $subject, int $limit = 25, int $offset = 0): array {
 		return $this->listPage(subject: $subject, query: new ListQuery(limit: max(1, min($limit, 500)), offset: max(0, $offset)));
@@ -177,7 +181,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *                               identically, so a stranger learns nothing
 	 *                               from the answer.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function show(PortalSubject $subject, string $uuid): Task {
 		$task = $this->sources->tasks->get(uuid: $uuid);
@@ -200,7 +204,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function row(Task $task): array {
 		return $this->sources->inbox->enrich(task: $task);
@@ -227,7 +231,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * @throws TaskValidationException When an upload constraint is violated (nothing stored).
 	 * @throws DoesNotExistException When no such task exists, or it waits on an open blocker.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	public function complete(
 		PortalSubject $subject,
@@ -318,7 +322,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array{app: string, action: string}|null The app and its action.
 	 *
-	 * @spec openspec/changes/a-portal-task-names-the-app-that-completes-it/specs/flow-portal-task/spec.md#requirement-a-task-may-name-the-app-action-that-completes-it
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-task-may-name-the-app-action-that-completes-it
 	 */
 	public function completeVia(Task $task): ?array {
 		// A scalar casts to a list without `app` or `action`, so it reads as none.
@@ -342,7 +346,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @throws TaskValidationException On the first violated constraint.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	public function assertUploadConstraints(Task $task, array $files): void {
 		$constraints = (array)(($task->getMetadata() ?? [])['upload'] ?? []);
@@ -483,18 +487,29 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One reference per stored file.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	private function storeFiles(Task $task, array $files): array {
-		$references = [];
+		// REQ-UMS-001: every upload is scanned before any is stored, so a refused one leaves nothing behind.
+		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+		$scanned = [];
 		foreach ($files as $file) {
-			$name = (string)$file['name'];
 			$content = $this->contentOf(file: $file);
+			$scanned[] = [
+				'name' => (string)$file['name'],
+				'content' => $content,
+				'verdict' => $check->scanPosted(fileName: (string)$file['name'], content: $content)
+			];
+		}
+
+		$references = [];
+		foreach ($scanned as ['name' => $name, 'content' => $content, 'verdict' => $verdict]) {
 			$stored = $this->files->addFile(
 				target: new FileTarget(object: (string)$task->getObjectUuid(), registerId: $task->getRegisterId()),
 				upload: new FileUpload(fileName: $name, content: $content, share: false, tags: [self::FILE_TAG_PREFIX . (string)$task->getUuid()])
 			);
 
+			$check->record(fileId: (int)$stored->getId(), verdict: $verdict);
 			if (is_resource($content) === true) {
 				fclose($content);
 			}

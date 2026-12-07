@@ -46,7 +46,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -177,7 +177,13 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
+	 * @listener-placement inline correctness — the master recompute itself is deferred through
+	 *   ListenerDeferralInterface; only the master uuids are resolved here, because a deleted source
+	 *   row and an update's old object cannot be re-read at job time. The schema reverse index that
+	 *   resolution reads is built once and cached until a schema changes.
+	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/changes/archive/2026-12-05-object-event-sync-async-split/tasks.md#5.1
 	 */
 	public function handle(Event $event): void {
 		try {
@@ -300,7 +306,7 @@ class SourceRecordChangeListener implements IEventListener {
 		}
 
 		$this->services->deferral->defer(
-			jobClass: JobHandles::SOURCE_RECORD_RECOMPUTE,
+			jobClass: ProcessesJobHandlesInterface::SOURCE_RECORD_RECOMPUTE,
 			entry: ['masterUuid' => $masterUuid],
 			chunkSize: self::CHUNK_SIZE,
 			dedupeKey: $masterUuid

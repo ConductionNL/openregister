@@ -33,6 +33,7 @@ use OCP\Files\File;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -80,9 +81,8 @@ class ExportRunsControllerTest extends TestCase {
 	/**
 	 * The scope comes from the authorization layer, not from a rule written
 	 * for this page: what ExportRightService answers is what listFor gets.
-	 *
-	 * @dataProvider scopes
 	 */
+	#[DataProvider('scopes')]
 	public function testTheScopeIsAnsweredByTheExportRight(bool $seesAll): void {
 		$this->rights->expects($this->once())->method('seesEveryExportRun')->with('alice')->willReturn($seesAll);
 		$this->runs->expects($this->once())
@@ -175,6 +175,26 @@ class ExportRunsControllerTest extends TestCase {
 	}//end testTheListingPassesOrderedFiltersAndClampsThePage()
 
 	/**
+	 * The exports page's Format filter reaches the listing.
+	 */
+	public function testTheFormatIsAFilter(): void {
+		$this->rights->method('seesEveryExportRun')->willReturn(false);
+		$seen = null;
+		$this->runs->expects($this->once())
+			->method('listFor')
+			->willReturnCallback(
+				static function (string $actor, bool $isAdmin, array $filters) use (&$seen): array {
+					$seen = $filters;
+					return [];
+				}
+			);
+
+		$this->controller(['format' => 'csv', 'status' => 'ready'])->index();
+
+		$this->assertSame(['status' => 'ready', 'format' => 'csv'], $seen);
+	}//end testTheFormatIsAFilter()
+
+	/**
 	 * Characterisation: the refusals answer exact bodies.
 	 */
 	public function testTheRefusalsAnswerExactBodies(): void {
@@ -206,7 +226,7 @@ class ExportRunsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function testADownloadStreamsTheFileAndCountsOnTheRun(): void {
 		$this->rights->method('seesEveryExportRun')->with('alice')->willReturn(false);
@@ -229,7 +249,7 @@ class ExportRunsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnExpiredDownloadCountsNothing(): void {
 		$this->runs->method('openForDownload')->willReturn(['status' => 410, 'error' => 'This export has expired.']);
@@ -246,7 +266,7 @@ class ExportRunsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnAnonymousDownloadIsRefused(): void {
 		$this->runs->expects($this->never())->method('openForDownload');

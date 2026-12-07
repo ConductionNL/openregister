@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
@@ -90,10 +91,15 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds;
 use OCA\OpenRegister\Db\DeckLinkMapper;
 use OCA\OpenRegister\Db\DeckLinkMapperInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use OCP\IUser;
 use OCP\IUserManager;
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Service\Party\PartyHolding;
 use OCA\OpenRegister\Service\Party\PartyRoleService;
 use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapper;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
@@ -134,6 +140,7 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
@@ -190,6 +197,13 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** Locks held by the runs under test and by the "other process" a test plays. */
 	protected FakeLockingProvider $locks;
 
+	/**
+	 * The events the installer dispatched, in order.
+	 *
+	 * @var array<int, object>
+	 */
+	protected array $dispatched = [];
+
 	protected FakeExampleSetRegisters $registers;
 
 	/** @var array<string, array<string, string>> App config of the apps a fragment configures: app, key, value. */
@@ -210,14 +224,27 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var array<string, Organisation> OpenRegister organisations by uuid. */
 	protected array $organisations = [];
 
+	/**
+	 * Whether deleting an organisation fails, as when its table is locked.
+	 *
+	 * @var bool
+	 */
+	protected bool $organisationDeleteFails = false;
+
 	/** @var array<string, array<string, array{name: string, shared: bool, content: string}>> Files by object id, then file id. */
 	protected array $files = [];
 
 	/** @var array<int, int> File ids whose delete throws. */
 	protected array $undeletableFiles = [];
 
+	/** @var array<int, string> File names a storage wrapper takes away right after the write, as files_antivirus does without a scanner. */
+	protected array $scannerRefusesFiles = [];
+
 	/** @var array<string, Task> The task engine's tasks, by uuid. */
 	protected array $engineTasks = [];
+
+	/** @var array<int, string> Uuids of the tasks whose calendar copy was removed, in order. */
+	protected array $unprojectedTasks = [];
 
 	/** @var array<int, array{data: array<string, mixed>, actor: string|null}> Every task import, in order. */
 	protected array $taskImports = [];
@@ -309,6 +336,18 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var int The views created so far, so a view written again gets a uuid of its own. */
 	private int $viewsCreated = 0;
 
+	/** @var string The organisation an account without an active one falls back to, and the context without a user. */
+	protected string $defaultOrganisation = 'org-default';
+
+	/** @var array<string, string> Each account's active organisation, by uid. */
+	protected array $activeOrganisationOf = [];
+
+	/** @var string|null The account the set acts as for a view call, or null for the installing context. */
+	protected ?string $viewActor = null;
+
+	/** @var bool Whether this run may act as an account (occ or the background job), as on the command line. */
+	protected bool $viewsActAsOwner = true;
+
 	/** @var string The instance's overwrite.cli.url. */
 	protected string $baseUrl = 'https://cloud.example.test/';
 
@@ -336,11 +375,13 @@ abstract class ExampleSetTestCase extends TestCase {
 			OrganisationMapperInterface::class => $this->organisationMapper(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
 			WatcherMapperInterface::class      => $this->watcherMapper(),
 			PartyRoleService::class   => $this->partyRoles(),
 			PartyService::class       => $this->partyService(),
+			ObjectOperationsInterface::class => $this->objectLayer(),
 			ContactLinkMapperInterface::class => $this->contactLinks(),
 			ICommentsManager::class   => $this->commentsManager(),
 			ObjectReadStateMapperInterface::class => $this->readStateMapper(),
@@ -359,12 +400,16 @@ abstract class ExampleSetTestCase extends TestCase {
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
 			EmailLinkMapperInterface::class => $this->emailLinkMapper(),
 			CalDavBackend::class      => $this->caldav(),
+			\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
-			default                   => $this->services[$id],
+			DefaultOrganisationInterface::class => $this->organisationService(),
+			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
+			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
+			default                   => ($this->services[$id] ?? $this->viewOwnerService(id: $id)),
 		});
 		$files     = new ExampleSetFiles(container: $container);
 		$setConfig = new ExampleSetAppConfig(appConfig: $this->appConfigOfApps(), random: $this->random());
@@ -456,7 +501,8 @@ abstract class ExampleSetTestCase extends TestCase {
 					)
 				),
 			),
-			lock: new ExampleSetLock(locks: $this->locks)
+			lock: new ExampleSetLock(locks: $this->locks),
+			events: $this->eventsOfTheInstall()
 		);
 		$this->remover   = new ExampleSetRemover(
 			objects: new ExampleSetRemoverObjects(store: $this->store, record: $this->record, files: $files, changes: $changes),
@@ -586,6 +632,20 @@ abstract class ExampleSetTestCase extends TestCase {
 	}
 
 	/**
+	 * A task calendar projector whose remove() notes the task in $unprojectedTasks.
+	 *
+	 * @return TaskCalendarProjector
+	 */
+	private function taskProjector(): TaskCalendarProjector {
+		$projector = $this->createMock(TaskCalendarProjector::class);
+		$projector->method('remove')->willReturnCallback(function (string $taskUuid): void {
+			$this->unprojectedTasks[] = $taskUuid;
+		});
+
+		return $projector;
+	}
+
+	/**
 	 * A task mapper over $engineTasks.
 	 *
 	 * @return TaskMapper
@@ -627,6 +687,7 @@ abstract class ExampleSetTestCase extends TestCase {
 				$view->setQuery($edit->definition->query);
 				$view->setAlert($edit->alert);
 				$view->setSharedWith($edit->audience->sharedWith ?? []);
+				$view->setOrganisation($this->viewContextOrganisation());
 				$this->savedViews[(string) $view->getUuid()] = $view;
 				return $view;
 			}
@@ -634,6 +695,7 @@ abstract class ExampleSetTestCase extends TestCase {
 		$service->method('revise')->willReturnCallback(
 			function (int|string $id, ViewEdit $edit): View {
 				$view = ($this->savedViews[(string) $id] ?? throw new DoesNotExistException('no view '.$id));
+				$this->guardViewOrganisation(view: $view);
 				$view->setName($edit->definition->name);
 				$view->setIsPublic($edit->audience->isPublic);
 				$view->setQuery($edit->definition->query);
@@ -647,6 +709,87 @@ abstract class ExampleSetTestCase extends TestCase {
 	}
 
 	/**
+	 * The organisation the view mapper stamps and guards with: the active one of the account the set acts as, else
+	 * the installing context's (the default organisation, as on occ).
+	 *
+	 * @return string
+	 */
+	private function viewContextOrganisation(): string {
+		if ($this->viewActor === null) {
+			return $this->defaultOrganisation;
+		}
+
+		return ($this->activeOrganisationOf[$this->viewActor] ?? $this->defaultOrganisation);
+	}
+
+	/**
+	 * The mapper's write guard: a view of another organisation than the context's is refused.
+	 *
+	 * @param View $view The view written or deleted.
+	 *
+	 * @return void
+	 */
+	private function guardViewOrganisation(View $view): void {
+		$organisation = $view->getOrganisation();
+		if ($organisation !== null && $organisation !== $this->viewContextOrganisation()) {
+			throw new \RuntimeException('Security violation: view of another organisation');
+		}
+	}
+
+	/**
+	 * What the views writer asks the container for beyond the test's own services: acting as an account, and the
+	 * acting account's active organisation.
+	 *
+	 * @param string $id The service id.
+	 *
+	 * @return object
+	 */
+	private function viewOwnerService(string $id): object {
+		if ($id === ExampleSetActingAs::class) {
+			return $this->viewActing();
+		}
+
+		if ($id !== ActiveOrganisationReaderInterface::class) {
+			throw new \OutOfBoundsException($id);
+		}
+
+		$reader = $this->createMock(ActiveOrganisationReaderInterface::class);
+		$reader->method('activeOrganisationUuid')->willReturnCallback(
+			fn (): ?string => ($this->viewActor === null ? null : $this->viewContextOrganisation())
+		);
+		return $reader;
+	}
+
+	/**
+	 * Acting as an account for view calls: records the account in $viewActor while the call runs.
+	 *
+	 * @return ExampleSetActingAs
+	 */
+	private function viewActing(): ExampleSetActingAs {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(function (): ?IUser {
+			if ($this->viewActor === null) {
+				return null;
+			}
+
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($this->viewActor);
+			return $user;
+		});
+		$session->method('setVolatileActiveUser')->willReturnCallback(function (?IUser $user): void {
+			$this->viewActor = $user?->getUID();
+		});
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturnCallback(function (string $uid): ?IUser {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			return $user;
+		});
+
+		return new ExampleSetActingAs(userSession: $session, userManager: $users, cli: $this->viewsActAsOwner);
+	}
+
+	/**
 	 * A view mapper over $savedViews.
 	 *
 	 * @return ViewMapper
@@ -657,10 +800,12 @@ abstract class ExampleSetTestCase extends TestCase {
 			fn ($id): View => ($this->savedViews[(string) $id] ?? throw new DoesNotExistException('no view '.$id))
 		);
 		$mapper->method('delete')->willReturnCallback(function (View $view): View {
+			$this->guardViewOrganisation(view: $view);
 			unset($this->savedViews[(string) $view->getUuid()]);
 			return $view;
 		});
 		$mapper->method('update')->willReturnCallback(function (View $view): View {
+			$this->guardViewOrganisation(view: $view);
 			$this->savedViews = array_filter($this->savedViews, static fn (View $held): bool => $held !== $view);
 			$this->savedViews[(string) $view->getUuid()] = $view;
 			return $view;
@@ -719,11 +864,11 @@ abstract class ExampleSetTestCase extends TestCase {
 
 			$this->publishedFlows[] = (string) $flow->getUuid();
 			$flow->setLifecycleStatus('published');
-			return $this->createMock(\OCA\OpenRegister\Db\FlowVersion::class);
+			return new \OCA\OpenRegister\Db\FlowVersion();
 		});
 		$versions->method('publishShippedUpdate')->willReturnCallback(function (Flow $flow) {
 			$this->publishedFlows[] = (string) $flow->getUuid();
-			return $this->createMock(\OCA\OpenRegister\Db\FlowVersion::class);
+			return new \OCA\OpenRegister\Db\FlowVersion();
 		});
 
 		return $versions;
@@ -1126,7 +1271,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	 * @return EmailLinkMapper
 	 */
 	private function emailLinkMapper(): EmailLinkMapper {
-		$mapper = $this->createMock(originalClassName: EmailLinkMapper::class);
+		$mapper = $this->createMock(EmailLinkMapper::class);
 		$mapper->method('insert')->willReturnCallback(function (EmailLink $link): EmailLink {
 			$link->setId(count($this->emailLinks) + 1);
 			$this->emailLinks[$link->getId()] = $link;
@@ -1329,21 +1474,47 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function partyService(): PartyService {
 		$parties = $this->createMock(PartyService::class);
 		$parties->method('find')->willReturn(null);
-		$parties->method('findUnscoped')->willReturnCallback(function (string $uuid): ?ObjectEntity {
-			// A task is not an object, as on an instance.
-			if (str_starts_with($uuid, 'missing') === true || isset($this->engineTasks[$uuid]) === true) {
-				return null;
-			}
-
-			$object = new ObjectEntity();
-			$object->setUuid($uuid);
-			$object->setRegister('7');
-			$object->setSchema('9');
-			$object->setOwner($this->store->owners[$uuid] ?? null);
-			return $object;
-		});
+		$parties->method('findUnscoped')->willReturnCallback(fn (string $uuid): ?ObjectEntity => $this->installedObject(uuid: $uuid));
 
 		return $parties;
+	}
+
+	/**
+	 * The object layer as an occ install meets it: a read with rbac and
+	 * multitenancy off finds every object, a scoped read finds none.
+	 *
+	 * @return ObjectOperationsInterface
+	 */
+	private function objectLayer(): ObjectOperationsInterface {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturnCallback(
+			fn (int|string $id, mixed $options = null, bool $rbac = true, bool $multitenancy = true): ?ObjectEntity => (
+				$rbac === false && $multitenancy === false ? $this->installedObject(uuid: (string) $id) : null
+			)
+		);
+
+		return $objects;
+	}
+
+	/**
+	 * The object an install finds for a uuid: none for a task or a "missing" uuid.
+	 *
+	 * @param string $uuid The uuid.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function installedObject(string $uuid): ?ObjectEntity {
+		// A task is not an object, as on an instance.
+		if (str_starts_with($uuid, 'missing') === true || isset($this->engineTasks[$uuid]) === true) {
+			return null;
+		}
+
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setRegister('7');
+		$object->setSchema('9');
+		$object->setOwner($this->store->owners[$uuid] ?? null);
+		return $object;
 	}
 
 	/**
@@ -1458,7 +1629,10 @@ abstract class ExampleSetTestCase extends TestCase {
 			function (FileTarget $target, FileUpload $upload): File {
 				[$objectEntity, $fileName, $content, $share] = [(string) $target->object, $upload->fileName, $upload->content, $upload->share];
 				$id = (string) (count($this->files, COUNT_RECURSIVE) + 100);
-				$this->files[$objectEntity][$id] = ['name' => $fileName, 'shared' => $share, 'content' => (string) $content];
+				if (in_array($fileName, $this->scannerRefusesFiles, true) === false) {
+					$this->files[$objectEntity][$id] = ['name' => $fileName, 'shared' => $share, 'content' => (string) $content];
+				}
+
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn((int) $id);
 				return $file;
@@ -1481,6 +1655,7 @@ abstract class ExampleSetTestCase extends TestCase {
 				if (isset($files[(string) $fileId]) === true) {
 					$node = $this->createMock(File::class);
 					$node->method('getId')->willReturn($fileId);
+					$node->method('getSize')->willReturn(strlen($files[(string) $fileId]['content']));
 					return $node;
 				}
 			}
@@ -1519,12 +1694,17 @@ abstract class ExampleSetTestCase extends TestCase {
 			throw new DoesNotExistException('no such organisation');
 		});
 		$mapper->method('findByUuid')->willReturnCallback(fn (string $uuid): Organisation => ($this->organisations[$uuid] ?? throw new DoesNotExistException('gone')));
+
 		$mapper->method('insert')->willReturnCallback(function (Organisation $organisation): Organisation {
 			$organisation->setUuid('org-'.(count($this->organisations) + 1));
 			$this->organisations[(string) $organisation->getUuid()] = $organisation;
 			return $organisation;
 		});
 		$mapper->method('delete')->willReturnCallback(function (Organisation $organisation): Organisation {
+			if ($this->organisationDeleteFails === true) {
+				throw new \RuntimeException('organisation table locked');
+			}
+
 			unset($this->organisations[(string) $organisation->getUuid()]);
 			return $organisation;
 		});
@@ -1559,5 +1739,19 @@ abstract class ExampleSetTestCase extends TestCase {
 		}
 
 		rmdir($path);
+	}
+
+	/**
+	 * A dispatcher that keeps what the installer announces.
+	 *
+	 * @return \OCP\EventDispatcher\IEventDispatcher
+	 */
+	protected function eventsOfTheInstall(): \OCP\EventDispatcher\IEventDispatcher {
+		$events = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(function (object $event): void {
+			$this->dispatched[] = $event;
+		});
+
+		return $events;
 	}
 }

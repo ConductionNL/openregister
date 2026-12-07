@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
  * @uses   \OCA\OpenRegister\Service\File\ImageRedactionService
  * @uses   \OCA\OpenRegister\Service\File\ImageBurner
+ * @uses   \OCA\OpenRegister\Service\File\TiffCodec
  * @uses   \OCA\OpenRegister\Service\File\ImageRegion
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
@@ -66,10 +67,13 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  * @uses   \OCA\OpenRegister\Db\EntityRelation
  * @uses   \OCA\OpenRegister\Db\GdprEntity
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  */
 final class DocumentProcessingHandlerImageTest extends TestCase {
 
@@ -126,7 +130,7 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
+				anonymisationLogs: $logMapper,
 				images: $images
 			),
 			logger: $this->createMock(LoggerInterface::class)
@@ -215,6 +219,8 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 				'pdf-metadata-sanitiser' => ['outcome' => 'not-applicable'],
 				'docx-sanitiser' => ['outcome' => 'not-applicable'],
 				'odt-sanitiser' => ['outcome' => 'not-applicable'],
+				'xlsx-sanitiser' => ['outcome' => 'not-applicable'],
+				'pptx-sanitiser' => ['outcome' => 'not-applicable'],
 				'image-burner' => ['outcome' => 'ran'],
 			],
 			$this->logged->getStepsArray()
@@ -260,9 +266,9 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 				node: $this->image('scan.tif', 'image/tiff', 'II*'),
 				entities: []
 			));
-			$this->fail('A TIFF cannot be burned on this instance and must be refused.');
+			$this->fail('A TIFF that does not decode cannot be burned and must be refused.');
 		} catch (ImageRegionNotBurnableException $e) {
-			$this->assertStringContainsString('image/tiff', $e->getMessage());
+			$this->assertStringContainsString('scan.tif could not be redacted', $e->getMessage());
 		}
 
 		$this->assertSame([], $this->written);

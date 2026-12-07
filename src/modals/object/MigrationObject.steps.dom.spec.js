@@ -141,8 +141,8 @@ async function dialog() {
 		{ '@self': { id: 'b' }, title: 'Two' },
 	]
 	answerFetches({
-		'/index.php/apps/openregister/api/registers': { results: REGISTERS },
-		'/index.php/apps/openregister/api/schemas/4': {
+		'/index.php/apps/openregister/api/v1/registers': { results: REGISTERS },
+		'/index.php/apps/openregister/api/v1/schemas/4': {
 			properties: { title: { type: 'string' }, weight: { type: 'number' } },
 			required: ['title'],
 		},
@@ -234,7 +234,7 @@ describe('MigrationObject step 1', () => {
 
 	it('reads the registers with their schemas', async () => {
 		const wrapper = await dialog()
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers?_extend[]=schemas')
+		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers?_extend[]=schemas')
 		expect(wrapper.vm.$.proxy.availableRegisters).toEqual(REGISTERS)
 		expect(wrapper.vm.$.proxy.loading).toBe(false)
 	})
@@ -285,7 +285,7 @@ describe('MigrationObject step 3', () => {
 		const wrapper = await dialog()
 		await toMapping(wrapper)
 
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/4')
+		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/schemas/4')
 		expect(wrapper.find('.migration-step h3').text()).toBe('t:Property mapping')
 		expect(wrapper.text()).toContain('t:You move objects from Melding to Dossier.')
 		const rows = wrapper.findAll('.mapping-row')
@@ -339,7 +339,7 @@ describe('MigrationObject step 3', () => {
 		await button(wrapper, 'Migrate objects').vm.$attrs.onClick()
 		await flushPromises()
 
-		expect(global.fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/migrate')
+		expect(global.fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/v1/migrate')
 		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
 			sourceRegister: 1,
 			sourceSchema: 2,

@@ -9,11 +9,20 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): no scope, answer 1`] 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -48,11 +57,20 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): no scope, no data 1`]
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -79,7 +97,7 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): no scope, rejected 1`
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
   ],
   "state": {},
@@ -101,7 +119,7 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): no scope, rejected wi
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
   ],
   "state": {},
@@ -118,11 +136,22 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): register and schema, 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
           "registerId": 7,
@@ -160,11 +189,22 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): register and schema, 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
           "registerId": 7,
@@ -194,7 +234,7 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): register and schema, 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
   ],
   "state": {},
@@ -216,7 +256,7 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): register and schema, 
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/dashboard/calculate/reg-1",
+      "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
     ],
   ],
   "state": {},
@@ -233,7 +273,7 @@ exports[`dashboard store golden fetchActionDistribution([]): no scope, answer 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -277,7 +317,7 @@ exports[`dashboard store golden fetchActionDistribution([]): no scope, no data 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -310,7 +350,7 @@ exports[`dashboard store golden fetchActionDistribution([]): no scope, rejected 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -343,7 +383,7 @@ exports[`dashboard store golden fetchActionDistribution([]): no scope, rejected 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -371,7 +411,7 @@ exports[`dashboard store golden fetchActionDistribution([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -417,7 +457,7 @@ exports[`dashboard store golden fetchActionDistribution([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -452,7 +492,7 @@ exports[`dashboard store golden fetchActionDistribution([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -487,7 +527,7 @@ exports[`dashboard store golden fetchActionDistribution([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -517,7 +557,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): no scope, answer 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -561,7 +601,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): no scope, no data 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -594,7 +634,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): no scope, rejected
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -627,7 +667,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): no scope, rejected
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -655,7 +695,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): register and schem
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -701,7 +741,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): register and schem
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -736,7 +776,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): register and schem
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -771,7 +811,7 @@ exports[`dashboard store golden fetchActionDistribution([6]): register and schem
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -801,33 +841,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -899,33 +919,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -945,19 +945,7 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected 1`] = 
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "Network",
     ],
   ],
@@ -967,33 +955,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -1013,19 +981,7 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected withou
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "",
     ],
   ],
@@ -1035,33 +991,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected withou
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -1086,43 +1022,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, answ
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1195,43 +1102,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, no d
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1252,19 +1130,7 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "Network",
     ],
   ],
@@ -1274,43 +1140,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1331,19 +1168,7 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "",
     ],
   ],
@@ -1353,43 +1178,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1406,6 +1202,982 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
 }
 `;
 
+exports[`dashboard store golden fetchAllPanels([]): no scope, answer 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "chartData": {
+      "auditTrailActions": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsByRegister": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySchema": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySize": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+    "statisticsData": {
+      "actionDistribution": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "auditTrailStats": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "mostActiveObjects": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): no scope, no data 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): no scope, rejected 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "Network",
+    ],
+  ],
+  "outcome": {
+    "threw": "Network",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): no scope, rejected without message 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "",
+    ],
+  ],
+  "outcome": {
+    "threw": "",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): register and schema, answer 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "chartData": {
+      "auditTrailActions": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsByRegister": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySchema": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySize": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+    "statisticsData": {
+      "actionDistribution": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "auditTrailStats": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "mostActiveObjects": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): register and schema, no data 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): register and schema, rejected 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "Network",
+    ],
+  ],
+  "outcome": {
+    "threw": "Network",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([]): register and schema, rejected without message 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "",
+    ],
+  ],
+  "outcome": {
+    "threw": "",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): no scope, answer 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "chartData": {
+      "auditTrailActions": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsByRegister": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySchema": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySize": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+    "statisticsData": {
+      "actionDistribution": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "auditTrailStats": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "mostActiveObjects": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): no scope, no data 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): no scope, rejected 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "Network",
+    ],
+  ],
+  "outcome": {
+    "threw": "Network",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): no scope, rejected without message 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "",
+    ],
+  ],
+  "outcome": {
+    "threw": "",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): register and schema, answer 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "chartData": {
+      "auditTrailActions": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsByRegister": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySchema": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "objectsBySize": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+    "statisticsData": {
+      "actionDistribution": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "auditTrailStats": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+      "mostActiveObjects": {
+        "points": [
+          1,
+          2,
+        ],
+        "registers": [
+          {
+            "title": "System Totals",
+          },
+        ],
+      },
+    },
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): register and schema, no data 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": undefined,
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): register and schema, rejected 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "Network",
+    ],
+  ],
+  "outcome": {
+    "threw": "Network",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden fetchAllPanels([6,5]): register and schema, rejected without message 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "",
+    ],
+  ],
+  "outcome": {
+    "threw": "",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 6,
+          "limit": 5,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+  ],
+  "state": {},
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
 exports[`dashboard store golden fetchAllStatistics([]): no scope, answer 1`] = `
 {
   "logged": [],
@@ -1415,7 +2187,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1424,7 +2196,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, answer 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1433,7 +2205,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, answer 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1498,7 +2270,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, no data 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1507,7 +2279,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, no data 1`] = 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1516,7 +2288,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, no data 1`] = 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1558,7 +2330,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, rejected 1`] =
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1567,7 +2339,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, rejected 1`] =
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1576,7 +2348,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, rejected 1`] =
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1618,7 +2390,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, rejected witho
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1627,7 +2399,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, rejected witho
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1636,7 +2408,7 @@ exports[`dashboard store golden fetchAllStatistics([]): no scope, rejected witho
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1665,7 +2437,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, ans
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1676,7 +2448,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, ans
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1687,7 +2459,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, ans
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1754,7 +2526,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, no 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1765,7 +2537,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, no 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1776,7 +2548,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, no 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1820,7 +2592,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, rej
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1831,7 +2603,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, rej
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1842,7 +2614,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, rej
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1886,7 +2658,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, rej
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -1897,7 +2669,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, rej
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 24,
@@ -1908,7 +2680,7 @@ exports[`dashboard store golden fetchAllStatistics([]): register and schema, rej
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -1939,7 +2711,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, answer 1`] 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -1948,7 +2720,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, answer 1`] 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -1957,7 +2729,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, answer 1`] 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2022,7 +2794,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, no data 1`]
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2031,7 +2803,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, no data 1`]
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2040,7 +2812,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, no data 1`]
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2082,7 +2854,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, rejected 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2091,7 +2863,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, rejected 1`
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2100,7 +2872,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, rejected 1`
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2142,7 +2914,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, rejected wi
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2151,7 +2923,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, rejected wi
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2160,7 +2932,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): no scope, rejected wi
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2189,7 +2961,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2200,7 +2972,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2211,7 +2983,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2278,7 +3050,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2289,7 +3061,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2300,7 +3072,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2344,7 +3116,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2355,7 +3127,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2366,7 +3138,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2410,7 +3182,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -2421,7 +3193,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution",
       {
         "params": {
           "hours": 6,
@@ -2432,7 +3204,7 @@ exports[`dashboard store golden fetchAllStatistics([6,5]): register and schema, 
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -2463,7 +3235,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): no scope, answer
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2510,7 +3282,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): no scope, no dat
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2545,7 +3317,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): no scope, reject
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2580,7 +3352,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): no scope, reject
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2610,7 +3382,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2659,7 +3431,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2696,7 +3468,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2733,7 +3505,7 @@ exports[`dashboard store golden fetchAuditTrailActionChart([]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -2765,7 +3537,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): no scope, answer 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -2809,7 +3581,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): no scope, no data
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -2842,7 +3614,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): no scope, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -2875,7 +3647,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): no scope, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -2903,7 +3675,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -2949,7 +3721,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -2984,7 +3756,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -3019,7 +3791,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 24,
@@ -3049,7 +3821,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): no scope, answer
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3093,7 +3865,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): no scope, no dat
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3126,7 +3898,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): no scope, reject
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3159,7 +3931,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): no scope, reject
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3187,7 +3959,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3233,7 +4005,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3268,7 +4040,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3303,7 +4075,7 @@ exports[`dashboard store golden fetchAuditTrailStatistics([6]): register and sch
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
+      "url:/apps/openregister/api/v1/dashboard/statistics/audit-trail",
       {
         "params": {
           "hours": 6,
@@ -3333,7 +4105,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): no scope, answer 1`]
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3378,7 +4150,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): no scope, no data 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3412,7 +4184,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): no scope, rejected 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3446,7 +4218,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): no scope, rejected w
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3475,7 +4247,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): register and schema,
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3522,7 +4294,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): register and schema,
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3558,7 +4330,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): register and schema,
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3594,7 +4366,7 @@ exports[`dashboard store golden fetchMostActiveObjects([]): register and schema,
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 24,
@@ -3625,7 +4397,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): no scope, answer 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3670,7 +4442,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): no scope, no data
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3704,7 +4476,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): no scope, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3738,7 +4510,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): no scope, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3767,7 +4539,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3814,7 +4586,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3850,7 +4622,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3886,7 +4658,7 @@ exports[`dashboard store golden fetchMostActiveObjects([5,6]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
+      "url:/apps/openregister/api/v1/dashboard/statistics/most-active-objects",
       {
         "params": {
           "hours": 6,
@@ -3917,7 +4689,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): no scope, answe
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {},
       },
@@ -3961,7 +4733,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): no scope, no da
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {},
       },
@@ -3993,7 +4765,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): no scope, rejec
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {},
       },
@@ -4025,7 +4797,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): no scope, rejec
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {},
       },
@@ -4052,7 +4824,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): register and sc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {
           "registerId": 7,
@@ -4099,7 +4871,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): register and sc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {
           "registerId": 7,
@@ -4134,7 +4906,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): register and sc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {
           "registerId": 7,
@@ -4169,7 +4941,7 @@ exports[`dashboard store golden fetchObjectsByRegisterChart([]): register and sc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
       {
         "params": {
           "registerId": 7,
@@ -4199,7 +4971,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): no scope, answer 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {},
       },
@@ -4243,7 +5015,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): no scope, no data
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {},
       },
@@ -4275,7 +5047,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): no scope, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {},
       },
@@ -4307,7 +5079,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): no scope, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {},
       },
@@ -4334,7 +5106,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {
           "registerId": 7,
@@ -4381,7 +5153,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {
           "registerId": 7,
@@ -4416,7 +5188,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {
           "registerId": 7,
@@ -4451,7 +5223,7 @@ exports[`dashboard store golden fetchObjectsBySchemaChart([]): register and sche
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
       {
         "params": {
           "registerId": 7,
@@ -4481,7 +5253,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): no scope, answer 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {},
       },
@@ -4525,7 +5297,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): no scope, no data 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {},
       },
@@ -4557,7 +5329,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): no scope, rejected 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {},
       },
@@ -4589,7 +5361,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): no scope, rejected 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {},
       },
@@ -4616,7 +5388,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {
           "registerId": 7,
@@ -4663,7 +5435,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {
           "registerId": 7,
@@ -4698,7 +5470,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {
           "registerId": 7,
@@ -4733,7 +5505,7 @@ exports[`dashboard store golden fetchObjectsBySizeChart([]): register and schema
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
+      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
       {
         "params": {
           "registerId": 7,
@@ -4767,7 +5539,16 @@ exports[`dashboard store golden fetchRegisters([]): no scope, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -4800,7 +5581,16 @@ exports[`dashboard store golden fetchRegisters([]): no scope, no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -4829,7 +5619,16 @@ exports[`dashboard store golden fetchRegisters([]): no scope, rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -4858,7 +5657,16 @@ exports[`dashboard store golden fetchRegisters([]): no scope, rejected without m
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -4886,7 +5694,18 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, answer 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
           "registerId": 7,
@@ -4922,7 +5741,18 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, no data
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
           "registerId": 7,
@@ -4954,7 +5784,18 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
           "registerId": 7,
@@ -4986,7 +5827,18 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, rejecte
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
           "registerId": 7,
@@ -5017,68 +5869,30 @@ exports[`dashboard store golden preload([]): no scope, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_schemas": "stats",
+        },
       },
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "hours": 24,
+          "limit": 10,
           "till": null,
         },
       },
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
-      {
-        "params": {
-          "hours": 24,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
-      {
-        "params": {
-          "hours": 24,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
-      {
-        "params": {
-          "hours": 24,
-          "limit": 10,
-        },
       },
     ],
   ],
@@ -5172,7 +5986,18 @@ exports[`dashboard store golden preload([]): no scope, answer 1`] = `
     },
   },
   "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
     "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
   },
 }
 `;
@@ -5191,7 +6016,28 @@ exports[`dashboard store golden preload([]): no scope, no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -5201,7 +6047,18 @@ exports[`dashboard store golden preload([]): no scope, no data 1`] = `
     "error": "Cannot read properties of null (reading 'registers')",
   },
   "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
     "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
   },
 }
 `;
@@ -5209,6 +6066,10 @@ exports[`dashboard store golden preload([]): no scope, no data 1`] = `
 exports[`dashboard store golden preload([]): no scope, rejected 1`] = `
 {
   "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "Network",
+    ],
     [
       "Error fetching registers:",
       "Network",
@@ -5220,7 +6081,28 @@ exports[`dashboard store golden preload([]): no scope, rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -5230,7 +6112,18 @@ exports[`dashboard store golden preload([]): no scope, rejected 1`] = `
     "error": "Network",
   },
   "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
     "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
   },
 }
 `;
@@ -5238,6 +6131,10 @@ exports[`dashboard store golden preload([]): no scope, rejected 1`] = `
 exports[`dashboard store golden preload([]): no scope, rejected without message 1`] = `
 {
   "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "",
+    ],
     [
       "Error fetching registers:",
       "",
@@ -5249,7 +6146,28 @@ exports[`dashboard store golden preload([]): no scope, rejected without message 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {},
       },
@@ -5259,7 +6177,18 @@ exports[`dashboard store golden preload([]): no scope, rejected without message 
     "error": "Failed to fetch registers",
   },
   "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
     "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
   },
 }
 `;
@@ -5277,9 +6206,10 @@ exports[`dashboard store golden preload([]): register and schema, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5287,10 +6217,12 @@ exports[`dashboard store golden preload([]): register and schema, answer 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "hours": 24,
+          "limit": 10,
           "registerId": 7,
           "schemaId": 9,
           "till": null,
@@ -5299,63 +6231,9 @@ exports[`dashboard store golden preload([]): register and schema, answer 1`] = `
     ],
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-register",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail",
-      {
-        "params": {
-          "hours": 24,
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
-      {
-        "params": {
-          "hours": 24,
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/dashboard/statistics/most-active-objects",
-      {
-        "params": {
-          "hours": 24,
-          "limit": 10,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5452,7 +6330,18 @@ exports[`dashboard store golden preload([]): register and schema, answer 1`] = `
     },
   },
   "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
     "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
   },
 }
 `;
@@ -5471,9 +6360,385 @@ exports[`dashboard store golden preload([]): register and schema, no data 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "error": "Cannot read properties of null (reading 'registers')",
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden preload([]): register and schema, rejected 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "Network",
+    ],
+    [
+      "Error fetching registers:",
+      "Network",
+    ],
+  ],
+  "outcome": {
+    "threw": "Network",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "error": "Network",
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden preload([]): register and schema, rejected without message 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard panels:",
+      "",
+    ],
+    [
+      "Error fetching registers:",
+      "",
+    ],
+  ],
+  "outcome": {
+    "threw": "",
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard/panels",
+      {
+        "params": {
+          "from": null,
+          "hours": 24,
+          "limit": 10,
+          "registerId": 7,
+          "schemaId": 9,
+          "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "error": "Failed to fetch registers",
+  },
+  "whileRunning": {
+    "chartLoading": {
+      "auditTrailActions": true,
+      "objectsByRegister": true,
+      "objectsBySchema": true,
+      "objectsBySize": true,
+    },
+    "loading": true,
+    "statisticsLoading": {
+      "actionDistribution": true,
+      "auditTrailStats": true,
+      "mostActiveObjects": true,
+    },
+  },
+}
+`;
+
+exports[`dashboard store golden preloadRegisters([]): no scope, answer 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": [
+      {
+        "title": "System Totals",
+      },
+    ],
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_totals": 1,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "totals": [
+      {
+        "title": "System Totals",
+      },
+    ],
+  },
+  "whileRunning": {
+    "loading": true,
+  },
+}
+`;
+
+exports[`dashboard store golden preloadRegisters([]): no scope, no data 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard totals:",
+      "Cannot read properties of null (reading 'registers')",
+    ],
+  ],
+  "outcome": {
+    "returned": [],
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_totals": 1,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "error": "Cannot read properties of null (reading 'registers')",
+  },
+  "whileRunning": {
+    "loading": true,
+  },
+}
+`;
+
+exports[`dashboard store golden preloadRegisters([]): no scope, rejected 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard totals:",
+      "Network",
+    ],
+  ],
+  "outcome": {
+    "returned": [],
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_totals": 1,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "error": "Network",
+  },
+  "whileRunning": {
+    "loading": true,
+  },
+}
+`;
+
+exports[`dashboard store golden preloadRegisters([]): no scope, rejected without message 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard totals:",
+      "",
+    ],
+  ],
+  "outcome": {
+    "returned": [],
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_totals": 1,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "error": "Failed to fetch dashboard totals",
+  },
+  "whileRunning": {
+    "loading": true,
+  },
+}
+`;
+
+exports[`dashboard store golden preloadRegisters([]): register and schema, answer 1`] = `
+{
+  "logged": [],
+  "outcome": {
+    "returned": [
+      {
+        "title": "System Totals",
+      },
+    ],
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_totals": 1,
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+  ],
+  "state": {
+    "totals": [
+      {
+        "title": "System Totals",
+      },
+    ],
+  },
+  "whileRunning": {
+    "loading": true,
+  },
+}
+`;
+
+exports[`dashboard store golden preloadRegisters([]): register and schema, no data 1`] = `
+{
+  "logged": [
+    [
+      "Error fetching dashboard totals:",
+      "Cannot read properties of null (reading 'registers')",
+    ],
+  ],
+  "outcome": {
+    "returned": [],
+  },
+  "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5489,23 +6754,24 @@ exports[`dashboard store golden preload([]): register and schema, no data 1`] = 
 }
 `;
 
-exports[`dashboard store golden preload([]): register and schema, rejected 1`] = `
+exports[`dashboard store golden preloadRegisters([]): register and schema, rejected 1`] = `
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "Network",
     ],
   ],
   "outcome": {
-    "threw": "Network",
+    "returned": [],
   },
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5521,23 +6787,24 @@ exports[`dashboard store golden preload([]): register and schema, rejected 1`] =
 }
 `;
 
-exports[`dashboard store golden preload([]): register and schema, rejected without message 1`] = `
+exports[`dashboard store golden preloadRegisters([]): register and schema, rejected without message 1`] = `
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "",
     ],
   ],
   "outcome": {
-    "threw": "",
+    "returned": [],
   },
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard",
+      "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5545,7 +6812,7 @@ exports[`dashboard store golden preload([]): register and schema, rejected witho
     ],
   ],
   "state": {
-    "error": "Failed to fetch registers",
+    "error": "Failed to fetch dashboard totals",
   },
   "whileRunning": {
     "loading": true,
@@ -5562,7 +6829,7 @@ exports[`dashboard store golden setDateRange(["2026-01-01","2026-02-01"]): no sc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": "2026-01-01",
@@ -5617,7 +6884,7 @@ exports[`dashboard store golden setDateRange(["2026-01-01","2026-02-01"]): no sc
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": "2026-01-01",
@@ -5656,7 +6923,7 @@ exports[`dashboard store golden setDateRange(["2026-01-01","2026-02-01"]): regis
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": "2026-01-01",
@@ -5713,7 +6980,7 @@ exports[`dashboard store golden setDateRange(["2026-01-01","2026-02-01"]): regis
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": "2026-01-01",
@@ -5754,7 +7021,7 @@ exports[`dashboard store golden setDateRange([]): no scope, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -5801,7 +7068,7 @@ exports[`dashboard store golden setDateRange([]): no scope, no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -5831,7 +7098,7 @@ exports[`dashboard store golden setDateRange([]): register and schema, answer 1`
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -5880,7 +7147,7 @@ exports[`dashboard store golden setDateRange([]): register and schema, no data 1
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
       {
         "params": {
           "from": null,
@@ -5937,6 +7204,7 @@ exports[`dashboard store golden skips a fetch that is already loading 1`] = `
       "auditTrailStats": true,
       "mostActiveObjects": true,
     },
+    "totals": [],
   },
 }
 `;
@@ -5974,6 +7242,7 @@ exports[`dashboard store golden starts from the initial state and resets to it 1
       "auditTrailStats": false,
       "mostActiveObjects": false,
     },
+    "totals": [],
   },
   "reset": {
     "chartData": {
@@ -6006,6 +7275,7 @@ exports[`dashboard store golden starts from the initial state and resets to it 1
       "auditTrailStats": false,
       "mostActiveObjects": false,
     },
+    "totals": [],
   },
 }
 `;

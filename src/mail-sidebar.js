@@ -10,21 +10,67 @@
  * @spec openspec/specs/mail-sidebar/spec.md
  */
 
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp } from 'vue'
-import MailSidebar from './mail-sidebar/MailSidebar.vue'
-import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
-import { registerLibraryTranslations } from './services/libraryTranslations.js'
+import { isMessageView } from './mail-sidebar/mailUrl.js'
 
-// Register nextcloud-vue's own catalogue before anything renders, so the
-// library's labels follow the reader's language on this page too.
-registerLibraryTranslations()
+/**
+ * Load the sidebar app: Vue, the translation functions, the component, the
+ * library translations and the integration registry bootstrap. This entry
+ * runs on every Mail page and imports nothing itself, so the app's code
+ * (several megabytes) is fetched only once a message is open: the panel and
+ * its button are hidden everywhere else.
+ *
+ * @return {Promise<{MailSidebar: object, createApp: (component: object) => object, t: (app: string, text: string, vars?: object) => string, n: (app: string, singular: string, plural: string, count: number, vars?: object) => string}>} What the mount needs.
+ *
+ * @spec openspec/specs/mail-sidebar/spec.md#requirement-webpack-entry-point-for-mail-sidebar-bundle
+ */
+async function loadSidebarApp() {
+	const [{ createApp }, l10n, { default: MailSidebar }, { ensureIntegrationRegistry }, { registerLibraryTranslations }] = await Promise.all([
+		import(/* webpackChunkName: "mail-sidebar-app" */ 'vue'),
+		import(/* webpackChunkName: "mail-sidebar-app" */ '@nextcloud/l10n'),
+		import(/* webpackChunkName: "mail-sidebar-app" */ './mail-sidebar/MailSidebar.vue'),
+		import(/* webpackChunkName: "mail-sidebar-app" */ './integrations/bootstrap.js'),
+		import(/* webpackChunkName: "mail-sidebar-app" */ './services/libraryTranslations.js'),
+	])
+	// The library's labels follow the reader's language, and any sub-component
+	// that uses useIntegrationRegistry() sees the populated singleton even when
+	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
+	registerLibraryTranslations()
+	ensureIntegrationRegistry()
+	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
+}
 
-// Bootstrap the integration registry on the mail-sidebar bundle so any
-// sub-component that uses useIntegrationRegistry() sees the populated
-// singleton even when the user lands directly on the Mail app.
-// Idempotent. See ADR-019.
-ensureIntegrationRegistry()
+// How often the entry looks for an open message: Mail navigates with
+// pushState, which fires no event (the sidebar's own observer polls the same way).
+const MESSAGE_POLL_INTERVAL = 500
+
+/**
+ * Call back once the page shows an open message: at once when it already
+ * does, otherwise on the first navigation to one.
+ *
+ * @param {() => void} callback Called once, with no arguments.
+ * @return {void}
+ *
+ * @spec openspec/specs/mail-sidebar/spec.md#requirement-webpack-entry-point-for-mail-sidebar-bundle
+ */
+function whenMessageOpens(callback) {
+	if (isMessageView(window.location)) {
+		callback()
+		return
+	}
+	let timer = null
+	const check = () => {
+		if (!isMessageView(window.location)) {
+			return
+		}
+		clearInterval(timer)
+		window.removeEventListener('hashchange', check)
+		window.removeEventListener('popstate', check)
+		callback()
+	}
+	window.addEventListener('hashchange', check)
+	window.addEventListener('popstate', check)
+	timer = setInterval(check, MESSAGE_POLL_INTERVAL)
+}
 
 const MOUNT_RETRY_INTERVAL = 1000
 const MOUNT_MAX_RETRIES = 30
@@ -73,7 +119,7 @@ function mountSidebar() {
 			return
 		}
 
-		return mountSidebarApp()
+		whenMessageOpens(mountSidebarApp)
 	}
 
 	tryMount()
@@ -83,19 +129,20 @@ function mountSidebar() {
  * Create the sidebar's host on document.body and mount the app into it; a
  * failed mount is logged.
  *
- * @return {object|undefined} The app, when it mounted.
+ * @return {Promise<object|undefined>} The app, when it mounted.
  */
-function mountSidebarApp() {
+async function mountSidebarApp() {
+	// Claim the host first, so a second tryMount() during the load sees it.
+	const host = document.createElement('div')
+	host.id = SIDEBAR_ROOT_ID
+	document.body.appendChild(host)
 	try {
+		const { MailSidebar, createApp, t, n } = await loadSidebarApp()
 		// Vue 2 allowed `$mount()` with no argument — it rendered off-DOM
 		// and exposed the result as `app.$el`, which the caller then
 		// appended. Vue 3's `mount()` REQUIRES a host element and returns
 		// the root component instance, not the element, so create the host
 		// ourselves, give it the id, attach it, and mount into it.
-		const host = document.createElement('div')
-		host.id = SIDEBAR_ROOT_ID
-		document.body.appendChild(host)
-
 		const app = createApp(MailSidebar)
 		// ⚠️ Vue 2's `Vue.mixin()` was GLOBAL, so main.js's single call
 		// reached every instance on the page. Vue 3's `app.mixin()` is
@@ -104,6 +151,7 @@ function mountSidebarApp() {
 		app.mount(host)
 		return app
 	} catch (err) {
+		host.remove()
 		console.error('[OpenRegister] Mail sidebar mount failed:', err)
 	}
 }

@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Calendar;
+namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
@@ -64,12 +64,32 @@ class RegisterCalendarProviderTest extends TestCase {
 			],
 		]);
 
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([$schema]);
 
 		$calendars = $this->provider->getCalendars('principals/users/admin');
 
 		$this->assertCount(1, $calendars);
 		$this->assertInstanceOf(RegisterCalendar::class, $calendars[0]);
+	}
+
+	public function testRepeatedListingsReadTheSavedViewsOncePerPrincipal(): void {
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([]);
+		$declared = $this->createMock(DeclaredDateCalendars::class);
+		$declared->expects($this->exactly(2))->method('viewCalendars')
+			->willReturnCallback(static fn (string $principalUri): array => []);
+		$provider = new RegisterCalendarProvider(
+			new RegisterCalendarSources(
+				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper),
+				$this->transformer,
+				$this->logger
+			),
+			$declared
+		);
+
+		$provider->getCalendars('principals/users/admin');
+		$provider->getCalendars('principals/users/admin', ['openregister-view-1']);
+		$provider->getCalendars('principals/users/admin');
+		$provider->getCalendars('principals/users/alice');
 	}
 
 	public function testGetCalendarsWithUriFilterReturnsOnlyMatchingCalendars(): void {
@@ -93,7 +113,7 @@ class RegisterCalendarProviderTest extends TestCase {
 			],
 		]);
 
-		$this->schemaMapper->method('findAll')->willReturn([$schema1, $schema2]);
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([$schema1, $schema2]);
 
 		$calendars = $this->provider->getCalendars(
 			'principals/users/admin',
@@ -108,7 +128,7 @@ class RegisterCalendarProviderTest extends TestCase {
 		$schema = new Schema();
 		// No configuration set, so getCalendarProviderConfig() returns null.
 
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([$schema]);
 
 		$calendars = $this->provider->getCalendars('principals/users/admin');
 
@@ -122,7 +142,7 @@ class RegisterCalendarProviderTest extends TestCase {
 	}
 
 	public function testGetCalendarsHandlesExceptionGracefully(): void {
-		$this->schemaMapper->method('findAll')
+		$this->schemaMapper->method('findAllWithConfigurationKey')
 			->willThrowException(new \RuntimeException('DB error'));
 
 		$this->logger->expects($this->once())
@@ -144,9 +164,10 @@ class RegisterCalendarProviderTest extends TestCase {
 			],
 		]);
 
-		// findAll should be called only once due to caching.
+		// The calendar-enabled schemas are read only once due to caching.
 		$this->schemaMapper->expects($this->once())
-			->method('findAll')
+			->method('findAllWithConfigurationKey')
+			->with('calendarProvider', false)
 			->willReturn([$schema]);
 
 		$this->provider->getCalendars('principals/users/admin');
@@ -154,7 +175,7 @@ class RegisterCalendarProviderTest extends TestCase {
 	}
 	public function testASchemaLoadFailureIsLoggedOnceAndRemembered(): void {
 		$failure = new \RuntimeException('DB error');
-		$this->schemaMapper->expects($this->once())->method('findAll')->willThrowException($failure);
+		$this->schemaMapper->expects($this->once())->method('findAllWithConfigurationKey')->willThrowException($failure);
 		$this->logger->expects($this->once())->method('warning')
 			->with('[RegisterCalendarProvider] Failed to load schemas: DB error', ['exception' => $failure]);
 
@@ -174,7 +195,7 @@ class RegisterCalendarProviderTest extends TestCase {
 			$schemas[] = $schema;
 		}
 
-		$this->schemaMapper->method('findAll')->willReturn($schemas);
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn($schemas);
 
 		$all = $this->provider->getCalendars('principals/users/admin');
 		$picked = $this->provider->getCalendars('principals/users/admin', ['openregister-schema-5', 'openregister-schema-4', 'nope']);

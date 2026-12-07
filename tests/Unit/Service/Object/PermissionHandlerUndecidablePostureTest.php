@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Service\Object
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 
 declare(strict_types=1);
@@ -42,11 +42,13 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
@@ -85,6 +87,12 @@ use Stringable;
 * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
 * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
 * @uses \OCA\OpenRegister\Service\SystemOperationContext
+* @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+* @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+* @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+* @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
+* @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class PermissionHandlerUndecidablePostureTest extends TestCase {
 
@@ -209,7 +217,7 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 	}//end schema()
 
 	private function asks(PermissionHandler $handler, Schema $schema, string $action): bool {
-		return $handler->hasPermission(schema: $schema, action: $action, userId: 'ana', objectOwner: 'bea', object: self::object());
+		return $handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: $action))->askedBy(userId: 'ana', objectOwner: 'bea')->about(object: self::object(), register: null));
 	}//end asks()
 
 	private static function object(): ObjectEntity {
@@ -239,9 +247,8 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 	 * @param array|null $authorization The schema's block.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider closedBlocks
 	 */
+	#[DataProvider('closedBlocks')]
 	public function testANonOpenSchemaRefusesWhenTheCascadeFails(?array $authorization): void {
 		$verdict = $this->asks($this->handler(), self::schema($authorization), 'read');
 

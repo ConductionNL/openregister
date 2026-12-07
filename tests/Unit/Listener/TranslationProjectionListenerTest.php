@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\TranslationProjectionJob;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -14,7 +14,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\TranslationProjectionListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
-use OCA\OpenRegister\Service\TranslationProjectionService;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TranslationProjectionInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -25,14 +25,14 @@ use PHPUnit\Framework\TestCase;
  * switch.
  */
 class TranslationProjectionListenerTest extends TestCase {
-	private TranslationProjectionService&MockObject $projection;
+	private TranslationProjectionInterface&MockObject $projection;
 	private SchemaMapper&MockObject $schemaMapper;
 	private TranslationHandler&MockObject $translationHandler;
 	private ListenerDeferralService&MockObject $deferral;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->projection = $this->createMock(TranslationProjectionService::class);
+		$this->projection = $this->createMock(TranslationProjectionInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->translationHandler = $this->createMock(TranslationHandler::class);
 		$this->deferral = $this->createMock(ListenerDeferralService::class);
@@ -135,5 +135,25 @@ class TranslationProjectionListenerTest extends TestCase {
 		$this->deferral->expects($this->never())->method('defer');
 
 		$this->makeListener()->handle(new ObjectCreatedEvent($object));
+	}
+
+	public function testASchemaLessObjectProjectsInlineWithoutASchemaLookup(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('obj-2');
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->projection->expects($this->once())->method('project')->with($object);
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new ObjectCreatedEvent($object));
+	}
+
+	public function testAnotherEventNeitherProjectsNorPurges(): void {
+		$this->projection->expects($this->never())->method('project');
+		$this->projection->expects($this->never())->method('purge');
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new \OCP\EventDispatcher\Event());
 	}
 }

@@ -68,6 +68,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
 class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 
@@ -177,6 +180,8 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 					return $groups;
 				}
 			);
+			// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+			$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 		}
 
 		$handler = new MagicRbacHandler(

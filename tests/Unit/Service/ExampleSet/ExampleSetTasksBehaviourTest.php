@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks;
+use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  */
 class ExampleSetTasksBehaviourTest extends TestCase {
 
@@ -60,6 +62,8 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 	 */
 	private TaskServiceInterface&MockObject $service;
 
+	private TaskCalendarProjector&MockObject $projector;
+
 	/**
 	 * Class under test.
 	 *
@@ -74,12 +78,14 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper  = $this->createMock(TaskMapper::class);
-		$this->service = $this->createMock(TaskServiceInterface::class);
-		$container     = $this->createMock(ContainerInterface::class);
+		$this->service   = $this->createMock(TaskServiceInterface::class);
+		$this->projector = $this->createMock(TaskCalendarProjector::class);
+		$container       = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[TaskMapper::class, $this->mapper],
 				[TaskServiceInterface::class, $this->service],
+				[\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class, $this->projector],
 			]
 		);
 		$this->tasks = new ExampleSetTasks($container);
@@ -342,7 +348,20 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 		$task = $this->task('u');
 		$this->mapper->method('findByUuid')->with('u')->willReturn($task);
 		$this->mapper->expects($this->once())->method('delete')->with($task)->willReturn($task);
+		$this->projector->expects($this->once())->method('remove')->with('u');
 		$this->assertSame('removed', $this->tasks->revert(['uuid' => 'u']));
+	}
+
+	/**
+	 * A task whose calendar copy cannot be removed is not deleted: a refresh would otherwise write a second copy.
+	 *
+	 * @return void
+	 */
+	public function testRevertKeepsATaskWhoseCalendarCopyStays(): void {
+		$this->mapper->method('findByUuid')->willReturn($this->task('u'));
+		$this->projector->method('remove')->willThrowException(new RuntimeException('calendar locked'));
+		$this->mapper->expects($this->never())->method('delete');
+		$this->assertSame('failed', $this->tasks->revert(['uuid' => 'u']));
 	}
 
 	/**

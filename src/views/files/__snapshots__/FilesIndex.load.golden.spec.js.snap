@@ -5,7 +5,7 @@ exports[`FilesIndex.loadFiles asks for the page with every filter 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/files",
+        "/gen/apps/openregister/api/v1/files",
         {
           "params": {
             "limit": 25,
@@ -59,7 +59,7 @@ exports[`FilesIndex.loadFiles asks for the page without filters 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/files",
+        "/gen/apps/openregister/api/v1/files",
         {
           "params": {
             "limit": 25,
@@ -107,7 +107,7 @@ exports[`FilesIndex.loadFiles handles a success without a count 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/files",
+        "/gen/apps/openregister/api/v1/files",
         {
           "params": {
             "limit": 25,
@@ -149,7 +149,7 @@ exports[`FilesIndex.loadFiles handles an unsuccessful answer 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/files",
+        "/gen/apps/openregister/api/v1/files",
         {
           "params": {
             "limit": 25,
@@ -186,7 +186,7 @@ exports[`FilesIndex.loadFiles shows and logs a failure 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/files",
+        "/gen/apps/openregister/api/v1/files",
         {
           "params": {
             "limit": 25,

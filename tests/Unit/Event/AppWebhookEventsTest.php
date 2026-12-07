@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\WebhooksControllerFactory;
@@ -46,6 +47,10 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(AppWebhookEvents::class)]
 #[UsesClass(WebhookEventListener::class)]
 #[UsesClass(WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
 class AppWebhookEventsTest extends TestCase {
 
 	/**
@@ -103,7 +108,7 @@ class AppWebhookEventsTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->once())
 			->method('addServiceListener')
-			->with(ThingSignedEvent::class, WebhookEventListener::class);
+			->with(ThingSignedEvent::class, AppEventWebhookListenerInterface::class);
 
 		$this->assertTrue($this->declareSigned($dispatcher));
 		$this->assertTrue($this->declareSigned($dispatcher));
@@ -231,7 +236,6 @@ class AppWebhookEventsTest extends TestCase {
 
 	public function testTheEventsEndpointAppendsDeclaredEventsToTheBuiltInOnes(): void {
 		$controller = WebhooksControllerFactory::create(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->createMock(WebhookMapper::class),
 			$this->createMock(WebhookLogMapper::class),

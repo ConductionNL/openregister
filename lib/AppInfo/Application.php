@@ -33,9 +33,14 @@ use OCA\OpenRegister\AppHost\ObservabilityRegistrar;
 use OCA\OpenRegister\BulkAction\BulkActionRegistrar;
 use OCA\OpenRegister\Capabilities\CapabilityRegistrar;
 use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
+use OCA\OpenRegister\Db\PlatformMapperRegistrar;
+use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
+use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
+use OCA\OpenRegister\Db\FilesMapperRegistrar;
+use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
+use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
@@ -50,10 +55,12 @@ use OCA\OpenRegister\Mcp\McpRegistrar;
 use OCA\OpenRegister\Search\SearchRegistrar;
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
 use OCA\OpenRegister\Service\ContractBindingsRegistrar;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
+use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
+use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Service\Outbound\OutboundClientFactory;
 use OCA\OpenRegister\Service\Rbac\RbacRegistrar;
 use OCA\OpenRegister\Service\ServiceBootstrap;
@@ -62,7 +69,6 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Federation\ICloudFederationProviderManager;
 use OCP\IAppConfig;
 use OCP\Security\IContentSecurityPolicyManager;
@@ -133,6 +139,10 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
+	 * runs before the container can inject; OCP\Server::get is the public accessor (see the inline note). WritePhase is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
@@ -143,6 +153,7 @@ class Application extends App implements IBootstrap {
 
 		FeatureToggleRegistrar::register(context: $context);
 		AppHostRegistrar::register(context: $context);
+		AppHostRegistrar::aliasOwnStoreController(context: $context);
 		ServiceBootstrap::register(context: $context);
 		SearchRegistrar::register(context: $context);
 		FilesRegistrar::register(context: $context);
@@ -178,18 +189,26 @@ class Application extends App implements IBootstrap {
 				return new OutboundClientFactory(
 					clientService: \OCP\Server::get(\OCP\Http\Client\IClientService::class),
 					proxy: $container->get(\OCA\OpenRegister\Service\Outbound\ProxySettingsInterface::class),
-					breakers: $container->get(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class),
+					breakers: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\OutboundBreakerInterface::class),
 				);
 			}
 		);
 
 		FlowRegistrar::register(context: $context);
 		RbacRegistrar::register(context: $context);
-		ServiceBootstrap::registerGdpr(context: $context);
 
 		// The contracts other components type-hint, bound to their services.
 		ContractBindingsRegistrar::register(context: $context);
+		PlatformServiceRegistrar::register(context: $context);
+		NotificationsServiceRegistrar::register(context: $context);
+		ComplianceServiceRegistrar::register(context: $context);
 		DbRegistrar::register(context: $context);
+		PlatformMapperRegistrar::register(context: $context);
+		ConfigurationMapperRegistrar::register(context: $context);
+		ComplianceMapperRegistrar::register(context: $context);
+		FilesMapperRegistrar::register(context: $context);
+		IntegrationsMapperRegistrar::register(context: $context);
+		ProcessesMapperRegistrar::register(context: $context);
 
 		MiddlewareRegistrar::register(context: $context);
 		MapperRegistrar::register(context: $context);
@@ -228,35 +247,32 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 2 *Registrar / *Bootstrap classes are stateless boot-time registration steps.
+	 * AppDeclaredVerbs holds the process-wide verb catalogue source set at boot. WritePhase is a stateless helper over its arguments; there
+	 * is nothing to inject.
 	 */
 	public function boot(IBootContext $context): void {
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.in');
-		// Dispatch the deep link registration event so consuming apps
-		// (Procest, Pipelinq, etc.) can register their URL patterns.
-		// DeepLinkRegistryService uses ContainerInterface for lazy mapper
-		// resolution, so no circular DI issues during registration.
+		// The deep link registry asks the apps for their links on its first
+		// read, not here: boot() runs on every Nextcloud request.
 		$server = $context->getServerContainer();
-		$dispatcher = $server->get(IEventDispatcher::class);
-		// Through the registry, so a later read in the same process does not
-		// ask a second time.
-		$registry = $server->get(DeepLinkRegistryService::class);
-		$registry->requestRegistrations(dispatcher: $dispatcher);
 
-		// Register the built-in IntegrationProvider implementations
-		// with the IntegrationRegistry. The 5 wrap existing services
-		// (FileService / NoteService / TaskService / system tag manager /
-		// AuditTrailMapper) and surface them through the unified
-		// registry contract. Each provider is constructed lazily — the
-		// registry never touches a provider's wrapped service unless a
-		// caller actually invokes that provider's CRUD path.
+		// Install the loaders for the built-in IntegrationProvider
+		// implementations and the leaf providers. Both run on the
+		// registry's first read, so a request that never reads it
+		// constructs none of them.
 		IntegrationRegistrar::boot(server: $server);
 		IntegrationRegistrar::bootLeafRegistry(server: $server);
 		ObjectSourceRegistrar::boot(server: $server);
+		// The external-register provider (Integrations) follows the built-in object sources.
+		IntegrationRegistrar::bootObjectSources(server: $server);
 		// Any object whose schema opts in may join a collaboration collection
 		// (platform-collaboration-resources, REQ-PCR-001).
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		$this->bootFederation(server: $server);
+		RbacRegistrar::bootDeclaredVerbs(server: $server);
 
 		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
 		// component can render submitter faces alongside the issues
@@ -267,6 +283,8 @@ class Application extends App implements IBootstrap {
 		// the host here lifts the block instance-wide for any app that
 		// proxies GitHub issues through OpenRegister.
 		$this->relaxCspForGithubAvatars(server: $server);
+		// The records map draws PDOK and OpenStreetMap tiles (geometry-on-a-map).
+		$this->relaxCspForMapTiles(server: $server);
 
 		// Allow registering the Web Push Service Worker (openregister-web-push-engine).
 		// Nextcloud's default CSP uses a nonce-based script-src, which a Service
@@ -300,6 +318,30 @@ class Application extends App implements IBootstrap {
 			// avatars). Stay silent rather than fail the boot.
 		}
 	}//end relaxCspForGithubAvatars()
+
+	/**
+	 * Allow the base map tiles the records map and the geometry editor draw:
+	 * `img-src` for PDOK (the Dutch government base maps) and OpenStreetMap,
+	 * pushed onto Nextcloud's default Content-Security-Policy like the
+	 * avatars above. Additive and idempotent.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 */
+	private function relaxCspForMapTiles($server): void {
+		try {
+			$cspManager = $server->get(IContentSecurityPolicyManager::class);
+			$policy = new ContentSecurityPolicy();
+			$policy->addAllowedImageDomain('https://service.pdok.nl');
+			$policy->addAllowedImageDomain('https://tile.openstreetmap.org');
+			$cspManager->addDefaultPolicy($policy);
+		} catch (\Throwable $e) {
+			// CSP manager unavailable (rare). The map still lists the records.
+		}
+	}//end relaxCspForMapTiles()
 
 	/**
 	 * Allow the same-origin Web Push Service Worker to register by adding

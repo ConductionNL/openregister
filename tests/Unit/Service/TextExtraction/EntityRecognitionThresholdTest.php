@@ -58,8 +58,14 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
- * @uses   \OCA\OpenRegister\Service\Anonymisation\CapacityPolicy
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Files\Db\EntityMention
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  */
 class EntityRecognitionThresholdTest extends TestCase {
 
@@ -131,7 +137,7 @@ class EntityRecognitionThresholdTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->createMock(SettingsService::class),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
 			fileSettings: $settings
@@ -144,14 +150,12 @@ class EntityRecognitionThresholdTest extends TestCase {
 	 * @return Chunk
 	 */
 	private function chunk(): Chunk {
-		$chunk = $this->getMockBuilder(Chunk::class)
-			->addMethods(['getId', 'getSourceType', 'getSourceId', 'getTextContent', 'getChunkIndex'])
-			->getMock();
-		$chunk->method('getId')->willReturn(1);
-		$chunk->method('getSourceType')->willReturn('file');
-		$chunk->method('getSourceId')->willReturn(7);
-		$chunk->method('getTextContent')->willReturn('Mail jan@example.nl or call +31612345678.');
-		$chunk->method('getChunkIndex')->willReturn(0);
+		$chunk = new Chunk();
+		$chunk->setId(1);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(7);
+		$chunk->setTextContent('Mail jan@example.nl or call +31612345678.');
+		$chunk->setChunkIndex(0);
 
 		return $chunk;
 	}//end chunk()

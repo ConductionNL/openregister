@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
@@ -61,12 +62,12 @@ final class C03EdepotInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		ConnectionReporter::class => [ConnectionReporterInterface::class, ContractBindings::class],
-		EdepotTransferService::class => [EdepotTransferServiceInterface::class, ContractBindings::class],
-		OpenConnectorTransport::class => [OpenConnectorTransportInterface::class, ContractBindings::class],
-		RestApiTransport::class => [RestApiTransportInterface::class, ContractBindings::class],
-		SftpTransport::class => [SftpTransportInterface::class, ContractBindings::class],
-		TransferListService::class => [TransferListServiceInterface::class, ContractBindings::class],
-		TransferRecordService::class => [TransferRecordServiceInterface::class, ContractBindings::class],
+		EdepotTransferService::class => [EdepotTransferServiceInterface::class, ComplianceServiceBindings::class],
+		OpenConnectorTransport::class => [OpenConnectorTransportInterface::class, ComplianceServiceBindings::class],
+		RestApiTransport::class => [RestApiTransportInterface::class, ComplianceServiceBindings::class],
+		SftpTransport::class => [SftpTransportInterface::class, ComplianceServiceBindings::class],
+		TransferListService::class => [TransferListServiceInterface::class, ComplianceServiceBindings::class],
+		TransferRecordService::class => [TransferRecordServiceInterface::class, ComplianceServiceBindings::class],
 	];
 
 	/**
@@ -105,9 +106,9 @@ final class C03EdepotInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -121,8 +122,8 @@ final class C03EdepotInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -141,7 +142,7 @@ final class C03EdepotInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

@@ -138,7 +138,7 @@ export default {
 			}
 			const self = this.row?.['@self'] || {}
 			const url = generateUrl(
-				`/apps/openregister/api/objects/${self.register}/${self.schema}/${self.id ?? this.row.id}`,
+				`/apps/openregister/api/v1/objects/${self.register}/${self.schema}/${self.id ?? this.row.id}`,
 			)
 			this.saving = true
 			try {

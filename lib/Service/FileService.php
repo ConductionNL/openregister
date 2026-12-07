@@ -52,6 +52,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -92,7 +93,7 @@ use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
-use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCA\OpenRegister\Support\ContentDisposition;
@@ -125,7 +126,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyFields)            File service orchestrates many handler classes
  * @SuppressWarnings(PHPMD.LongVariable)             Handler properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
@@ -158,9 +159,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	/**
 	 * Builds share links for the host the visitor used
 	 *
-	 * @var ShareUrlBuilderInterface
+	 * @var ShareLinkUrlInterface
 	 */
-	private ShareUrlBuilderInterface $shareUrls;
+	private ShareLinkUrlInterface $shareUrls;
 
 
 	/**
@@ -248,6 +249,13 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	private DocumentProcessingHandlerInterface $documentProcessingHandler;
 
 	/**
+	 * Refuses anonymised output a person has not checked (REQ-RRS-002).
+	 *
+	 * @var RedactionReviewGate|null
+	 */
+	private ?RedactionReviewGate $reviewGate = null;
+
+	/**
 	 * File publishing handler (Single Responsibility: File publishing and ZIP archiving)
 	 *
 	 * @var FilePublishingHandler
@@ -309,33 +317,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	private array $folderAccessRevalidationCache = [];
 
 	/**
-	 * Application group name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_GROUP = 'openregister';
-
-	/**
-	 * Application user name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_USER = 'OpenRegister';
-
-	/**
-	 * File tag type identifier.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const FILE_TAG_TYPE = 'files';
-
-	/**
 	 * The handlers, by property name, that get this service through setFileService() as
 	 * it is constructed, in order.
 	 *
@@ -364,35 +345,26 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 		FileContentHandlers $content,
 		FileLifecycleHandlers $lifecycle,
 	) {
-		$this->logger = $platform->logger;
-		$this->logger->debug(
-			message: '[FileService] FileService constructor started.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		// REMOVED: registerMapper assignment (unused, caused circular dependency).
 		$this->adoptPlatform(platform: $platform);
 		$this->adoptStorage(storage: $storage);
 		$this->adoptContent(content: $content);
 		$this->adoptLifecycle(lifecycle: $lifecycle);
 		$this->attachServiceToHandlers();
-
-		$this->logger->debug(
-			message: '[FileService] FileService constructor completed.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
 	}//end __construct()
 
 	/**
-	 * Take the root folder, share link builder and user session off the platform bundle.
+	 * Take the logger, root folder, share link builder and user session off the platform bundle.
 	 *
 	 * @param FileServicePlatform $platform The platform bundle
 	 *
 	 * @return void
 	 */
 	private function adoptPlatform(FileServicePlatform $platform): void {
+		$this->logger = $platform->logger;
 		$this->rootFolder = $platform->rootFolder;
 		$this->shareUrls = $platform->shareUrls;
 		$this->userSession = $platform->userSession;
+		$this->reviewGate = $platform->reviewGate;
 	}//end adoptPlatform()
 
 	/**
@@ -693,34 +665,23 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
-	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly = false): array {
+	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array {
+		$folder = null;
 		if ($entity instanceof Register) {
 			$folder = $this->getRegisterFolderById(register: $entity);
 
 			if ($folder === null) {
 				throw new Exception('Cannot access folder for entity ' . $entity->getId());
 			}
-		} else {
-			// Read/list path for an object. Objects that have never had a files
-			// folder created (null/legacy/empty folder property), whose bound
-			// folder node no longer resolves, or whose folder is not accessible
-			// to the current caller simply have no files to list. Resolving the
-			// folder must not fail the whole request: degrade to an empty list
-			// (HTTP 200) instead of surfacing a 500. See ObjectFilesController::index.
-			try {
-				$folder = $this->getObjectFolder(objectEntity: $entity);
-			} catch (\Throwable $e) {
-				$this->logger->info(
-					message: '[FileService] No accessible files folder for object ' . $entity->getId() . '; returning empty list: ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-				return [];
-			}
+		}
 
-			if ($folder === null) {
-				return [];
-			}
-		}//end if
+		if ($entity instanceof ObjectEntity) {
+			$folder = $this->listableObjectFolder(objectEntity: $entity);
+		}
+
+		if ($folder === null) {
+			return [];
+		}
 
 		$files = $folder->getDirectoryListing();
 
@@ -736,6 +697,32 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		return array_values($files);
 	}//end getFilesForEntity()
+
+	/**
+	 * The files folder of an object for listing, or null when it has none to list.
+	 *
+	 * Objects that have never had a files folder created (null/legacy/empty
+	 * folder property), whose bound folder node no longer resolves, or whose
+	 * folder is not accessible to the current caller simply have no files to
+	 * list. Resolving the folder must not fail the whole request: the caller
+	 * degrades to an empty list (HTTP 200) instead of surfacing a 500. See
+	 * ObjectFilesController::index.
+	 *
+	 * @param ObjectEntity $objectEntity The object whose files are listed.
+	 *
+	 * @return Folder|null The folder, or null when there is nothing to list.
+	 */
+	private function listableObjectFolder(ObjectEntity $objectEntity): ?Folder {
+		try {
+			return $this->getObjectFolder(objectEntity: $objectEntity);
+		} catch (\Throwable $e) {
+			$this->logger->info(
+				message: '[FileService] No accessible files folder for object ' . $objectEntity->getId() . '; returning empty list: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end listableObjectFolder()
 
 	/**
 	 * Get a register folder by its stored ID.
@@ -1816,10 +1803,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @param array|null                       $entities          The detected entities.
 	 *
 	 * @throws Exception If anonymization fails.
+	 * @throws \OCA\OpenRegister\Exception\ReviewRequiredException When review is required and the file was not checked.
 	 *
 	 * @return Node The anonymized file node.
 	 *
-	 * @spec exclude Delegation to DocumentProcessingHandler::anonymize; no facade-owned logic.
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function anonymizeDocument(
 		Node $node,
@@ -1842,15 +1830,39 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 			$anonymization = new DocumentAnonymization(entities: $entities, scope: $scope, fileKey: $fileKey, preserveStructure: $preserveStructure);
 		}
 
+		// NOTHING IS WRITTEN UNTIL A PERSON HAS CHECKED IT, whoever calls:
+		// the endpoint, another app or a batch path (REQ-RRS-002).
+		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId(), fourEyes: $anonymization->fourEyes);
+
+		$profile = $anonymization->profile;
 		$options = new DocumentAnonymisationOptions(
 			scope: $anonymization->scope,
 			fileKey: $anonymization->fileKey,
-			preserveStructure: $anonymization->preserveStructure
+			preserveStructure: $anonymization->preserveStructure,
+			profile: $profile,
+			maskForms: self::profileMaskForms(profile: $profile)
 		);
 		return $this->documentProcessingHandler->anonymize(
 			request: new DocumentAnonymisationRequest(node: $node, entities: $anonymization->entities, options: $options)
 		);
 	}//end anonymizeDocument()
+
+	/**
+	 * The mask forms a `mask` profile sets (`IBAN: last4`); null leaves the instance's own.
+	 *
+	 * @param array<string, mixed>|null $profile The redaction profile the run is under.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private static function profileMaskForms(?array $profile): ?array {
+		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {
+			return null;
+		}
+
+		return $profile['maskForms'];
+	}//end profileMaskForms()
 
 	/**
 	 * Residual entities from the most recent anonymizeDocument() call.
@@ -1881,6 +1893,18 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	public function getLastStructurePreservation(): ?StructurePreservation {
 		return $this->documentProcessingHandler->getLastStructurePreservation();
 	}//end getLastStructurePreservation()
+
+	/**
+	 * The irreversibility verdict of the copy the most recent anonymizeDocument() call wrote.
+	 *
+	 * @return array<string, mixed>|null Verdict, mayBePublished, outputMode, routesChecked and
+	 *                                   findings (route and count), or null when no copy was verified.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	public function getLastVerification(): ?array {
+		return $this->documentProcessingHandler->getLastVerification();
+	}//end getLastVerification()
 
 	/**
 	 * Per-entity placeholder map from the most recent anonymizeDocument() call.

@@ -9,6 +9,7 @@ This directory contains Nextcloud External Applications (ExApps) that run as sid
 | **n8n** | Workflow automation with 400+ integrations | 5678 |
 | **ollama** | Local LLM inference (Llama, Mistral, etc.) | 11434 |
 | **open-webui** | Chat interface for Ollama/OpenAI APIs | 8080 |
+| **flow-code-runner** | Runs the JavaScript of OpenRegister flow code steps in an isolate (see its README) | 23000 |
 
 ## Quick Start (Docker Compose)
 

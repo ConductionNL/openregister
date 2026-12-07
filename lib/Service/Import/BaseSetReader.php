@@ -44,14 +44,22 @@ class BaseSetReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param BaserowBaseReader $baserow The Baserow reader.
+	 * @param BaserowBaseReader       $baserow  The Baserow reader.
+	 * @param AirtableBaseReader|null $airtable The Airtable reader.
+	 * @param NocoDbBaseReader|null   $nocodb   The NocoDB reader.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
-	public function __construct(BaserowBaseReader $baserow) {
-		$this->readers = self::byFormat(readers: [$baserow]);
+	public function __construct(
+		BaserowBaseReader $baserow,
+		?AirtableBaseReader $airtable=null,
+		?NocoDbBaseReader $nocodb=null,
+	) {
+		$this->readers = self::byFormat(
+			readers: [$baserow, ($airtable ?? new AirtableBaseReader()), ($nocodb ?? new NocoDbBaseReader())]
+		);
 	}//end __construct()
 
 	/**

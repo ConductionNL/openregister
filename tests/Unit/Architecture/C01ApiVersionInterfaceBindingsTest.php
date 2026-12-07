@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiContractService;
 use OCA\OpenRegister\Service\ApiVersion\ApiContractServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -55,10 +55,10 @@ final class C01ApiVersionInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		ApiCallRecordMapper::class => [ApiCallRecordMapperInterface::class, DbRegistrar::class],
-		ApiCapabilitiesService::class => [ApiCapabilitiesServiceInterface::class, ContractBindings::class],
-		ApiContractService::class => [ApiContractServiceInterface::class, ContractBindings::class],
-		ApiVersionCatalogue::class => [ApiVersionCatalogueInterface::class, ContractBindings::class],
+		ApiCallRecordMapper::class => [ApiCallRecordMapperInterface::class, IntegrationsMapperRegistrar::class],
+		ApiCapabilitiesService::class => [ApiCapabilitiesServiceInterface::class, CoreServiceBindings::class],
+		ApiContractService::class => [ApiContractServiceInterface::class, CoreServiceBindings::class],
+		ApiVersionCatalogue::class => [ApiVersionCatalogueInterface::class, CoreServiceBindings::class],
 	];
 
 	/**
@@ -92,9 +92,9 @@ final class C01ApiVersionInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -108,8 +108,8 @@ final class C01ApiVersionInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -128,7 +128,7 @@ final class C01ApiVersionInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

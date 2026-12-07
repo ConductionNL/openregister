@@ -22,10 +22,10 @@
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\LinkedEntityControllerServices;
 use OCA\OpenRegister\Controller\Support\LinkRemoval;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\EntityLink;
 use OCA\OpenRegister\Service\LinkedEntityServiceInterface;
 use OCP\AppFramework\Controller;
@@ -80,6 +80,12 @@ class LinkedEntityController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * The collaborators; its ownMail answers the reverse lookup of a caller who is not an administrator
+	 * @var LinkedEntityControllerServices
+	 */
+	private readonly LinkedEntityControllerServices $services;
+
+	/**
 	 * Constructor for LinkedEntityController.
 	 *
 	 * @param IRequest $request The request object
@@ -89,11 +95,12 @@ class LinkedEntityController extends Controller {
 		IRequest $request,
 		LinkedEntityControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->linkedEntityService = $services->linkedEntityService;
 		$this->logger = $services->session->logger;
 		$this->userSession = $services->session->userSession;
 		$this->groupManager = $services->session->groupManager;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -324,16 +331,27 @@ class LinkedEntityController extends Controller {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-reverse-lookup-across-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function reverseLookup(string $type, string $entityId): JSONResponse {
-		// SEC-CTRL: admin-only — LinkedEntityService::reverseLookup scans magic
-		// tables with RBAC + multitenancy intentionally disabled (cross-tenant;
-		// TODO #1273). Until per-tenant scoping lands, restrict to admins so an
-		// arbitrary user cannot enumerate cross-tenant object links by entity id.
+		// SEC-CTRL: LinkedEntityService::reverseLookup scans magic tables with RBAC
+		// and multitenancy off. An admin gets the scan as is; anybody else only
+		// for mail in their own Mail account, and only the objects they may read.
+		// A mail named by its RFC Message-ID answers, for everybody, only the
+		// objects the caller may read.
+		$messageId = $this->services->byMessageId->messageIdOf(type: $type, entityId: $entityId);
+		if ($messageId !== null) {
+			return $this->services->byMessageId->answer(messageId: $messageId);
+		}
+
 		if ($this->isCurrentUserAdmin() === false) {
-			return $this->adminRequired();
+			if ($this->services->ownMail->handles(type: $type) === false) {
+				return $this->adminRequired();
+			}
+
+			return $this->services->ownMail->answer(type: $type, entityId: $entityId);
 		}
 
 		try {

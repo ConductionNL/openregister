@@ -20,12 +20,14 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Anonymisation;
+
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 
 /**
  * The officials list first, then role words in the person's own sentence.
@@ -33,7 +35,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
  * A suggestion only: a person confirms it before it counts, and an unconfirmed
  * one is anonymised (REQ-DKP-002).
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 class CapacitySuggester {
 
@@ -76,7 +78,7 @@ class CapacitySuggester {
 	 *
 	 * @return array{capacity: string, capacitySource: string, decision: string, ground: string|null}
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/specs
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
 	 */
 	public function suggest(string $name, string $context, array $officials, CapacityPolicy $policy): array {
 		[$capacity, $source] = (self::fromOfficials(name: $name, officials: $officials)

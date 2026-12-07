@@ -232,13 +232,13 @@ afterEach(() => {
 describe('EditOrganisation markup', () => {
 	it('renders the empty create form', async () => {
 		const html = domOf(await mountFor(null))
-		expect(html).toContain('Create Organisation')
+		expect(html).toContain('Create organisation')
 		expect(html).toMatchSnapshot()
 	})
 
 	it('renders a stored organisation', async () => {
 		const html = domOf(await mountFor(STORED))
-		expect(html).toContain('Edit Organisation')
+		expect(html).toContain('Edit organisation')
 		expect(html).toMatchSnapshot()
 	})
 
@@ -371,6 +371,23 @@ describe('EditOrganisation special rights', () => {
 			llm_use: ['admin', 'staff'],
 		})
 		expect(wrapper.vm.selectedSpecialRights.llm_use).toEqual(GROUPS)
+	})
+
+	/**
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	it('keeps a grant_manage entry narrowed to a register when the picked groups change', async () => {
+		const narrowed = { group: 'records-service', register: 'records', schemas: ['private-note'] }
+		const wrapper = await mountFor({ ...STORED, authorization: { ...(STORED.authorization || {}), grant_manage: ['admin', narrowed] } })
+
+		expect(wrapper.vm.selectedSpecialRights.grant_manage.map((group) => group.id)).toEqual(['admin'])
+		expect(wrapper.vm.narrowedSpecialRights.grant_manage).toEqual([narrowed])
+
+		wrapper
+			.findComponent({ name: 'SpecialRightsTable' })
+			.vm.$emit('update', { right: 'grant_manage', groups: [GROUPS[1]] })
+
+		expect(wrapper.vm.organisationItem.authorization.grant_manage).toEqual([narrowed, 'staff'])
 	})
 
 	it('passes each select of the table on to its right', async () => {

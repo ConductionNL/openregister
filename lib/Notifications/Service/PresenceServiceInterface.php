@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 use OCA\OpenRegister\Notifications\Db\ObjectPresence;
 
 /**
@@ -35,7 +36,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @var int
 	 */
-	public const BEAT_SECONDS = 30;
+	public const BEAT_SECONDS = ObjectPresenceInterface::BEAT_SECONDS;
 
 	/**
 	 * Say that a reader is still looking at an object.
@@ -44,7 +45,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @return array{arrived: bool, presence: ObjectPresence|null} Whether this was an ARRIVAL.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function heartbeat(PresenceBeat $beat): array;
 
@@ -56,7 +57,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @return boolean True when they were present and are now not.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function depart(string $userId, string $objectUuid): bool;
 
@@ -67,7 +68,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers, oldest arrival first.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function present(PresenceLookup $lookup): array;
 }//end interface

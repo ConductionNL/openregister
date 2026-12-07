@@ -34,8 +34,7 @@ use stdClass;
  * Implemented by \OCA\OpenRegister\Db\Schema. The column accessors are
  * served by Nextcloud's Entity::__call, so they are listed as tags here.
  * hydrate() and validateProperties() stay on the entity (they take a
- * Service validator), and so does getManagedByConfiguration() (it returns a
- * Db\Configuration): a Kernel contract names no Service or Db class.
+ * Service validator): a Kernel contract names no Service or Db class.
  *
  * @method int getId()
  * @method string|null getUuid()
@@ -71,6 +70,10 @@ use stdClass;
  * @method void setApplication(?string $application)
  * @method string|null getOrganisation()
  * @method void setOrganisation(?string $organisation)
+ * @method string|null getClassification()
+ * @method void setClassification(?string $classification)
+ * @method array|null getCatalogue()
+ * @method void setCatalogue(?array $catalogue)
  * @method array|null getAuthorization()
  * @method void setAuthorization(?array $authorization)
  * @method array|null getSharedWith()
@@ -95,6 +98,8 @@ use stdClass;
  * @method void setDeck(?array $deck)
  * @method array|null getDraft()
  * @method void setDraft(?array $draft)
+ * @method array|null getFormerSlugs()
+ * @method void setFormerSlugs(?array $formerSlugs)
  */
 interface SchemaInterface extends JsonSerializable {
 
@@ -264,6 +269,9 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return true True if the authorization structure is valid
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
+	 *
+	 * @deprecated Ask the Core `Db\Schema\AuthorizationRulesValidator` instead; every openregister caller does.
+	 *             Kept until no app calls it, then removed in a separate change.
 	 */
 	public function validateAuthorization(): bool;
 
@@ -384,6 +392,9 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return array<int, string> The constraint names, in declaration order.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
+	 *
+	 * @deprecated Ask the Core `UniqueConstraintEvaluator::upsertKeys()` instead; every openregister caller does.
+	 *             Kept until no app calls it, then removed in a separate change.
 	 */
 	public function getUpsertKeys(): array;
 
@@ -426,6 +437,15 @@ interface SchemaInterface extends JsonSerializable {
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	public function getObjectSource(): ?array;
+
+	/**
+	 * The schema's preview URL template, when it declares one.
+	 *
+	 * @return string|null The template, or null when the schema declares none.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	public function getPreviewUrl(): ?string;
 
 	/**
 	 * Get the lens declarations from the schema configuration.
@@ -540,7 +560,10 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 *
+	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `linkRoles` instead; every openregister caller does.
+	 *             Kept until no app calls it, then removed in a separate change.
 	 */
 	public function getLinkRoles(): array;
 
@@ -554,6 +577,9 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return array<int, array{key: string, label: string, description?: string, roles?: array<int, string>}> The vocabulary.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 *
+	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `partyKinds` instead; every openregister caller does.
+	 *             Kept until no app calls it, then removed in a separate change.
 	 */
 	public function getPartyKinds(): array;
 
@@ -588,7 +614,7 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public function isFederatable(): bool;
 
@@ -677,7 +703,7 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return bool True when the schema declares `x-openregister-archive` with
 	 *              `enabled: true`.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isArchivingEnabled(): bool;
 
@@ -689,7 +715,7 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return bool True when the schema declares `x-openregister-preserve` with `enabled: true`.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function isPreservationEnabled(): bool;
 

@@ -111,10 +111,10 @@ final class K21InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract, string $registrar, string $component): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound in ' . $registrar);
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound in ' . $registrar);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -136,7 +136,7 @@ final class K21InterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: $class . ' is named only inside lib/' . $component);
+		$this->assertSame([], $naming, $class . ' is named only inside lib/' . $component);
 	}//end testNoFileOutsideTheComponentNamesTheClass()
 
 	/**

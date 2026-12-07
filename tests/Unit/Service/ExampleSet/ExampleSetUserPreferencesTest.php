@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 
 /**
@@ -112,6 +113,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 	private const KEY = 'pref_walkthrough_completed_version';
@@ -144,7 +147,7 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 			['user' => '{{account:background.uid}}', 'app' => 'alpha', 'key' => self::KEY, 'value' => '1.2.0'],
 		]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame('1.2.0', $this->userValues['esra.demir']['alpha'][self::KEY]);
@@ -154,7 +157,7 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 			$report['userPreferences']
 		);
 
-		$again = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->assertTrue($again['ok']);
 		$this->assertSame(['kept', 'kept'], array_values($again['userPreferences']), 'a second install writes nothing');
 
@@ -177,7 +180,7 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 			['user' => '{{cast:sanne.uid}}', 'key' => self::KEY, 'value' => '1.2.0'],
 			['user' => '{{cast:esra.uid}}', 'key' => self::KEY, 'value' => '1.2.0'],
 		]);
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), adopt: ['sanne.devries', 'esra.demir'], today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), adopt: ['sanne.devries', 'esra.demir'], today: $this->today()));
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame('1.2.0', $this->userValues['sanne.devries']['alpha'][self::KEY]);
 
@@ -206,20 +209,20 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 			['user' => '{{cast:esra.uid}}', 'key' => 'api_token', 'value' => 'abc'],
 		]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$where  = 'alpha/lib/Settings/example-sets/demo.json: user preference ';
 		$admins = 'account "admin" is one of Nextcloud\'s administrators and not in the set\'s cast; an example set never changes their preferences';
 		$this->assertSame(
-			expected: [
+			[
 				$where.'"'.self::KEY.'": account "someone" is not one the set creates or adopts',
 				$where.'"'.self::KEY.'": '.$admins,
 				$where.'"api_token": user preference alpha api_token holds a secret; a set never writes one',
 			],
-			actual: array_values(array_filter($report['refusals'], static fn (string $line): bool => str_contains($line, 'user preference')))
+			array_values(array_filter($report['refusals'], static fn (string $line): bool => str_contains($line, 'user preference')))
 		);
-		$this->assertSame(expected: [], actual: $this->userValues);
-		$this->assertSame(expected: 0, actual: $this->accounts->userCreates);
+		$this->assertSame([], $this->userValues);
+		$this->assertSame(0, $this->accounts->userCreates);
 	}
 
 	/**
@@ -234,11 +237,11 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 		$this->accounts->groups['admin']        = ['sanne.devries'];
 		$this->alpha(preferences: [['user' => '{{cast:sanne.uid}}', 'key' => self::KEY, 'value' => '1.2.0']]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), adopt: ['sanne.devries'], today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), adopt: ['sanne.devries'], today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: '1.2.0', actual: $this->userValues['sanne.devries']['alpha'][self::KEY]);
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->accounts->groups['admin'], message: 'the set adds and removes no administrator');
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame('1.2.0', $this->userValues['sanne.devries']['alpha'][self::KEY]);
+		$this->assertSame(['sanne.devries'], $this->accounts->groups['admin'], 'the set adds and removes no administrator');
 	}
 
 	/**
@@ -250,7 +253,7 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 		$this->sensitiveUserValues['esra.demir']['alpha']['remote_link'] = true;
 		$this->alpha(preferences: [['user' => '{{cast:esra.uid}}', 'key' => 'remote_link', 'value' => 'y']]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), adopt: ['esra.demir'], today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), adopt: ['esra.demir'], today: $this->today()));
 
 		$this->assertSame(['alpha/lib/Settings/example-sets/demo.json: user preference "remote_link": user preference alpha remote_link holds a secret; a set never writes one'], $report['refusals']);
 		$this->assertSame('x', $this->userValues['esra.demir']['alpha']['remote_link']);

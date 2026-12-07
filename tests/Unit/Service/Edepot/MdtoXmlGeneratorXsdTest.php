@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use DOMDocument;
 use OCA\OpenRegister\Service\Archival\MdtoMappingResolver;
@@ -257,7 +257,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
 	 */
 	public function testADeclaredPartyIsOneBetrokkene(): void {
 		$base = ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'];
@@ -290,7 +290,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function testAParentAndItsChildrenPointAtEachOther(): void {
 		$parentUuid = '7f0c1f8e-1d2a-4c3b-9e4f-5a6b7c8d9e01';
@@ -341,7 +341,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function testWithoutDeclarationsThereIsNoPartyOrContainment(): void {
 		$objects = $this->createMock(MagicMapperInterface::class);
@@ -544,16 +544,12 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The record.
 	 */
-	private function recordEntity(string $uuid, string $title, array $retention): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid', 'getObject'])
-			->addMethods(['getRetention', 'getTmlo'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getObject')->willReturn(['title' => $title]);
-		$object->method('getRetention')->willReturn($retention);
-		$object->method('getTmlo')->willReturn([]);
+	private function recordEntity(string $uuid, string $title, array $retention): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setObject(['title' => $title]);
+		$object->setRetention($retention);
+		$object->setTmlo([]);
 
 		return $object;
 	}//end recordEntity()
@@ -599,16 +595,12 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The mock.
 	 */
-	private function objectEntity(array $retention, array $tmlo): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid', 'getObject'])
-			->addMethods(['getRetention', 'getTmlo'])
-			->getMock();
-		$object->method('getUuid')->willReturn('0b1e9c52-5f3a-4f9e-9d0a-2b6c1d7e8f90');
-		$object->method('getObject')->willReturn(['title' => 'Besluit omgevingsvergunning Kerkstraat 1']);
-		$object->method('getRetention')->willReturn($retention);
-		$object->method('getTmlo')->willReturn($tmlo);
+	private function objectEntity(array $retention, array $tmlo): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('0b1e9c52-5f3a-4f9e-9d0a-2b6c1d7e8f90');
+		$object->setObject(['title' => 'Besluit omgevingsvergunning Kerkstraat 1']);
+		$object->setRetention($retention);
+		$object->setTmlo($tmlo);
 
 		return $object;
 	}//end objectEntity()
@@ -622,7 +614,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 * @return ObjectArchivalAnnotation The resolver.
 	 */
 	private function objectAnnotations(): ObjectArchivalAnnotation {
-		return new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
+		return new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $this->createMock(SchemaMapper::class), logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
 	}
 
 }//end class

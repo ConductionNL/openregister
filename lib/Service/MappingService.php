@@ -101,11 +101,11 @@ class MappingService implements MappingServiceInterface {
 	];
 
 	/**
-	 * Twig templating environment
+	 * Twig templating environment, built on first use by twig().
 	 *
-	 * @var Environment
+	 * @var Environment|null
 	 */
-	private Environment $twig;
+	private ?Environment $twig = null;
 
 	/**
 	 * In-memory cache for compiled Twig templates, keyed by template string hash
@@ -151,7 +151,6 @@ class MappingService implements MappingServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?IEventDispatcher $events = null,
 	) {
-		$this->twig         = $this->createTwig();
 		$this->mappingCache = $this->createMappingCache(cacheFactory: $cacheFactory);
 	}//end __construct()
 
@@ -165,6 +164,21 @@ class MappingService implements MappingServiceInterface {
 	 * lookups its contract service — are collected BEFORE the sandbox policy
 	 * is built, because a contributed function that is not allowlisted fails
 	 * as "unknown function" inside a mapping, nowhere near its registration.
+	 *
+	 * @return Environment The sandboxed environment.
+	 */
+	private function twig(): Environment {
+		// Built lazily: createTwig() dispatches RegisterMappingFunctionsEvent, and a listener
+		// that resolves services depending on this one would otherwise recurse during construction.
+		if ($this->twig === null) {
+			$this->twig = $this->createTwig();
+		}
+
+		return $this->twig;
+	}//end twig()
+
+	/**
+	 * Build the sandboxed environment with the built-in and contributed functions.
 	 *
 	 * @return Environment The sandboxed environment.
 	 */
@@ -227,9 +241,10 @@ class MappingService implements MappingServiceInterface {
 	/**
 	 * Maps (transforms) an array (input) to a different array (output).
 	 *
+	 * One item; {@see executeListMapping()} maps a list.
+	 *
 	 * @param Mapping $mapping The mapping object that forms the recipe for the mapping
 	 * @param array $input The array that need to be mapped (transformed) otherwise known as input
-	 * @param bool $list Whether we want a list instead of a single item
 	 *
 	 * @return array The result (output) of the mapping process
 	 *
@@ -237,13 +252,10 @@ class MappingService implements MappingServiceInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
-	public function executeMapping(Mapping $mapping, array $input, bool $list = false): array {
-		if ($list === true) {
-			return $this->executeListMapping(mapping: $mapping, input: $input);
-		}
-
-		$dotArray = $this->startOutput(mapping: $mapping, input: $input);
-		foreach ($this->mappedValues(mapping: $mapping, input: $input) as $key => $value) {
+	public function executeMapping(Mapping $mapping, array $input): array {
+		$run      = new MappingRun(mapping: $mapping, input: $input);
+		$dotArray = $this->startOutput(run: $run);
+		foreach ($this->mappedValues(run: $run) as $key => $value) {
 			$dotArray->set($key, $value);
 		}
 
@@ -258,18 +270,37 @@ class MappingService implements MappingServiceInterface {
 	/**
 	 * The output a mapping starts from: empty, or for pass-through the input with dots in keys encoded.
 	 *
-	 * @param Mapping $mapping The mapping recipe.
-	 * @param array   $input   The input of the mapping.
+	 * @param MappingRun $run The mapping recipe and its input.
 	 *
 	 * @return Dot The output to build on.
 	 */
-	private function startOutput(Mapping $mapping, array $input): Dot {
-		if ($mapping->getPassThrough() === true) {
-			return new Dot($this->encodeArrayKeys(array: $input, rewrite: MappingKeyRewrite::encodeDots()));
+	private function startOutput(MappingRun $run): Dot {
+		if ($run->mapping->getPassThrough() === true) {
+			return new Dot($this->encodeArrayKeys(array: $run->input, rewrite: MappingKeyRewrite::encodeDots()));
 		}
 
 		return new Dot();
 	}//end startOutput()
+
+	/**
+	 * Render one Twig template string against a context, HTML entities decoded.
+	 *
+	 * Ported from Integriq's copy (the former OpenConnector), which renders
+	 * synchronisation endpoints with it; here it shares the mapping rules'
+	 * environment and template cache.
+	 *
+	 * @param string               $template The template.
+	 * @param array<string, mixed> $context  The variables it renders against.
+	 *
+	 * @return string The rendered text.
+	 *
+	 * @throws \Twig\Error\Error When the template does not parse or render
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 */
+	public function renderTemplateString(string $template, array $context = []): string {
+		return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($context));
+	}//end renderTemplateString()
 
 	/**
 	 * Map every item of a list, passing the extra values of a `listInput` wrapper down to each item.
@@ -280,8 +311,10 @@ class MappingService implements MappingServiceInterface {
 	 * @return array The mapped items, keyed as in the list.
 	 *
 	 * @throws Exception When mapping an item fails
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
-	private function executeListMapping(Mapping $mapping, array $input): array {
+	public function executeListMapping(Mapping $mapping, array $input): array {
 		$listResult  = [];
 		$extraValues = [];
 
@@ -326,18 +359,17 @@ class MappingService implements MappingServiceInterface {
 	 * template against the input. The root rule (`#`) is the exception: a
 	 * value without Twig tags is a path, and a path not in the input gives null.
 	 *
-	 * @param Mapping $mapping The mapping recipe.
-	 * @param array   $input   The input of the mapping.
+	 * @param MappingRun $run The mapping recipe and its input.
 	 *
 	 * @return array<int|string, mixed> Output key => value.
 	 *
 	 * @throws Exception When a template fails to render
 	 */
-	private function mappedValues(Mapping $mapping, array $input): array {
-		$dotInput = new Dot($this->encodeArrayKeys(array: $input, rewrite: MappingKeyRewrite::encodeDots()));
+	private function mappedValues(MappingRun $run): array {
+		$dotInput = new Dot($this->encodeArrayKeys(array: $run->input, rewrite: MappingKeyRewrite::encodeDots()));
 		$values   = [];
 
-		foreach ($mapping->getMapping() as $key => $value) {
+		foreach ($run->mapping->getMapping() as $key => $value) {
 			if ($dotInput->has($value) === true) {
 				$values[$key] = $dotInput->get($value);
 				continue;
@@ -350,7 +382,7 @@ class MappingService implements MappingServiceInterface {
 
 			$values[$key] = $value;
 			if (is_array($value) === false) {
-				$values[$key] = $this->renderRule(mapping: $mapping, key: $key, template: (string)$value, input: $input);
+				$values[$key] = $this->renderRule(run: $run, key: $key);
 			}
 		}
 
@@ -360,20 +392,19 @@ class MappingService implements MappingServiceInterface {
 	/**
 	 * Render one rule's value as a Twig template against the input.
 	 *
-	 * @param Mapping    $mapping  The mapping recipe, named in the error.
-	 * @param int|string $key      The output key, named in the error.
-	 * @param string     $template The rule's template.
-	 * @param array      $input    The input of the mapping.
+	 * @param MappingRun $run The mapping recipe (named in the error) and the input rendered against.
+	 * @param int|string $key The output key whose rule is the template, named in the error.
 	 *
 	 * @return string The rendered value, HTML entities decoded.
 	 *
 	 * @throws Exception When the template fails to render
 	 */
-	private function renderRule(Mapping $mapping, int|string $key, string $template, array $input): string {
+	private function renderRule(MappingRun $run, int|string $key): string {
+		$template = (string)$run->mapping->getMapping()[$key];
 		try {
-			return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($input));
+			return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($run->input));
 		} catch (Throwable $e) {
-			$mappingName = $mapping->getName() ?? 'Unknown';
+			$mappingName = $run->mapping->getName() ?? 'Unknown';
 			throw new Exception(
 				"Error for mapping: {$mappingName}, key: $key, value: $template and message: {$e->getMessage()}"
 			);
@@ -755,7 +786,7 @@ class MappingService implements MappingServiceInterface {
 		$cacheKey = hash('sha256', $templateString);
 
 		if (isset($this->templateCache[$cacheKey]) === false) {
-			$this->templateCache[$cacheKey] = $this->twig->createTemplate($templateString);
+			$this->templateCache[$cacheKey] = $this->twig()->createTemplate($templateString);
 		}
 
 		return $this->templateCache[$cacheKey];
@@ -856,7 +887,7 @@ class MappingService implements MappingServiceInterface {
 	 * @return array{functions: array<int, \Twig\TwigFunction>, names: array<int, string>}
 	 *                                                                                     The contributed functions and the names to allowlist.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
 		if ($this->events === null) {

@@ -5,6 +5,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -14,6 +15,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -25,6 +27,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -34,6 +37,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -45,9 +49,9 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -57,9 +61,9 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -107,8 +111,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 executeQuery()"
         ]
     },
@@ -118,8 +121,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -179,8 +181,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -193,8 +194,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -209,6 +209,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -218,6 +219,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -229,6 +231,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -238,6 +241,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -249,9 +253,9 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -261,9 +265,9 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -311,8 +315,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 executeQuery()"
         ]
     },
@@ -322,8 +325,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -383,8 +385,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -397,8 +398,7 @@
             "#1 select(*)",
             "#1 from(openregister_audit_trails, NULL)",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -422,6 +422,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -440,6 +441,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -460,6 +462,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -478,6 +481,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -498,9 +502,9 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 param :p4 = %zaak%, 2",
-            "#1 expr.like(changed, :p4, NULL)",
-            "#1 andWhere(like(changed, :p4, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p4))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -519,9 +523,9 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 param :p4 = %zaak%, 2",
-            "#1 expr.like(changed, :p4, NULL)",
-            "#1 andWhere(like(changed, :p4, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p4))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -614,8 +618,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 param :p4 = %zaak%, 2",
-            "#1 expr.like(changed, :p4, NULL)",
-            "#1 andWhere(like(changed, :p4, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p4))",
             "#1 executeQuery()"
         ]
     },
@@ -634,8 +637,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 param :p4 = %zaak%, 2",
-            "#1 expr.like(changed, :p4, NULL)",
-            "#1 andWhere(like(changed, :p4, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p4))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -740,8 +742,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 param :p4 = %zaak%, 2",
-            "#1 expr.like(changed, :p4, NULL)",
-            "#1 andWhere(like(changed, :p4, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p4))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -763,8 +764,7 @@
             "#1 expr.eq(register, :p3, NULL)",
             "#1 andWhere(eq(register, :p3, NULL))",
             "#1 param :p4 = %zaak%, 2",
-            "#1 expr.like(changed, :p4, NULL)",
-            "#1 andWhere(like(changed, :p4, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p4))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -782,6 +782,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -794,6 +795,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -808,6 +810,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -820,6 +823,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -834,9 +838,9 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -849,9 +853,9 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -914,8 +918,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 executeQuery()"
         ]
     },
@@ -928,8 +931,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1004,8 +1006,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1021,8 +1022,7 @@
             "#1 expr.eq(schema, :p1, NULL)",
             "#1 andWhere(eq(schema, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1041,6 +1041,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1054,6 +1055,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1069,6 +1071,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1082,6 +1085,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1097,9 +1101,9 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1113,9 +1117,9 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1183,8 +1187,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 executeQuery()"
         ]
     },
@@ -1198,8 +1201,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1279,8 +1281,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1297,8 +1298,7 @@
             "#1 expr.isNull(session)",
             "#1 andWhere(isNull(session))",
             "#1 param :p1 = %zaak%, 2",
-            "#1 expr.like(changed, :p1, NULL)",
-            "#1 andWhere(like(changed, :p1, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p1))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1316,6 +1316,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1328,6 +1329,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1342,6 +1344,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1354,6 +1357,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1368,9 +1372,9 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1383,9 +1387,9 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1448,8 +1452,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 executeQuery()"
         ]
     },
@@ -1462,8 +1465,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1538,8 +1540,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1555,8 +1556,7 @@
             "#1 expr.like(action, :p1, NULL)",
             "#1 andWhere(like(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1574,6 +1574,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1586,6 +1587,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1600,6 +1602,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1612,6 +1615,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1626,9 +1630,9 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1641,9 +1645,9 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1706,8 +1710,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 executeQuery()"
         ]
     },
@@ -1720,8 +1723,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1796,8 +1798,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1813,8 +1814,7 @@
             "#1 expr.eq(user, :p1, NULL)",
             "#1 andWhere(eq(user, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -1835,6 +1835,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1850,6 +1851,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1867,6 +1869,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1882,6 +1885,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1899,9 +1903,9 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -1917,9 +1921,9 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -1997,8 +2001,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 executeQuery()"
         ]
     },
@@ -2014,8 +2017,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2105,8 +2107,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2125,8 +2126,7 @@
             "#1 expr.eq(register, :p2, NULL)",
             "#1 andWhere(eq(register, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2144,6 +2144,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2156,6 +2157,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2170,6 +2172,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2182,6 +2185,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2196,9 +2200,9 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2211,9 +2215,9 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2276,8 +2280,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 executeQuery()"
         ]
     },
@@ -2290,8 +2293,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2366,8 +2368,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2383,8 +2384,7 @@
             "#1 expr.in(action, :p1, NULL)",
             "#1 andWhere(in(action, :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2403,6 +2403,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2416,6 +2417,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2431,6 +2433,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2444,6 +2447,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2459,9 +2463,9 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2475,9 +2479,9 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2545,8 +2549,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 executeQuery()"
         ]
     },
@@ -2560,8 +2563,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2641,8 +2643,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2659,8 +2660,7 @@
             "#1 expr.notIn(lower(action), :p1, NULL)",
             "#1 andWhere(notIn(lower(action), :p1, NULL))",
             "#1 param :p2 = %zaak%, 2",
-            "#1 expr.like(changed, :p2, NULL)",
-            "#1 andWhere(like(changed, :p2, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p2))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2681,6 +2681,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2696,6 +2697,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2713,6 +2715,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2728,6 +2731,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2745,9 +2749,9 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 executeQuery()"
         ]
     },
@@ -2763,9 +2767,9 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(created, DESC)",
+            "#1 addOrderBy(id, DESC)",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2843,8 +2847,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 executeQuery()"
         ]
     },
@@ -2860,8 +2863,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 setMaxResults(10)",
             "#1 setFirstResult(20)",
             "#1 executeQuery()"
@@ -2951,8 +2953,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",
@@ -2971,8 +2972,7 @@
             "#1 expr.in(action, :p2, NULL)",
             "#1 andWhere(in(action, :p2, NULL))",
             "#1 param :p3 = %zaak%, 2",
-            "#1 expr.like(changed, :p3, NULL)",
-            "#1 andWhere(like(changed, :p3, NULL))",
+            "#1 andWhere(LOWER(CAST(changed AS CHAR)) LIKE LOWER(:p3))",
             "#1 addOrderBy(action, DESC)",
             "#1 addOrderBy(user, ASC)",
             "#1 addOrderBy(id, ASC)",

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\WriteCause;
@@ -46,14 +47,12 @@ use Throwable;
  * and named without being read; a file that does not parse is named and the
  * others still import. Every run stores its report and the directory's digest.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * CONFIG_KEY, the `config.php` key naming the directory, is inherited from
+ * SeedDirectoryInterface.
+ *
+ * @spec openspec/specs/data-import-export/spec.md
  */
-class SeedDirectoryImporter {
-
-	/**
-	 * The `config.php` key naming the directory.
-	 */
-	public const CONFIG_KEY = 'openregister.seed_directory';
+class SeedDirectoryImporter implements SeedDirectoryInterface {
 
 	/**
 	 * The largest file imported, in bytes (50 MB).
@@ -98,8 +97,9 @@ class SeedDirectoryImporter {
 	 *
 	 * @return SeedReport|null The report; null when no directory is configured.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
+	#[\Override]
 	public function import(): ?SeedReport {
 		return $this->run(onlyWhenChanged: false);
 	}//end import()
@@ -109,7 +109,7 @@ class SeedDirectoryImporter {
 	 *
 	 * @return SeedReport|null The report; null when no directory is configured or nothing changed.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	public function importIfChanged(): ?SeedReport {
 		return $this->run(onlyWhenChanged: true);
@@ -120,7 +120,7 @@ class SeedDirectoryImporter {
 	 *
 	 * @return array<string, mixed>|null The report as {@see SeedReport::toArray()} gave it; null when none ran.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
 	 */
 	public function lastReport(): ?array {
 		$stored = $this->appConfig->getValueString('openregister', self::REPORT_KEY, '', lazy: true);
@@ -275,7 +275,8 @@ class SeedDirectoryImporter {
 	 *
 	 * @return array<string, mixed> The file entry of the report.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SeedReport's named constructors and WriteCause::runAs, the static cause-frame helper every caused write uses.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SeedReport's named constructors and WriteCause::runAs, the static cause-frame helper every caused
+	 *                                                    write uses.
 	 */
 	private function importEntry(array $entry, string $digest): array {
 		if ($entry['refused'] !== null) {

@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -81,7 +81,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<int, array<string, mixed>> The entries, empty when there are none.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function entries(array $listData): array {
 		$entries = ($listData['objects'] ?? []);
@@ -100,7 +100,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<string, mixed>|null The entry, or null when the list has no such entry.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function entry(array $listData, string $entryUuid): ?array {
 		foreach ($this->entries(listData: $listData) as $entry) {
@@ -123,7 +123,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<int, array{uuid: string, title: string}> The unassigned entries.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function unassignedEntries(array $listData): array {
 		$unassigned = [];
@@ -152,18 +152,15 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * when an entry is handed to a second reviewer.
 	 *
 	 * @param array<string, mixed> $listData   The destruction list's own data.
-	 * @param string               $entryUuid  The uuid of the object the entry is about.
-	 * @param string|null          $reviewer   The reviewer's user id, or null to unassign.
-	 * @param DateTimeInterface|null $assignedAt The moment of assignment; now when omitted.
+	 * @param ReviewerAssignment   $assignment The entry's object uuid, the reviewer's user id (null to unassign) and the moment.
 	 *
 	 * @return array<string, mixed> The list data, with the entry assigned.
 	 *
 	 * @throws InvalidArgumentException When the list has no such entry, or the entry is decided.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function assignReviewer(array $listData, string $entryUuid, ?string $reviewer, ?DateTimeInterface $assignedAt = null): array {
-		$assignment = new ReviewerAssignment(entryUuid: $entryUuid, reviewer: $reviewer, assignedAt: ($assignedAt ?? new DateTimeImmutable()));
+	public function assignReviewer(array $listData, ReviewerAssignment $assignment): array {
 		return $this->assign(listData: $listData, assignment: $assignment);
 	}//end assignReviewer()
 
@@ -236,7 +233,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @throws InvalidArgumentException When the answer, the entry, the reviewer or the reason is wrong.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function recordAnswer(
@@ -329,7 +326,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return ReviewerAnswer The answer, to carry out and then record.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function reviewerAnswer(string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer {
 		return new ReviewerAnswer(answer: $answer, reason: $reason, newDate: $newDate, reviewer: $reviewer);
@@ -407,17 +404,27 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	/**
 	 * The entries still waiting on somebody.
 	 *
-	 * @param array<string, mixed>   $listData     The destruction list's own data.
-	 * @param string                 $listUuid     The uuid of the list, carried onto each entry.
-	 * @param string|null            $reviewer     Only this reviewer's entries, or every assigned entry when null.
-	 * @param DateTimeInterface|null $waitingSince Only entries assigned at or before this moment.
+	 * @param array<string, mixed> $listData The destruction list's own data.
+	 * @param PendingReviewQuery   $query    The list's uuid, carried onto each entry, the reviewer (every assigned entry when
+	 *                                       null) and how long an entry must have waited.
 	 *
 	 * @return array<int, array<string, mixed>> The pending entries, each naming its list.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function pendingEntries(array $listData, string $listUuid, ?string $reviewer = null, ?DateTimeInterface $waitingSince = null): array {
-		$query   = new PendingReviewQuery(listUuid: $listUuid, reviewer: $reviewer, waitingSince: $waitingSince);
+	public function pendingEntries(array $listData, PendingReviewQuery $query): array {
+		return $this->pending(listData: $listData, query: $query);
+	}//end pendingEntries()
+
+	/**
+	 * The entries of one list that match a pending-review query.
+	 *
+	 * @param array<string, mixed> $listData The destruction list's own data.
+	 * @param PendingReviewQuery   $query    The list's uuid, the reviewer, and how long an entry must have waited.
+	 *
+	 * @return array<int, array<string, mixed>> The pending entries, each naming its list.
+	 */
+	private function pending(array $listData, PendingReviewQuery $query): array {
 		$list    = ['list' => $query->listUuid, 'listStatus' => ($listData['status'] ?? null)];
 		$pending = [];
 		foreach ($this->openEntries(listData: $listData, reviewer: $query->reviewer) as $entry) {
@@ -495,7 +502,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<string, int> Reviewer user id mapped to their pending count.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function countByReviewer(array $entries): array {
 		$counts = [];
@@ -600,7 +607,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	}//end indexOf()
 
 	/**
-	 * Refuse an answer that is not one of the three, or that says nothing.
+	 * Refuse an answer that is not one of the four, or that says nothing.
 	 *
 	 * @param ReviewAnswer $given The answer, reason and new archiefactiedatum given.
 	 *

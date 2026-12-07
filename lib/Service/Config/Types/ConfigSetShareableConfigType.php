@@ -37,7 +37,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config\Types;
 
+use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
@@ -134,22 +136,88 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 * Uses the generic JSON import (idempotent, slug-matched) so a set spanning
 	 * several registers/schemas/objects/views installs as one unit.
 	 *
+	 * The importer refuses an import without a Configuration entity (it tracks
+	 * what the import created on it), so the installed set gets one of its own,
+	 * named after the bundle, before the import runs. `sourceType` is `store`:
+	 * not a remote source, so the hourly update check leaves it alone.
+	 *
 	 * @param array $bundle A configuration bundle produced by this type.
 	 *
 	 * @return array The import result.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
 	 */
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
 
+		$version = (string)($bundle['info']['version'] ?? '1.0.0');
+
 		return $this->configService->importFromJson(
 			data: $bundle,
-			version: (string)($bundle['info']['version'] ?? '1.0.0'),
+			configuration: $this->installedConfiguration(bundle: $bundle, version: $version),
+			version: $version,
 			force: false
 		);
 
 	}//end deserialise()
+
+	/**
+	 * Create the Configuration an installed set is tracked on.
+	 *
+	 * @param array  $bundle  The bundle being installed.
+	 * @param string $version The bundle's version.
+	 *
+	 * @return Configuration The inserted configuration.
+	 *
+	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
+	 */
+	private function installedConfiguration(array $bundle, string $version): Configuration {
+		$title = (string)($bundle['info']['title'] ?? 'Installed configuration set');
+		$app   = (string)($bundle['x-openregister']['app'] ?? 'openregister');
+
+		// Installing the same set again tracks it on the Configuration it already has.
+		$existing = $this->installedBefore(app: $app, title: $title);
+		if ($existing !== null) {
+			return $this->configurationMapper->updateFromArray(id: (int)$existing->getId(), data: ['version' => $version]);
+		}
+
+		return $this->configurationMapper->createFromArray(
+			[
+				'title' => $title,
+				'description' => (string)($bundle['info']['description'] ?? ''),
+				'version' => $version,
+				'sourceType' => 'store',
+				'app' => $app,
+				'registers' => [],
+				'schemas' => [],
+				'objects' => [],
+			]
+		);
+
+	}//end installedConfiguration()
+
+	/**
+	 * Find the Configuration an earlier store install of the same set created.
+	 *
+	 * @param string $app   The app the set belongs to.
+	 * @param string $title The set's title.
+	 *
+	 * @return Configuration|null The earlier install's configuration, or null.
+	 *
+	 * @spec openspec/changes/store-over-federated-config/specs/store-over-federated-config/spec.md
+	 */
+	private function installedBefore(string $app, string $title): ?Configuration {
+		$candidates = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 200, offset: 0));
+		foreach ($candidates as $candidate) {
+			if ($candidate->getSourceType() === 'store' && $candidate->getTitle() === $title) {
+				return $candidate;
+			}
+		}
+
+		return null;
+
+	}//end installedBefore()
 
 	/**
 	 * Resolve the Configuration a selection points at.
@@ -172,7 +240,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 
 		$app = trim((string)($selection['app'] ?? ''));
 		if ($app !== '') {
-			$found = $this->configurationMapper->findByApp(app: $app);
+			$found = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 50, offset: 0));
 			if ($found !== []) {
 				return $found[0];
 			}

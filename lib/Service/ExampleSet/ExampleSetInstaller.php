@@ -33,11 +33,15 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Event\ExampleSetInstalledEvent;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\CauseFrame;
+use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\WriteCause;
+use OCP\EventDispatcher\IEventDispatcher;
 use Throwable;
 
 /**
@@ -79,6 +83,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		'left'            => [],
 		'missing'         => [],
 		'lost'            => [],
+		'refusedFiles'    => [],
 		'ok'              => false,
 	];
 
@@ -89,6 +94,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @param ExampleSetInstallerSetup   $setup   Accounts, prerequisites, app config and user preferences.
 	 * @param ExampleSetInstallerWriters $writers Changes, files, engine rows and the refresh rewriter.
 	 * @param ExampleSetLock|null        $lock    One install or removal of a set at a time; null holds nothing.
+	 * @param IEventDispatcher|null      $events  Announces a finished install; null announces nothing.
 	 * @return void
 	 */
 	public function __construct(
@@ -96,6 +102,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		private readonly ExampleSetInstallerSetup $setup,
 		private readonly ExampleSetInstallerWriters $writers,
 		private readonly ?ExampleSetLock $lock=null,
+		private readonly ?IEventDispatcher $events=null,
 	) {
 	}//end __construct()
 
@@ -110,9 +117,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * counts as existing for a `user` format here: the accounts are written
 	 * first in a real install, and no other id is let through.
 	 *
-	 * @param array<string, mixed>   $plan  A plan from ExampleSetCatalogue::gather().
-	 * @param array<int, string>     $adopt Account ids the administrator lets the set use although it did not create them.
-	 * @param DateTimeImmutable|null $today The install day; now in the set's time zone when null.
+	 * @param ExampleSetInstallInput $input The plan, the account ids the administrator lets the set use although it
+	 *                                      did not create them, and the install day (now in the set's time zone when
+	 *                                      null); the password is not used.
 	 *
 	 * @return array{refusals: array<int, string>, checked: array<string, int>, checkedChanges: array<string, int>, registers: array<string, string>}
 	 *         Every refusal, the number of objects (`checked`) and of changes (`checkedChanges`) checked per register
@@ -120,9 +127,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
-	public function check(array $plan, array $adopt=[], ?DateTimeImmutable $today=null): array {
-		$today = ($today ?? $this->today(timezone: (string) $plan['timezone']));
-		return $this->checked(request: new ExampleSetInstallRequest(plan: $plan, adopt: $adopt, password: '', today: $today));
+	public function check(ExampleSetInstallInput $input): array {
+		$today = ($input->today ?? $this->today(timezone: (string) $input->plan['timezone']));
+		return $this->checked(request: new ExampleSetInstallRequest(plan: $input->plan, adopt: $input->adopt, password: '', today: $today));
 	}//end check()
 
 	/**
@@ -179,12 +186,13 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$engineRows = ($this->writers->engineRows ?? new ExampleSetEngineKinds());
 		$context    = [
 			'objects'     => $run->objects,
+			'files'       => $run->files,
 			'flows'       => $this->objects->values->flowsOf(fragment: $fragment, record: null),
 			'accessLinks' => $engineRows->accessLinksOf(fragment: $fragment, record: null),
 		] + $run->base;
 		$run->refusals = array_merge(
 			$run->refusals,
-			$this->checkChanges(run: $run, context: $context),
+			$this->checkChanges(run: $run, context: ($context + ['planned' => $run->planned])),
 			$this->checkAppConfig(fragment: $fragment, context: $context),
 			$this->checkUserPreferences(run: $run, context: ($context + ['views' => $this->objects->values->viewsOf(fragment: $fragment, record: null)])),
 			$engineRows->check(write: new ExampleSetFragmentWrite(fragment: $fragment, context: $context, values: $this->objects->values), users: $run->users)
@@ -268,10 +276,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	/**
 	 * Install a set: check, then write what the record lacks, then prove it.
 	 *
-	 * @param array<string, mixed>   $plan     A plan from ExampleSetCatalogue::gather().
-	 * @param array<int, string>     $adopt    Account ids the administrator lets the set use.
-	 * @param string                 $password One password for every new account; '' makes one per account.
-	 * @param DateTimeImmutable|null $today    The install day; now in the set's time zone when null.
+	 * @param ExampleSetInstallInput $input The plan, the account ids the administrator lets the set use, one password
+	 *                                      for every new account ('' makes one per account) and the install day (now
+	 *                                      in the set's time zone when null).
 	 *
 	 * @return array<string, mixed> `refusals` (non-empty: none of the set's accounts or objects was written),
 	 *                              `registers`, `users`, `groups`, `memberships` and `changes` (each name to
@@ -280,9 +287,10 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
-	public function install(array $plan, array $adopt=[], string $password='', ?DateTimeImmutable $today=null): array {
-		$today = ($today ?? $this->today(timezone: (string) $plan['timezone']));
-		return $this->installRequested(request: new ExampleSetInstallRequest(plan: $plan, adopt: $adopt, password: $password, today: $today));
+	public function install(ExampleSetInstallInput $input): array {
+		$today   = ($input->today ?? $this->today(timezone: (string) $input->plan['timezone']));
+		$request = new ExampleSetInstallRequest(plan: $input->plan, adopt: $input->adopt, password: $input->password, today: $today);
+		return $this->installRequested(request: $request);
 	}//end install()
 
 	/**
@@ -305,16 +313,54 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		try {
+			// Before an adopted account's files are set up, or the set's files raise no file events.
+			$this->writers->files->setUpOwnAccountFirst();
 			// Every write of the run is the set's import, its run the set, so a history can leave the set's upkeep
 			// out and the trail can find one load. A row the set declares with its own cause keeps that cause.
-			return WriteCause::runAs(
+			$report = WriteCause::runAs(
 				frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'example-set:'.$set),
 				operation: fn (): array => $this->installHeld(request: $request, report: $report)
 			);
 		} finally {
 			$this->lock?->release(set: $set);
 		}
+
+		$this->announce(plan: $request->plan, report: $report);
+
+		return $report;
 	}//end installRequested()
+
+	/**
+	 * Tell the apps a set was written, once, after the whole install.
+	 *
+	 * The set's rows raise no lifecycle events (they are written as a system
+	 * operation), so this is the one moment an app hears of them. A refused
+	 * install wrote nothing and is not announced. A listener that fails never
+	 * fails the install: the set is written either way.
+	 *
+	 * @param array<string, mixed> $plan   The set's plan.
+	 * @param array<string, mixed> $report The finished report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-hears-that-a-set-was-installed-req-exs-025
+	 */
+	private function announce(array $plan, array $report): void {
+		if ($this->events === null || ($report['refusals'] ?? []) !== []) {
+			return;
+		}
+
+		$apps = array_values(
+			array_map(static fn (array $fragment): string => (string) ($fragment['app'] ?? ''), (array) ($plan['fragments'] ?? []))
+		);
+
+		try {
+			$this->events->dispatchTyped(new ExampleSetInstalledEvent(set: (string) $plan['set'], apps: $apps, ok: (($report['ok'] ?? false) === true)));
+		} catch (Throwable) {
+			// The set is written; an app that could not catch up says so in its own log.
+			return;
+		}
+	}//end announce()
 
 	/**
 	 * Install a set this run holds: check, then write what the record lacks, then prove it.
@@ -387,10 +433,13 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @param ExampleSetCheckRun   $run     The check: the fragment, the account ids the set creates (valid for a
 	 *                                      `user` format), and the counts of changes per register and schema.
-	 * @param array<string, mixed> $context `cast`, `objects` and `today`.
+	 * @param array<string, mixed> $context `cast`, `objects`, `today`, and `planned`: the objects the set
+	 *                                      declares up to here, so a change may name an object an earlier
+	 *                                      fragment of the same install writes.
 	 *
 	 * @return array<int, string> Refusals.
 	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
@@ -403,6 +452,12 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$run->checkedChanges[$type] = (($run->checkedChanges[$type] ?? 0) + 1);
 			$where    = $fragment['file'].': change "'.$change['key'].'" ('.$type.')';
 			$resolved = $this->writers->changes->resolve(change: $change, context: $context);
+			if (($resolved['skippable'] ?? false) === true) {
+				// An optional change whose object is not there (its app is not installed) is left out.
+				$run->skipped[] = $where.': '.$resolved['refusal'];
+				continue;
+			}
+
 			if ($resolved['refusal'] !== '') {
 				$refusals[] = $where.': '.$resolved['refusal'];
 				continue;
@@ -438,7 +493,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->installObject(run: $run, object: $object);
 		}
 
-		$run->context = (['objects' => $run->objects] + $run->base);
+		$run->context = (['objects' => $run->objects, 'files' => $run->files] + $run->base);
 		// A refresh updates the flows too, so it is known before they are written.
 		$run->context['refresh'] = $run->refresh();
 		$this->installFragmentRows(run: $run);
@@ -544,11 +599,14 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$made     = ['id' => '', 'error' => $resolved['refusal']];
 		if ($resolved['refusal'] === '') {
-			$made = $this->objects->store->create(
-				register: $object['register'],
-				schema: $object['schema'],
-				data: $resolved['sent'],
-				owner: $resolved['owner']
+			$made = $this->forSetOrganisation(
+				run: $run,
+				write: fn (): array => $this->objects->store->create(
+					register: $object['register'],
+					schema: $object['schema'],
+					data: $resolved['sent'],
+					owner: $resolved['owner']
+				)
 			);
 		}
 
@@ -562,6 +620,42 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $made['id']];
 		$this->recordCreated(run: $run, created: new ExampleSetResolvedObject(object: $object, resolved: $resolved));
 	}//end createObject()
+
+	/**
+	 * The organisation a set's objects belong to: the one whose slug is the set's id (Gemeente Zuiddrecht for the
+	 * set `zuiddrecht`), or '' when the instance has none, so the object keeps the default organisation as before.
+	 *
+	 * @param ExampleSetInstallRun $run The install.
+	 *
+	 * @return string The organisation's uuid, or ''.
+	 *
+	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 */
+	private function setOrganisation(ExampleSetInstallRun $run): string {
+		return (string) ($run->base['organisations'][$run->set()] ?? '');
+	}//end setOrganisation()
+
+	/**
+	 * Run a write acting for the set's organisation, so OpenRegister stamps that organisation on the new row; without
+	 * one the write runs as before.
+	 *
+	 * @param ExampleSetInstallRun                     $run   The install.
+	 * @param callable(): array{id: string, error: string} $write The write.
+	 *
+	 * @return array{id: string, error: string} What the write answered.
+	 *
+	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, opened statically by design.
+	 */
+	private function forSetOrganisation(ExampleSetInstallRun $run, callable $write): array {
+		$organisation = $this->setOrganisation(run: $run);
+		if ($organisation === '') {
+			return $write();
+		}
+
+		return OrganisationContext::run($organisation, $write);
+	}//end forSetOrganisation()
 
 	/**
 	 * Record a just-written object: the references it was written with, what was sent, its files, and the row as
@@ -814,6 +908,12 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		$resolved = $this->writers->changes->resolve(change: $change, context: $run->context);
+		if (($resolved['skippable'] ?? false) === true) {
+			unset($run->report['changes'][$name]);
+			$run->report['skipped'][] = $run->fragment['file'].': change "'.$change['key'].'": '.$resolved['refusal'];
+			return;
+		}
+
 		$made     = ['error' => $resolved['refusal'], 'entry' => null];
 		if ($resolved['refusal'] === '') {
 			$made = $this->writers->changes->apply(change: $change, resolved: $resolved);
@@ -904,7 +1004,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * An object marked `optional: true` whose lookup finds nothing, because the
 	 * app that holds the row is not installed or the row is not there, comes
 	 * back `skippable`: the caller leaves it out with a note instead of
-	 * refusing the set. Every other refusal stands, optional or not.
+	 * refusing the set. So does an optional object whose own register and
+	 * schema this instance does not have (the app that holds them is not
+	 * installed). Every other refusal stands, optional or not.
 	 *
 	 * @return array{data: array<string, mixed>, sent: array<string, mixed>, refusal: string, owner?: string|null, skippable?: bool}
 	 *         The filled data, what to send and the declared owner, or why it cannot be filled.
@@ -912,6 +1014,17 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	private function resolve(array $object, ExampleSetResolveScope $scope): array {
+		if (($object['optional'] ?? false) === true
+			&& $this->objects->store->offers(register: (string) $object['register'], schema: (string) $object['schema']) === false
+		) {
+			return [
+				'data'      => [],
+				'sent'      => [],
+				'refusal'   => 'this instance has no schema "'.$object['schema'].'" in a register "'.$object['register'].'"',
+				'skippable' => true,
+			];
+		}
+
 		$context = $scope->context;
 		$context['lookups'] = [];
 		foreach ((array) ($object['lookups'] ?? []) as $name => $lookup) {
@@ -1118,7 +1231,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * Read the instance back and fill in what is missing and what was not kept.
 	 *
 	 * An object from an earlier run is counted, not compared: somebody may have
-	 * changed it since, and that is not a loss.
+	 * changed it since, and that is not a loss. An object whose read fails is
+	 * reported missing with the read's error, not as simply absent.
 	 *
 	 * @param ExampleSetInstallRun $run The install: the report so far, the record as written and what this run sent.
 	 *
@@ -1128,9 +1242,16 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$report = $run->report;
 		foreach ($run->record['objects'] as $name => $held) {
 			$type   = $held['register'].' '.$held['schema'];
-			$stored = $this->objects->store->row(ref: new ObjectRef(register: $held['register'], schema: $held['schema'], id: $held['id']));
+			$read   = $this->objects->store->readRow(ref: new ObjectRef(register: $held['register'], schema: $held['schema'], id: $held['id']));
+			$stored = $read['row'];
 			if ($stored === null) {
-				$report['missing'][] = $type.' '.$name;
+				// A read that failed is not "not there": name why, so the cause can be found.
+				$missing = $type.' '.$name;
+				if ($read['error'] !== '') {
+					$missing .= ' (the read failed: '.$read['error'].')';
+				}
+
+				$report['missing'][] = $missing;
 				continue;
 			}
 
@@ -1145,7 +1266,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$report            = $this->provenParts(report: $report, record: $run->record);
 		$report['missing'] = array_merge($report['missing'], $this->setup->people->missing(record: $run->record));
-		$report['ok']      = ($report['dropped'] === [] && $report['missing'] === [] && $report['lost'] === []);
+		$report['ok']      = ($report['dropped'] === [] && $report['missing'] === [] && $report['lost'] === []
+			&& ($report['refusedFiles'] ?? []) === []);
 
 		return $report;
 	}//end proven()
@@ -1271,7 +1393,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return string `raised` when the key was written, `kept` otherwise.
 	 *
-	 * @spec openspec/changes/example-set-recorded-floor/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
 	 */
 	private function raiseRecordedFloor(ExampleSetInstallRun $run, ExampleSetConfigValue $floor): string {
 		$name   = $floor->app.'/'.$floor->key;
@@ -1412,9 +1534,10 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->written(run: $run);
 		}
 
+		// A refused file is its own report part, so the install names each one and fails (REQ-EXS-013).
 		$run->report['files'] += count($attached['files']);
 		foreach ($attached['errors'] as $error) {
-			$run->report['dropped'][] = $fragment['file'].': object "'.$object['key'].'": '.$error;
+			$run->report['refusedFiles'][] = $fragment['file'].': object "'.$object['key'].'": '.$error;
 		}
 	}//end attachFiles()
 

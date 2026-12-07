@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 /**
  * @covers \OCA\OpenRegister\Db\SchemaMapper
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
+ * @uses   \OCA\OpenRegister\Db\RequestIdentityMap
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
@@ -56,6 +57,9 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  */
 class SchemaMapperFindGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -104,15 +108,17 @@ class SchemaMapperFindGoldenTest extends TestCase {
 			}
 
 			$cache = (new \ReflectionProperty(SchemaMapper::class, 'findCache'))->getValue($mapper);
-			$outcome['cacheKeys'] = array_keys($cache);
+			$outcome['cacheKeys'] = $cache->keys();
 			$outcome['queries'] = $this->queryLog;
 			$outcome['logs'] = $this->logs;
 
-			// A second lookup by every cached key must be answered without a query.
+			// A second lookup by every cached key, under either RBAC flag, must be answered without a query.
 			$this->queryLog = [];
-			foreach (array_keys($cache) as $key) {
-				[$cachedId, $r, $m] = explode(':', $key);
-				$mapper->find($cachedId, [], $r === '1', $m === '1');
+			foreach ($cache->keys() as $key) {
+				[$cachedId, $m] = explode(':', $key);
+				foreach (['0', '1'] as $r) {
+					$mapper->find($cachedId, [], $r === '1', $m === '1');
+				}
 			}
 
 			$outcome['queriesOnCacheHit'] = count($this->queryLog);
@@ -168,6 +174,135 @@ class SchemaMapperFindGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string) file_get_contents($fixture), true), $actual);
 	}//end testFindInIdsMatchesGolden()
+
+	/**
+	 * A preload reads every asked id in one query and answers find() without the organisation filter from it.
+	 *
+	 * @return void
+	 */
+	public function testAPreloadAnswersUnfilteredFindsByIdWithOneQuery(): void {
+		$this->queryLog = [];
+		$this->queuedRows = [[self::ROW, ['id' => 8, 'uuid' => 'UUID-Eight', 'slug' => 'Eight-Slug', 'title' => 'Eight', 'application' => 'app']]];
+		$mapper = $this->makeMapper();
+
+		$mapper->preloadUnfiltered(ids: [7, '8', 7, 'x', 0]);
+
+		$executed = array_values(array_filter($this->queryLog, static fn (string $line): bool => str_ends_with($line, 'executeQuery()')));
+		$this->assertCount(1, $executed);
+		$this->assertNotEmpty(array_filter($this->queryLog, static fn (string $line): bool => str_contains($line, '[7,8]')));
+
+		$this->queryLog = [];
+		$this->assertSame(7, $mapper->find(7, [], false, false)->getId());
+		$this->assertSame(8, $mapper->find('8', [], false, false)->getId());
+		$this->assertSame([], $this->queryLog);
+
+		// The filtered key and other identifiers are not preloaded: they keep their own lookup.
+		$cache = (new \ReflectionProperty(SchemaMapper::class, 'findCache'))->getValue($mapper);
+		$this->assertSame(['7:0', '8:0'], $cache->keys());
+	}//end testAPreloadAnswersUnfilteredFindsByIdWithOneQuery()
+
+	/**
+	 * Fewer than two ids to read, or ids already cached, read nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPreloadOfOneOrOfCachedIdsReadsNothing(): void {
+		$this->queryLog = [];
+		$this->queuedRows = [[self::ROW, ['id' => 8, 'uuid' => 'UUID-Eight', 'slug' => 'Eight-Slug', 'title' => 'Eight', 'application' => 'app']]];
+		$mapper = $this->makeMapper();
+
+		$mapper->preloadUnfiltered(ids: [7]);
+		$this->assertSame([], $this->queryLog);
+
+		$mapper->preloadUnfiltered(ids: [7, 8]);
+		$this->queryLog = [];
+		$mapper->preloadUnfiltered(ids: [8, 7, 7]);
+		$this->assertSame([], $this->queryLog);
+	}//end testAPreloadOfOneOrOfCachedIdsReadsNothing()
+
+	/**
+	 * A filtered preload reads which ids the organisation filter lets through, then those
+	 * schemas in one query, and answers find() with and without the filter from them.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testAFilteredPreloadAnswersFindsWithTheOrganisationFilter(): void {
+		$this->queryLog = [];
+		$eight = ['id' => 8, 'uuid' => 'UUID-Eight', 'slug' => 'Eight-Slug', 'title' => 'Eight', 'application' => 'app'];
+		$this->queuedRows = [[['id' => 7], ['id' => 8]], [self::ROW, $eight]];
+		$mapper = $this->makeMapper();
+
+		$mapper->preloadFiltered(ids: [7, '8', 7, 'x', 0]);
+
+		$executed = array_values(array_filter($this->queryLog, static fn (string $line): bool => str_ends_with($line, 'executeQuery()')));
+		$this->assertCount(2, $executed);
+		$this->assertNotEmpty(array_filter($this->queryLog, static fn (string $line): bool => str_contains($line, '[7,8]')));
+
+		$this->queryLog = [];
+		$this->assertSame(7, $mapper->find(7)->getId());
+		$this->assertSame(8, $mapper->find('8')->getId());
+		$this->assertSame(8, $mapper->find('Eight-Slug')->getId());
+		$this->assertSame(7, $mapper->find(7, [], false, false)->getId());
+		$this->assertSame([], $this->queryLog);
+
+		$cache = (new \ReflectionProperty(SchemaMapper::class, 'findCache'))->getValue($mapper);
+		$keys  = $cache->keys();
+		sort($keys);
+		$this->assertSame(['7:0', '7:1', '8:0', '8:1', 'eight-slug:1', 'seven-slug:1', 'uuid-eight:1', 'uuid-seven:1'], array_map('strtolower', $keys));
+	}//end testAFilteredPreloadAnswersFindsWithTheOrganisationFilter()
+
+	/**
+	 * An id the organisation filter refuses is not remembered: find() reads it itself, as before.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testAFilteredPreloadLeavesARefusedIdToFind(): void {
+		$this->queryLog = [];
+		$this->queuedRows = [[['id' => 7]], [self::ROW], [], [], []];
+		$mapper = $this->makeMapper();
+
+		$mapper->preloadFiltered(ids: [7, 9]);
+		$this->queryLog = [];
+
+		$this->assertSame(7, $mapper->find(7)->getId());
+		$this->assertSame([], $this->queryLog);
+		try {
+			$mapper->find(9);
+			$this->fail('A refused id must not be found.');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			$this->assertNotSame([], $this->queryLog);
+		}
+	}//end testAFilteredPreloadLeavesARefusedIdToFind()
+
+	/**
+	 * Nothing visible, fewer than two ids, or ids already cached under the filter read no schemas.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testAFilteredPreloadOfOneCachedOrInvisibleIdsReadsNoSchemas(): void {
+		$this->queryLog = [];
+		$this->queuedRows = [[]];
+		$mapper = $this->makeMapper();
+
+		$mapper->preloadFiltered(ids: [7]);
+		$this->assertSame([], $this->queryLog);
+
+		$mapper->preloadFiltered(ids: [7, 8]);
+		$executed = array_values(array_filter($this->queryLog, static fn (string $line): bool => str_ends_with($line, 'executeQuery()')));
+		$this->assertCount(1, $executed);
+
+		$this->queuedRows = [[['id' => 7], ['id' => 8]], [self::ROW, ['id' => 8, 'uuid' => 'U8', 'slug' => 's8', 'title' => 'E']]];
+		$mapper->preloadFiltered(ids: [7, 8]);
+		$this->queryLog = [];
+		$mapper->preloadFiltered(ids: [8, 7]);
+		$this->assertSame([], $this->queryLog);
+	}//end testAFilteredPreloadOfOneCachedOrInvisibleIdsReadsNoSchemas()
 
 	private function makeMapper(): SchemaMapper {
 		$db = $this->createMock(IDBConnection::class);

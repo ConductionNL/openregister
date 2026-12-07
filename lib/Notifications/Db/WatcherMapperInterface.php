@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\FollowTableInterface;
+
 /**
  * Every public method of WatcherMapper. Callers depend on this interface, not on the class.
  */
@@ -43,9 +45,11 @@ interface WatcherMapperInterface {
 	/**
 	 * The follow table, named once for the query lenses that join on it.
 	 *
+	 * The object query's personal lens (Core) owns the name.
+	 *
 	 * @var string
 	 */
-	public const TABLE = 'openregister_watchers';
+	public const TABLE = FollowTableInterface::TABLE;
 
 	/**
 	 * The subscription of one user to one object, when it exists.
@@ -118,6 +122,17 @@ interface WatcherMapperInterface {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function countForObject(string $objectUuid): int;
+
+	/**
+	 * How many users watch each of these objects, in one grouped query per 1000 uuids.
+	 *
+	 * @param list<string> $objectUuids The watched objects' uuids.
+	 *
+	 * @return array<string, int> Object uuid to watcher count; an object nobody watches is absent.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function countsForObjects(array $objectUuids): array;
 
 	/**
 	 * Subscribe a user to an object, idempotently, and set its notify switch.

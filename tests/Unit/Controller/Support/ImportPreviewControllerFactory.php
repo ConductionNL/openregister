@@ -28,6 +28,10 @@ final class ImportPreviewControllerFactory {
 	 * @param IJobList $jobList Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param IGroupManager $groupManager Constructor argument.
+	 * @param \Psr\Log\LoggerInterface|null $logger Constructor argument.
+	 * @param ?BaseImportPlanner $basePlanner Constructor argument.
+	 * @param ?BaseImportRun $baseRun Constructor argument.
+	 * @param ?NocoDbConnection $baseConnection Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -42,6 +46,10 @@ final class ImportPreviewControllerFactory {
 		\OCP\BackgroundJob\IJobList $jobList,
 		\OCP\IUserSession $userSession,
 		\OCP\IGroupManager $groupManager,
+		?\Psr\Log\LoggerInterface $logger = null,
+		?\OCA\OpenRegister\Service\Import\BaseImportPlanner $basePlanner = null,
+		?\OCA\OpenRegister\Service\Import\BaseImportRun $baseRun = null,
+		?\OCA\OpenRegister\Service\Import\NocoDbConnection $baseConnection = null,
 	): array {
 		return [
 			$request,
@@ -54,11 +62,15 @@ final class ImportPreviewControllerFactory {
 				domain: new \OCA\OpenRegister\Controller\Support\ImportPreviewDomain(
 					service: $service,
 					reader: $reader,
+					basePlanner: $basePlanner,
+					baseRun: $baseRun,
+					baseConnection: $baseConnection,
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\ImportPreviewPlatform(
 					jobList: $jobList,
 					principal: new \OCA\OpenRegister\Controller\Support\SessionPrincipal(userSession: $userSession, groupManager: $groupManager),
 				),
+				logger: $logger,
 			),
 		];
 	}

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -82,6 +82,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperUnionRoutingTest extends TestCase {
 
@@ -196,5 +199,7 @@ class MagicMapperUnionRoutingTest extends TestCase {
 		$route = new \ReflectionMethod(MagicMapper::class, 'shouldUseUnionQuery');
 
 		$this->assertFalse($route->invoke($this->makeMapper(), ['_relations_contains' => 'u']));
+		// The `_registry` lens is an EXISTS only the sequential route builds (registry-subscriptions).
+		$this->assertFalse($route->invoke($this->makeMapper(), ['_registry' => ['state' => 'active']]));
 	}//end testARelationFilterTakesTheSequentialRoute()
 }//end class

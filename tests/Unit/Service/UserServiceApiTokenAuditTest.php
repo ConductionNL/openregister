@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
  */
 
 declare(strict_types=1);
@@ -15,8 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\User\ApiTokenRequest;
+use OCA\OpenRegister\Service\User\UserAccountStores;
+use OCA\OpenRegister\Service\User\UserPlatform;
+use OCA\OpenRegister\Service\User\UserStorage;
 use OCA\OpenRegister\Service\UserService;
 use OCP\Accounts\IAccountManager;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -38,8 +42,13 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\UserService
  * @uses   \OCA\OpenRegister\Service\User\ApiTokenAuditRow
  * @uses   \OCA\OpenRegister\Service\User\ApiTokenRequest
- * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuditEntryRecorder
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Service\User\UserAccountStores
+ * @uses   \OCA\OpenRegister\Service\User\UserPlatform
+ * @uses   \OCA\OpenRegister\Service\User\UserStorage
  */
 final class UserServiceApiTokenAuditTest extends TestCase {
 
@@ -90,6 +99,9 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 	/**
 	 * The service over a recording audit trail and token store, with `beheerder` signed in.
 	 *
+	 * The audit entries go through the real writer of the trail, so the rows the mapper
+	 * receives are the rows production stores.
+	 *
 	 * @param bool $failing Whether the audit trail refuses the write.
 	 *
 	 * @return UserService
@@ -97,13 +109,13 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 	private function service(bool $failing = false): UserService {
 		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->method('insertAuditTrails')->willReturnCallback(
-			function (array $entries) use ($failing): int {
+			function (array $entries) use ($failing): array {
 				if ($failing === true) {
 					throw new RuntimeException('database gone');
 				}
 
 				array_push($this->written, ...$entries);
-				return count($entries);
+				return $entries;
 			}
 		);
 
@@ -126,19 +138,26 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		return new UserService(
-			$this->createMock(IUserManager::class),
-			$session,
-			$config,
-			$this->createMock(IGroupManager::class),
-			$this->createMock(IAccountManager::class),
-			$this->logger,
-			$this->createMock(OrganisationServiceInterface::class),
-			$this->createMock(IEventDispatcher::class),
-			$this->createMock(IAvatarManager::class),
-			$mapper,
-			$random,
-			$this->createMock(IDBConnection::class),
-			$this->createMock(IFactory::class)
+			directory: new UserAccountStores(
+				userManager: $this->createMock(IUserManager::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				accountManager: $this->createMock(IAccountManager::class),
+				avatarManager: $this->createMock(IAvatarManager::class)
+			),
+			platform: new UserPlatform(
+				userSession: $session,
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				l10nFactory: $this->createMock(IFactory::class),
+				logger: $this->logger
+			),
+			storage: new UserStorage(
+				config: $config,
+				db: $this->createMock(IDBConnection::class),
+				auditTrailMapper: $mapper,
+				secureRandom: $random,
+				auditEntries: new AuditEntryWriter(mapper: $mapper)
+			),
+			organisationService: $this->createMock(OrganisationServiceInterface::class)
 		);
 	}//end service()
 
@@ -148,19 +167,21 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 	 * @return void
 	 */
 	public function testMintingATokenWritesOneEntryWithoutItsValue(): void {
-		$token = $this->service()->issueApiToken(
+		$service = $this->service();
+		$this->logger->expects($this->never())->method('error');
+		$token = $service->issueApiToken(
 			user: $this->user(uid: 'jan', name: 'Jan'),
 			request: new ApiTokenRequest(name: 'koppeling-gis', expiresIn: null)
 		);
 
-		$this->assertSame(expected: self::VALUE, actual: $token['token']);
-		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertSame(self::VALUE, $token['token']);
+		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(expected: 'api-token.created', actual: $row->getAction());
-		$this->assertSame(expected: 'beheerder', actual: $row->getUser());
+		$this->assertSame('api-token.created', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
 		$this->assertSame(
-			expected: ['token' => ['id' => 'tokenid000000001', 'name' => 'koppeling-gis', 'expires' => null], 'owner' => 'jan'],
-			actual: $row->getChanged()
+			['token' => ['id' => 'tokenid000000001', 'name' => 'koppeling-gis', 'expires' => null], 'owner' => 'jan'],
+			$row->getChanged()
 		);
 		$this->assertNoSecret(row: $row);
 	}//end testMintingATokenWritesOneEntryWithoutItsValue()
@@ -178,16 +199,16 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 
 		$result = $service->revokeApiToken(user: $jan, tokenId: 'tokenid000000001');
 
-		$this->assertTrue(condition: $result['success']);
-		$this->assertSame(expected: [], actual: json_decode($this->stored, true));
-		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertTrue($result['success']);
+		$this->assertSame([], json_decode($this->stored, true));
+		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(expected: 'api-token.revoked', actual: $row->getAction());
-		$this->assertSame(expected: 'beheerder', actual: $row->getUser());
-		$this->assertSame(expected: 'Beheerder', actual: $row->getUserName());
-		$this->assertSame(expected: 'koppeling-gis', actual: $row->getChanged()['token']['name']);
-		$this->assertSame(expected: 'jan', actual: $row->getChanged()['owner']);
-		$this->assertNotNull(actual: $row->getChanged()['token']['expires']);
+		$this->assertSame('api-token.revoked', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
+		$this->assertSame('Beheerder', $row->getUserName());
+		$this->assertSame('koppeling-gis', $row->getChanged()['token']['name']);
+		$this->assertSame('jan', $row->getChanged()['owner']);
+		$this->assertNotNull($row->getChanged()['token']['expires']);
 		$this->assertNoSecret(row: $row);
 	}//end testRevokingATokenWritesOneEntryWithoutItsValue()
 
@@ -201,12 +222,12 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 
 		try {
 			$service->revokeApiToken(user: $this->user(uid: 'jan', name: 'Jan'), tokenId: 'nope');
-			$this->fail(message: 'an unknown token was revoked');
+			$this->fail('an unknown token was revoked');
 		} catch (RuntimeException $e) {
-			$this->assertSame(expected: 404, actual: $e->getCode());
+			$this->assertSame(404, $e->getCode());
 		}
 
-		$this->assertSame(expected: [], actual: $this->written);
+		$this->assertSame([], $this->written);
 	}//end testRevokingAnUnknownTokenWritesNothing()
 
 	/**
@@ -225,8 +246,8 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 			request: new ApiTokenRequest(name: 'koppeling-gis', expiresIn: null)
 		);
 
-		$this->assertSame(expected: 'tokenid000000001', actual: $token['id']);
-		$this->assertArrayHasKey(key: 'tokenid000000001', array: json_decode($this->stored, true));
+		$this->assertSame('tokenid000000001', $token['id']);
+		$this->assertArrayHasKey('tokenid000000001', json_decode($this->stored, true));
 	}//end testAFailedAuditWriteKeepsTheToken()
 
 	/**
@@ -238,9 +259,9 @@ final class UserServiceApiTokenAuditTest extends TestCase {
 	 */
 	private function assertNoSecret(AuditTrail $row): void {
 		$json = (string)json_encode($row->getChanged());
-		$this->assertStringNotContainsString(needle: self::VALUE, haystack: $json);
-		$this->assertStringNotContainsString(needle: hash('sha256', self::VALUE), haystack: $json);
-		$this->assertStringNotContainsString(needle: 'preview', haystack: $json);
-		$this->assertStringNotContainsString(needle: substr(self::VALUE, -4), haystack: $json);
+		$this->assertStringNotContainsString(self::VALUE, $json);
+		$this->assertStringNotContainsString(hash('sha256', self::VALUE), $json);
+		$this->assertStringNotContainsString('preview', $json);
+		$this->assertStringNotContainsString(substr(self::VALUE, -4), $json);
 	}//end assertNoSecret()
 }//end class

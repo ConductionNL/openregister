@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\SchemasController;
@@ -31,14 +31,16 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception as DBException;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /*
  * Unit tests for SchemasController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 
 class SchemasControllerTest extends TestCase {
@@ -77,11 +79,27 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * The rename check the container hands out, or null for none.
 	 *
-	 * @var \OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck|null
+	 * @var \OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface|null
 	 */
-	private ?\OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck $renameCheck = null;
+	private ?\OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface $renameCheck = null;
 
-	private ?\OCA\OpenRegister\Service\Form\FormDependentsCheck $formCheck = null;
+	private ?\OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface $formCheck = null;
+
+	/**
+	 * The identity breach counter the container hands out, or null for none.
+	 *
+	 * @var \OCA\OpenRegister\Service\Schemas\IdentityBreachCounter|null
+	 */
+	private ?\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter $identityCounter = null;
+
+	/**
+	 * Whether the container fails to hand out the user session.
+	 *
+	 * @var bool
+	 */
+	private bool $sessionUnavailable = false;
+
+	private bool $ceilingUnavailable = false;
 
 	private \OCA\OpenRegister\Service\SchemaDeletionService&MockObject $schemaDeletionService;
 
@@ -144,15 +162,23 @@ class SchemasControllerTest extends TestCase {
 
 		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		$permissions->method('hasPermission')->willReturnCallback(
-			fn (Schema $schema, string $action): bool => in_array($action, $this->heldActions, true)
+			fn (PermissionAsk $ask): bool => in_array($ask->action, $this->heldActions, true)
 		);
 		$grantCeiling = new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groupManager, permissions: $permissions);
 
 		$this->container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
 			function ($id) use ($userSession, $groupManager, $schemaDeletionService, $grantCeiling) {
+				if ($id === \OCP\IUserSession::class && $this->sessionUnavailable === true) {
+					throw new \RuntimeException('session service unavailable');
+				}
+
 				if ($id === \OCP\IUserSession::class) {
 					return $userSession;
+				}
+
+				if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class && $this->ceilingUnavailable === true) {
+					return null;
 				}
 
 				if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class) {
@@ -167,12 +193,16 @@ class SchemasControllerTest extends TestCase {
 					return $schemaDeletionService;
 				}
 
-				if ($id === \OCA\OpenRegister\Service\Form\FormDependentsCheckInterface::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface::class) {
 					return $this->formCheck;
 				}
 
-				if ($id === \OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class) {
 					return $this->renameCheck;
+				}
+
+				if ($id === \OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class) {
+					return $this->identityCounter;
 				}
 
 				return null;
@@ -180,7 +210,6 @@ class SchemasControllerTest extends TestCase {
 		);
 
 		$this->controller = SchemasControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->config,
 			$this->schemaMapper,
@@ -203,8 +232,7 @@ class SchemasControllerTest extends TestCase {
 	}//end setUp()
 
 	public function testIndexReturnsSchemas(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);
@@ -214,6 +242,106 @@ class SchemasControllerTest extends TestCase {
 		$this->assertInstanceOf(JSONResponse::class, $result);
 		$this->assertSame(200, $result->getStatus());
 	}//end testIndexReturnsSchemas()
+
+	/**
+	 * The mapper's list answer store over an array.
+	 *
+	 * @param array<string, string> $stored The kept answers, by key.
+	 */
+	private function keepListAnswersIn(array &$stored): void {
+		$this->schemaMapper->method('cachedListAnswer')->willReturnCallback(function (string $key) use (&$stored) {
+			return $stored[$key] ?? null;
+		});
+		$this->schemaMapper->method('keepListAnswer')->willReturnCallback(function (string $key, string $encoded) use (&$stored): void {
+			$stored[$key] = $encoded;
+		});
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexServesTheParameterlessListOfASignedInReaderFromTheAnswerCache(): void {
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Zaak');
+		$stored = [];
+		$this->request->method('getParams')->willReturn(['_route' => 'openregister.schemas.index']);
+		$this->request->method('getHeader')->willReturnCallback(fn (string $name) => $name === 'Accept-Encoding' ? 'gzip, deflate, br' : '');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->with('signed-in')->willReturn('list:k1');
+		$this->schemaMapper->expects($this->once())->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$first  = $this->controller->index();
+		$second = $this->controller->index();
+
+		$built = \OCA\OpenRegister\Controller\Support\RevalidatedJson::response(data: ['results' => [array_merge($schema->jsonSerialize(), ['@self' => ['extendedBy' => []]])]]);
+		foreach ([$first, $second] as $response) {
+			$this->assertNotInstanceOf(JSONResponse::class, $response);
+			$this->assertSame(200, $response->getStatus());
+			$this->assertSame('gzip', $response->getHeaders()['Content-Encoding']);
+			$this->assertSame($built->render(), gzdecode($response->render()));
+			$this->assertSame($built->getETag(), $response->getETag());
+		}
+
+		$this->assertSame(['list:k1', 'list:k1:gzip'], array_keys($stored));
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexSendsTheCachedListUncompressedToAClientWithoutGzip(): void {
+		$stored = [];
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturn('');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->willReturn('list:k2');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$response = $this->controller->index();
+
+		$this->assertSame('{"results":[]}', $response->render());
+		$this->assertArrayNotHasKey('Content-Encoding', $response->getHeaders());
+		$this->assertSame(['list:k2'], array_keys($stored));
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexBuildsAParameterisedListAsBefore(): void {
+		$this->request->method('getParams')->willReturn(['_limit' => '5']);
+		$this->schemaMapper->expects($this->never())->method('listAnswerKey');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+
+		$this->assertInstanceOf(JSONResponse::class, $this->controller->index());
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexBuildsAnAnonymousListAsBefore(): void {
+		$this->currentUser = null;
+		$this->request->method('getParams')->willReturn([]);
+		$this->schemaMapper->expects($this->never())->method('listAnswerKey');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+
+		$this->assertInstanceOf(JSONResponse::class, $this->controller->index());
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexBuildsTheListWhenTheRowsCannotBeKeyed(): void {
+		$stored = [];
+		$this->request->method('getParams')->willReturn([]);
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->willReturn(null);
+		$this->schemaMapper->method('findAll')->willReturn([]);
+
+		$this->assertInstanceOf(JSONResponse::class, $this->controller->index());
+		$this->assertSame([], $stored);
+	}
 
 	public function testIndexWithPagination(): void {
 		$this->request->method('getParams')->willReturn(
@@ -230,8 +358,7 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithPagination()
 
 	public function testShowReturnsSchema(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParam')->willReturn([]);
 		$this->schemaMapper->method('find')->willReturn($schema);
@@ -255,6 +382,17 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(401, $result->getStatus());
 	}//end testShowAnonymousUnpublishedSchemaReturns401()
+
+	public function testShowWithoutASessionServiceFailsClosedAsAnonymous(): void {
+		// The session cannot be resolved: the caller is treated as anonymous, so a private schema is 401.
+		$this->sessionUnavailable = true;
+		$this->request->method('getParam')->willReturn([]);
+		$this->schemaMapper->method('find')->willReturn($this->createRealSchema(1, 'Private'));
+
+		$result = $this->controller->show(1);
+
+		$this->assertSame(401, $result->getStatus());
+	}//end testShowWithoutASessionServiceFailsClosedAsAnonymous()
 
 	public function testShowAnonymousPublishedSchemaReturns200(): void {
 		// Anonymous + schema with public read authorization → 200.
@@ -333,7 +471,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');
@@ -397,7 +535,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A schema manager who is not an administrator may not let a rule cross organisations.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAManagerWhoIsNotAnAdminCannotAddACrossOrganisationMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -415,7 +553,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A schema manager may change the other rules and keep a marker an administrator set.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAManagerMayChangeOtherRulesAndKeepAMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -431,7 +569,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager who holds read and update cannot give another group delete; nothing is stored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testASchemaBlockBeyondTheEditorsRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -452,9 +590,33 @@ class SchemasControllerTest extends TestCase {
 	}//end testASchemaBlockBeyondTheEditorsRightsIsRefused()
 
 	/**
+	 * Adding a group to a role in the schema's role matrix grants the actions the register defines for that role.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
+		$this->currentUserIsAdmin = false;
+		$this->heldActions = ['read', 'update'];
+		$schema = $this->managedSchema(read: ['redactie']);
+		$schema->setSlug('publicatie');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setConfiguration(['roles' => [['name' => 'editor', 'actions' => ['read', 'update', 'delete']]]]);
+		$this->registerMapper->method('getFirstRegisterWithSchema')->willReturn(9);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]]);
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused()
+
+	/**
 	 * A manager who is not an administrator cannot hand on manage.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAManagerCannotGrantManage(): void {
 		$this->currentUserIsAdmin = false;
@@ -472,7 +634,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A grant within the manager's rights is stored as before.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAGrantWithinTheEditorsRightsIsStored(): void {
 		$this->currentUserIsAdmin = false;
@@ -486,9 +648,33 @@ class SchemasControllerTest extends TestCase {
 	}//end testAGrantWithinTheEditorsRightsIsStored()
 
 	/**
+	 * With no grant check to ask, an added grant is refused, even one the editor holds: never stored on a guess.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testWithoutAGrantCheckAnAddedGrantIsRefused(): void {
+		$this->currentUserIsAdmin = false;
+		$this->ceilingUnavailable = true;
+		$this->heldActions = ['read', 'update'];
+		$schema = $this->managedSchema(read: ['redactie']);
+		$schema->setSlug('publicatie');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie', 'archief']]]);
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(
+			['error' => 'grant-exceeds-granter', 'excess' => [['register' => null, 'schema' => 'publicatie', 'action' => 'read']]],
+			$result->getData()
+		);
+	}//end testWithoutAGrantCheckAnAddedGrantIsRefused()
+
+	/**
 	 * A manager may save a block that already names a right they lack, as long as the save adds nothing.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUnchangedGrantTheEditorLacksIsKept(): void {
 		$this->currentUserIsAdmin = false;
@@ -505,7 +691,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may grant an action they are not listed for.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnAdministratorMayGrantBeyondTheRules(): void {
 		$this->heldActions = [];
@@ -520,7 +706,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may add the marker.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnAdministratorMayAddACrossOrganisationMarker(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -534,7 +720,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema is held to the same rule.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadByAManagerWhoIsNotAnAdminCannotAddTheMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -552,7 +738,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot give a right the uploader does not hold.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUploadBeyondTheUploadersRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -574,7 +760,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A marker sent as JSON text is judged as the block the entity would store.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAMarkerSentAsJsonTextIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -591,7 +777,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An external grant sent as JSON text meets the same refusal as the array form.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnExternalGrantSentAsJsonTextIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -607,7 +793,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Publishing a draft that holds a marker as JSON text is refused, and the draft stays.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testPublishingADraftWithAMarkerAsJsonTextIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -623,7 +809,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Other spellings of a guarded key reach nothing through an upload.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadCannotStoreAGuardedFieldUnderAnotherSpelling(): void {
 		$this->currentUserIsAdmin = false;
@@ -652,7 +838,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot move it, whichever user sends it.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadCannotMoveASchemaToAnotherOrganisationOrOwner(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -675,7 +861,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A new schema uploaded by an administrator keeps the organisation the document names.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testANewUploadKeepsItsOrganisation(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -697,7 +883,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload meets the external-grant refusal too.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadWithAnExternalGrantIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -714,7 +900,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload meets the external-grant refusal in the JSON text form too.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadWithAnExternalGrantAsJsonTextIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -756,7 +942,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: an owning app set to refuse blocks a schema change that breaks its published form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -764,7 +950,7 @@ class SchemasControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn(['required' => ['title', 'priority']]);
 		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
 		$assessment = ['refused' => true, 'schema' => 'ticket', 'affected' => [['id' => 'form-a']]];
-		$check = $this->createMock(\OCA\OpenRegister\Service\Form\FormDependentsCheck::class);
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface::class);
 		$check->expects($this->once())->method('assess')
 			->with($this->callback(static fn (Schema $proposed): bool => $proposed->getRequired() === ['title', 'priority'] && $proposed !== $schema))
 			->willReturn($assessment);
@@ -781,7 +967,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: a save that breaks a published form goes ahead, and the response lists the unpublished form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateListsTheFormsItUnpublished(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -789,7 +975,7 @@ class SchemasControllerTest extends TestCase {
 		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
 		$this->request->method('getParams')->willReturn(['required' => ['title', 'priority']]);
 		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
-		$check = $this->createMock(\OCA\OpenRegister\Service\Form\FormDependentsCheck::class);
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface::class);
 		$check->method('assess')->willReturn(['refused' => false, 'schema' => 'ticket', 'affected' => [['id' => 'form-a']]]);
 		$check->expects($this->once())->method('apply')->willReturn([['id' => 'form-a', 'outcome' => 'unpublished']]);
 		$this->formCheck = $check;
@@ -804,7 +990,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A dependent-form check that cannot be built is logged, not read as "no forms affected".
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testAFailingDependentFormCheckIsLogged(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -825,7 +1011,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A rename that leaves a published trigger watching the old name saves, and the response carries the warning.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testARenameWarnsAboutTheFlowTriggersThatWatchTheOldName(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -835,7 +1021,7 @@ class SchemasControllerTest extends TestCase {
 		$changeSet = new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([['property' => 'summary', 'kind' => 'renamed', 'old' => 'summary', 'new' => 'description']], 'breaking', 'major');
 		$this->schemaVersioningService->method('classify')->willReturn($changeSet);
 		$warning = ['flow' => 'flow-a', 'step' => 'start', 'field' => 'summary', 'renamedTo' => 'description', 'message' => 'Flow "flow-a" step "start" watches "summary".'];
-		$check = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck::class);
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class);
 		$check->expects($this->once())->method('warningsFor')->with($schema, $changeSet)->willReturn([$warning]);
 		$this->renameCheck = $check;
 
@@ -849,7 +1035,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Without a warning the response is the schema alone, as before.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -857,7 +1043,7 @@ class SchemasControllerTest extends TestCase {
 		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
 		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
 		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
-		$check = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck::class);
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class);
 		$check->method('warningsFor')->willReturn([]);
 		$this->renameCheck = $check;
 
@@ -869,9 +1055,62 @@ class SchemasControllerTest extends TestCase {
 	}//end testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore()
 
 	/**
+	 * A newly declared identity that existing objects break comes back as an identity warning beside the schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 */
+	public function testAnUpdateListsTheIdentityBreachWarning(): void {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
+		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
+		$warning = ['identity' => 'number', 'breaches' => 3, 'capped' => false, 'message' => '3 objects share a number.'];
+		$counter = $this->createMock(\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class);
+		$counter->expects($this->once())->method('warningFor')->with($schema, $this->anything())->willReturn($warning);
+		$this->identityCounter = $counter;
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame([$warning], $result->getData()['identityWarnings']);
+	}//end testAnUpdateListsTheIdentityBreachWarning()
+
+	/**
+	 * A failing identity check never fails the save: it is logged and the schema comes back without a warning.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 */
+	public function testAFailingIdentityCheckIsLoggedAndTheSaveStands(): void {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
+		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
+		$counter = $this->createMock(\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class);
+		$counter->method('warningFor')->willThrowException(new \RuntimeException('table missing'));
+		$this->identityCounter = $counter;
+		$logged = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, ($context['error'] ?? null)];
+			}
+		);
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertArrayNotHasKey('identityWarnings', $result->getData());
+		$this->assertContains(
+			['[SchemasController] The new identity could not be checked against the existing objects', 'table missing'],
+			$logged
+		);
+	}//end testAFailingIdentityCheckIsLoggedAndTheSaveStands()
+
+	/**
 	 * An update lists the advisory annotations its save ignored, read right after the save.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testAnUpdateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -884,7 +1123,7 @@ class SchemasControllerTest extends TestCase {
 		$this->schemaMapper->method('discardedAnnotations')->willReturn($discarded);
 		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
 		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
-		$check = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck::class);
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class);
 		$check->method('warningsFor')->willReturn([]);
 		$this->renameCheck = $check;
 
@@ -898,7 +1137,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A rename check that throws is logged and never fails the save.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testAFailingRenameCheckIsLoggedAndTheSaveStands(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -906,7 +1145,7 @@ class SchemasControllerTest extends TestCase {
 		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
 		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
 		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
-		$check = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck::class);
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class);
 		$check->method('warningsFor')->willThrowException(new \RuntimeException('flows unreadable'));
 		$this->renameCheck = $check;
 		$warnings = [];
@@ -957,10 +1196,10 @@ class SchemasControllerTest extends TestCase {
 	}//end orphanCleanupBodies()
 
 	/**
-	 * @dataProvider orphanCleanupBodies
 	 *
 	 * @param mixed $configuration The body's configuration.
 	 */
+	#[DataProvider('orphanCleanupBodies')]
 	public function testANonAdminManagerMayNotSetOrphanCleanupOnUpdate(mixed $configuration): void {
 		$this->asNonAdminManager();
 		$this->request->method('getParams')->willReturn(['configuration' => $configuration]);
@@ -1037,16 +1276,37 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testDestroyReturnsEmptyOnSuccess()
 
-	public function testDestroyReturns500WhenNotFound(): void {
-		// SchemasController::destroy() catches \Exception (not DoesNotExistException
-		// specifically), so DoesNotExistException results in 500 not 404.
+	public function testDestroyReturns404WhenNotFound(): void {
+		// destroy() answers its generic failures through handleApiException(),
+		// so an unknown schema is the typed 404, not a 500.
 		$this->schemaMapper->method('find')
 			->willThrowException(new DoesNotExistException('Not found'));
 
 		$result = $this->controller->destroy(999);
 
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['message' => 'Not found', 'error' => 'does-not-exist'], $result->getData());
+	}//end testDestroyReturns404WhenNotFound()
+
+	public function testDestroyKeepsAnUntypedFailureGeneric(): void {
+		$this->schemaMapper->method('find')
+			->willThrowException(new Exception('SQLSTATE[HY000] secret detail'));
+
+		$result = $this->controller->destroy(1);
+
 		$this->assertSame(500, $result->getStatus());
-	}//end testDestroyReturns500WhenNotFound()
+		$this->assertStringNotContainsString('secret detail', json_encode($result->getData()));
+	}//end testDestroyKeepsAnUntypedFailureGeneric()
+
+	public function testRelatedAnswersATypedConflictWithItsStatus(): void {
+		$this->schemaMapper->method('getRelated')
+			->willThrowException(new DatabaseConstraintException('Duplicate relation'));
+
+		$result = $this->controller->related(1);
+
+		$this->assertSame(409, $result->getStatus());
+		$this->assertSame('database-constraint', $result->getData()['error']);
+	}//end testRelatedAnswersATypedConflictWithItsStatus()
 
 	public function testDownloadReturnsSchema(): void {
 		$schema = $this->createRealSchema(1, 'Downloadable');
@@ -1261,8 +1521,7 @@ class SchemasControllerTest extends TestCase {
 
 	// ── index() branch coverage ──
 	public function testIndexWithPageBasedPagination(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -1281,8 +1540,9 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithPageBasedPagination()
 
 	public function testIndexWithExtendStats(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Test');
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -1313,8 +1573,7 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithExtendStats()
 
 	public function testIndexWithExtendStatsDefaultsForMissingSchema(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 99, 'title' => 'Orphan']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -1350,8 +1609,9 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithFilters()
 
 	public function testIndexExtendedByPopulated(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Base']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Base');
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);
@@ -2064,7 +2324,6 @@ class SchemasControllerTest extends TestCase {
 		);
 
 		return SchemasControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->config,
 			$schemaMapper,
@@ -2216,8 +2475,9 @@ class SchemasControllerTest extends TestCase {
 	 * @return array The response body.
 	 */
 	private function indexWithLogStats(): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Test');
 
 		$this->request->method('getParams')->willReturn(['_extend' => '@self.stats']);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);

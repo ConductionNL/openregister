@@ -38,12 +38,35 @@ class ContractIsALeafTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const PUBLISHED = [
+		'ActingAgentContextInterface.php',
+		'BulkBatchDefaults.php',
+		'BulkSaveOptions.php',
 		'EmailLinkReaderInterface.php',
+		'FileTextReaderInterface.php',
+		'IdentifierMatchInterface.php',
+		'LockRequest.php',
+		'LockRunStep.php',
+		'ObjectDeletion.php',
 		'ObjectEntityInterface.php',
 		'ObjectFileReaderInterface.php',
+		'ObjectFindOptions.php',
+		'ObjectFindTarget.php',
+		'ObjectPatch.php',
+		'ObjectSaveOptions.php',
+		'ObjectSelection.php',
 		'ObjectServiceInterface.php',
+		'ObjectTaskReaderInterface.php',
+		'ObjectTaskRecord.php',
+		'ObjectValidationVerdict.php',
+		'RegisterSchemaSlugs.php',
 		'RegisterSlugResolution.php',
 		'RegisterSlugResolverInterface.php',
+		'ReplyThreadResolutionInterface.php',
+		'SaveActor.php',
+		'SavePolicy.php',
+		'SearchOptions.php',
+		'ToolInvocationRecorderInterface.php',
+		'UnlockRequest.php',
 	];
 
 	/**
@@ -74,7 +97,7 @@ class ContractIsALeafTest extends TestCase {
 		}
 
 		$unlisted = array_values(array_diff(array_keys($naming), self::KERNEL_NAMING_DB));
-		$this->assertSame(expected: [], actual: $unlisted, message: 'name the Kernel entity interface instead');
+		$this->assertSame([], $unlisted, 'name the Kernel entity interface instead');
 
 		$stale = array_values(
 			array_filter(
@@ -83,7 +106,7 @@ class ContractIsALeafTest extends TestCase {
 					&& isset($naming[$file]) === false
 			)
 		);
-		$this->assertSame(expected: [], actual: $stale, message: 'no longer names lib/Db: remove it from KERNEL_NAMING_DB');
+		$this->assertSame([], $stale, 'no longer names lib/Db: remove it from KERNEL_NAMING_DB');
 	}//end testKernelContractsNameNoDbClassBeyondTheShrinkingList()
 
 	/**
@@ -104,9 +127,9 @@ class ContractIsALeafTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: $offenders,
-			message: 'a contract may only name kernel types: ' . implode(', ', $offenders)
+			[],
+			$offenders,
+			'a contract may only name kernel types: ' . implode(', ', $offenders)
 		);
 	}//end testContractsNameOnlyKernelTypes()
 
@@ -122,7 +145,7 @@ class ContractIsALeafTest extends TestCase {
 		);
 		sort($files);
 
-		$this->assertSame(expected: self::PUBLISHED, actual: $files);
+		$this->assertSame(self::PUBLISHED, $files);
 	}//end testContractHoldsOnlyThePublishedFiles()
 
 	/**
@@ -144,8 +167,8 @@ class ContractIsALeafTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['OCA\\OpenRegister\\Service\\ObjectService', 'OCA\\OpenRegister\\Db\\SchemaMapper'],
-			actual: $rejected
+			['OCA\\OpenRegister\\Service\\ObjectService', 'OCA\\OpenRegister\\Db\\SchemaMapper'],
+			$rejected
 		);
 	}//end testTheCheckRejectsAServiceAndAMapper()
 

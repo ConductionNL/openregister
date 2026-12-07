@@ -153,6 +153,14 @@
 				"subAdmins": [
 					"pieter"
 				]
+			},
+			{
+				"key": "college",
+				"gid": "zuiddrecht-college",
+				"displayName": "College van B&W",
+				"subAdmins": [
+					"pieter"
+				]
 			}
 		],
 		"people": [
@@ -714,6 +722,23 @@
 				"roles": ["Woo-coördinator"]
 			},
 			{
+				"key": "mariekejansen",
+				"uid": "marieke",
+				"displayName": "Marieke Jansen",
+				"givenName": "Marieke",
+				"prefix": "",
+				"familyName": "Jansen",
+				"email": "marieke@zuiddrecht.example",
+				"role": "employee",
+				"department": "Vergunningen",
+				"groups": [
+					"medewerkers",
+					"vergunningen"
+				],
+				"function": "Teamleider Vergunningen",
+				"$comment": "The team lead of Vergunningen, the account launchpad's zuiddrecht boards log in with (uid marieke): the department page's My cases card lists her own open cases. Not Marieke Visser (key marieke), the application manager."
+			},
+			{
 				"key": "hannabos",
 				"uid": "hanna.bos",
 				"displayName": "Hanna Bos",
@@ -879,6 +904,23 @@
 					"status": "busy",
 					"message": "In overleg tot 14:00"
 				}
+			},
+			{
+				"key": "karinverbeek",
+				"uid": "karin.verbeek",
+				"displayName": "Karin Verbeek",
+				"givenName": "Karin",
+				"prefix": "",
+				"familyName": "Verbeek",
+				"email": "karin.verbeek@zuiddrecht.example",
+				"role": "employee",
+				"department": "College van B&W",
+				"groups": [
+					"medewerkers",
+					"college"
+				],
+				"function": "Wethouder verkeer en openbare ruimte",
+				"$comment": "The alderman (wethouder) for traffic and public space, portfolio holder of the Lindelaan cycle path lighting: her mail in Lars de Koning's inbox asks him to prepare the college decision, so she is a known sender and the Portefeuillehouder on that case. Not Karin Smit (key karin), the business contact."
 			},
 			{
 				"key": "marieke",
@@ -1370,7 +1412,41 @@
 				"key": "gemeente",
 				"name": "Gemeente Zuiddrecht",
 				"slug": "zuiddrecht",
-				"description": "De voorbeeldgemeente van de Zuiddrecht demo. Alles van deze organisatie is demo-inhoud."
+				"tooi": "https://identifier.overheid.nl/tooi/id/gemeente/gm9999",
+				"description": "De voorbeeldgemeente van de Zuiddrecht demo. Alles van deze organisatie is demo-inhoud.",
+				"members": [
+					"daan",
+					"joris",
+					"lotte",
+					"esra",
+					"thomas",
+					"marloes",
+					"joost",
+					"ingrid",
+					"ruud",
+					"yara",
+					"hanneke",
+					"tom",
+					"anouk",
+					"marleen",
+					"jamal",
+					"sannebakker",
+					"mehmet",
+					"pieter",
+					"hannabos",
+					"timmulder",
+					"fatmayildiz",
+					"fatma",
+					"ilse",
+					"bram",
+					"petra",
+					"samira",
+					"noor",
+					"lars",
+					"marieke",
+					"karinverbeek",
+					"mariekejansen"
+				]
 			},
 			{
 				"key": "waterland",
@@ -1421,15 +1497,163 @@
 					"huisnummer": "{{cast:sanne.address.number}}",
 					"postcode": "{{cast:sanne.address.postcode}}",
 					"woonplaats": "{{cast:sanne.address.city}}",
-					"functieAdres": "W"
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2010-01-01",
+				"partners": [
+					{
+						"burgerservicenummer": "999996605",
+						"naam": "Henk de Vries",
+						"soortVerbintenis": "H"
+					}
+				],
+				"ouders": [],
+				"kinderen": [
+					{
+						"burgerservicenummer": "999996617",
+						"naam": "Noor de Vries"
+					},
+					{
+						"burgerservicenummer": "999996629",
+						"naam": "Daan de Vries"
+					}
+				],
+				"voorvoegsel": "{{cast:sanne.prefix}}"
+			}
+		},
+		{
+			"key": "brp-henk-de-vries",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999996605",
+				"voornamen": "Henk",
+				"voorletters": "H.",
+				"voorvoegsel": "de",
+				"geslachtsnaam": "Vries",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "M",
+				"geboortedatum": "1983-04-12",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sanne.address.street}}",
+					"huisnummer": "{{cast:sanne.address.number}}",
+					"postcode": "{{cast:sanne.address.postcode}}",
+					"woonplaats": "{{cast:sanne.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2010-01-01",
+				"partners": [
+					{
+						"burgerservicenummer": "{{cast:sanne.bsn}}",
+						"naam": "Sanne de Vries",
+						"soortVerbintenis": "H"
+					}
+				],
+				"ouders": [],
+				"kinderen": [
+					{
+						"burgerservicenummer": "999996617",
+						"naam": "Noor de Vries"
+					},
+					{
+						"burgerservicenummer": "999996629",
+						"naam": "Daan de Vries"
+					}
+				]
+			}
+		},
+		{
+			"key": "brp-noor-de-vries",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999996617",
+				"voornamen": "Noor",
+				"voorletters": "N.",
+				"voorvoegsel": "de",
+				"geslachtsnaam": "Vries",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "V",
+				"geboortedatum": "2015-09-03",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sanne.address.street}}",
+					"huisnummer": "{{cast:sanne.address.number}}",
+					"postcode": "{{cast:sanne.address.postcode}}",
+					"woonplaats": "{{cast:sanne.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
 				},
 				"gemeenteVanInschrijving": "Zuiddrecht",
 				"gemeenteVanInschrijvingCode": "9999",
 				"datumInschrijvingInGemeente": "2010-01-01",
 				"partners": [],
-				"ouders": [],
-				"kinderen": [],
-				"voorvoegsel": "{{cast:sanne.prefix}}"
+				"ouders": [
+					{
+						"burgerservicenummer": "{{cast:sanne.bsn}}",
+						"naam": "Sanne de Vries"
+					},
+					{
+						"burgerservicenummer": "999996605",
+						"naam": "Henk de Vries"
+					}
+				],
+				"kinderen": []
+			}
+		},
+		{
+			"key": "brp-daan-de-vries",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999996629",
+				"voornamen": "Daan",
+				"voorletters": "D.",
+				"voorvoegsel": "de",
+				"geslachtsnaam": "Vries",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "M",
+				"geboortedatum": "2018-05-21",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sanne.address.street}}",
+					"huisnummer": "{{cast:sanne.address.number}}",
+					"postcode": "{{cast:sanne.address.postcode}}",
+					"woonplaats": "{{cast:sanne.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2010-01-01",
+				"partners": [],
+				"ouders": [
+					{
+						"burgerservicenummer": "{{cast:sanne.bsn}}",
+						"naam": "Sanne de Vries"
+					},
+					{
+						"burgerservicenummer": "999996605",
+						"naam": "Henk de Vries"
+					}
+				],
+				"kinderen": []
 			}
 		},
 		{

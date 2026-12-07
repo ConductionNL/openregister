@@ -86,6 +86,8 @@ use OCP\IUserSession;
  * @method void setAuthorization(?array $authorization)
  * @method string|null getFolder()
  * @method void setFolder(?string $folder)
+ * @method DateTime|null getExpires()
+ * @method void setExpires(?DateTime $expires)
  * @method string|null getApplication()
  * @method void setApplication(?string $application)
  * @method string|null getOrganisation()
@@ -177,10 +179,11 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @var list<string>
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public const PRESERVED_ARCHIVAL_STATUSES = ['semi_static', 'semi_statisch', 'gearchiveerd'];
 	use JsonFieldsTrait;
+	use ManagedByConfigurationTrait;
 
 	/**
 	 * Lifecycle status: saved to carry on later, not yet received (decision 180).
@@ -711,6 +714,16 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	protected ?array $fieldRules = null;
 
 	/**
+	 * The properties the current reader may read but not update, derived at
+	 * render time from the property-level authorization. A hint a form disables;
+	 * the save path still refuses the write. Exposed in @self as
+	 * `readOnlyProperties`, and omitted when the reader may change every field.
+	 *
+	 * @var array<int, string>|null
+	 */
+	protected ?array $readOnlyProperties = null;
+
+	/**
 	 * The object's key under its schema's declared identity
 	 * (`modelling-composite-identity`): the identity values joined in
 	 * declared order, such as `0363:Z-2026-0042`.
@@ -821,6 +834,49 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @var int|null
 	 */
 	protected ?int $childCount = null;
+
+	/**
+	 * Whether this object's parent is one the reader may not read.
+	 *
+	 * Transient, set only on a `_roots=true` page of a schema that declares
+	 * `x-openregister-hierarchy` (records-tree-view): such an object would sit
+	 * under no node the reader can open, so the root page carries it, marked.
+	 * Exposed in @self as `parentHidden`, and absent on every other read.
+	 *
+	 * @var bool|null
+	 */
+	protected ?bool $parentHidden = null;
+
+	/**
+	 * The name of the attached file whose text matched a content search.
+	 *
+	 * Transient, set only on a row that entered a content search through a
+	 * file chunk. Exposed in @self as `matchedFile`; it carries the name only,
+	 * never text from the file.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $matchedFile = null;
+
+	/**
+	 * The id of the attached file whose text matched a content search.
+	 *
+	 * Transient, set beside matchedFile. Exposed in @self as `matchedFileId`.
+	 *
+	 * @var integer|null
+	 */
+	protected ?int $matchedFileId = null;
+
+	/**
+	 * The path of the archive member whose text matched a content search.
+	 *
+	 * Transient, set only when the matching chunk belongs to a member of a zip
+	 * attachment; matchedFile then names the archive. Exposed in @self as
+	 * `matchedMember`; a path inside the archive, never text from it.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $matchedMember = null;
 
 	/**
 	 * What the reader may do with this object, as `{"update": bool, "<declared action>": bool}`.
@@ -1056,11 +1112,37 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end setFieldRules()
 
 	/**
+	 * The properties the current reader may read but not update.
+	 *
+	 * @return array<int, string>|null The property names, or null when not derived.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function getReadOnlyProperties(): ?array {
+		return $this->readOnlyProperties;
+	}//end getReadOnlyProperties()
+
+	/**
+	 * Set the properties the current reader may read but not update.
+	 *
+	 * Surfaced in the @self envelope as `readOnlyProperties` by getObjectArray().
+	 *
+	 * @param array<int, string>|null $properties The property names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function setReadOnlyProperties(?array $properties): void {
+		$this->readOnlyProperties = $properties;
+	}//end setReadOnlyProperties()
+
+	/**
 	 * Get the object's key under its schema's identity, when set by the render layer.
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function getIdentityKey(): ?string {
 		return $this->identityKey;
@@ -1075,7 +1157,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function setIdentityKey(?string $key): void {
 		$this->identityKey = $key;
@@ -1086,7 +1168,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+	 * @spec openspec/specs/confidentiality-classification/spec.md
 	 */
 	public function getConfidentiality(): ?array {
 		return $this->confidentiality;
@@ -1101,7 +1183,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+	 * @spec openspec/specs/confidentiality-classification/spec.md
 	 */
 	public function setConfidentiality(?array $confidentiality): void {
 		$this->confidentiality = $confidentiality;
@@ -1223,6 +1305,68 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end setChildCount()
 
 	/**
+	 * Mark that the reader may not read this object's parent.
+	 *
+	 * Write-only, like setChildCount(): mergeTransientRenderFields() reads the
+	 * property directly. Surfaced in the @self envelope as `parentHidden`.
+	 *
+	 * @param bool|null $parentHidden True when the parent is hidden from the reader.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 */
+	public function setParentHidden(?bool $parentHidden): void {
+		$this->parentHidden = $parentHidden;
+	}//end setParentHidden()
+
+	/**
+	 * Write the name of the file whose text matched a content search.
+	 *
+	 * Write-only, like setViewedAt(): mergeTransientRenderFields() reads the
+	 * property directly. Surfaced in the @self envelope as `matchedFile`.
+	 *
+	 * @param string|null $matchedFile The file name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 */
+	public function setMatchedFile(?string $matchedFile): void {
+		$this->matchedFile = $matchedFile;
+	}//end setMatchedFile()
+
+	/**
+	 * Write the id of the file whose text matched a content search.
+	 *
+	 * Write-only, like setMatchedFile(). Surfaced in the @self envelope as `matchedFileId`.
+	 *
+	 * @param int|null $matchedFileId The file id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	public function setMatchedFileId(?int $matchedFileId): void {
+		$this->matchedFileId = $matchedFileId;
+	}//end setMatchedFileId()
+
+	/**
+	 * Write the path of the archive member whose text matched a content search.
+	 *
+	 * Write-only, like setMatchedFile(). Surfaced in the @self envelope as `matchedMember`.
+	 *
+	 * @param string|null $matchedMember The member path inside the archive.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	public function setMatchedMember(?string $matchedMember): void {
+		$this->matchedMember = $matchedMember;
+	}//end setMatchedMember()
+
+	/**
 	 * Write what the reader may do with this object.
 	 *
 	 * Write-only, like setWatching(): mergeTransientRenderFields() reads the
@@ -1237,6 +1381,17 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	public function setCan(?array $can): void {
 		$this->can = $can;
 	}//end setCan()
+
+	/**
+	 * What the reader may do with this object, as set by setCan(); null when nobody set it.
+	 *
+	 * @return array<string, bool>|null
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function getCan(): ?array {
+		return $this->can;
+	}//end getCan()
 
 	/**
 	 * Initialize the entity and define field types
@@ -1437,7 +1592,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		// Default to an empty array if $this->object is null.
-		$object['@self'] = $this->getObjectArray(object: $object ?? []);
+		$object['@self'] = $this->getObjectArray(object: $object);
 
 		// Check if name is empty and set uuid as fallback.
 		if (empty($object['@self']['name']) === true) {
@@ -1743,6 +1898,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		//   release, so a client that still reads the star keeps working.
 		// - viewedAt: when the reader last opened this object, on a
 		//   `_recent=true` page only (`read-history-on-audit-trail`).
+		// - parentHidden: true on a `_roots=true` page for an object whose
+		//   parent the reader may not read (`records-tree-view`).
 		//
 		// This is a map rather than a chain of ifs because the chain grew one
 		// branch per feature and ran past the complexity budget.
@@ -1779,6 +1936,9 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'fieldRules'              => $this->fieldRules,
 			'key'                     => $this->identityKey,
 			'confidentiality'         => $this->confidentiality,
+			'matchedFile'             => $this->matchedFile,
+			'matchedFileId'           => $this->matchedFileId,
+			'matchedMember'           => $this->matchedMember,
 		];
 	}//end renderedFields()
 
@@ -1796,7 +1956,9 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'favourite'               => $this->watching,
 			'viewedAt'                => $this->viewedAt,
 			'childCount'              => $this->childCount,
+			'parentHidden'            => $this->parentHidden,
 			'can'                     => $this->can,
+			'readOnlyProperties'      => $this->readOnlyProperties,
 		];
 	}//end readerFields()
 
@@ -1867,7 +2029,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the caller must be refused.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function isLockedBySomeoneElse(?string $userId, ?string $runUuid = null): bool {
 		if ($this->isLocked() === false) {
@@ -1908,7 +2070,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null The holder description, or null when not locked.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	public function describeLockHolder(): ?string {
 		if ($this->isLocked() === false) {
@@ -1939,7 +2101,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @return string|null The holding run's uuid, or null when the lock is a
 	 *                     user lock, malformed, expired or absent.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
 	 */
 	public function getLockedByRun(): ?string {
 		if ($this->isLocked() === false) {
@@ -1977,7 +2139,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function lock(
 		IUserSession $userSession,
@@ -2004,7 +2166,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLock(IUserSession $userSession, LockTerms $terms=new LockTerms()): bool {
 		return $this->acquireLockAs(ownerId: self::loggedInUid(userSession: $userSession), terms: $terms);
@@ -2027,7 +2189,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLockAs(string $ownerId, LockTerms $terms=new LockTerms()): bool {
 		if (trim($ownerId) === '') {
@@ -2155,7 +2317,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The break flag follows the established RBAC-bypass pattern.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function unlock(IUserSession $userSession, ?string $runUuid = null, bool $break = false): bool {
 		if ($break === true) {
@@ -2278,23 +2440,6 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end getLockedBy()
 
 	/**
-	 * Delete the object
-	 *
-	 * @param IUserSession $userSession Current user session
-	 * @param string $deletedReason Reason for deletion
-	 * @param int $retentionPeriod Retention period in days (default: 30 days)
-	 *
-	 * @throws Exception If no user is logged in
-	 *
-	 * @return static Returns the entity
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	public function delete(IUserSession $userSession, ?string $deletedReason = null, ?int $retentionPeriod = 30): static {
-		return $this->softDelete(userSession: $userSession, deletion: new SoftDeletion(reason: $deletedReason, retentionDays: $retentionPeriod));
-	}//end delete()
-
-	/**
 	 * Soft-delete the object: record who deleted it, why, and until when it stays recoverable.
 	 *
 	 * The retention handed in is the window (a non-positive one takes the
@@ -2314,7 +2459,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		$this->setDeleted($deletion->metadataFor(userId: $userId, now: new DateTime()));
 
 		return $this;
-	}//end delete()
+	}//end softDelete()
 
 	/**
 	 * Whether an active legal hold keeps this record from being destroyed.
@@ -2374,7 +2519,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the object carries archive metadata.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isArchived(): bool {
 		return $this->archived !== null && $this->archived !== [];
@@ -2398,7 +2543,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the object's archival status is a preservation (semi-static) state.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function isPreserved(): bool {
 		$status = ($this->getTmlo() ?? [])['archiefstatus'] ?? null;
@@ -2417,7 +2562,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the object carries freeze metadata.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isFrozen(): bool {
 		return $this->frozen !== null && $this->frozen !== [];
@@ -2431,7 +2576,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True for a stored `draft` status.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function isDraft(): bool {
 		return $this->status === self::STATUS_DRAFT;
@@ -2451,7 +2596,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function archive(IUserSession $userSession, ?string $reason = null): static {
 		$currentUser = $userSession->getUser();
@@ -2482,7 +2627,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unarchive(): static {
 		$this->setArchived(null);
@@ -2504,7 +2649,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freeze(IUserSession $userSession, ?string $reason = null): static {
 		return $this->freezeWith(userSession: $userSession, terms: new FreezeTerms(reason: $reason));
@@ -2521,7 +2666,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freezeWith(IUserSession $userSession, FreezeTerms $terms): static {
 		$currentUser = $userSession->getUser();
@@ -2548,7 +2693,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unfreeze(): static {
 		$this->setFrozen(null);
@@ -2629,58 +2774,11 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end __toString()
 
 	/**
-	 * Check if this object is managed by any configuration
+	 * The member list a configuration keeps its objects in, see ManagedByConfigurationTrait.
 	 *
-	 * This method checks if the object's ID is present in the objects array
-	 * of any provided configuration entities.
-	 *
-	 * @param array<Configuration> $configurations Array of Configuration entities to check against
-	 *
-	 * @return bool True if this object is managed by at least one configuration
-	 *
-	 * @phpstan-param array<Configuration> $configurations
-	 * @psalm-param   array<Configuration> $configurations
+	 * @return string
 	 */
-	public function isManagedByConfiguration(array $configurations): bool {
-		if (empty($configurations) === true || $this->id === null) {
-			return false;
-		}
-
-		foreach ($configurations as $configuration) {
-			$objects = $configuration->getObjects();
-			if (in_array($this->id, $objects ?? [], true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isManagedByConfiguration()
-
-	/**
-	 * Get the configuration that manages this object
-	 *
-	 * Returns the first configuration that has this object's ID in its objects array.
-	 * Returns null if the object is not managed by any configuration.
-	 *
-	 * @param array<Configuration> $configurations Array of Configuration entities to check against
-	 *
-	 * @return Configuration|null The configuration managing this object, or null
-	 *
-	 * @phpstan-param array<Configuration> $configurations
-	 * @psalm-param   array<Configuration> $configurations
-	 */
-	public function getManagedByConfiguration(array $configurations): ?Configuration {
-		if (empty($configurations) === true || $this->id === null) {
-			return null;
-		}
-
-		foreach ($configurations as $configuration) {
-			$objects = $configuration->getObjects();
-			if (in_array($this->id, $objects ?? [], true) === true) {
-				return $configuration;
-			}
-		}
-
-		return null;
-	}//end getManagedByConfiguration()
+	protected function configurationMemberKind(): string {
+		return 'objects';
+	}//end configurationMemberKind()
 }//end class

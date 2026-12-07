@@ -51,20 +51,24 @@ if ($hasRealNextcloud === false) {
 	// Load minimal Nextcloud internal-class stubs (OC\Hooks\Emitter, etc.) that
 	// the nextcloud/ocp v31 stubs reference but are not shipped by the OCP package.
 	require_once __DIR__ . '/stubs/NextcloudInternalStubs.php';
-
-	// Load the Doriath contract stubs + test fixtures for the credential-broker
-	// Doriath custody leaf (class_exists-guarded — a real Doriath install wins).
-	require_once __DIR__ . '/stubs/DoriathStubs.php';
 }
-
-// Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
-require_once __DIR__ . '/stubs/IntegriqStubs.php';
 
 // Bootstrap Nextcloud — since we run inside the Docker container,
 // the full environment (including \OC::$server) is available.
 if ($hasRealNextcloud === true) {
 	require_once $nextcloudBasePath;
 }
+
+// Nextcloud 35's OCP\DB\Schema interfaces when the booted server predates them (migration tests double them).
+require_once __DIR__ . '/stubs/OcpSchemaFallback.php';
+
+// Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
+// After the Nextcloud bootstrap: the stubs extend OCP's Event, which only exists once it ran.
+require_once __DIR__ . '/stubs/IntegriqStubs.php';
+
+// The Doriath contract stubs + test fixtures for the credential-broker Doriath custody leaf,
+// with or without a real Nextcloud (class_exists-guarded, a real Doriath install wins), as tests/bootstrap.php does.
+require_once __DIR__ . '/stubs/DoriathStubs.php';
 
 // Register Test\ namespace for NC test classes.
 $serverTestsLib = __DIR__ . '/../../../tests/lib/';
@@ -140,3 +144,8 @@ foreach (spl_autoload_functions() as $autoload) {
 // beStrictAboutOutputDuringTests mode treats any output during the bootstrap
 // as a test error (PHPUnit\Framework\Exception).  The bootstrap runs once and
 // the message is only useful during active debugging.
+
+// Keep the old name of every moved class working, as Application::register() does at
+// boot (ADR-012 Rule 4). Same call as tests/bootstrap.php, last for the same reason:
+// an eager entry autoloads its new class now.
+\OCA\OpenRegister\AppInfo\ClassAliasMap::fromFile()->aliasClasses();

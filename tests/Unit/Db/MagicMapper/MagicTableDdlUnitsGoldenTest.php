@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCP\IConfig;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use Exception;
@@ -218,16 +220,26 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 
 	public function testMagicMappingEnabled(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->expects($this->exactly(4))->method('getValueString')
+		$appConfig->expects($this->exactly(5))->method('getValueString')
 			->with('openregister', 'magic_mapping_enabled', 'false')
-			->willReturnOnConsecutiveCalls('false', 'true', 'false', 'true');
+			->willReturnOnConsecutiveCalls('false', 'true', 'false', 'false', 'true');
 		$handler = $this->handler(appConfig: $appConfig, db: $this->createMock(IDBConnection::class));
 
-		$this->assertTrue($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => true])));
-		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
-		$this->assertFalse($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => 1])));
-		$this->assertTrue($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => 'true'])));
-		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(null)));
+		$register = new Register();
+		$register->setConfiguration(['schemas' => ['7' => ['magicMapping' => true]]]);
+		$listed   = $this->realSchema(id: 7, slug: 'cars');
+		$unlisted = $this->realSchema(id: 8, slug: 'boats');
+		$unlisted->setConfiguration(['magicMapping' => true]);
+
+		// The register's entry decides without reading the global flag.
+		$this->assertTrue($handler->isMagicMappingEnabled($register, $listed));
+		// A schema's own magicMapping is not the switch: the global flag answers.
+		$this->assertFalse($handler->isMagicMappingEnabled($register, $unlisted));
+		$this->assertTrue($handler->isMagicMappingEnabled($register, $unlisted));
+		// An unsaved schema (no id) falls to the global flag.
+		$this->assertFalse($handler->isMagicMappingEnabled($register, new Schema()));
+		// Without a register only the global flag answers.
+		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
 		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith([])));
 	}//end testMagicMappingEnabled()
 
@@ -243,7 +255,10 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 			]
 		);
 		$db = $this->createMock(IDBConnection::class);
-		$db->method('prepare')->willReturn($statement);
+		$db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$db->expects($this->once())->method('prepare')
+			->with("SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()")
+			->willReturn($statement);
 
 		$handler = $this->handler(appConfig: $this->createMock(IAppConfig::class), db: $db);
 		$this->assertSame(
@@ -255,6 +270,46 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 		);
 		$this->assertNotNull(MagicMapper::getTableExistsCache(key: '5_12'));
 	}//end testExistingRegisterSchemaTablesAreParsedAndCached()
+
+	/**
+	 * PostgreSQL reads the same catalogue, scoped to the connection's own schema.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 */
+	public function testExistingRegisterSchemaTablesOnPostgresReadTheCurrentSchema(): void {
+		$statement = $this->createMock(IPreparedStatement::class);
+		$statement->method('fetchAll')->willReturn([['tablename' => 'oc_openregister_table_2_9']]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+		$db->expects($this->once())->method('prepare')
+			->with("SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()")
+			->willReturn($statement);
+
+		$handler = $this->handler(appConfig: $this->createMock(IAppConfig::class), db: $db);
+		$this->assertSame(
+			[['registerId' => 2, 'schemaId' => 9, 'tableName' => 'oc_openregister_table_2_9']],
+			$handler->getExistingRegisterSchemaTables()
+		);
+	}//end testExistingRegisterSchemaTablesOnPostgresReadTheCurrentSchema()
+
+	/**
+	 * A driver that answers the alias upper-cased still yields the tables.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 */
+	public function testExistingRegisterSchemaTablesAcceptAnUpperCasedColumn(): void {
+		$statement = $this->createMock(IPreparedStatement::class);
+		$statement->method('fetchAll')->willReturn([['TABLENAME' => 'oc_openregister_table_4_1']]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$db->method('prepare')->willReturn($statement);
+
+		$handler = $this->handler(appConfig: $this->createMock(IAppConfig::class), db: $db);
+		$this->assertSame(
+			[['registerId' => 4, 'schemaId' => 1, 'tableName' => 'oc_openregister_table_4_1']],
+			$handler->getExistingRegisterSchemaTables()
+		);
+	}//end testExistingRegisterSchemaTablesAcceptAnUpperCasedColumn()
 
 	public function testExistingRegisterSchemaTablesFailureIsEmpty(): void {
 		$db = $this->createMock(IDBConnection::class);
@@ -313,13 +368,28 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	 *
 	 * @param array|null $configuration The configuration.
 	 *
-	 * @return Schema&MockObject
+	 * @return Schema
 	 */
-	private function schemaWith(?array $configuration): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+	private function schemaWith(?array $configuration): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 		return $schema;
 	}//end schemaWith()
+
+	/**
+	 * A real schema with an id and slug, as a register entry names it.
+	 *
+	 * @param int    $id   The schema id.
+	 * @param string $slug The schema slug.
+	 *
+	 * @return Schema
+	 */
+	private function realSchema(int $id, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
+		return $schema;
+	}//end realSchema()
 
 	/**
 	 * A MagicMapper mock whose cache key is "registerId_schemaId".

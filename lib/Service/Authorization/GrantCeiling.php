@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use Throwable;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * The one check every write that grants a right calls before it stores.
@@ -42,7 +43,7 @@ use Throwable;
  * A right whose holding cannot be determined is not held: the grant is refused
  * rather than stored on a guess.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 class GrantCeiling {
 
@@ -73,7 +74,7 @@ class GrantCeiling {
 	 *
 	 * @throws GrantExceedsGranterException Naming every right given beyond the granter's own.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function assertWithin(IUser $granter, array $grants): void {
 		if ($grants === [] || $this->groups->isAdmin($granter->getUID()) === true) {
@@ -95,6 +96,9 @@ class GrantCeiling {
 	/**
 	 * Whether the granter holds the right they are giving.
 	 *
+	 * On an object share the question is asked about that object, so an owner
+	 * holds what the schema gives owners there.
+	 *
 	 * @param IUser        $granter The person granting, not an administrator.
 	 * @param GrantedRight $grant   The right given.
 	 *
@@ -107,10 +111,9 @@ class GrantCeiling {
 
 		try {
 			return $this->permissions->hasPermission(
-				schema: $grant->schema,
-				action: $grant->action,
-				userId: $granter->getUID(),
-				register: $grant->register
+				ask: (new PermissionAsk(schema: $grant->schema, action: $grant->action))
+					->askedBy(userId: $granter->getUID(), objectOwner: $grant->object?->getOwner())
+					->about(object: $grant->object, register: $grant->register)
 			);
 		} catch (Throwable $e) {
 			return false;

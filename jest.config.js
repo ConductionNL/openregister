@@ -57,6 +57,11 @@ module.exports = {
 		//   @nextcloud/dialogs  — exports map only, no main/module
 		//   @nextcloud/axios    — `module` only, no `main`
 		'^@nextcloud/vue$': '<rootDir>/node_modules/@nextcloud/vue/dist/index.mjs',
+		// @conduction/nextcloud-vue imports @nextcloud/vue's subpaths
+		// (`@nextcloud/vue/components/NcNoteCard`), which only the exports map
+		// resolves: point each at its file, as above.
+		'^@nextcloud/vue/(components|composables|directives|functions)/([^/]+)$':
+			'<rootDir>/node_modules/@nextcloud/vue/dist/$1/$2/index.mjs',
 		'^@nextcloud/dialogs$':
 			'<rootDir>/node_modules/@nextcloud/dialogs/dist/index.mjs',
 		'^@nextcloud/axios$':
@@ -105,6 +110,9 @@ module.exports = {
 		// here instead and jest tried to run a Playwright spec. Two collectors
 		// with opposite exclusions — a file has to be named in both.
 		'<rootDir>/tests/demo-e2e/',
+		// ExApps are separate packages with their own runner (flow-code-runner:
+		// ESM, `node --test`), so their tests never run under this jest.
+		'<rootDir>/exapps/',
 	],
 	modulePathIgnorePatterns: [
 		'<rootDir>/custom_apps/',

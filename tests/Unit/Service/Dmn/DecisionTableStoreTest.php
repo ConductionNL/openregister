@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
@@ -18,7 +19,7 @@ use UnexpectedValueException;
  *
  * Neutral fixture: a shipping-rate table, parcel weight band to carrier.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableStoreTest extends TestCase {
 
@@ -54,7 +55,7 @@ class DecisionTableStoreTest extends TestCase {
 	 */
 	private function store(array $rows, bool $unreadable = false): DecisionTableStore {
 		$objects = $this->createMock(ObjectService::class);
-		$method  = $objects->method('searchObjectsBySlug')->with(DecisionTableStore::REGISTER, DecisionTableStore::SCHEMA);
+		$method  = $objects->method('searchObjectsBySlug')->with($this->equalTo(new RegisterSchemaSlugs(register: DecisionTableStore::REGISTER, schema: DecisionTableStore::SCHEMA)));
 		if ($unreadable === true) {
 			$method->willThrowException(new RuntimeException('register missing'));
 		} else {

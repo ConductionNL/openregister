@@ -10,7 +10,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -18,7 +18,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Service\UploadService;
-use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ExportService;
@@ -63,7 +63,10 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationCollaborators
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
+ * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
  */
 class RegistersControllerRollbackGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-rollback-golden.json';
@@ -142,7 +145,7 @@ class RegistersControllerRollbackGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->user(uid: $uid));
 
-		$recorder = $this->createMock(AppImportJobRecorder::class);
+		$recorder = $this->createMock(AppImportJobOwnersInterface::class);
 		$recorder->method('appForJob')->willReturnCallback(function (string $importJobId) use ($case): ?string {
 			$this->calls[] = ['appForJob', $importJobId];
 			return $case['app'] ?? null;
@@ -179,7 +182,6 @@ class RegistersControllerRollbackGoldenTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return RegistersControllerFactory::create(
-			'openregister',
 			$request,
 			$this->createMock(RegisterService::class),
 			$this->createMock(MagicMapper::class),

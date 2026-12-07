@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -50,7 +51,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableValidationListener implements IEventListener, DecisionTableValidationListenerInterface {
 	use ValidatesPreWriteObject;
@@ -84,7 +85,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$data = $this->writtenData(object: $object);
@@ -107,7 +108,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @return array<int, string>|null Null when the row is no decision table, else the problems (empty when it is valid).
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function problemsOf(ObjectRef $row, array $data): ?array {
 		$isTable = $this->isDecisionTableRef(schema: (string)$row->schema, register: (string)$row->register);
@@ -142,7 +143,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @return array<int, string> The problems, empty when the key is free.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	private function keyProblems(array $data, string $uuid): array {
 		$key = trim((string)($data['key'] ?? ''));
@@ -184,7 +185,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @return bool|null True for a decision table, false for any other object, null when it cannot be told.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function isDecisionTableRef(?string $schema, ?string $register): ?bool {
 		$find = fn (string $reference) => $this->schemas->find($reference, _rbac: false, _multitenancy: false);
@@ -290,8 +291,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	private function tablesWithKey(string $key): ?array {
 		try {
 			$rows = $this->objects->searchObjectsBySlug(
-				registerSlug: DecisionTableLocation::REGISTER,
-				schemaSlug: DecisionTableLocation::SCHEMA,
+				target: new RegisterSchemaSlugs(register: DecisionTableLocation::REGISTER, schema: DecisionTableLocation::SCHEMA),
 				filters: ['key' => $key],
 				_rbac: false,
 				_multitenancy: false

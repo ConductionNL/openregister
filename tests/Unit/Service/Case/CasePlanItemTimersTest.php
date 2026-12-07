@@ -230,6 +230,35 @@ class CasePlanItemTimersTest extends TestCase {
 	}//end testAStatutoryExpiryAlreadyPastIsMarkedNotDropped()
 
 	/**
+	 * A marker the config store refuses is logged at error level naming item and case, so the lost re-arm is not silent.
+	 *
+	 * @return void
+	 */
+	public function testAMarkerThatCannotBeStoredIsLogged(): void {
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->method('setValueString')->willThrowException(new RuntimeException('config table locked'));
+		$errors = [];
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$errors): void {
+				$errors[] = [$message, $context];
+			}
+		);
+		$service = new CasePlanItemTimers(timers: $this->timers, logger: $logger, markers: new UnarmedTimerMarkers(appConfig: $appConfig));
+		$statutory = CaseFixtures::row(id: 9, key: 'stat', type: CaseItem::TYPE_HUMAN_TASK, state: CaseItem::STATE_ACTIVE);
+		$statutory->setPlanSettings(['statutory' => ['stat']]);
+		$statutory->setExpiresAt(new DateTime('2026-10-20T10:00:00+00:00'));
+
+		$this->assertTrue($service->markIfStatutory(item: $statutory));
+
+		$this->assertCount(1, $errors);
+		$this->assertStringContainsString('could not be stored', $errors[0][0]);
+		$this->assertSame('item-9', $errors[0][1]['item']);
+		$this->assertArrayHasKey('case', $errors[0][1]);
+	}//end testAMarkerThatCannotBeStoredIsLogged()
+
+	/**
 	 * Only an item with a statutory expiry is marked by markIfStatutory.
 	 *
 	 * @return void

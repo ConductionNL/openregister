@@ -40,6 +40,7 @@ use Stringable;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -75,8 +76,7 @@ class MagicMapperRowColumnsTest extends TestCase {
 	}//end prepare()
 
 	private function schema(int $id, array $properties): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getLinkedTypes'])->getMock();
-		$schema->method('getLinkedTypes')->willReturn([]);
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setProperties($properties);
 

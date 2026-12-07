@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -28,7 +29,8 @@ use ReflectionNamedType;
  * Every service in a controller's services bundle reaches the controller.
  *
  * A controller keeps a bundled service in its own property, reads it through the
- * bundle it keeps in $services, or hands it to an object it builds and keeps.
+ * bundle it keeps in $services (public or private fields, so a Support collaborator
+ * such as OwnMailReverseLookup counts), or hands it to an object it builds and keeps.
  */
 class ControllerServicesWiringTest extends TestCase {
 	/**
@@ -61,9 +63,8 @@ class ControllerServicesWiringTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testEveryBundledServiceReachesTheController(string $class): void {
 		$leaves = [];
 		$args   = [];
@@ -91,7 +92,7 @@ class ControllerServicesWiringTest extends TestCase {
 		}
 
 		foreach ($leaves as $name => $leaf) {
-			$this->assertTrue(condition: $this->reaches(held: $held, leaf: $leaf), message: $class . ' loses ' . $name);
+			$this->assertTrue($this->reaches(held: $held, leaf: $leaf), $class . ' loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesTheController()
 
@@ -106,7 +107,7 @@ class ControllerServicesWiringTest extends TestCase {
 	private function standIn(string $type, array &$leaves): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];
@@ -164,7 +165,7 @@ class ControllerServicesWiringTest extends TestCase {
 			}
 
 			if ($this->isBundle(type: $object::class) === true
-				&& $this->reaches(held: array_values(get_object_vars($object)), leaf: $leaf) === true
+				&& $this->reaches(held: array_values(array_filter($this->propertiesOf(object: $object), 'is_object')), leaf: $leaf) === true
 			) {
 				return true;
 			}

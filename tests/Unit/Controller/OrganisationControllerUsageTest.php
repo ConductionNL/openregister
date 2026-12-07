@@ -39,8 +39,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Pins the usage report: the current-hour counters (APCu is not loaded in the
- * unit run, so they are zero), the quotas, the utilisation for a missing, a zero
+ * Pins the usage report: the current-hour counters (zero when APCu holds none,
+ * read from APCu when it does), the quotas, the utilisation for a missing, a zero
  * and a positive quota, the 30-day history window, and the 500 on a failure.
  *
  * The clock is not pinned: the hour bucket is checked for its shape and the
@@ -54,6 +54,13 @@ class OrganisationControllerUsageTest extends TestCase {
 
 	private OrganisationController $controller;
 
+	/**
+	 * The controller's logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -65,7 +72,7 @@ class OrganisationControllerUsageTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->createMock(OrganisationService::class),
 			$this->organisationMapper,
-			$this->createMock(LoggerInterface::class),
+			$this->logger = $this->createMock(LoggerInterface::class),
 			$this->createMock(TenantLifecycleService::class),
 			$this->tenantUsageMapper,
 			$this->createMock(IUserSession::class),
@@ -84,8 +91,40 @@ class OrganisationControllerUsageTest extends TestCase {
 		return $organisation;
 	}
 
+	/**
+	 * Whether APCu serves this CLI run (apc.enable_cli=1 in some sandboxes).
+	 *
+	 * @return bool
+	 */
+	private static function apcuOn(): bool {
+		return function_exists('apcu_enabled') === true && apcu_enabled() === true;
+	}
+
+	/**
+	 * Remove org-1's counters around the current hour, so no earlier run leaks in.
+	 *
+	 * @return void
+	 */
+	private static function clearOrgCounters(): void {
+		if (self::apcuOn() === false) {
+			return;
+		}
+
+		foreach (['-1 hour', 'now', '+1 hour'] as $offset) {
+			$bucket = (new \DateTime(datetime: $offset))->format(format: 'YmdH');
+			apcu_delete(key: "or_quota_org-1_{$bucket}");
+			apcu_delete(key: "or_bw_org-1_{$bucket}");
+		}
+	}
+
+	protected function tearDown(): void {
+		self::clearOrgCounters();
+		parent::tearDown();
+	}
+
 	public function testReportsQuotasHistoryAndZeroCountersWithoutApcu(): void {
-		$this->assertFalse(function_exists('apcu_enabled') === true && apcu_enabled() === true, 'APCu must be off in the unit run');
+		// Zero counters whether APCu is off, or on without counters for this organisation.
+		self::clearOrgCounters();
 		$this->organisationMapper->expects($this->once())->method('findByUuid')->with('uuid-in')
 			->willReturn($this->organisation(1000, 0, 50));
 
@@ -114,6 +153,30 @@ class OrganisationControllerUsageTest extends TestCase {
 		$this->assertSame([['period' => 'p1'], ['period' => 'p1']], $data['history']);
 	}
 
+	public function testReadsThisHoursCountersFromApcuWhenItHoldsThem(): void {
+		if (self::apcuOn() === false) {
+			$this->markTestSkipped('APCu is not enabled for the CLI in this run.');
+		}
+
+		self::clearOrgCounters();
+		$bucket = (new \DateTime())->format(format: 'YmdH');
+		apcu_store(key: "or_quota_org-1_{$bucket}", value: 7);
+		apcu_store(key: "or_bw_org-1_{$bucket}", value: 2048);
+		$this->organisationMapper->method('findByUuid')->willReturn($this->organisation(1000, 0, 50));
+		$this->tenantUsageMapper->method('findByOrgAndDateRange')->willReturn([]);
+
+		$data = $this->controller->usage('uuid-in')->getData();
+
+		// The hour may roll over between store and read; then both counters read zero together.
+		if ($data['current']['period'] !== $bucket) {
+			$this->assertSame([0, 0], [$data['current']['requests'], $data['current']['bandwidth']]);
+			return;
+		}
+
+		$this->assertSame(7, $data['current']['requests']);
+		$this->assertSame(2048, $data['current']['bandwidth']);
+	}
+
 	public function testAMissingQuotaHasNoUtilisation(): void {
 		$this->organisationMapper->method('findByUuid')->willReturn($this->organisation(null, null, null));
 		$this->tenantUsageMapper->method('findByOrgAndDateRange')->willReturn([]);
@@ -134,14 +197,28 @@ class OrganisationControllerUsageTest extends TestCase {
 		$this->assertSame(['requests' => null, 'bandwidth' => 0.0], $data['utilization']);
 	}
 
-	public function testAFailureAnswers500WithTheMessage(): void {
+	public function testAnUntypedFailureAnswersAGeneric500AndLogsTheMessage(): void {
 		$this->organisationMapper->method('findByUuid')->willThrowException(new \RuntimeException('no such organisation'));
 		$this->tenantUsageMapper->expects($this->never())->method('findByOrgAndDateRange');
+		$this->logger->expects($this->once())->method('error')->with(
+			'[' . OrganisationController::class . '] Organisation usage report failed: no such organisation',
+			$this->anything()
+		);
 
 		$response = $this->controller->usage('uuid-in');
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'no such organisation'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
+	}
+
+	public function testAnUnknownOrganisationAnswers404(): void {
+		$this->organisationMapper->method('findByUuid')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Organisation not found'));
+		$this->tenantUsageMapper->expects($this->never())->method('findByOrgAndDateRange');
+
+		$response = $this->controller->usage('uuid-in');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Organisation not found', 'error' => 'does-not-exist'], $response->getData());
 	}
 
 	public function testAHistoryFailureAnswers500(): void {
@@ -151,6 +228,6 @@ class OrganisationControllerUsageTest extends TestCase {
 		$response = $this->controller->usage('uuid-in');
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'db'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
 	}
 }//end class

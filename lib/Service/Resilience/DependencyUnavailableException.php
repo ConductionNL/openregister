@@ -15,13 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Resilience;
 
+use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use RuntimeException;
 
 /**
@@ -31,9 +32,9 @@ use RuntimeException;
  * `outbound`, `webhook`), never the key's host or source id: the refusal can
  * reach an anonymous caller on a public route.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
-class DependencyUnavailableException extends RuntimeException {
+class DependencyUnavailableException extends RuntimeException implements DependencyRefusalInterface {
 
 	/**
 	 * Constructor.
@@ -47,7 +48,11 @@ class DependencyUnavailableException extends RuntimeException {
 		public readonly string $key,
 		private readonly int $retryAfter,
 	) {
-		parent::__construct(message: sprintf('The %s dependency is not answering. Try again in %d seconds.', self::classOf(key: $key), $this->retryAfter()));
+		parent::__construct(message: sprintf(
+			'The %s dependency is not answering. Try again in %d seconds.',
+			self::classOf(key: $key),
+			$this->retryAfter()
+		));
 	}//end __construct()
 
 	/**
@@ -57,10 +62,10 @@ class DependencyUnavailableException extends RuntimeException {
 	 *
 	 * @return string One of `database`, `llm`, `source`, `outbound`, `webhook`, or the bare key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function classOf(string $key): string {
-		return explode(':', $key, 2)[0];
+		return BreakerKeys::classOf(key: $key);
 	}//end classOf()
 
 	/**
@@ -68,7 +73,7 @@ class DependencyUnavailableException extends RuntimeException {
 	 *
 	 * @return string The class.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function dependency(): string {
 		return self::classOf(key: $this->key);
@@ -79,7 +84,7 @@ class DependencyUnavailableException extends RuntimeException {
 	 *
 	 * @return int The seconds.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function retryAfter(): int {
 		return max(1, $this->retryAfter);

@@ -46,6 +46,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -315,7 +316,7 @@ class ArchivalAccessGoldenTest extends TestCase {
 		);
 	}
 
-	public function testAFailingHoldIs500WithItsPrefix(): void {
+	public function testAFailingHoldIs500NamingTheActionOnly(): void {
 		$this->signIn('els', true);
 		$this->params = ['reason' => 'WOO', 'objectId' => 'o-1'];
 		$this->objectMapper->method('find')->willThrowException(new \RuntimeException('gone'));
@@ -323,7 +324,7 @@ class ArchivalAccessGoldenTest extends TestCase {
 		$response = $this->controller->createLegalHold();
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Failed to create legal hold: gone'], $response->getData());
+		$this->assertSame(['error' => 'Failed to create legal hold'], $response->getData());
 	}
 
 	// --- createDestructionList ------------------------------------------
@@ -345,12 +346,12 @@ class ArchivalAccessGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider badObjectsProvider
 	 *
 	 * @param mixed $objects The posted objects.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('badObjectsProvider')]
 	public function testABadObjectsBodyIsRefusedBeforeAnythingIsJudged(mixed $objects): void {
 		$this->signIn('els', true);
 		$this->params = ['objects' => $objects];

@@ -399,7 +399,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function reapAbandonedClaims(FlowReapRun $reap): void {
 		if ($this->claims === null || $this->streams === null) {
@@ -934,7 +934,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function sweepOrphanedLocks(DateTime $now): void {
 		if ($this->locks === null) {

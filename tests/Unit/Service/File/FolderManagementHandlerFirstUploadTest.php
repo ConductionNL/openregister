@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Files\Db\RegisterFolderRecorder;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileService;
@@ -65,8 +65,8 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 	/** @var RegisterMapper&MockObject */
 	private RegisterMapper $registerMapper;
 
-	/** @var RegisterFolderRecorder&MockObject */
-	private RegisterFolderRecorder $recorder;
+	/** @var RegisterFolderRecordsInterface&MockObject */
+	private RegisterFolderRecordsInterface $recorder;
 
 	private FolderManagementHandler $handler;
 
@@ -105,7 +105,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			->method('update')
 			->willThrowException(new Exception('Access denied: You do not have permission to update register entities.', 403));
 
-		$this->recorder = $this->createMock(RegisterFolderRecorder::class);
+		$this->recorder = $this->createMock(RegisterFolderRecordsInterface::class);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
@@ -302,6 +302,52 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 	}//end testTwoFirstUploadsRacingShareOneFolder()
 
 	/**
+	 * A file named like the register folder is refused, not recorded as the register's folder.
+	 *
+	 * @return void
+	 */
+	public function testAFileWhereTheRegisterFolderShouldBeIsRefused(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$root = $this->createMock(Folder::class);
+		$userFolder->method('get')->willReturnCallback(
+			function (string $path) use ($root): \OCP\Files\Node {
+				if ($path === 'Open Registers') {
+					return $root;
+				}
+
+				return $this->createMock(\OCP\Files\File::class);
+			}
+		);
+		$userFolder->expects($this->never())->method('newFolder');
+
+		$handler = new FolderManagementHandler(
+			rootFolder: $rootFolder,
+			objectEntityMapper: $this->createMock(MagicMapper::class),
+			registerMapper: $this->registerMapper,
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class),
+			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			mountCache: $this->createMock(IUserMountCache::class),
+			folderRecorder: $this->recorder
+		);
+		$fileService = $this->createMock(FileService::class);
+		$systemUser = $this->createMock(IUser::class);
+		$systemUser->method('getUID')->willReturn('openregister');
+		$fileService->method('getUser')->willReturn($systemUser);
+		$handler->setFileService($fileService);
+		$this->recorder->expects($this->never())->method('record');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Folder ' . self::REGISTER_PATH . ' is a file, not a folder');
+
+		$handler->createRegisterFolderById(register: $this->register);
+	}//end testAFileWhereTheRegisterFolderShouldBeIsRefused()
+
+	/**
 	 * A folder that cannot be created and does not exist still fails loudly, as before.
 	 *
 	 * @return void
@@ -341,7 +387,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testRegisterFolderIsCreatedUnderTheConfiguredRoot(): void {
 		$appConfig = $this->createMock(\OCP\IAppConfig::class);

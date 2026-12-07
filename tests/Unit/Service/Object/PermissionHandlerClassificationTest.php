@@ -45,6 +45,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Classification refuses on the find path, ahead of every grant.
@@ -101,8 +102,14 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\AppPrincipalContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerClassificationTest extends TestCase {
 
@@ -131,22 +138,24 @@ class PermissionHandlerClassificationTest extends TestCase {
 	private function handlerFor(?string $userId, array $groups = []): PermissionHandler {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$user->method('getDisplayName')->willReturn($userId);
 		}
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 		$userSession->method('isLoggedIn')->willReturn($user !== null);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(false);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_ENFORCING);
 
@@ -156,9 +165,9 @@ class PermissionHandlerClassificationTest extends TestCase {
 			$userSession,
 			$userManager,
 			$groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
-			$this->createMock(originalClassName: ConditionMatcher::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
+			$this->createMock(ConditionMatcher::class),
 			$appConfig,
 			$logger,
 			$this->container(),
@@ -180,11 +189,11 @@ class PermissionHandlerClassificationTest extends TestCase {
 		$register->setId(9);
 		$register->setSlug('documenten');
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getFirstRegisterWithSchema')->willReturn(9);
 		$registerMapper->method('find')->willReturn($register);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($registerMapper): mixed {
 				if ($id === RegisterMapperInterface::class) {
@@ -259,10 +268,10 @@ class PermissionHandlerClassificationTest extends TestCase {
 		$handler = $this->handlerFor(userId: 'mila', groups: ['medewerkers']);
 		$schema = $this->schema(readers: ['medewerkers']);
 
-		$this->assertFalse($handler->hasPermission(schema: $schema, action: 'read', userId: 'mila', object: $this->document('vertrouwelijk')));
-		$this->assertTrue($handler->hasPermission(schema: $schema, action: 'read', userId: 'mila', object: $this->document('intern')));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'mila', objectOwner: null)->about(object: $this->document('vertrouwelijk'), register: null)));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'mila', objectOwner: null)->about(object: $this->document('intern'), register: null)));
 		// A question about the schema, not one object, is the list path's to answer.
-		$this->assertTrue($handler->hasPermission(schema: $schema, action: 'read', userId: 'mila'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'mila', objectOwner: null)));
 	}//end testAFindAboveTheClearanceIsRefusedDespiteTheSchemaGrant()
 
 	/**
@@ -273,8 +282,8 @@ class PermissionHandlerClassificationTest extends TestCase {
 	public function testAClearedCallerAndTheAdministratorRead(): void {
 		$schema = $this->schema(readers: ['medewerkers', 'juristen']);
 
-		$this->assertTrue($this->handlerFor(userId: 'jan', groups: ['medewerkers', 'juristen'])->hasPermission(schema: $schema, action: 'read', userId: 'jan', object: $this->document('geheim')));
-		$this->assertTrue($this->handlerFor(userId: 'beheer', groups: ['admin'])->hasPermission(schema: $schema, action: 'read', userId: 'beheer', object: $this->document('geheim')));
+		$this->assertTrue($this->handlerFor(userId: 'jan', groups: ['medewerkers', 'juristen'])->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'jan', objectOwner: null)->about(object: $this->document('geheim'), register: null)));
+		$this->assertTrue($this->handlerFor(userId: 'beheer', groups: ['admin'])->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'beheer', objectOwner: null)->about(object: $this->document('geheim'), register: null)));
 	}//end testAClearedCallerAndTheAdministratorRead()
 
 	/**
@@ -286,9 +295,9 @@ class PermissionHandlerClassificationTest extends TestCase {
 		$handler = $this->handlerFor(userId: null);
 		$schema = $this->schema(readers: ['public']);
 
-		$this->assertTrue($handler->hasPermission(schema: $schema, action: 'read', object: $this->document('openbaar')));
-		$this->assertFalse($handler->hasPermission(schema: $schema, action: 'read', object: $this->document('vertrouwelijk')));
-		$this->assertFalse($handler->hasPermission(schema: $schema, action: 'read', object: $this->document('geheim', ['read' => ['public']])));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->about(object: $this->document('openbaar'), register: null)));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->about(object: $this->document('vertrouwelijk'), register: null)));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->about(object: $this->document('geheim', ['read' => ['public']]), register: null)));
 	}//end testACeilingBeatsEveryGrantToItsScope()
 
 	/**
@@ -299,6 +308,6 @@ class PermissionHandlerClassificationTest extends TestCase {
 	public function testASchemaWithoutTheBlockIsUnchanged(): void {
 		$handler = $this->handlerFor(userId: 'mila', groups: ['medewerkers']);
 
-		$this->assertTrue($handler->hasPermission(schema: $this->schema(readers: ['medewerkers'], classified: false), action: 'read', userId: 'mila', object: $this->document('geheim')));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $this->schema(readers: ['medewerkers'], classified: false), action: 'read'))->askedBy(userId: 'mila', objectOwner: null)->about(object: $this->document('geheim'), register: null)));
 	}//end testASchemaWithoutTheBlockIsUnchanged()
 }//end class

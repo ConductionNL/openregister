@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -38,6 +40,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -45,6 +48,8 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
+ * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
+ * @uses \OCA\OpenRegister\Files\Service\File\TagColour
  */
 class TaggingHandlerGoldenTest extends TestCase {
 
@@ -141,9 +146,7 @@ class TaggingHandlerGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testTaggingHandlerMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 
@@ -187,10 +190,14 @@ class TaggingHandlerGoldenTest extends TestCase {
 		};
 
 		$handler = new TaggingHandler(
-			$this->manager(scenario: $scenario),
+			$manager = $this->manager(scenario: $scenario),
 			$this->mapper(scenario: $scenario),
 			$logger,
-			$this->session(scenario: $scenario)
+			new TagCaller(
+				userSession: $this->session(scenario: $scenario),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
 		);
 
 		$call = $scenario['call'];

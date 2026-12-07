@@ -345,7 +345,7 @@ export default {
         <template #icon>
           <NcLoadingIcon v-if="saving" :size="20" />
         </template>
-        {{ saving ? 'Saving...' : 'Save General Settings' }}
+        {{ saving ? 'Saving…' : 'Save General Settings' }}
       </NcButton>
     </template>
   </SettingsSection>

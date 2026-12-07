@@ -57,7 +57,7 @@ final class ActionLinkResolver {
 	 * @return array<int, array{label: array<string,string>, primary: bool, url: string, method: string}>
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	public function resolve(array $spec, ActionTargetContext $context): array {
 		$declared = ($spec['actions'] ?? null);

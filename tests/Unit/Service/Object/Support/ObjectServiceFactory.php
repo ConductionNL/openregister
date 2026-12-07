@@ -73,7 +73,7 @@ final class ObjectServiceFactory {
 	/**
 	 * The constructor arguments of ObjectService, in the order it took them before the bundles.
 	 *
-	 * @param DataManipulationHandler        $dataManipHandler     Constructor argument.
+	 * @param DataManipulationHandler        $dataManipHandler     Accepted for older call sites; ObjectService no longer holds it.
 	 * @param DeleteObject                   $deleteHandler        Constructor argument.
 	 * @param GetObject                      $getHandler           Constructor argument.
 	 * @param PermissionHandlerInterface     $permissionHandler    Constructor argument.
@@ -83,31 +83,31 @@ final class ObjectServiceFactory {
 	 * @param SearchQueryHandler             $searchQueryHandler   Constructor argument.
 	 * @param ValidateObjectInterface        $validateHandler      Constructor argument.
 	 * @param LockHandler                    $lockHandler          Constructor argument.
-	 * @param AuditHandler                   $auditHandler         Constructor argument.
+	 * @param AuditHandler                   $auditHandler         Accepted for older call sites; ObjectService no longer holds it.
 	 * @param RelationHandler                $relationHandler      Constructor argument.
 	 * @param MergeHandler                   $mergeHandler         Constructor argument.
 	 * @param FacetHandler                   $facetHandler         Constructor argument.
-	 * @param MetadataHandler                $metadataHandler      Constructor argument.
-	 * @param PerformanceOptimizationHandler $perfOptHandler       Constructor argument.
+	 * @param MetadataHandler                $metadataHandler      Accepted for older call sites; ObjectService no longer holds it.
+	 * @param PerformanceOptimizationHandler $perfOptHandler       Accepted for older call sites; ObjectService no longer holds it.
 	 * @param QueryHandler                   $queryHandler         Constructor argument.
-	 * @param RevertHandler                  $revertHandler        Constructor argument.
+	 * @param RevertHandler                  $revertHandler        Accepted for older call sites; ObjectService no longer holds it.
 	 * @param UtilityHandler                 $utilityHandler       Constructor argument.
 	 * @param ValidationHandler              $validationHandler    Constructor argument.
 	 * @param CascadingHandler               $cascadingHandler     Constructor argument.
 	 * @param MigrationHandler               $migrationHandler     Constructor argument.
 	 * @param RegisterMapperInterface        $registerMapper       Constructor argument.
 	 * @param SchemaMapperInterface          $schemaMapper         Constructor argument.
-	 * @param ViewMapperInterface            $viewMapper           Constructor argument.
+	 * @param ViewMapperInterface            $viewMapper           Former constructor argument; ObjectService no longer holds it. Kept so positional callers keep their order.
 	 * @param MagicMapperInterface           $objectMapper         Constructor argument.
 	 * @param FileFolderServiceInterface     $fileService          Constructor argument.
 	 * @param IUserSession                   $userSession          Constructor argument.
-	 * @param SearchTrailService             $searchTrailService   Constructor argument.
+	 * @param SearchTrailService             $searchTrailService   Former constructor argument; ObjectService no longer holds it. Kept so positional callers keep their order.
 	 * @param IGroupManager                  $groupManager         Constructor argument.
 	 * @param IUserManager                   $userManager          Constructor argument.
 	 * @param OrganisationServiceInterface   $organisationService  Constructor argument.
 	 * @param LoggerInterface                $logger               Constructor argument.
 	 * @param CacheHandlerInterface          $cacheHandler         Constructor argument.
-	 * @param SettingsServiceInterface       $settingsService      Constructor argument.
+	 * @param SettingsServiceInterface       $settingsService      Accepted for older call sites; ObjectService no longer holds it.
 	 * @param DateTimeNormalizer             $dateTimeNormalizer   Constructor argument.
 	 * @param IAppContainer                  $container            Constructor argument.
 	 * @param ObjectSourceRegistry           $objectSourceRegistry Constructor argument.
@@ -174,8 +174,6 @@ final class ObjectServiceFactory {
 				),
 				history: new ObjectHistoryServices(
 					lockHandler: $lockHandler,
-					auditHandler: $auditHandler,
-					revertHandler: $revertHandler,
 					autoTransitions: $autoTransitions,
 				),
 			),
@@ -184,16 +182,13 @@ final class ObjectServiceFactory {
 					getHandler: $getHandler,
 					renderHandler: $renderHandler,
 					relationHandler: $relationHandler,
-					metadataHandler: $metadataHandler,
 				),
 				search: new ObjectSearchServices(
 					searchQueryHandler: $searchQueryHandler,
 					facetHandler: $facetHandler,
-					perfOptHandler: $perfOptHandler,
 					queryHandler: $queryHandler,
 				),
 				shaping: new ObjectShapingServices(
-					dataManipHandler: $dataManipHandler,
 					utilityHandler: $utilityHandler,
 					dateTimeNormalizer: $dateTimeNormalizer,
 				),
@@ -214,18 +209,15 @@ final class ObjectServiceFactory {
 				mappers: new ObjectMapperServices(
 					registerMapper: $registerMapper,
 					schemaMapper: $schemaMapper,
-					viewMapper: $viewMapper,
 					objectMapper: $objectMapper,
 				),
 				storage: new ObjectStorageServices(
 					fileService: $fileService,
-					searchTrailService: $searchTrailService,
 					cacheHandler: $cacheHandler,
 					objectSourceRegistry: $objectSourceRegistry,
 				),
 				runtime: new ObjectRuntimeServices(
 					logger: $logger,
-					settingsService: $settingsService,
 					container: $container,
 				),
 			),

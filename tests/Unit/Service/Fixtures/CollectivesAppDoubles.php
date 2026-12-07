@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Fixtures;
+namespace OCA\OpenRegister\Tests\Unit\Service\Fixtures;
 
 foreach (['CollectiveService', 'PageService'] as $collectivesStubClass) {
 	if (class_exists('OCA\\Collectives\\Service\\' . $collectivesStubClass) === false) {

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -97,9 +98,7 @@ class PropertyRbacHandlerAccessGoldenTest extends TestCase {
 		return $out;
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testAccessGolden(string $userKey, string $status): void {
 		$log = [];
 		$session = $this->createMock(IUserSession::class);
@@ -123,6 +122,8 @@ class PropertyRbacHandlerAccessGoldenTest extends TestCase {
 				return $spec[1];
 			}
 		);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$groups->method('isAdmin')->willReturn(in_array('admin', ($spec[1] ?? []), true));
 		$matcher = $this->createMock(ConditionMatcher::class);
 		$matcher->method('filterOrganisationMatchForCreate')->willReturnCallback(
 			function (array $match) use (&$log) {
@@ -145,8 +146,8 @@ class PropertyRbacHandlerAccessGoldenTest extends TestCase {
 		);
 		$handler = new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groups), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($matcher, $this->createMock(StateFieldRuleResolver::class)), logger: $logger);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getPropertyAuthorization')->willReturnCallback(fn (string $p) => self::authorizations()[$p]);
+		$schema = new Schema();
+		$schema->setProperties(array_map(static fn (?array $authorization): array => ['type' => 'string', 'authorization' => $authorization], self::authorizations()));
 		$object = ['status' => $status, '_organisation' => 'org-1'];
 
 		$actual = [];

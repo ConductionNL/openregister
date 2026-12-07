@@ -9,11 +9,12 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+  @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 -->
 <template>
-	<div class="read-event-settings">
-		<h3>{{ t('openregister', 'Who sees who read a record') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Who sees who read a record')"
+		class="read-event-settings">
 		<p class="read-event-settings__intro">
 			{{
 				t(
@@ -38,17 +39,19 @@
 					: t('openregister', 'Save')
 			}}
 		</NcButton>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
 import { NcButton, NcSelect } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
 export default {
 	name: 'ReadEventVisibilityConfiguration',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcSelect,
 	},
@@ -90,7 +93,7 @@ export default {
 		/**
 		 * Store the chosen group ids.
 		 *
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<void>}
 		 */
 		async save() {

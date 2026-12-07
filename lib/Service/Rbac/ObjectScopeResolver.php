@@ -60,6 +60,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCP\IGroupManager;
+
 /**
  * Resolves the effective object scope and emits the matching SQL predicate.
  */
@@ -71,6 +74,19 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 * @var string
 	 */
 	private const ADMIN_GROUP = 'admin';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IGroupManager|null $groupManager Nextcloud's group manager. With it, a named caller is
+	 *                                         an administrator only when Nextcloud says so, which
+	 *                                         applies `allowed_admin_ranges`; without it the
+	 *                                         caller's group list is read as before.
+	 */
+	public function __construct(
+		private readonly ?IGroupManager $groupManager = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Read the scope declared by one authorization block.
@@ -204,23 +220,44 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool {
-		return $this->admitsByGroup(userGroups: $userGroups, authorization: $authorization) === true
+		return $this->isAdministrator(userId: $userId, userGroups: $userGroups) === true
+			|| $this->admitsByGroup(userGroups: $userGroups, authorization: $authorization) === true
 			|| $this->isNamedOwner(userId: $userId, objectOwner: $objectOwner) === true;
 	}//end admitsUnconditionally()
 
 	/**
-	 * Whether the caller is an administrator or a member of the object's owning group.
+	 * Whether the caller is an administrator.
+	 *
+	 * A named caller is asked of Nextcloud when the group manager is known, so an
+	 * admin-group member outside `allowed_admin_ranges` is not one. Otherwise the
+	 * group list decides, as it did before.
+	 *
+	 * @param string|null $userId     The caller, or null when anonymous.
+	 * @param string[]    $userGroups The caller's groups.
+	 *
+	 * @return bool True when the caller is an administrator.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is the kernel's one stateless helper for this question.
+	 */
+	private function isAdministrator(?string $userId, array $userGroups): bool {
+		if ($this->groupManager !== null && $userId !== null) {
+			return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $userId);
+		}
+
+		return in_array(needle: self::ADMIN_GROUP, haystack: $userGroups, strict: true);
+	}//end isAdministrator()
+
+	/**
+	 * Whether a member of the object's owning group is calling.
 	 *
 	 * @param string[]                  $userGroups    The caller's groups.
 	 * @param array<string, mixed>|null $authorization The object's authorization block.
 	 *
-	 * @return bool True when a group admits the caller.
+	 * @return bool True when the owning group admits the caller.
 	 */
 	private function admitsByGroup(array $userGroups, ?array $authorization): bool {
-		if (in_array(needle: self::ADMIN_GROUP, haystack: $userGroups, strict: true) === true) {
-			return true;
-		}
-
 		// The OWNING GROUP admits on the same terms as the named owner. Checked
 		// before the uid comparison because a member of the owning group need
 		// not be the named owner, which is the whole point of having one.

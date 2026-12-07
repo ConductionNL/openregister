@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\BulkJob;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
 use OCA\OpenRegister\Db\BulkJob;
@@ -358,7 +358,7 @@ class BulkJobService implements BulkJobServiceInterface {
 		$job->setCursor(0);
 		$saved = $this->store->jobMapper->save($job);
 
-		$this->store->jobList->add(JobHandles::BULK_JOB_RUNNER, ['job_id' => $saved->getId()]);
+		$this->store->jobList->add(ProcessesJobHandlesInterface::BULK_JOB_RUNNER, ['job_id' => $saved->getId()]);
 
 		return $saved;
 	}//end commit()
@@ -421,6 +421,15 @@ class BulkJobService implements BulkJobServiceInterface {
 			);
 		}
 
+		// An import or instance set job walks its own rows; nothing would resume it.
+		if (in_array($job->getSelectionType(), [BulkJob::SELECTION_FILE_ROWS, BulkJob::SELECTION_INSTANCE_SET], true) === true) {
+			throw new BulkJobRefusedException(
+				message: 'An import job cannot be paused. Cancel it and run the import again.',
+				reason: 'not-pausable',
+				details: ['state' => $job->getState()]
+			);
+		}
+
 		$job->setState(BulkJob::STATE_PAUSED);
 
 		return $this->store->jobMapper->save($job);
@@ -454,7 +463,7 @@ class BulkJobService implements BulkJobServiceInterface {
 		$job->setState(BulkJob::STATE_RUNNING);
 		$saved = $this->store->jobMapper->save($job);
 
-		$this->store->jobList->add(JobHandles::BULK_JOB_RUNNER, ['job_id' => $saved->getId()]);
+		$this->store->jobList->add(ProcessesJobHandlesInterface::BULK_JOB_RUNNER, ['job_id' => $saved->getId()]);
 
 		return $saved;
 	}//end resume()
@@ -500,7 +509,7 @@ class BulkJobService implements BulkJobServiceInterface {
 		$job->setCursor(0);
 		$saved = $this->store->jobMapper->save($job);
 
-		$this->store->jobList->add(JobHandles::BULK_JOB_RUNNER, ['job_id' => $saved->getId()]);
+		$this->store->jobList->add(ProcessesJobHandlesInterface::BULK_JOB_RUNNER, ['job_id' => $saved->getId()]);
 
 		return $saved;
 	}//end retry()

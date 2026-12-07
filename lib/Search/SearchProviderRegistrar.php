@@ -27,7 +27,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  *
  * Application::register() calls register() once.
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 final class SearchProviderRegistrar {
 
@@ -38,15 +38,15 @@ final class SearchProviderRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public static function register(IRegistrationContext $context): void {
 		$context->registerSearchProvider(ObjectsProvider::class);
 
-		// The flow tasks the searcher would see in their inbox (flow-task-search-provider).
-		$context->registerSearchProvider(FlowTasksProvider::class);
-
-		// The timeline entries beside the objects have their own provider,
-		// registered by the Notifications component that owns it.
+		// The timeline entries beside the objects and the flow tasks in the
+		// searcher's inbox have their own providers, registered by the
+		// Notifications and Processes components that own them.
 	}//end register()
 }//end class

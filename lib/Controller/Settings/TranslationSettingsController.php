@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Settings;
 
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
@@ -78,7 +78,7 @@ class TranslationSettingsController extends Controller {
 		private readonly IAppConfig $appConfig,
 		private readonly IManager $taskProcessing,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -104,6 +104,8 @@ class TranslationSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A request field Nextcloud binds by name; it is stored, not a behaviour switch.
 	 */
 	public function update(string $provider=IdentityTranslationProvider::IDENTIFIER, bool $allowExternal=false): JSONResponse {
 		$known = [IdentityTranslationProvider::IDENTIFIER, TaskProcessingTranslationProvider::IDENTIFIER];

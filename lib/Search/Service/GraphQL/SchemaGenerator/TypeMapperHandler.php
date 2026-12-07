@@ -880,7 +880,7 @@ class TypeMapperHandler {
 	 *
 	 * @return bool Whether the field stays.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayCarryField(RegisterSchema $schema, string $property): bool {
 		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac)->mayReadOnSomeRow(
@@ -901,7 +901,7 @@ class TypeMapperHandler {
 	 *
 	 * @return bool Whether it may be described.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function mayDescribe(RegisterSchema $schema, string $property): bool {
 		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac)->maySummarise(

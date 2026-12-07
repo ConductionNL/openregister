@@ -29,7 +29,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotPermittedException;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 
 /**
  * Handles file creation operations with Single Responsibility.
@@ -99,15 +99,15 @@ class CreateFileHandler {
 	/**
 	 * Constructor for CreateFileHandler.
 	 *
-	 * @param CreateFileSources             $sources              The object folders, the object mapper and the logger a create works with.
-	 * @param FileValidationHandler         $fileValidHandler     File validation handler.
-	 * @param FileOwnershipHandlerInterface $fileOwnershipHandler File ownership handler.
-	 * @param FileChecksum|null             $checksum             Records the SHA-256 of the written file.
+	 * @param CreateFileSources     $sources              The object folders, the object mapper and the logger a create works with.
+	 * @param FileValidationHandler $fileValidHandler     File validation handler.
+	 * @param FileAccountInterface  $fileOwnershipHandler Openregister's file account, which a new file moves into.
+	 * @param FileChecksum|null     $checksum             Records the SHA-256 of the written file.
 	 */
 	public function __construct(
 		CreateFileSources $sources,
 		private readonly FileValidationHandler $fileValidHandler,
-		private readonly FileOwnershipHandlerInterface $fileOwnershipHandler,
+		private readonly FileAccountInterface $fileOwnershipHandler,
 		private readonly ?FileChecksum $checksum = null,
 	) {
 		$this->folderMgmtHandler = $sources->folderMgmtHandler;
@@ -243,46 +243,16 @@ class CreateFileHandler {
 	 *
 	 * The skip for a stream resource is behaviour-preserving, not a security
 	 * control: the streamed (binary-download) path already produced decoded bytes.
+	 * The decoding is shared with the upload malware check, so the bytes it scans
+	 * are the bytes written here.
 	 *
 	 * @param string|resource $content The content.
 	 *
 	 * @return string|resource The content to write.
 	 */
 	private function decodedContent(mixed $content): mixed {
-		if (is_resource($content) === true) {
-			return $content;
-		}
-
-		$content = $this->dataUriPayload(content: $content);
-		$decodedContent = base64_decode($content, true);
-		if ($decodedContent !== false && base64_encode($decodedContent) === $content) {
-			return $decodedContent;
-		}
-
-		return $content;
+		return (new PostedFileContent())->decoded(content: $content);
 	}//end decodedContent()
-
-	/**
-	 * The base64 payload of a `data:mime/type;base64,...` URI; any other string as given.
-	 *
-	 * A data URI that is not base64-encoded is left as is (it might be URL-encoded).
-	 *
-	 * @param string $content The content.
-	 *
-	 * @return string The payload or the content.
-	 */
-	private function dataUriPayload(string $content): string {
-		if (str_starts_with($content, 'data:') === false) {
-			return $content;
-		}
-
-		$parts = explode(',', $content, 2);
-		if (count($parts) === 2 && str_contains($parts[0], 'base64') === true) {
-			return $parts[1];
-		}
-
-		return $content;
-	}//end dataUriPayload()
 
 	/**
 	 * Refuse a nameless file and, by its magic bytes, an executable one.

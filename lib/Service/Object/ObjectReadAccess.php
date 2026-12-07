@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -47,9 +48,9 @@ use OCP\IUserSession;
  * across calls in one process, so the order is load-bearing rather than
  * stylistic.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
-class ObjectReadAccess implements ObjectReadAccessInterface {
+class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInterface {
 
 	/**
 	 * Constructor.
@@ -74,7 +75,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 	 *
 	 * @return ObjectEntity|null The object, or null when it is not readable.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -85,6 +86,45 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 			return null;
 		}
 	}//end readable()
+
+	/**
+	 * As readable(), but the access check writes no `read` entry on the audit trail.
+	 *
+	 * For a caller that decides what it may SHOW about an object without showing
+	 * the object itself, such as the scoped audit list: its rows are history
+	 * entries, so checking the object behind each row is not a view of that
+	 * object, and logging one would grow the trail the list walks (coordinator
+	 * decision 6 Dec 2026, option (a)). The check is the object GET's own read
+	 * path, with RBAC and multitenancy on, exactly as readable().
+	 *
+	 * @param string $register The register slug or id.
+	 * @param string $schema   The schema slug or id.
+	 * @param string $id       The object's uuid.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is not readable or ambiguous.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
+	 */
+	public function readableUnlogged(string $register, string $schema, string $id): ?ObjectEntity {
+		try {
+			return $this->findReadable(ref: new ObjectRef(register: $register, schema: $schema, id: $id), audit: false);
+		} catch (MultipleObjectsReturnedException $e) {
+			return null;
+		}
+	}//end readableUnlogged()
+
+	/**
+	 * Whether the caller may read the object an address names; an ambiguous identifier is not readable.
+	 *
+	 * @param ObjectRef $ref The register and schema (slug or id) and the object's id, uuid or slug.
+	 *
+	 * @return bool True when the object is readable.
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-reverse-lookup-api-to-find-objects-by-mail-message-id
+	 */
+	public function isReadable(ObjectRef $ref): bool {
+		return $this->readable(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id) !== null;
+	}//end isReadable()
 
 	/**
 	 * As readable(), but an identifier two objects of the register and schema hold is
@@ -121,6 +161,25 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function readableAt(ObjectRef $ref): ?ObjectEntity {
+		return $this->findReadable(ref: $ref, audit: true);
+	}//end readableAt()
+
+	/**
+	 * The object an address names when the caller may read it, with or without its `read` audit entry.
+	 *
+	 * @param ObjectRef $ref   The register and schema (slug or id) and the object's id, uuid or slug.
+	 * @param bool      $audit Whether the read writes its `read` entry on the audit trail.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is not readable.
+	 *
+	 * @throws MultipleObjectsReturnedException When the slug is held by more than one object.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)       WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of ObjectFindOptions.
+	 */
+	private function findReadable(ObjectRef $ref, bool $audit): ?ObjectEntity {
 		if ($this->userSession->getUser() === null) {
 			return null;
 		}
@@ -134,7 +193,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 
 			return WriteCause::asLookup(fn () => $this->objectService->find(
 				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, audit: $audit),
 				_rbac: true,
 				_multitenancy: true
 			));
@@ -143,7 +202,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 		} catch (\Exception $e) {
 			return null;
 		}
-	}//end readableAt()
+	}//end findReadable()
 
 	/**
 	 * The schema an object belongs to, when it resolves.
@@ -174,7 +233,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function schemaById(string|int|null $schemaId): ?Schema {
 		if ($schemaId === null || $schemaId === '') {
@@ -215,7 +274,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface {
 	 *
 	 * @return JSONResponse The refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function notReadable(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);

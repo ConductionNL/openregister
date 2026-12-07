@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimerUnits;
 
 /**
  * Validates a reminder declared on a notification rule, at schema save.
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
  * A repeat without a maximum is refused: a reminder that cannot end is a
  * mailing list nobody can leave.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class NotificationReminderValidator {
 
@@ -73,7 +73,7 @@ final class NotificationReminderValidator {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function validate(NotificationRuleContext $rule): array {
 		if (array_key_exists('reminder', $rule->spec) === false) {
@@ -146,13 +146,13 @@ final class NotificationReminderValidator {
 			return [$this->error(rule: $rule, field: $field, value: $amount, message: sprintf('%s.value must be above zero', $field))];
 		}
 
-		if (in_array($unit, SlaCalculatorInterface::UNITS, true) === false) {
+		if (in_array($unit, TimerUnits::UNITS, true) === false) {
 			return [
 				$this->error(
 					rule: $rule,
 					field: $field,
 					value: $amount,
-					message: sprintf('%s.unit must be one of [%s]', $field, implode(', ', SlaCalculatorInterface::UNITS))
+					message: sprintf('%s.unit must be one of [%s]', $field, implode(', ', TimerUnits::UNITS))
 				),
 			];
 		}

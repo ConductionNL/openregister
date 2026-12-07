@@ -23,11 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
+use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreRegistryAccess;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -59,7 +61,6 @@ class GenericStoreServiceFetchGoldenTest extends TestCase {
 	}//end answers()
 
 	/**
-	 * @dataProvider answers
 	 *
 	 * @param int    $status   The registry's HTTP status.
 	 * @param string $body     The registry's body.
@@ -67,6 +68,7 @@ class GenericStoreServiceFetchGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('answers')]
 	public function testTheRegistryAnswerIsRead(int $status, string $body, string $expected): void {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
@@ -99,7 +101,7 @@ class GenericStoreServiceFetchGoldenTest extends TestCase {
 		};
 
 		$service = new GenericStoreService(registry: new StoreRegistryAccess($clients, $config), logger: $logger);
-		$result  = $service->search(descriptor: new StoreDescriptor(appId: 'openbuild', schema: 'application-template', defaultRegister: 'openbuild'));
+		$result  = $service->search(descriptor: new StoreDescriptor(listing: new StoreListing(appId: 'openbuild', schema: 'application-template', defaultRegister: 'openbuild')));
 
 		$slugs   = array_map(static fn (array $card): string => (string)$card['slug'], $result['cards']);
 		$outcome = $result['outcome'] . ' ' . ($slugs === [] ? '-' : implode(',', $slugs)) . ($warnings === [] ? '' : ' warned');

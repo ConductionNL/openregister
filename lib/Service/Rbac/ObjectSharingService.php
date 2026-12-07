@@ -266,7 +266,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created grant.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function grant(ObjectEntity $object, string $type, string $shareWith, int $permissions = 1): array {
 		$request = new GrantRequest(type: $type, shareWith: $shareWith, terms: new GrantTerms(permissions: $permissions));
@@ -290,7 +290,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created grant.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array {
@@ -299,7 +299,12 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->assertGrantRequest(request: $request);
 
 		$permissions = $this->withoutReshare(permissions: $terms->permissions);
-		$share = $this->shareOnFolder(object: $object, shareType: self::GRANTABLE_TYPES[$request->type], permissions: $permissions);
+		$share = $this->shareOnFolder(
+			object: $object,
+			shareType: self::GRANTABLE_TYPES[$request->type],
+			permissions: $permissions,
+			admittedAs: $admittedAs
+		);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
 		$this->applyVerbs(share: $share, verbs: $terms->verbs);
@@ -360,6 +365,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function createDated(IShare $share, ?DateTime $sharedAt): IShare {
 		$created = $this->shares->shareManager->createShare($share);
+		$this->shares->acceptance?->acceptFor(share: $created);
 		if ($sharedAt !== null && $this->shares->shareTimes !== null) {
 			$this->shares->shareTimes->stamp(shareId: (int)$created->getId(), moment: $sharedAt);
 			$created->setShareTime($sharedAt);
@@ -445,7 +451,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created link, including its token.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function createLink(ObjectEntity $object, LinkInvitation $invitation): array {
 		$created = $this->createProtectedShare(object: $object, invitation: $invitation);
@@ -483,7 +489,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created invitation.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function inviteByEmail(ObjectEntity $object, LinkInvitation $invitation): array {
 		if (filter_var(trim((string)$invitation->recipient), FILTER_VALIDATE_EMAIL) === false) {
@@ -558,16 +564,30 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * The caller is given a view of the folder first ({@see SharerFolderAccess}),
 	 * since core lets a user share a node only as far as they reach it.
 	 *
+	 * A caller admitted by the special right to manage grants alone is not
+	 * admitted to the record (REQ-OWN-007), so it gets no view: its share is
+	 * made in the name of the folder's own account, capped by what the
+	 * schema's rules give the holder ({@see GrantHolderCeiling}). The audit
+	 * row still names the caller and how it was admitted.
+	 *
 	 * @param ObjectEntity $object      The object, which the caller may share.
 	 * @param int          $shareType   Core share type.
 	 * @param int          $permissions The core permissions the share will carry.
+	 * @param string       $admittedAs  How the caller was admitted (GrantManageGuard::AS_OWNER or AS_HOLDER).
 	 *
 	 * @throws InvalidArgumentException When the folder cannot be resolved.
 	 * @throws NotAuthorizedException   When there is no user session, or the share asks for more than the caller holds.
 	 *
 	 * @return IShare The unsaved share.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	private function shareOnFolder(ObjectEntity $object, int $shareType, int $permissions): IShare {
+	private function shareOnFolder(
+		ObjectEntity $object,
+		int $shareType,
+		int $permissions,
+		string $admittedAs = GrantManageGuard::AS_OWNER
+	): IShare {
 		$folder = $this->resolveFolder(object: $object);
 		if ($folder === null) {
 			throw new InvalidArgumentException('Could not resolve the object folder to share');
@@ -578,12 +598,26 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 			throw new NotAuthorizedException(message: 'No user session');
 		}
 
-		$this->shares->sharerAccess->ensureFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
+		$sharer = $uid;
+		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
+			$ceiling = ($this->shares->holderCeiling
+				?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
+			$sharer  = $ceiling->sharerFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
+		}
+
+		// The folder's own account needs no view; ensureFor() returns at once for it.
+		if ($sharer === $uid) {
+			$this->shares->sharerAccess->ensureFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
+		}
 
 		$share = $this->shares->shareManager->newShare();
 		$share->setNode($folder);
 		$share->setShareType($shareType);
-		$share->setSharedBy($uid);
+		$share->setSharedBy($sharer);
+		if ($sharer !== $uid) {
+			// Core mails an unset share by default: "openregister shared <uuid> with you", from no person.
+			$share->setMailSend(false);
+		}
 
 		return $share;
 	}//end shareOnFolder()
@@ -603,7 +637,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function revoke(ObjectEntity $object, string $shareId): void {
 		$admittedAs = $this->requireMayManageGrants(object: $object);
@@ -727,7 +761,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return string How the caller was admitted (GrantManageGuard::AS_OWNER or ::AS_HOLDER).
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function requireMayManageGrants(ObjectEntity $object, ?GrantedPrincipal $grantee = null): string {
 		$uid = $this->callerUid();

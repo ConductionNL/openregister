@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/capability-rows-stated-requirements/specs/runtime-schema-api/spec.md#requirement-a-schema-can-be-downloaded-as-a-standard-json-schema-document
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-schema-can-be-downloaded-as-a-standard-json-schema-document
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
@@ -29,6 +29,7 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +37,17 @@ use Psr\Log\LoggerInterface;
  * An outside tool reads the document `Schema::getSchemaObject()` serves and decides as the API does.
  *
  * @covers \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses \OCA\OpenRegister\Formats\FormatFactory
+ * @uses \OCA\OpenRegister\Formats\IbanFormat
+ * @uses \OCA\OpenRegister\Formats\UserFormat
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
+ * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
+ * @uses \OCA\OpenRegister\Service\Object\ValidateObject
+ * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
+ * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  */
 class SchemaJsonSchemaDocumentTest extends TestCase {
 
@@ -155,9 +167,8 @@ class SchemaJsonSchemaDocumentTest extends TestCase {
 	 * @param bool                 $accepted Whether the API accepts it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider records
 	 */
+	#[DataProvider('records')]
 	public function testAStandardValidatorAgreesWithTheSavePath(array $record, bool $accepted): void {
 		$this->assertSame($accepted, $this->savePathAccepts(record: $record), 'save path');
 		$this->assertSame($accepted, $this->standardAccepts(record: $record), 'standard validator with the downloaded document');

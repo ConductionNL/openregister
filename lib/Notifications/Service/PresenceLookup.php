@@ -14,7 +14,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use DateTimeInterface;
 /**
  * Who is asked about on an object: the object, a reader to leave out, and the moment.
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
  */
 final class PresenceLookup {
 

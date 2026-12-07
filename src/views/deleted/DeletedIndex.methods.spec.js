@@ -130,10 +130,10 @@ describe('DeletedIndex labels', () => {
 		const state = page()
 		expect(state.getRegisterName('4')).toBe('Zaken')
 		expect(state.getRegisterName(9)).toBe('Register 9')
-		expect(state.getRegisterName(null)).toBe('t:Unknown Register')
+		expect(state.getRegisterName(null)).toBe('t:Unknown register')
 		expect(state.getSchemaName(7)).toBe('Zaak')
 		expect(state.getSchemaName(8)).toBe('Schema 8')
-		expect(state.getSchemaName('')).toBe('t:Unknown Schema')
+		expect(state.getSchemaName('')).toBe('t:Unknown schema')
 	})
 
 	it.each([
@@ -168,7 +168,7 @@ describe('DeletedIndex dialogs', () => {
 		const state = page()
 		const item = { id: 'a' }
 		const [restore, remove] = state.itemActions(item)
-		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently Delete'])
+		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently delete'])
 		expect([restore.icon, remove.icon]).toEqual([{ name: 'Restore' }, { name: 'Delete' }])
 		restore.run()
 		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([item])
@@ -227,6 +227,41 @@ describe('DeletedIndex selection and reloads', () => {
 		expect(deletedStore.setDeletedFilters).toHaveBeenCalledWith(filters)
 		expect(deletedStore.fetchDeleted).toHaveBeenCalledWith({ page: 1, filters })
 		expect(state.selectedItems).toEqual([])
+	})
+
+	it('does not read page 1 again when the sidebar announces the filters the first read used', async () => {
+		deletedStore.deletedFilters = { '@self.register': 4 }
+		deletedStore.deletedPagination = { page: 1 }
+		const state = page({ listRequested: true })
+		await state.handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).not.toHaveBeenCalled()
+		expect(deletedStore.setDeletedFilters).not.toHaveBeenCalled()
+
+		deletedStore.deletedFilters = {}
+		await state.handleFiltersChanged({})
+		expect(deletedStore.fetchDeleted).not.toHaveBeenCalled()
+	})
+
+	it('reads again when the filters differ, the list is on another page, or no read went out yet', async () => {
+		deletedStore.deletedFilters = { '@self.register': 4 }
+		deletedStore.deletedPagination = { page: 1 }
+		await page({ listRequested: true }).handleFiltersChanged({ register: 5 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(1)
+
+		deletedStore.deletedPagination = { page: 2 }
+		await page({ listRequested: true }).handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(2)
+
+		deletedStore.deletedPagination = { page: 1 }
+		await page({ listRequested: false }).handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(3)
+		delete deletedStore.deletedFilters
+	})
+
+	it('marks the first list read as sent', async () => {
+		const state = page({ listRequested: false })
+		await state.loadItems()
+		expect(state.listRequested).toBe(true)
 	})
 
 	it('keeps the selection and logs when applying filters fails', async () => {

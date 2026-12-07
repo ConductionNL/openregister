@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
@@ -83,6 +83,28 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's', 'trigger' => 'created']]);
 
 		$this->assertSame([['u1', 'created', []]], $this->dispatched);
+	}
+
+	public function testNoteAddedEntryForwardsTheNoteContext(): void {
+		$this->resolver->method('resolve')->willReturn($this->liveObject('u1'));
+
+		$this->runJob([
+			[
+				'uuid' => 'u1',
+				'register' => 'r',
+				'schema' => 's',
+				'trigger' => 'noteAdded',
+				'noteId' => '42',
+				'actorType' => 'users',
+				'actorId' => 'bob',
+				'visibility' => 'internal',
+			],
+		]);
+
+		$this->assertSame(
+			[['u1', 'noteAdded', ['noteId' => '42', 'actorType' => 'users', 'actorId' => 'bob', 'visibility' => 'internal']]],
+			$this->dispatched
+		);
 	}
 
 	public function testTransitionEntryForwardsTheEventContext(): void {

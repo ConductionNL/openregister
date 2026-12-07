@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -50,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
-class LifecycleFinalStateResolver {
+class LifecycleFinalStateResolver implements LifecycleFinalStatesInterface {
 
 	/**
 	 * Answers already read this request, keyed by declaration and state.
@@ -86,6 +87,27 @@ class LifecycleFinalStateResolver {
 	}//end __construct()
 
 	/**
+	 * Does the declared `final`, a list of states or a `{ from, field }` reference, end at this state?
+	 *
+	 * The list form is a strict membership test; the reference form reads the
+	 * referenced row through {@see isFinalByReference()}.
+	 *
+	 * @param array  $final The schema's declared `final` value.
+	 * @param string $state The lifecycle value the object reached.
+	 *
+	 * @return bool True when the state is final; an unresolvable reference is not.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function isFinalState(array $final, string $state): bool {
+		if ($this->isReferenceForm(final: $final) === true) {
+			return $this->isFinalByReference(declaration: $final, state: $state);
+		}
+
+		return in_array($state, $final, true);
+	}//end isFinalState()
+
+	/**
 	 * Is this value the reference form of `final` rather than a list of states?
 	 *
 	 * Delegates to {@see LifecycleDeclarationForms}, which owns the shape rule
@@ -96,7 +118,7 @@ class LifecycleFinalStateResolver {
 	 *
 	 * @return bool True when the value is `{ from, field }`.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isReferenceForm(mixed $final): bool {
 		return $this->declaration->isReferenceForm($final);
@@ -114,7 +136,7 @@ class LifecycleFinalStateResolver {
 	 *
 	 * @return bool True when the referenced row's named property is true.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isFinalByReference(array $declaration, string $state): bool {
 		$from = trim((string)($declaration['from'] ?? ''));

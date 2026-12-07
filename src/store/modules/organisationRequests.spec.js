@@ -8,7 +8,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { Organisation } from '../../entities/index.js'
 import { useOrganisationStore } from './organisation.js'
 
-const BASE = '/index.php/apps/openregister/api/organisations'
+const BASE = '/index.php/apps/openregister/api/v1/organisations'
 
 /**
  * Build a fetch Response stand-in.
@@ -65,6 +65,41 @@ describe('organisation store requests', () => {
 		expect(store.getUserOrganisations.map((o) => o.uuid)).toEqual(['y'])
 		expect(store.userStats.total).toBe(0)
 		expect(store.userStats.active).toBeNull()
+	})
+
+	it('refreshOrganisationList stores the list and statistics and answers with the body', async () => {
+		const fetchMock = mockFetch()
+		const store = useOrganisationStore()
+		const { data } = await store.refreshOrganisationList()
+		expect(fetchMock).toHaveBeenCalledWith(BASE, { method: 'GET' })
+		expect(data.total).toBe(1)
+		expect(store.organisationList.map((o) => o.uuid)).toEqual(['a'])
+		expect(store.userStats.active.uuid).toBe('a')
+	})
+
+	it('refreshOrganisationList shares a read in flight only when asked to, and reads anew once it answered', async () => {
+		const fetchMock = mockFetch()
+		const store = useOrganisationStore()
+		const first = store.refreshOrganisationList()
+		const shared = store.refreshOrganisationList({ shareInFlight: true })
+		expect(fetchMock).toHaveBeenCalledTimes(1)
+		expect(await shared).toBe(await first)
+
+		const fresh = store.refreshOrganisationList()
+		const sharedWithFresh = store.refreshOrganisationList({ shareInFlight: true })
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+		expect(await sharedWithFresh).toBe(await fresh)
+
+		await store.refreshOrganisationList({ shareInFlight: true })
+		expect(fetchMock).toHaveBeenCalledTimes(3)
+	})
+
+	it('refreshOrganisationList reads anew after a failed read', async () => {
+		const fetchMock = mockFetch({ [`GET ${BASE}`]: new Error('down') })
+		const store = useOrganisationStore()
+		await expect(store.refreshOrganisationList()).rejects.toThrow('down')
+		await expect(store.refreshOrganisationList({ shareInFlight: true })).rejects.toThrow('down')
+		expect(fetchMock).toHaveBeenCalledTimes(2)
 	})
 
 	it('getActiveOrganisation stores the active organisation it receives', async () => {

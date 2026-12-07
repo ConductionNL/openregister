@@ -25,7 +25,7 @@
  *      exports from. THIS ONE WAS MISSED on the first pass, so an object whose
  *      archival metadata lived only in `tmlo` resolved to no decision at all —
  *      the exact silence this class exists to end, reproduced one level up.
- *      Recorded as gap A1 in openspec/changes/archival-conformance.
+ *      Recorded as gap A1 in openspec/changes/archive/2026-11-30-archival-conformance.
  *
  * VOCABULARY. The resolved keys are MDTO CONCEPTS IN ENGLISH. MDTO supersedes
  * TMLO, so `archiefnominatie` is the superseded spelling of MDTO's `waardering`
@@ -631,7 +631,7 @@ class ArchivalDecisionResolver {
      *
      * @return array<string, mixed> The decision, with the process facts.
      *
-     * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+     * @spec openspec/specs/retention-management/spec.md
      */
     private function withProcessRecord(array $decision, array $retention): array {
         $row = ArchivalText::fromString(value: ($retention['selectielijstRow'] ?? null));

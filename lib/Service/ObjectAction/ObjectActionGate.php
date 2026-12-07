@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
@@ -44,7 +45,7 @@ use OCP\IUserSession;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression::isTrue() is the JSONLogic evaluator flows use;
  *   ObjectActionElevationScope is the request-scoped elevation frame.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionGate {
 
@@ -69,7 +70,7 @@ class ObjectActionGate {
 	 *
 	 * @return string|null The uid, or null without a session.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function userId(): ?string {
 		return $this->userSession->getUser()?->getUID();
@@ -82,16 +83,14 @@ class ObjectActionGate {
 	 *
 	 * @return bool True when they do.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function holds(RightCheck $check): bool {
 		return $this->permissions->hasPermission(
-			schema: $check->schema,
-			action: $check->right,
-			userId: $this->userId(),
-			objectOwner: $check->object?->getOwner(),
-			_rbac: true,
-			object: $check->object
+			ask: (new PermissionAsk(schema: $check->schema, action: $check->right))
+				->askedBy(userId: $this->userId(), objectOwner: $check->object?->getOwner())
+				->about(object: $check->object, register: null),
+			_rbac: true
 		);
 	}//end holds()
 
@@ -120,12 +119,10 @@ class ObjectActionGate {
 
 		return $this->selfAssignNamed(schema: $check->schema, key: $definition->key)
 			&& $this->permissions->hasPermission(
-				schema: $check->schema,
-				action: $definition->key,
-				userId: $this->userId(),
-				objectOwner: null,
-				_rbac: true,
-				object: $this->withoutOwnership(object: $check->object)
+				ask: (new PermissionAsk(schema: $check->schema, action: $definition->key))
+					->askedBy(userId: $this->userId(), objectOwner: null)
+					->about(object: $this->withoutOwnership(object: $check->object), register: null),
+				_rbac: true
 			);
 	}//end mayRun()
 
@@ -233,7 +230,7 @@ class ObjectActionGate {
 	 *
 	 * @return bool True when it holds, or when the action declares none.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function whenHolds(ObjectActionInvocation $invocation, ObjectEntity $object): bool {
 		if ($invocation->definition->when === null) {
@@ -262,7 +259,7 @@ class ObjectActionGate {
 	 *
 	 * @return mixed Whatever the body returned.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function elevated(ObjectActionDefinition $definition, callable $operation): mixed {
 		$elevation = new ActionElevation(
@@ -281,7 +278,7 @@ class ObjectActionGate {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function reason(ObjectActionDefinition $definition): string {
 		$message = $this->localised(value: $definition->whenMessage);
@@ -299,7 +296,7 @@ class ObjectActionGate {
 	 *
 	 * @return string The text, or '' when there is none.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function localised(mixed $value): string {
 		if (is_string($value) === true) {

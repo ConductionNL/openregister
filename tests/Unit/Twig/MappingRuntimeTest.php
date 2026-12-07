@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Twig;
+namespace OCA\OpenRegister\Tests\Unit\Twig;
 
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
@@ -187,13 +187,13 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with Mapping object ---
 
 	public function testExecuteMappingWithMappingObject(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$input = ['key' => 'value'];
 		$expected = ['mapped' => 'data'];
 
 		$this->mappingService->expects($this->once())
 			->method('executeMapping')
-			->with($mapping, $input, false)
+			->with($mapping, $input)
 			->willReturn($expected);
 
 		$result = $this->runtime->executeMapping($mapping, $input);
@@ -201,11 +201,11 @@ class MappingRuntimeTest extends TestCase {
 	}
 
 	public function testExecuteMappingWithListFlag(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingService->expects($this->once())
-			->method('executeMapping')
-			->with($mapping, $this->anything(), true)
+			->method('executeListMapping')
+			->with($mapping, $this->anything())
 			->willReturn([]);
 
 		$this->runtime->executeMapping($mapping, [], true);
@@ -219,7 +219,7 @@ class MappingRuntimeTest extends TestCase {
 
 		$this->mappingService->expects($this->once())
 			->method('executeMapping')
-			->with($this->isInstanceOf(Mapping::class), $input, false)
+			->with($this->isInstanceOf(Mapping::class), $input)
 			->willReturn(['result' => 'ok']);
 
 		$result = $this->runtime->executeMapping($mappingArray, $input);
@@ -229,7 +229,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with integer ID ---
 
 	public function testExecuteMappingWithIntId(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('find')
@@ -238,7 +238,7 @@ class MappingRuntimeTest extends TestCase {
 
 		$this->mappingService->expects($this->once())
 			->method('executeMapping')
-			->with($mapping, ['in' => 'data'], false)
+			->with($mapping, ['in' => 'data'])
 			->willReturn(['out' => 'data']);
 
 		$result = $this->runtime->executeMapping(42, ['in' => 'data']);
@@ -248,7 +248,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with string ID ---
 
 	public function testExecuteMappingWithStringId(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('find')
@@ -265,7 +265,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with URL reference ---
 
 	public function testExecuteMappingWithUrlReference(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('findByRef')
@@ -274,7 +274,7 @@ class MappingRuntimeTest extends TestCase {
 
 		$this->mappingService->expects($this->once())
 			->method('executeMapping')
-			->with($mapping, ['x' => 1], false)
+			->with($mapping, ['x' => 1])
 			->willReturn(['y' => 2]);
 
 		$result = $this->runtime->executeMapping('https://example.com/mapping/1', ['x' => 1]);
@@ -282,7 +282,7 @@ class MappingRuntimeTest extends TestCase {
 	}
 
 	public function testExecuteMappingWithHttpUrlReference(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('findByRef')
@@ -302,13 +302,13 @@ class MappingRuntimeTest extends TestCase {
 	 * was ported byte-for-byte from OpenConnector for that reason; these cases
 	 * pin the behaviour that port preserved.
 	 *
-	 * @dataProvider slugProvider
 	 *
 	 * @param string $input The text to slugify.
 	 * @param string $expected The expected slug.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('slugProvider')]
 	public function testCreateSlugIsStable(string $input, string $expected): void {
 		$this->assertSame($expected, $this->runtime->createSlug($input));
 	}

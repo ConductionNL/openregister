@@ -29,10 +29,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
@@ -40,20 +38,21 @@ use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
 /**
  * Apply named lifecycle transitions and report which actions are
@@ -77,16 +76,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * contract, and live beside `publishedInputs()` for the reason above: one
  * place decides what a client is told a transition asks for.
  */
-class TransitionEngine {
+class TransitionEngine implements LifecycleTransitionInterface, LifecycleActionsInterface {
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *
-	 * Default 'no' — see {@see transitionEventScope()} for why a contract fix
+	 * Default 'no' — see {@see TransitionEventScope::of()} for why a contract fix
 	 * ships disabled.
 	 *
 	 * @var string
 	 */
-	public const SLUG_CONTRACT_FLAG = 'transition_event_slug_contract';
+	public const SLUG_CONTRACT_FLAG = TransitionEventScope::SLUG_CONTRACT_FLAG;
 
 	/**
 	 * Reads and saves the object.
@@ -103,11 +102,11 @@ class TransitionEngine {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Dispatches ObjectTransitionedEvent.
+	 * Dispatches ObjectTransitionedEvent for a committed move.
 	 *
-	 * @var IEventDispatcher
+	 * @var TransitionAnnouncer
 	 */
-	private readonly IEventDispatcher $eventDispatcher;
+	private readonly TransitionAnnouncer $announcer;
 
 	/**
 	 * Resolves the acting user.
@@ -117,25 +116,18 @@ class TransitionEngine {
 	private readonly IUserSession $userSession;
 
 	/**
-	 * Resolves the object's register.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * App config, for the slug-contract opt-in.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
 	 * Logger for post-commit listener failures.
 	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
+
+	/**
+	 * The path rules of the `inputs` allowlist.
+	 *
+	 * @var TransitionInputPaths
+	 */
+	private readonly TransitionInputPaths $inputPaths;
 
 	/**
 	 * Names the transition for the listeners and wraps the automatic-transition pass.
@@ -159,12 +151,27 @@ class TransitionEngine {
 	private readonly GraphMoveCatalogue $graphMoves;
 
 	/**
+	 * Reads an edges-mode lifecycle's transitions off the object's definition.
+	 *
+	 * @var LifecycleEdgeResolver|null
+	 */
+	private readonly ?LifecycleEdgeResolver $edgeResolver;
+
+	/**
+	 * Marks an edges-mode move its guard refuses the reader as blocked.
+	 *
+	 * @var LifecycleEdgeVerdicts|null
+	 */
+	private readonly ?LifecycleEdgeVerdicts $edgeVerdicts;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TransitionSubjects         $subjects          The object service and the schema catalog.
-	 * @param TransitionDispatch         $dispatch          The event dispatcher, the write boundary and the action providers.
-	 * @param TransitionPlatform         $platform          The caller's session, the app config and the logger.
-	 * @param PermissionHandlerInterface $permissionHandler The access guard every transition passes.
+	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
+	 * @param TransitionDispatch                      $dispatch          The event dispatcher, the write boundary and the action providers.
+	 * @param TransitionPlatform                      $platform          The caller's session, the app config and the logger.
+	 * @param PermissionHandlerInterface              $permissionHandler The access guard every transition passes.
+	 * @param StringTypedValuesRestorerInterface|null $stringTypes       Puts decoded string-typed values back as text before the save.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -173,206 +180,49 @@ class TransitionEngine {
 		TransitionDispatch $dispatch,
 		TransitionPlatform $platform,
 		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
 	) {
 		$this->objectService = $subjects->objectService;
 		$this->schemaMapper = $subjects->catalog->schemas();
-		$this->eventDispatcher = $dispatch->eventDispatcher;
 		$this->userSession = $platform->userSession;
-		$this->registerMapper = $subjects->catalog->registers();
-		$this->appConfig = $platform->appConfig;
 		$this->logger = $platform->logger;
+		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
+		$this->edgeResolver = $dispatch->edgeResolver;
+		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
+		$this->announcer = new TransitionAnnouncer(
+			eventDispatcher: $dispatch->eventDispatcher,
+			userSession: $platform->userSession,
+			writeBoundary: $dispatch->writeBoundary,
+			scope: new TransitionEventScope(
+				registerMapper: $subjects->catalog->registers(),
+				schemaMapper: $this->schemaMapper,
+				appConfig: $platform->appConfig,
+				logger: $platform->logger
+			),
+			logger: $platform->logger
+		);
 	}//end __construct()
 
 	/**
 	 * Dispatch `ObjectTransitionedEvent` without letting a listener undo the write.
 	 *
-	 * `ObjectTransitionedEvent` is a POST event: by the time it is dispatched the
-	 * lifecycle mutation has already been saved and committed. Propagating a
-	 * listener's exception out of here therefore reports failure for work that
-	 * succeeded — the caller sees a 500 (or a 422 "transition refused", when the
-	 * listener happens to throw a `RuntimeException` that
-	 * {@see \OCA\OpenRegister\Controller\TransitionController::transition()}
-	 * maps to that status) while the object sits in its NEW state. Retrying then
-	 * fails a second time with "not allowed from the current state", because the
-	 * transition it is being asked to repeat has in fact already happened.
-	 *
-	 * So a post-event listener MUST NOT be able to fail a committed transition.
-	 * That is deliberately NOT extended to the pre-event (`*ing`) family: those
-	 * exist precisely so a listener can veto, they are dispatched before the
-	 * save, and their exceptions must keep propagating. Nothing here touches
-	 * them — the veto path for a transition is `HookStoppedException` raised
-	 * inside `saveObject()`, which is upstream of this method and unaffected.
-	 *
-	 * Swallowing silently would trade a loud wrong answer for a quiet one, so
-	 * the failure is logged at ERROR with the exception attached: a listener
-	 * that throws here is a real bug, and the side effect it owns (a legal hold,
-	 * a ledger posting, an outbound notification) did not happen.
+	 * The announcer holds the rule (a listener that throws is logged and never
+	 * fails the committed move), the scope and the actor, so a plain save that
+	 * moved the object along a declared transition announces it the same way.
 	 *
 	 * @param ObjectEntity $object The saved object, in its post-transition state.
 	 * @param TransitionMove $move The action applied and the states it moved between.
-	 * @param string|null $userId The acting user, when there is a session.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function dispatchTransitioned(
-		ObjectEntity $object,
-		TransitionMove $move,
-		?string $userId,
-	): void {
-		$scope = $this->transitionEventScope(object: $object);
-
-		// Read from the pass's ambient frame, never from a parameter on
-		// transition(): a caller that could pass `automatic: true` could claim
-		// a move a person asked for was made by a rule.
-		$applying = $this->writeBoundary->applyingAction();
-
-		try {
-			$this->eventDispatcher->dispatchTyped(
-				new ObjectTransitionedEvent(
-					object: $object,
-					move: $move,
-					scope: new RegisterSchemaRef(register: $scope['register'], schema: $scope['schema']),
-					actor: new TransitionActor(
-						userId: $userId,
-						automatic: ($applying !== null && $applying === $move->action)
-					)
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'[TransitionEngine] A listener threw on ObjectTransitionedEvent. '
-				. 'The transition itself is COMMITTED; the listener\'s side effect did not run.',
-				[
-					'app' => 'openregister',
-					'uuid' => $object->getUuid(),
-					'register' => $scope['register'],
-					'schema' => $scope['schema'],
-					'action' => $move->action,
-					'from' => $move->from,
-					'to' => $move->to,
-					'exception' => $e,
-				]
-			);
-		}//end try
-
+	private function dispatchTransitioned(ObjectEntity $object, TransitionMove $move): void {
+		$this->announcer->announce(object: $object, move: $move);
 	}//end dispatchTransitioned()
-
-	/**
-	 * Resolve the register/schema pair to advertise on ObjectTransitionedEvent.
-	 *
-	 * ObjectTransitionedEvent documents both params as SLUGS, but this engine has
-	 * always passed `(string) $object->getRegister()` / `getSchema()`, which are
-	 * numeric ids. Every listener comparing them to a slug literal has therefore
-	 * never matched and never run — 44 of them across scholiq, shillinq and
-	 * openbuild.
-	 *
-	 * Honouring the documented contract is a one-line change and a very large
-	 * behaviour change: it simultaneously activates dormant general-ledger
-	 * posting, outbound HTTP to external parties, and bulk-write handlers that
-	 * have never executed against this data. So the corrected contract ships
-	 * DISABLED and is opted into per instance, after that instance has assessed
-	 * its own listeners. See `docs/transition-event-slug-contract.md`.
-	 *
-	 * Resolution failures fall back to the id rather than throwing: a lifecycle
-	 * transition must not start failing because a slug lookup missed.
-	 *
-	 * @param ObjectEntity $object The object being transitioned.
-	 *
-	 * @return array{register: string, schema: string} Values for the event.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function transitionEventScope(ObjectEntity $object): array {
-		$registerRef = (string)$object->getRegister();
-		$schemaRef = (string)$object->getSchema();
-
-		if ($this->appConfig->getValueString('openregister', self::SLUG_CONTRACT_FLAG, 'no') !== 'yes') {
-			return [
-				'register' => $registerRef,
-				'schema' => $schemaRef,
-			];
-		}
-
-		return [
-			'register' => $this->registerSlugOrId(registerRef: $registerRef),
-			'schema' => $this->schemaSlugOrId(schemaRef: $schemaRef),
-		];
-	}//end transitionEventScope()
-
-	/**
-	 * The register's slug, or the id it was given when the slug does not resolve.
-	 *
-	 * @param string $registerRef The register id.
-	 *
-	 * @return string The slug, or the id.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function registerSlugOrId(string $registerRef): string {
-		try {
-			$register = $this->registerMapper->find($registerRef);
-			return self::slugOr(slug: $register->getSlug(), fallback: $registerRef);
-		} catch (\Throwable $e) {
-			// Keep the id; a missing slug must not break the transition.
-			$this->logger->debug(
-				message: '[TransitionEngine] Register slug not resolved, keeping the id',
-				context: [
-					'register' => $registerRef,
-					'exception' => $e->getMessage(),
-				]
-			);
-			return $registerRef;
-		}
-	}//end registerSlugOrId()
-
-	/**
-	 * The schema's slug, or the id it was given when the slug does not resolve.
-	 *
-	 * @param string $schemaRef The schema id.
-	 *
-	 * @return string The slug, or the id.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function schemaSlugOrId(string $schemaRef): string {
-		try {
-			$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
-			return self::slugOr(slug: $schema->getSlug(), fallback: $schemaRef);
-		} catch (\Throwable $e) {
-			// Keep the id; a missing slug must not break the transition.
-			$this->logger->debug(
-				message: '[TransitionEngine] Schema slug not resolved, keeping the id',
-				context: [
-					'schema' => $schemaRef,
-					'exception' => $e->getMessage(),
-				]
-			);
-			return $schemaRef;
-		}
-	}//end schemaSlugOrId()
-
-	/**
-	 * A non-empty slug, else the fallback.
-	 *
-	 * @param string|null $slug     The slug, if any.
-	 * @param string      $fallback The id to keep otherwise.
-	 *
-	 * @return string The slug or the fallback.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function slugOr(string|null $slug, string $fallback): string {
-		if ($slug !== null && $slug !== '') {
-			return $slug;
-		}
-
-		return $fallback;
-	}//end slugOr()
 
 	/**
 	 * Apply a named transition to an object.
@@ -418,8 +268,9 @@ class TransitionEngine {
 		// named move before any automatic move that followed from it. Leaving
 		// the OUTERMOST boundary drains, so the entity answered here is the one
 		// the last automatic move produced, when there was one.
+		$command = new TransitionCommand(objectId: $objectId, submission: new TransitionSubmission(action: $action, data: $data));
 		$move = fn (): ObjectEntity => $this->writeBoundary->around(
-			write: fn (): ObjectEntity => $this->applyTransition(objectId: $objectId, action: $action, data: $data)
+			write: fn (): ObjectEntity => $this->applyTransition(command: $command)
 		);
 		if ($actor === null) {
 			return $move();
@@ -476,20 +327,35 @@ class TransitionEngine {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function transitionAsSystem(string $objectId, string $action, string $app, array $data = []): ObjectEntity {
+		$command = new TransitionCommand(objectId: $objectId, submission: new TransitionSubmission(action: $action, data: $data));
+		return $this->transitionApprovedBy(command: $command, app: $app);
+	}//end transitionAsSystem()
+
+	/**
+	 * Apply a named transition as the system, for transitionAsSystem() only.
+	 *
+	 * Private, so no controller and no other class can reach the system path
+	 * except through {@see transitionAsSystem()}.
+	 *
+	 * @param TransitionCommand $command The object id, the action and its input values.
+	 * @param string $app The id of the app taking responsibility for the caller check.
+	 *
+	 * @return ObjectEntity The saved object after the transition.
+	 *
+	 * @throws InvalidArgumentException When `$app` is empty.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function transitionApprovedBy(TransitionCommand $command, string $app): ObjectEntity {
 		$app = trim($app);
 		if ($app === '') {
 			throw new InvalidArgumentException('A transition run as the system must name the app that approved the caller.');
 		}
 
 		return $this->writeBoundary->around(
-			write: fn (): ObjectEntity => $this->applyTransition(
-				objectId: $objectId,
-				action: $action,
-				data: $data,
-				asSystemFor: $app
-			)
+			write: fn (): ObjectEntity => $this->applyTransition(command: $command, asSystemFor: $app)
 		);
-	}//end transitionAsSystem()
+	}//end transitionApprovedBy()
 
 	/**
 	 * Resolve the object/schema/annotation a transition acts on, guarding presence and permission.
@@ -522,12 +388,10 @@ class TransitionEngine {
 		$allowed = true;
 		if ($asSystem === false) {
 			$allowed = $this->permissionHandler->hasPermission(
-				schema: $schema,
-				action: 'update',
-				userId: $this->userSession->getUser()?->getUID(),
-				objectOwner: $object->getOwner(),
-				_rbac: true,
-				object: $object
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+					->about(object: $object, register: null),
+				_rbac: true
 			);
 		}
 
@@ -540,7 +404,7 @@ class TransitionEngine {
 			);
 		}
 
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			throw new RuntimeException(
 				sprintf('Schema "%s" does not declare x-openregister-lifecycle.', (string)$schema->getSlug())
@@ -611,22 +475,21 @@ class TransitionEngine {
 	 * The whole of the pre-existing `transition()` body, split out so the boundary
 	 * wraps it in one place and nothing inside can return past the drain.
 	 *
-	 * @param string $objectId Object id/uuid/slug.
-	 * @param string $action Transition action name.
-	 * @param array<string, mixed> $data Optional input values for the transition's declared `inputs`.
+	 * @param TransitionCommand $command The object id, the action and its input values.
 	 * @param string|null $asSystemFor The app a system transition runs for, null for an ordinary one.
 	 *
 	 * @return ObjectEntity The saved object after the transition.
 	 */
-	private function applyTransition(
-		string $objectId,
-		string $action,
-		array $data = [],
-		?string $asSystemFor = null,
-	): ObjectEntity {
-		$subject = $this->resolveTransitionSubject(objectId: $objectId, asSystem: ($asSystemFor !== null));
+	private function applyTransition(TransitionCommand $command, ?string $asSystemFor = null): ObjectEntity {
+		$asSystem = ($asSystemFor !== null);
+		$subject = $this->resolveTransitionSubject(objectId: $command->objectId, asSystem: $asSystem);
+		$action = $command->submission->action;
+		$run = new TransitionRun(
+			request: new TransitionRequest(object: $subject['object'], action: $action, data: $command->submission->data, asSystem: $asSystem),
+			annotation: $subject['annotation']
+		);
 		if ($asSystemFor === null) {
-			return $this->applyToSubject(subject: $subject, action: $action, data: $data);
+			return $this->applyToSubject(run: $run);
 		}
 
 		$uuid = (string)$subject['object']->getUuid();
@@ -643,48 +506,67 @@ class TransitionEngine {
 		);
 
 		return $this->writeBoundary->runningAsSystem(
-			uuid: $uuid,
-			app: $asSystemFor,
-			write: fn (): ObjectEntity => $this->applyToSubject(
-				subject: $subject,
-				action: $action,
-				data: $data,
-				asSystem: true
-			)
+			approval: new SystemApproval(app: $asSystemFor, uuid: $uuid),
+			write: fn (): ObjectEntity => $this->applyToSubject(run: $run)
 		);
 	}//end applyTransition()
 
 	/**
+	 * The object data with the string-typed values the read decoded put back as text.
+	 *
+	 * The magic-table read decodes a `type: string` value that holds a JSON array or
+	 * object (Core's SchemaTypeConverter::convertString()), so a transition that saved the
+	 * object as read fed that array to validation, which refused the whole transition
+	 * ("should be type 'string or null' but is 'object'"). This is the rule the PATCH
+	 * path applies (ObjectService::patchedBody()): only keys the transition did not
+	 * write are restored, so an input the caller sent keeps its own validation.
+	 * Without a schema (or without the restorer) the data is left as it is, and the refusal stays loud.
+	 *
+	 * @param ObjectEntity         $object     The object as it was read.
+	 * @param array<string, mixed> $objectData The data about to be saved.
+	 * @param array<string, mixed> $touched    The keys this transition writes.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function withStringTypesRestored(ObjectEntity $object, array $objectData, array $touched): array {
+		$schema = $this->loadSchema(object: $object);
+		if ($schema === null || $this->stringTypes === null) {
+			return $objectData;
+		}
+
+		return $this->stringTypes->restoreStringTypedValues(
+			data: $objectData,
+			properties: array_diff_key(($schema->getProperties() ?? []), $touched)
+		);
+	}//end withStringTypesRestored()
+
+	/**
 	 * Apply a named transition to a subject already resolved and cleared.
 	 *
-	 * @param array<string, mixed> $subject What resolveTransitionSubject() answered.
-	 * @param string $action Transition action name.
-	 * @param array<string, mixed> $data Optional input values for the transition's declared `inputs`.
-	 * @param bool $asSystem True on the system path: the writes skip RBAC and the organisation filter.
+	 * @param TransitionRun $run The object, the action, its payload and path, and the lifecycle
+	 *                           annotation. On the system path the writes skip RBAC and the
+	 *                           organisation filter.
 	 *
 	 * @return ObjectEntity The saved object after the transition.
 	 *
-	 * @psalm-param array{object: ObjectEntity, schema: Schema, annotation: array<string, mixed>} $subject
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Set only on the system path, see transitionAsSystem().
-	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function applyToSubject(array $subject, string $action, array $data, bool $asSystem = false): ObjectEntity {
-		$object = $subject['object'];
-		$annotation = $subject['annotation'];
+	private function applyToSubject(TransitionRun $run): ObjectEntity {
+		$request = $run->request;
+		$object = $request->object;
+		$action = $request->action;
+		$asSystem = $request->asSystem;
 
-		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-		$transitions = (array)($annotation['transitions'] ?? []);
+		$field = $run->field();
+		$transitions = (array)($run->annotation['transitions'] ?? []);
 
 		// Static transitions take precedence; a delegating mode answers only
 		// when no non-empty static map is declared.
 		if ($transitions === []) {
-			$delegated = $this->applyDelegatedTransition(
-				request: new TransitionRequest(object: $object, action: $action, data: $data, asSystem: $asSystem),
-				annotation: $annotation,
-				field: $field
-			);
+			$delegated = $this->applyDelegatedTransition(run: $run);
 			if ($delegated !== null) {
 				return $delegated;
 			}
@@ -716,16 +598,23 @@ class TransitionEngine {
 		// Validate the payload against the transition's `inputs` allowlist and
 		// merge the accepted values BEFORE flipping the lifecycle field, so the
 		// status write always wins and both land in the same save.
-		$accepted = $this->resolveTransitionInputs(
+		$objectData = $this->withAcceptedInputs(
+			objectData: $objectData,
 			inputs: (array)($spec['inputs'] ?? []),
-			data: $data,
-			action: $action
+			submission: new TransitionSubmission(action: $action, data: $request->data)
 		);
-		$objectData = array_merge($objectData, $accepted);
 
 		// Mutate the lifecycle field. The validator listener will re-check
 		// the transition on save; the guard (if any) will run there too.
 		$objectData[$field] = $targetState;
+
+		// The read decoded every string-typed value that holds JSON text; put the
+		// ones this transition did not touch back as text before the save validates.
+		$objectData = $this->withStringTypesRestored(
+			object: $object,
+			objectData: $objectData,
+			touched: array_merge((array)$request->data, [$field => $targetState])
+		);
 
 		// Snapshot the session user at the transition boundary and forward it
 		// explicitly to the save path, so the @self.folder check uses the SAME
@@ -737,10 +626,8 @@ class TransitionEngine {
 		// Name the transition for the listeners. They see only object data and
 		// would otherwise pick the first transition with this from/to pair,
 		// judging and acting on a twin rather than the action asked for.
-		$uuid = (string)$object->getUuid();
 		$saved = $this->writeBoundary->declaringAction(
-			uuid: $uuid,
-			action: $action,
+			request: $request,
 			write: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $objectData,
 				options: new ObjectSaveOptions(
@@ -753,16 +640,13 @@ class TransitionEngine {
 			)
 		);
 
-		$userId = $actingUser?->getUID();
-
 		$this->dispatchTransitioned(
 			object: $saved,
 			move: new TransitionMove(
 				action: $action,
 				from: $currentValue,
 				to: $targetState
-			),
-			userId: $userId
+			)
 		);
 
 		return $saved;
@@ -782,36 +666,23 @@ class TransitionEngine {
 	 * because both modes answer with the saved entity, so there is nothing to
 	 * return separately.
 	 *
-	 * @param TransitionRequest $request The object, action, payload and path of the move.
-	 * @param array<string, mixed> $annotation The `x-openregister-lifecycle` block.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param TransitionRun $run The object, action, payload and path of the move, and the
+	 *                           `x-openregister-lifecycle` block.
 	 *
 	 * @return ObjectEntity|null The saved object, or null when no delegating mode is declared.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function applyDelegatedTransition(
-		TransitionRequest $request,
-		array $annotation,
-		string $field,
-	): ?ObjectEntity {
-		$provider = trim((string)($annotation['provider'] ?? ''));
+	private function applyDelegatedTransition(TransitionRun $run): ?ObjectEntity {
+		$provider = trim((string)($run->annotation['provider'] ?? ''));
 		if ($provider !== '') {
-			return $this->applyProviderTransition(
-				request: $request,
-				tag: $provider,
-				field: $field
-			);
+			return $this->applyProviderTransition(run: $run, tag: $provider);
 		}
 
-		$graph = (array)($annotation['graph'] ?? []);
+		$graph = (array)($run->annotation['graph'] ?? []);
 		if ($graph !== []) {
-			return $this->applyGraphTransition(
-				request: $request,
-				graph: $graph,
-				field: $field
-			);
+			return $this->applyGraphTransition(run: $run, graph: new LifecycleGraphBlock(block: $graph, field: $run->field()));
 		}
 
 		return null;
@@ -861,12 +732,11 @@ class TransitionEngine {
 	 * rule-driven move that follows from this one is still drained and still
 	 * wins the entity that is answered.
 	 *
-	 * @param TransitionRequest $request The object as it stood before the move, the action, the
-	 *                                   payload, and the path: on the system path the re-read skips
-	 *                                   RBAC and the organisation filter. The provider performs its
-	 *                                   own write and its own checks.
+	 * @param TransitionRun $run The object as it stood before the move, the action, the payload,
+	 *                           the path (on the system path the re-read skips RBAC and the
+	 *                           organisation filter) and the annotation naming the lifecycle
+	 *                           field. The provider performs its own write and its own checks.
 	 * @param string $tag The `provider` DI tag off the annotation.
-	 * @param string $field The lifecycle field name on the object.
 	 *
 	 * @return ObjectEntity The object re-read after the provider's write.
 	 *
@@ -879,17 +749,14 @@ class TransitionEngine {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
-	private function applyProviderTransition(
-		TransitionRequest $request,
-		string $tag,
-		string $field,
-	): ObjectEntity {
+	private function applyProviderTransition(TransitionRun $run, string $tag): ObjectEntity {
 		$provider = $this->providerRegistry->resolve(tag: $tag);
 
+		$request = $run->request;
 		$actingUser = $this->userSession->getUser();
 		$objectId = (string)$request->object->getUuid();
 		$before = ($request->object->getObject() ?? []);
-		$from = (string)($before[$field] ?? '');
+		$from = $run->currentState();
 
 		try {
 			$report = $provider->execute(
@@ -960,9 +827,8 @@ class TransitionEngine {
 			move: new TransitionMove(
 				action: $request->action,
 				from: $from,
-				to: $this->providerTargetState(report: $report, saved: $saved, field: $field)
-			),
-			userId: $actingUser?->getUID()
+				to: $this->providerTargetState(report: $report, stored: (string)(($saved->getObject() ?? [])[$run->field()] ?? ''))
+			)
 		);
 
 		return $saved;
@@ -979,20 +845,19 @@ class TransitionEngine {
 	 * truth and cannot disagree with what was persisted.
 	 *
 	 * @param array<string, mixed> $report What the provider answered.
-	 * @param ObjectEntity $saved The object as re-read after the write.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param string $stored The lifecycle field's value on the object as re-read after the write.
 	 *
 	 * @return string The target state, empty when neither source names one.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function providerTargetState(array $report, ObjectEntity $saved, string $field): string {
+	private function providerTargetState(array $report, string $stored): string {
 		$reported = trim((string)($report['to'] ?? ''));
 		if ($reported !== '') {
 			return $reported;
 		}
 
-		return (string)(($saved->getObject() ?? [])[$field] ?? '');
+		return $stored;
 	}//end providerTargetState()
 
 	/**
@@ -1037,12 +902,10 @@ class TransitionEngine {
 		// object's current lifecycle state to anyone who could guess the id.
 		$callerId = $this->userSession->getUser()?->getUID();
 		$allowed = $this->permissionHandler->hasPermission(
-			schema: $schema,
-			action: 'read',
-			userId: $callerId,
-			objectOwner: $object->getOwner(),
-			_rbac: true,
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $callerId, objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
 		);
 		if ($allowed === false) {
 			throw new NotAuthorizedException(
@@ -1053,7 +916,7 @@ class TransitionEngine {
 			);
 		}
 
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			return [];
 		}
@@ -1075,7 +938,7 @@ class TransitionEngine {
 
 			$graph = (array)($annotation['graph'] ?? []);
 			if ($graph !== []) {
-				return $this->deriveGraphActions(object: $object, graph: $graph, field: $field);
+				return $this->deriveGraphActions(object: $object, graph: new LifecycleGraphBlock(block: $graph, field: $field));
 			}
 		}
 
@@ -1103,17 +966,54 @@ class TransitionEngine {
 				$description = (string)$spec['description'];
 			}
 
-			$available[] = [
+			$item = [
 				'action' => (string)$action,
 				'to' => (string)($spec['to'] ?? ''),
 				'requires' => $requires,
 				'description' => $description,
 				'inputs' => $this->publishedInputs(inputs: (array)($spec['inputs'] ?? [])),
 			];
+
+			// The schema's own words for the action ("Take up", "Close"): the
+			// menu shows this, never the action key.
+			$label = trim((string)($spec['label'] ?? ''));
+			if ($label !== '') {
+				$item['label'] = $label;
+			}
+
+			$available[] = $item;
 		}//end foreach
 
-		return $available;
+		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data, userId: (string)$callerId);
 	}//end availableActions()
+
+	/**
+	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
+	 *
+	 * Edges mode stands in for provider mode, where the app published a refused
+	 * move as blocked itself, so a list reader sees the refusal before the click.
+	 *
+	 * @param array<string, mixed>       $annotation The lifecycle annotation as it applies to the object.
+	 * @param list<array<string, mixed>> $available  The moves as listed.
+	 * @param array<string, mixed>       $object     The object payload.
+	 * @param string                     $userId     The reader.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function withEdgeVerdicts(array $annotation, array $available, array $object, string $userId): array {
+		if (isset($annotation['edges']) === false || $this->edgeVerdicts === null) {
+			return $available;
+		}
+
+		$declared = [];
+		foreach ((array)($annotation['transitions'] ?? []) as $action => $spec) {
+			$declared[(string)$action] = array_map('strval', array_keys($this->normaliseDeclaredInputs(inputs: (array)($spec['inputs'] ?? []))));
+		}
+
+		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId, declared: $declared);
+	}//end withEdgeVerdicts()
 
 	/**
 	 * Ask the app for a provider-mode object's available actions.
@@ -1285,18 +1185,16 @@ class TransitionEngine {
 	 * client can only apply a `move-to-<uuid>` the graph currently offers.
 	 *
 	 * @param ObjectEntity $object The transitioning object.
-	 * @param array<string, mixed> $graph The `graph` block off the annotation.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param LifecycleGraphBlock $graph The `graph` block off the annotation and the lifecycle field it drives.
 	 *
 	 * @return list<array{action:string,to:string,label:string,requires:?string,description:?string,inputs:list<array{field:string,required:bool}>}>
 	 *
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function deriveGraphActions(ObjectEntity $object, array $graph, string $field): array {
+	private function deriveGraphActions(ObjectEntity $object, LifecycleGraphBlock $graph): array {
 		return array_map(
 			static fn (array $candidate): array => $candidate['published'],
-			$this->graphCandidates(object: $object, graph: $graph, field: $field)
+			$this->graphCandidates(object: $object, graph: $graph->block, field: $graph->field)
 		);
 	}//end deriveGraphActions()
 
@@ -1322,7 +1220,7 @@ class TransitionEngine {
 	 * location + terminal/frozen/side-move branching are each irreducible steps of the derivation.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphCandidates(ObjectEntity $object, array $graph, string $field): array {
 		$parentFromKey = (string)($graph['parentFrom'] ?? '');
@@ -1334,7 +1232,7 @@ class TransitionEngine {
 			return [];
 		}
 
-		$siblings = $this->fetchOrderedSiblings(graph: $graph, parentValue: $parentValue);
+		$siblings = $this->fetchOrderedSiblings(graph: $graph, parentValue: $parentValue, register: (string)$object->getRegister());
 		if ($siblings === []) {
 			return [];
 		}
@@ -1439,7 +1337,7 @@ class TransitionEngine {
 	 *
 	 * @return array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphMoveCandidate(array $graph, ObjectEntity $sibling, string $field): array {
 		$siblingData = $sibling->getObject() ?? [];
@@ -1463,7 +1361,7 @@ class TransitionEngine {
 	 *
 	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function reopenCandidates(ObjectEntity $object, array $graph, array $siblings, string $field): array {
 		$reopen = $this->graphMoves->reopen(graph: $graph);
@@ -1478,12 +1376,10 @@ class TransitionEngine {
 		}
 
 		$allowed = $this->permissionHandler->hasPermission(
-			schema: $schema,
-			action: $reopen['requires'],
-			userId: $this->userSession->getUser()?->getUID(),
-			objectOwner: $object->getOwner(),
-			_rbac: true,
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: $reopen['requires']))
+				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
 		);
 		if ($allowed === false) {
 			return [];
@@ -1511,15 +1407,17 @@ class TransitionEngine {
 	 * with a deterministic UUID tiebreak so derivation never depends on
 	 * database row order.
 	 *
-	 * @param array<string, mixed> $graph The `graph` block off the annotation.
-	 * @param string $parentValue The resolved parent reference.
+	 * @param array<string, mixed> $graph       The `graph` block off the annotation.
+	 * @param string               $parentValue The resolved parent reference.
+	 * @param string               $register    The transitioning object's register, which holds the siblings.
 	 *
 	 * @return array<int, ObjectEntity> The ordered sibling entities (0-indexed, re-keyed).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function fetchOrderedSiblings(array $graph, string $parentValue): array {
-		$query = self::siblingQuery(graph: $graph, parentValue: $parentValue);
+	private function fetchOrderedSiblings(array $graph, string $parentValue, string $register = ''): array {
+		$query = self::siblingQuery(graph: $graph, parentValue: $parentValue, register: $register);
 		if ($query === null) {
 			return [];
 		}
@@ -1535,14 +1433,20 @@ class TransitionEngine {
 	/**
 	 * The read that finds a graph's siblings: its schema, under the parent, by order; null when incomplete.
 	 *
+	 * The read is scoped to the transitioning object's register as well: a
+	 * schema alone names no object table, so without the register the read
+	 * found no siblings on a real instance and the graph offered nothing.
+	 *
 	 * @param array<string, mixed> $graph       The `graph` block off the annotation.
 	 * @param string               $parentValue The resolved parent reference.
+	 * @param string               $register    The transitioning object's register; empty leaves the read unscoped.
 	 *
 	 * @return array<string, mixed>|null The findAll config.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private static function siblingQuery(array $graph, string $parentValue): array|null {
+	private static function siblingQuery(array $graph, string $parentValue, string $register = ''): array|null {
 		$schemaSlug = (string)($graph['schema'] ?? '');
 		$parentField = (string)($graph['parentField'] ?? '');
 		$orderField = (string)($graph['orderField'] ?? '');
@@ -1550,11 +1454,16 @@ class TransitionEngine {
 			return null;
 		}
 
+		$filters = [
+			'schema' => $schemaSlug,
+			$parentField => $parentValue,
+		];
+		if ($register !== '') {
+			$filters = ['register' => $register] + $filters;
+		}
+
 		return [
-			'filters' => [
-				'schema' => $schemaSlug,
-				$parentField => $parentValue,
-			],
+			'filters' => $filters,
 			'sort' => [$orderField => 'ASC'],
 		];
 	}//end siblingQuery()
@@ -1700,8 +1609,13 @@ class TransitionEngine {
 	 */
 	private function publishedInputs(array $inputs): array {
 		$asked     = $this->inputPresentation(inputs: $inputs);
+		$unoffered = $this->unofferedInputs(inputs: $inputs);
 		$published = [];
 		foreach ($this->normaliseDeclaredInputs(inputs: $inputs) as $field => $required) {
+			if (isset($unoffered[(string)$field]) === true) {
+				continue;
+			}
+
 			$published[] = array_merge(
 				[
 					'field' => (string)$field,
@@ -1713,6 +1627,35 @@ class TransitionEngine {
 
 		return $published;
 	}//end publishedInputs()
+
+	/**
+	 * The declared inputs a move accepts but the available actions do not ask for (`offer: false`).
+	 *
+	 * Such a field is still accepted on the move; a list reader is not asked
+	 * for it. A later declaration of the same field replaces an earlier one.
+	 *
+	 * @param array<int, mixed> $inputs The transition's declared `inputs` list.
+	 *
+	 * @return array<string, true> The unoffered fields.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function unofferedInputs(array $inputs): array {
+		$unoffered = [];
+		foreach ($inputs as $input) {
+			if (self::declaresField(input: $input) === false) {
+				continue;
+			}
+
+			$field = (string)$input['field'];
+			unset($unoffered[$field]);
+			if (($input['offer'] ?? true) === false) {
+				$unoffered[$field] = true;
+			}
+		}
+
+		return $unoffered;
+	}//end unofferedInputs()
 
 	/**
 	 * How each declared input asks for its value: its `label` and `options`.
@@ -1884,12 +1827,57 @@ class TransitionEngine {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
 	public function resolveTransitionInputs(array $inputs, array $data, string $action): array {
+		return $this->acceptInputs(inputs: $inputs, submission: new TransitionSubmission(action: $action, data: $data));
+	}//end resolveTransitionInputs()
+
+	/**
+	 * Accept a submission against the transition's `inputs` and merge it into the object data.
+	 *
+	 * @param array<string, mixed> $objectData The stored object data.
+	 * @param array<int, mixed>    $inputs     The transition's declared `inputs` list.
+	 * @param TransitionSubmission $submission The action and the caller-supplied payload.
+	 *
+	 * @return array<string, mixed> The object data with the accepted values in.
+	 *
+	 * @throws InvalidTransitionInputException When the payload is refused by the allowlist.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function withAcceptedInputs(array $objectData, array $inputs, TransitionSubmission $submission): array {
+		return $this->inputPaths->merge(
+			objectData: $objectData,
+			accepted: $this->acceptInputs(inputs: $inputs, submission: $submission),
+			declared: $this->normaliseDeclaredInputs(inputs: $inputs)
+		);
+	}//end withAcceptedInputs()
+
+	/**
+	 * Validate a submission against a transition's declared `inputs` allowlist.
+	 *
+	 * The body of {@see resolveTransitionInputs()}, which keeps its signature
+	 * for the task form and delegates here.
+	 *
+	 * @param array<int, mixed> $inputs The transition's declared `inputs` list.
+	 * @param TransitionSubmission $submission The action (named in each refusal) and the caller-supplied payload.
+	 *
+	 * @return array<string, mixed> The accepted field => value pairs to merge into the write.
+	 *
+	 * @throws InvalidTransitionInputException When the payload contains an undeclared
+	 *                          key, or a `required` input is absent or empty-string.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function acceptInputs(array $inputs, TransitionSubmission $submission): array {
+		$action = $submission->action;
+		$data = $this->inputPaths->unfold(data: $submission->data);
 		$declared = $this->normaliseDeclaredInputs(inputs: $inputs);
 
-		// Reject any payload key the transition does not declare.
-		$unknown = array_diff(array_keys($data), array_keys($declared));
+		// Reject any payload key the transition does not declare. A declared
+		// field may be a path (`parent.child`): its parent is then accepted,
+		// holding only its declared children.
+		$unknown = $this->inputPaths->undeclared(declared: $declared, data: $data);
 		if ($unknown !== []) {
-			$unknown = array_values(array_map('strval', $unknown));
 			throw new InvalidTransitionInputException(
 				message: sprintf(
 					'Transition "%s" does not accept input field(s): %s.',
@@ -1915,7 +1903,7 @@ class TransitionEngine {
 
 		// Everything present is declared — merge it all.
 		return $data;
-	}//end resolveTransitionInputs()
+	}//end acceptInputs()
 
 
 	/**
@@ -1933,18 +1921,7 @@ class TransitionEngine {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function collectMissingRequiredInputs(array $declared, array $data): array {
-		$missing = [];
-		foreach ($declared as $fieldName => $required) {
-			if ($required === false) {
-				continue;
-			}
-
-			if (array_key_exists($fieldName, $data) === false || $data[$fieldName] === '') {
-				$missing[] = $fieldName;
-			}
-		}
-
-		return $missing;
+		return $this->inputPaths->missing(declared: $declared, data: $data);
 	}//end collectMissingRequiredInputs()
 
 	/**
@@ -1986,12 +1963,11 @@ class TransitionEngine {
 	 * to the target UUID, saves through the unchanged ObjectService path, and
 	 * dispatches `ObjectTransitionedEvent`. Rejection never mutates the object.
 	 *
-	 * @param TransitionRequest $request The object, the requested action (`move-to-<uuid>`, a side
-	 *                                   move or `reopen`), the payload (only the action's declared
-	 *                                   `form` properties are accepted) and the path: on the system
-	 *                                   path the save skips RBAC and the organisation filter.
-	 * @param array<string, mixed> $graph The `graph` block off the annotation.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param TransitionRun $run The object, the requested action (`move-to-<uuid>`, a side
+	 *                           move or `reopen`), the payload (only the action's declared
+	 *                           `form` properties are accepted) and the path: on the system
+	 *                           path the save skips RBAC and the organisation filter.
+	 * @param LifecycleGraphBlock $graph The `graph` block off the annotation and the lifecycle field it drives.
 	 *
 	 * @return ObjectEntity The saved object after the transition.
 	 *
@@ -1999,20 +1975,19 @@ class TransitionEngine {
 	 * @throws InvalidTransitionInputException When `$data` holds a key the action's form does not name.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function applyGraphTransition(
-		TransitionRequest $request,
-		array $graph,
-		string $field,
-	): ObjectEntity {
+	private function applyGraphTransition(TransitionRun $run, LifecycleGraphBlock $graph): ObjectEntity {
+		$request = $run->request;
+		$field = $graph->field;
+
 		// A graph that declares no form accepts no payload at all, refused
 		// before any sibling is read, exactly as before forms existed.
-		if ($this->graphMoves->declaresForms(graph: $graph) === false) {
-			$this->resolveTransitionInputs(inputs: [], data: $request->data, action: $request->action);
+		if ($this->graphMoves->declaresForms(graph: $graph->block) === false) {
+			$this->acceptInputs(inputs: [], submission: new TransitionSubmission(action: $request->action, data: $request->data));
 		}
 
-		$candidates = $this->graphCandidates(object: $request->object, graph: $graph, field: $field);
+		$candidates = $this->graphCandidates(object: $request->object, graph: $graph->block, field: $field);
 
 		$match = null;
 		foreach ($candidates as $candidate) {
@@ -2046,8 +2021,7 @@ class TransitionEngine {
 		// Name the move for the listeners and the audit trail, so a reopen is
 		// recorded as a reopen rather than as an anonymous status change.
 		$saved = $this->writeBoundary->declaringAction(
-			uuid: (string)$request->object->getUuid(),
-			action: $request->action,
+			request: $request,
 			write: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $objectData,
 				options: new ObjectSaveOptions(
@@ -2066,8 +2040,7 @@ class TransitionEngine {
 				action: $request->action,
 				from: $from,
 				to: $targetState
-			),
-			userId: $actingUser?->getUID()
+			)
 		);
 
 		return $saved;
@@ -2092,6 +2065,37 @@ class TransitionEngine {
 			return null;
 		}
 	}//end loadSchema()
+
+	/**
+	 * The lifecycle annotation as it applies to one object.
+	 *
+	 * In edges mode the object's definition's edges stand in for `transitions`,
+	 * so the named move and the available actions are the static path's own
+	 * code. No definition, two, or no resolver leave `transitions` empty: no
+	 * action is offered and a named move is "not declared". The listeners on
+	 * the save path refuse the write with the specific code.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array<string, mixed>|null The annotation, or null when absent.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function lifecycleAnnotationFor(Schema $schema, ObjectEntity $object): ?array {
+		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$edges = ($annotation['edges'] ?? null);
+		if (is_array($edges) === false || $edges === []) {
+			return $annotation;
+		}
+
+		$annotation['transitions'] = [];
+		if ($this->edgeResolver !== null) {
+			$annotation['transitions'] = $this->edgeResolver->transitionsFor(object: $object, edges: $edges)['transitions'];
+		}
+
+		return $annotation;
+	}//end lifecycleAnnotationFor()
 
 	/**
 	 * Pull the `x-openregister-lifecycle` annotation off a schema.

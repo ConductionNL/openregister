@@ -1,6 +1,6 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { dashboardStore, navigationStore } from '../../store/store.js'
+import { dashboardStore, navigationStore, registerStore } from '../../store/store.js'
 </script>
 
 <template>
@@ -8,8 +8,8 @@ import { dashboardStore, navigationStore } from '../../store/store.js'
 		ref="sidebar"
 		v-model="activeTab"
 		:name="t('openregister', 'Registers')"
-		:subtitle="t('openregister', 'Register Overview')"
-		:subname="t('openregister', 'Statistics and Metrics')"
+		:subtitle="t('openregister', 'Register overview')"
+		:subname="t('openregister', 'Statistics and metrics')"
 		:open="navigationStore.sidebarState.registers"
 		@update:open="
 			(e) => {
@@ -28,7 +28,7 @@ import { dashboardStore, navigationStore } from '../../store/store.js'
 
 			<!-- System Totals Section -->
 			<SidebarStatsSection
-				:title="t('openregister', 'Register Totals')"
+				:title="t('openregister', 'Register totals')"
 				:loading="dashboardStore.loading">
 				<div v-if="systemTotals" class="statsStack">
 					<CnStatsBlock
@@ -109,7 +109,7 @@ import { dashboardStore, navigationStore } from '../../store/store.js'
 
 			<!-- Orphaned Items Section -->
 			<SidebarStatsSection
-				:title="t('openregister', 'Orphaned Items')"
+				:title="t('openregister', 'Orphaned items')"
 				:loading="dashboardStore.loading">
 				<div v-if="orphanedItems" class="statsStack">
 					<CnStatsBlock
@@ -183,8 +183,6 @@ import SidebarStatsSection from '../SidebarStatsSection.vue'
 import StatisticsScopeFilter from '../StatisticsScopeFilter.vue'
 import formatBytes from '../../services/formatBytes.js'
 import { dashboardScope } from '../dashboardScope.js'
-// Ensure data is loaded
-dashboardStore.preload()
 
 const BREAKDOWN_COUNTS = ['invalid', 'deleted', 'locked']
 
@@ -237,6 +235,27 @@ export default {
 
 	computed: {
 		/**
+		 * The registers the counts are taken over: the dashboard's register
+		 * entries when they are loaded, else the register list this page shows
+		 * (the sidebar loads only the dashboard totals, not every register's
+		 * entry). The System Totals / Orphaned Items rows are left out either way.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.2
+		 * @return {Array}
+		 */
+		filteredRegisters() {
+			const fromDashboard = dashboardScope.computed.filteredRegisters.call(this)
+			if (fromDashboard.length > 0) {
+				return fromDashboard
+			}
+			return registerStore.registerList.filter(
+				(register) =>
+					register.title !== 'System Totals'
+					&& register.title !== 'Orphaned Items',
+			)
+		},
+
+		/**
 		 * System totals stats from the dashboard store.
 		 *
 		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
@@ -257,6 +276,19 @@ export default {
 		},
 
 
+	},
+
+	/**
+	 * Load the register list when the sidebar is shown. The sidebar shows the
+	 * registers and their totals only: not the dashboard charts and statistics
+	 * preload() would add. Not at import: this module is in the main bundle,
+	 * so a module-level call sent GET /api/dashboard on every OpenRegister page.
+	 *
+	 * @spec openspec/specs/frontend-store-client-state/spec.md
+	 * @return {void}
+	 */
+	created() {
+		dashboardStore.preloadRegisters()
 	},
 
 	methods: {

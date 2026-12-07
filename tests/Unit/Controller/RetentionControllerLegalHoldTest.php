@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\RetentionController;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -42,9 +42,9 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 
 /**
  * A hold needs its object and a reason, carries the owner key when one is named, and is audited.
@@ -74,6 +74,13 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	private IJobList&MockObject $jobList;
 
 	private ObjectEntity $object;
+
+	/**
+	 * Records what the controller logs.
+	 *
+	 * @var \Psr\Log\AbstractLogger&object{lines: list<array{0: mixed, 1: string}>}
+	 */
+	private \Psr\Log\AbstractLogger $logger;
 
 	/**
 	 * A controller whose request answers the given parameters.
@@ -106,9 +113,16 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$this->retentionService = $this->createMock(RetentionService::class);
 		$this->auditMapper      = $this->createMock(AuditTrailMapper::class);
 		$this->jobList          = $this->createMock(IJobList::class);
+		$this->logger           = new class extends \Psr\Log\AbstractLogger {
+			/** @var list<array{0: mixed, 1: string}> */
+			public array $lines = [];
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				$this->lines[] = [$level, (string)$message];
+			}
+		};
 
 		return RetentionControllerFactory::create(
-			'openregister',
 			$request,
 			$this->retentionService,
 			$this->createMock(ObjectRetentionHandler::class),
@@ -119,7 +133,7 @@ class RetentionControllerLegalHoldTest extends TestCase {
 			$this->createMock(DestructionService::class),
 			$this->jobList,
 			$session,
-			new NullLogger()
+			$this->logger
 		);
 	}
 
@@ -142,9 +156,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	 * @param array<string, mixed> $params The request parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider incompletePlacements
 	 */
+	#[DataProvider('incompletePlacements')]
 	public function testPlacingWithoutObjectOrReasonIs400(array $params): void {
 		$controller = $this->controller($params);
 		$this->objectMapper->expects($this->never())->method('find');
@@ -196,9 +209,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	 * @param mixed $ownerKey The owner key sent.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider manualOwnerKeys
 	 */
+	#[DataProvider('manualOwnerKeys')]
 	public function testABlankOwnerKeyPlacesAManualHold(mixed $ownerKey): void {
 		$controller = $this->controller(['objectId' => 'obj-1', 'reason' => 'Audit', 'ownerKey' => $ownerKey]);
 		$this->objectMapper->method('find')->willReturn($this->object);
@@ -209,7 +221,7 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$this->assertSame(200, $controller->placeLegalHold()->getStatus());
 	}
 
-	public function testAnUnreadableObjectIs500AndNothingIsAudited(): void {
+	public function testAnUnknownObjectIs404AndNothingIsAudited(): void {
 		$controller = $this->controller(['objectId' => 'gone', 'reason' => 'Lawsuit 12']);
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('Object not found'));
 		$this->retentionService->expects($this->never())->method('placeHold');
@@ -217,8 +229,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 
 		$response = $controller->placeLegalHold();
 
-		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Object not found'], $response->getData());
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Object not found', 'error' => 'does-not-exist'], $response->getData());
 	}
 
 	public function testReleasingWithoutAReasonIs400(): void {
@@ -263,13 +275,13 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$response = $controller->releaseLegalHold('obj-1');
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Another matter still holds this object'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
 	}
 
 	public function testABulkHoldIsQueuedForTheSignedInUser(): void {
 		$controller = $this->controller(['schemaId' => '12', 'reason' => 'Investigation']);
 		$this->jobList->expects($this->once())->method('add')
-			->with(JobHandles::BULK_LEGAL_HOLD, ['schemaId' => '12', 'reason' => 'Investigation', 'userId' => 'archivist']);
+			->with(ComplianceJobHandlesInterface::BULK_LEGAL_HOLD, ['schemaId' => '12', 'reason' => 'Investigation', 'userId' => 'archivist']);
 
 		$response = $controller->placeBulkLegalHold();
 
@@ -283,7 +295,7 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	public function testABulkHoldWithoutAUserIsQueuedAsSystem(): void {
 		$controller = $this->controller(['schemaId' => '12', 'reason' => 'Investigation'], null);
 		$this->jobList->expects($this->once())->method('add')
-			->with(JobHandles::BULK_LEGAL_HOLD, ['schemaId' => '12', 'reason' => 'Investigation', 'userId' => 'system']);
+			->with(ComplianceJobHandlesInterface::BULK_LEGAL_HOLD, ['schemaId' => '12', 'reason' => 'Investigation', 'userId' => 'system']);
 
 		$this->assertSame(200, $controller->placeBulkLegalHold()->getStatus());
 	}
@@ -305,6 +317,10 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$response = $controller->placeBulkLegalHold();
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'queue down'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
+		$this->assertSame(
+			[['error', '[' . RetentionController::class . '] Bulk legal hold placement failed: queue down']],
+			$this->logger->lines
+		);
 	}
 }

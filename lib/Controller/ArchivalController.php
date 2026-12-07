@@ -32,7 +32,8 @@
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalNominationSubject;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer;
@@ -65,6 +66,9 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use OCA\OpenRegister\Service\Archival\ReviewerAssignment;
+use OCA\OpenRegister\Service\Archival\PendingReviewQuery;
+use DateTimeImmutable;
 
 /**
  * Controller for archival destruction workflows.
@@ -86,6 +90,8 @@ use Throwable;
  *              on its own is well under the threshold.
  */
 class ArchivalController extends Controller {
+	use HandlesExceptionsTrait;
+
 
 	/**
 	 * The archivist group name for authorization.
@@ -205,7 +211,7 @@ class ArchivalController extends Controller {
 		IRequest $request,
 		ArchivalControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->lists = $services->mappers->lists;
 		$this->reviews = $services->decisions->reviews;
 		$this->outcomes = $services->decisions->outcomes;
@@ -596,10 +602,7 @@ class ArchivalController extends Controller {
 				statusCode: Http::STATUS_OK
 			);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => 'Failed to release legal hold: ' . $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->failedWrite(action: 'release legal hold', e: $e, context: ['id' => $id]);
 		}
 	}//end releaseLegalHold()
 
@@ -780,7 +783,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The entry, with its reviewer.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function assignReviewer(string $id, string $entryId): JSONResponse {
@@ -822,8 +825,7 @@ class ArchivalController extends Controller {
 		try {
 			$listData = $this->reviews->assignReviewer(
 				listData: $target->listData,
-				entryUuid: $entryId,
-				reviewer: $reviewer
+				assignment: new ReviewerAssignment(entryUuid: $entryId, reviewer: $reviewer, assignedAt: new DateTimeImmutable())
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(
@@ -872,7 +874,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The recorded decision.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function decideEntry(string $id, string $entryId): JSONResponse {
@@ -968,7 +970,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The recorded decision.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	private function recordDecision(ArchivalReviewEntry $target, string $userId): JSONResponse {
@@ -1132,7 +1134,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The caller's pending entries.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	#[NoAdminRequired]
@@ -1151,8 +1153,7 @@ class ArchivalController extends Controller {
 				$pending,
 				$this->reviews->pendingEntries(
 					listData: ($list->getObject() ?? []),
-					listUuid: (string)$list->getUuid(),
-					reviewer: $userId
+					query: new PendingReviewQuery(listUuid: (string)$list->getUuid(), reviewer: $userId, waitingSince: null)
 				)
 			);
 		}
@@ -1187,7 +1188,7 @@ class ArchivalController extends Controller {
 	 *
 	 * @return JSONResponse The nomination that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function recomputeNomination(string $id): JSONResponse {
@@ -1399,22 +1400,33 @@ class ArchivalController extends Controller {
 	}//end requireArchivistWithReason()
 
 	/**
-	 * Log a failed archival write and answer 500 naming it.
+	 * Log a failed archival write and answer it.
+	 *
+	 * A typed failure (unknown object, refused access, validation) answers
+	 * through handleApiException() with its own status. Anything else is a
+	 * 500 naming the action; the exception message goes to the server log
+	 * only, never into the response body.
 	 *
 	 * @param string               $action  What failed, after "Failed to ".
 	 * @param \Exception           $e       The failure.
 	 * @param array<string, mixed> $context Log context between the line and the exception.
 	 *
-	 * @return JSONResponse The 500 response.
+	 * @return JSONResponse The error response.
+	 *
+	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failedWrite(string $action, \Exception $e, array $context = []): JSONResponse {
+		if ($this->exceptionStatus(e: $e) !== null) {
+			return $this->handleApiException(e: $e, context: 'Failed to ' . $action);
+		}
+
 		$this->logger->error(
 			message: '[ArchivalController] Failed to ' . $action,
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context, ['exception' => $e->getMessage()])
 		);
 
 		return new JSONResponse(
-			data: ['error' => 'Failed to ' . $action . ': ' . $e->getMessage()],
+			data: ['error' => 'Failed to ' . $action],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end failedWrite()

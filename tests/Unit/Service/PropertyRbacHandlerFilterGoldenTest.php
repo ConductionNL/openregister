@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Service\ProtectedCarryForward;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyWriteCheck;
@@ -64,6 +65,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\SchemaProperty
  */
 final class PropertyRbacHandlerFilterGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * Property authorization blocks by property name.
@@ -204,6 +207,7 @@ final class PropertyRbacHandlerFilterGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn($spec[1] ?? []);
 
 		$matcher = $this->createMock(ConditionMatcher::class);
@@ -244,14 +248,14 @@ final class PropertyRbacHandlerFilterGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('hasPropertyAuthorization')->willReturn(true);
-		$schema->method('getPropertiesWithAuthorization')->willReturn(self::AUTH);
-		$schema->method('getPropertyAuthorization')->willReturnCallback(fn (string $p): ?array => (self::AUTH[$p] ?? null));
-		$schema->method('hasWriteOnlyProperties')->willReturn(true);
-		$schema->method('getWriteOnlyProperties')->willReturn(['token']);
-		$schema->method('getWriteOnlyPaths')->willReturn(['cfg.auth.secret']);
-		$schema->method('__call')->willReturnCallback(fn (string $name): ?int => ($name === 'getId') ? 7 : null);
+		$properties = array_map(static fn (array $authorization): array => ['type' => 'string', 'authorization' => $authorization], self::AUTH);
+		$properties['token'] = ['type' => 'string', 'writeOnly' => true];
+		$properties['cfg'] = ['type' => 'object', 'properties' => ['auth' => ['type' => 'object', 'properties' => ['secret' => ['type' => 'string']]]]];
+
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setProperties($properties);
+		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => ['cfg.auth.secret']]);
 
 		return $schema;
 	}

@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Contract\ObjectSelection;
 
 /**
  * One object listing: the page and filters, the register and schema it reads, the object
@@ -41,6 +42,8 @@ final class ObjectListRequest {
 	 * @param bool            $files     Whether file information is hydrated onto the rows.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ListQuery $query = new ListQuery(limit: ListQuery::UNBOUNDED),

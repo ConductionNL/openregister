@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The account side of people-on-objects: a Nextcloud user on an object.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 class UserLinkWriterTest extends TestCase {
 

@@ -118,48 +118,6 @@ The admin-facing test affordance (`testEmbedding(string $provider, array $config
 - **AND** calling `embedText('hello')` on that instance MUST issue a `POST https://api.fireworks.ai/inference/v1/embeddings` with `Authorization: Bearer {api_key}` and body `{model: "thenlper/gte-base", input: "hello"}`
 - **AND** the embedding length for `thenlper/gte-base` MUST be reported as 768 by `getEmbeddingLength()`
 
-### Requirement: The system MUST route vector storage to a configured backend (Postgres BLOB or Solr atomic update) with UTF-8 sanitisation
-
-`VectorEmbeddings::storeVector(...)` MUST resolve the backend by reading `llmSettings.vectorConfig.backend` from `SettingsService::getLLMSettingsOnly()`, defaulting to `'php'` on missing/error. The backend value MUST then be passed to `VectorStorageHandler::storeVector(..., string $backend)` which MUST dispatch to either `storeVectorInSolr` (when backend === `'solr'`) or `storeVectorInDatabase` (default).
-
-**Database path** (`storeVectorInDatabase`) MUST insert a row into `openregister_vectors` with: `entity_type`, `entity_id`, `chunk_index`, `total_chunks`, `chunk_text` (after sanitisation), `embedding` (PHP-`serialize()`'d to a BLOB via `PDO::PARAM_LOB`), `embedding_model`, `embedding_dimensions`, `metadata` (JSON-encoded when non-empty), and `created_at` / `updated_at` set to `date('Y-m-d H:i:s')`. The autoincrement `id` MUST be returned. Sanitisation (`sanitizeText`) MUST: (1) `mb_convert_encoding($text, 'UTF-8', 'UTF-8')`, (2) strip `\x00-\x08\x0B\x0C\x0E-\x1F\x7F` control characters, (3) `iconv('UTF-8', 'UTF-8//IGNORE', $text)`, (4) collapse whitespace via `preg_replace('/\s+/u', ' ', $text)`, (5) `trim()`.
-
-**Solr path** (`storeVectorInSolr`) MUST resolve the target collection by entity type: `file` / `files` MUST use `settings.solr.fileCollection`; anything else MUST use `settings.solr.objectCollection` (or fall back to `settings.solr.collection`). A missing collection MUST throw `Solr collection not configured for entity type: {entityType}`. The Solr vector field name MUST come from `settings.llm.vectorConfig.solrField`, defaulting to `'_embedding_'`. The document ID MUST be `entity_id` for objects and `"{entity_id}_chunk_{chunk_index}"` for files. The Solr atomic update payload MUST be `[{id, {vectorField}: {set: embedding}, _embedding_model_: {set: model}, _embedding_dim_: {set: dimensions}, self_updated: {set: gmdate('Y-m-d\TH:i:s\Z')}}]`. The backend instance MUST be an instance of `SolrBackend` (cast from `IndexService::getBackend()`) and MUST report `isAvailable() === true`; otherwise the call MUST throw. On Solr response with `responseHeader.status !== 0` (or missing), the call MUST throw `Solr atomic update failed: {responseJson}`. The Solr path MUST return the string document ID; `VectorStorageHandler::storeVector` then MUST return `crc32(documentId)` as the int facade value.
-
-Any failure in either path MUST be re-wrapped as `Vector storage failed: {message}` (or `Solr vector storage failed: ...`) before being thrown.
-
-#### Scenario: Default backend is PHP (database) when settings unavailable
-- **GIVEN** `SettingsService::getLLMSettingsOnly()` throws an exception
-- **WHEN** `VectorEmbeddings::getVectorSearchBackend()` is invoked
-- **THEN** a warning MUST be logged `Failed to get vector search backend, defaulting to PHP`
-- **AND** the resolved backend MUST be `'php'`
-- **AND** `VectorStorageHandler::storeVectorInDatabase(...)` MUST be the path taken
-
-#### Scenario: Database insert serialises embedding as a PHP BLOB
-- **GIVEN** an embedding `[0.1, 0.2, 0.3]` for object `'abc-uuid'` with model `text-embedding-3-small`
-- **WHEN** `storeVectorInDatabase(...)` runs
-- **THEN** the inserted row's `embedding` column MUST contain `serialize([0.1, 0.2, 0.3])` bound as `PDO::PARAM_LOB`
-- **AND** the inserted row's `embedding_dimensions` MUST equal 3
-- **AND** the function MUST return the autoincrement `id` of the new row
-
-#### Scenario: Solr file-type document ID embeds chunk index
-- **GIVEN** a file vector with `entity_id = 'file-uuid'`, `chunk_index = 2`, `entityType = 'file'`
-- **WHEN** `storeVectorInSolr(...)` builds the atomic-update document
-- **THEN** the document `id` MUST equal `"file-uuid_chunk_2"`
-- **AND** the payload MUST include `_embedding_dim_: {set: dimensions}` and `self_updated: {set: gmdate('Y-m-d\TH:i:s\Z')}`
-- **AND** `VectorStorageHandler::storeVector` MUST return `crc32("file-uuid_chunk_2")` to the caller
-
-#### Scenario: Solr unavailable triggers re-wrap
-- **GIVEN** backend is `'solr'` and `IndexService::getBackend()->isAvailable()` returns `false`
-- **WHEN** `storeVectorInSolr(...)` is invoked
-- **THEN** an `Exception` with message `Solr vector storage failed: Solr service is not available` MUST be thrown
-- **AND** the original message MUST be wrapped in the outer `storeVector` catch as `Vector storage failed: Solr vector storage failed: Solr service is not available`
-
-#### Scenario: sanitizeText strips control chars and normalises whitespace
-- **GIVEN** input `"hello\x00world\t\t\nfoo"`
-- **WHEN** `VectorStorageHandler::sanitizeText(...)` is invoked
-- **THEN** the output MUST equal `"helloworld foo"` (NUL byte removed, tab+newline collapsed to single space, trimmed)
-
 ### Requirement: The system MUST orchestrate batch vectorisation through a pluggable strategy interface with per-entity error capture
 
 `VectorizationService` MUST expose `registerStrategy(string $entityType, VectorizationStrategyInterface $strategy)` to bind a strategy to an entity-type identifier (e.g. `'object'`, `'file'`). `vectorizeBatch(string $entityType, array $options = [])` MUST resolve the strategy via `getStrategy()`, MUST throw `No vectorization strategy registered for entity type: {entityType}` when none is registered, and MUST invoke `strategy->fetchEntities($options)` to obtain the work list.
@@ -265,56 +223,6 @@ Register / schema / UUID / URI MUST be folded from multiple possible locations i
 - **WHEN** `prepareVectorMetadata` populates `chunk_text`
 - **THEN** the resulting `chunk_text` MUST be exactly the first 500 chars of `$item['text']`
 
-### Requirement: The system MUST expose vector statistics and surface embedding-model rotation needs
-
-`VectorizationService::getVectorStats()` MUST resolve the configured backend (same logic as REQ-002), then delegate to `VectorStatsHandler::getStats(string $backend)`. On `'solr'` the handler MUST query the configured object/file collections via `_embedding_:* facet=true facet.field=_embedding_model_` and aggregate counts; on any other backend it MUST run three queryBuilder calls on `openregister_vectors` (total via `COUNT(*)`, breakdown via `GROUP BY entity_type`, breakdown via `GROUP BY embedding_model`). The returned shape MUST be `['total_vectors', 'by_type' => array<string,int>, 'by_model' => array<string,int>, 'object_vectors' => int, 'file_vectors' => int]`. Solr responses MUST additionally include `'source' => 'solr' | 'solr_error' | 'solr_unavailable'`. On any exception the handler MUST return `['total_vectors' => 0, 'by_type' => [], 'by_model' => []]` rather than throw.
-
-`VectorEmbeddings::checkEmbeddingModelMismatch()` MUST compare the currently-configured embedding model (from `SettingsService::getLLMSettingsOnly()`, mapped by provider: `openaiConfig.model`, `ollamaConfig.model`, `fireworksConfig.embeddingModel`) against the distinct `embedding_model` values found in `openregister_vectors`. The response MUST be one of:
-
-- `['has_vectors' => false, 'mismatch' => false, 'message' => 'No embedding model configured']` — when no current model is configured.
-- `['has_vectors' => false, 'mismatch' => false, 'current_model' => string, 'message' => 'No vectors exist yet']` — when the table is empty.
-- `['has_vectors' => true, 'mismatch' => bool, 'current_model', 'existing_models' => array<string>, 'total_vectors' => int, 'null_model_count' => int, 'mismatched_models' => array<string>, 'message' => string]` — when vectors exist. `mismatch` MUST be `true` if any stored model differs from current OR if `null_model_count > 0`.
-
-The user-facing `message` MUST be one of three strings depending on state: `Multiple embedding models detected. Consider re-embedding all vectors with a single model.` (any drift), `{N} vectors have no model information.` (only NULL models), `All vectors use the same embedding model.` (no drift). On exception the response MUST be `['has_vectors' => false, 'mismatch' => false, 'error' => string]`.
-
-`VectorEmbeddings::clearAllEmbeddings()` MUST count the rows in `openregister_vectors`, return `['success' => true, 'deleted' => 0, 'message' => 'No vectors to delete']` when empty, otherwise `DELETE FROM openregister_vectors` and return `['success' => true, 'deleted' => int, 'message' => "Deleted {N} vectors successfully"]`. On exception the response MUST be `['success' => false, 'error' => string, 'message' => 'Failed to clear embeddings: ...']` — the call MUST NOT throw.
-
-#### Scenario: Database stats return total + by-type + by-model breakdown
-- **GIVEN** `openregister_vectors` contains 100 rows: 70 with `entity_type='object'`, 30 with `entity_type='file'`, split across models `text-embedding-3-small` (60) and `nomic-embed-text` (40)
-- **WHEN** `VectorizationService::getVectorStats()` is invoked with backend = `'php'`
-- **THEN** the response MUST be `['total_vectors' => 100, 'by_type' => ['object' => 70, 'file' => 30], 'by_model' => ['text-embedding-3-small' => 60, 'nomic-embed-text' => 40], 'object_vectors' => 70, 'file_vectors' => 30]`
-- **AND** no `'source'` key MUST be present (that key is Solr-only)
-
-#### Scenario: Solr stats include `source` discriminator
-- **GIVEN** backend = `'solr'` and `IndexService::getBackend()->isAvailable() === false`
-- **WHEN** `getVectorStats()` is invoked
-- **THEN** the response MUST include `'source' => 'solr_unavailable'` and all numeric fields zeroed
-- **AND** on a successful Solr call the response MUST include `'source' => 'solr'`
-- **AND** on a thrown error inside Solr query path the response MUST include `'source' => 'solr_error'`
-
-#### Scenario: Model mismatch flagged when stored vectors use a different model than current settings
-- **GIVEN** current `openaiConfig.model` is `text-embedding-3-large` and the vectors table holds 50 rows with `embedding_model = text-embedding-ada-002`
-- **WHEN** `checkEmbeddingModelMismatch()` is invoked
-- **THEN** the response MUST be `['has_vectors' => true, 'mismatch' => true, 'current_model' => 'text-embedding-3-large', 'existing_models' => ['text-embedding-ada-002'], 'total_vectors' => 50, 'null_model_count' => 0, 'mismatched_models' => ['text-embedding-ada-002'], 'message' => 'Multiple embedding models detected. Consider re-embedding all vectors with a single model.']`
-
-#### Scenario: NULL embedding_model counted separately and surfaces re-embed need
-- **GIVEN** the vectors table holds 30 rows with `embedding_model = text-embedding-3-large` (matching current settings) and 5 rows with `embedding_model IS NULL`
-- **WHEN** `checkEmbeddingModelMismatch()` is invoked
-- **THEN** the response MUST include `mismatch: true` and `null_model_count: 5` and `mismatched_models: []`
-- **AND** the message MUST be `5 vectors have no model information.`
-
-#### Scenario: clearAllEmbeddings on empty table is a no-op
-- **GIVEN** `openregister_vectors` is empty
-- **WHEN** `clearAllEmbeddings()` is invoked
-- **THEN** the response MUST be `['success' => true, 'deleted' => 0, 'message' => 'No vectors to delete']`
-- **AND** no `DELETE` statement MUST be issued
-
-#### Scenario: clearAllEmbeddings deletes all rows and returns count
-- **GIVEN** the table holds 123 rows
-- **WHEN** `clearAllEmbeddings()` is invoked
-- **THEN** the table MUST be emptied via `DELETE FROM openregister_vectors`
-- **AND** the response MUST be `['success' => true, 'deleted' => 123, 'message' => 'Deleted 123 vectors successfully']`
-
 ### Requirement: Embedding requests are time-bounded
 
 Every outbound embedding HTTP request SHALL set a connect timeout and a read
@@ -361,3 +269,135 @@ synchronously in the request.
 - **WHEN** a client triggers batch vectorization
 - **THEN** the endpoint enqueues a job and returns without waiting for all
   embeddings to complete
+
+### Requirement: The system MUST store vectors in the PostgreSQL vector store with UTF-8 sanitisation
+
+`VectorEmbeddings::storeVector(...)` MUST persist to the vector store via `VectorStorageHandler::storeVector(...)`, which MUST call `storeVectorInDatabase(...)`. There is no backend resolution, no `$backend` parameter and no Solr storage branch: the database is the sole vector store.
+
+**Database path** (`storeVectorInDatabase`) MUST insert a row into `openregister_vectors` with: `entity_type`, `entity_id`, `chunk_index`, `total_chunks`, `chunk_text` (after sanitisation), `embedding` (PHP-`serialize()`'d to a BLOB via `PDO::PARAM_LOB`), `embedding_model`, `embedding_dimensions`, `metadata` (JSON-encoded when non-empty), and `created_at` / `updated_at` set to `date('Y-m-d H:i:s')`. The autoincrement `id` MUST be returned. When the pgvector fast path is available and the embedding's dimension matches the sidecar column dimension, the same call MUST also write the embedding to the `openregister_vec_ann` sidecar row for that `vector_id`; a dimension mismatch or a missing sidecar MUST skip that write without failing the insert. Sanitisation (`sanitizeText`) MUST: (1) `mb_convert_encoding($text, 'UTF-8', 'UTF-8')`, (2) strip `\x00-\x08\x0B\x0C\x0E-\x1F\x7F` control characters, (3) `iconv('UTF-8', 'UTF-8//IGNORE', $text)`, (4) collapse whitespace via `preg_replace('/\s+/u', ' ', $text)`, (5) `trim()`.
+
+Any failure MUST be re-wrapped as `Vector storage failed: {message}` before being thrown.
+
+#### Scenario: Storage takes the database path without backend resolution
+- **GIVEN** any LLM settings, including a legacy `llmSettings.vectorConfig.backend` value of `'solr'`
+- **WHEN** `VectorEmbeddings::storeVector(...)` runs
+- **THEN** `VectorStorageHandler::storeVectorInDatabase(...)` MUST be the path taken
+- **AND** no external search backend MUST be contacted
+
+#### Scenario: Database insert serialises embedding as a PHP BLOB
+- **GIVEN** an embedding `[0.1, 0.2, 0.3]` for object `'abc-uuid'` with model `text-embedding-3-small`
+- **WHEN** `storeVectorInDatabase(...)` runs
+- **THEN** the inserted row's `embedding` column MUST contain `serialize([0.1, 0.2, 0.3])` bound as `PDO::PARAM_LOB`
+- **AND** the inserted row's `embedding_dimensions` MUST equal 3
+- **AND** the function MUST return the autoincrement `id` of the new row
+
+#### Scenario: Database failure is re-wrapped
+- **GIVEN** the insert into `openregister_vectors` throws `connection lost`
+- **WHEN** `storeVectorInDatabase(...)` runs
+- **THEN** an `Exception` with message `Vector storage failed: connection lost` MUST be thrown
+
+#### Scenario: sanitizeText strips control chars and normalises whitespace
+- **GIVEN** input `"hello\x00world\t\t\nfoo"`
+- **WHEN** `VectorStorageHandler::sanitizeText(...)` is invoked
+- **THEN** the output MUST equal `"helloworld foo"` (NUL byte removed, tab+newline collapsed to single space, trimmed)
+
+### Requirement: The system MUST expose database vector statistics and surface embedding-model rotation needs over the LLM settings routes
+
+`VectorizationService::getVectorStats()` MUST delegate to `VectorStatsHandler::getStats()`, which reads the database vector store only (there is no backend resolution) and MUST run three queryBuilder calls on `openregister_vectors` (total via `COUNT(*)`, breakdown via `GROUP BY entity_type`, breakdown via `GROUP BY embedding_model`). The returned shape MUST be `['total_vectors', 'by_type' => array<string,int>, 'by_model' => array<string,int>, 'object_vectors' => int, 'file_vectors' => int]`. On any exception the handler MUST return `['total_vectors' => 0, 'by_type' => [], 'by_model' => [], 'object_vectors' => 0, 'file_vectors' => 0]` rather than throw.
+
+`VectorEmbeddings::checkEmbeddingModelMismatch()` MUST compare the currently-configured embedding model (from `SettingsService::getLLMSettingsOnly()`, mapped by provider: `openaiConfig.model`, `ollamaConfig.model`, `fireworksConfig.embeddingModel`) against the distinct `embedding_model` values found in `openregister_vectors`. The response MUST be one of:
+
+- `['has_vectors' => false, 'mismatch' => false, 'message' => 'No embedding model configured']` — when no current model is configured.
+- `['has_vectors' => false, 'mismatch' => false, 'current_model' => string, 'message' => 'No vectors exist yet']` — when the table is empty.
+- `['has_vectors' => true, 'mismatch' => bool, 'current_model', 'existing_models' => array<string>, 'total_vectors' => int, 'null_model_count' => int, 'mismatched_models' => array<string>, 'message' => string]` — when vectors exist. `mismatch` MUST be `true` if any stored model differs from current OR if `null_model_count > 0`.
+
+The user-facing `message` MUST be one of three strings depending on state: `Multiple embedding models detected. Consider re-embedding all vectors with a single model.` (any drift), `{N} vectors have no model information.` (only NULL models), `All vectors use the same embedding model.` (no drift). On exception the response MUST be `['has_vectors' => false, 'mismatch' => false, 'error' => string]`.
+
+`VectorEmbeddings::clearAllEmbeddings()` MUST count the rows in `openregister_vectors`, return `['success' => true, 'deleted' => 0, 'message' => 'No vectors to delete']` when empty, otherwise `DELETE FROM openregister_vectors` and return `['success' => true, 'deleted' => int, 'message' => "Deleted {N} vectors successfully"]`. On exception the response MUST be `['success' => false, 'error' => string, 'message' => 'Failed to clear embeddings: ...']` — the call MUST NOT throw.
+
+The LLM settings page MUST reach these operations over admin-only HTTP routes on `Settings\LlmSettingsController`: `GET /api/vectors/stats` (vector statistics), `GET /api/vectors/check-model-mismatch` (model rotation check) and `DELETE /api/vectors/clear-all` (clear all embeddings), next to `POST /api/vectors/test-embedding` (provider test). These are the only `/api/vectors/*` routes; they are kept when the Solr search surface is removed.
+
+#### Scenario: Database stats return total + by-type + by-model breakdown
+- **GIVEN** `openregister_vectors` contains 100 rows: 70 with `entity_type='object'`, 30 with `entity_type='file'`, split across models `text-embedding-3-small` (60) and `nomic-embed-text` (40)
+- **WHEN** `VectorizationService::getVectorStats()` is invoked
+- **THEN** the response MUST be `['total_vectors' => 100, 'by_type' => ['object' => 70, 'file' => 30], 'by_model' => ['text-embedding-3-small' => 60, 'nomic-embed-text' => 40], 'object_vectors' => 70, 'file_vectors' => 30]`
+- **AND** no `'source'` key MUST be present
+
+#### Scenario: Model mismatch flagged when stored vectors use a different model than current settings
+- **GIVEN** current `openaiConfig.model` is `text-embedding-3-large` and the vectors table holds 50 rows with `embedding_model = text-embedding-ada-002`
+- **WHEN** `checkEmbeddingModelMismatch()` is invoked
+- **THEN** the response MUST be `['has_vectors' => true, 'mismatch' => true, 'current_model' => 'text-embedding-3-large', 'existing_models' => ['text-embedding-ada-002'], 'total_vectors' => 50, 'null_model_count' => 0, 'mismatched_models' => ['text-embedding-ada-002'], 'message' => 'Multiple embedding models detected. Consider re-embedding all vectors with a single model.']`
+
+#### Scenario: NULL embedding_model counted separately and surfaces re-embed need
+- **GIVEN** the vectors table holds 30 rows with `embedding_model = text-embedding-3-large` (matching current settings) and 5 rows with `embedding_model IS NULL`
+- **WHEN** `checkEmbeddingModelMismatch()` is invoked
+- **THEN** the response MUST include `mismatch: true` and `null_model_count: 5` and `mismatched_models: []`
+- **AND** the message MUST be `5 vectors have no model information.`
+
+#### Scenario: clearAllEmbeddings on empty table is a no-op
+- **GIVEN** `openregister_vectors` is empty
+- **WHEN** `clearAllEmbeddings()` is invoked
+- **THEN** the response MUST be `['success' => true, 'deleted' => 0, 'message' => 'No vectors to delete']`
+- **AND** no `DELETE` statement MUST be issued
+
+#### Scenario: clearAllEmbeddings deletes all rows and returns count
+- **GIVEN** the table holds 123 rows
+- **WHEN** `clearAllEmbeddings()` is invoked
+- **THEN** the table MUST be emptied via `DELETE FROM openregister_vectors`
+- **AND** the response MUST be `['success' => true, 'deleted' => 123, 'message' => 'Deleted 123 vectors successfully']`
+
+#### Scenario: LLM settings page loads vector statistics over HTTP
+- **GIVEN** an admin opens the LLM settings page
+- **WHEN** the page requests `GET /api/vectors/stats`
+- **THEN** the response MUST be HTTP 200 with the `getVectorStats()` shape (`total_vectors`, `by_type`, `by_model`, `object_vectors`, `file_vectors`)
+- **AND** a non-admin caller MUST be refused
+
+### Requirement: Other apps search vectors through a published facade, as the caller
+
+OpenRegister SHALL publish `VectorSearchFacade` with `isAvailable()`,
+`searchSemantic(query, limit, views)`, `searchHybrid(query, limit, views)` and
+`embedTexts(texts)`, returning rows with `entity_id`, `entity_type`,
+`chunk_text`, `similarity` and `metadata`. Every result the facade or the file
+search routes return SHALL be one the caller can open: a file through the
+caller's own folder, an object through the object read check.
+
+The class is `OCA\OpenRegister\Service\Search\VectorSearchFacade` and its
+four signatures are a published contract (they change only by adding an
+optional parameter at the end):
+
+- `isAvailable(): bool`
+- `searchSemantic(string $query, int $limit = 10, array $views = [], array $fileIds = []): array`
+- `searchHybrid(string $query, int $limit = 10, array $views = [], array $fileIds = []): array`
+- `embedTexts(array $texts): array`
+
+#### Scenario: hermiq retrieves passages for an agent
+
+- **GIVEN** an agent user who can read the register `beleid` and two of three files in a knowledge folder
+- **WHEN** hermiq calls `searchSemantic("parkeervergunning", 10, [<beleid view>])` as that user
+- **THEN** the rows come from `beleid` objects and the two readable files only, ranked by similarity
+- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.1}
+
+#### Scenario: the file search route no longer leaks other users' files
+
+- **GIVEN** a file of another user that was vectorised
+- **WHEN** a user calls `POST /api/search/files/semantic` with a query that matches it
+- **THEN** that file is not in the results
+- @e2e exclude {API contract; covered by FileSearchControllerTest in task 2.2}
+
+#### Scenario: no embedding provider
+
+- **GIVEN** an instance without an embedding provider
+- **WHEN** hermiq calls `isAvailable()`
+- **THEN** it is false, and hermiq keeps its keyword search
+- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.1}
+
+### Requirement: A caller can narrow a vector search to files
+
+`searchSemantic()` and `searchHybrid()` SHALL take an optional `fileIds` list. With a non-empty list the facade SHALL return only file passages of those files, narrowed in the vector store's own query and again on the rows it returns, and in hybrid search on the keyword arm before fusion. An empty list SHALL mean no file scope. The read filter SHALL still apply to every row.
+
+#### Scenario: hermiq searches an agent's knowledge base
+
+- **GIVEN** files 10 and 30 are vectorised and the caller can read both
+- **WHEN** hermiq calls `searchHybrid("plan", 10, [], [10])`
+- **THEN** only passages of file 10 come back, and no object row
+- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.3}

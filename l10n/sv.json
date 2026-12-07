@@ -270,7 +270,7 @@
         "Bookmarks": "Bokmärken",
         "Branch": "Gren",
         "Breaking change": "Brytande ändring",
-        "Browser Web Push (VAPID)": "Browser Web Push (VAPID)",
+        "Browser Web Push (VAPID)": "Web Push i webbläsaren (VAPID)",
         "Browser notification client is still loading — please try again in a moment.": "Klienten för webbläsaraviseringar läses fortfarande in — försök igen om en stund.",
         "Browser notifications": "Webbläsaraviseringar",
         "Browser web push is configured": "Webbläsarens webbnotiser är konfigurerade",
@@ -516,7 +516,7 @@
         "Creating search collections...": "Skapar söksamlingar...",
         "Creating {name}…": "Skapar {name}…",
         "Creating...": "Skapar...",
-        "Credential (UUID from the credential store)": "Credential (UUID from the credential store)",
+        "Credential (UUID from the credential store)": "Inloggningsuppgift (UUID från lagret för inloggningsuppgifter)",
         "Current": "Nuvarande",
         "Current Filters": "Aktuella filter",
         "Current Type:": "Aktuell typ:",
@@ -617,7 +617,7 @@
         "Detection backends": "Identifieringsbackender",
         "Direct permission": "Direkt behörighet",
         "Disable": "Inaktivera",
-        "Disable the SSRF guard for this webhook so it can deliver to private, loopback or link-local addresses (e.g. http://localhost:8000). Only enable this for local testing.": "Disable the SSRF guard for this webhook so it can deliver to private, loopback or link-local addresses (e.g. http://localhost:8000). Only enable this for local testing.",
+        "Disable the SSRF guard for this webhook so it can deliver to private, loopback or link-local addresses (e.g. http://localhost:8000). Only enable this for local testing.": "Stäng av SSRF-skyddet för den här webhooken så att den kan leverera till privata adresser, loopback-adresser eller länklokala adresser (t.ex. http://localhost:8000). Aktivera detta bara för lokal testning.",
         "Disable this to make the agent": "Inaktivera detta för att göra agenten",
         "Disabled": "Inaktiverad",
         "Discover Files": "Identifiera filer",
@@ -1151,7 +1151,7 @@
         "Key": "Nyckel",
         "Keyword GIN index": "Keyword GIN index",
         "Kill switch — stop all flow execution now": "Nödstopp — stoppa all flödeskörning nu",
-        "KvK Company Register": "KvK handelsregister",
+        "KvK company register": "KvK handelsregister",
         "LLM Configuration": "LLM-konfiguration",
         "LLM actions menu": "LLM-åtgärdsmeny",
         "LLM configuration saved successfully": "LLM-konfiguration sparades",
@@ -1403,7 +1403,7 @@
         "No GitHub token provided": "Ingen GitHub-token angiven",
         "No GitLab token provided": "Ingen GitLab-token angiven",
         "No Organisation": "Ingen organisation",
-        "No VAPID keypair is configured yet. Generate one with the following occ command to enable browser notifications:": "No VAPID keypair is configured yet. Generate one with the following occ command to enable browser notifications:",
+        "No VAPID keypair is configured yet. Generate one with the following occ command to enable browser notifications:": "Inget VAPID-nyckelpar är konfigurerat än. Skapa ett med följande occ-kommando för att aktivera webbläsaraviseringar:",
         "No active filters": "Inga aktiva filter",
         "No active objects to soft-delete for schema {schema}. Use \"Permanently Delete\" to remove soft-deleted objects.": "Inga aktiva objekt att mjukradera för schemat {schema}. Använd \"Ta bort permanent\" för att ta bort mjukraderade objekt.",
         "No activity data available": "Ingen aktivitetsdata tillgänglig",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Register #{id}",
         "Register / Schema": "Register / Schema",
         "Register ID": "Register-ID",
-        "Register Objects": "Registerobjekt",
         "Register Overview": "Registeröversikt",
         "Register Statistics": "Registerstatistik",
         "Register Totals": "Registertotaler",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Unika termer",
         "Unknown": "Okänd",
         "Unknown Object": "Okänt objekt",
-        "Unknown Register": "Okänt register",
-        "Unknown Schema": "Okänt schema",
+        "Unknown register": "Okänt register",
+        "Unknown schema": "Okänt schema",
         "Unknown error": "Okänt fel",
         "Unknown widget type: {type}": "Okänd widgettyp: {type}",
         "Unlink email": "Ta bort länk för e-post",
@@ -2474,7 +2473,7 @@
         "Vectorize all file types": "Vektorisera alla filtyper",
         "Vectorize all views": "Vektorisera alla vyer",
         "Vectorize on object creation": "Vektorisera vid objektskapande",
-        "Vectors on pgvector fast path": "Vectors on pgvector fast path",
+        "Vectors on pgvector fast path": "Vektorer på den snabba pgvector-vägen",
         "Vectors will be stored in your existing object and file collections": "Vektorer lagras i dina befintliga objekt- och filsamlingar",
         "Verantwoording": "Ansvarsskyldighet",
         "Verification could not be completed.": "Verifieringen kunde inte slutföras.",
@@ -2585,10 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper-portnummer (valfritt, standard 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F VARNING FÖR PERMANENT RADERING \\u26A0\\uFE0F\n\nDu håller på att PERMANENT ta bort ALLA objekt för schemat \"{schema}\":\n\n\\u2022 Aktiva objekt: {active}\n\\u2022 Mjukraderade objekt: {deleted}\n\\u2022 Totalt: {total}\n\nDessa objekt tas helt bort från databasen och KAN INTE återställas.\n\nÄr du absolut säker?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F VARNING FÖR PERMANENT RADERING \\u26A0\\uFE0F\n\nDu håller på att PERMANENT ta bort {count} mjukraderade objekt för schemat \"{schema}\".\n\nDessa objekt tas helt bort från databasen och KAN INTE återställas.\n\nÄr du absolut säker?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n post saknar ännu hash",
-            "%n poster saknar ännu hash"
-        ],
         "across {count} registers": "över {count} register",
         "and accessible to all users in selected groups (or all users if no groups selected).": "och tillgänglig för alla användare i valda grupper (eller alla användare om inga grupper valts).",
         "and add the files there.": "och lägg till filerna där.",
@@ -2756,66 +2751,6 @@
         "Open Flows in the menu": "Öppna Flöden i menyn",
         "Copied": "Kopierat",
         "Creating…": "Skapar…",
-        "_object_::_objects_": [
-            "objekt",
-            "objekt"
-        ],
-        "_log_::_logs_": [
-            "logg",
-            "loggar"
-        ],
-        "_file_::_files_": [
-            "fil",
-            "filer"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "register"
-        ],
-        "_schema_::_schemas_": [
-            "schema",
-            "scheman"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schema",
-            "{count} scheman"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n register saknas",
-            "%n register saknas"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n är föråldrad",
-            "%n är föråldrade"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n deklarerat totalt",
-            "%n deklarerade totalt"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-post",
-            "{count} e-postmeddelanden"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Ta bort {count} objekt",
-            "Ta bort {count} objekt"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekt togs bort",
-            "Objekt togs bort"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Rensa {count} objekt från databasen",
-            "Rensa {count} objekt från databasen"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Återställ {count} objekt",
-            "Återställ {count} objekt"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} objekt återställdes",
-            "{count} objekt återställdes"
-        ],
         "A message identity the notification subsystem resolves.": "En meddelandeidentitet som aviseringsdelsystemet slår upp.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Beräknade regler för icke-arbetsdagar. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset i dagar från påskdagen. kind observedShift: ett fast datum med en obligatorisk förskjutning.",
         "Date": "Date",
@@ -2858,8 +2793,8 @@
         "The unit of the offset: the same set the SLA accepts.": "Förskjutningens enhet: samma uppsättning som SLA:n godtar.",
         "The urgency the raised transition carries.": "Den brådska som den utlösta övergången bär.",
         "The weekday (name) on which the date shifts, e.g. sunday for Koningsdag.": "Veckodagen (namn) som datumet förskjuts till, t.ex. sunday för Koningsdag.",
-        "UUID of the organisation this calendar is configured for. Empty for a shared calendar. The resolution order picks an organisation's calendar when the timer names none.": "UUID of the organisation this calendar is configured for. Empty for a shared calendar. The resolution order picks an organisation's calendar when the timer names none.",
-        "UUID of the organisation this ladder is the default for. Empty for the shared default.": "UUID of the organisation this ladder is the default for. Empty for the shared default.",
+        "UUID of the organisation this calendar is configured for. Empty for a shared calendar. The resolution order picks an organisation's calendar when the timer names none.": "UUID för den organisation som den här kalendern är konfigurerad för. Tomt för en delad kalender. Upplösningsordningen väljer en organisations kalender när timern inte anger någon.",
+        "UUID of the organisation this ladder is the default for. Empty for the shared default.": "UUID för den organisation som den här stegen är standard för. Tomt för den delade standarden.",
         "When weekday": "När veckodag",
         "Whether reaching this rung opens an incident.": "Huruvida ett uppnått steg öppnar en incident.",
         "Why the day is closed.": "Varför dagen är stängd.",
@@ -2904,10 +2839,6 @@
         "Open settings": "Öppna inställningar",
         "Add integration": "Lägg till integration",
         "Last checked": "Senast kontrollerad",
-        "_%n day left_::_%n days left_": [
-            "%n dag kvar",
-            "%n dagar kvar"
-        ],
         "A date every year": "Ett datum varje år",
         "Accept only the most specific value": "Godta endast det mest specifika värdet",
         "Add a calendar": "Lägg till en kalender",
@@ -3260,22 +3191,6 @@
         "Whether this survey is being sent.": "Om den här enkäten skickas ut.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Vem som svarade. Helt frånvarande på en anonym enkät, inte tom.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Varför det aldrig skickades, i ord. Ett tillstånd blockerad utan orsak är en lucka som ingen kan förklara.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n bakgrundsjobb registrerar inget utfall, så den här listan kan inte visa hur det gick.",
-            "%n bakgrundsjobb registrerar inget utfall, så den här listan kan inte visa hur de gick."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n behöver ses över.",
-            "%n behöver ses över."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n plattformshändelse har ingen text. Den utlöses utan något att säga.",
-            "%n plattformshändelser har ingen text. De utlöses utan något att säga."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Räknat över den senaste timmen.",
-            "Räknat över de senaste %n timmarna."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "En länk ger någon utan konto åtkomst till detta objekt. Den upphör att gälla på valt datum och varje användning registreras.",
         "Access links": "Åtkomstlänkar",
         "Comment": "Kommentar",
@@ -3312,7 +3227,54 @@
         "Object \"%1$s\" assigned to you": "Objekt \"%1$s\" har tilldelats dig",
         "Audit trail export ready": "Exporten av granskningsloggen är klar",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Din export av granskningsloggen med %1$s poster sparades i %2$s%3$s.",
-        "Open Files": "Öppna Filer"
+        "Open files": "Öppna Filer",
+        "Its ancestor %1$s has appraisal %2$s": "Dess överordnade %1$s har värderingen %2$s",
+        "Its ancestor %s could not be read": "Dess överordnade %s kunde inte läsas",
+        "OpenRegister operations": "OpenRegister-drift",
+        "Only administrators see the OpenRegister operations figures.": "Endast administratörer ser OpenRegisters driftsiffror.",
+        "Server errors in the last %s minutes": "Serverfel de senaste %s minuterna",
+        "no requests": "inga förfrågningar",
+        "Average response time in the last %s minutes": "Genomsnittlig svarstid de senaste %s minuterna",
+        "No OpenRegister figures are available yet.": "Det finns inga siffror från OpenRegister än.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegisters felfrekvens ligger över larmgränsen",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% av förfrågningarna de senaste %2$s minuterna misslyckades med ett serverfel; gränsen är %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegisters svarstid ligger över larmgränsen",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svarstiden vid 95:e percentilen var %2$s ms de senaste %1$s minuterna; gränsen är %3$s ms.",
+        "This file changed after it was published and is not served": "Filen har ändrats efter publiceringen och levereras inte",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Schemat \"%1$s\" har ändrats på ett sätt som kan bryta din användning av det (version %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "En bakåtinkompatibel ändring av schemat \"%1$s\" har införts som version %2$s. Kontrollera ändringsloggen före ditt nästa anrop.",
+        "Note from the administrator: %s": "Kommentar från administratören: %s",
+        "Open changelog": "Öppna ändringslogg",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Dina sparade vyer och de objekt du bevakar. Själva objekten stannar hos din organisation.",
+        "Scheduled report \"%s\"": "Schemalagd rapport \"%s\"",
+        "all schemas": "alla scheman",
+        "Source: %1$s / %2$s.": "Källa: %1$s / %2$s.",
+        "Schedule: %s.": "Schema: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Exporten (%1$s) överskrider gränsen på %2$s MB för bilagor i e-post och bifogades inte. Den har i stället sparats i dina Nextcloud-filer under %3$s%4$s.",
+        "LICENSE_PLATE": "REGISTRERINGSNUMMER",
+        "New note on \"%1$s\"": "Ny anteckning om \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Ny anteckning om \"%1$s\" i registret \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Din schemalagda rapport \"%s\" kördes och levererade %n rad.",
+            "Din schemalagda rapport \"%s\" kördes och levererade %n rader."
+        ],
+        "_%n record_::_%n records_": [
+            "%n post",
+            "%n poster"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategorier"
+        ],
+        "Awaiting approval": "Väntar på godkännande",
+        "Awaiting second approval": "Väntar på andra godkännande",
+        "Destroyed": "Gallrad",
+        "Transferring": "Överföring pågår",
+        "Transferred": "Överförd",
+        "Partly failed": "Delvis misslyckad",
+        "Stored": "Lagrad",
+        "Destruction list": "Gallringslista",
+        "Destruction list of %s": "Gallringslista för %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

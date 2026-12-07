@@ -20,13 +20,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dmn;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -36,9 +37,9 @@ use Psr\Container\ContainerInterface;
 /**
  * Refuses the decision-table rows of a bulk save that the single save would have refused.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
-class DecisionTableBulkGuard {
+class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 
 	/**
 	 * The single-save rule, resolved on first use.
@@ -66,7 +67,7 @@ class DecisionTableBulkGuard {
 	 *
 	 * @return DecisionTableValidationListenerInterface The listener.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	private function listener(): DecisionTableValidationListenerInterface {
 		if ($this->listener === null) {
@@ -85,7 +86,7 @@ class DecisionTableBulkGuard {
 	 *
 	 * @return array<int|string, string> The refusal reason per refused row.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function refusals(array $objects, Register|string|int|null $register, Schema|string|int|null $schema): array {
 		$run = new DecisionTableBatchRun();

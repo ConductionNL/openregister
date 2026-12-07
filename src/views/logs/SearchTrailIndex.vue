@@ -10,7 +10,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 			<!-- Header -->
 			<div class="viewHeader">
 				<h1 class="viewHeaderTitleIndented">
-					{{ t('openregister', 'Search Trails') }}
+					{{ t('openregister', 'Search trails') }}
 				</h1>
 				<p>
 					{{
@@ -71,11 +71,11 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 								<NcCheckboxRadioSwitch
 									:modelValue="allSelected"
 									:indeterminate="someSelected"
-									:aria-label="t('openregister', 'Select All')"
+									:aria-label="t('openregister', 'Select all')"
 									@update:modelValue="toggleSelectAll" />
 							</th>
 							<th scope="col" class="searchTermColumn">
-								{{ t('openregister', 'Search Term') }}
+								{{ t('openregister', 'Search term') }}
 							</th>
 							<th scope="col" class="timestampColumn">
 								{{ t('openregister', 'Timestamp') }}
@@ -93,7 +93,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 								{{ t('openregister', 'Results') }}
 							</th>
 							<th scope="col" class="tableColumnConstrained">
-								{{ t('openregister', 'Execution Time') }}
+								{{ t('openregister', 'Execution time') }}
 							</th>
 							<th scope="col" class="tableColumnActions">
 								{{ t('openregister', 'Actions') }}
@@ -216,6 +216,7 @@ import PaginationComponent from '../../components/PaginationComponent.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ListActionsBar from '../../components/shared/ListActionsBar.vue'
 import eventBus from '../../eventBus.js'
+import { forgetReadsInFlight } from '../../services/listPage.js'
 import { refreshAction } from '../../services/menuActions.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { storePaging } from '../storePaging.js'
@@ -301,7 +302,7 @@ export default {
 					hidden: selected === 0,
 				},
 				{
-					label: t('openregister', 'Cleanup Old Trails'),
+					label: t('openregister', 'Cleanup old trails'),
 					icon: Broom,
 					run: () => this.cleanupSearchTrails(),
 				},
@@ -400,18 +401,18 @@ export default {
 		searchTrailActions(searchTrail) {
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: Eye,
 					run: () => this.viewDetails(searchTrail),
 				},
 				{
-					label: t('openregister', 'View Parameters'),
+					label: t('openregister', 'View parameters'),
 					icon: Cog,
 					run: () => this.viewParameters(searchTrail),
 					hidden: !this.hasParameters(searchTrail),
 				},
 				{
-					label: t('openregister', 'Rerun Search'),
+					label: t('openregister', 'Rerun search'),
 					icon: Refresh,
 					run: () => this.rerunSearch(searchTrail),
 					hidden: !searchTrail.searchTerm,
@@ -476,7 +477,7 @@ export default {
 			// Show details in a dialog
 			OC.dialogs.info(
 				details.join('\n'),
-				this.t('openregister', 'Search Trail Details'),
+				this.t('openregister', 'Search trail details'),
 				null,
 				true,
 			)
@@ -790,8 +791,10 @@ export default {
 		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 		 */
 		async requestBulkDelete() {
+			// The list read after the deletion must not share a read sent before it.
+			forgetReadsInFlight()
 			const response = await fetch(
-				'/index.php/apps/openregister/api/search-trails/bulk-delete',
+				'/index.php/apps/openregister/api/v1/search-trails',
 				withRequestToken({
 					method: 'DELETE',
 					headers: { 'Content-Type': 'application/json' },

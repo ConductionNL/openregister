@@ -25,13 +25,14 @@ declare(strict_types=1);
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-be-deletable-on-every-schema-and-its-delete-must-be-permanent
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-deletable-on-every-schema-and-its-delete-must-be-permanent
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -75,6 +76,7 @@ use OCP\AppFramework\IAppContainer;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -89,6 +91,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class ObjectServiceDraftDeleteTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/** @var ObjectService */
 	private ObjectService $service;
@@ -97,22 +101,22 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 	private ReflectionClass $reflection;
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	private IUserSession&\PHPUnit\Framework\MockObject\MockObject $userSession;
 
@@ -128,6 +132,7 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->saveHandler = $this->createMock(SaveObject::class);
 		$this->renderHandler = $this->createMock(RenderObject::class);
 		$this->deleteHandler = $this->createMock(DeleteObject::class);
@@ -287,12 +292,12 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 	/**
 	 * Control: on the same schema an object that is not a draft is refused, whatever its status.
 	 *
-	 * @dataProvider notADraft
 	 *
 	 * @param string|null $status The stored status.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notADraft')]
 	public function testARecordOnAnArchivalSchemaIsStillRefused(?string $status): void {
 		[$register, $schema] = $this->scope(archival: true);
 		$this->stored(status: $status);

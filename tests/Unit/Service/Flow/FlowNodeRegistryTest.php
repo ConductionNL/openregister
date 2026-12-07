@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Exception\FlowRunExpired;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
@@ -17,6 +17,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowEndNode;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
+use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
+use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
 use OCP\EventDispatcher\Event;
@@ -169,6 +171,89 @@ class FlowNodeRegistryTest extends TestCase {
 		$this->assertSame($first, $registry->get('test.tag'));
 	}
 
+	/**
+	 * An app loaded after the first collection (occ app:enable a b) still has
+	 * its nodes found: a miss asks the apps again, once per type, and hearing
+	 * the earlier apps' same nodes again is not a duplicate.
+	 */
+	public function testANodeOfAnAppLoadedLaterIsFoundAfterAMiss(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$registry = new FlowNodeRegistry($dispatcher, $logger);
+
+		$early = new TaggingNode('test.tag');
+		$late = new TaggingNode('late.step');
+		$lateAppLoaded = false;
+		$dispatches = 0;
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (Event $event) use ($early, $late, &$lateAppLoaded, &$dispatches): void {
+				$dispatches++;
+				$event->registerNode($early);
+				if ($lateAppLoaded === true) {
+					$event->registerNode($late);
+				}
+			}
+		);
+
+		$this->assertSame($early, $registry->get('test.tag'));
+		$lateAppLoaded = true;
+
+		$this->assertSame($late, $registry->get('late.step'));
+		$this->assertSame(2, $dispatches);
+	}
+
+	public function testAnUnknownTypeIsReCollectedForOnlyOnce(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->exactly(2))->method('dispatchTyped');
+		$registry = new FlowNodeRegistry($dispatcher, $this->createMock(LoggerInterface::class));
+
+		foreach ([1, 2, 3] as $attempt) {
+			try {
+				$registry->get('ghost.step');
+				$this->fail('ghost.step resolved on attempt ' . $attempt);
+			} catch (UnexpectedValueException) {
+				// Expected every time.
+			}
+		}
+	}
+
+	/**
+	 * A re-collection still refuses a second app claiming a type with another class.
+	 */
+	public function testAReCollectionStillWarnsAboutARealClash(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with($this->stringContains('duplicate'), $this->anything());
+		$registry = new FlowNodeRegistry($dispatcher, $logger);
+
+		$first = new TaggingNode('test.tag');
+		$second = false;
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (Event $event) use ($first, &$second): void {
+				$event->registerNode($first);
+				if ($second === true) {
+					$event->registerNode(new class extends TaggingNode {
+						public function __construct() {
+							parent::__construct('test.tag');
+						}
+					});
+				}
+			}
+		);
+
+		$registry->all();
+		$second = true;
+		try {
+			$registry->get('missing.step');
+		} catch (UnexpectedValueException) {
+			// The miss triggers the re-collection.
+		}
+
+		$this->assertSame($first, $registry->get('test.tag'));
+	}
+
 	public function testAnUnknownTypeThrowsRatherThanBeingSkipped(): void {
 		$registry = $this->registryWith([]);
 
@@ -250,6 +335,35 @@ class FlowNodeRegistryTest extends TestCase {
 		// declares neither says so rather than being guessed at.
 		$this->assertSame('serviceTask', $entry['kind']);
 		$this->assertSame('other', $entry['category']);
+	}
+
+	/**
+	 * The tag step is offered to administrators and to users alike, as an
+	 * object step, so a sales manager's own flow can label a lead.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testTheTagObjectStepIsInBothPalettes(): void {
+		$urls = $this->createMock(\OCP\IURLGenerator::class);
+		$urls->method('imagePath')->willReturn('/apps/openregister/img/tag.svg');
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$node = new TagObjectNode(
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface::class),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface::class),
+			$this->createMock(\OCP\IUserManager::class),
+			new FlowNodePresentation($l10n, $urls)
+		);
+		$registry = $this->registryWith([$node]);
+
+		foreach ([IManager::SCOPE_ADMIN, IManager::SCOPE_USER] as $scope) {
+			$entries = array_column($registry->palette($scope), null, 'id');
+			$this->assertArrayHasKey('openregister.tag-object', $entries, "scope {$scope}");
+			$this->assertSame('Tag an object', $entries['openregister.tag-object']['displayName']);
+			$this->assertSame('step', $entries['openregister.tag-object']['role']);
+			$this->assertSame('objects', $entries['openregister.tag-object']['category']);
+		}
 	}
 
 	public function testThePaletteReportsTheRoleTheNodeDeclaresRatherThanItsId(): void {

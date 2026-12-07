@@ -19,7 +19,7 @@ function mountGrid(chartData) {
 			...OPTIONS,
 			chartData,
 			distributionKey: 'objectsBySchema',
-			distributionTitle: 'Objects by Schema',
+			distributionTitle: 'Objects by schema',
 		},
 	})
 }
@@ -39,9 +39,9 @@ describe('DetailChartGrid', () => {
 		})
 
 		expect(wrapper.findAll('h3').map((h) => h.text())).toEqual([
-			'Audit Trail Actions',
-			'Objects by Schema',
-			'Objects by Size Distribution',
+			'Audit trail actions',
+			'Objects by schema',
+			'Objects by size distribution',
 		])
 		expect(chartProps(wrapper)).toEqual([
 			{ type: 'line', height: '350', options: OPTIONS.auditOptions, series: [{ name: 'create', data: [1] }], labels: undefined },
@@ -50,12 +50,20 @@ describe('DetailChartGrid', () => {
 		])
 	})
 
-	it.each([[{}], [null]])('falls back to empty series for %p', (chartData) => {
-		const [audit, pie, size] = chartProps(mountGrid(chartData))
+	it.each([[{}], [null]])('draws no chart before its data is there, keeping a box of its height, for %p', (chartData) => {
+		const wrapper = mountGrid(chartData)
+
+		expect(chartProps(wrapper)).toEqual([])
+		expect(wrapper.findAll('.chartPending')).toHaveLength(3)
+		expect(wrapper.findAll('h3')).toHaveLength(3)
+	})
+
+	it('draws each chart once its own data is there, and empty series as empty', () => {
+		const wrapper = mountGrid({ auditTrailActions: {}, objectsBySchema: null, objectsBySize: {} })
+		const [audit, size] = chartProps(wrapper)
 
 		expect(audit.series).toEqual([])
-		expect(pie.series).toEqual([])
-		expect(pie.labels).toEqual([])
 		expect(size.series).toEqual([{ name: 'Objects', data: [] }])
+		expect(wrapper.findAll('.chartPending')).toHaveLength(1)
 	})
 })

@@ -16,13 +16,14 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 
 /**
@@ -62,11 +63,11 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 		$this->appTypes['alpha']  = ['counter' => 'int'];
 		$this->counter();
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: 'created', actual: $report['appConfig']['alpha/counter'], message: (string) json_encode($report));
-		$this->assertSame(expected: '423', actual: $this->appValues['alpha']['counter']);
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame('created', $report['appConfig']['alpha/counter'], (string) json_encode($report));
+		$this->assertSame('423', $this->appValues['alpha']['counter']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 	}//end testALowerCounterIsRaisedToTheFloor()
 
 	/**
@@ -79,11 +80,11 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 		$this->appTypes['alpha']  = ['counter' => 'int'];
 		$this->counter();
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: '450', actual: $this->appValues['alpha']['counter']);
-		$this->assertSame(expected: 'kept', actual: $report['appConfig']['alpha/counter'], message: (string) json_encode($report));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame('450', $this->appValues['alpha']['counter']);
+		$this->assertSame('kept', $report['appConfig']['alpha/counter'], (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 	}//end testAHigherCounterIsNeverLowered()
 
 	/**
@@ -94,13 +95,13 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 	public function testACounterTheAppMovedOnIsNotLost(): void {
 		$this->counter();
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->appValues['alpha']['counter'] = '431';
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $report['lost'], message: (string) json_encode($report));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame([], $report['lost'], (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 	}//end testACounterTheAppMovedOnIsNotLost()
 
 	/**
@@ -111,12 +112,12 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 	public function testACounterBelowTheFloorIsLost(): void {
 		$this->counter();
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->appValues['alpha']['counter'] = '12';
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertContains(needle: 'app config alpha counter (alpha/counter)', haystack: $report['lost'], message: (string) json_encode($report));
+		$this->assertContains('app config alpha counter (alpha/counter)', $report['lost'], (string) json_encode($report));
 	}//end testACounterBelowTheFloorIsLost()
 
 	/**
@@ -128,12 +129,12 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 		$this->appValues['alpha'] = ['counter' => '7'];
 		$this->appTypes['alpha']  = ['counter' => 'int'];
 		$this->counter();
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->appValues['alpha']['counter'] = '431';
 		$this->remover->remove(set: 'demo');
 
-		$this->assertSame(expected: '431', actual: $this->appValues['alpha']['counter']);
+		$this->assertSame('431', $this->appValues['alpha']['counter']);
 	}//end testRemoveLeavesACounterTheAppMovedOn()
 
 	/**
@@ -146,23 +147,23 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 		$this->appValues['alpha'] = ['counter' => '7'];
 		$this->appTypes['alpha']  = ['counter' => 'int'];
 		$this->counter(entry: ['value' => '402', 'atLeast' => false]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->appValues['alpha']['counter'] = '404';
 
 		$this->counter();
 		$plan   = $this->catalogue->gather(set: 'demo');
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame(expected: '423', actual: $this->appValues['alpha']['counter']);
-		$this->assertSame(expected: 'raised', actual: $report['appConfig']['alpha/counter'], message: (string) json_encode($report));
-		$this->assertSame(expected: [], actual: $report['lost'], message: (string) json_encode($report));
+		$this->assertSame('423', $this->appValues['alpha']['counter']);
+		$this->assertSame('raised', $report['appConfig']['alpha/counter'], (string) json_encode($report));
+		$this->assertSame([], $report['lost'], (string) json_encode($report));
 
 		$this->appValues['alpha']['counter'] = '431';
-		$this->assertSame(expected: [], actual: $this->installer->install(plan: $plan, today: $this->today())['lost']);
+		$this->assertSame([], $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['lost']);
 
 		$this->appValues['alpha']['counter'] = '423';
 		$this->remover->remove(set: 'demo');
-		$this->assertSame(expected: '7', actual: $this->appValues['alpha']['counter']);
+		$this->assertSame('7', $this->appValues['alpha']['counter']);
 	}//end testARecordedPlainEntryBecomesAFloor()
 
 	/**
@@ -172,13 +173,13 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 	 */
 	public function testARecordedLowerFloorIsRaised(): void {
 		$this->counter(entry: ['value' => '400']);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->counter();
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: '423', actual: $this->appValues['alpha']['counter']);
-		$this->assertSame(expected: 'raised', actual: $report['appConfig']['alpha/counter'], message: (string) json_encode($report));
+		$this->assertSame('423', $this->appValues['alpha']['counter']);
+		$this->assertSame('raised', $report['appConfig']['alpha/counter'], (string) json_encode($report));
 	}//end testARecordedLowerFloorIsRaised()
 
 	/**
@@ -190,14 +191,14 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 	public function testARecordedEntryAboveTheFloorKeepsItsValue(): void {
 		$this->counter(entry: ['value' => '402', 'atLeast' => false]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->appValues['alpha']['counter'] = '450';
 
 		$this->counter();
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: '450', actual: $this->appValues['alpha']['counter']);
-		$this->assertSame(expected: [], actual: $report['lost'], message: (string) json_encode($report));
+		$this->assertSame('450', $this->appValues['alpha']['counter']);
+		$this->assertSame([], $report['lost'], (string) json_encode($report));
 	}//end testARecordedEntryAboveTheFloorKeepsItsValue()
 
 	/**
@@ -208,8 +209,8 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 	public function testAFloorMustBeAWrittenInteger(): void {
 		$this->counter(entry: ['type' => 'string']);
 
-		$this->expectException(exception: ExampleSetException::class);
-		$this->expectExceptionMessage(message: 'atLeast');
+		$this->expectException(ExampleSetException::class);
+		$this->expectExceptionMessage('atLeast');
 		$this->catalogue->gather(set: 'demo');
 	}//end testAFloorMustBeAWrittenInteger()
 
@@ -221,8 +222,8 @@ class ExampleSetAppConfigAtLeastTest extends ExampleSetTestCase {
 	public function testAGeneratedValueCannotBeAFloor(): void {
 		$this->counter(entry: ['generate' => true, 'value' => null]);
 
-		$this->expectException(exception: ExampleSetException::class);
-		$this->expectExceptionMessage(message: 'atLeast');
+		$this->expectException(ExampleSetException::class);
+		$this->expectExceptionMessage('atLeast');
 		$this->catalogue->gather(set: 'demo');
 	}//end testAGeneratedValueCannotBeAFloor()
 }//end class

@@ -34,11 +34,18 @@
 
 ## 4. Verify live + tests
 
-- [ ] 4.1 `GET /api/schemas/resolve-by-implements?uri=https://schema.org/Organization`
+- [x] 4.1 `GET /api/schemas/resolve-by-implements?uri=https://schema.org/Organization`
   → resolves to `nc-group` (register `directory`) with NO resolver change.
-- [ ] 4.2 `GET /api/objects/directory/nc-group` lists live NC groups via the
+- [x] 4.2 `GET /api/objects/directory/nc-group` lists live NC groups via the
   provider; `/api/objects/directory/nc-user` lists users; both read-only.
-- [ ] 4.3 App-enabled gate: `directory` (application openregister) never degrades.
+- [x] 4.3 App-enabled gate: `directory` (application openregister) never degrades.
+  > 2026-12-05, measured on Nextcloud 34 + PostgreSQL 16 (or-09 lane, a fresh install with OpenRegister main):
+  > 4.1 `resolve-by-implements?uri=https://schema.org/Organization` answered `{"resolved":true,"schemaSlug":"nc-group",
+  > "registerSlug":"directory","appId":"openregister"}`, and `.../Person` answered `nc-user` on the same register.
+  > 4.2 `GET /api/objects/directory/nc-group` listed the instance's 4 groups (`admin`, `openregister`, `redactie`,
+  > `translation-editors`, the same set `occ group:list` prints) and `nc-user` its 3 users; POST, PUT and DELETE on
+  > them answered 403 and `occ group:list` was unchanged. 4.3 both resolutions came back `resolved: true` through the
+  > app-enabled gate on a bare instance with no third-party app installed.
 - [x] 4.4 Provider + seed unit tests; strict gates (phpstan/psalm/phpcs) green
   in-container.
 
@@ -52,7 +59,15 @@ report no errors on those files. 4.1 to 4.3 are live checks on a running instanc
 
 ## 5. Follow-ons (OUT of this change — one PR each)
 
-- [ ] 5.1 Contacts/Calendar/Files/Deck/Talk/Tasks object-source providers (reuse
+- [x] 5.1 Contacts/Calendar/Files/Deck/Talk/Tasks object-source providers (reuse
   the Integration Registry read code) + their seed-map rows.
+  > 2026-11-25, audited on main: `ContactsObjectSourceProvider` (`contacts-source`), `CalendarEventObjectSourceProvider`
+  > (`calendar-event-source`), `FilesObjectSourceProvider` (`files-source`), `DeckObjectSourceProvider` (`deck-source`),
+  > `TalkObjectSourceProvider` (`talk-source`) and, for Tasks, the existing `CalDavVtodoObjectSourceProvider`
+  > (`caldav-vtodo`) are all in `ObjectSourceWiring::BUILTIN_PROVIDERS`. Each has its `NcEntitySemanticMap` row on its own
+  > app-named register (`contacts`, `calendar`, `files`, `deck`, `talk`, `tasks`; `nc-` prefixed schemas, gated on the
+  > backing app). Tests green: `ContactsObjectSourceProvider{,Failure}Test`, `CalendarEventObjectSourceProvider{,Failure}Test`,
+  > `FilesObjectSourceProvider{,Failure}Test`, `DeckObjectSourceProviderTest`, `TalkObjectSourceProviderTest`,
+  > `CalDavVtodoObjectSourceProvider{,Failure}Test` and `SeedDirectoryVirtualSchemasTest` (44 tests).
 - [ ] 5.2 Physical dedup of leaf `organization`/`Payee` copies behind the stable
   URIs (deferred; needs data migration + go-ahead).

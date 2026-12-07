@@ -14,6 +14,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -21,6 +22,7 @@ use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RenderObjectInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -60,6 +62,13 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-global-list-golden.json';
@@ -158,7 +167,8 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 			$this->calls[] = ['buildSearchQuery' => $args];
 			return ($setup['query'] ?? ['built' => true]);
 		});
-		$service->method('searchObjectsPaginated')->willReturnCallback(function (...$args) use ($setup): array {
+		$service->method('searchObjectsPaginated')->willReturnCallback(function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()) use ($setup): array {
+			$args = [$query, $_rbac, $_multitenancy, $options->deleted, $options->selection->ids, $options->selection->uses, $options->views];
 			$this->calls[] = ['searchObjectsPaginated' => $args];
 			if (($setup['refuse'] ?? false) === true) {
 				throw new NotAuthorizedException('no');
@@ -193,13 +203,12 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private function container(array $setup): ContainerInterface {
 		$rows = [];
 		for ($i = 0; $i < ($setup['rows'] ?? 3); $i++) {
-			$row = $this->createMock(ObjectEntity::class);
-			$row->method('jsonSerialize')->willReturn(['n' => $i, 'gone' => null]);
-			$rows[] = $row;
+			$rows[] = $this->serialized(data: ['n' => $i, 'gone' => null]);
 		}
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(function (array $query, Register $register, Schema $schema) use ($rows): array {
+		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(function (RegisterSchema $table, array $query) use ($rows): array {
+			[$register, $schema] = [$table->register, $table->schema];
 			$this->calls[] = ['magicSearch' => $query, 'schema' => $schema->getId()];
 			return $rows;
 		});
@@ -236,4 +245,31 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 		$this->assertArrayHasKey($key, self::$golden);
 		$this->assertSame(self::$golden[$key], $actual);
 	}
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }

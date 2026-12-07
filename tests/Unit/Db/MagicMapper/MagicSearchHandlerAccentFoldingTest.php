@@ -44,8 +44,10 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use ReflectionMethod;
 use ReflectionProperty;
+use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 
 /**
  * Where folding is available a search compares folded text on the UNION path,
@@ -60,6 +62,37 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DeletedLens
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ReadPosture
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchTermRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
+ * @uses   \OCA\OpenRegister\Service\Object\DraftListLens
+ * @uses   \OCA\OpenRegister\Service\Object\DraftListing
+ * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
+ * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
+ * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
+ * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTermLiteral
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTokenStream
+ * @uses   \OCA\OpenRegister\Service\Search\TokenizeRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 class MagicSearchHandlerAccentFoldingTest extends TestCase {
 
@@ -184,6 +217,35 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 		$this->assertNull($this->handler(isPostgres: true, available: true)->searchFolding(query: ['_accents' => 'exact']));
 		$this->assertNull($this->handler(isPostgres: true, available: false)->searchFolding(query: []));
 	}//end testSearchFoldingAnswers()
+
+	/**
+	 * `_accents=exact` also drops the stemmed match: a language's stemmer folds
+	 * accents itself, so it would still find "Café" for `cafe`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	public function testExactAccentsDropsTheStemmedMatch(): void {
+		$textSearch = $this->createMock(TextSearchConfiguration::class);
+		$textSearch->method('configured')->willReturn('dutch');
+
+		$handler = new MagicSearchHandler(
+			$this->createMock(IDBConnection::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(MagicRbacHandler::class),
+			$this->createMock(MagicOrganizationHandler::class),
+			new SchemaTypeConverter(),
+			$this->createMock(DateTimeNormalizer::class),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
+			textSearch: $textSearch
+		);
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'stemmingConfiguration');
+
+		$this->assertSame('dutch', $method->invoke($handler, true, ['_search' => 'cafe']));
+		$this->assertNull($method->invoke($handler, true, ['_search' => 'cafe', '_accents' => 'exact']));
+		$this->assertNull($method->invoke($handler, false, ['_search' => 'cafe']));
+	}//end testExactAccentsDropsTheStemmedMatch()
 
 	/**
 	 * An administrator who switched folding off gets the historical comparison
@@ -323,7 +385,8 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 			new SchemaTypeConverter(),
 			$this->createMock(DateTimeNormalizer::class),
 			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			appConfig: $appConfig
+			appConfig: $appConfig,
+			searchProfile: new PropertySearchProfile()
 		);
 
 		$trgm = new MagicPgTrgmProbe($this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class));

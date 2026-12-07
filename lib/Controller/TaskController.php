@@ -44,7 +44,6 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\Support\TaskCompletionCommand;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\TaskControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
@@ -60,8 +59,10 @@ use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectNotFoundException;
+use OCA\OpenRegister\Exception\TaskMandateRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
 use OCA\OpenRegister\Exception\TaskValidationException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
@@ -113,6 +114,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
  * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
  */
 class TaskController extends Controller {
+
+	/**
+	 * The most inbox queries one counts() request may ask.
+	 *
+	 * @var integer
+	 */
+	private const MAX_COUNTS = 50;
 
 	/**
 	 * The authorized lifecycle.
@@ -187,7 +195,7 @@ class TaskController extends Controller {
 		IRequest $request,
 		TaskControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->tasks = $services->work->tasks;
 		$this->inbox = $services->work->inbox;
 		$this->authorization = $services->work->authorization;
@@ -227,7 +235,7 @@ class TaskController extends Controller {
 	 *   the SPA consumes it from the URL; dropping the parameter would
 	 *   unbind the route.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -256,15 +264,17 @@ class TaskController extends Controller {
 	 * instants of a due window, at-or-after and strictly before), `sort`
 	 * (dueAt|priority|created, a leading `-` inverts it), `limit`, `offset`,
 	 * `includeBlocked` ('true' to list tasks whose blocker is still open; an
-	 * object or run anchor lists them regardless) and `openFirst` ('true' to
-	 * list open tasks before finished ones).
+	 * object or run anchor lists them regardless), `openFirst` ('true' to
+	 * list open tasks before finished ones), `flow` (the tasks the runs of
+	 * this flow raised) and `node` (the tasks of this flow node).
 	 *
 	 * @return JSONResponse The page: results, total, limit, offset; 400 for a parameter of the wrong type.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TaskInboxRequest::fromParams() is the value object's named constructor (ADR-011 Rule 6).
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -298,23 +308,152 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$criteria = $this->inboxCriteria(uid: $uid, scope: $scope, query: $query);
+		if (is_string($criteria) === true) {
+			return new JSONResponse(['error' => $criteria], Http::STATUS_BAD_REQUEST);
+		}
+
+		$page = new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset);
+
+		if ($this->isAnchored(query: $query) === true) {
+			return new JSONResponse($this->inbox->inboxWithForms(criteria: $criteria, page: $page, forms: $this->forms));
+		}
+
+		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: $page));
+	}//end inboxPage()
+
+	/**
+	 * The inbox criteria of a caller's query, or why there are none.
+	 *
+	 * One builder for the inbox page and for counts(), so a count is the
+	 * inbox's `total` for the same query by construction.
+	 *
+	 * @param string    $uid   The session user.
+	 * @param string    $scope The audience scope.
+	 * @param ListQuery $query The page, filters and sort.
+	 *
+	 * @return TaskInboxCriteria|string The criteria, or the message for an unparseable due instant.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function inboxCriteria(string $uid, string $scope, ListQuery $query): TaskInboxCriteria|string {
 		// The derived-overdue filter takes its clock instant from the one
 		// derivation class, so filter and projection cannot disagree.
 		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
 		$window = $this->dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
 		if ($window['error'] !== null) {
-			return new JSONResponse(['error' => $window['error']], Http::STATUS_BAD_REQUEST);
+			return (string)$window['error'];
 		}
 
 		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
 		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
-		$criteria = new TaskInboxCriteria(audience: $audience, selection: $this->inboxSelection(query: $query, due: $due));
 
-		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset)));
-	}//end inboxPage()
+		return new TaskInboxCriteria(audience: $audience, selection: $this->inboxSelection(query: $query, due: $due));
+	}//end inboxCriteria()
+
+	/**
+	 * Several inbox totals in one request: `POST /api/flow-tasks/counts`.
+	 *
+	 * Body `{ "counts": [ { <the inbox query parameters> }, ... ] }`; answer
+	 * `{ "results": [ { "count": <int|null> } ] }`, one per entry, in order.
+	 * Each count is exactly the `total` of `GET /api/flow-tasks` with the same
+	 * parameters (same criteria builder, same audience: the session user, their
+	 * groups and admin flag, never anything from the body), without reading a
+	 * page of rows, their subjects or their verbs. An entry whose parameters
+	 * do not parse answers `count: null` with its `error`; identical entries
+	 * are counted once. A quick-filter bar asks for its tab counts this way
+	 * instead of one `limit=1` inbox read per tab.
+	 *
+	 * @return JSONResponse The counts; 400 for a body that is not a list of entries, 401 without a session.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	#[NoAdminRequired]
+	public function counts(): JSONResponse {
+		$entries = $this->request->getParam('counts');
+		if ($entries === null || $entries === []) {
+			return new JSONResponse(['results' => []]);
+		}
+
+		if (is_array($entries) === false || array_is_list($entries) === false || count($entries) > self::MAX_COUNTS) {
+			return new JSONResponse(
+				['error' => 'counts must be a list of at most ' . self::MAX_COUNTS . ' inbox queries'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		$uid = $this->uid();
+		if ($uid === null) {
+			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$known = [];
+		$results = [];
+		foreach ($entries as $entry) {
+			$key = json_encode($entry);
+			$known[$key] ??= $this->inboxCount(uid: $uid, entry: $entry);
+			$results[] = $known[$key];
+		}
+
+		return new JSONResponse(['results' => $results]);
+	}//end counts()
+
+	/**
+	 * The inbox total of one counts() entry.
+	 *
+	 * @param string $uid   The session user.
+	 * @param mixed  $entry The entry: the inbox query parameters.
+	 *
+	 * @return array{count: int|null, error?: string} The count, or null with the reason.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TaskInboxRequest::fromParams() is the value object's named constructor (ADR-011 Rule 6).
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function inboxCount(string $uid, mixed $entry): array {
+		if (is_array($entry) === false) {
+			return ['count' => null, 'error' => 'an entry is an object of inbox query parameters'];
+		}
+
+		try {
+			$request = TaskInboxRequest::fromParams(params: $entry);
+		} catch (ActionParameterTypeException $e) {
+			return ['count' => null, 'error' => $e->getMessage()];
+		}
+
+		$criteria = $this->inboxCriteria(uid: $uid, scope: $request->scope, query: $request->query);
+		if (is_string($criteria) === true) {
+			return ['count' => null, 'error' => $criteria];
+		}
+
+		return ['count' => $this->inbox->count(criteria: $criteria)];
+	}//end inboxCount()
+
+	/**
+	 * Whether a listing is anchored to one record or one run.
+	 *
+	 * An anchored list is the one a record's tasks tab works in place, so its
+	 * rows carry each task's form, as the single read does. The open inbox
+	 * does not: its rows open the task, whose read carries the form, and a
+	 * form per row there would read every row's run and graph for nothing.
+	 *
+	 * @param ListQuery $query The listing.
+	 *
+	 * @return bool True when `objectUuid` or `runUuid` names an anchor.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+	 */
+	private function isAnchored(ListQuery $query): bool {
+		return $this->trimmedOrNull(value: $query->filters['objectUuid']) !== null
+			|| $this->trimmedOrNull(value: $query->filters['runUuid']) !== null;
+	}//end isAnchored()
 
 	/**
 	 * What an inbox listing selects: its filter, due window, anchor and order.
+	 *
+	 * `_search` narrows the listing to the tasks whose title or description
+	 * holds every word of it, in the datastore (the same term the unified
+	 * search provider already passes).
 	 *
 	 * @param ListQuery          $query The listing.
 	 * @param TaskInboxDueWindow $due   The due window and overdue instant.
@@ -329,12 +468,15 @@ class TaskController extends Controller {
 			states: $this->stateList(state: $filters['state']),
 			isTerminal: $this->flagOrNull(value: $filters['isTerminal']),
 			priority: $filters['priority'],
-			kind: $this->trimmedOrNull(value: $filters['kind'])
+			kind: $this->trimmedOrNull(value: $filters['kind']),
+			term: $this->trimmedOrNull(value: $filters['_search'])
 		);
 		$anchor = new TaskInboxAnchor(
 			objectUuid: $filters['objectUuid'],
 			runUuid: $this->trimmedOrNull(value: $filters['runUuid']),
-			includeBlocked: $this->isTrue(value: $filters['includeBlocked'])
+			includeBlocked: $this->isTrue(value: $filters['includeBlocked']),
+			flowId: $this->trimmedOrNull(value: $filters['flow']),
+			nodeId: $this->trimmedOrNull(value: $filters['node'])
 		);
 
 		return new TaskInboxSelection(filter: $filter, window: $due, anchor: $anchor, order: $this->inboxOrder(query: $query));
@@ -348,7 +490,7 @@ class TaskController extends Controller {
 	 *
 	 * @return TaskInboxOrder The order.
 	 *
-	 * @spec openspec/changes/task-inbox-open-first/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
 	private function inboxOrder(ListQuery $query): TaskInboxOrder {
 		return new TaskInboxOrder(
@@ -815,6 +957,10 @@ class TaskController extends Controller {
 			// objects exist. This catch sits ABOVE the write refusal because
 			// both are about the subject and only this one is about access.
 			return new JSONResponse(['error' => $missing->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (TaskMandateRefusedException $refused) {
+			// The delegate does not hold what the task requires. 422 naming
+			// the verb and the person, nothing about the subject or the rule.
+			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (TaskSubjectWriteRefusedException $refused) {
 			// The payload passed the form and the SUBJECT refused it, on the
 			// ordinary save path: not malformed, not completed.

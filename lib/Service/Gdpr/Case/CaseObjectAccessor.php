@@ -116,6 +116,11 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 * @return ObjectEntity|null The entity, or null when the row names no case or it cannot be loaded.
 	 */
 	private function reload(mixed $row): ?ObjectEntity {
+		// FindAll() hands back ObjectEntity rows already; a rendered array is re-loaded by its uuid.
+		if ($row instanceof ObjectEntity) {
+			return $row;
+		}
+
 		$uuid = '';
 		if (is_array($row) === true) {
 			$uuid = (string)($row['@self']['uuid'] ?? ($row['id'] ?? ''));

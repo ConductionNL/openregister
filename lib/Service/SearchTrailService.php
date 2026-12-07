@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
@@ -47,7 +48,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
  */
-class SearchTrailService implements SearchTrailServiceInterface {
+class SearchTrailService implements SearchTrailServiceInterface, SearchTrailRecorderInterface {
 
 	/**
 	 * Whether self-clearing (automatic cleanup) is enabled.
@@ -376,6 +377,9 @@ class SearchTrailService implements SearchTrailServiceInterface {
 	 * }
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SearchTrailServiceInterface declares the cut-off;
+	 *     expiry is per row, so it is not read.
 	 */
 	public function cleanupSearchTrails(?DateTime $_before = null): array {
 		return $this->clearExpiredLogs(

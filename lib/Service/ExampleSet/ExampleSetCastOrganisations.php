@@ -43,6 +43,11 @@ final class ExampleSetCastOrganisations {
 	private const COUNTS = ['storage', 'requests', 'bandwidth', 'users', 'objects'];
 
 	/**
+	 * A TOOI organisation identifier: the TOOI id base, the organisation type and its code.
+	 */
+	private const TOOI_PATTERN = '#^https://identifier\.overheid\.nl/tooi/id/[a-z_]+/[a-z0-9_]+$#';
+
+	/**
 	 * The OpenRegister organisations the cast declares, each with its quota and its members' accounts.
 	 *
 	 * @param array<int, mixed>  $declared The declared organisations.
@@ -123,10 +128,40 @@ final class ExampleSetCastOrganisations {
 			'description'  => (string) ($organisation['description'] ?? ''),
 			'type'         => (string) ($organisation['type'] ?? ''),
 			'contactEmail' => (string) ($organisation['contactEmail'] ?? ''),
+			'tooi'         => $this->organisationTooi(run: $run, organisation: $organisation),
 			'quota'        => $this->organisationQuota(run: $run, organisation: $organisation),
 			'members'      => $this->organisationMembers(run: $run, organisation: $organisation),
 		];
 	}//end organisationEntity()
+
+	/**
+	 * An organisation's declared TOOI identifier, or '' when it declares none.
+	 * A Woo publication of the organisation names its publisher by this id.
+	 *
+	 * @param CastOrganisationsRun $run          The cast file, for messages.
+	 * @param array<string, mixed> $organisation The declared organisation: its `tooi`, and its slug for messages.
+	 *
+	 * @return string
+	 *
+	 * @throws ExampleSetException When the value is not a TOOI identifier.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-tooi-identifier
+	 */
+	private function organisationTooi(CastOrganisationsRun $run, array $organisation): string {
+		$tooi = ($organisation['tooi'] ?? '');
+		if ($tooi === '') {
+			return '';
+		}
+
+		if (is_string($tooi) === false || preg_match(self::TOOI_PATTERN, $tooi) !== 1) {
+			throw new ExampleSetException(
+				$run->file.': OpenRegister organisation "'.(string) $organisation['slug'].'": tooi must be a TOOI identifier, '
+				.'such as https://identifier.overheid.nl/tooi/id/gemeente/gm9999.'
+			);
+		}
+
+		return $tooi;
+	}//end organisationTooi()
 
 	/**
 	 * An organisation's declared quota: storage (bytes), requests, bandwidth,

@@ -1,3 +1,50 @@
-extends: ["spectral:oas"]
+# Lints the OpenAPI document Open Register generates against the NLGov REST API
+# Design Rules (ruleset 2.2.1, vendored in tests/oas/), on top of Spectral's own
+# OpenAPI rules. `npm run validate-oas` (scripts/lint-oas.sh) fetches the
+# document from a running instance and runs this; CI runs it in the Newman job.
+#
+# @spec openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance/tasks.md#task-6.1
+extends:
+  - "spectral:oas"
+  - "./tests/oas/adr-ruleset-2.2.1.yaml"
 
-rules: {}
+rules:
+  # /core/no-trailing-slash is carried by path-keys-no-trailing-slash (an error
+  # in the vendored ruleset). The ruleset's own nlgov:paths-no-trailing-slash
+  # pattern (".+ \\/$") only matches a path with a space before the slash, so
+  # on its own it never fires.
+
+  # Declared deviations (design D-4). Each is declared, with its reason, in
+  # lib/Service/Oas/NlGovRuleCatalogue.php and nowhere else; the conformance
+  # report shows it as `deviation`, never as `pass`. Only these two rules are
+  # off, and SpectralRulesetAgreesWithCatalogueTest keeps that list in step
+  # with the catalogue.
+  #
+  # /core/uri-version: the URL pattern /index.php/apps/{app}/api/{resource} is
+  # fixed for every app (hydra ADR-002); the version is negotiated by the
+  # API-Version header instead.
+  nlgov:include-major-version-in-uri: "off"
+  # /core/query-keys-camel-case: the underscore prefix marks a reserved query
+  # key (_limit, _page, _extend, ...) and every client sends them.
+  nlgov:query-keys-camel-case: "off"
+
+  # Known failures on main, measured 2026-11-29 against a fresh instance.
+  # These are NOT deviations: the conformance report
+  # (GET /api/registers/oas/conformance) counts each of them as `fail`, and
+  # nothing here changes that. They are lowered to a warning only so the CI
+  # step fails on a regression in a rule that passes today. Raise a rule back
+  # to `error` in the change that makes it pass.
+  #
+  # /core/path-segments-kebab-case (camelCase action segments such as /objects/{id}/lockObject)
+  nlgov:paths-kebab-case: warn
+  # /core/error-handling/problem-details
+  nlgov:use-problem-schema: warn
+  # /core/error-handling/invalid-input
+  nlgov:problem-invalid-input: warn
+  # /core/version-header: responses do not declare the API-Version header
+  nlgov:missing-header: warn
+  # /core/date-time/format: three date-time properties lack a format
+  nlgov:specify-format-for-date-and-time: warn
+  # /core/transport/tls: the CI and development instances serve plain HTTP;
+  # the conformance report names the instance URL it read.
+  nlgov:servers-use-https: warn

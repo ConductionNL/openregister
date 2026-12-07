@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\Share\IShare;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each collaborator is one source of the rows
  *                                                 (rules, shares, ancestors, names) or the rule fit.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 class ObjectGrantsReport implements ObjectGrantsReportInterface {
 
@@ -94,7 +94,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 *
 	 * @throws \RuntimeException When a share source cannot be read.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function rowsFor(ObjectEntity $object, GrantRowsQuery $query): array {
 		$set = $this->sources->accessReport->setFor(object: $object, table: $query->table);
@@ -363,8 +363,8 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 * The name a principal is shown by.
 	 *
 	 * A user or group that no longer exists keeps its id and gets null. A
-	 * remote or e-mail principal is shown by its address; a pseudo principal
-	 * has no name.
+	 * remote or e-mail principal is shown by its address, an app by its app
+	 * id; a pseudo principal has no name.
 	 *
 	 * @param string $type        The principal type.
 	 * @param string $principalId The principal id.
@@ -375,7 +375,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 		return match ($type) {
 			'user' => $this->directory->userManager->getDisplayName($principalId),
 			'group' => $this->directory->groupManager->get($principalId)?->getDisplayName(),
-			'remote', 'remote_group', 'email' => $principalId,
+			'remote', 'remote_group', 'email', 'app' => $principalId,
 			default => null,
 		};
 	}//end displayNameOf()

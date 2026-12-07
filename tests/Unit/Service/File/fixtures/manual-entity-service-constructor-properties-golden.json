@@ -2,9 +2,11 @@
     "auditTrailMapper": "auditTrailMapper",
     "chunkMapper": "chunkMapper",
     "db": "db",
+    "entityOrganisation": "entityOrganisation",
     "entityRelationMapper": "entityRelationMapper",
     "gdprEntityMapper": "gdprEntityMapper",
     "logger": "logger",
     "matcher": "matcher",
+    "personCapacity": "personCapacity",
     "rootFolder": "rootFolder"
 }

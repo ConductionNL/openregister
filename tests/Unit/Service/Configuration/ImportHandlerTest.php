@@ -1598,11 +1598,7 @@ class ImportHandlerTest extends TestCase {
 		$this->registerMapper->method('update')->willReturn($register);
 
 		// Existing object reports version 2.0.0 — imported is 1.0.0.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '2.0.0', 'id' => 'some-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 99);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2642,11 +2638,7 @@ class ImportHandlerTest extends TestCase {
 		$this->registerMapper->method('update')->willReturn($register);
 
 		// Existing object has version 1.0.0; we import version 2.0.0 → update.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '1.0.0', 'id' => 'existing-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 99);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2717,11 +2709,7 @@ class ImportHandlerTest extends TestCase {
 
 		// searchObjects returns a plain array result (not ObjectEntity).
 		// The handler falls back to using the array directly.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '5.0.0', 'id' => 'some-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 77);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2969,8 +2957,9 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		// Seed object ID was added to result['objects'].
-		$this->assertContains(999, $result['objects']);
+		// The created seed entity itself (not its id) was added to result['objects'].
+		$this->assertContains($createdObject, $result['objects']);
+		$this->assertContainsOnlyInstancesOf(ObjectEntity::class, $result['objects']);
 
 	}//end testImportFromJsonCreatesSeedObject()
 
@@ -3034,8 +3023,9 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		// The existing object's ID (888) should be in result['objects'].
-		$this->assertContains(888, $result['objects']);
+		// The existing entity (id 888) itself should be in result['objects'].
+		$this->assertContains($existingObject, $result['objects']);
+		$this->assertContainsOnlyInstancesOf(ObjectEntity::class, $result['objects']);
 
 	}//end testImportFromJsonSkipsSeedObjectWhenAlreadyExists()
 
@@ -3203,7 +3193,7 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		$this->assertContains(555, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportFromJsonUseMagicMapperForSeedData()
 
@@ -4451,7 +4441,7 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		$this->assertContains(777, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportSeedDataPreCreatesMagicMapperTable()
 
@@ -4514,7 +4504,7 @@ class ImportHandlerTest extends TestCase {
 		);
 
 		// Should still create the object despite table creation failure.
-		$this->assertContains(778, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportSeedDataContinuesWhenMagicMapperFails()
 
@@ -4572,7 +4562,7 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		$this->assertContains(779, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportSeedDataUsesTitleAsSlugFallback()
 

@@ -2,43 +2,56 @@
 	<div class="chartGrid">
 		<!-- Audit Trail Actions Chart -->
 		<div class="chartCard">
-			<h3>Audit Trail Actions</h3>
+			<h3>{{ t('openregister', 'Audit trail actions') }}</h3>
 			<VueApexCharts
+				v-if="chartData?.auditTrailActions"
 				type="line"
 				height="350"
 				:options="auditOptions"
-				:series="chartData?.auditTrailActions?.series || []" />
+				:series="chartData.auditTrailActions.series || []" />
+			<div v-else class="chartPending" />
 		</div>
 
 		<!-- Objects by Schema / Register Chart -->
 		<div class="chartCard">
 			<h3>{{ distributionTitle }}</h3>
 			<VueApexCharts
+				v-if="chartData?.[distributionKey]"
 				type="pie"
 				height="350"
 				:options="distributionOptions"
-				:series="chartData?.[distributionKey]?.series || []"
-				:labels="chartData?.[distributionKey]?.labels || []" />
+				:series="chartData[distributionKey].series || []"
+				:labels="chartData[distributionKey].labels || []" />
+			<div v-else class="chartPending" />
 		</div>
 
 		<!-- Objects by Size Chart -->
 		<div class="chartCard">
-			<h3>Objects by Size Distribution</h3>
+			<h3>{{ t('openregister', 'Objects by size distribution') }}</h3>
 			<VueApexCharts
+				v-if="chartData?.objectsBySize"
 				type="bar"
 				height="350"
 				:options="sizeOptions"
 				:series="sizeSeries" />
+			<div v-else class="chartPending" />
 		</div>
 	</div>
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import VueApexCharts from 'vue3-apexcharts'
 
 /**
  * The three dashboard charts of a register or schema detail page: audit-trail
  * actions, the objects distribution and the objects by size.
+ *
+ * Each chart is drawn once its data is there, not empty first: ApexCharts
+ * redraws the whole SVG for the first render and again for every options and
+ * series update, so an empty chart that is filled in later costs three full
+ * draws instead of one. Until then a box of the chart's height keeps the
+ * layout in place.
  */
 export default {
 	name: 'DetailChartGrid',
@@ -100,6 +113,10 @@ export default {
 			]
 		},
 	},
+
+	methods: {
+		t,
+	},
 }
 </script>
 
@@ -107,4 +124,8 @@ export default {
 @use '../../styles/views.scss' as *;
 
 @include chart-card;
+
+.chartPending {
+	height: 350px;
+}
 </style>

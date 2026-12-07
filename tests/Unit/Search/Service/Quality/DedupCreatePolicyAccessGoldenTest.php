@@ -29,9 +29,10 @@ use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Search\Service\Quality\CreateCandidate;
+use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
 
 /**
  * Which creates the policy allows and which it refuses, and when it audits.
@@ -71,9 +72,8 @@ class DedupCreatePolicyAccessGoldenTest extends TestCase {
 	 * @param string               $expected   'refused', or 'allowed:<matches returned>'.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testGuardOutcome(array $annotation, int $matches, bool $override, ?string $uid, array $groups, string $expected): void {
 		$policy = $this->policy($annotation, $matches, $uid, $groups, $this->createMock(AuditTrailMapperInterface::class));
 

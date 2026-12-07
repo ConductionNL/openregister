@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ class InvalidViewAlertException extends InvalidArgumentException {
 	 * @param string $field   The field to fix, such as `alert.operator`.
 	 * @param string $message What is wrong with it, starting with the field.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function __construct(
 		private readonly string $field,
@@ -55,7 +55,7 @@ class InvalidViewAlertException extends InvalidArgumentException {
 	 *
 	 * @return string The field, such as `alert.operator`.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function getField(): string {
 		return $this->field;

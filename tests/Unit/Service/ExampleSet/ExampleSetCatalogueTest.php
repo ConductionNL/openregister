@@ -156,8 +156,8 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$plan  = $this->catalogue->gather(set: 'demo');
 		$alpha = $plan['fragments'][1];
 
-		$this->assertSame(expected: ['main', 'sooner', 'later'], actual: array_column($alpha['objects'], 'key'));
-		$this->assertSame(expected: ['demo' => ['alpha', 'openregister']], actual: $this->catalogue->sets());
+		$this->assertSame(['main', 'sooner', 'later'], array_column($alpha['objects'], 'key'));
+		$this->assertSame(['demo' => ['alpha', 'openregister']], $this->catalogue->sets());
 	}
 
 	/**
@@ -170,9 +170,9 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['objects' => []]);
 		$this->part(app: 'alpha', name: 'extra.json', part: ['after' => 'beta']);
 
-		$this->expectException(exception: ExampleSetException::class);
+		$this->expectException(ExampleSetException::class);
 		$this->expectExceptionMessage(
-			message: 'alpha/lib/Settings/example-sets/demo.d/extra.json: a part may only add lists; "after" belongs in the main file.'
+			'alpha/lib/Settings/example-sets/demo.d/extra.json: a part may only add lists; "after" belongs in the main file.'
 		);
 		$this->catalogue->gather(set: 'demo');
 	}
@@ -188,8 +188,8 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['objects' => [$object]]);
 		$this->part(app: 'alpha', name: 'again.json', part: ['objects' => [$object]]);
 
-		$this->expectException(exception: ExampleSetException::class);
-		$this->expectExceptionMessage(message: 'the key "one" is used twice');
+		$this->expectException(ExampleSetException::class);
+		$this->expectExceptionMessage('the key "one" is used twice');
 		$this->catalogue->gather(set: 'demo');
 	}
 
@@ -229,88 +229,88 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->apps['openregister'] = dirname(__DIR__, 4);
 		$plan = $this->catalogue->gather(set: 'zuiddrecht');
 
-		$this->assertCount(expectedCount: 41, haystack: $plan['cast']['people']);
+		$this->assertCount(43, $plan['cast']['people']);
 		// DqOrganisaties: 23 organisations in Zuiddrecht, 8 associations, 6 foundations, 9 companies, each with its own made-up KvK number.
 		$forms = array_count_values(array_column($plan['cast']['organisations'], 'legalForm'));
 		$companies = ($forms['Besloten Vennootschap'] + $forms['Eenmanszaak']);
-		$this->assertSame(expected: [8, 6, 9], actual: [$forms['Vereniging'], $forms['Stichting'], $companies]);
+		$this->assertSame([8, 6, 9], [$forms['Vereniging'], $forms['Stichting'], $companies]);
 		$kvk = array_column($plan['cast']['organisations'], 'kvk');
-		$this->assertSame(expected: $kvk, actual: array_values(array_unique($kvk)));
-		$this->assertSame(expected: [], actual: array_values(array_filter($kvk, static fn (string $n): bool => preg_match('/^00001\d{3}$/', $n) !== 1)));
+		$this->assertSame($kvk, array_values(array_unique($kvk)));
+		$this->assertSame([], array_values(array_filter($kvk, static fn (string $n): bool => preg_match('/^00001\d{3}$/', $n) !== 1)));
 		// DqOverdragen's team picker: Juridische zaken with six members, Juridische zaken sociaal domein with four.
 		$members = static fn (string $group): int => count(
 			array_filter($plan['cast']['people'], static fn (array $person): bool => in_array($group, ($person['groups'] ?? []), true))
 		);
-		$this->assertSame(expected: [6, 4], actual: [$members('juridische-zaken'), $members('juridische-zaken-sociaal-domein')]);
+		$this->assertSame([6, 4], [$members('juridische-zaken'), $members('juridische-zaken-sociaal-domein')]);
 		// Buurtvereniging Oost and its chair, whom DqOrganisatie draws.
-		$this->assertSame(expected: 'buurtoost', actual: $plan['cast']['people']['marja']['organisation']);
+		$this->assertSame('buurtoost', $plan['cast']['people']['marja']['organisation']);
 		// The parties on the Lindelaan Woo case: Van Wijk's representative and the residents' association.
-		$this->assertSame(expected: 'vanwijk', actual: $plan['cast']['people']['jvanwijk']['organisation']);
+		$this->assertSame('vanwijk', $plan['cast']['people']['jvanwijk']['organisation']);
 		// The contacts and companies the dossiq list and new-case boards name, and the second tenant with its contact.
 		$this->assertSame(
-			expected: ['Pieter Bos', 'Henk Visser', 'Marieke Visser'],
-			actual: [$plan['cast']['people']['pieterbos']['displayName'], $plan['cast']['people']['henkvisser']['displayName'], $plan['cast']['people']['marieke']['displayName']]
+			['Pieter Bos', 'Henk Visser', 'Marieke Visser'],
+			[$plan['cast']['people']['pieterbos']['displayName'], $plan['cast']['people']['henkvisser']['displayName'], $plan['cast']['people']['marieke']['displayName']]
 		);
-		$this->assertSame(expected: 'Beukenlaan', actual: $plan['cast']['people']['henkvisser']['address']['street']);
+		$this->assertSame('Beukenlaan', $plan['cast']['people']['henkvisser']['address']['street']);
 		// Sanne's first names as the BRP holds them, which DqContact, PqKlant and PqBriefOpstellen draw
 		// ("Sanne Johanna"); her given name stays "Sanne", the name the portal greets her by, and her
 		// initials stay "S.", which the case lists draw as "S. de Vries".
 		$sanne = $plan['cast']['people']['sanne'];
-		$this->assertSame(expected: ['Sanne Johanna', 'Sanne'], actual: [$sanne['firstNames'], $sanne['givenName']]);
+		$this->assertSame(['Sanne Johanna', 'Sanne'], [$sanne['firstNames'], $sanne['givenName']]);
 		$brp = array_column($plan['fragments'][0]['objects'], 'data', 'key')['brp-sanne'];
-		$this->assertSame(expected: ['{{cast:sanne.firstNames}}', 'S.'], actual: [$brp['voornamen'], $brp['voorletters']]);
+		$this->assertSame(['{{cast:sanne.firstNames}}', 'S.'], [$brp['voornamen'], $brp['voorletters']]);
 		// The handler the dossiq boards draw as "u", who owns a saved view; his one team is Woo en informatie, so the
 		// team queue (DqTeamwachtrij) is that team's.
 		$pieter = $plan['cast']['people']['pieter'];
 		$this->assertSame(
-			expected: ['pieter', 'Pieter Jansen', ['woo-en-informatie']],
-			actual: [$pieter['uid'], $pieter['displayName'], array_values(array_diff($pieter['groups'], ['medewerkers']))]
+			['pieter', 'Pieter Jansen', ['woo-en-informatie']],
+			[$pieter['uid'], $pieter['displayName'], array_values(array_diff($pieter['groups'], ['medewerkers']))]
 		);
 		// The jeugdteam's regisseur of the jeugdwet example case.
 		$this->assertSame(['fatma.kaya', ['sociaal-domein']], [$plan['cast']['people']['fatma']['uid'], array_values(array_diff($plan['cast']['people']['fatma']['groups'], ['medewerkers']))]);
 		$this->assertSame(
-			expected: ['brp' => ['mock' => true], 'kvk' => ['mock' => true], 'destruction-lists' => ['mock' => false], 'public-space' => ['mock' => true]],
-			actual: $plan['requires']
+			['brp' => ['mock' => true], 'kvk' => ['mock' => true], 'destruction-lists' => ['mock' => false], 'public-space' => ['mock' => true]],
+			$plan['requires']
 		);
 		// Dossiq's archival review widget reads the destruction lists in the register the archival setting names.
 		$this->assertSame(
-			expected: [['key' => 'destruction-lists', 'data' => ['destructionListRegister' => '{{register:destruction-lists}}', 'destructionListSchema' => '{{schema:destruction-lists/destructionList}}']]],
-			actual: $plan['fragments'][0]['archival']
+			[['key' => 'destruction-lists', 'data' => ['destructionListRegister' => '{{register:destruction-lists}}', 'destructionListSchema' => '{{schema:destruction-lists/destructionList}}']]],
+			$plan['fragments'][0]['archival']
 		);
 		// The colleague at Mobiliteit en verkeer the dossiq case boards ask for the Lindelaan documents.
 		$this->assertSame(
-			expected: ['lars.dekoning', 'Lars de Koning', ['mobiliteit-en-verkeer']],
-			actual: [$plan['cast']['people']['lars']['uid'], $plan['cast']['people']['lars']['displayName'], array_values(array_diff($plan['cast']['people']['lars']['groups'], ['medewerkers']))]
+			['lars.dekoning', 'Lars de Koning', ['mobiliteit-en-verkeer']],
+			[$plan['cast']['people']['lars']['uid'], $plan['cast']['people']['lars']['displayName'], array_values(array_diff($plan['cast']['people']['lars']['groups'], ['medewerkers']))]
 		);
 		// DqTeamwachtrij / DqAfdelingen: Lars is in a meeting until two.
-		$this->assertSame(expected: ['status' => 'busy', 'message' => 'In overleg tot 14:00'], actual: $plan['cast']['people']['lars']['status']);
+		$this->assertSame(['status' => 'busy', 'message' => 'In overleg tot 14:00'], $plan['cast']['people']['lars']['status']);
 		// Buurtvereniging Oost's secretary, a contact person with no BSN and no account (dossiq DqOrganisatie).
 		$kees = $plan['cast']['people']['keesdewit'];
-		$this->assertSame(expected: ['Kees de Wit', 'buurtoost', 'kees.dewit@zuiddrecht.example'], actual: [$kees['displayName'], $kees['organisation'], $kees['email']]);
-		$this->assertArrayNotHasKey(key: 'bsn', array: $kees);
-		$this->assertArrayNotHasKey(key: 'uid', array: $kees);
+		$this->assertSame(['Kees de Wit', 'buurtoost', 'kees.dewit@zuiddrecht.example'], [$kees['displayName'], $kees['organisation'], $kees['email']]);
+		$this->assertArrayNotHasKey('bsn', $kees);
+		$this->assertArrayNotHasKey('uid', $kees);
 		$this->assertSame(['vergunningen'], array_values(array_diff($plan['cast']['people']['marleen']['groups'], ['medewerkers'])));
 		$this->assertSame('Teamleider', $plan['cast']['people']['marleen']['function']);
 		// The Woo team of six the dossiq boards name, led by Anouk Bakker; Tim Mulder is away today.
 		$woo = array_keys(array_filter($plan['cast']['people'], static fn (array $p): bool => in_array('woo-en-informatie', ($p['groups'] ?? []), true)));
-		$this->assertSame(expected: ['thomas', 'anouk', 'pieter', 'hannabos', 'timmulder', 'fatmayildiz'], actual: $woo);
+		$this->assertSame(['thomas', 'anouk', 'pieter', 'hannabos', 'timmulder', 'fatmayildiz'], $woo);
 		$absence = $plan['cast']['people']['timmulder']['absence'];
-		$this->assertSame(expected: [0, 1], actual: [$absence['fromDay'], $absence['untilDay']]);
-		$this->assertSame(expected: ['Teamleider', 'Woo en informatie'], actual: [$plan['cast']['people']['anouk']['function'], $plan['cast']['people']['anouk']['department']]);
+		$this->assertSame([0, 1], [$absence['fromDay'], $absence['untilDay']]);
+		$this->assertSame(['Teamleider', 'Woo en informatie'], [$plan['cast']['people']['anouk']['function'], $plan['cast']['people']['anouk']['department']]);
 		// The dossiq header reads the profile role: Pieter is the Woo-coördinator there, as on the boards.
-		$this->assertSame(expected: ['Woo-coördinator', ['Woo-coördinator']], actual: [$plan['cast']['people']['pieter']['function'], $plan['cast']['people']['pieter']['roles']]);
+		$this->assertSame(['Woo-coördinator', ['Woo-coördinator']], [$plan['cast']['people']['pieter']['function'], $plan['cast']['people']['pieter']['roles']]);
 		// The ketenpartner DqZaakSamenwerken shares a case with: an organisation of type partner.
 		$partner = array_values(array_filter($plan['organisations'], static fn (array $o): bool => $o['slug'] === 'odzhz'))[0];
-		$this->assertSame(expected: ['Omgevingsdienst Zuid-Holland Zuid', 'partner'], actual: [$partner['name'], $partner['type']]);
+		$this->assertSame(['Omgevingsdienst Zuid-Holland Zuid', 'partner'], [$partner['name'], $partner['type']]);
 		// Gemeente Waterland, the second tenant: its quota, its administrator and Pieter, who reads it on DqTenant.
 		$waterland = array_values(array_filter($plan['organisations'], static fn (array $o): bool => $o['slug'] === 'waterland'))[0];
-		$this->assertSame(expected: ['marieke.visser', 'pieter'], actual: $waterland['members']);
-		$this->assertSame(expected: 107374182400, actual: $waterland['quota']['storage']);
+		$this->assertSame(['marieke.visser', 'pieter'], $waterland['members']);
+		$this->assertSame(107374182400, $waterland['quota']['storage']);
 		// DqTenant's quota: 5,000 cases and 50 users.
-		$this->assertSame(expected: [5000, 'case', 50], actual: [$waterland['quota']['objects'], $waterland['quota']['objectsSchema'], $waterland['quota']['users']]);
+		$this->assertSame([5000, 'case', 50], [$waterland['quota']['objects'], $waterland['quota']['objectsSchema'], $waterland['quota']['users']]);
 		$this->assertNotContains('admin', array_column($plan['cast']['groups'], 'gid'));
 		// DqAfdelingen: Pieter, the boards' functional administrator, is sub-admin of every cast group, so he sees the department tree.
-		$this->assertSame(expected: [['pieter']], actual: array_values(array_unique(array_column($plan['cast']['groups'], 'subAdmins'), SORT_REGULAR)));
+		$this->assertSame([['pieter']], array_values(array_unique(array_column($plan['cast']['groups'], 'subAdmins'), SORT_REGULAR)));
 		$this->assertNotContains('noor', array_keys(array_filter($plan['cast']['people'], static fn (array $p): bool => in_array('admin', ($p['groups'] ?? []), true))));
 		$apps = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/zuiddrecht.json'), true)['apps'];
 		$this->assertCount(18, $apps);

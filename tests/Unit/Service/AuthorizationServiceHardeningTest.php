@@ -34,6 +34,8 @@ use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Service\AuthorizationService;
 use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
+use OCA\OpenRegister\Service\Consumer\ConsumerAuthorization;
+use OCA\OpenRegister\Service\Consumer\ConsumerIdentity;
 use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -362,6 +364,30 @@ class AuthorizationServiceHardeningTest extends TestCase {
 		$this->service()->validatePayload(['iat' => time() + 600, 'exp' => time() + 1200]);
 	}//end testAnIatInTheFutureIsRefused()
 
+	public function testAZgwPayloadMayCarryTheIatTheVngCollectionsSign(): void {
+		// VNG's ZGW collections sign with iat = now + 257 s; validatePayload() refuses that.
+		$refusedWith = null;
+		try {
+			$this->service()->validateZgwPayload(['iat' => time() + 257, 'exp' => time() + 1200]);
+		} catch (AuthenticationException $e) {
+			$refusedWith = $e->getMessage();
+		}
+
+		$this->assertNull($refusedWith, 'A ZGW token with iat 257 s ahead must be accepted.');
+	}//end testAZgwPayloadMayCarryTheIatTheVngCollectionsSign()
+
+	public function testAZgwPayloadIssuedMoreThanFiveMinutesAheadIsRefused(): void {
+		$this->expectException(AuthenticationException::class);
+		$this->expectExceptionMessage('invalid issue time');
+		$this->service()->validateZgwPayload(['iat' => time() + 600, 'exp' => time() + 1200]);
+	}//end testAZgwPayloadIssuedMoreThanFiveMinutesAheadIsRefused()
+
+	public function testANonZgwPayloadKeepsTheSixtySecondSkew(): void {
+		$this->expectException(AuthenticationException::class);
+		$this->expectExceptionMessage('invalid issue time');
+		$this->service()->validatePayload(['iat' => time() + 257, 'exp' => time() + 1200]);
+	}//end testANonZgwPayloadKeepsTheSixtySecondSkew()
+
 	public function testALongLifetimeIsStillAccepted(): void {
 		// The 3600 s cap integriq applies is an open question (Q4): not built here.
 		$refusedWith = null;
@@ -408,12 +434,12 @@ class AuthorizationServiceHardeningTest extends TestCase {
 
 			public function findByIssuer(string $issuer): ?ResolvedConsumer {
 				return new ResolvedConsumer(
-					source: 'integriq',
-					uuid: 'app-consumer-1',
-					name: $issuer,
-					userId: 'api-user',
-					authorizationType: 'jwt',
-					configuration: ['algorithm' => 'HS256', 'publicKey' => $this->secret],
+					identity: new ConsumerIdentity(source: 'integriq', uuid: 'app-consumer-1', name: $issuer),
+					authorization: new ConsumerAuthorization(
+						userId: 'api-user',
+						authorizationType: 'jwt',
+						configuration: ['algorithm' => 'HS256', 'publicKey' => $this->secret]
+					),
 					record: ['from' => 'an app schema']
 				);
 			}

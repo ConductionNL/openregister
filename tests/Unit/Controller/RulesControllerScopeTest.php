@@ -68,30 +68,29 @@ class RulesControllerScopeTest extends TestCase {
 			]
 		);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($schema);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($key === 'scope' ? $scope : $default)
 		);
 
 		$inventory = new RuleInventoryService(
-			summaries: $this->createMock(originalClassName: RuleRunSummaryMapper::class),
-			flows: new FlowRuleDescriptors(triggers: $this->createMock(originalClassName: FlowTriggerMapper::class), published: null)
+			summaries: $this->createMock(RuleRunSummaryMapper::class),
+			flows: new FlowRuleDescriptors(triggers: $this->createMock(FlowTriggerMapper::class), published: null)
 		);
 
 		return RulesControllerFactory::create(
-			appName: 'openregister',
 			request: $request,
 			schemaMapper: $schemas,
 			inventory: $inventory,
-			runs: $this->createMock(originalClassName: RuleRunMapper::class),
+			runs: $this->createMock(RuleRunMapper::class),
 			trials: (new ReflectionClass(RuleTrialService::class))->newInstanceWithoutConstructor(),
 			enablement: (new ReflectionClass(RuleEnablementService::class))->newInstanceWithoutConstructor(),
 			vocabulary: new RuleVocabulary(),
 			replays: (new ReflectionClass(RuleReplayService::class))->newInstanceWithoutConstructor(),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(IUserSession::class)
 		);
 
 	}//end controller()
@@ -116,7 +115,7 @@ class RulesControllerScopeTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testTheScopeParameterNarrowsTheInventory(): void {
-		$this->assertSame(expected: ['algemeen', 'voorA'], actual: $this->keys(scope: ['caseType' => 'a']));
+		$this->assertSame(['algemeen', 'voorA'], $this->keys(scope: ['caseType' => 'a']));
 
 	}//end testTheScopeParameterNarrowsTheInventory()
 
@@ -128,8 +127,8 @@ class RulesControllerScopeTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testWithoutAUsableScopeEveryRuleIsListed(): void {
-		$this->assertSame(expected: ['algemeen', 'voorA', 'voorB'], actual: $this->keys(scope: []));
-		$this->assertSame(expected: ['algemeen', 'voorA', 'voorB'], actual: $this->keys(scope: 'a'));
+		$this->assertSame(['algemeen', 'voorA', 'voorB'], $this->keys(scope: []));
+		$this->assertSame(['algemeen', 'voorA', 'voorB'], $this->keys(scope: 'a'));
 
 	}//end testWithoutAUsableScopeEveryRuleIsListed()
 }//end class

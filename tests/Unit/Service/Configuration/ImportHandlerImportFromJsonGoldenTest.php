@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -78,6 +79,11 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
+ * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  */
 class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 
@@ -184,9 +190,8 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testImportFromJsonMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 
@@ -213,7 +218,7 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testDiscardedAnnotationsReachTheImportResult(): void {
 		$this->discardedBySlug = [

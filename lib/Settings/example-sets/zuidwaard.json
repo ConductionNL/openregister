@@ -1,0 +1,616 @@
+{
+	"set": "zuidwaard",
+	"title": "Zuidwaard Installatietechniek (demo)",
+	"$comment": "The cast of the Zuidwaard example set: Zuidwaard Installatietechniek B.V., a fictitious installer of heat pumps and solar panels with a maintenance service in the Zuiddrecht region, the business setup of workspace-demo (`./demo up business`). Ten staff with an account: owner Marloes Verbrugge, sales adviser Joost Hermans and sales office Lotte Bakkum, planner Ilse de Wit, technicians Kees Rozendaal (heat pumps), Bram Oosterhof (solar), Youssef Haddaoui (service) and apprentice Niek van Doorn, finance Femke Stam and office manager Ellen Vink. The client Wilma Brands has an account, so she can sign in to the customer portal Mijn Zuidwaard (portaliq site mijn-zuidwaard). The other customers have none: five households (Wilma among them), housing association Woonstichting De Waard, VvE Parkzicht and Garage Van Rijn, each with a contact; two suppliers, Warmtebron Groothandel and Zonnehandel Delta. Everything is fictional: every e-mail address ends in .example, nobody has a BSN and no organisation has a KVK number. OpenRegister's fragment carries the cast only; pipelinq (leads, quotes, customers), shillinq (invoices, purchasing, payments), humaniq (staff, leave, contracts), planninq (field jobs, crews, maintenance rounds) and launchpad (start pages) add their part in their own lib/Settings/example-sets/zuidwaard.json. Installed with `occ openregister:example-set:install zuidwaard`.",
+	"timezone": "Europe/Amsterdam",
+	"requires": [],
+	"apps": [
+		"openregister",
+		"pipelinq",
+		"shillinq",
+		"humaniq",
+		"planninq",
+		"launchpad"
+	],
+	"cast": {
+		"groups": [
+			{
+				"key": "medewerkers",
+				"gid": "zuidwaard-medewerkers",
+				"displayName": "Zuidwaard medewerkers",
+				"subAdmins": [
+					"marloes"
+				]
+			},
+			{
+				"key": "directie",
+				"gid": "zuidwaard-directie",
+				"displayName": "Directie",
+				"subAdmins": [
+					"marloes"
+				]
+			},
+			{
+				"key": "verkoop",
+				"gid": "zuidwaard-verkoop",
+				"displayName": "Verkoop",
+				"subAdmins": [
+					"marloes"
+				]
+			},
+			{
+				"key": "planning",
+				"gid": "zuidwaard-planning",
+				"displayName": "Planning",
+				"subAdmins": [
+					"marloes"
+				]
+			},
+			{
+				"key": "monteurs",
+				"gid": "zuidwaard-monteurs",
+				"displayName": "Monteurs",
+				"subAdmins": [
+					"marloes"
+				]
+			},
+			{
+				"key": "financien",
+				"gid": "zuidwaard-financien",
+				"displayName": "Financiën",
+				"subAdmins": [
+					"marloes"
+				]
+			},
+			{
+				"key": "kantoor",
+				"gid": "zuidwaard-kantoor",
+				"displayName": "Kantoor en personeelszaken",
+				"subAdmins": [
+					"marloes"
+				]
+			}
+		],
+		"people": [
+			{
+				"key": "marloes",
+				"uid": "marloes.verbrugge",
+				"displayName": "Marloes Verbrugge",
+				"givenName": "Marloes",
+				"prefix": "",
+				"familyName": "Verbrugge",
+				"email": "marloes.verbrugge@zuidwaard.example",
+				"role": "employee",
+				"department": "Directie",
+				"function": "Directeur-eigenaar",
+				"groups": [
+					"medewerkers",
+					"directie"
+				],
+				"roles": [
+					"Directeur-eigenaar"
+				],
+				"status": {
+					"status": "online",
+					"message": "Op kantoor"
+				}
+			},
+			{
+				"key": "joost",
+				"uid": "joost.hermans",
+				"displayName": "Joost Hermans",
+				"givenName": "Joost",
+				"prefix": "",
+				"familyName": "Hermans",
+				"email": "joost.hermans@zuidwaard.example",
+				"role": "employee",
+				"department": "Verkoop",
+				"function": "Adviseur duurzame installaties",
+				"groups": [
+					"medewerkers",
+					"verkoop"
+				],
+				"roles": [
+					"Adviseur duurzame installaties"
+				],
+				"status": {
+					"status": "online",
+					"message": "Bij een klant in Westerdrecht"
+				}
+			},
+			{
+				"key": "lotte",
+				"uid": "lotte.bakkum",
+				"displayName": "Lotte Bakkum",
+				"givenName": "Lotte",
+				"prefix": "",
+				"familyName": "Bakkum",
+				"email": "lotte.bakkum@zuidwaard.example",
+				"role": "employee",
+				"department": "Verkoop",
+				"function": "Binnendienst verkoop",
+				"groups": [
+					"medewerkers",
+					"verkoop",
+					"kantoor"
+				],
+				"roles": [
+					"Binnendienst verkoop"
+				],
+				"status": {
+					"status": "online",
+					"message": "Op kantoor"
+				}
+			},
+			{
+				"key": "ilse",
+				"uid": "ilse.dewit",
+				"displayName": "Ilse de Wit",
+				"givenName": "Ilse",
+				"prefix": "de",
+				"familyName": "Wit",
+				"email": "ilse.dewit@zuidwaard.example",
+				"role": "employee",
+				"department": "Planning",
+				"function": "Planner werkvoorbereiding",
+				"groups": [
+					"medewerkers",
+					"planning"
+				],
+				"roles": [
+					"Planner werkvoorbereiding"
+				],
+				"status": {
+					"status": "online",
+					"message": "Op kantoor"
+				}
+			},
+			{
+				"key": "kees",
+				"uid": "kees.rozendaal",
+				"displayName": "Kees Rozendaal",
+				"givenName": "Kees",
+				"prefix": "",
+				"familyName": "Rozendaal",
+				"email": "kees.rozendaal@zuidwaard.example",
+				"role": "employee",
+				"department": "Buitendienst",
+				"function": "Eerste monteur warmtepompen",
+				"groups": [
+					"medewerkers",
+					"monteurs"
+				],
+				"roles": [
+					"Eerste monteur warmtepompen"
+				],
+				"status": {
+					"status": "online",
+					"message": "Onderweg naar Dijkweg 14"
+				}
+			},
+			{
+				"key": "bram",
+				"uid": "bram.oosterhof",
+				"displayName": "Bram Oosterhof",
+				"givenName": "Bram",
+				"prefix": "",
+				"familyName": "Oosterhof",
+				"email": "bram.oosterhof@zuidwaard.example",
+				"role": "employee",
+				"department": "Buitendienst",
+				"function": "Monteur zonnepanelen",
+				"groups": [
+					"medewerkers",
+					"monteurs"
+				],
+				"roles": [
+					"Monteur zonnepanelen"
+				],
+				"status": {
+					"status": "online",
+					"message": "Op een dak aan de Parklaan"
+				}
+			},
+			{
+				"key": "youssef",
+				"uid": "youssef.haddaoui",
+				"displayName": "Youssef Haddaoui",
+				"givenName": "Youssef",
+				"prefix": "",
+				"familyName": "Haddaoui",
+				"email": "youssef.haddaoui@zuidwaard.example",
+				"role": "employee",
+				"department": "Buitendienst",
+				"function": "Servicemonteur onderhoud",
+				"groups": [
+					"medewerkers",
+					"monteurs"
+				],
+				"roles": [
+					"Servicemonteur onderhoud"
+				],
+				"status": {
+					"status": "online",
+					"message": "Onderhoudsronde Zuiddrecht-Noord"
+				}
+			},
+			{
+				"key": "niek",
+				"uid": "niek.vandoorn",
+				"displayName": "Niek van Doorn",
+				"givenName": "Niek",
+				"prefix": "van",
+				"familyName": "Doorn",
+				"email": "niek.vandoorn@zuidwaard.example",
+				"role": "employee",
+				"department": "Buitendienst",
+				"function": "Leerling-monteur (bbl)",
+				"groups": [
+					"medewerkers",
+					"monteurs"
+				],
+				"roles": [
+					"Leerling-monteur (bbl)"
+				],
+				"status": {
+					"status": "online",
+					"message": "Met Kees mee"
+				}
+			},
+			{
+				"key": "femke",
+				"uid": "femke.stam",
+				"displayName": "Femke Stam",
+				"givenName": "Femke",
+				"prefix": "",
+				"familyName": "Stam",
+				"email": "femke.stam@zuidwaard.example",
+				"role": "employee",
+				"department": "Financiën",
+				"function": "Financieel administrateur",
+				"groups": [
+					"medewerkers",
+					"financien"
+				],
+				"roles": [
+					"Financieel administrateur"
+				],
+				"status": {
+					"status": "online",
+					"message": "Op kantoor"
+				}
+			},
+			{
+				"key": "ellen",
+				"uid": "ellen.vink",
+				"displayName": "Ellen Vink",
+				"givenName": "Ellen",
+				"prefix": "",
+				"familyName": "Vink",
+				"email": "ellen.vink@zuidwaard.example",
+				"role": "employee",
+				"department": "Kantoor",
+				"function": "Office manager en personeelszaken",
+				"groups": [
+					"medewerkers",
+					"kantoor"
+				],
+				"roles": [
+					"Office manager en personeelszaken"
+				],
+				"status": {
+					"status": "online",
+					"message": "Op kantoor"
+				}
+			},
+			{
+				"key": "wilma",
+				"uid": "wilma.brands",
+				"displayName": "Wilma Brands",
+				"givenName": "Wilma",
+				"prefix": "",
+				"familyName": "Brands",
+				"email": "wilma.brands@mail.example",
+				"role": "customer",
+				"function": "Particulier, vraagt een volledig elektrische warmtepomp aan",
+				"address": {
+					"street": "Dijkweg",
+					"number": 14,
+					"postcode": "2999DA",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "ahmed",
+				"uid": "ahmed.benali",
+				"displayName": "Ahmed Benali",
+				"givenName": "Ahmed",
+				"prefix": "",
+				"familyName": "Benali",
+				"email": "a.benali@mail.example",
+				"role": "customer",
+				"function": "Particulier, offerte voor twaalf zonnepanelen",
+				"address": {
+					"street": "Molenstraat",
+					"number": 3,
+					"postcode": "2999DB",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "anneke",
+				"displayName": "Anneke Zijlstra",
+				"givenName": "Anneke",
+				"prefix": "",
+				"familyName": "Zijlstra",
+				"email": "anneke.zijlstra@mail.example",
+				"role": "customer",
+				"function": "Particulier, onderhoudscontract hybride warmtepomp",
+				"address": {
+					"street": "Kastanjelaan",
+					"number": 21,
+					"postcode": "2999DC",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "gijs",
+				"displayName": "Gijs Verhoef",
+				"givenName": "Gijs",
+				"prefix": "",
+				"familyName": "Verhoef",
+				"email": "gijs.verhoef@mail.example",
+				"role": "customer",
+				"function": "Particulier, aanvraag via de website",
+				"address": {
+					"street": "Polderweg",
+					"number": 5,
+					"postcode": "2998AB",
+					"city": "Westerdrecht"
+				}
+			},
+			{
+				"key": "hennie",
+				"displayName": "Hennie van Laar",
+				"givenName": "Hennie",
+				"prefix": "van",
+				"familyName": "Laar",
+				"email": "h.vanlaar@mail.example",
+				"role": "customer",
+				"function": "Particulier, storing aan de warmtepomp",
+				"address": {
+					"street": "Schoolstraat",
+					"number": 9,
+					"postcode": "2999DD",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "saskia",
+				"displayName": "Saskia Kok",
+				"givenName": "Saskia",
+				"prefix": "",
+				"familyName": "Kok",
+				"email": "s.kok@dewaard.example",
+				"role": "business-contact",
+				"function": "Projectleider verduurzaming",
+				"organisation": "dewaard",
+				"address": {
+					"street": "Havenkade",
+					"number": 2,
+					"postcode": "2999EA",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "rob",
+				"displayName": "Rob Verhagen",
+				"givenName": "Rob",
+				"prefix": "",
+				"familyName": "Verhagen",
+				"email": "rob.verhagen@vveparkzicht.example",
+				"role": "business-contact",
+				"function": "Voorzitter VvE",
+				"organisation": "parkzicht",
+				"address": {
+					"street": "Parklaan",
+					"number": 40,
+					"postcode": "2999EB",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "dennis",
+				"displayName": "Dennis van Rijn",
+				"givenName": "Dennis",
+				"prefix": "van",
+				"familyName": "Rijn",
+				"email": "dennis@garagevanrijn.example",
+				"role": "business-contact",
+				"function": "Eigenaar",
+				"organisation": "garagevanrijn",
+				"address": {
+					"street": "Industrieweg",
+					"number": 30,
+					"postcode": "2999EC",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "eva",
+				"displayName": "Eva Lammers",
+				"givenName": "Eva",
+				"prefix": "",
+				"familyName": "Lammers",
+				"email": "e.lammers@warmtebron.example",
+				"role": "business-contact",
+				"function": "Accountmanager installateurs",
+				"organisation": "warmtebron",
+				"address": {
+					"street": "Handelsweg",
+					"number": 101,
+					"postcode": "3311AA",
+					"city": "Dordrecht"
+				}
+			},
+			{
+				"key": "frank",
+				"displayName": "Frank Biemans",
+				"givenName": "Frank",
+				"prefix": "",
+				"familyName": "Biemans",
+				"email": "f.biemans@zonnehandeldelta.example",
+				"role": "business-contact",
+				"function": "Binnendienst",
+				"organisation": "zonnehandel",
+				"address": {
+					"street": "Zonneweg",
+					"number": 7,
+					"postcode": "3011ZZ",
+					"city": "Rotterdam"
+				}
+			}
+		],
+		"organisations": [
+			{
+				"key": "zuidwaard",
+				"name": "Zuidwaard Installatietechniek",
+				"officialName": "Zuidwaard Installatietechniek B.V.",
+				"identifier": "ZW-0001",
+				"kind": "Eigen bedrijf",
+				"legalForm": "Besloten vennootschap",
+				"contact": "marloes",
+				"email": "info@zuidwaard.example",
+				"website": "zuidwaard.example",
+				"phone": "+31 78 000 1200",
+				"address": {
+					"street": "Ambachtsweg",
+					"number": 8,
+					"postcode": "2999CK",
+					"city": "Zuiddrecht"
+				},
+				"employees": 10,
+				"activities": "Warmtepompen, zonnepanelen en onderhoud van installaties",
+				"iban": "NL00 DEMO 0000 0012 00",
+				"$comment": "The company of the set itself. No KVK number: the identifier and the IBAN are demo values that no register holds."
+			},
+			{
+				"key": "dewaard",
+				"name": "Woonstichting De Waard",
+				"officialName": "Stichting Woonstichting De Waard",
+				"identifier": "KL-1001",
+				"kind": "Woningcorporatie",
+				"legalForm": "Stichting",
+				"contact": "saskia",
+				"owner": "joost",
+				"relationSince": "{{date:-420}}",
+				"stage": "Klant",
+				"email": "info@dewaard.example",
+				"website": "dewaard.example",
+				"address": {
+					"street": "Havenkade",
+					"number": 2,
+					"postcode": "2999EA",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "parkzicht",
+				"name": "VvE Parkzicht",
+				"officialName": "Vereniging van Eigenaars Parkzicht",
+				"identifier": "KL-1002",
+				"kind": "Vereniging van eigenaars",
+				"legalForm": "Vereniging",
+				"contact": "rob",
+				"owner": "joost",
+				"relationSince": "{{date:-35}}",
+				"stage": "Offerte",
+				"email": "bestuur@vveparkzicht.example",
+				"website": "vveparkzicht.example",
+				"address": {
+					"street": "Parklaan",
+					"number": 40,
+					"postcode": "2999EB",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "garagevanrijn",
+				"name": "Garage Van Rijn",
+				"officialName": "Garage Van Rijn V.O.F.",
+				"identifier": "KL-1003",
+				"kind": "Bedrijf",
+				"legalForm": "Vennootschap onder firma",
+				"contact": "dennis",
+				"owner": "lotte",
+				"relationSince": "{{date:-900}}",
+				"stage": "Klant",
+				"email": "info@garagevanrijn.example",
+				"website": "garagevanrijn.example",
+				"address": {
+					"street": "Industrieweg",
+					"number": 30,
+					"postcode": "2999EC",
+					"city": "Zuiddrecht"
+				}
+			},
+			{
+				"key": "warmtebron",
+				"name": "Warmtebron Groothandel",
+				"officialName": "Warmtebron Groothandel B.V.",
+				"identifier": "LV-2001",
+				"kind": "Leverancier",
+				"legalForm": "Besloten vennootschap",
+				"contact": "eva",
+				"email": "orders@warmtebron.example",
+				"website": "warmtebron.example",
+				"address": {
+					"street": "Handelsweg",
+					"number": 101,
+					"postcode": "3311AA",
+					"city": "Dordrecht"
+				},
+				"supplies": "Warmtepompen, boilervaten en leidingwerk"
+			},
+			{
+				"key": "zonnehandel",
+				"name": "Zonnehandel Delta",
+				"officialName": "Zonnehandel Delta B.V.",
+				"identifier": "LV-2002",
+				"kind": "Leverancier",
+				"legalForm": "Besloten vennootschap",
+				"contact": "frank",
+				"email": "orders@zonnehandeldelta.example",
+				"website": "zonnehandeldelta.example",
+				"address": {
+					"street": "Zonneweg",
+					"number": 7,
+					"postcode": "3011ZZ",
+					"city": "Rotterdam"
+				},
+				"supplies": "Zonnepanelen, omvormers en montagesystemen"
+			}
+		],
+		"openregisterOrganisations": [
+			{
+				"key": "bedrijf",
+				"name": "Zuidwaard Installatietechniek",
+				"slug": "zuidwaard",
+				"description": "Het voorbeeldbedrijf van de business demo. Alles van deze organisatie is demo-inhoud.",
+				"members": [
+					"marloes",
+					"joost",
+					"lotte",
+					"ilse",
+					"kees",
+					"bram",
+					"youssef",
+					"niek",
+					"femke",
+					"ellen"
+				]
+			}
+		]
+	},
+	"objects": []
+}

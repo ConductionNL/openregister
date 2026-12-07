@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
+use OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 
 /**
@@ -27,7 +28,8 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
  *
  * The vocabulary is CLOSED by default and EXTENSIBLE by declaration: the
  * canonical verbs plus the actions the schema declares under
- * `x-openregister-action`. The gate is the feature rather than a rail bolted
+ * `x-openregister-action`, plus the verbs apps declare through the permission
+ * catalogue ({@see AppDeclaredVerbs}), asked only for a name outside the first two. The gate is the feature rather than a rail bolted
  * onto it: an open vocabulary lets a typo save cleanly as a permission that is
  * never granted and never errors.
  *
@@ -131,7 +133,9 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validateActionRules(AuthorizationEntry $entry): void {
-		if (in_array($entry->key, $this->validActions) === false) {
+		if (in_array($entry->key, $this->validActions) === false
+			&& in_array($entry->key, AppDeclaredVerbs::names(), true) === false
+		) {
 			$validList = implode(', ', $this->validActions);
 			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";
 			throw new InvalidAuthorizationRuleException(message: $msg);
@@ -367,6 +371,10 @@ final class AuthorizationRulesValidator {
 		$name    = (string)$operator->key;
 		$operand = $operator->value;
 		$this->assertSupportedOperator(operator: $name, where: $operator->context);
+		if ($name === '$memberOf') {
+			$this->validateMemberOfOperand(operand: $operand, where: $operator->context);
+			return;
+		}
 
 		if ($this->needsListOperand(operator: $name, operand: $operand) === false) {
 			return;
@@ -378,6 +386,36 @@ final class AuthorizationRulesValidator {
 			);
 		}
 	}//end validateMatchOperator()
+
+	/**
+	 * Refuse a `$memberOf` operand without the membership schema and the property whose values form the set.
+	 *
+	 * The other keys (`register`, `match`, `where`, `current`) are optional and read by MemberOfResolver,
+	 * which denies on anything malformed at evaluation time.
+	 *
+	 * @param mixed  $operand The operand.
+	 * @param string $where   Where it sits, for the refusal message.
+	 *
+	 * @throws InvalidAuthorizationRuleException If the operand is no object naming a schema and a property
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function validateMemberOfOperand(mixed $operand, string $where): void {
+		$valid = is_array($operand) === true && array_is_list($operand) === false;
+		foreach (['schema', 'property'] as $key) {
+			if ($valid === true && (is_string($operand[$key] ?? null) === false || trim($operand[$key]) === '')) {
+				$valid = false;
+			}
+		}
+
+		if ($valid === false) {
+			throw new InvalidAuthorizationRuleException(
+				message: "Authorization match for {$where} needs an object naming 'schema' and 'property' as the '\$memberOf' operand"
+			);
+		}
+	}//end validateMemberOfOperand()
 
 	/**
 	 * Refuse an operator outside Schema::MATCH_OPERATORS.

@@ -25,6 +25,7 @@
  */
 
 import { defineAsyncComponent } from 'vue'
+import { loadDashboardView } from './views/dashboard/dashboardPreload.js'
 
 /**
  * Wrap a Vue component (or async-component loader) into the v2 registry shape
@@ -55,9 +56,11 @@ function page(component) {
 }
 
 export default {
-	Dashboard: page(() => import('./views/dashboard/DashboardIndex.vue')),
+	// The view and its library widget chunks (the tasks inbox) load together.
+	Dashboard: page(loadDashboardView),
 	RegistersIndex: page(() => import('./views/register/RegistersIndex.vue')),
 	RegisterDetail: page(() => import('./views/register/RegisterDetail.vue')),
+	RegisterApi: page(() => import('./views/register/RegisterApi.vue')),
 	SchemasIndex: page(() => import('./views/schema/SchemasIndex.vue')),
 	SchemaDetails: page(() => import('./views/schema/SchemaDetails.vue')),
 	SourcesIndex: page(() => import('./views/source/SourcesIndex.vue')),
@@ -86,6 +89,7 @@ export default {
 	AuditTrailIndex: page(() => import('./views/logs/AuditTrailIndex.vue')),
 	SearchTrailIndex: page(() => import('./views/logs/SearchTrailIndex.vue')),
 	WebhooksIndex: page(() => import('./views/webhooks/WebhooksIndex.vue')),
+	ConsumersIndex: page(() => import('./views/consumers/ConsumersIndex.vue')),
 	FlowDetailSidebar: page(() => import('./views/flows/FlowDetailSidebar.vue')),
 	WebhookLogsIndex: page(() => import('./views/webhooks/WebhookLogsIndex.vue')),
 	AgentsIndex: page(() => import('./views/agents/AgentsIndex.vue')),

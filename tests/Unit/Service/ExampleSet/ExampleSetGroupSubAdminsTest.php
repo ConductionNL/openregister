@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
@@ -104,6 +106,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
  * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  */
 class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 
@@ -132,19 +136,19 @@ class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 	public function testASubAdminIsMadeKeptAndTakenAway(): void {
 		$this->handlers(subAdmins: ['sanne']);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['cases-handlers / sanne.devries' => 'created'], actual: $report['subAdmins']);
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->accounts->subAdmins['cases-handlers']);
-		$this->assertSame(expected: ['esra.demir'], actual: $this->accounts->groups['cases-handlers'], message: 'a sub-admin is not made a member');
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['cases-handlers / sanne.devries' => 'created'], $report['subAdmins']);
+		$this->assertSame(['sanne.devries'], $this->accounts->subAdmins['cases-handlers']);
+		$this->assertSame(['esra.demir'], $this->accounts->groups['cases-handlers'], 'a sub-admin is not made a member');
 
-		$again = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
-		$this->assertSame(expected: ['cases-handlers / sanne.devries' => 'kept'], actual: $again['subAdmins']);
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->accounts->subAdmins['cases-handlers']);
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->assertSame(['cases-handlers / sanne.devries' => 'kept'], $again['subAdmins']);
+		$this->assertSame(['sanne.devries'], $this->accounts->subAdmins['cases-handlers']);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->accounts->subAdmins['cases-handlers']);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->accounts->subAdmins['cases-handlers']);
 	}//end testASubAdminIsMadeKeptAndTakenAway()
 
 	/**
@@ -157,10 +161,31 @@ class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 	public function testAnUnknownSubAdminRefusesTheSet(): void {
 		$this->handlers(subAdmins: ['nobody']);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertContains(needle: 'group "cases-handlers": sub-admin "nobody" is not a cast person with an account', haystack: $report['refusals']);
-		$this->assertSame(expected: 0, actual: $this->accounts->userCreates);
-		$this->assertSame(expected: [], actual: $this->accounts->subAdmins);
+		$this->assertContains('group "cases-handlers": sub-admin "nobody" is not a cast person with an account', $report['refusals']);
+		$this->assertSame(0, $this->accounts->userCreates);
+		$this->assertSame([], $this->accounts->subAdmins);
 	}//end testAnUnknownSubAdminRefusesTheSet()
+
+	/**
+	 * A membership or sub-admin the directory refuses is dropped with its reason, and nothing is added.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	public function testARefusedMembershipAndSubAdminAreDroppedWithTheirReason(): void {
+		$this->handlers(subAdmins: ['sanne']);
+		$this->accounts->refuseAdds = true;
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertContains('membership cases-handlers / esra.demir: the group or the account is not there', $report['dropped']);
+		$this->assertContains('sub-admin cases-handlers / sanne.devries: the group or the account is not there', $report['dropped']);
+		$this->assertSame([], ($this->accounts->groups['cases-handlers'] ?? []));
+		$this->assertSame([], ($this->accounts->subAdmins['cases-handlers'] ?? []));
+		$this->assertNotSame('created', $report['memberships']['cases-handlers / esra.demir']);
+		$this->assertNotSame('created', $report['subAdmins']['cases-handlers / sanne.devries']);
+	}//end testARefusedMembershipAndSubAdminAreDroppedWithTheirReason()
 }//end class

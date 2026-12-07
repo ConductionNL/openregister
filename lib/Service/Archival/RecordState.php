@@ -4,7 +4,7 @@
  * The Archiefwet record lifecycle, in one vocabulary.
  *
  * 🔴 THIS EXISTS BECAUSE `archiefstatus` MEANT TWO DIFFERENT THINGS UNDER ONE
- * NAME. Recorded as gap A4 in openspec/changes/archival-conformance:
+ * NAME. Recorded as gap A4 in openspec/changes/archive/2026-11-30-archival-conformance:
  *
  *   - {@see \OCA\OpenRegister\Service\RetentionService} wrote
  *     `retention.archiefstatus` from `nog_te_archiveren` / `gearchiveerd` /
@@ -92,12 +92,8 @@ final class RecordState implements RecordStateInterface {
 	 */
 	public const SEMI_STATIC_ALIASES = ['semi_static', 'semi_statisch', 'gearchiveerd'];
 
-	/**
-	 * Every spelling that means TRANSFERRED.
-	 *
-	 * @var string[]
-	 */
-	public const TRANSFERRED_ALIASES = ['transferred', 'overgebracht'];
+	// TRANSFERRED_ALIASES is inherited from TransferredRecordStatesInterface
+	// (through RecordStateInterface): the delete path in Core reads it there.
 
 	/**
 	 * Every spelling that means DESTROYED.

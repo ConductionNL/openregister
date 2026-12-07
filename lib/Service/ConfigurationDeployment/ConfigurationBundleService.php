@@ -41,7 +41,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -98,7 +98,7 @@ class ConfigurationBundleService {
 	 *
 	 * @throws DeploymentRefusedException When a name is empty or the subject follows another bundle.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function bind(
 		string $bundle,
@@ -156,7 +156,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return boolean True when a binding was removed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function unbind(string $subject): bool {
 		$binding = $this->bindings->findBySubject(subject: $subject);
@@ -177,7 +177,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return string|null The bundle name, or null.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function bundleFor(string $subject): ?string {
 		return $this->bindings->findBySubject(subject: $subject)?->getBundle();
@@ -191,7 +191,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return array<string, mixed> The bundle's values.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function valuesOf(string $bundle): array {
 		$rows = $this->values->findAtLayer(layer: ConfigurationLayer::BUNDLE, layerRef: $bundle);
@@ -216,7 +216,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return array<int, array<string, mixed>> One entry per bound subject.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function bindingsOf(string $bundle): array {
 		$carried = array_keys($this->valuesOf(bundle: $bundle));
@@ -248,7 +248,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return array<int, array<string, mixed>> The bundles, by name.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function listBundles(): array {
 		$names = [];
@@ -300,7 +300,7 @@ class ConfigurationBundleService {
 	 *
 	 * @throws DeploymentRefusedException When the copy is empty, unaddressed or onto itself.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function copyMatrix(
 		string $setUuid,
@@ -352,7 +352,7 @@ class ConfigurationBundleService {
 	 *
 	 * @throws DeploymentRefusedException When the copy is unaddressed or onto itself.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function requireCopyable(string $prefix, string $fromRef, string $toRef, string $layer): void {
 		$refusal = $this->copyRefusal(prefix: $prefix, fromRef: $fromRef, toRef: $toRef, layer: $layer);
@@ -383,7 +383,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return string|null The reason, or null when the copy is addressable.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function copyRefusal(string $prefix, string $fromRef, string $toRef, string $layer): ?string {
 		if (ConfigurationLayer::isKnown($layer) === false) {
@@ -421,7 +421,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return array<int, string> The overridden keys.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function overridesOf(string $subject, array $carried): array {
 		if ($carried === []) {
@@ -442,7 +442,7 @@ class ConfigurationBundleService {
 	 *
 	 * @return string|null The actor.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function actor(): ?string {
 		return $this->session->getUser()?->getUID();

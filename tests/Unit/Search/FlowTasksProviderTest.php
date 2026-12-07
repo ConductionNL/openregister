@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
  * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 class FlowTasksProviderTest extends TestCase {
 
@@ -252,4 +252,10 @@ class FlowTasksProviderTest extends TestCase {
 			array_map(static fn ($e): string => $e->jsonSerialize()['resourceUrl'], $entries)
 		);
 	}//end testTheTaskPageIsTheFallbackLink()
+
+	public function testTheProviderIsTranslatedTasksRightAfterTheObjects(): void {
+		$provider = $this->provider([], 0);
+		$this->assertSame('Tasks', $provider->getName());
+		$this->assertSame(11, $provider->getOrder('files.view.index', []));
+	}//end testTheProviderIsTranslatedTasksRightAfterTheObjects()
 }//end class

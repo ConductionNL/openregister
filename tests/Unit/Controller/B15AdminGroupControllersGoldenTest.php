@@ -15,6 +15,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -83,10 +84,10 @@ final class B15AdminGroupControllersGoldenTest extends TestCase {
 	 * @param int $member The status a signed-in non-administrator gets.
 	 * @param int $anonymous The status an anonymous caller gets.
 	 *
-	 * @dataProvider caseProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('caseProvider')]
 	public function testCallersGetThePinnedStatus(
 		string $factory,
 		string $action,
@@ -183,7 +184,6 @@ final class B15AdminGroupControllersGoldenTest extends TestCase {
 			$groupManager = $this->createMock(IGroupManager::class);
 			$groupManager->method('isAdmin')->willReturn($admin);
 			$controller = IntegrationsControllerFactory::create(
-				'openregister',
 				$this->createMock(IRequest::class),
 				$registry,
 				$userSession,

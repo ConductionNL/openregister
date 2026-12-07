@@ -64,7 +64,7 @@ describe('ApiTokenConfiguration loading and saving', () => {
 		axios.get.mockResolvedValue({ data: { github_token: 'gh', gitlab_token: 'gl', gitlab_url: 'https://git.test' } })
 		const state = tokens()
 		await state.loadTokens()
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/api-tokens')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/api-tokens')
 		expect([state.githubToken, state.gitlabToken, state.gitlabUrl]).toEqual(['gh', 'gl', 'https://git.test'])
 		expect([state.originalGithubToken, state.originalGitlabToken, state.originalGitlabUrl]).toEqual(['gh', 'gl', 'https://git.test'])
 		expect(state.loading).toBe(false)
@@ -91,7 +91,7 @@ describe('ApiTokenConfiguration loading and saving', () => {
 		axios.post.mockResolvedValue({})
 		const state = tokens({ [field]: 'new' })
 		await state[method]()
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/api-tokens', { [key]: 'new' })
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/api-tokens', { [key]: 'new' })
 		expect(state[original]).toBe('new')
 		expect(showSuccess).toHaveBeenCalledWith(message)
 		expect(state.saving).toBe(false)
@@ -135,7 +135,7 @@ describe('ApiTokenConfiguration token tests', () => {
 		axios.post.mockResolvedValue({ data: { message: 'ok', username: 'octo', scopes: ['repo'] } })
 		const state = tokens({ githubToken: 'gh' })
 		await state.testGitHubToken()
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/api-tokens/test/github', { token: 'gh' })
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/api-tokens/test/github', { token: 'gh' })
 		expect(state.githubTestResult).toEqual({ success: true, message: 'ok', username: 'octo', scopes: ['repo'] })
 		expect(showSuccess).toHaveBeenCalledWith('this.t:GitHub token is valid! Username: {username}{"username":"octo"}')
 		expect(state.testingGithub).toBe(false)
@@ -145,7 +145,7 @@ describe('ApiTokenConfiguration token tests', () => {
 		axios.post.mockResolvedValue({ data: { message: 'ok', username: 'tan', instance: 'git.test' } })
 		const state = tokens({ gitlabToken: 'gl', gitlabUrl: 'https://git.test' })
 		await state.testGitLabToken()
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/api-tokens/test/gitlab', { token: 'gl', url: 'https://git.test' })
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/api-tokens/test/gitlab', { token: 'gl', url: 'https://git.test' })
 		expect(state.gitlabTestResult).toEqual({ success: true, message: 'ok', username: 'tan', instance: 'git.test' })
 		expect(state.testingGitlab).toBe(false)
 	})
@@ -153,7 +153,7 @@ describe('ApiTokenConfiguration token tests', () => {
 	it.each([
 		[{ response: { data: { message: 'Bad credentials' } }, message: 'ignored' }, 'Bad credentials'],
 		[{ message: 'Network Error' }, 'Network Error'],
-		[{}, 'Unknown error'],
+		[{}, 't:Unknown error'],
 	])('reports a failing test with the most specific message from %j', async (error, message) => {
 		axios.post.mockRejectedValue(error)
 		const state = tokens()
@@ -178,7 +178,7 @@ describe('ApiTokenConfiguration token tests', () => {
 		await gitlab.clear()
 		expect(axios.post).toHaveBeenLastCalledWith(expect.any(String), { gitlab_token: '' })
 		await github.test()
-		expect(axios.post).toHaveBeenLastCalledWith('/gen/apps/openregister/api/settings/api-tokens/test/github', { token: 'gh' })
+		expect(axios.post).toHaveBeenLastCalledWith('/gen/apps/openregister/api/v1/settings/api-tokens/test/github', { token: 'gh' })
 	})
 })
 
@@ -236,9 +236,9 @@ describe('CacheManagement', () => {
 	})
 
 	it('selects the stored warm-up interval, or every hour for an unknown one', () => {
-		expect(cache({ warmupInterval: 900 }).selectedWarmupOption).toEqual({ label: 'Every 15 minutes', value: 900 })
-		expect(cache({ warmupInterval: 0 }).selectedWarmupOption).toEqual({ label: 'Disabled', value: 0 })
-		expect(cache({ warmupInterval: 7 }).selectedWarmupOption).toEqual({ label: 'Every hour', value: 3600 })
+		expect(cache({ warmupInterval: 900 }).selectedWarmupOption).toEqual({ label: 't:Every 15 minutes', value: 900 })
+		expect(cache({ warmupInterval: 0 }).selectedWarmupOption).toEqual({ label: 't:Disabled', value: 0 })
+		expect(cache({ warmupInterval: 7 }).selectedWarmupOption).toEqual({ label: 't:Every hour', value: 3600 })
 	})
 
 	it('saves a chosen warm-up interval, and ignores a cleared choice', () => {

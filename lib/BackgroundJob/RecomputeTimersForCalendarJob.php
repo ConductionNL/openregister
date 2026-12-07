@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Recomputes every open timer measured against one changed calendar.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecomputeJobInterface {
 
@@ -104,7 +104,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	protected function run($argument): void {
 		$arguments = [];
@@ -125,7 +125,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 				slug: $slug,
 				version: $version,
 				timers: $this->candidates(slug: $slug),
-				supersede: function (FlowTimer $timer): void {
+				supersede: function (FlowTimer $timer, string $reason): void {
 					// The EXISTING supersession path, reused whole: it writes
 					// the history and re-inherits the rungs that have already
 					// fired, so a calendar change lands in the ledger looking
@@ -134,7 +134,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 					// what moved is the calendar under it.
 					$this->service->supersede(
 						move: new TimerAnchorMove(uuid: (string)$timer->getUuid(), anchorEventAt: ($timer->getAnchorAt() ?? $timer->getRunningSince())),
-						change: new TimerChange(reason: CalendarRecomputeInterface::REASON, actor: CalendarRecomputeInterface::ACTOR)
+						change: new TimerChange(reason: $reason, actor: CalendarRecomputeInterface::ACTOR)
 					);
 				}
 			));

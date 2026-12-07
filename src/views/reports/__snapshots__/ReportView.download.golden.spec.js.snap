@@ -19,7 +19,7 @@ exports[`ReportView.downloadAs saves the render under an unquoted server file na
   ],
   "request": [
     [
-      "/gen/apps/openregister/api/reports/r%201/render",
+      "/gen/apps/openregister/api/v1/reports/r%201/render",
       null,
       {
         "params": {
@@ -51,7 +51,7 @@ exports[`ReportView.downloadAs saves the render under the dashboard title 1`] = 
   ],
   "request": [
     [
-      "/gen/apps/openregister/api/reports/r%201/render",
+      "/gen/apps/openregister/api/v1/reports/r%201/render",
       null,
       {
         "params": {
@@ -83,7 +83,7 @@ exports[`ReportView.downloadAs saves the render under the default name 1`] = `
   ],
   "request": [
     [
-      "/gen/apps/openregister/api/reports/r%201/render",
+      "/gen/apps/openregister/api/v1/reports/r%201/render",
       null,
       {
         "params": {
@@ -115,7 +115,7 @@ exports[`ReportView.downloadAs saves the render under the server file name 1`] =
   ],
   "request": [
     [
-      "/gen/apps/openregister/api/reports/r%201/render",
+      "/gen/apps/openregister/api/v1/reports/r%201/render",
       null,
       {
         "params": {

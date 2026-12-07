@@ -55,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Capability\ToolReachLevels;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -97,6 +98,15 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * marker) in `search` results to keep token cost sane.
 	 */
 	private const TRUNCATE_LENGTH = 500;
+
+	/**
+	 * What a derived read renders beyond the stored row: the schema's virtual
+	 * (`materialise: false`) calculations, as `_extend=calculations` gives on REST.
+	 * Without it an agent never sees a declared value such as a lead's staleness.
+	 *
+	 * @var list<string>
+	 */
+	private const READ_EXTEND = ['calculations'];
 
 	/**
 	 * The `id` input property of the verbs that address one object.
@@ -223,7 +233,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 *
 	 * @return list<array{id: string, name: string, description: string, inputSchema: array,
 	 *         outputSchema?: array, readOnlyHint?: bool, destructiveHint?: bool,
-	 *         idempotentHint?: bool, scope?: string}>
+	 *         idempotentHint?: bool, scope?: string, reach?: string}>
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-001 — SchemaDerivedToolProvider emits declarative CRUD tools)
@@ -504,6 +514,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'limit' => $window->pageSize,
 			'offset' => $window->offset(),
 			'filters' => $filters,
+			'extend' => self::READ_EXTEND,
 		];
 	}//end windowConfig()
 
@@ -627,7 +638,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		$object = WriteCause::asLookup(fn () => $this->objectService->find(
 			id: $arguments['id'],
-			options: new ObjectFindOptions(register: $register, schema: $schema)
+			options: new ObjectFindOptions(register: $register, schema: $schema, extend: self::READ_EXTEND)
 		));
 
 		return $object->jsonSerialize();
@@ -657,13 +668,20 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	}//end create()
 
 	/**
-	 * Update verb: write an existing object through `ObjectService` (RBAC intact).
+	 * Update verb: merge the given properties into an existing object through `ObjectService` (RBAC intact).
 	 *
-	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the object payload.
+	 * The tool's inputSchema requires only `id`, so a call names just the
+	 * properties it changes. They are merged over the stored object, as the
+	 * REST PATCH route does; writing the arguments alone would replace the
+	 * object and fail on every required property the call left out.
+	 *
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the properties to change.
 	 *
 	 * @return array<string, mixed> Serialized updated object.
 	 *
 	 * @throws InvalidArgumentException If `id` is missing.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-req-derived-005-writes-go-through-objectservice-with-rbac-intact
 	 */
 	private function update(DerivedToolCall $call): array {
 		$schema = $call->schema;
@@ -676,8 +694,13 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		$data = $arguments;
 		unset($data['id']);
 
+		$existing = $this->objectService->findSilent(
+			id: (string)$id,
+			options: new ObjectFindOptions(register: $register, schema: $schema)
+		);
+
 		$object = $this->objectService->saveObject(
-			object: $data,
+			object: array_merge(($existing->getObject() ?? []), $data),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
 		);
 
@@ -741,7 +764,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array{id: string, name: string, description: string, inputSchema: array,
 	 *         app: string, subject: string, action: string,
 	 *         outputSchema?: array, readOnlyHint?: bool, destructiveHint?: bool,
-	 *         idempotentHint?: bool, scope?: string}
+	 *         idempotentHint?: bool, scope?: string, reach?: string}
 	 */
 	private function buildDescriptor(DerivedToolDefinition $tool): array {
 		$slug = $tool->slug;
@@ -791,6 +814,14 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		// (REQ-DERIVED-005), and nothing in this class reads `scope` back.
 		if (isset($verbConfig['scope']) === true) {
 			$descriptor['scope'] = $verbConfig['scope'];
+		}
+
+		// The verb's declared `reach` (validated against ToolReachLevels::ORDER
+		// at save time), carried under the key ToolReachResolver reads, so a
+		// declared reach replaces the one inferred from the verb. Omitted when
+		// not declared, like `scope`: advisory, never an invoke-time gate.
+		if (isset($verbConfig[ToolReachLevels::REACH_KEY]) === true) {
+			$descriptor[ToolReachLevels::REACH_KEY] = $verbConfig[ToolReachLevels::REACH_KEY];
 		}
 
 		return $descriptor;
@@ -1228,6 +1259,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @param array<string, mixed> $result The verb's return value.
 	 *
 	 * @return array<string, mixed> The result summary.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ToolInvocationDigest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resultSummary(string $verb, array $result): array {
 		if ($verb === 'search') {

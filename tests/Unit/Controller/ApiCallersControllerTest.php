@@ -68,7 +68,7 @@ class ApiCallersControllerTest extends TestCase {
 	 *
 	 * @return array{0: ApiCallersController, 1: ApiCallRecordMapper&MockObject} The controller and its mapper.
 	 */
-	private function build(bool $isAdmin = true, array $params = [], array $rows = []): array {
+	private function build(bool $isAdmin = true, array $params = [], array $rows = [], bool $adminCheckFails = false): array {
 		$mapper = $this->createMock(ApiCallRecordMapper::class);
 		$mapper->method('findInPeriod')->willReturn($rows);
 
@@ -88,7 +88,11 @@ class ApiCallersControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn($isAdmin);
+		if ($adminCheckFails === true) {
+			$groups->method('isAdmin')->willThrowException(new \RuntimeException('group backend down'));
+		} else {
+			$groups->method('isAdmin')->willReturn($isAdmin);
+		}
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -148,7 +152,7 @@ class ApiCallersControllerTest extends TestCase {
 		$row = $controller->index()->getData()['callers'][0];
 
 		$this->assertSame(
-			['id', 'principal', 'route', 'method', 'version', 'calls', 'firstSeen', 'lastSeen'],
+			['id', 'principal', 'route', 'method', 'version', 'client', 'calls', 'firstSeen', 'lastSeen'],
 			array_keys($row)
 		);
 	}//end testTheRecordCarriesNoBody()
@@ -248,4 +252,13 @@ class ApiCallersControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->writeDeclaration()->getStatus());
 	}//end testAMissingVersionsListIsABadRequest()
+
+	public function testAnAdministratorCheckThatFailsRefusesRatherThanAdmits(): void {
+		[$controller, $mapper] = $this->build(adminCheckFails: true);
+		$mapper->expects($this->never())->method('findInPeriod');
+
+		$this->assertSame(403, $controller->readDeclaration()->getStatus());
+		$this->assertSame(403, $controller->index()->getStatus());
+		$this->assertNull($this->stored);
+	}//end testAnAdministratorCheckThatFailsRefusesRatherThanAdmits()
 }//end class

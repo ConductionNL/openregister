@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\RemoteRecipientDenialInterface;
 use OCP\IUser;
 
 /**
@@ -31,7 +32,7 @@ use OCP\IUser;
  *
  * Callers that need only this role depend on it, not on the whole handler.
  */
-interface PermissionExplanationInterface {
+interface PermissionExplanationInterface extends RemoteRecipientDenialInterface {
 
 	/**
 	 * The deny rule that is allowed to change this answer, or null.
@@ -170,7 +171,7 @@ interface PermissionExplanationInterface {
 	 *
 	 * @return array{values: list<string>, scopes: array<string, mixed>} The user's own values and the compiled scopes by action.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function previewDepartmentMatrix(Schema $schema, IUser $user): array;
 }//end interface

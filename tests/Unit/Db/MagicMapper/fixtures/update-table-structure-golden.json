@@ -5,10 +5,11 @@
             "columnsDeRequired": [],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "nothing / postgres": {
@@ -17,10 +18,11 @@
             "columnsDeRequired": [],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "all new / mysql": {
@@ -38,9 +40,9 @@
             "debug [MagicMapper] Adding new column to schema table {\"tableName\":\"openregister_table_1_2\",\"propertyName\":\"lastName\",\"columnName\":\"last_name\",\"columnType\":\"string\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` ADD COLUMN `last_name` VARCHAR(255) []",
             "debug [MagicMapper] Adding new column to schema table {\"tableName\":\"openregister_table_1_2\",\"propertyName\":\"rules\",\"columnName\":\"rules\",\"columnType\":\"json_ordered\"}",
-            "sql ALTER TABLE `oc_openregister_table_1_2` ADD COLUMN `rules` JSON []",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ADD COLUMN `rules` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin CHECK (json_valid(`rules`)) []",
             "debug [MagicMapper] Adding new column to schema table {\"tableName\":\"openregister_table_1_2\",\"propertyName\":\"plain\",\"columnName\":\"plain\",\"columnType\":\"json_ordered\"}",
-            "sql ALTER TABLE `oc_openregister_table_1_2` ADD COLUMN `plain` JSON []",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ADD COLUMN `plain` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin CHECK (json_valid(`plain`)) []",
             "debug [MagicMapper] Adding new column to schema table {\"tableName\":\"openregister_table_1_2\",\"propertyName\":\"amount\",\"columnName\":\"amount\",\"columnType\":\"decimal\"}",
             "debug [MagicMapper] Adding required column as NULLABLE on existing table (no default to backfill rows) {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` ADD COLUMN `amount` DECIMAL(20,4) []",
@@ -101,10 +103,11 @@
             "columnsDeRequired": [],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "in sync / postgres": {
@@ -113,10 +116,11 @@
             "columnsDeRequired": [],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "mixed / mysql": {
@@ -183,6 +187,11 @@
                 "lastName"
             ],
             "columnsRetyped": [
+                "plain",
+                "amount"
+            ],
+            "columnsDefaulted": [
+                "count",
                 "amount"
             ]
         },
@@ -214,8 +223,14 @@
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY COLUMN `lastName` varchar NULL []",
             "debug [MagicMapper] Making obsolete column nullable {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"legacy\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY COLUMN `legacy` text NULL []",
+            "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY `plain` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL CHECK (json_valid(`plain`)) []",
+            "debug [MagicMapper] Migrated object-typed column from JSON to checked text for key-order preservation {\"columnName\":\"plain\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY `amount` DECIMAL(20,4) NOT NULL DEFAULT 0.00 []",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"amount\"]}"
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"count\",\"default\":0}",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ALTER COLUMN `count` SET DEFAULT 0 []",
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\",\"default\":null}",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ALTER COLUMN `amount` DROP DEFAULT []",
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"plain\",\"amount\"],\"columnsDefaulted\":[\"count\",\"amount\"]}"
         ]
     },
     "mixed, statements succeed / postgres": {
@@ -243,6 +258,10 @@
             ],
             "columnsRetyped": [
                 "rules",
+                "amount"
+            ],
+            "columnsDefaulted": [
+                "count",
                 "amount"
             ]
         },
@@ -277,7 +296,11 @@
             "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"rules\" TYPE JSON USING \"rules\"::text::json []",
             "debug [MagicMapper] Migrated object-typed column from JSONB to JSON for key-order preservation {\"columnName\":\"rules\"}",
             "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"amount\" TYPE DECIMAL(20,4) []",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"rules\",\"amount\"]}"
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"count\",\"default\":0}",
+            "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"count\" SET DEFAULT 0 []",
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\",\"default\":null}",
+            "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"amount\" DROP DEFAULT []",
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"rules\",\"amount\"],\"columnsDefaulted\":[\"count\",\"amount\"]}"
         ]
     },
     "failing existing column / mysql": {
@@ -304,6 +327,11 @@
                 "lastName"
             ],
             "columnsRetyped": [
+                "plain",
+                "amount"
+            ],
+            "columnsDefaulted": [
+                "count",
                 "amount"
             ]
         },
@@ -338,8 +366,14 @@
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY COLUMN `lastName` varchar NULL []",
             "debug [MagicMapper] Making obsolete column nullable {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"legacy\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY COLUMN `legacy` text NULL []",
+            "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY `plain` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL CHECK (json_valid(`plain`)) []",
+            "debug [MagicMapper] Migrated object-typed column from JSON to checked text for key-order preservation {\"columnName\":\"plain\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY `amount` DECIMAL(20,4) NOT NULL DEFAULT 0.00 []",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"amount\"]}"
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"count\",\"default\":0}",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ALTER COLUMN `count` SET DEFAULT 0 []",
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\",\"default\":null}",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ALTER COLUMN `amount` DROP DEFAULT []",
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"plain\",\"amount\"],\"columnsDefaulted\":[\"count\",\"amount\"]}"
         ]
     },
     "failing existing column / postgres": {
@@ -367,6 +401,10 @@
             ],
             "columnsRetyped": [
                 "rules",
+                "amount"
+            ],
+            "columnsDefaulted": [
+                "count",
                 "amount"
             ]
         },
@@ -404,7 +442,11 @@
             "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"rules\" TYPE JSON USING \"rules\"::text::json []",
             "debug [MagicMapper] Migrated object-typed column from JSONB to JSON for key-order preservation {\"columnName\":\"rules\"}",
             "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"amount\" TYPE DECIMAL(20,4) []",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"rules\",\"amount\"]}"
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"count\",\"default\":0}",
+            "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"count\" SET DEFAULT 0 []",
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\",\"default\":null}",
+            "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"amount\" DROP DEFAULT []",
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[\"last_name\",\"new_col\",\"new_req\",\"new_req2\",\"new_bool\",\"new_text\"],\"columnsDeRequired\":[\"title\",\"lastName (obsolete)\",\"legacy (obsolete)\"],\"columnsReRequired\":[\"count\",\"flag\"],\"columnsDropped\":[\"firstName\",\"lastName\"],\"columnsRetyped\":[\"rules\",\"amount\"],\"columnsDefaulted\":[\"count\",\"amount\"]}"
         ]
     },
     "obsolete only / mysql": {
@@ -418,7 +460,8 @@
             ],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
             "debug [MagicMapper] Making obsolete column nullable {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"title\"}",
@@ -432,7 +475,7 @@
             "debug [MagicMapper] Making obsolete column nullable {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"boom\"}",
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY COLUMN `boom` varchar NULL []",
             "warning [MagicMapper] Failed to make obsolete column nullable {\"columnName\":\"boom\",\"error\":\"statement failed\"}",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[\"title (obsolete)\",\"lastName (obsolete)\",\"legacy (obsolete)\",\"amount (obsolete)\"],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[\"title (obsolete)\",\"lastName (obsolete)\",\"legacy (obsolete)\",\"amount (obsolete)\"],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "obsolete only / postgres": {
@@ -446,7 +489,8 @@
             ],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
             "debug [MagicMapper] Making obsolete column nullable {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"title\"}",
@@ -460,7 +504,7 @@
             "debug [MagicMapper] Making obsolete column nullable {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"boom\"}",
             "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"boom\" DROP NOT NULL []",
             "warning [MagicMapper] Failed to make obsolete column nullable {\"columnName\":\"boom\",\"error\":\"statement failed\"}",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[\"title (obsolete)\",\"lastName (obsolete)\",\"legacy (obsolete)\",\"amount (obsolete)\"],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[\"title (obsolete)\",\"lastName (obsolete)\",\"legacy (obsolete)\",\"amount (obsolete)\"],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "decimal only / mysql": {
@@ -471,11 +515,16 @@
             "columnsDropped": [],
             "columnsRetyped": [
                 "amount"
+            ],
+            "columnsDefaulted": [
+                "amount"
             ]
         },
         "trace": [
             "sql ALTER TABLE `oc_openregister_table_1_2` MODIFY `amount` DECIMAL(20,4) NOT NULL DEFAULT 0.00 []",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[\"amount\"]}"
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\",\"default\":null}",
+            "sql ALTER TABLE `oc_openregister_table_1_2` ALTER COLUMN `amount` DROP DEFAULT []",
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[\"amount\"],\"columnsDefaulted\":[\"amount\"]}"
         ]
     },
     "decimal only / postgres": {
@@ -486,11 +535,16 @@
             "columnsDropped": [],
             "columnsRetyped": [
                 "amount"
+            ],
+            "columnsDefaulted": [
+                "amount"
             ]
         },
         "trace": [
             "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"amount\" TYPE DECIMAL(20,4) []",
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[\"amount\"]}"
+            "debug [MagicMapper] Changing column default to follow its schema {\"tableName\":\"openregister_table_1_2\",\"columnName\":\"amount\",\"default\":null}",
+            "sql ALTER TABLE \"oc_openregister_table_1_2\" ALTER COLUMN \"amount\" DROP DEFAULT []",
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[\"amount\"],\"columnsDefaulted\":[\"amount\"]}"
         ]
     }
 }

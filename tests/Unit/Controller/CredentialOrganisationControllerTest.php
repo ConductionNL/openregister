@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\OpenRegister\Db\Organisation
  *
- * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
  */
 class CredentialOrganisationControllerTest extends TestCase {
 

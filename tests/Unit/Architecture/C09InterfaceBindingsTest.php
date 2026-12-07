@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
@@ -62,10 +64,10 @@ final class C09InterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		DoriathCredentialStore::class => [DoriathCredentialKeys::class, ContractBindings::class],
-		FileVectorizationStrategy::class => [FileVectorizationStrategyInterface::class, ContractBindings::class],
-		FlowRunSubjects::class => [FlowRunSubjectsInterface::class, ContractBindings::class],
+		FileVectorizationStrategy::class => [FileVectorizationStrategyInterface::class, CoreServiceBindings::class],
+		FlowRunSubjects::class => [FlowRunSubjectsInterface::class, ProcessesServiceBindings::class],
 		MovedJobState::class => [MovedJobStateInterface::class, ContractBindings::class],
-		ObjectVectorizationStrategy::class => [ObjectVectorizationStrategyInterface::class, ContractBindings::class],
+		ObjectVectorizationStrategy::class => [ObjectVectorizationStrategyInterface::class, CoreServiceBindings::class],
 		OdtWriter::class => [OdtWriterInterface::class, ContractBindings::class],
 	];
 
@@ -75,10 +77,10 @@ final class C09InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMovedConstantsKeepTheirValues(): void {
-		$this->assertSame(expected: 'doriath_application_id', actual: DoriathCredentialStore::APP_CONFIG_APPLICATION_ID);
-		$this->assertSame(expected: 'doriath_public_key_pem', actual: DoriathCredentialStore::APP_CONFIG_PUBLIC_KEY_PEM);
-		$this->assertSame(expected: 'openregister/doriath/private-key', actual: DoriathCredentialStore::PRIVATE_KEY_ID);
-		$this->assertSame(expected: 'trigger', actual: FlowRunSubjects::ROLE_TRIGGER);
+		$this->assertSame('doriath_application_id', DoriathCredentialStore::APP_CONFIG_APPLICATION_ID);
+		$this->assertSame('doriath_public_key_pem', DoriathCredentialStore::APP_CONFIG_PUBLIC_KEY_PEM);
+		$this->assertSame('openregister/doriath/private-key', DoriathCredentialStore::PRIVATE_KEY_ID);
+		$this->assertSame('trigger', FlowRunSubjects::ROLE_TRIGGER);
 	}//end testMovedConstantsKeepTheirValues()
 
 	/**
@@ -87,8 +89,8 @@ final class C09InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testStrategyInterfacesAreStrategies(): void {
-		$this->assertContains(needle: VectorizationStrategyInterface::class, haystack: class_implements(FileVectorizationStrategyInterface::class));
-		$this->assertContains(needle: VectorizationStrategyInterface::class, haystack: class_implements(ObjectVectorizationStrategyInterface::class));
+		$this->assertContains(VectorizationStrategyInterface::class, class_implements(FileVectorizationStrategyInterface::class));
+		$this->assertContains(VectorizationStrategyInterface::class, class_implements(ObjectVectorizationStrategyInterface::class));
 	}//end testStrategyInterfacesAreStrategies()
 
 	/**
@@ -115,9 +117,9 @@ final class C09InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -131,8 +133,8 @@ final class C09InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -151,7 +153,7 @@ final class C09InterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

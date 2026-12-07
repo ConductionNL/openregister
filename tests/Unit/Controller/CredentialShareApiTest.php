@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
@@ -362,7 +362,6 @@ class CredentialShareApiTest extends TestCase {
 		$appManager->method('getAppPath')->with('openregister')->willReturn(dirname(__DIR__, 3));
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$request,
 			$session,
 			$groupManager,

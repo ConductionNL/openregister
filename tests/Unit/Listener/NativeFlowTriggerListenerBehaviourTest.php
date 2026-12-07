@@ -26,7 +26,10 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\Events\ShareDeletedEvent;
 use OCP\Share\IShare;
+use OCP\SystemTag\ISystemTag;
+use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagAssignedEvent;
+use OCP\SystemTag\TagNotFoundException;
 use OCP\SystemTag\TagUnassignedEvent;
 use OCP\User\Events\UserDeletedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,11 +44,14 @@ class NativeFlowTriggerListenerBehaviourTest extends TestCase {
 
 	private NativeFlowTriggerListener $listener;
 
+	private ISystemTagManager&MockObject $tagManager;
+
 	protected function setUp(): void {
 		$this->triggers = $this->createMock(FlowTriggerServiceInterface::class);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$this->listener = new NativeFlowTriggerListener($this->triggers, $session);
+		$this->tagManager = $this->createMock(ISystemTagManager::class);
+		$this->listener = new NativeFlowTriggerListener($this->triggers, $session, $this->tagManager);
 	}
 
 	public function testAFileWriteFiresTheUpdatedTriggerSkippingUnreadableFields(): void {
@@ -110,6 +116,29 @@ class NativeFlowTriggerListenerBehaviourTest extends TestCase {
 			->with('tag.assigned', [], null, $this->tagContext('files', ['10', '11']));
 
 		$this->listener->handle(new TagAssignedEvent('files', ['10', '11'], [3]));
+	}
+
+	public function testATagAssignmentCarriesTheTagIdsAndNames(): void {
+		$tag = $this->createMock(ISystemTag::class);
+		$tag->method('getId')->willReturn('3');
+		$tag->method('getName')->willReturn('Large deal');
+		$this->tagManager->method('getTagsByIds')->with([3])->willReturn(['3' => $tag]);
+		$this->triggers->expects($this->once())->method('fire')
+			->with('tag.assigned', [], null, $this->callback(
+				static fn (array $ctx): bool => $ctx['payload']['tags'] === [['id' => '3', 'name' => 'Large deal']]
+			));
+
+		$this->listener->handle(new TagAssignedEvent('files', ['10'], [3]));
+	}
+
+	public function testADeletedTagKeepsItsIdWithoutAName(): void {
+		$this->tagManager->method('getTagsByIds')->willThrowException(new TagNotFoundException('[4]'));
+		$this->triggers->expects($this->once())->method('fire')
+			->with('tag.unassigned', [], null, $this->callback(
+				static fn (array $ctx): bool => $ctx['payload']['tags'] === [['id' => '4', 'name' => null]]
+			));
+
+		$this->listener->handle(new TagUnassignedEvent('files', ['12'], [4]));
 	}
 
 	public function testATagRemovalFiresTheUnassignedTrigger(): void {

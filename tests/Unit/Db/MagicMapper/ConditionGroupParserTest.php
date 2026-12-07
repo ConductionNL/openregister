@@ -42,7 +42,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
  * @uses \OCA\OpenRegister\Exception\ConditionGroupException
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class ConditionGroupParserTest extends TestCase {
 

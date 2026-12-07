@@ -66,6 +66,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
@@ -319,11 +320,9 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 
 			$verdicts = [
 				'PermissionHandler' => $this->permissionHandler->hasPermission(
-					schema: $schema,
-					action: 'read',
-					userId: $this->testUid,
-					objectOwner: $entity->getOwner(),
-					object: $entity
+					ask: (new PermissionAsk(schema: $schema, action: 'read'))
+						->askedBy(userId: $this->testUid, objectOwner: $entity->getOwner())
+						->about(object: $entity, register: null)
 				),
 				'hasPermission' => $this->rbacHandler->hasRowPermission(
 					ask: new RbacPermissionAsk(schema: $schema, action: 'read'),
@@ -447,11 +446,9 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 		$this->assertSame(['read' => ['admin']], $entity->getAuthorization(), 'fixture did not persist');
 
 		$singleObject = $this->permissionHandler->hasPermission(
-			schema: $schema,
-			action: 'read',
-			userId: $this->testUid,
-			objectOwner: $entity->getOwner(),
-			object: $entity
+			ask: (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $this->testUid, objectOwner: $entity->getOwner())
+				->about(object: $entity, register: null)
 		);
 
 		$this->assertFalse($singleObject, 'the single-object verdict honours the per-object override');
@@ -549,9 +546,8 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 		// The engine path: same table, same row, RBAC disabled.
 		$asEngine = $this->keysOf(
 			$this->mapper->searchObjectsInRegisterSchemaTable(
-				['_multitenancy' => false, '_rbac' => false],
-				$register,
-				$schema
+				new RegisterSchema($register, $schema),
+				['_multitenancy' => false, '_rbac' => false]
 			)
 		);
 
@@ -628,11 +624,9 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 
 		$this->assertTrue(
 			$this->permissionHandler->hasPermission(
-				schema: $schema,
-				action: 'read',
-				userId: $this->testUid,
-				objectOwner: $entities['granted']->getOwner(),
-				object: $entities['granted']
+				ask: (new PermissionAsk(schema: $schema, action: 'read'))
+					->askedBy(userId: $this->testUid, objectOwner: $entities['granted']->getOwner())
+					->about(object: $entities['granted'], register: null)
 			),
 			'the single-object verdict must honour the grant'
 		);
@@ -677,41 +671,43 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	}//end testRevokingAGrantDeniesOnTheNextRequest()
 
 	/**
-	 * A grant CANNOT widen past the schema — the schema is the ceiling.
+	 * A READ grant admits the object on its own, past the schema's read rules.
 	 *
-	 * The spec is explicit: "a schema's rules would refuse a user an action, and
-	 * a private object of that schema invites them for it — the request is still
-	 * denied". A grant re-opens a private row WITHIN what the rules allow; it is
-	 * not an independent admit path (design D3b).
+	 * Decision (Ruben, 25 Nov 2026, design D3b amendment, REQ-RIC-002): for `read`
+	 * only, a grant is an independent admit path beside the owner admits, so a
+	 * dashboard shared with one colleague opens for them although the schema's
+	 * audience rules do not list them. All three paths must say so alike; the
+	 * schema stays the ceiling for every other action.
 	 */
-	public function testAGrantCannotWidenPastTheSchema(): void {
-		// A schema whose read rule names a group the caller is not in, so the
-		// ceiling excludes them however they are invited.
+	public function testAReadGrantAdmitsPastTheSchemaRules(): void {
+		// A schema whose read rule names a group the caller is not in, so only the
+		// grant can admit them.
 		[$register, $schema] = $this->createFixtureTable(readRule: 'a-group-the-caller-is-not-in');
 
-		$this->insertFixture($register, $schema, 'refused', ['scope' => 'private'], false, ownedByRealOwner: true);
+		$this->insertFixture($register, $schema, 'shared', ['scope' => 'private'], false, ownedByRealOwner: true);
 
-		$entity = $this->readBackByKey($register, $schema)['refused'];
+		$entity = $this->readBackByKey($register, $schema)['shared'];
+
+		$this->assertNotContains('shared', $this->visibleKeys($register, $schema), 'without a grant the schema refuses');
+
 		$this->grantTo($entity, $this->testUid);
 
-		$this->assertNotContains(
-			'refused',
+		$this->assertContains(
+			'shared',
 			$this->visibleKeys($register, $schema),
-			'a grant must not admit somebody the schema refuses'
+			'a read grant admits the row in the list on its own'
 		);
-		$this->assertNotContains('refused', $this->visibleKeysViaUnion($register, $schema));
+		$this->assertContains('shared', $this->visibleKeysViaUnion($register, $schema));
 
-		$this->assertFalse(
+		$this->assertTrue(
 			$this->permissionHandler->hasPermission(
-				schema: $schema,
-				action: 'read',
-				userId: $this->testUid,
-				objectOwner: $entity->getOwner(),
-				object: $entity
+				ask: (new PermissionAsk(schema: $schema, action: 'read'))
+					->askedBy(userId: $this->testUid, objectOwner: $entity->getOwner())
+					->about(object: $entity, register: null)
 			),
-			'the single-object verdict must not let a grant widen past the schema'
+			'the single-object verdict agrees with the list: a read grant admits on its own'
 		);
-	}//end testAGrantCannotWidenPastTheSchema()
+	}//end testAReadGrantAdmitsPastTheSchemaRules()
 
 	/**
 	 * A share on a FILE inside the object's folder is NOT an object grant.
@@ -1102,11 +1098,9 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 
 		$this->assertTrue(
 			$this->permissionHandler->hasPermission(
-				schema: $schema,
-				action: 'read',
-				userId: $this->testUid,
-				objectOwner: $entity->getOwner(),
-				object: $entity
+				ask: (new PermissionAsk(schema: $schema, action: 'read'))
+					->askedBy(userId: $this->testUid, objectOwner: $entity->getOwner())
+					->about(object: $entity, register: null)
 			),
 			'a read grant must admit read'
 		);
@@ -1114,11 +1108,9 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 		foreach (['update', 'delete'] as $write) {
 			$this->assertFalse(
 				$this->permissionHandler->hasPermission(
-					schema: $schema,
-					action: $write,
-					userId: $this->testUid,
-					objectOwner: $entity->getOwner(),
-					object: $entity
+					ask: (new PermissionAsk(schema: $schema, action: $write))
+						->askedBy(userId: $this->testUid, objectOwner: $entity->getOwner())
+						->about(object: $entity, register: null)
 				),
 				"a read-only grant must NOT admit $write"
 			);
@@ -1195,9 +1187,8 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 		// can only be enabled by the grant-forcing (design D3c).
 		$visible = $this->keysOf(
 			$this->mapper->searchObjectsInRegisterSchemaTable(
-				['_multitenancy' => true],
-				$register,
-				$schema
+				new RegisterSchema($register, $schema),
+				['_multitenancy' => true]
 			)
 		);
 
@@ -1372,7 +1363,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 			$entity->setAuthorization($authorization);
 		}
 
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		if ($authorization === null) {
 			return;
@@ -1396,9 +1387,8 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	 */
 	private function readBackByKey(Register $register, Schema $schema): array {
 		$rows = $this->mapper->searchObjectsInRegisterSchemaTable(
-			['_multitenancy' => false, '_rbac' => false],
-			$register,
-			$schema
+			new RegisterSchema($register, $schema),
+			['_multitenancy' => false, '_rbac' => false]
 		);
 
 		$byKey = [];
@@ -1427,9 +1417,8 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	private function visibleKeys(Register $register, Schema $schema): array {
 		return $this->keysOf(
 			$this->mapper->searchObjectsInRegisterSchemaTable(
-				['_multitenancy' => false],
-				$register,
-				$schema
+				new RegisterSchema($register, $schema),
+				['_multitenancy' => false]
 			)
 		);
 	}//end visibleKeys()

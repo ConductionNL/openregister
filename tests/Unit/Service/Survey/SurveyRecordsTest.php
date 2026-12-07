@@ -12,7 +12,7 @@
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -185,7 +185,7 @@ class SurveyRecordsTest extends TestCase {
 		$this->tables->expects($this->once())->method('findAllListed')
 			->with($this->callback(
 				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyQuestion'
-					&& $request->query->filters === ['object->survey' => 's-1']
+					&& $request->query->filters === ['survey' => 's-1', '_rbac' => false, '_multitenancy' => false]
 					&& $request->query->limit === SurveyRecords::QUESTION_CAP
 			))
 			->willReturn([
@@ -214,7 +214,7 @@ class SurveyRecordsTest extends TestCase {
 			->with($this->callback(
 				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyAnswerSet'
 					&& $request->query->limit === 1
-					&& $request->query->filters === ['object->survey' => 's-1']
+					&& $request->query->filters === ['survey' => 's-1', '_rbac' => false, '_multitenancy' => false]
 			))
 			->willReturnOnConsecutiveCalls([self::object(schema: '13', uuid: 'as-1')], []);
 
@@ -222,4 +222,80 @@ class SurveyRecordsTest extends TestCase {
 		$this->assertTrue($this->records->hasAnswers(within: $within, surveyUuid: 's-1'));
 		$this->assertFalse($this->records->hasAnswers(within: $within, surveyUuid: 's-1'));
 	}//end testHasAnswersReadsOneAnswerSet()
+
+	/**
+	 * A survey's answer sets: each object's data with its uuid under `id`, read up to the cap; no survey reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnswerSetsCarryTheirUuidAsId(): void {
+		$this->tables->expects($this->once())->method('findAllListed')
+			->with($this->callback(
+				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyAnswerSet'
+					&& $request->query->limit === SurveyRecords::ANSWER_SET_CAP
+					&& $request->query->filters === ['survey' => 's-1', '_rbac' => false, '_multitenancy' => false]
+			))
+			->willReturn([
+				self::object(schema: '13', uuid: 'as-1', data: ['survey' => 's-1', 'q1' => 'ja']),
+				self::object(schema: '13', uuid: 'as-2', data: ['id' => 'stale', 'q1' => 'nee']),
+			]);
+
+		$within = self::object(schema: '10', uuid: 's-1');
+		$this->assertSame(
+			[
+				['id' => 'as-1', 'survey' => 's-1', 'q1' => 'ja'],
+				['id' => 'as-2', 'q1' => 'nee'],
+			],
+			$this->records->answerSets(within: $within, surveyUuid: 's-1')
+		);
+		$this->assertSame([], $this->records->answerSets(within: $within, surveyUuid: ''));
+	}//end testAnswerSetsCarryTheirUuidAsId()
+
+	/**
+	 * A stand-in placed in a register names only that register, and reads that register's records.
+	 *
+	 * @return void
+	 */
+	public function testPlaceInNamesOnlyTheRegister(): void {
+		$probe = SurveyRecords::placeIn(register: '7');
+
+		$this->assertSame('7', $probe->getRegister());
+		$this->assertNull($probe->getSchema());
+		$this->assertNull($probe->getUuid());
+
+		$this->tables->expects($this->once())->method('findAllListed')->willReturn([]);
+		$this->assertFalse($this->records->hasAnswers(within: $probe, surveyUuid: 's-1'));
+	}//end testPlaceInNamesOnlyTheRegister()
+	/**
+	 * A respondent's invitations are read across every survey of the register; no respondent reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testInvitationsToARespondentAreReadAcrossSurveys(): void {
+		$this->tables->expects($this->once())->method('findAllListed')
+			->with($this->callback(
+				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyInvitation'
+					&& $request->query->filters === ['respondent' => 'jan@example.org', '_rbac' => false, '_multitenancy' => false]
+					&& $request->query->limit === SurveyRecords::INVITATION_CAP
+			))
+			->willReturn([self::object(schema: '12', uuid: 'i-1')]);
+
+		$within = self::object(schema: '13', uuid: 'a');
+		$this->assertCount(1, $this->records->invitationsTo(within: $within, respondent: ' jan@example.org '));
+		$this->assertSame([], $this->records->invitationsTo(within: $within, respondent: ' '));
+	}//end testInvitationsToARespondentAreReadAcrossSurveys()
+
+	/**
+	 * The table of a sibling schema is found in the register's own schema list, or not at all.
+	 *
+	 * @return void
+	 */
+	public function testTableOfFindsTheSiblingSchemaInTheRegister(): void {
+		$within = self::object(schema: '13', uuid: 'a');
+		$table = $this->records->tableOf(within: $within, slug: SurveyRecords::INVITATION);
+
+		$this->assertSame(7, $table?->register->getId());
+		$this->assertSame(12, $table?->schema->getId());
+		$this->assertNull($this->records->tableOf(within: $within, slug: 'case'));
+	}//end testTableOfFindsTheSiblingSchemaInTheRegister()
 }//end class

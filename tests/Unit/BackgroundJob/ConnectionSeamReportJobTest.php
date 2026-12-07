@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ConnectionSeamReportJob;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistry;
@@ -38,6 +39,7 @@ use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistry;
 use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
 use OCA\OpenRegister\Service\Translation\GlossaryService;
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
+use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
 use OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -60,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Gdpr\Regulator\NullRegulatorEscalateProvider
  * @uses \OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistry
  * @uses \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
+ * @uses \OCA\OpenRegister\Service\Translation\TranslationBindingDescription
  * @uses \OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider
  * @uses \OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet
  */
@@ -85,7 +88,7 @@ class ConnectionSeamReportJobTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->reports = [];
 		$this->services = [
 			TranslationProviderInterface::class => new IdentityTranslationProvider(),
@@ -104,9 +107,13 @@ class ConnectionSeamReportJobTest extends TestCase {
 		 * @var ContainerInterface&MockObject $container
 		 */
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id): object {
+			function (string $id) use (&$container): object {
+				if ($id === TranslationBindingInterface::class) {
+					return new TranslationBindingDescription(container: $container);
+				}
+
 				$service = ($this->services[$id] ?? null);
 				if ($service instanceof RuntimeException) {
 					throw $service;
@@ -120,7 +127,7 @@ class ConnectionSeamReportJobTest extends TestCase {
 			}
 		);
 
-		$reporter = $this->getMockBuilder(className: ConnectionReporter::class)
+		$reporter = $this->getMockBuilder(ConnectionReporter::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['report'])
 			->getMock();
@@ -132,7 +139,7 @@ class ConnectionSeamReportJobTest extends TestCase {
 		);
 
 		$job = new ConnectionSeamReportJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			container: $container,
 			reporter: $reporter,
 		);
@@ -149,16 +156,16 @@ class ConnectionSeamReportJobTest extends TestCase {
 	public function testDefaultBindingsReadSimulated(): void {
 		$this->runJob();
 
-		$this->assertSame(expected: ['translation', 'dsar-identity', 'dsar-regulator'], actual: array_keys($this->reports));
+		$this->assertSame(['translation', 'dsar-identity', 'dsar-regulator'], array_keys($this->reports));
 
-		$this->assertSame(expected: 'simulated', actual: $this->reports['translation'][0]);
-		$this->assertStringContainsString(needle: 'source text unchanged', haystack: $this->reports['translation'][1]);
+		$this->assertSame('simulated', $this->reports['translation'][0]);
+		$this->assertStringContainsString('source text unchanged', $this->reports['translation'][1]);
 
-		$this->assertSame(expected: 'simulated', actual: $this->reports['dsar-identity'][0]);
-		$this->assertStringContainsString(needle: 'refuses', haystack: $this->reports['dsar-identity'][1]);
+		$this->assertSame('simulated', $this->reports['dsar-identity'][0]);
+		$this->assertStringContainsString('refuses', $this->reports['dsar-identity'][1]);
 
-		$this->assertSame(expected: 'simulated', actual: $this->reports['dsar-regulator'][0]);
-		$this->assertStringContainsString(needle: 'refuses', haystack: $this->reports['dsar-regulator'][1]);
+		$this->assertSame('simulated', $this->reports['dsar-regulator'][0]);
+		$this->assertStringContainsString('refuses', $this->reports['dsar-regulator'][1]);
 	}//end testDefaultBindingsReadSimulated()
 
 	/**
@@ -167,9 +174,9 @@ class ConnectionSeamReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTaskProcessingProviderIsConfiguredAndNamesItsProviders(): void {
-		$translate = $this->createMock(originalClassName: IProvider::class);
+		$translate = $this->createMock(IProvider::class);
 		$translate->method('getName')->willReturn('Local translator');
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(IManager::class);
 		$manager->method('getPreferredProvider')->willReturnCallback(
 			static function (string $taskTypeId) use ($translate): IProvider {
 				if ($taskTypeId === 'core:text2text:translate') {
@@ -181,16 +188,16 @@ class ConnectionSeamReportJobTest extends TestCase {
 		);
 		$this->services[TranslationProviderInterface::class] = new TaskProcessingTranslationProvider(
 			taskProcessing: $manager,
-			glossary: $this->createMock(originalClassName: GlossaryService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			glossary: $this->createMock(GlossaryService::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->runJob();
 
 		$this->assertSame(
-			expected: ['configured', 'Translation runs through Nextcloud Task Processing: Local translator (core:text2text:translate). Not tested.'],
-			actual: $this->reports['translation']
+			['configured', 'Translation runs through Nextcloud Task Processing: Local translator (core:text2text:translate). Not tested.'],
+			$this->reports['translation']
 		);
 	}//end testTheTaskProcessingProviderIsConfiguredAndNamesItsProviders()
 
@@ -200,19 +207,19 @@ class ConnectionSeamReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTaskProcessingWithoutAProviderSaysSo(): void {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(IManager::class);
 		$manager->method('getPreferredProvider')->willThrowException(new RuntimeException('none'));
 		$this->services[TranslationProviderInterface::class] = new TaskProcessingTranslationProvider(
 			taskProcessing: $manager,
-			glossary: $this->createMock(originalClassName: GlossaryService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			glossary: $this->createMock(GlossaryService::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->runJob();
 
-		$this->assertSame(expected: 'configured', actual: $this->reports['translation'][0]);
-		$this->assertStringContainsString(needle: 'reports no provider for translation', haystack: $this->reports['translation'][1]);
+		$this->assertSame('configured', $this->reports['translation'][0]);
+		$this->assertStringContainsString('reports no provider for translation', $this->reports['translation'][1]);
 	}//end testTaskProcessingWithoutAProviderSaysSo()
 
 	/**
@@ -224,7 +231,7 @@ class ConnectionSeamReportJobTest extends TestCase {
 		$this->runJob();
 
 		foreach (['dsar-identity', 'dsar-regulator'] as $key) {
-			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(verified|escalated) (the|every)\b/i', string: $this->reports[$key][1]);
+			$this->assertDoesNotMatchRegularExpression('/\b(verified|escalated) (the|every)\b/i', $this->reports[$key][1]);
 		}
 	}//end testNoStandInClaimsSuccess()
 
@@ -234,16 +241,16 @@ class ConnectionSeamReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisteredIdentityProviderReadsConfigured(): void {
-		$provider = $this->createMock(originalClassName: IdentityVerifyProvider::class);
+		$provider = $this->createMock(IdentityVerifyProvider::class);
 		$provider->method('getProviderId')->willReturn('pipelinq.digid');
 		$this->services[IdentityVerifyRegistryInterface::class]->addProvider($provider);
 
 		$this->runJob();
 
-		$this->assertSame(expected: 'configured', actual: $this->reports['dsar-identity'][0]);
-		$this->assertStringContainsString(needle: 'pipelinq.digid', haystack: $this->reports['dsar-identity'][1]);
-		$this->assertStringNotContainsString(needle: NullIdentityVerifyProvider::PROVIDER_ID, haystack: $this->reports['dsar-identity'][1]);
-		$this->assertSame(expected: 'simulated', actual: $this->reports['dsar-regulator'][0]);
+		$this->assertSame('configured', $this->reports['dsar-identity'][0]);
+		$this->assertStringContainsString('pipelinq.digid', $this->reports['dsar-identity'][1]);
+		$this->assertStringNotContainsString(NullIdentityVerifyProvider::PROVIDER_ID, $this->reports['dsar-identity'][1]);
+		$this->assertSame('simulated', $this->reports['dsar-regulator'][0]);
 	}//end testARegisteredIdentityProviderReadsConfigured()
 
 	/**
@@ -252,14 +259,14 @@ class ConnectionSeamReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARealTranslationProviderReadsConfigured(): void {
-		$provider = $this->createMock(originalClassName: TranslationProviderInterface::class);
+		$provider = $this->createMock(TranslationProviderInterface::class);
 		$provider->method('getIdentifier')->willReturn('deepl');
 		$this->services[TranslationProviderInterface::class] = $provider;
 
 		$this->runJob();
 
-		$this->assertSame(expected: 'configured', actual: $this->reports['translation'][0]);
-		$this->assertStringContainsString(needle: 'deepl', haystack: $this->reports['translation'][1]);
+		$this->assertSame('configured', $this->reports['translation'][0]);
+		$this->assertStringContainsString('deepl', $this->reports['translation'][1]);
 	}//end testARealTranslationProviderReadsConfigured()
 
 	/**
@@ -272,9 +279,9 @@ class ConnectionSeamReportJobTest extends TestCase {
 
 		$this->runJob();
 
-		$this->assertSame(expected: 'error', actual: $this->reports['dsar-regulator'][0]);
-		$this->assertStringContainsString(needle: 'factory closure failed', haystack: $this->reports['dsar-regulator'][1]);
-		$this->assertSame(expected: 'simulated', actual: $this->reports['translation'][0]);
-		$this->assertSame(expected: 'simulated', actual: $this->reports['dsar-identity'][0]);
+		$this->assertSame('error', $this->reports['dsar-regulator'][0]);
+		$this->assertStringContainsString('factory closure failed', $this->reports['dsar-regulator'][1]);
+		$this->assertSame('simulated', $this->reports['translation'][0]);
+		$this->assertSame('simulated', $this->reports['dsar-identity'][0]);
 	}//end testABrokenBindingReportsOnlyItself()
 }//end class

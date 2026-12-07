@@ -16,10 +16,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -78,12 +78,9 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return Schema&MockObject The schema.
 	 */
 	private function schema(array $archive, array $configuration = []): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getArchive', 'getConfiguration'])
-			->getMock();
-		$schema->method('getArchive')->willReturn($archive);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setArchive($archive);
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}
@@ -523,6 +520,49 @@ class ArchivalNominationServiceTest extends TestCase {
 		);
 
 		$this->assertSame(Appraisal::RETAIN_PERMANENTLY, $object->getRetention()['archiefnominatie']);
+	}
+
+	/**
+	 * A selectielijst row or result type that says `anonymiseren` nominates the
+	 * record for anonymising, not for destruction (REQ-AAO-001), and the
+	 * record then reaches a list as an anonymisation, not a destruction.
+	 *
+	 * @return void
+	 */
+	public function testARowThatSaysAnonymiserenNominatesForAnonymising(): void {
+		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(
+			['categorie' => '11.1.2', 'archiefnominatie' => 'anonymiseren', 'bewaartermijn' => 'P7Y']
+		);
+		$this->retentionService->method('calculateArchiveActionDate')->willReturn('2033-03-01');
+
+		$object = $this->object();
+		$nomination = $this->service->nominate(object: $object, schema: $this->schema(['enabled' => true, 'classification' => '11.1.2']));
+
+		$this->assertSame(ArchivalNominationService::STATUS_NOMINATED, $nomination['status']);
+		$this->assertSame('anonymiseren', $object->getRetention()['archiefnominatie']);
+		$this->assertSame('2033-03-01', $object->getRetention()['archiefactiedatum']);
+		$this->assertSame(Appraisal::ANONYMISE, RetentionService::listActionOf($object->getRetention()));
+		$this->assertNotContains($object->getRetention()['archiefnominatie'], Appraisal::DESTROY_ALIASES, 'never a destroy nomination');
+	}
+
+	/**
+	 * An annotation that names `anonymiseren` as its action is believed like the other three.
+	 *
+	 * @return void
+	 */
+	public function testAnAnnotationNamingAnonymiserenIsBelieved(): void {
+		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(null);
+		$this->retentionService->method('calculateArchiveActionDate')->willReturn('2036-03-01');
+
+		$object = $this->object();
+		$nomination = $this->service->nominate(
+			object: $object,
+			schema: $this->schema([], ['x-openregister-archival' => ['retention' => ['default' => 'P10Y'], 'action' => 'anonymiseren']])
+		);
+
+		$this->assertSame(ArchivalNominationService::STATUS_NOMINATED, $nomination['status']);
+		$this->assertSame(Appraisal::ANONYMISE, $object->getRetention()['archiefnominatie']);
+		$this->assertSame('2036-03-01', $object->getRetention()['archiefactiedatum']);
 	}
 
 	/**

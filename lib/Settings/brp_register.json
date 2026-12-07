@@ -3,7 +3,7 @@
   "info": {
     "title": "BRP Mock Register",
     "description": "Mock BRP (Basisregistratie Personen) register with RVIG test data for development and testing. Contains fictional person records aligned to the Haal Centraal BRP Personen Bevragen API v2 data model.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "x-wire-standard": {
     "standard": "Haal Centraal BRP Personen Bevragen API v2 (RVIG test data)",
@@ -33,7 +33,10 @@
       "ingeschreven-persoon": {
         "slug": "ingeschreven-persoon",
         "title": "Ingeschreven Persoon",
-        "version": "1.0.0",
+        "version": "1.1.0",
+        "configuration": {
+          "objectNameField": "{{ voornamen }} {{ voorvoegsel }} {{ geslachtsnaam }}"
+        },
         "published": "2026-03-16T00:00:00+00:00",
         "summary": "A person registered in the BRP (Basisregistratie Personen)",
         "description": "Represents an ingeschreven persoon as defined by the Haal Centraal BRP Personen Bevragen API v2 data model. Contains personal details, address information, family relationships, nationality, and life events.",

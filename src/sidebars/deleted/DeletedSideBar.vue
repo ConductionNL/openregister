@@ -12,13 +12,13 @@ import {
 	<NcAppSidebar
 		ref="sidebar"
 		v-model="activeTab"
-		:name="t('openregister', 'Deleted Items Management')"
+		:name="t('openregister', 'Deleted items management')"
 		:subtitle="t('openregister', 'Filter and manage soft deleted items')"
 		:subname="t('openregister', 'Restore or permanently delete items')"
 		:open="navigationStore.sidebarState.deleted"
 		@update:open="(e) => navigationStore.setSidebarState('deleted', e)">
 		<ScopeFiltersTab
-			:title="t('openregister', 'Filter Deleted Items')"
+			:title="t('openregister', 'Filter deleted items')"
 			:hint="
 				t(
 					'openregister',
@@ -32,10 +32,10 @@ import {
 				v-model="selectedDeletedBy"
 				:options="userOptions"
 				:placeholder="t('openregister', 'Any user')"
-				:label="t('openregister', 'Deleted By')"
+				:label="t('openregister', 'Deleted by')"
 				@update:modelValue="applyFilters" />
 			<div class="filterGroup">
-				<label>{{ t('openregister', 'Deletion Date Range') }}</label>
+				<label>{{ t('openregister', 'Deletion date range') }}</label>
 				<NcDateTimePickerNative
 					v-model="dateFrom"
 					:label="t('openregister', 'From date')"
@@ -52,7 +52,7 @@ import {
 		<StatisticsSidebarTab>
 			<!-- Statistics Section -->
 			<div class="statsSection">
-				<h3>{{ t('openregister', 'Deletion Statistics') }}</h3>
+				<h3>{{ t('openregister', 'Deletion statistics') }}</h3>
 
 				<div v-if="deletedStore.statisticsLoading" class="loading-stats">
 					<NcLoadingIcon :size="32" />
@@ -62,22 +62,22 @@ import {
 				<div v-else>
 					<SidebarStatCard
 						:value="deletedStore.statistics.totalDeleted"
-						:label="t('openregister', 'Total Deleted Items')" />
+						:label="t('openregister', 'Total deleted items')" />
 					<SidebarStatCard
 						:value="deletedStore.statistics.deletedToday"
-						:label="t('openregister', 'Deleted Today')" />
+						:label="t('openregister', 'Deleted today')" />
 					<SidebarStatCard
 						:value="deletedStore.statistics.deletedThisWeek"
-						:label="t('openregister', 'Deleted This Week')" />
+						:label="t('openregister', 'Deleted this week')" />
 					<SidebarStatCard
 						:value="deletedStore.statistics.oldestDays"
-						:label="t('openregister', 'Oldest Item (days)')" />
+						:label="t('openregister', 'Oldest item (days)')" />
 				</div>
 			</div>
 
 			<!-- Top Deleters -->
 			<div class="topDeleters">
-				<h4>{{ t('openregister', 'Top Deleters') }}</h4>
+				<h4>{{ t('openregister', 'Top deleters') }}</h4>
 
 				<div v-if="deletedStore.topDeletersLoading" class="loading-stats">
 					<NcLoadingIcon :size="24" />
@@ -196,26 +196,22 @@ export default {
 	 * @spec exclude Lifecycle plumbing; loads lists/statistics and seeds state from the route, delegating to already-annotated methods.
 	 */
 	async mounted() {
-		// Load required data
-		if (!registerStore.registerList.length) {
-			await registerStore.refreshRegisterList()
-		}
-
-		if (!schemaStore.schemaList.length) {
-			await schemaStore.refreshSchemaList()
-		}
-
-		// Load statistics and top deleters
-		await this.loadStatistics()
-		await this.loadTopDeleters()
-
-		// Initialize from current URL query params
-		this.applyQueryParamsFromRoute()
-
 		// Listen for filtered count updates
 		eventBus.on('deleted-filtered-count', (count) => {
 			this.filteredCount = count
 		})
+
+		// The statistics and the top deleters depend on nothing else: read
+		// them together with the register and schema lists, not after them.
+		this.loadStatistics()
+		this.loadTopDeleters()
+		await Promise.all([
+			registerStore.registerList.length ? null : registerStore.refreshRegisterList(),
+			schemaStore.schemaList.length ? null : schemaStore.refreshSchemaList(),
+		])
+
+		// Initialize from current URL query params
+		this.applyQueryParamsFromRoute()
 	},
 
 	beforeUnmount() {
@@ -231,7 +227,7 @@ export default {
 		 * @return {string} The label
 		 */
 		deletionsLabel(count) {
-			return t('openregister', '{count} deletions', { count })
+			return n('openregister', '{count} deletion', '{count} deletions', count, { count })
 		},
 
 		/**

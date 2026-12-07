@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
@@ -85,6 +85,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses   \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
  * @uses   \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class CredentialControllerTest extends TestCase {
 
@@ -205,7 +210,6 @@ class CredentialControllerTest extends TestCase {
 		);
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$request,
 			$session,
 			$this->createMock(IGroupManager::class),
@@ -598,6 +602,7 @@ class CredentialControllerTest extends TestCase {
 		CredentialStore $store,
 		bool $saveFails = false,
 		?string $storedUuid = 'cred-1',
+		bool $deleteFails = false,
 	): CredentialController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($ownerUid);
@@ -612,7 +617,11 @@ class CredentialControllerTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturn($entity);
 		$objectService->method('deleteObject')->willReturnCallback(
-			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
+			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false) use ($deleteFails): bool {
+				if ($deleteFails === true) {
+					throw new \RuntimeException('the object store is down');
+				}
+
 				$uuid = $deletion->uuid;
 				$this->writtenUuids[] = $uuid;
 				return true;
@@ -648,7 +657,6 @@ class CredentialControllerTest extends TestCase {
 		);
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$request,
 			$session,
 			$this->createMock(IGroupManager::class),
@@ -757,6 +765,57 @@ class CredentialControllerTest extends TestCase {
 	}//end testADeleteRemovesTheCheckedRowByItsUuid()
 
 	/**
+	 * A delete the object store refuses is a 500, and the secret stays in the vault.
+	 */
+	public function testAFailedDeleteKeepsTheSecret(): void {
+		$store = $this->createMock(CredentialStore::class);
+		$store->expects($this->never())->method('delete');
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'My GitHub', 'provider' => 'github'],
+			params: [],
+			store: $store,
+			storedUuid: 'cred-uuid',
+			deleteFails: true
+		);
+
+		$response = $controller->destroy('cred-slug');
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['message' => 'Unable to delete credential']], [$response->getStatus(), $response->getData()]);
+	}//end testAFailedDeleteKeepsTheSecret()
+
+	/**
+	 * A share update the object store refuses is a 500 without its cause.
+	 */
+	public function testAFailedShareUpdateIsAServerError(): void {
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'My GitHub', 'provider' => 'github'],
+			params: ['sharedWith' => [['type' => 'user', 'id' => 'bob']]],
+			store: $this->createMock(CredentialStore::class),
+			saveFails: true,
+			storedUuid: 'cred-uuid'
+		);
+
+		$response = $controller->updateShares('cred-slug');
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['message' => 'Unable to update shares']], [$response->getStatus(), $response->getData()]);
+	}//end testAFailedShareUpdateIsAServerError()
+
+	/**
+	 * Only an administrator registers an app; nothing is minted for anyone else.
+	 */
+	public function testRegisterAppIsForAnAdministratorOnly(): void {
+		$tokens = $this->createMock(CredentialAppTokenService::class);
+		$tokens->expects($this->never())->method('registerApp');
+
+		$response = $this->makeAdminController(tokens: $tokens, admin: false)->registerApp(appId: 'dossiq');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testRegisterAppIsForAnAdministratorOnly()
+
+	/**
 	 * An app id longer than 32 characters is refused with 400 before anything is
 	 * stored: its vault key would not fit the 64-character identifier column.
 	 */
@@ -771,23 +830,36 @@ class CredentialControllerTest extends TestCase {
 	}//end testRegisterAppRefusesAnIdTooLongForTheVaultKey()
 
 	/**
+	 * An app id with a trailing line ending is refused, so no secret is minted under that key.
+	 *
+	 * @return void
+	 */
+	public function testRegisterAppRefusesAnIdWithALineEnding(): void {
+		$tokens = $this->createMock(CredentialAppTokenService::class);
+		$tokens->expects($this->never())->method('registerApp');
+
+		$controller = $this->makeAdminController(tokens: $tokens);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->registerApp(appId: "dossiq\n")->getStatus());
+	}//end testRegisterAppRefusesAnIdWithALineEnding()
+
+	/**
 	 * A controller whose session is an administrator.
 	 *
 	 * @param CredentialAppTokenService $tokens The app-token service.
 	 *
 	 * @return CredentialController The wired controller.
 	 */
-	private function makeAdminController(CredentialAppTokenService $tokens): CredentialController {
+	private function makeAdminController(CredentialAppTokenService $tokens, bool $admin = true): CredentialController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn(true);
+		$groups->method('isAdmin')->willReturn($admin);
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$session,
 			$groups,

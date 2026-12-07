@@ -96,7 +96,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @return bool True when one of the caller's groups holds the right on this record.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function holdsOn(string $right, array $userGroups, ObjectEntity $object): bool;
 
@@ -118,7 +118,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such organisation.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function give(string $organisationUuid, SpecialRightGrant $grant): bool;
 
@@ -134,7 +134,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @return array{organisations: int, changed: int} How many organisations were seen and written.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function giveInEveryOrganisation(SpecialRightGrant $grant): array;
 
@@ -152,7 +152,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @return bool True when the caller may.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool;
 
@@ -165,7 +165,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @throws \InvalidArgumentException When the right may not be given to everybody.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function openToEveryoneInEveryOrganisation(string $right): array;
 }//end interface

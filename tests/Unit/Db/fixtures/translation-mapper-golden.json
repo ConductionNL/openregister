@@ -293,6 +293,52 @@
         ],
         "result": []
     },
+    "completeness of many objects": {
+        "sql": [
+            "-- new builder",
+            "select(object_uuid, language)",
+            "selectAlias(COUNT(*), count)",
+            "from(openregister_translations, null)",
+            "param :p1 = [\"obj-1\",\"obj-2\"] [STR_ARRAY]",
+            "where(in(object_uuid, :p1))",
+            "andWhere(isNotNull(value))",
+            "param :p2 = \"\"",
+            "andWhere(neq(value, :p2))",
+            "groupBy(object_uuid, language)",
+            "executeQuery()",
+            "closeCursor()"
+        ],
+        "result": {
+            "obj-1": {
+                "en": 3,
+                "de": 1
+            },
+            "obj-2": {
+                "en": 2
+            }
+        }
+    },
+    "completeness of many objects without rows": {
+        "sql": [
+            "-- new builder",
+            "select(object_uuid, language)",
+            "selectAlias(COUNT(*), count)",
+            "from(openregister_translations, null)",
+            "param :p1 = [\"obj-1\"] [STR_ARRAY]",
+            "where(in(object_uuid, :p1))",
+            "andWhere(isNotNull(value))",
+            "param :p2 = \"\"",
+            "andWhere(neq(value, :p2))",
+            "groupBy(object_uuid, language)",
+            "executeQuery()",
+            "closeCursor()"
+        ],
+        "result": []
+    },
+    "completeness of no objects": {
+        "sql": [],
+        "result": []
+    },
     "search defaults": {
         "sql": [
             "-- new builder",

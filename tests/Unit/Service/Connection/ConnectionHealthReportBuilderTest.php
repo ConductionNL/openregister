@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder
  * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
+ * @uses \OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException
  */
 final class ConnectionHealthReportBuilderTest extends TestCase {
 
@@ -243,6 +244,18 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 	}//end testTheCsvIsFormulaSafe()
 
 	/**
+	 * A cell starting with a tab is prefixed too: some spreadsheets skip it before reading a formula.
+	 *
+	 * @return void
+	 */
+	public function testALeadingTabIsFormulaSafe(): void {
+		$report = $this->build(['app_connection' => [['app' => "\t=1+1", 'key' => 'k', 'title' => 'Zaken', 'status' => 'error']]]);
+		$lines = explode("\n", trim(substr($report->csv, 3)));
+
+		$this->assertStringStartsWith("attention,\"'\t=1+1\",,Zaken,error", $lines[1]);
+	}//end testALeadingTabIsFormulaSafe()
+
+	/**
 	 * A source's configuration never reaches the mail or the CSV.
 	 *
 	 * @return void
@@ -269,6 +282,43 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 
 		$this->assertSame('5000 runs shown; more ran.', $report->lines[array_key_last($report->lines)]);
 	}//end testAHitCapIsStated()
+
+	/**
+	 * A full page of connections says there are more, so a capped list is never read as the whole registry.
+	 *
+	 * @return void
+	 */
+	public function testAConnectionCapIsStated(): void {
+		$connections = array_fill(0, ConnectionHealthReportBuilder::CONNECTION_CAP, ['app' => 'a', 'key' => 'c', 'status' => 'configured']);
+
+		$report = $this->build(['app_connection' => $connections]);
+
+		$this->assertContains('1000 connections shown; there are more.', $report->lines);
+		$this->assertNotContains('5000 runs shown; more ran.', $report->lines);
+	}//end testAConnectionCapIsStated()
+
+	/**
+	 * A run whose start is missing or unreadable is neither counted in the period nor reported stuck: the report
+	 * cannot say when it ran, so it does not guess.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutAReadableStartIsNeitherCountedNorStuck(): void {
+		$report = $this->build(
+			[
+				'synchronization_run' => [
+					$this->runRow(sync: 'sync-a', status: 'running', started: ''),
+					$this->runRow(sync: 'sync-b', status: 'running', started: 'not a moment'),
+				],
+			]
+		);
+
+		$this->assertSame(0, $report->attention);
+		$this->assertContains('No scheduled pulls ran in this period.', $report->lines);
+		foreach ($report->lines as $line) {
+			$this->assertStringNotContainsString('stuck', $line);
+		}
+	}//end testARunWithoutAReadableStartIsNeitherCountedNorStuck()
 
 	/**
 	 * Without the connection registry the build fails rather than reporting all clear.

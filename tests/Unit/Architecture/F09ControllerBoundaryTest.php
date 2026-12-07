@@ -11,8 +11,8 @@
  * place, and that no outside file names them again.
  *
  * MaintenanceModeMiddleware (lib/Middleware) named OperationsConsoleController
- * in its always-reachable list; that list now lives in
- * MaintenanceReachableControllersInterface, next to the controller.
+ * in its always-reachable list; the reachable controllers now carry the
+ * Configuration marker MaintenanceReachableInterface, which the middleware asks for.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Architecture
@@ -32,12 +32,13 @@ use OCA\OpenRegister\Controller\IntegrationsController;
 use OCA\OpenRegister\Controller\ObjectIntegrationsController;
 use OCA\OpenRegister\Controller\OperationsConsistencyController;
 use OCA\OpenRegister\Controller\OperationsConsoleController;
+use OCA\OpenRegister\Controller\OperationsDependenciesController;
 use OCA\OpenRegister\Controller\OperationsMaintenanceController;
 use OCA\OpenRegister\Controller\Support\IntegrationsControllerServices;
-use OCA\OpenRegister\Controller\Support\MaintenanceReachableControllersInterface;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MaintenanceReachableInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -94,13 +95,13 @@ final class F09ControllerBoundaryTest extends TestCase {
 	public function testTheIntegrationRegistrarStillRegistersBothControllers(): void {
 		$direct = new RecordingRegistrationContext();
 		IntegrationControllersRegistrar::register(context: $direct);
-		$this->assertSame(expected: [IntegrationsController::class, ObjectIntegrationsController::class], actual: $direct->services);
+		$this->assertSame([IntegrationsController::class, ObjectIntegrationsController::class], $direct->services);
 
 		$context = new RecordingRegistrationContext();
 		IntegrationRegistrar::register(context: $context);
 		$this->assertSame(
-			expected: [IntegrationsController::class, ObjectIntegrationsController::class],
-			actual: array_values(array_intersect($context->services, [IntegrationsController::class, ObjectIntegrationsController::class]))
+			[IntegrationsController::class, ObjectIntegrationsController::class],
+			array_values(array_intersect($context->services, [IntegrationsController::class, ObjectIntegrationsController::class]))
 		);
 	}//end testTheIntegrationRegistrarStillRegistersBothControllers()
 
@@ -110,10 +111,9 @@ final class F09ControllerBoundaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOperationsConsoleStaysAlwaysReachable(): void {
-		$this->assertSame(
-			expected: [OperationsConsoleController::class, OperationsMaintenanceController::class, OperationsConsistencyController::class],
-			actual: MaintenanceReachableControllersInterface::ALWAYS_REACHABLE
-		);
+		foreach ([OperationsConsoleController::class, OperationsMaintenanceController::class, OperationsConsistencyController::class, OperationsDependenciesController::class] as $class) {
+			$this->assertTrue(is_subclass_of($class, MaintenanceReachableInterface::class), $class.' must carry the maintenance-reachable marker.');
+		}
 	}//end testTheOperationsConsoleStaysAlwaysReachable()
 
 	/**
@@ -132,7 +132,7 @@ final class F09ControllerBoundaryTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Build or list it inside lib/Controller instead.');
+		$this->assertSame([], $naming, 'Build or list it inside lib/Controller instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

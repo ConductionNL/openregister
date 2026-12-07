@@ -22,7 +22,7 @@ use UnexpectedValueException;
 /**
  * The decision-table step with a stored table named by tableRef.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableNodeStoredTableTest extends TestCase {
 

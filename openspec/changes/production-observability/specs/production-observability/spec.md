@@ -229,8 +229,8 @@ The system MUST satisfy BIO (Baseline Informatiebeveiliging Overheid) audit logg
 #### Scenario: Audit trail is immutable
 - **GIVEN** an audit trail entry exists for a previous operation
 - **WHEN** any user (including admin) attempts to modify the entry via API
-- **THEN** the modification MUST be rejected with HTTP 403
-- **AND** audit trail entries SHALL only be deletable through the explicit `LogService.deleteLog()` method with admin authorization
+- **THEN** the modification MUST be rejected with HTTP 405, as `audit-trail-immutable` requires for every write to an entry
+- **AND** audit trail entries SHALL only be removed through the admin-only `DELETE /api/audit-trails/clear-all` (403 for anyone else); a single or bulk delete answers 405
 
 #### Scenario: Audit trail export for compliance review
 - **GIVEN** a compliance officer needs to review all operations on register "zaken" for the past quarter

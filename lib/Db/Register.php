@@ -328,10 +328,8 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 * @return static Returns self for method chaining
 	 */
 	public function setSchemas($schemas): static {
-		// phpcs:disable CustomSniffs.Functions.NamedParameters
-		// Reason: the "setSchemas" function in parent is a call to the magic method which does not take named parameter.
-		parent::setSchemas((new RegisterSchemaIds())->fromInput(schemas: $schemas));
-		// phpcs:enable CustomSniffs.Functions.NamedParameters
+		// The entity's own setter: what the magic parent::setSchemas() dispatched to.
+		$this->setter(name: 'schemas', args: [(new RegisterSchemaIds())->fromInput(schemas: $schemas)]);
 
 		return $this;
 	}//end setSchemas()
@@ -419,15 +417,13 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	}//end __toString()
 
 	/**
-	 * The ids a configuration lists as its registers, see ManagedByConfigurationTrait.
+	 * The member list a configuration keeps its registers in, see ManagedByConfigurationTrait.
 	 *
-	 * @param Configuration $configuration The configuration.
-	 *
-	 * @return array|null
+	 * @return string
 	 */
-	protected function configurationMembers(Configuration $configuration): ?array {
-		return $configuration->getRegisters();
-	}//end configurationMembers()
+	protected function configurationMemberKind(): string {
+		return 'registers';
+	}//end configurationMemberKind()
 
 	/**
 	 * Get the default language for this register: the first configured, else 'nl'.

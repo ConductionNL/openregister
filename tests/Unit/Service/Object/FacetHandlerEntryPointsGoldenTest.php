@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Object\FacetLookups
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class FacetHandlerEntryPointsGoldenTest extends TestCase {
 
@@ -73,7 +74,7 @@ class FacetHandlerEntryPointsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -230,7 +231,7 @@ class FacetHandlerEntryPointsGoldenTest extends TestCase {
 			);
 		}
 
-		return new FacetHandler(new FacetLookups($mapper, $schemas), $cache, $logger);
+		return new FacetHandler(new FacetLookups($mapper, $schemas), $cache, $logger, new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile());
 	}//end handler()
 
 	/**

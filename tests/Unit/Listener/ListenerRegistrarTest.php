@@ -12,8 +12,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Event\DraftDeletedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Listener\NotifyPushListener;
+use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
+use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
@@ -31,17 +40,51 @@ class ListenerRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
 
-		$this->assertGreaterThan(expected: 200, actual: count($context->listeners));
+		$this->assertGreaterThan(200, count($context->listeners));
 
 		$missing = [];
 		foreach ($context->listeners as $registration) {
-			if (class_exists($registration['listener']) === false) {
+			if (class_exists($registration['listener']) === false && interface_exists($registration['listener']) === false) {
 				$missing[] = $registration['listener'];
 			}
 		}
 
-		$this->assertSame(expected: [], actual: array_values(array_unique($missing)));
+		$this->assertSame([], array_values(array_unique($missing)));
 	}//end testEveryListenerExists()
+
+	/**
+	 * A listener registered by its contract is bound to a listener that implements it.
+	 *
+	 * The container resolves the contract through the alias, so an unbound one
+	 * would fail on the first event it is dispatched for.
+	 *
+	 * @return void
+	 */
+	public function testEveryListenerContractIsBoundToAListenerThatImplementsIt(): void {
+		$context = new RecordingRegistrationContext();
+		ListenerRegistrar::register(context: $context);
+		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS;
+
+		$contracts = [];
+		foreach ($context->listeners as $registration) {
+			if (interface_exists($registration['listener']) === true) {
+				$contracts[$registration['listener']] = $bindings[$registration['listener']] ?? null;
+			}
+		}
+
+		$this->assertSame(
+			[
+				ObjectWriteValidatorInterface::class => DetectionPatternValidationListener::class,
+				ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
+				ObjectWritePushInterface::class => NotifyPushListener::class,
+			],
+			$contracts
+		);
+		foreach ($contracts as $contract => $listener) {
+			$this->assertContains($contract, class_implements($listener), $listener.' implements '.$contract);
+			$this->assertContains(IEventListener::class, class_implements($listener), $listener.' is a listener');
+		}
+	}//end testEveryListenerContractIsBoundToAListenerThatImplementsIt()
 
 	/**
 	 * A lock and the archive answer on the deleting event, the one every delete path asks.
@@ -60,7 +103,7 @@ class ListenerRegistrarTest extends TestCase {
 			'event'
 		);
 
-		$this->assertSame(expected: [\OCA\OpenRegister\Event\ObjectDeletingEvent::class], actual: $events);
+		$this->assertSame([\OCA\OpenRegister\Event\ObjectDeletingEvent::class], $events);
 	}//end testTheObjectStateGuardListensToTheDeletingEvent()
 
 	/**
@@ -84,7 +127,7 @@ class ListenerRegistrarTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: array_values(array_unique($missing)));
+		$this->assertSame([], array_values(array_unique($missing)));
 	}//end testEveryOpenRegisterEventExists()
 
 	/**
@@ -105,11 +148,12 @@ class ListenerRegistrarTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				\OCA\OpenRegister\Listener\WorkingCalendarDeleteGuardListener::class,
 				\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class,
+				\OCA\OpenRegister\Listener\StateDeleteGuardListener::class,
 			],
-			actual: $listeners
+			$listeners
 		);
 	}//end testAMoveAsksTheGuardsOfHeldValues()
 
@@ -123,8 +167,8 @@ class ListenerRegistrarTest extends TestCase {
 		ListenerRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: ['event' => DraftDeletedEvent::class, 'listener' => NotificationDedupePruneListener::class],
-			actual: end($context->listeners)
+			['event' => DraftDeletedEvent::class, 'listener' => NotificationDedupePruneListener::class],
+			end($context->listeners)
 		);
 	}//end testTheDraftListenersComeLast()
 }//end class

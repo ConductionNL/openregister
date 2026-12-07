@@ -135,6 +135,8 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 */
 	public const REASON_CONFIG_REJECTED = 'node-config-rejected';
 
+	public const REASON_RUNTIME_UNAVAILABLE = 'node-runtime-unavailable';
+
 	/**
 	 * The config carries a key the node never reads.
 	 *
@@ -227,6 +229,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 			. 'from the EDGE, beside "type". As written this step gets "%5$s"',
 		self::REASON_CONFIG_REJECTED => '"%1$s" (step %2$s) — the node exists but refuses this step\'s config: %6$s. '
 			. 'A config it cannot read makes the step a pass-through that reports success',
+		self::REASON_RUNTIME_UNAVAILABLE => '"%1$s" (step %2$s) — cannot run on this instance: %6$s',
 		self::REASON_PRE_INVERSION_SHAPE => '"%1$s" (step %2$s) — the step is on an EDGE. A node is the action that runs and an edge is '
 			. 'sequence, so nothing reads this step. The flow has not been migrated; run '
 			. 'or-flow-migrate-definitions',
@@ -594,9 +597,18 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
+	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	private function resolvedFindings(IFlowNode $node, FlowPreflightStep $step): array {
 		$report = self::EMPTY_REPORT;
+		$unavailable = $this->runtimeUnavailable(node: $node);
+		if ($unavailable !== null) {
+			// The runtime is the reason the step cannot run. Its config may well be
+			// right, so say only that, not "a config it cannot read".
+			$report['blocking'][] = $step->finding(reason: self::REASON_RUNTIME_UNAVAILABLE, detail: $unavailable);
+			return $this->mergeReports(first: $report, second: $this->dialectFindings(node: $node, step: $step));
+		}
+
 		$rejection = $this->configRejection(node: $node, step: $step);
 		if ($rejection !== null) {
 			$report['blocking'][] = $step->finding(reason: self::REASON_CONFIG_REJECTED, detail: $rejection);
@@ -604,6 +616,31 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		return $this->mergeReports(first: $report, second: $this->dialectFindings(node: $node, step: $step));
 	}//end resolvedFindings()
+
+	/**
+	 * Why a step's runtime is missing here, or null when it answers or the node needs none.
+	 *
+	 * A node that cannot say is treated as available: an infrastructure fault while asking
+	 * must not block a save, and the step still fails loudly if it runs without its runtime.
+	 *
+	 * @param IFlowNode $node The resolved node.
+	 *
+	 * @return string|null The node's reason, or null.
+	 *
+	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 */
+	private function runtimeUnavailable(IFlowNode $node): ?string {
+		if (($node instanceof IFlowNodeRuntime) === false) {
+			return null;
+		}
+
+		try {
+			return $node->unavailableReason();
+		} catch (Throwable $e) {
+			$this->logNodeFailure(message: 'Could not ask a node whether its runtime answers: ' . $e->getMessage(), node: $node);
+			return null;
+		}
+	}//end runtimeUnavailable()
 
 	/**
 	 * Why a step's type does not resolve, as a report.
@@ -855,13 +892,17 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * apps that shipped before this contract existed. That is today's behaviour
 	 * preserved exactly — no node gets WORSE, some get better.
 	 *
-	 * Two exemptions, both deliberate and both documented on the interface:
+	 * Three exemptions, all deliberate:
 	 *
 	 * - A key beginning with `$` is an authoring annotation. `$why` and
 	 *   `$comment` appear throughout the fleet's flow documents, explaining to
 	 *   the next reader why a step exists. The engine has never read them. A
 	 *   check without this exemption would refuse nearly every real flow, which
 	 *   is a worse outcome than no check at all.
+	 * - `runAsDeclaredBy` on a node that reads `runAs` is not author config:
+	 *   FlowTriggerValidator writes it on every save that delegates, and
+	 *   FlowRunAttribution reads it at fire time. Refusing it refused every
+	 *   delegated schedule, calendar or webhook trigger on its own save.
 	 * - `onError` gets its own diagnosis rather than a generic "unknown key",
 	 *   because the author did not invent it — they put a real engine option
 	 *   one level too deep, and telling them so is worth more than telling them
@@ -879,6 +920,12 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 		$known = $this->declaredKeys(node: $node);
 		if ($known === null || is_array($config) === false || $config === []) {
 			return self::EMPTY_REPORT;
+		}
+
+		// A node that reads runAs carries the delegation stamp the trigger
+		// validator writes on save and the run attribution reads at fire time.
+		if (in_array('runAs', $known, true) === true) {
+			$known[] = FlowTriggerValidator::CONFIG_DECLARED_BY;
 		}
 
 		return $step->dialectFindings(known: $known);

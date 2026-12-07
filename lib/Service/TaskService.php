@@ -30,7 +30,7 @@
  * @link      https://OpenRegister.app
  *
  * @spec openspec/specs/object-interactions/spec.md
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+ * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
  */
 
 declare(strict_types=1);
@@ -47,9 +47,12 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
+use OCA\OpenRegister\Service\Task\TaskListDirectory;
+use OCA\OpenRegister\Service\Task\TaskTargetResolver;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
 use OCP\IURLGenerator;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -90,6 +93,20 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	private readonly TaskVtodoDocument $documents;
 
 	/**
+	 * The task lists a caller may write.
+	 *
+	 * @var TaskListDirectory
+	 */
+	private readonly TaskListDirectory $lists;
+
+	/**
+	 * Where a new standalone task goes and who it is for.
+	 *
+	 * @var TaskTargetResolver
+	 */
+	private readonly TaskTargetResolver $targets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CalDavBackend $calDavBackend CalDAV backend for VTODO operations
@@ -99,6 +116,8 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @param TaskVtodoWriteBackGate|null $gate The one path from a projected VTODO into the engine. Nullable so the
 	 *                                          service stays constructible bare; without it a projected update is
 	 *                                          refused, never applied unchecked (fail closed).
+	 * @param IUserManager|null $userManager Names and mail addresses of a task's assignee and organizer. Without it a
+	 *                                       task can be created for the caller only.
 	 *
 	 * @return void
 	 */
@@ -108,9 +127,12 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 		private readonly LoggerInterface $logger,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly ?TaskVtodoWriteBackGate $gate = null,
+		?IUserManager $userManager = null,
 	) {
 		$this->calendars = new VtodoCalendarLocator(calDavBackend: $calDavBackend);
 		$this->documents = new TaskVtodoDocument();
+		$this->lists = new TaskListDirectory(calDavBackend: $calDavBackend, locator: $this->calendars);
+		$this->targets = new TaskTargetResolver(lists: $this->lists, locator: $this->calendars, userManager: $userManager);
 	}//end __construct()
 
 	/**
@@ -134,7 +156,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 	 */
 	public function listUserTasks(?string $status, ListQuery $query): array {
 		$allTasks = $this->userTasksByDue(status: $status);
@@ -157,7 +179,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @deprecated Use listUserTasks() with a ListQuery.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 	 */
 	public function getAllUserTasks(?string $status=null, int $limit=50, int $offset=0): array {
 		return $this->listUserTasks(status: $status, query: new ListQuery(limit: $limit, offset: $offset));
@@ -394,7 +416,14 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * Create a new CalDAV task linked to an OpenRegister object.
 	 *
 	 * Builds a VCALENDAR/VTODO string with X-OPENREGISTER-* properties and
-	 * an RFC 9253 LINK property, then stores it in the user's calendar.
+	 * an RFC 9253 LINK property, then stores it in a task list.
+	 *
+	 * The payload may name an `assignee` (uid, default the caller) and a
+	 * `calendarId`: a list of the assignee shared with the caller with write
+	 * access, or one of the caller's own lists. Any other list is refused
+	 * (TaskAccessDeniedException) before anything is written. The VTODO
+	 * carries `X-OPENREGISTER-ASSIGNEE`, and an ORGANIZER / ATTENDEE pair when
+	 * the assignee is someone else.
 	 *
 	 * A payload that carries an engine task identity is REFUSED before anything
 	 * is read or stored: a projected VTODO is created only by the projection,
@@ -407,10 +436,11 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @return array|null The created task in JSON-friendly format, or null if the calendar data was not a VTODO
 	 *
 	 * @throws Exception If no user is logged in or no calendar found
-	 * @throws TaskAccessDeniedException If the payload attempts to set an engine task identity
+	 * @throws TaskAccessDeniedException If the payload attempts to set an engine task identity, or names a list the
+	 *                                   caller may not write for this assignee
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function createObjectTask(ObjectRef $ref, LinkedTaskDraft $draft): ?array {
 		if ($this->carriesEngineIdentity(data: $draft->data) === true) {
@@ -419,9 +449,10 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 			);
 		}
 
-		$calendarId = $this->findUserCalendar()['id'];
+		$target = $this->targets->resolve(caller: $this->sessionUid(), data: $draft->data);
+		$calendarId = $target['calendarId'];
 		$link = new ObjectRef(register: (int)$ref->register, schema: (int)$ref->schema, id: $ref->id);
-		$document = $this->documents->composeFor(ref: $link, draft: $draft);
+		$document = $this->documents->composeFor(ref: $link, draft: $draft, assignment: $target['assignment']);
 
 		$this->calDavBackend->createCalendarObject($calendarId, $document['uri'], $document['calendarData']);
 
@@ -446,7 +477,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @deprecated Use createObjectTask() with an ObjectRef and a LinkedTaskDraft.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function createTask(int $registerId, int $schemaId, string $objectUuid, string $objectTitle, array $data): ?array {
 		return $this->createObjectTask(
@@ -475,7 +506,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws TaskAccessDeniedException When a projected VTODO's change is refused
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
 	 */
 	public function changeTask(TaskLocation $at, array $data): ?array {
 		$stored = $this->storedCalendarData(at: $at);
@@ -506,7 +537,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @deprecated Use changeTask() with a TaskLocation.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
 	 */
 	public function updateTask(string $calendarId, string $taskUri, array $data): ?array {
 		return $this->changeTask(at: new TaskLocation(calendarId: $calendarId, uri: $taskUri), data: $data);
@@ -577,7 +608,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws Exception If the task is not found or deletion fails
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function deleteTask(string $calendarId, string $taskUri): void {
 		$calendarIdInt = (int)$calendarId;
@@ -589,6 +620,26 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 
 		$this->calDavBackend->deleteCalendarObject($calendarIdInt, $taskUri);
 	}//end deleteTask()
+
+	/**
+	 * The task lists of `$owner` the session user may write to: their own, or the ones shared with them with write access.
+	 *
+	 * @param string $owner Whose lists; blank means the session user.
+	 *
+	 * @return list<array{id: int, uri: string, displayName: string, color: string|null, owner: string, shared: bool}> The lists.
+	 *
+	 * @throws Exception If no user is logged in
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function writableTaskLists(string $owner): array {
+		$caller = $this->sessionUid();
+		if (trim($owner) === '') {
+			$owner = $caller;
+		}
+
+		return $this->lists->writableLists(caller: $caller, owner: $owner);
+	}//end writableTaskLists()
 
 	/**
 	 * Find a user's first VTODO-supporting calendar.
@@ -604,7 +655,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws Exception If no user is logged in and none was named
 	 * @throws NoVtodoCalendarException If the user has no suitable calendar
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function findUserCalendar(?string $uid = null): array {
 		if ($uid === null || trim($uid) === '') {
@@ -637,7 +688,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @return bool True when `X-OPENREGISTER-TASK` (or its camel-cased spelling) appears at any level the writer reads
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	private function carriesEngineIdentity(array $data): bool {
 		if ($this->namesEngineTask(level: $data) === true) {
@@ -680,7 +731,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws TaskAccessDeniedException When no gate is available (fail closed) or the gate refuses
 	 * @throws Exception When the gate refuses for any other reason
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
 	 */
 	private function updateProjectedTask(StoredTask $task, array $data): ?array {
 		if ($this->gate === null) {

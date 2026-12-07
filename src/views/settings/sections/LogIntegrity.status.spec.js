@@ -31,6 +31,7 @@ function section(state = {}) {
 		...LogIntegrity.data.call({}),
 		...state,
 		t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+		n: (app, one, many, count, vars = {}) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
 	}
 	for (const [name, method] of Object.entries(LogIntegrity.methods)) {
 		ctx[name] = method.bind(ctx)
@@ -56,7 +57,7 @@ describe('LogIntegrity seal coverage', () => {
 		const ctx = section()
 		await LogIntegrity.created.call(ctx)
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/audit-trails/integrity')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/audit-trails/integrity')
 		expect(ctx.status).toBe(status)
 		expect(ctx.error).toBe('')
 	})

@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -520,7 +521,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		);
 
 		$result = $this->alterTable(tableName: $target->tableName, schema: $target->schema);
-		$this->magicMapper->updateTableIndexes(tableName: $target->tableName, register: $target->register, schema: $target->schema);
+		$this->magicMapper->updateTableIndexes(tableName: $target->tableName, schema: $target->schema);
 		$this->markSynced(target: $target);
 		$this->logSynced(target: $target, stats: $result);
 
@@ -705,14 +706,22 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	/**
 	 * List the database tables whose name starts with the magic table prefix.
 	 *
+	 * Reads `information_schema.tables`, scoped to the connection's own database
+	 * (`DATABASE()` on MySQL/MariaDB, `current_schema()` on PostgreSQL). It used
+	 * to read `pg_tables`, which exists on PostgreSQL only: on MySQL/MariaDB the
+	 * query failed, the failure was logged and swallowed, and every caller (the
+	 * reverse view of /referenced-by among them) saw no magic table at all.
+	 *
 	 * @return array The rows, each with a `tablename`.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function fetchMagicTableRows(): array {
-		// Use direct SQL to list tables (Nextcloud 32 compatible).
-		// NOTE: We use raw SQL here because pg_tables is a system table that should not be prefixed.
+		// NOTE: raw SQL, because the query builder would prefix the system catalogue.
 		$searchPattern = self::DEFAULT_DB_PREFIX . MagicMapper::TABLE_PREFIX . '%';
 
-		$sql = "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE ?";
+		$sql = 'SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND '
+			.(new CatalogueScope(db: $this->sql->db))->condition();
 		$stmt = $this->sql->db->prepare($sql);
 		$stmt->execute([$searchPattern]);
 		return $stmt->fetchAll();
@@ -728,7 +737,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	private function registerSchemaTablesIn(array $rows): array {
 		$registerSchemaTables = [];
 		foreach ($rows as $row) {
-			$entry = $this->registerSchemaEntry(tableName: $row['tablename']);
+			$entry = $this->registerSchemaEntry(tableName: (string)($row['tablename'] ?? $row['TABLENAME'] ?? ''));
 			if ($entry === null) {
 				continue;
 			}
@@ -769,47 +778,49 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
-	 * @param Register $_register The register to check
-	 * @param Schema $schema The schema to check
+	 * Answers what the read and write paths use: the register's magic-mapping
+	 * configuration for this schema (by id or slug), or the global app flag.
+	 *
+	 * @param Register $register The register to check
+	 * @param Schema   $schema   The schema to check
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_register is for future per-register overrides; check uses schema config and global flag only
 	 */
-	public function isMagicMappingEnabled(Register $_register, Schema $schema): bool {
-		return $this->schemaOrGlobalMagicMapping(schema: $schema);
+	public function isMagicMappingEnabled(Register $register, Schema $schema): bool {
+		$schemaId = $schema->getId();
+		if ($schemaId !== null
+			&& $register->isMagicMappingEnabledForSchema(schemaId: (int) $schemaId, schemaSlug: $schema->getSlug()) === true
+		) {
+			return true;
+		}
+
+		return $this->globalMagicMapping();
 	}//end isMagicMappingEnabled()
 
 	/**
 	 * BACKWARD COMPATIBILITY: Check if MagicMapper is enabled for a schema only
 	 *
+	 * Magic mapping is configured per register, so without a register only the
+	 * global app flag can answer. A schema's own configuration never holds the
+	 * switch (Schema::setConfiguration does not keep a `magicMapping` key).
+	 *
 	 * @param Schema $schema The schema to check
 	 *
 	 * @deprecated Use isMagicMappingEnabled(Register, Schema) instead
 	 * @return bool True if MagicMapper should be used for this schema
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) kept for the deprecated signature
 	 */
 	public function isMagicMappingEnabledForSchema(Schema $schema): bool {
-		// For backward compatibility, just check schema config without register context.
-		return $this->schemaOrGlobalMagicMapping(schema: $schema);
+		return $this->globalMagicMapping();
 	}//end isMagicMappingEnabledForSchema()
 
 	/**
-	 * Whether the schema's configuration enables magic mapping, else whether it is enabled globally.
+	 * Whether magic mapping is enabled globally (app config `magic_mapping_enabled`).
 	 *
-	 * @param Schema $schema The schema to check
-	 *
-	 * @return bool True if MagicMapper should be used for this schema
+	 * @return bool True when the global flag is 'true'
 	 */
-	private function schemaOrGlobalMagicMapping(Schema $schema): bool {
-		// Enable magic mapping if explicitly enabled in schema config.
-		$configuration = $schema->getConfiguration();
-		if (is_array($configuration) === true && ($configuration['magicMapping'] ?? null) === true) {
-			return true;
-		}
-
-		// Check global configuration.
-		$globalEnabled = $this->appConfig->getValueString('openregister', 'magic_mapping_enabled', 'false');
-
-		return $globalEnabled === 'true';
-	}//end schemaOrGlobalMagicMapping()
+	private function globalMagicMapping(): bool {
+		return $this->appConfig->getValueString('openregister', 'magic_mapping_enabled', 'false') === 'true';
+	}//end globalMagicMapping()
 }//end class

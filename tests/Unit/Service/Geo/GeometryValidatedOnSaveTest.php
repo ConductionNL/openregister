@@ -13,12 +13,12 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md
+ * @spec openspec/specs/geo-metadata-kaart/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Geo;
+namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
 /**
  * The set a value or a removal is drafted into, and the address it drafts.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationDraftTarget {
 
@@ -39,7 +39,7 @@ final class ConfigurationDraftTarget {
 	 * @param string               $setUuid The set to draft into.
 	 * @param ConfigurationAddress $address The layer, its reference and the configuration key.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function __construct(
 		public readonly string $setUuid,

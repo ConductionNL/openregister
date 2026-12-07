@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use Psr\Log\LoggerInterface;
+use WeakMap;
 
 /**
  * Expands one block against a register's role definitions.
@@ -57,6 +58,18 @@ final class RoleBlockExpander {
 	 * @var array<string, mixed>
 	 */
 	private array $block = [];
+
+	/**
+	 * The warnings already logged, per logger, by schema, message and context.
+	 *
+	 * A schema's authorization is expanded once per object read, so one bad
+	 * definition used to write the same warning once per row: a 1,000-row
+	 * list wrote 1,000 lines. The first one says everything. Keyed by the
+	 * logger (one per request), so a new logger starts fresh.
+	 *
+	 * @var \WeakMap<LoggerInterface, array<string, true>>|null
+	 */
+	private static ?\WeakMap $warned = null;
 
 	/**
 	 * Create the expander.
@@ -288,7 +301,8 @@ final class RoleBlockExpander {
 	}//end grantNothingWhenEmpty()
 
 	/**
-	 * Log a warning about the definitions, naming the schema.
+	 * Log a warning about the definitions, naming the schema, once per process
+	 * for the same schema, message and context.
 	 *
 	 * @param string               $message The message.
 	 * @param array<string, mixed> $context Further context.
@@ -298,6 +312,15 @@ final class RoleBlockExpander {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function warn(string $message, array $context): void {
+		self::$warned ??= new WeakMap();
+		$key = (string)$this->schemaId.'|'.$message.'|'.json_encode($context);
+		$seen = (self::$warned[$this->logger] ?? []);
+		if (isset($seen[$key]) === true) {
+			return;
+		}
+
+		$seen[$key] = true;
+		self::$warned[$this->logger] = $seen;
 		$this->logger->warning(
 			message: '[PermissionHandler] '.$message,
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context, ['schemaId' => $this->schemaId])

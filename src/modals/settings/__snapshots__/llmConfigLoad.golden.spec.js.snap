@@ -8,7 +8,7 @@ exports[`LLM configuration load golden loads empty 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -36,25 +36,25 @@ exports[`LLM configuration load golden loads empty 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -66,7 +66,7 @@ exports[`LLM configuration load golden loads empty 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -83,7 +83,7 @@ exports[`LLM configuration load golden loads empty configs 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -111,25 +111,25 @@ exports[`LLM configuration load golden loads empty configs 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -141,7 +141,7 @@ exports[`LLM configuration load golden loads empty configs 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -158,7 +158,7 @@ exports[`LLM configuration load golden loads fireworks known models 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -200,25 +200,25 @@ exports[`LLM configuration load golden loads fireworks known models 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -230,7 +230,7 @@ exports[`LLM configuration load golden loads fireworks known models 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -247,7 +247,7 @@ exports[`LLM configuration load golden loads fireworks unknown models 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -275,25 +275,25 @@ exports[`LLM configuration load golden loads fireworks unknown models 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -305,7 +305,7 @@ exports[`LLM configuration load golden loads fireworks unknown models 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -324,7 +324,7 @@ exports[`LLM configuration load golden loads ollama 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -355,25 +355,25 @@ exports[`LLM configuration load golden loads ollama 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -385,7 +385,7 @@ exports[`LLM configuration load golden loads ollama 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -404,7 +404,7 @@ exports[`LLM configuration load golden loads ollama chat without url 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -436,25 +436,25 @@ exports[`LLM configuration load golden loads ollama chat without url 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -466,7 +466,7 @@ exports[`LLM configuration load golden loads ollama chat without url 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -483,7 +483,7 @@ exports[`LLM configuration load golden loads ollama embedding, no stored url 1`]
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -515,25 +515,25 @@ exports[`LLM configuration load golden loads ollama embedding, no stored url 1`]
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -545,7 +545,7 @@ exports[`LLM configuration load golden loads ollama embedding, no stored url 1`]
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -562,7 +562,7 @@ exports[`LLM configuration load golden loads openai 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -598,25 +598,25 @@ exports[`LLM configuration load golden loads openai 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": false
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": false
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": false
   },
@@ -628,7 +628,7 @@ exports[`LLM configuration load golden loads openai 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }
@@ -650,7 +650,7 @@ exports[`LLM configuration load golden loads rejected 1`] = `
   ],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [
@@ -681,25 +681,25 @@ exports[`LLM configuration load golden loads rejected 1`] = `
  "aiFeatures": [
   {
    "id": "text_generation",
-   "label": "Text Generation",
+   "label": "Text generation",
    "icon": "✍️",
    "enabled": true
   },
   {
    "id": "summarization",
-   "label": "Document Summarization",
+   "label": "Document summarization",
    "icon": "📋",
    "enabled": true
   },
   {
    "id": "semantic_search",
-   "label": "Semantic Search",
+   "label": "Semantic search",
    "icon": "🔍",
    "enabled": true
   },
   {
    "id": "embedding",
-   "label": "Text Embeddings",
+   "label": "Text embeddings",
    "icon": "🧮",
    "enabled": true
   },
@@ -711,7 +711,7 @@ exports[`LLM configuration load golden loads rejected 1`] = `
   },
   {
    "id": "classification",
-   "label": "Content Classification",
+   "label": "Content classification",
    "icon": "🏷️",
    "enabled": false
   }

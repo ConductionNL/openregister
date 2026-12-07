@@ -63,6 +63,16 @@ exports[`ObjectDetails requests golden starts from the store pages, or the first
   "auditTrails": [],
   "currentActiveObject": undefined,
   "fileLoading": false,
+  "followContext": {
+    "can": null,
+    "id": null,
+    "notifies": null,
+  },
+  "handoffBusy": false,
+  "handoffs": {
+    "items": [],
+    "key": "",
+  },
   "liveEpoch": 0,
   "liveHandle": null,
   "liveKey": "",
@@ -85,6 +95,11 @@ exports[`ObjectDetails requests golden starts from the store pages, or the first
   },
   "readMarkedFor": null,
   "relationsLoading": false,
+  "translation": {
+    "key": "",
+    "languages": [],
+    "translatable": [],
+  },
 }
 `;
 

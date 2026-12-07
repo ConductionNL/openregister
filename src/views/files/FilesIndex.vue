@@ -17,7 +17,7 @@
 			<ListActionsBar
 				:summary="
 					filesList.length
-						? t('openregister', 'Showing {showing} of {total} files', {
+						? n('openregister', 'Showing {showing} of {total} file', 'Showing {showing} of {total} files', totalFiles, {
 								showing: filesList.length,
 								total: totalFiles,
 							})
@@ -136,7 +136,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
@@ -204,13 +204,13 @@ export default {
 		 */
 		headerColumns() {
 			return [
-				{ key: 'filename', label: t('openregister', 'File Name'), sort: 'fileName' },
+				{ key: 'filename', label: t('openregister', 'File name'), sort: 'fileName' },
 				{ key: 'mimetype', label: t('openregister', 'Type') },
 				{ key: 'size', label: t('openregister', 'Size'), sort: 'fileSize' },
 				{ key: 'chunks', label: t('openregister', 'Chunks'), sort: 'chunkCount' },
 				{ key: 'entities', label: t('openregister', 'Entities'), sort: 'entityCount' },
-				{ key: 'risk', label: t('openregister', 'Risk Level'), sort: 'riskLevel' },
-				{ key: 'extracted', label: t('openregister', 'Extracted At'), sort: 'extractedAt' },
+				{ key: 'risk', label: t('openregister', 'Risk level'), sort: 'riskLevel' },
+				{ key: 'extracted', label: t('openregister', 'Extracted at'), sort: 'extractedAt' },
 				{ key: 'actions', label: t('openregister', 'Actions') },
 			]
 		},
@@ -239,7 +239,7 @@ export default {
 					hidden: file.extractionStatus !== 'failed',
 				},
 				{
-					label: t('openregister', 'View Error'),
+					label: t('openregister', 'View error'),
 					icon: AlertCircleOutline,
 					run: () => this.showError(file),
 					hidden: !file.extractionError,
@@ -255,6 +255,7 @@ export default {
 		},
 
 		t,
+		n,
 
 		...sidebarToggle,
 
@@ -325,7 +326,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/files'),
+					generateUrl('/apps/openregister/api/v1/files'),
 					{ params: this.fileListParams() },
 				)
 				this.showFileList(response.data)
@@ -405,7 +406,7 @@ export default {
 		async retryExtraction(fileId) {
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/files/${fileId}/extract`),
+					generateUrl(`/apps/openregister/api/v1/files/${fileId}/extract`),
 					{ forceReExtract: true },
 				)
 				showSuccess(t('openregister', 'File extraction queued'))
@@ -427,7 +428,7 @@ export default {
 			showError(
 				t('openregister', 'Extraction error for {file}: {error}', {
 					file: file.fileName,
-					error: file.extractionError || 'Unknown error',
+					error: file.extractionError || t('openregister', 'Unknown error'),
 				}),
 				{ timeout: 10000 },
 			)
@@ -491,7 +492,7 @@ export default {
 				low: t('openregister', 'Low'),
 				medium: t('openregister', 'Medium'),
 				high: t('openregister', 'High'),
-				very_high: t('openregister', 'Very High'),
+				very_high: t('openregister', 'Very high'),
 			}
 			return labels[level] || level || t('openregister', 'None')
 		},

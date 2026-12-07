@@ -137,6 +137,20 @@ class ObjectMetricSourceTest extends TestCase {
 		$this->assertSame([['labels' => [], 'value' => 12]], $result[0]->samples);
 	}
 
+	public function testASharedSchemaSlugResolvesInsideTheNamedRegister(): void {
+		$register = $this->registerWithId(3);
+		$register->setSchemas([36]);
+		$this->registers->expects($this->once())->method('find')->with('crm', false, false)->willReturn($register);
+		$this->schemas->expects($this->once())->method('findBySlugInIds')->with('ticket', [36])->willReturn($this->schemaWithId(36));
+		$this->schemas->expects($this->never())->method('find');
+		$this->objects->expects($this->once())->method('countSearchObjects')
+			->with(['@self' => ['schema' => 36, 'register' => 3]], false, false)->willReturn(4);
+
+		$descriptor = new MetricDescriptor('tickets', 'gauge', 'objectCount', ['register' => 'crm', 'schema' => 'ticket'], 'Tickets');
+
+		$this->assertSame([['labels' => [], 'value' => 4]], $this->source->collect('pipelinq', $descriptor)[0]->samples);
+	}
+
 	public function testEmptyRegisterSlugIsNotLookedUp(): void {
 		$this->schemas->method('find')->willReturn($this->schemaWithId(5));
 		$this->registers->expects($this->never())->method('find');
@@ -285,5 +299,20 @@ class ObjectMetricSourceTest extends TestCase {
 		$result = $this->source->collect('app', new MetricDescriptor('n', 'gauge', 'objectCount', ['schema' => 's', 'groupBy' => 'status']));
 
 		$this->assertSame([['labels' => [], 'value' => 7]], $result[0]->samples);
+	}
+
+	public function testAMissingRegisterStillFailsAfterTheSchemaResolvesAndEmitsAnEmptySample(): void {
+		$this->registers->expects($this->once())->method('find')->with('weg', false, false)
+			->willThrowException(new DoesNotExistException('no such register'));
+		$this->schemas->expects($this->once())->method('find')->with('ticket', [], false, false)->willReturn($this->schemaWithId(5));
+		$this->objects->expects($this->never())->method('countSearchObjects');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[AppHost\\Metrics] objectCount "tickets" (app pipelinq) could not resolve register/schema: no such register',
+			$this->anything()
+		);
+
+		$result = $this->source->collect('pipelinq', new MetricDescriptor('tickets', 'gauge', 'objectCount', ['register' => 'weg', 'schema' => 'ticket']));
+
+		$this->assertSame([], $result[0]->samples);
 	}
 }

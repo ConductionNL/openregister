@@ -275,7 +275,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -299,13 +299,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -337,6 +337,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-2",
                     null
                 ]
             ],
@@ -564,7 +577,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -588,13 +601,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -626,6 +639,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -937,7 +963,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -959,13 +985,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -997,6 +1023,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-new",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-new",
                     null
                 ]
             ],
@@ -1308,7 +1347,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -1330,13 +1369,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1368,6 +1407,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/chosen-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/chosen-2",
                     null
                 ]
             ],
@@ -1683,7 +1735,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -1707,13 +1759,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1745,6 +1797,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -2088,7 +2153,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -2110,13 +2175,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2148,6 +2213,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-2",
                     null
                 ]
             ],
@@ -2371,7 +2449,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -2597,7 +2675,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -2621,13 +2699,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2659,6 +2737,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -2901,7 +2992,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -2926,13 +3017,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2964,6 +3055,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -3266,7 +3370,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -3288,13 +3392,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3326,6 +3430,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/chosen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/chosen-1",
                     null
                 ]
             ],
@@ -3589,7 +3706,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -3613,13 +3730,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3651,6 +3768,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -3925,7 +4055,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -3950,13 +4080,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3988,6 +4118,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -4217,7 +4360,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -4241,13 +4384,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4279,6 +4422,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -4595,7 +4751,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -4617,13 +4773,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4655,6 +4811,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-9",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-9",
                     null
                 ]
             ],
@@ -4958,7 +5127,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -4980,13 +5149,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5018,6 +5187,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -5283,7 +5465,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -5307,13 +5489,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5345,6 +5527,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -5664,7 +5859,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -5686,13 +5881,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5724,6 +5919,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -5987,7 +6195,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -6011,13 +6219,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6049,6 +6257,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-3",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-3",
                     null
                 ]
             ],
@@ -6633,7 +6854,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -6657,13 +6878,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6695,6 +6916,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -6922,7 +7156,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -6946,13 +7180,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6984,6 +7218,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -7390,7 +7637,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -7414,13 +7661,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7440,6 +7687,12 @@
                 [
                     "4/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -7746,7 +7999,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -7768,13 +8021,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7794,6 +8047,12 @@
                 [
                     "4/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -8077,7 +8336,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -8099,13 +8358,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8125,6 +8384,12 @@
                 [
                     "0/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -8346,7 +8611,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -8564,7 +8829,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -8588,13 +8853,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8626,6 +8891,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -9039,6 +9317,16 @@
                 ]
             ],
             [
+                "schemaMapper.findByFormerSlugInIds",
+                [
+                    "none",
+                    [
+                        9,
+                        6
+                    ]
+                ]
+            ],
+            [
                 "schemaMapper.countBySlug",
                 [
                     "none"
@@ -9229,7 +9517,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -9253,13 +9541,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9291,6 +9579,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/5/6/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/5/6/created-1",
                     null
                 ]
             ],
@@ -9602,7 +9903,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -9627,13 +9928,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9665,6 +9966,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/sid-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/sid-1",
                     null
                 ]
             ],
@@ -9876,7 +10190,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -9900,13 +10214,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9938,6 +10252,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -10315,7 +10642,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -10337,13 +10664,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10375,6 +10702,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -10680,7 +11020,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -10702,13 +11042,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10740,6 +11080,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -11076,7 +11429,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\ContactMatchingService"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
                 ]
             ],
             [
@@ -11100,13 +11453,13 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\Reference\\ObjectPreviewFormatter"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
                 ]
             ],
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkRegistryService"
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11138,6 +11491,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],

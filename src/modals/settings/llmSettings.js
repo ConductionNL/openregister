@@ -213,7 +213,7 @@ export const CONNECTION_TESTS = {
 		busy: 'testingEmbedding',
 		result: 'embeddingTestResult',
 		selected: 'selectedEmbeddingProvider',
-		url: '/apps/openregister/api/vectors/test-embedding',
+		url: '/apps/openregister/api/v1/vectors/test-embedding',
 		sample: { testText: 'This is a test embedding generation.' },
 		failedText: (vm, error) =>
 			vm.t('openregister', 'Embedding test failed: {error}', { error }),
@@ -239,7 +239,7 @@ export const CONNECTION_TESTS = {
 		busy: 'testingChat',
 		result: 'chatTestResult',
 		selected: 'selectedChatProvider',
-		url: '/apps/openregister/api/llm/test-chat',
+		url: '/apps/openregister/api/v1/llm/test-chat',
 		sample: { testMessage: 'Hello! Please respond with a brief greeting.' },
 		failedText: (vm, error) =>
 			vm.t('openregister', 'Chat test failed: {error}', { error }),

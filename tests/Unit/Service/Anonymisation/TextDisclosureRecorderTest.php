@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 
 declare(strict_types=1);
@@ -61,6 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 final class TextDisclosureRecorderTest extends TestCase {
 	/**
 	 * Methods that open an HTTP client but send no document text, with the reason.
@@ -103,7 +104,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymiserRequestInterface::class),
 				clientService: $clientService,
 				disclosureRecorder: $recorder
 			),

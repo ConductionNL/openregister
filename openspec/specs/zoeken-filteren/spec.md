@@ -19,7 +19,7 @@ Provide a comprehensive, backend-agnostic search and filtering system for regist
 ## Requirements
 
 ### Requirement: Full-text search across object properties
-The system MUST support free-text search across all string-typed properties of register objects. The `_search` query parameter MUST trigger a case-insensitive search that matches against every string column in the schema's dynamic table, plus the metadata fields `_name`, `_description`, and `_summary`. Search MUST be performed using SQL `ILIKE` patterns in the database backend and native query parsing in Solr/Elasticsearch.
+The system MUST support free-text search across all string-typed properties of register objects. The `_search` query parameter MUST trigger a case-insensitive search that matches against every string column in the schema's dynamic table, plus the metadata fields `_name`, `_description`, and `_summary`. Search MUST be performed using SQL `ILIKE` patterns in the PostgreSQL/Magic-Tables backend, which is the sole search backend.
 
 #### Scenario: Full-text search across all string properties
 - **GIVEN** schema `meldingen` with objects containing `title` (string), `description` (string), `location` (string), and `priority` (integer) properties
@@ -285,7 +285,8 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **AND** the system MUST NOT interpolate the name into SQL, which previously surfaced as an opaque HTTP 500
 
 ### Requirement: Fuzzy search with pg_trgm integration
-The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting.
+
+The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting. Every magic table's `_name` column MUST additionally be backed by a `pg_trgm` GIN index (`USING GIN (_name gin_trgm_ops)`), created automatically at table-creation and sync time whenever the platform is PostgreSQL and the `pg_trgm` extension is available. The index serves a query that matches `_name` itself (`_name ILIKE '%term%'`, `similarity(_name, …)`). The query logic (`MagicSearchHandler.buildSearchConditionSql()` / `applyFullTextSearch()`) is unchanged by this change: `_search` still ORs `LOWER(col) LIKE` over every string property plus the tsvector branches, so it does not use the index yet (measured 2026-11-25, see tasks 5.4). Making `_search` index-backed changes either what it reads or what every string column costs to write; that is a follow-up change, not this one.
 
 #### Scenario: Fuzzy search enabled with pg_trgm
 - **GIVEN** PostgreSQL database with `pg_trgm` extension installed
@@ -311,6 +312,18 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** the user searches with `?_search=test&_fuzzy=true`
 - **THEN** `hasPgTrgmExtension()` MUST return `false` (cached for request lifetime)
 - **AND** the search MUST fall back to ILIKE-only matching without error
+
+#### Scenario: A `_name` match is index-backed on PostgreSQL with pg_trgm
+- **GIVEN** a magic table with 80,000+ rows, PostgreSQL, and `pg_trgm` installed
+- **WHEN** a query matches `_name ILIKE '%<rare term>%'`
+- **THEN** the query plan MUST use the `{table}_name_trgm_idx` GIN index (not a sequential scan)
+- **AND** `?_search=` keeps its current query and results; it is not required to use the index (it ORs unindexed branches)
+
+#### Scenario: Index absent gracefully degrades to unindexed matching
+- **GIVEN** PostgreSQL without `pg_trgm`, or MariaDB/SQLite
+- **WHEN** a magic table is created or synced
+- **THEN** no `_name` trgm index MUST be created (no error, informative log only)
+- **AND** `_search`/`_fuzzy=true` queries MUST continue to return correct results via the existing unindexed path — only the performance characteristic changes, not correctness
 
 ### Requirement: Multi-field sorting with metadata and relevance support
 The system MUST support sorting by one or more fields via the `_order` parameter, which accepts a JSON object mapping field names to sort directions (`ASC` or `DESC`). Sorting MUST work on schema property columns, metadata columns (prefixed with `_` or `@self.`), and the special `_relevance` pseudo-column for fuzzy search ranking.
@@ -356,36 +369,6 @@ schema declares, which adds `1 = 0` and returns **zero rows**. Measured on a liv
 instance 2026-09-04: `?ordering=title` -> 0 of 13. The method has been deleted
 rather than left as a second, dead filter language.
 
-### Requirement: Offset and page-based pagination
-The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
-
-#### Scenario: Page-based pagination
-- **GIVEN** 150 matching objects and `_limit=30`
-- **WHEN** the user requests `?_page=2&_limit=30`
-- **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
-- **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
-
-#### Scenario: Offset-based pagination
-- **GIVEN** 150 matching objects
-- **WHEN** the user requests `?_offset=60&_limit=30`
-- **THEN** the system MUST return objects 61-90
-- **AND** `PaginationLinks.around()` (applied by the objects controller) MUST add `next` and `prev` URL links
-
-#### Scenario: Pagination URLs generated only when needed
-- **GIVEN** a query returning 20 results with `_limit=30`
-- **WHEN** `PaginationLinks.around()` is called with `page=1, pages=1`
-- **THEN** no `next` or `prev` URLs MUST be added (single page of results)
-
-#### Scenario: First page has no prev URL
-- **GIVEN** 100 results with `_limit=30`, currently on page 1
-- **WHEN** pagination URLs are generated
-- **THEN** only `next` MUST be present (pointing to page 2), not `prev`
-
-#### Scenario: Solr backend pagination format
-- **GIVEN** Solr is the active search backend
-- **WHEN** `SolrQueryExecutor.searchPaginated()` returns results
-- **THEN** it MUST convert Solr's `start`/`numFound` to OpenRegister's `{ results, total, limit, offset, page, pages }` format via `convertToPaginatedFormat()`
-
 ### Requirement: Faceted search with configurable facets
 The system MUST compute facet counts (value distributions) for properties marked as `facetable` in the schema definition. Facets MUST be calculated on the full filtered dataset independent of pagination. The faceting system MUST support aggregated facets (merged across schemas), non-aggregated facets (schema-scoped), configurable titles/descriptions/ordering, and date histogram facets. See `faceting-configuration` spec for full facet configuration details.
 
@@ -394,7 +377,7 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **AND** values distributed as: `nieuw` (30), `in_behandeling` (45), `afgehandeld` (25)
 - **WHEN** a search query returns these results
 - **THEN** the `facets` section of the response MUST include `status` with buckets showing each value and its count
-- **AND** facet computation MUST use `MagicFacetHandler` (SQL) or `SolrFacetProcessor` (Solr) depending on backend
+- **AND** facet computation MUST use `MagicFacetHandler` (SQL) on PostgreSQL or `MariaDbFacetHandler` on MariaDB
 
 #### Scenario: Facets recalculate with applied filters
 - **GIVEN** the user has applied filter `?wijk=centrum` reducing results to 20 objects
@@ -413,62 +396,6 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **WHEN** the same query is repeated within the cache TTL
 - **THEN** `FacetCacheHandler` MUST return cached facet results from APCu (1 hour TTL)
 - **AND** cache keys MUST incorporate register, schema, and active filters to prevent stale data
-
-### Requirement: Backend-agnostic search architecture
-The search system MUST operate transparently across three backends: PostgreSQL (default, using SQL ILIKE/pg_trgm), Apache Solr (via `SolrBackend`), and Elasticsearch (via `ElasticsearchBackend`). All backends MUST implement `SearchBackendInterface` with methods for `searchObjectsPaginated()`, `indexObject()`, `bulkIndexObjects()`, `deleteObject()`, `warmupIndex()`, `getStats()`, and collection management. The `IndexService` MUST coordinate backend operations as a facade.
-
-#### Scenario: Database-backed search (default, no external engine)
-- **GIVEN** no external search engine is configured (Solr disabled in settings)
-- **WHEN** the user performs a full-text search
-- **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
-- **AND** `SearchQueryHandler.isSolrAvailable()` MUST return `false` by checking `settingsService.getSolrSettings()`
-- **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
-
-#### Scenario: Solr backend search with relevance ranking
-- **GIVEN** Solr is configured and the collection is synced via `SolrBackend.warmupIndex()`
-- **WHEN** the user performs a search with `?_search=overlast`
-- **THEN** `SolrQueryExecutor.searchPaginated()` MUST build a Solr query with `q=overlast` and execute against the active collection
-- **AND** results MUST benefit from Solr's native relevance ranking (TF-IDF/BM25)
-- **AND** `convertToPaginatedFormat()` MUST normalize Solr's response to the standard `{ results, total, page, pages }` format
-
-#### Scenario: Elasticsearch backend search
-- **GIVEN** Elasticsearch is configured as the search backend
-- **WHEN** the user performs a search
-- **THEN** `ElasticsearchBackend.searchObjectsPaginated()` MUST delegate to `ElasticsearchQueryExecutor`
-- **AND** the response format MUST be identical to the PostgreSQL and Solr backends
-
-#### Scenario: Object indexing on save
-- **GIVEN** Solr or Elasticsearch is the active backend
-- **WHEN** an object is created or updated via `ObjectService`
-- **THEN** `SearchBackendInterface.indexObject()` MUST be called to sync the object to the search index
-- **AND** `BulkIndexer` MUST be used for batch imports to minimize commit overhead
-
-#### Scenario: Index warmup via background jobs
-- **GIVEN** Solr is configured
-- **WHEN** the `SolrWarmupJob` or `SolrNightlyWarmupJob` TimedJob runs
-- **THEN** it MUST call `warmupIndex()` to pre-populate the index with all searchable objects
-- **AND** `SolrManagementCommand` MUST provide CLI tools for manual index management
-
-### Requirement: Search result highlighting
-Matching terms in search results MUST be visually highlightable. When the search backend supports highlighting (Solr `hl` parameter, Elasticsearch `highlight`), the API response MUST include highlighted fragments in a `_highlights` field per result. For the database backend, highlighting MUST be computed client-side.
-
-#### Scenario: Solr highlighting in API response
-- **GIVEN** Solr is the active backend and a search for `geluidsoverlast` matches object `melding-1`
-- **AND** `melding-1` has title `Melding geluidsoverlast Kerkstraat`
-- **WHEN** the API returns the search results
-- **THEN** the result MUST include `_highlights: { title: "Melding <em>geluidsoverlast</em> Kerkstraat" }`
-- **AND** highlighted fragments in long descriptions MUST show a relevant excerpt (max 200 characters) around the match
-
-#### Scenario: Database backend highlighting fallback
-- **GIVEN** PostgreSQL is the active backend (no Solr)
-- **WHEN** search results are returned
-- **THEN** the `_highlights` field MUST be absent or empty
-- **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
-
-#### Scenario: Multiple field highlighting
-- **GIVEN** a search term matches in both `title` and `description` of an object
-- **WHEN** highlighting is returned
-- **THEN** `_highlights` MUST contain entries for each matching field with highlighted fragments
 
 ### Requirement: Saved searches and search trails
 The system MUST support persisting search queries as `SearchTrail` entities for analytics and quick re-execution. Each trail MUST record the search term, query parameters, result count, total results, register/schema context, user information, session, IP address, request URI, HTTP method, response time, and page number. Search trail creation MUST be controlled by the `searchTrailsEnabled` retention setting.
@@ -579,53 +506,6 @@ Search results MUST respect role-based access control (RBAC) and multi-tenancy f
 - **THEN** both RBAC and organisation-level filtering MUST be applied simultaneously
 - **AND** results MUST be restricted to the user's organisation even though they have RBAC access
 
-### Requirement: Dutch language search support (i18n)
-The system MUST support Dutch language search capabilities. When Solr is active, Dutch language analysis (Snowball stemmer, Dutch stop words) MUST be configured. The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
-
-#### Scenario: Dutch stemming in Solr
-- **GIVEN** Solr is configured with Dutch language analyzers (Snowball stemmer for Dutch)
-- **AND** an object has description `De fietsenrekken zijn beschadigd`
-- **WHEN** the user searches for `fietsrek`
-- **THEN** Solr's Dutch stemmer MUST match `fietsenrekken` to the stem `fietsrek`
-- **AND** the object MUST appear in results
-
-#### Scenario: Case-insensitive diacritics in database backend
-- **GIVEN** PostgreSQL is the active backend
-- **AND** an object has location `Cafe de Flore` (without accent)
-- **WHEN** the user searches for `cafe`
-- **THEN** `ILIKE` MUST match case-insensitively: `LOWER(t.location) LIKE '%cafe%'`
-
-#### Scenario: Dutch stop words filtered in Solr
-- **GIVEN** Solr is configured with Dutch stop word filters
-- **WHEN** the user searches for `de fietsenrekken`
-- **THEN** the stop word `de` MUST be filtered out and only `fietsenrekken` MUST be used for matching
-
-### Requirement: Search performance and indexing strategy
-The system MUST provide configurable performance optimizations including: index warmup via background jobs, facet result caching via APCu, query execution metrics in responses, bulk indexing for batch operations, and count query optimization separate from search queries.
-
-#### Scenario: Search performance metrics in response
-- **GIVEN** a search query is executed
-- **WHEN** `MagicMapper.searchObjectsPaginated()` completes
-- **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
-
-#### Scenario: Separate count and search queries
-- **GIVEN** a paginated search request
-- **WHEN** the system processes the query
-- **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
-- **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
-
-#### Scenario: Bulk indexing with batch commits
-- **GIVEN** 10,000 objects need to be indexed in Solr
-- **WHEN** `SearchBackendInterface.bulkIndexObjects()` is called
-- **THEN** objects MUST be indexed in configurable batch sizes (default 1000)
-- **AND** commits MUST only occur after each batch, not after each individual document
-
-#### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
-- **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
-- **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
-- **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
-- **AND** system parameters starting with `_` MUST be preserved as-is
-
 ### Requirement: Search Trail Analytics and Audit API
 
 The system MUST expose an analytics and audit API over the search-trail log so
@@ -727,22 +607,6 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 - **THEN** it MUST return `75`
 - **AND** when the total is `0` it MUST return `0` without dividing by zero
 
-### Requirement: AggregationRunner MUST dispatch by configured search backend
-
-When the runner executes a named aggregation, it MUST consult `SchemaIndexService::getBackend($schema)` and dispatch to the backend-native `aggregate()` implementation when available. The dispatch order MUST be:
-
-1. Solr — when the schema is Solr-indexed and the metric is in Solr's facet/stats vocabulary.
-2. Elasticsearch — when the schema is ES-indexed.
-3. Postgres — when neither index is configured (uses the magic table directly).
-4. PHP runner — fallback when any backend rejects the input shape.
-
-#### Scenario: Solr-indexed schema uses facet path
-- GIVEN an `ActionItem` schema with `searchable: true` and a Solr collection synced
-- AND a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
-- WHEN the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
-- THEN the response carries `backend: "solr"`
-- AND the value matches what the PHP runner would compute
-
 ### Requirement: Postgres backend MUST translate operator filters to SQL
 
 When the runner uses the Postgres backend, it MUST translate `in`/`gte`/`lte`/`gt`/`lt`/`ne` operators to SQL clauses (`IN (...)`, `>= ?`, `<= ?`, `> ?`, `< ?`, `<> ?`) and bind concrete values for placeholder strings (`$now`, `$startOfMonth`, etc.) at query time. v1 only supported equality filters and fell back to the PHP runner for everything else.
@@ -764,66 +628,14 @@ The runner MUST consult `AggregationCache` before computing. Cache key: `agg:{re
 - AND total request time is under 5 ms (no backend roundtrip)
 
 ### Requirement: Response MUST carry backend attribution
-
-Every aggregation response MUST include a `backend` field with one of `"postgres"`, `"solr"`, `"elasticsearch"`, or `"php-fallback"`. Apps and operators use this to debug slow queries.
+Every aggregation response MUST include a `backend` field with one of `"postgres"` or `"php-fallback"`. Apps and operators use this to debug slow queries.
 
 #### Scenario: Backend attribution surfaced on every response
-- GIVEN any aggregation request
-- WHEN the response is rendered
-- THEN the JSON body MUST include a top-level `backend` field
-- AND the value MUST be one of `"postgres"`, `"solr"`, `"elasticsearch"`, `"php-fallback"`
-- AND a fallback path (e.g. unsupported metric on Solr) MUST attribute the actual backend that produced the result, not the originally-targeted one
-
-### Requirement: Search-backend selection and reindex administration
-The system SHALL expose an admin-gated API for selecting the active search backend and for
-reindexing collections. `SettingsController` provides `getSearchBackend` (current backend
-config), `updateSearchBackend` (sets the active backend and signals `reload_required:
-true`), `testSetupHandler` (runs Solr setup via `SetupHandler` when Solr is enabled), and
-`reindexSpecificCollection` (reindexes a named collection with validated `batchSize`
-1–5000 and `maxObjects` >= 0). `SolrSettingsController` provides `getSolrSettings`,
-`updateSolrSettings`, `getSolrInfo`, and `getSolrDashboardStats` for the Solr settings and
-status surface.
-
-#### Scenario: Update search backend signals reload
-- **GIVEN** an admin posts `{backend: "solr"}`
-- **WHEN** `updateSearchBackend` runs
-- **THEN** it MUST persist the backend via `SettingsService::updateSearchBackendConfig()` and return `reload_required: true`
-- **AND** an empty backend param MUST produce HTTP 400
-
-#### Scenario: Reindex validates batch size
-- **GIVEN** an admin requests a reindex with `batchSize=10000`
-- **WHEN** `reindexSpecificCollection` runs
-- **THEN** it MUST reject with HTTP 400 because batch size must be between 1 and 5000
-
-#### Scenario: Setup test refuses when Solr disabled
-- **GIVEN** Solr is disabled in settings
-- **WHEN** `testSetupHandler` runs
-- **THEN** it MUST return HTTP 400 with a "SOLR is disabled" message
-
-### Requirement: Solr collection, configset, and field administration
-The system SHALL expose an admin-gated API for managing Solr collections, configsets, and
-schema fields. `SolrController` provides `listCollections`, `listConfigSets`,
-`createCollection`, `createConfigSet`, `deleteConfigSet`, and `copyCollection`.
-`SolrManagementController` provides `getSolrFields`, `createMissingSolrFields`,
-`fixMismatchedSolrFields`, `deleteSolrField`, `deleteSpecificSolrCollection`, and
-`updateSolrCollectionAssignments`. `SolrOperationsController` provides `setupSolr`,
-`testSolrConnection`, `warmupSolrIndex`, `inspectSolrIndex`, `getSolrMemoryPrediction`,
-and `manageSolr`. `ConfigurationSettingsController` provides `getObjectCollectionFields`
-and `createMissingObjectFields` to inspect and mirror the object collection's field set.
-
-#### Scenario: Create a Solr collection
-- **WHEN** `SolrController::createCollection` runs with a collection name
-- **THEN** it MUST create the collection and report the outcome
-
-#### Scenario: Synchronize missing object-collection fields
-- **GIVEN** the object collection is configured
-- **WHEN** `ConfigurationSettingsController::createMissingObjectFields` runs
-- **THEN** it MUST mirror schemas into the collection via `IndexService::mirrorSchemas(force: true)` and report success
-- **AND** an unconfigured object collection MUST produce HTTP 400
-
-#### Scenario: Inspect and warm the Solr index
-- **WHEN** `SolrOperationsController::warmupSolrIndex` then `inspectSolrIndex` run
-- **THEN** warmup MUST populate the index and inspection MUST report current index state
+- **GIVEN** any aggregation request
+- **WHEN** the response is rendered
+- **THEN** the JSON body MUST include a top-level `backend` field
+- **AND** the value MUST be one of `"postgres"` or `"php-fallback"`
+- **AND** a fallback path (Postgres rejecting the input shape) MUST attribute `"php-fallback"`, the backend that produced the result
 
 ### Requirement: Saved views MUST be managed through an access-controlled CRUD lifecycle with a single default per user
 
@@ -925,17 +737,20 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 
 ### Requirement: Response envelope stays object-shaped — no raw chunk payloads (ZKN-CONTENT-003)
 
-Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fields into the `searchObjectsPaginated` response. Specifically, the returned rows MUST NOT contain:
+Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fields into the `searchObjectsPaginated` response. The row shape MUST be exactly what `searchObjectsPaginated` returns for a metadata-only match, with the caller's `_extend` / `_fields` selection applied uniformly. Amended by `search-dutch-language-quality` under decision D5 (2026-10-05): the only exception is the `@self.snippet` of REQ-SDL-002.
 
-- A `chunk_id`, `chunk`, or `source_id` field (unless that field is already part of the object schema for other reasons).
-- A `text_content` field, snippet, or excerpt derived from the chunk.
-- A `ts_rank` / `score` field or any ranking numerical exposed as a row property.
+#### Scenario: the fields a row never carries
+<!-- @e2e exclude Covered by PHPUnit SearchSnippetWiringTest and the existing ZKN-CONTENT-003 tests. -->
 
-The row shape MUST be exactly what `searchObjectsPaginated` returns for a metadata-only match today — the object as `ObjectEntity` (or its `jsonSerialize()` form), with the caller's existing `_extend` / `_fields` selection semantics applied uniformly.
+- GIVEN a `_content_search=true` call,
+- WHEN the response rows are inspected,
+- THEN no row MUST contain a `chunk_id`, `chunk` or `source_id` field (unless the object schema has one for other reasons),
+- AND no row MUST contain a `text_content` field, snippet or excerpt derived from the chunk, except the `@self.snippet` allowed by REQ-SDL-002 under its conditions,
+- AND no row MUST expose a `ts_rank` / `score` field or any ranking number as a row property.
 
 #### Scenario: no chunk fields in response rows
 
-- GIVEN a `_content_search=true` call whose sole matches are chunk-only (no metadata match),
+- GIVEN a `_content_search=true` call whose sole matches are chunk-only (no metadata match), without `_snippet=true`,
 - WHEN the response rows are inspected,
 - THEN no row MUST contain a `chunk_id`, `text_content`, `snippet`, or `ts_rank` / `score` field,
 - AND every row MUST be shape-identical to the rows produced by a metadata-only match on the same schemas.
@@ -1223,56 +1038,798 @@ The search index status SHALL answer `rowsInTables`, the rows of all tables in s
 - WHEN one table of the `documents` schema cannot be counted
 - THEN `indexed` leaves `documents` out, keeps `cases`, and the answer has no `rowsInTables`
 
-### Requirement: The object query filters on rows of a related schema
+### Requirement: Search results MUST paginate by offset or page
+The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
 
-The object query SHALL accept `_related[<schema>][<fk>]` blocks holding one
-or more field conditions with the existing operators, and SHALL return the
-objects for which at least one row of `<schema>` whose `<fk>` references the
-object satisfies every condition in the block. Two blocks SHALL be
-independent existence tests. The related schema's read predicate SHALL be
-applied inside the subquery. The clause SHALL be one `EXISTS` subquery per
-block on both supported databases.
+#### Scenario: Page-based pagination
+- **GIVEN** 150 matching objects and `_limit=30`
+- **WHEN** the user requests `?_page=2&_limit=30`
+- **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
+- **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
 
-#### Scenario: a case is found by a property row's value
+#### Scenario: Offset-based pagination
+- **GIVEN** 150 matching objects
+- **WHEN** the user requests `?_offset=60&_limit=30`
+- **THEN** the system MUST return objects 61-90
+- **AND** `SearchQueryHandler.addPaginationUrls()` MUST add `next` and `prev` URL links
 
-- **GIVEN** a `case` object with a `caseProperty` row (`case` = the object, `propertyDefinition` = P, `value` = 120) and another case whose row for P has value 80
-- **WHEN** the case list is queried with `_related[caseProperty][case][propertyDefinition]=P` and `_related[caseProperty][case][value][gte]=100`
-- **THEN** only the first case is returned
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/query-related-schema-rows.spec.ts when the parser ships}
+#### Scenario: Pagination URLs generated only when needed
+- **GIVEN** a query returning 20 results with `_limit=30`
+- **WHEN** `addPaginationUrls()` is called with `page=1, pages=1`
+- **THEN** no `next` or `prev` URLs MUST be added (single page of results)
 
-#### Scenario: an unreadable related row cannot be probed
+#### Scenario: First page has no prev URL
+- **GIVEN** 100 results with `_limit=30`, currently on page 1
+- **WHEN** pagination URLs are generated
+- **THEN** only `next` MUST be present (pointing to page 2), not `prev`
 
-- **GIVEN** a user with no read scope on `caseProperty`
-- **WHEN** they query cases with a `_related[caseProperty]` block
-- **THEN** no case is returned by that block, and no error reveals the row's existence
-- @e2e exclude {the predicate injection is covered by unit tests on both query builders}
+### Requirement: Database-backed search architecture
+The search system MUST operate exclusively on the database (Magic-Tables) backend using SQL `ILIKE`/`pg_trgm` on PostgreSQL and the JSON path on MariaDB. There is no external search engine, no `SearchBackendInterface` and no `IndexService` facade. `MagicSearchHandler` and `MagicMapper` MUST own all search execution, indexing-free, querying the live dynamic tables. `GET /api/settings/search-backend` MUST stay available as a read-only report and MUST answer `{ active: "database", available: ["database"] }`; there is no endpoint to select another backend.
 
-### Requirement: Facets over a related schema's field
+#### Scenario: Database-backed search is the only path
+- **GIVEN** an OpenRegister instance (no external search engine can be configured)
+- **WHEN** the user performs a full-text search
+- **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
+- **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
+- **AND** the response envelope MUST be `{ results, total, page, pages }`
 
-The facet request SHALL accept the same `_related` addressing so that an
-index page can show the value distribution of a related field across the
-matching objects, bounded by the facet limit.
+#### Scenario: No object indexing step on save
+- **GIVEN** an object is created or updated via `ObjectService`
+- **WHEN** the save completes
+- **THEN** the object MUST be persisted to its magic table only
+- **AND** no external search index call (`indexObject`/`bulkIndexObjects`) MUST occur, because none exists
 
-#### Scenario: chips from property definitions
+#### Scenario: Search backend report names the database
+- **GIVEN** an admin
+- **WHEN** they request `GET /api/settings/search-backend`
+- **THEN** the response MUST be `{ active: "database", available: ["database"] }`
+- **AND** `PUT` or `PATCH` on the same path MUST NOT be routed (HTTP 404 or 405)
 
-- **GIVEN** cases whose `caseProperty` rows for P hold values `A`, `A` and `B`
-- **WHEN** facets are requested for `_related[caseProperty][case][value]`
-- **THEN** the facet lists `A` with count 2 and `B` with count 1
-- @e2e exclude {facet counts are covered by unit tests on the facet builder}
+### Requirement: Search result highlighting MUST be computed client-side
+Matching terms in search results MUST be visually highlightable. The database backend does not compute highlights, so the API response MUST NOT carry server-side `_highlights` fragments; highlighting MUST be computed client-side from the `_search` term.
 
-### Requirement: The search backend translates or falls back
+#### Scenario: Database backend highlighting fallback
+- **GIVEN** a search with a `_search` term
+- **WHEN** search results are returned
+- **THEN** the `_highlights` field MUST be absent or empty
+- **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
 
-With a search backend configured the `_related` block SHALL be translated to
-the backend's join query when the related schema is mirrored, and SHALL
-otherwise fall back to the database path for that request and name the path
-taken in the response.
+#### Scenario: Multiple field highlighting
+- **GIVEN** a search term matches in both `title` and `description` of an object
+- **WHEN** the frontend renders the result
+- **THEN** the term MUST be highlighted in each displayed field where it matches
 
-#### Scenario: an unmirrored related schema falls back
+### Requirement: Dutch language search MUST match case-insensitively on the database backend
+The system MUST support Dutch language search capabilities. Stemming and stop-word analysis are not provided (they were Solr-only). The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
 
-- **GIVEN** a Solr backend and a related schema that is not mirrored
-- **WHEN** a query with a `_related` block on it runs
-- **THEN** the results come from the database path and the response names it
-- @e2e exclude {backend selection is a fixture condition covered by unit tests}
+#### Scenario: Case-insensitive diacritics in database backend
+- **GIVEN** the database search backend
+- **AND** an object has location `Cafe de Flore` (without accent)
+- **WHEN** the user searches for `cafe`
+- **THEN** `ILIKE` MUST match case-insensitively: `LOWER(t.location) LIKE '%cafe%'`
+
+### Requirement: Search performance MUST come from caching, query metrics and separate count queries
+The system MUST provide configurable performance optimizations including: facet result caching via APCu, query execution metrics in responses, and count query optimization separate from search queries. There is no external index, so there is no index warmup and no bulk indexing step.
+
+#### Scenario: Search performance metrics in response
+- **GIVEN** a search query is executed
+- **WHEN** `MagicMapper.searchObjectsPaginated()` completes
+- **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
+
+#### Scenario: Separate count and search queries
+- **GIVEN** a paginated search request
+- **WHEN** the system processes the query
+- **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
+- **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
+
+#### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
+- **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
+- **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
+- **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
+- **AND** system parameters starting with `_` MUST be preserved as-is
+
+### Requirement: AggregationRunner MUST dispatch to the Postgres backend
+When the runner executes a named aggregation it MUST use the Postgres-native fast path against the magic table, falling back to the PHP runner when the Postgres path rejects the input shape. There is no external (Solr/Elasticsearch) dispatch tier.
+
+#### Scenario: Postgres-indexed schema computes via SQL
+- **GIVEN** an `ActionItem` schema with a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
+- **WHEN** the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
+- **THEN** the response carries `backend: "postgres"`
+- **AND** the value matches what the PHP runner would compute
+
+#### Scenario: Unsupported input shape falls back to the PHP runner
+- **GIVEN** an aggregation whose filter shape the Postgres path cannot translate
+- **WHEN** the runner executes it
+- **THEN** the PHP runner MUST compute the result
+- **AND** the response MUST carry `backend: "php-fallback"`
+
+### Requirement: Objects can be filtered by a field of the row they reference
+
+The object search SHALL accept `_referenced[<schema>][<property>][<field>]`
+blocks, with the conditions, operators and numbered blocks of `_related`. An
+object SHALL match a block when its own `<property>` holds the uuid of a
+non-deleted row of `<schema>` that the caller may read and that satisfies
+every condition of the block. The referenced schema's own read access
+predicate SHALL be part of the subquery, so a row the caller may not read
+never decides which objects they see. An unusable block or an unknown schema
+SHALL be refused, never ignored.
+
+#### Scenario: beschikkingen of one case through their application
+- GIVEN beschikking B1 whose `subsidieaanvraag` is A1, and A1's `case` is C1
+- AND beschikking B2 whose `subsidieaanvraag` is A2, and A2's `case` is C2
+- WHEN beschikkingen are searched with `_referenced[subsidieAanvraag][subsidieaanvraag][case]=C1`
+- THEN only B1 is returned
+
+#### Scenario: an application the caller may not read decides nothing
+- GIVEN A1 is not readable for the caller under its schema's authorization
+- WHEN the same search runs
+- THEN B1 is not returned through A1
+
+### Requirement: A camel-case property reads its snake-case column
+
+In a related or referenced block, a property or condition field written as the
+schema spells it (`propertyDefinition`) SHALL be read from its magic-table
+column (`property_definition`).
+
+#### Scenario: A camel-case field in a related block
+- **GIVEN** a `caseProperty` schema whose property `propertyDefinition` is stored in the column `property_definition`
+- **WHEN** cases are listed with `_related[caseProperty][case][propertyDefinition]=P`
+- **THEN** the clause reads `property_definition` and the cases with a `caseProperty` row for `P` are returned
+
+### Requirement: The object query filters on a field of a referenced object
+
+The object query SHALL accept `_ref[<property>][<field>]` with a value, or with an operator and a value, where `<property>` is a reference property of the queried schema. It SHALL return the objects whose `<property>` points to at least one object of the referenced schema that matches every condition of the block. The conditions SHALL be evaluated only over referenced objects the caller may read. A property that is not a reference, a field the referenced schema does not have, an unknown operator or a chain of more than one reference SHALL be refused with HTTP 400 naming it. The filter SHALL be applied inside the query, so totals and paging are correct.
+
+#### Scenario: requests by the applicant's place
+
+- **GIVEN** requests whose property `aanvrager` references a person, and persons with `woonplaats`
+- **WHEN** a client lists requests with `_ref[aanvrager][woonplaats]=Zuiddrecht`
+- **THEN** exactly the requests whose applicant lives in Zuiddrecht are returned, and the total counts them
+- @e2e exclude {query feature; covered by the Newman collection tests/integration/openregister-query-filter-through-a-reference.postman_collection.json}
+
+#### Scenario: a hidden referenced object does not answer
+
+- **GIVEN** a request whose applicant the caller may not read, living in Zuiddrecht
+- **WHEN** the caller lists requests with `_ref[aanvrager][woonplaats]=Zuiddrecht`
+- **THEN** that request is not returned
+- @e2e exclude {authorisation; covered by the Newman collection tests/integration/openregister-query-filter-through-a-reference.postman_collection.json, as a reader who may read the requests but not the persons}
+
+#### Scenario: a misspelt field is refused
+
+- **GIVEN** the same schemas
+- **WHEN** a client lists requests with `_ref[aanvrager][woonplaatz]=Zuiddrecht`
+- **THEN** the response is HTTP 400 naming `woonplaatz`
+- @e2e exclude {parser; covered by unit tests}
+
+### Requirement: A list query takes a condition group
+
+The list API SHALL accept a reserved parameter `_where` holding a condition
+group: `{"type": "AND" | "OR", "children": [...]}`, where each child is a
+group or a leaf `{"field", "operator", "value"}`. A leaf SHALL mean exactly
+what the flat filter on the same property and operator means. The group
+SHALL be ANDed with the flat filters, RBAC and organisation scoping, and
+paging, the total, the count and facets SHALL be computed on the same
+condition. PHP callers SHALL pass the same tree through
+`searchObjectsPaginated()`, `countSearchObjects()` and `findAll()`.
+
+#### Scenario: one property, or one of two others
+
+- **GIVEN** clients with `place` "Zuiddrecht" and `industry` "horeca" (4), "detailhandel" (3) or "bouw" (5), and 6 horeca clients in another place
+- **WHEN** a caller lists them with `_where` = AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel]))
+- **THEN** the 7 Zuiddrecht clients in horeca or detailhandel are returned
+- **AND** the total is 7
+- @e2e exclude {specified only; task 2.1 adds the Newman case}
+
+#### Scenario: a group cannot widen what the caller may see
+
+- **GIVEN** a user whose organisation scope admits only organisation A
+- **WHEN** the user lists with `_where` = OR(place eq Zuiddrecht, place isnull true)
+- **THEN** only objects of organisation A are returned
+- @e2e exclude {specified only; covered by the RBAC case of task 1.3}
+
+#### Scenario: the count and a facet agree with the list
+
+- **GIVEN** the tree of the first scenario
+- **WHEN** the caller asks the count and the `industry` facet with the same `_where`
+- **THEN** the count is 7 and the facet holds horeca 4 and detailhandel 3
+- @e2e exclude {specified only; covered by task 1.4}
+
+### Requirement: A condition group OpenRegister cannot answer is refused
+
+The list API SHALL answer 400 with the error and the path of the failing node
+when `_where` is not a valid group, a group is empty, a type is not `AND` or
+`OR`, a leaf names an undeclared or encrypted property, an operator is
+unknown, the tree is deeper than 5 groups or holds more than 200 leaves, or
+the schema's search backend does not support condition groups. It SHALL NOT
+return an empty list or an unfiltered list in those cases.
+
+#### Scenario: an unknown property
+
+- **WHEN** a caller sends `_where` = AND(place eq Zuiddrecht, OR(branche eq horeca)) and the schema declares no `branche`
+- **THEN** the answer is 400 with path `$.children[1].children[0]`
+- @e2e exclude {specified only; covered by task 1.5}
+
+#### Scenario: a backend without support
+
+- **GIVEN** a schema searched through Solr
+- **WHEN** a caller sends any `_where`
+- **THEN** the answer is 400 saying the backend does not support condition groups
+- @e2e exclude {specified only; covered by task 1.5}
+
+### Requirement: A property can ask for an index without being a facet
+
+A schema property MAY declare `indexed: true`. The system SHALL create a btree index on
+the property's magic-table column when the table is created or synced, and SHALL drop
+a convention-named index on sync when no property flag (`indexed`, `facetable` or a
+relation) asks for it any more. A hand-made index MUST NOT be dropped.
+
+#### Scenario: A functional administrator indexes a date for sorting
+
+- **GIVEN** a functional administrator editing the property `registratiedatum` of the schema `zaken`
+- **WHEN** they switch on Index for filtering and sorting, save, and run the table sync
+- **THEN** `GET /api/schemas/{id}/indexes` lists an index on `registratiedatum` asked for by `indexed`
+- **AND** `registratiedatum` does not appear in the facet response
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/property-index-switch.spec.ts}
+
+#### Scenario: Switching the index off removes it
+
+- **GIVEN** the indexed property `registratiedatum` that is not facetable and not a relation
+- **WHEN** the administrator switches the index off and runs the table sync
+- **THEN** the index list no longer shows that index
+- @e2e exclude {specified only; task 1.2 adds the unit test}
+
+### Requirement: The property editor offers both index kinds
+
+The property editor SHALL show a switch for `indexed` and a switch for `searchable`
+beside Facetable. The `searchable` switch MUST be disabled, with the reason shown, when
+the instance cannot build a trigram index.
+
+#### Scenario: The text index switch explains itself on MariaDB
+
+- **GIVEN** an instance running on MariaDB
+- **WHEN** an administrator opens the property editor
+- **THEN** Index for text search is disabled and says it needs PostgreSQL with pg_trgm
+- @e2e exclude {specified only; task 2.1 covers the switch on the PostgreSQL CI run; the MariaDB text is a component test}
+
+### Requirement: A list filter can match a value or no value in one query
+
+The list API SHALL accept the comparison operator `inOrEmpty` on a property,
+as `?<property>_inOrEmpty[]=<value>` or `<property>[inOrEmpty][]=<value>`, and
+SHALL return the objects whose property equals one of the values or is null,
+missing, an empty string or an empty array. Paging, totals and facets SHALL be
+computed on the same condition.
+
+#### Scenario: a game master sees one world plus the shared objects
+
+- **GIVEN** a game master in larpinq, and 12 characters with `setting` "Aldoria", 5 with `setting` "Norheim" and 3 with no `setting`
+- **WHEN** larpinq lists `GET /api/objects/larpinq/character?setting_inOrEmpty[]=<Aldoria uuid>&_limit=10`
+- **THEN** the first page holds 10 characters from Aldoria or with no setting, none from Norheim
+- **AND** the total is 15
+- @e2e exclude {specified only; task 2.1 adds the Newman case}
+
+#### Scenario: the operator works on a list property
+
+- **GIVEN** items whose `settings` is an array, one with `["Aldoria"]`, one with `[]` and one with `["Norheim"]`
+- **WHEN** the list is filtered with `settings_inOrEmpty[]=<Aldoria uuid>`
+- **THEN** the first two items are returned
+- @e2e exclude {specified only; covered by MagicSearchHandlerInOrEmptyTest in task 1.1}
+
+### Requirement: A @self filter can name a field inside the archival metadata
+A `@self` filter key MUST be able to name a field inside the `retention` or `tmlo` metadata block with a dotted key (`retention.archiefactiedatum`). It MUST take the operator vocabulary of a filter inside an object property and MUST be applied identically on the QueryBuilder path and the raw UNION path. A dotted key into any other metadata column MUST still be refused as an unknown metadata field. (REQ-SFR-001)
+
+#### Scenario: Dossiers past their archive action date
+- **GIVEN** objects whose `retention.archiefactiedatum` is 2026-03-31 and 2027-03-31
+- **WHEN** the caller filters with `@self[retention.archiefactiedatum][lt]=2026-11-24`
+- **THEN** only the object dated 2026-03-31 MUST be returned
+
+#### Scenario: Retention not resolved
+- **GIVEN** an object whose `retention` holds no `archiefnominatie`
+- **WHEN** the caller filters with `@self[retention.archiefnominatie][isnull]=true`
+- **THEN** that object MUST be returned
+
+#### Scenario: A path into an access column is refused
+- **WHEN** the caller filters with `@self[authorization.read]=x`
+- **THEN** the filter MUST be refused as an unknown metadata field, never evaluated
+
+### Requirement: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)
+
+The records page SHALL show the objects of the selected register and schema in a table with one column per chosen property and the metadata columns. Clicking a column header SHALL sort the list on that column server-side, a second click SHALL reverse the order, and the sort SHALL survive paging. The sidebar SHALL let the user choose which properties and metadata fields are columns, and the choice SHALL be kept for that schema when the user comes back.
+
+#### Scenario: A user sorts on a column
+- **GIVEN** the records page for schema `melding` with more than one page of objects
+- **WHEN** the user clicks the `aangemaakt` header twice
+- **THEN** the list is sorted on `aangemaakt` descending
+- **AND** the second page continues in the same order
+- @e2e exclude {task 2.2 adds tests/e2e/ci/records-table.spec.ts}
+
+#### Scenario: A user picks the columns
+- **GIVEN** the records page for schema `melding`
+- **WHEN** the user turns on `prioriteit` and turns off `omschrijving` in the sidebar
+- **THEN** the table shows a `prioriteit` column and no `omschrijving` column
+- **AND** the choice is still there after reloading the page
+- @e2e exclude {task 2.2}
+
+### Requirement: Object search ignores accents where the database supports it
+
+When accent-insensitive search is enabled, object search SHALL match a term
+regardless of accents as well as case, on PostgreSQL through the `unaccent`
+extension and on MariaDB and MySQL through an accent-insensitive collation.
+This SHALL apply to the plain search, to every leaf of a boolean search, to
+fuzzy matching and to the search condition behind facet counts, so a facet
+count equals the number of results it stands for.
+
+#### Scenario: a reader finds an accented name without typing the accent
+
+- **GIVEN** a decision object titled "Reünie oud-raadsleden" and a location object named "Café de Flore"
+- **WHEN** a council clerk calls `GET /api/objects/{register}/{schema}?_search=reunie` and `?_search=cafe`
+- **THEN** the first response contains the decision and the second contains the location
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+#### Scenario: the facet count matches the results
+
+- **GIVEN** three objects with `Café` in their name and a facet on their status
+- **WHEN** the clerk searches `cafe` with that facet
+- **THEN** the facet buckets add up to the three results returned
+- @e2e exclude {specified only; task 1.3 adds the integration test, task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+### Requirement: Accent folding is visible to administrators and can be bypassed
+
+The search settings SHALL report whether accent-insensitive search is enabled
+and available, with the reason when it is not. It SHALL be enabled by default
+where available. Enabling it where it is unavailable SHALL be refused naming
+the reason. A caller SHALL be able to request an exact comparison for one
+search with `_accents=exact`.
+
+#### Scenario: an administrator sees that the extension is missing
+
+- **GIVEN** a PostgreSQL instance where the `unaccent` extension could not be created
+- **WHEN** an administrator calls `GET /api/settings/search-backend`
+- **THEN** `accentInsensitive.available` is false and `reason` names the extension
+- **AND** `PATCH /api/settings/search-backend` with `accentInsensitive: true` answers 400 naming the same reason
+- @e2e exclude {specified only; task 2.1 adds SettingsControllerTest, task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+#### Scenario: an integration asks for an exact match
+
+- **GIVEN** accent-insensitive search enabled and an object named "Café de Flore"
+- **WHEN** an integration calls `GET /api/objects/{register}/{schema}?_search=cafe&_accents=exact`
+- **THEN** the object is not in the results
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+### Requirement: Schema properties MAY opt into indexed fuzzy/substring search via a `searchable` flag
+
+The system MUST recognise a `searchable: true` boolean on schema string properties, structurally identical in shape to the existing `facetable` flag. When present, and when the platform is PostgreSQL with the `pg_trgm` extension available, the system MUST create a `pg_trgm` GIN index on that property's magic-table column (`CREATE INDEX IF NOT EXISTS {table}_{column}_trgm_idx ON {table} USING GIN ({column} gin_trgm_ops)`) at table-creation time, and MUST retrofit the index when an existing table's schema is synced to add the flag. Index creation MUST be tolerant of failure (index already exists, or the column's type is incompatible with `gin_trgm_ops`) — a failure MUST be logged and MUST NOT abort table creation/sync. On non-PostgreSQL platforms, or when `pg_trgm` is unavailable, the flag MUST be silently accepted (no index, no error) — schema definitions remain portable across database platforms.
+
+#### Scenario: Property marked searchable gets a trgm index at table creation
+- **GIVEN** a schema property `title` (type `string`) has `"searchable": true`
+- **AND** the platform is PostgreSQL with `pg_trgm` installed
+- **WHEN** `MagicMapper::createTableForRegisterSchema()` runs for that schema
+- **THEN** a GIN index `{table}_title_trgm_idx` MUST be created on the `title` column using `gin_trgm_ops`
+
+#### Scenario: Existing table retrofits the index when the flag is added later
+- **GIVEN** a magic table already exists for a schema without `searchable` on `title`
+- **AND** the schema is updated to add `"searchable": true` to `title`
+- **WHEN** `MagicTableHandler::syncTableForRegisterSchema()` runs
+- **THEN** the `{table}_title_trgm_idx` GIN index MUST be created on the existing table (mirroring how a newly-added `facetable` property gets its btree index retrofitted)
+
+#### Scenario: searchable on a non-string property degrades without failing the sync
+- **GIVEN** a schema property `amount` (type `number`) is incorrectly marked `"searchable": true`
+- **WHEN** the table-creation/sync index-creation loop reaches that property
+- **THEN** the `CREATE INDEX ... USING GIN (amount gin_trgm_ops)` attempt MUST be wrapped in a try/catch
+- **AND** a failure MUST be logged as a warning, not thrown
+- **AND** the rest of the table creation/sync MUST complete successfully
+
+#### Scenario: searchable flag is a portable no-op on MariaDB/SQLite
+- **GIVEN** a schema property has `"searchable": true` and the active platform is MariaDB
+- **WHEN** the magic table is created
+- **THEN** no trgm index MUST be created (the `gin_trgm_ops` operator class doesn't exist on MariaDB)
+- **AND** table creation MUST succeed without error
+- **AND** `_search` over that property MUST continue to work via the existing `ILIKE`/`CAST` path already used on non-Postgres platforms
+
+### Requirement: The object query filters on values a record used to hold (REQ-SHD-001)
+
+The object query SHALL accept predicates over a property's past values: that
+the property ever held a given value, that it ever held one of a set, and
+that it changed within a period. The predicates SHALL be combinable with the
+current-state filters of the same query, SHALL be paged and sorted like any
+other result, and SHALL be compiled into the same access-filtered query, so
+no record the caller may not read is matched, counted or facetted. A
+predicate naming a property with no recorded history SHALL be refused,
+naming the property, rather than returning an empty result.
+
+#### Scenario: every case that ever went to bezwaar
+
+- **GIVEN** three cases, one of which passed through `bezwaar` and is now `afgehandeld`
+- **WHEN** the list is filtered on `status` having ever been `bezwaar`
+- **THEN** that case is returned and the other two are not
+
+#### Scenario: the history filter combines with a current filter
+
+- **GIVEN** the same cases
+- **WHEN** the list is filtered on `status` having ever been `bezwaar` and being `afgehandeld` now
+- **THEN** only cases meeting both are returned
+
+#### Scenario: a record the caller may not read is not matched
+
+- **GIVEN** a case the caller has no read access to that was once in the filtered state
+- **WHEN** the caller runs the history filter
+- **THEN** the case is absent from the result and from the count
+- @e2e exclude {access compilation, covered by unit tests}
+
+#### Scenario: a property with no history is refused, not silently empty
+
+- **GIVEN** a property whose history is not projected
+- **WHEN** a history predicate names it
+- **THEN** the query is refused naming the property
+- @e2e exclude {validator, covered by unit tests}
+
+### Requirement: The history predicate reads an indexed projection, not the trail (REQ-SHD-002)
+
+The past values a predicate reads SHALL come from a derived, indexed
+projection carrying the object, the property, the value, the moment it was
+entered and the moment it was left. The projection SHALL be rebuildable from
+the recorded transitions, resumable and bounded, and SHALL be pruned on the
+same retention as the records it derives from. A history query SHALL NOT
+scan the audit trail.
+
+#### Scenario: a rebuild reproduces the same answers
+
+- **GIVEN** a populated projection and the transitions it was derived from
+- **WHEN** the projection is dropped and rebuilt
+- **THEN** the same history filter returns the same records
+
+#### Scenario: a rebuild resumes where it stopped
+
+- **GIVEN** a rebuild interrupted part-way
+- **WHEN** it is started again
+- **THEN** it continues from its cursor rather than starting over
+- @e2e exclude {background job, covered by unit tests}
+
+### Requirement: An administrator maintains synonyms and stopwords per language (REQ-SHD-003)
+
+The system SHALL hold synonym groups and stopwords as administered records,
+per language, editable through an admin surface and readable through the
+objects API. A search term SHALL be expanded with the members of every
+matching synonym group of the active language before the query runs, and
+declared stopwords SHALL be dropped from the term. A change to the
+dictionary SHALL take effect on the next query, with no index rebuild.
+
+#### Scenario: a citizen's word finds the municipality's record
+
+- **GIVEN** a synonym group holding `omgevingsvergunning` and `bouwvergunning` for Dutch
+- **WHEN** a citizen searches for `bouwvergunning`
+- **THEN** records holding `omgevingsvergunning` are returned
+
+#### Scenario: an edit takes effect at once
+
+- **GIVEN** a search that returns nothing for a term
+- **WHEN** an administrator adds that term to a synonym group and the search is repeated
+- **THEN** the results include the group's other members
+
+#### Scenario: the dictionary is per language
+
+- **GIVEN** a group declared for Dutch only
+- **WHEN** the same term is searched with English as the active language
+- **THEN** the expansion does not apply
+- @e2e exclude {language negotiation, covered by unit tests}
+
+### Requirement: Expansion is bounded, reported, and never empties a query (REQ-SHD-004)
+
+Term expansion SHALL be bounded by an administered cap per group and per
+query, and a query that would exceed the cap SHALL be expanded up to it and
+reported as capped. The response SHALL name the terms the query was expanded
+to. When removing stopwords would leave no term at all, the original term
+SHALL be used unchanged.
+
+#### Scenario: the search says what it searched for
+
+- **GIVEN** an expanded query
+- **WHEN** the response is read
+- **THEN** it names the terms the query was expanded to
+
+#### Scenario: a large group is capped and says so
+
+- **GIVEN** a synonym group larger than the administered cap
+- **WHEN** a query matching it runs
+- **THEN** the expansion stops at the cap and the response reports it as capped
+- @e2e exclude {cap behaviour, covered by unit tests}
+
+#### Scenario: a query of only stopwords still searches
+
+- **GIVEN** a query consisting entirely of declared stopwords
+- **WHEN** it runs
+- **THEN** the original term is searched rather than an empty one
+
+### Requirement: The search term accepts boolean operators and wildcards (REQ-SQF-002)
+
+The full-text term SHALL accept `AND`, `OR` and `NOT`, grouping with
+brackets, a quoted phrase, and a leading or trailing `*` as a wildcard. A
+term the parser cannot read SHALL be refused with a message naming the
+position of the fault. A malformed term SHALL NOT be evaluated as a
+literal string.
+
+#### Scenario: a caseworker excludes a word
+
+- **GIVEN** objects matching `dakkapel`, some of which also match `geweigerd`
+- **WHEN** the term `dakkapel AND NOT geweigerd` is searched
+- **THEN** only the objects that do not match `geweigerd` are returned
+
+#### Scenario: a wildcard matches a stem
+
+- **GIVEN** objects holding `vergunning` and `vergunningaanvraag`
+- **WHEN** the term `vergunning*` is searched
+- **THEN** both are returned
+
+#### Scenario: an unbalanced bracket is refused
+
+- **GIVEN** the term `dakkapel AND (geweigerd`
+- **WHEN** it is searched
+- **THEN** the response is a refusal naming the position of the fault, and holds no results
+
+### Requirement: A property declares its match type and its input control (REQ-SQF-003)
+
+A property MAY declare a match type of `exact`, `prefix`, `range`, `fuzzy`
+or `fulltext`, and the input control a list surface should render for it.
+Search SHALL apply the declared match type. A property that declares none
+SHALL keep the type auto-detected from its property definition. An unknown
+match type SHALL be refused at schema save, naming the property.
+
+#### Scenario: a date property offers a range
+
+- **GIVEN** a date property declaring the match type `range`
+- **WHEN** the list surface reads the searchable fields
+- **THEN** it is told to render a range control for that property
+
+#### Scenario: an identifier matches exactly
+
+- **GIVEN** a property declaring `exact` and an object with `Z-2026-0044`
+- **WHEN** `Z-2026` is searched against that property
+- **THEN** the object is not returned
+- @e2e exclude {matcher behaviour, covered by unit tests}
+
+#### Scenario: an undeclared property behaves as today
+
+- **GIVEN** a property that declares no match type
+- **WHEN** it is searched
+- **THEN** the auto-detected type is applied, unchanged from before this change
+
+### Requirement: The index is rebuilt, snapshotted and restored under administration (REQ-SQF-004)
+
+An administrator SHALL be able to rebuild the search index, take a
+snapshot of it and restore a snapshot. A rebuild SHALL report progress and
+SHALL keep the current index answering queries until the new one is
+complete, at which point it is swapped. A failed rebuild SHALL leave the
+current index in place and SHALL name the failure.
+
+#### Scenario: search keeps answering during a rebuild
+
+- **GIVEN** a rebuild running over a register with objects
+- **WHEN** a user searches while it runs
+- **THEN** results are returned from the index in use before the rebuild started
+- @e2e exclude {long-running job, covered by unit tests with a fake indexer}
+
+#### Scenario: a failed rebuild changes nothing
+
+- **GIVEN** a rebuild that fails halfway
+- **WHEN** the administrator reads the operations console
+- **THEN** the failure is named and search still answers from the previous index
+- @e2e exclude {failure path, covered by unit tests}
+
+### Requirement: A query resolves field names through the property's own label (REQ-SQF-005)
+
+A field name typed in a query SHALL resolve through the property's label
+in the active language as well as through its technical name. A property
+with no label in that language SHALL resolve by its technical name only,
+and a name that resolves to more than one property SHALL be refused,
+naming both.
+
+#### Scenario: a Dutch field name finds the property
+
+- **GIVEN** a property `assignee` labelled `behandelaar` in Dutch
+- **WHEN** a user with Dutch active searches `behandelaar:me`
+- **THEN** the filter is applied to `assignee`
+
+#### Scenario: an ambiguous name is refused
+
+- **GIVEN** two properties sharing one label in the active language
+- **WHEN** that label is used as a field name
+- **THEN** the query is refused, naming both properties
+- @e2e exclude {resolution behaviour, covered by unit tests}
+
+#### Scenario: a field term is a filter and combines by AND only
+
+- **GIVEN** a property `assignee` labelled `behandelaar` in Dutch
+- **WHEN** a user with Dutch active searches `behandelaar:me OR dakkapel`
+- **THEN** the query is refused with the position of the field term
+- **AND** `behandelaar:me dakkapel` filters `assignee` on the caller and searches `dakkapel` in the rest
+
+#### Scenario: a word with a colon that names no property stays a word
+
+- **GIVEN** no property is named `https` in any language
+- **WHEN** a user searches `https://example.org`
+- **THEN** the term is searched as the words it always was
+
+### Requirement: The register is reconciled against its search index on a schedule (REQ-SQF-006)
+
+The consistency check SHALL include five index probes: `index-file-missing` (a file in extraction scope with no chunks and no recorded skip status), `index-chunk-orphaned` (a chunk whose source file or object no longer exists), `index-chunk-stale` (a chunk older than its source's last modification), `index-embedding-missing` (a chunk without an embedding while vectorisation is enabled) and `index-embedding-orphaned` (an embedding whose chunk is gone). A daily background job SHALL run them and store the report with its run time. The operations console SHALL show each probe's count, up to 20 sample ids and the last run, and SHALL offer the repair: queue extraction for missing and stale, delete orphans. Probes SHALL be read-only.
+
+#### Scenario: an administrator sees what the index is missing
+- **GIVEN** three files in extraction scope that never got chunks and two chunks whose file was deleted
+- **WHEN** the nightly reconciliation has run and an administrator opens the operations console
+- **THEN** it shows three missing files and two orphaned chunks with their ids and the time of the run
+
+#### Scenario: repairing missing files queues their extraction
+<!-- @e2e exclude Covered by PHPUnit IndexReconciliationTest::testRepairQueuesExtractionForMissingFiles through ConsistencyRepairService. -->
+
+- **GIVEN** the report above
+- **WHEN** the administrator repairs the missing-file probe
+- **THEN** an extraction job is queued for each of the three files and nothing else changes
+
+#### Scenario: the check writes nothing
+<!-- @e2e exclude Covered by the existing ConsistencyCheckWouldWriteException guard test, extended to the five probes. -->
+
+- **GIVEN** the five probes
+- **WHEN** they run
+- **THEN** no table they inspect is written
+
+### Requirement: An administrator reindexes a selection and watches it run (REQ-SQF-007)
+
+`POST /api/operations/reindex` SHALL be administrator only and SHALL accept exactly one selection: a register and schema, a register and schema with object list filters, or a list of object ids. It SHALL resolve the selection, refuse more than 50,000 objects with 400, and queue one recorded run that re-extracts each object's text chunks and each attached file's text and embeddings. The run SHALL appear in `GET /api/operations/runs` with `processed`, `total`, `failed` and the failed ids with reasons, updated at least every 100 objects while it runs, and the operations console SHALL show it live.
+
+#### Scenario: an administrator reindexes one request's documents
+- **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
+- **WHEN** an administrator starts a reindex of that selection from the operations console
+- **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
+
+#### Scenario: a selection too large is refused
+<!-- @e2e exclude Covered by PHPUnit ReindexSelectionTest::testMoreThanFiftyThousandIsRefused. -->
+
+- **GIVEN** a selection resolving to 60,000 objects
+- **WHEN** it is posted
+- **THEN** the response is 400 naming the whole-index rebuild
+
+### Requirement: On PostgreSQL search matches Dutch inflected forms (REQ-SDL-001)
+
+On PostgreSQL, `_search` SHALL match an object when the existing case-insensitive substring match holds or the stemmed match `to_tsvector(<config>, <expression>) @@ plainto_tsquery(<config>, :term)` holds, with `<config>` the setting `search.textSearchConfig` (default `dutch`). On MySQL and MariaDB behaviour SHALL be unchanged.
+
+#### Scenario: the stemmed match covers the object's text and the chunk text
+<!-- @e2e exclude Covered by PHPUnit MagicSearchDutchTest, ChunkDutchSearchTest and MagicMapperDutchIndexTest. -->
+
+- **GIVEN** an instance on PostgreSQL
+- **WHEN** `_search` or `ChunkMapper::searchByKeyword()` runs
+- **THEN** `<expression>` covers `_name`, `_description`, `_summary` and the schema's string properties, the chunk search adds the same arm over `text_content`, and each magic table and the chunk table has a functional GIN index matching the expression
+
+#### Scenario: an unknown text search configuration is refused
+<!-- @e2e exclude Covered by PHPUnit SearchConfigSettingTest::testAnUnknownConfigurationIsRefused. -->
+
+- **GIVEN** an administrator saving `search.textSearchConfig`
+- **WHEN** the value is not listed in `pg_ts_config`
+- **THEN** the setting is refused
+
+#### Scenario: PostgreSQL reports its configuration
+<!-- @e2e exclude Covered by PHPUnit SearchCapabilityTest::testPostgresReportsDutch. -->
+
+- **GIVEN** an instance on PostgreSQL
+- **WHEN** a client reads the capabilities or `GET /api/settings/search`
+- **THEN** `stemming` is the configuration in use
+
+#### Scenario: an inflected form finds its base form
+- **GIVEN** on PostgreSQL a publication titled `Omgevingsvergunning bouwen Dorpsstraat`
+- **WHEN** a visitor searches for `omgevingsvergunningen`
+- **THEN** the publication is in the results
+
+#### Scenario: a document's text is found by an inflected form
+<!-- @e2e exclude Covered by PHPUnit ChunkDutchSearchTest::testAnInflectedFormFindsChunkText against the PostgreSQL test database. -->
+
+- **GIVEN** a file whose text contains `besluit` and not `besluiten`
+- **WHEN** `searchByKeyword('besluiten')` runs on PostgreSQL
+- **THEN** the file's chunk is returned
+
+#### Scenario: MySQL says it does not stem
+<!-- @e2e exclude Covered by PHPUnit SearchCapabilityTest::testMysqlReportsNoStemming. -->
+
+- **GIVEN** an instance on MariaDB
+- **WHEN** a client reads the capabilities
+- **THEN** `stemming` is `false`, and `_search` behaves as before this change
+
+### Requirement: A result shows the passage that matched, only from what the reader may see (REQ-SDL-002)
+
+With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "property"|"content", property?, fileId?, text}` with the matched terms marked by `<mark>`, at most 300 characters, HTML-escaped apart from the marks, and only from text the reader may see.
+
+#### Scenario: a property hit quotes that property
+<!-- @e2e exclude Covered by PHPUnit SnippetSafetyTest and SearchSnippetWiringTest. -->
+
+- **GIVEN** a row found through a property value
+- **WHEN** `_snippet=true` is passed
+- **THEN** the text comes from that property's value, never from a property declared write-only or encrypted
+
+#### Scenario: a content hit quotes only a clean, published, readable anonymised copy
+<!-- @e2e exclude Covered by tests/e2e/ci/search-snippet.spec.ts and PHPUnit ContentSnippetFinderTest. -->
+
+- **GIVEN** a row found through a file's text
+- **WHEN** `_snippet=true` is passed
+- **THEN** the text comes only from a chunk of an anonymised copy whose stored verification verdict is `clean`, which is published and which the caller can read, and any other content hit carries no snippet
+
+#### Scenario: the passage window
+<!-- @e2e exclude Covered by PHPUnit StemmedPassageTest. -->
+
+- **GIVEN** a term that matches
+- **WHEN** the passage is built
+- **THEN** it is a window around the first substring match, which also marks a term inside a compound the stemmer does not split, and on PostgreSQL, when only the stemmer matches, it is produced by `ts_headline` with the search configuration
+
+#### Scenario: a visitor sees why a document matched
+- **GIVEN** a public publication whose published anonymised attachment contains `de aanvraag voor de omgevingsvergunning is afgewezen` with a clean verdict
+- **WHEN** a client searches `_content_search=true&_snippet=true&_search=vergunning`
+- **THEN** the row carries a content snippet from the anonymised copy with `omgevingsvergunning` marked
+
+#### Scenario: the original's text never appears
+<!-- @e2e exclude Covered by PHPUnit SnippetSafetyTest::testAContentHitOnAnOriginalHasNoSnippet. -->
+
+- **GIVEN** an original file holding a redacted name and its anonymised copy
+- **WHEN** a search for that name matches the original's chunk
+- **THEN** the row carries no snippet
+
+#### Scenario: an unpublished or unverified copy gives no snippet
+<!-- @e2e exclude Covered by PHPUnit SnippetSafetyTest::testAnUnpublishedCopyHasNoSnippet and testALeakingVerdictHasNoSnippet. -->
+
+- **GIVEN** an anonymised copy that is not published, or whose verdict is `leaking` or `unverifiable`
+- **WHEN** its chunk matches
+- **THEN** the row carries no snippet
+
+#### Scenario: a write-only property is never quoted
+<!-- @e2e exclude Covered by PHPUnit SnippetSafetyTest::testAWriteOnlyPropertyIsNeverQuoted. -->
+
+- **GIVEN** a schema with a write-only property `bsn` that matches the search
+- **WHEN** `_snippet=true` is passed
+- **THEN** no snippet quotes `bsn`
+
+### Requirement: Ordering on a string property ignores letter case on every supported database (REQ-CIO-001)
+
+When `_order` names a property whose schema type is `string` (or the metadata fields `@self.name`, `@self.summary`), the query SHALL order by the lower-cased value, then by the raw value in the same direction, then by `_id` ascending. This SHALL hold on PostgreSQL and on MySQL/MariaDB with the same result for the same data. Properties of other types SHALL keep native ordering. On PostgreSQL every string column that has an index SHALL also have a `lower()` expression index.
+
+#### Scenario: mixed case sorts as a reader expects
+- **GIVEN** publications titled "Zienswijze", "aanvraag" and "Besluit"
+- **WHEN** a reader lists them ordered by title ascending
+- **THEN** the order is "aanvraag", "Besluit", "Zienswijze"
+
+#### Scenario: the same order on MariaDB
+<!-- @e2e exclude The e2e instance runs PostgreSQL only; covered by PHPUnit CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnMySql and a MariaDB run recorded in the PR body. -->
+
+- **GIVEN** the same three records on MariaDB
+- **WHEN** they are ordered by title ascending
+- **THEN** the order is the same as on PostgreSQL
+
+#### Scenario: equal values page stably
+<!-- @e2e exclude Paging determinism; covered by PHPUnit CaseInsensitiveOrderingTest::testTiesAreBrokenByRawValueThenId. -->
+
+- **GIVEN** "besluit" and "Besluit" on two records
+- **WHEN** the list is paged one record at a time
+- **THEN** each record appears exactly once, in the same order on every request
+
+#### Scenario: a date still sorts as a date
+<!-- @e2e exclude Covered by PHPUnit CaseInsensitiveOrderingTest::testANonStringPropertyKeepsNativeOrdering. -->
+
+- **GIVEN** a date property in `_order`
+- **WHEN** the list is ordered
+- **THEN** no `LOWER()` is applied to it
+
+### Requirement: The Tables page searches inside attached files on request (ZKN-CONTENT-004)
+
+The Tables page's search SHALL offer a switch to also search inside attached files. When it is on, the list query SHALL carry `_content_search=true`, and a row that matched only through a file SHALL show the name of that file. The list response SHALL carry that name as `@self.matchedFile` and SHALL carry no text from the file.
+
+#### Scenario: a word that is only in the PDF
+
+- **GIVEN** a record whose attached PDF contains "funderingsherstel" and whose fields do not
+- **WHEN** the user searches the Tables page for "funderingsherstel" with the switch on
+- **THEN** the record is in the list with "found in" and the PDF's name
+- **AND** with the switch off the record is not in the list
+- @e2e exclude {specified only; task 2.4 adds tests/e2e/ci/tables-search-in-files.spec.ts}
+
+#### Scenario: no file text reaches the row
+
+- **GIVEN** the same record
+- **WHEN** it is listed through a content hit
+- **THEN** the row carries the file name in `@self.matchedFile` and no excerpt of the file
+- @e2e exclude {response shape; covered by a unit test next to ContentSearchHandlerTest}
 
 ## Current Implementation Status
 

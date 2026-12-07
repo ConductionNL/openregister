@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -295,7 +296,10 @@ class LogService {
 		$id = $ref->id;
 		try {
 			$registerEntity = $this->registerMapper->find($ref->register, _multitenancy: false, _rbac: false);
-			$schemaEntity = $this->schemaMapper->find($ref->schema, _multitenancy: false, _rbac: false);
+			// Inside the register just read: a slug two apps share names this
+			// register's schema.
+			$schemaEntity = (new SchemaRefInRegister(schemas: $this->schemaMapper))
+				->find(schemaRef: $ref->schema, register: $registerEntity, _rbac: false, _multitenancy: false);
 		} catch (DoesNotExistException $e) {
 			// Register or schema gone (soft-deleted): no scope to search in; the
 			// history of the object itself stays readable, as before. Any other
@@ -363,11 +367,13 @@ class LogService {
 	 *
 	 * @psalm-return int<0, max>
 	 *
-	 * @spec exclude Thin delegation to AuditTrailMapper::findAll + count(); no business logic.
+	 * Counted in the database with the listing's filters (it read and hydrated
+	 * every matching row before, ~60 ms for 4,000 rows and growing with the trail).
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.2
 	 */
 	public function countAllLogs(array $filters = []): int {
-		$logs = $this->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $filters, sort: ['created' => 'DESC']));
-		return count($logs);
+		return max(0, $this->auditTrailMapper->countTrail(filters: $filters));
 	}//end countAllLogs()
 
 	/**
@@ -390,7 +396,7 @@ class LogService {
 	 *
 	 * @return array<int, mixed> The entries; a masked one as an array.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maskExplicitReveal(array $entries): array {
 		return $this->revealMasker->mask(entries: $entries);
@@ -446,7 +452,7 @@ class LogService {
 	 *
 	 * @throws InvalidArgumentException When the format is not supported.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function exportRows(string $format, array $logs, array $config = []): array {
 		$rows = $this->exportFormatter->rows(entries: $this->maskExplicitReveal(entries: $logs), config: $config);

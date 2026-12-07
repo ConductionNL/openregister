@@ -48,14 +48,16 @@ final class RegisterStatistics {
 	/**
 	 * Per register, the object counts of each of its schemas.
 	 *
-	 * @param array<int, Register> $registers The registers.
+	 * @param array<int, Register>   $registers   The registers.
+	 * @param array<int, mixed>|null $schemasById Their schemas (schemasOf()) or existing schema ids (schemaIdsOf()) by id, else read here.
 	 *
 	 * @return array<int, array> Schema counts by register id.
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	public function schemaCounts(array $registers): array {
-		$schemasById = $this->schemasOf(registers: $registers);
+	public function schemaCounts(array $registers, ?array $schemasById = null): array {
+		$schemasById = ($schemasById ?? $this->schemasOf(registers: $registers));
 		$counts      = [];
 		foreach ($registers as $register) {
 			$registerId          = (int) $register->getId();
@@ -97,8 +99,10 @@ final class RegisterStatistics {
 	 * @param array<int, Register> $registers The registers.
 	 *
 	 * @return array<int, mixed> The schemas by id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	private function schemasOf(array $registers): array {
+	public function schemasOf(array $registers): array {
 		$schemaIds = [];
 		foreach ($registers as $register) {
 			foreach (($register->getSchemas() ?? []) as $schemaId) {
@@ -108,6 +112,28 @@ final class RegisterStatistics {
 
 		return $this->services->mappers->schemaMapper->findMultipleOptimized(ids: array_values(array_unique($schemaIds)));
 	}//end schemasOf()
+
+	/**
+	 * The ids of the registers' schemas that exist, keyed by themselves, without reading the schemas.
+	 *
+	 * The counts of schemaCounts() need only the ids, so these stand in for schemasOf().
+	 *
+	 * @param array<int, Register> $registers The registers.
+	 *
+	 * @return array<int, int> The existing schema ids, keyed by themselves.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+	 */
+	public function schemaIdsOf(array $registers): array {
+		$schemaIds = [];
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				$schemaIds[] = $schemaId;
+			}
+		}
+
+		return $this->services->mappers->schemaMapper->existingIds(ids: $schemaIds);
+	}//end schemaIdsOf()
 
 	/**
 	 * The schemas of a register that still exist.

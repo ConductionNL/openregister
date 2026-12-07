@@ -42,13 +42,13 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
@@ -81,9 +81,18 @@ class MagicBulkHandler {
 	 * Maximum packet size buffer percentage (0.1 = 10%, 0.5 = 50%)
 	 * Lower values = more conservative chunk sizes
 	 *
-	 * @var float
+	 * Null until the first bulk write sizes it from the database.
+	 *
+	 * @var float|null
 	 */
-	private float $maxPacketSizeBuffer = 0.5;
+	private ?float $maxPacketSizeBuffer = null;
+
+	/**
+	 * The database's max_allowed_packet in bytes, read once on first use.
+	 *
+	 * @var integer|null
+	 */
+	private ?int $maxAllowedPacketSize = null;
 
 	/**
 	 * Metadata columns whose value keeps a row from the expiry purge: an archived,
@@ -92,13 +101,6 @@ class MagicBulkHandler {
 	 * @var list<string>
 	 */
 	private const PURGE_KEEPING_COLUMNS = ['_archived', '_frozen', '_locked', '_retention'];
-
-	/**
-	 * Cache for table columns to avoid repeated database queries
-	 *
-	 * @var array<string, array<string>>
-	 */
-	private array $tableColumnsCache = [];
 
 	/** @var array<string, bool> Tables whose schema has managed slugs (#4037): the upsert keeps a stored `_slug`. */
 	private array $managedSlugTables = [];
@@ -118,16 +120,16 @@ class MagicBulkHandler {
 	 * Constructor for MagicBulkHandler
 	 *
 	 * @param MagicTableSql               $sql                The connection, the table prefix and the logger
-	 * @param IEventDispatcher            $eventDispatcher    Event dispatcher for business logic hooks
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime input
+	 * @param ObjectIndexMapper|null      $objectIndex        The object index the upserted and purged rows are kept current in
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
-		private readonly IEventDispatcher $eventDispatcher,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
+		private readonly ?ObjectIndexMapper $objectIndex=null,
 	) {
-		// Try to get max_allowed_packet from database configuration.
-		$this->initializeMaxPacketSize();
+		// The packet size is read on the first bulk write (packetSizeBuffer()), not here:
+		// every OpenRegister request builds this handler and almost none writes in bulk.
 		$this->versionHandler = new ObjectVersionHandler();
 	}//end __construct()
 
@@ -364,7 +366,7 @@ class MagicBulkHandler {
 		$averageSize = $totalSize / $sampleSize;
 
 		// Calculate safe chunk size based on packet size.
-		$maxPacketSize = $this->getMaxAllowedPacketSize() * $this->maxPacketSizeBuffer;
+		$maxPacketSize = $this->getMaxAllowedPacketSize() * $this->packetSizeBuffer();
 		$safeChunkSize = intval($maxPacketSize / $averageSize);
 
 		// Keep within reasonable bounds.
@@ -377,6 +379,18 @@ class MagicBulkHandler {
 	 * @return int Max packet size in bytes
 	 */
 	private function getMaxAllowedPacketSize(): int {
+		$this->maxAllowedPacketSize ??= $this->readMaxAllowedPacketSize();
+		return $this->maxAllowedPacketSize;
+	}//end getMaxAllowedPacketSize()
+
+	/**
+	 * Read max_allowed_packet from the database.
+	 *
+	 * @return int Max packet size in bytes
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-request-that-writes-nothing-in-bulk-does-not-read-the-packet-size
+	 */
+	private function readMaxAllowedPacketSize(): int {
 		// `SHOW VARIABLES` is a MySQL-ism. On PostgreSQL the statement is a
 		// syntax error — and although the exception is swallowed here, a
 		// failed statement inside an OPEN TRANSACTION aborts the whole
@@ -401,7 +415,23 @@ class MagicBulkHandler {
 
 		// Default fallback value (16MB).
 		return 16777216;
-	}//end getMaxAllowedPacketSize()
+	}//end readMaxAllowedPacketSize()
+
+	/**
+	 * The share of the packet size a chunk may fill, sized from the database on first use.
+	 *
+	 * @return float The buffer fraction.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-request-that-writes-nothing-in-bulk-does-not-read-the-packet-size
+	 */
+	private function packetSizeBuffer(): float {
+		if ($this->maxPacketSizeBuffer === null) {
+			$this->maxPacketSizeBuffer = 0.5;
+			$this->initializeMaxPacketSize();
+		}
+
+		return $this->maxPacketSizeBuffer;
+	}//end packetSizeBuffer()
 
 	/**
 	 * Initialize max packet size buffer based on database configuration
@@ -430,7 +460,7 @@ class MagicBulkHandler {
 			}
 		} catch (\Exception $e) {
 			// Use default buffer on error.
-			$this->logger->debug(
+			$this->sql->logger->debug(
 				message: '[MagicBulkHandler] Could not size the packet buffer, keeping the default',
 				context: [
 					'exception' => $e->getMessage(),
@@ -496,6 +526,8 @@ class MagicBulkHandler {
 			$this->sql->db->beginTransaction();
 			try {
 				$chunkResults = $this->executeUpsertChunk(run: $command->chunkRun(chunkNumber: ($chunkIndex + 1)), chunk: $chunk);
+				// The read-back rows carry the slug as stored (a managed slug may be frozen).
+				$this->objectIndex?->recordMany(tableName: $tableName, rows: $chunkResults);
 
 				$this->sql->db->commit();
 			} catch (\Throwable $e) {
@@ -884,7 +916,6 @@ class MagicBulkHandler {
 				message: '[MagicBulkHandler] Retrieved columns',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'columns' => $columns]
 			);
-			$this->tableColumnsCache[$tableName] = $columns;
 
 			return $columns;
 		} catch (\Exception $e) {
@@ -1011,6 +1042,9 @@ class MagicBulkHandler {
 		}
 
 		$purged = $qb->executeStatement();
+		if ($purged > 0) {
+			$this->objectIndex?->resync(tableName: $tableName);
+		}
 
 		// Info, not debug: this is destruction, and the count is the only record of it.
 		$this->sql->logger->info(

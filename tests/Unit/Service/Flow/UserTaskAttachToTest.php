@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -83,6 +83,9 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
  * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
  */
 final class UserTaskAttachToTest extends TestCase {
 

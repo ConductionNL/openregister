@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -66,7 +68,11 @@ class TaggingHandlerAssignRightTest extends TestCase {
 			$this->tagManager,
 			$this->tagMapper,
 			$this->createMock(LoggerInterface::class),
-			$this->userSession
+			new TagCaller(
+				userSession: $this->userSession,
+				systemTagManager: $this->tagManager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
 		);
 	}//end setUp()
 
@@ -136,7 +142,16 @@ class TaggingHandlerAssignRightTest extends TestCase {
 		$tagManager->method('createTag')->willThrowException(new \OCP\SystemTag\TagCreationForbiddenException());
 		$this->tagMapper->expects($this->never())->method('assignTags');
 
-		$handler = new TaggingHandler($tagManager, $this->tagMapper, $this->createMock(LoggerInterface::class), $this->userSession);
+		$handler = new TaggingHandler(
+			systemTagManager: $tagManager,
+			systemTagMapper: $this->tagMapper,
+			logger: $this->createMock(LoggerInterface::class),
+			caller: new TagCaller(
+				userSession: $this->userSession,
+				systemTagManager: $tagManager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
+		);
 
 		$this->expectException(NotAuthorizedException::class);
 		$handler->addObjectTag('zaak-1', 'brand-new');

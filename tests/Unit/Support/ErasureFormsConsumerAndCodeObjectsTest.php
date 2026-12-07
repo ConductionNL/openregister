@@ -1,0 +1,139 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Direct tests for methods no test named: ErasureScopeCounter::scopeCounts
+ * (zero, with a warning, when the scope cannot be read), FormsAppRows (status
+ * per state and expiry, submissionCount falls back to zero), ConsumerGrantListing
+ * (row fallbacks for token id and name) and CodeRun::toRequest.
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Support;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use OCA\OpenRegister\Db\Consumer;
+use OCA\OpenRegister\Db\ConsumerMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
+use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\FormsAppRows;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter;
+use OCP\IDBConnection;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter
+ * @covers \OCA\OpenRegister\Service\FormsAppRows
+ * @covers \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
+ * @covers \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Db\Consumer
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ */
+final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
+
+	public function testScopeCountsReadsFilesAndTimeline(): void {
+		$object = new ObjectEntity();
+		$schema = new Schema();
+
+		$schemas = $this->createStub(ErasureSchemaResolver::class);
+		$schemas->method('schemaOf')->willReturn($schema);
+		$scope = $this->createMock(DestructionScopeService::class);
+		$scope->expects($this->once())->method('preview')->with($object, $schema)
+			->willReturn(['counts' => ['files' => '3', 'timeline' => 7, 'other' => 9]]);
+
+		$counter = new ErasureScopeCounter($scope, $schemas, $this->createStub(LoggerInterface::class));
+
+		$this->assertSame([ErasureBucket::FILES => 3, ErasureBucket::TIMELINE => 7], $counter->scopeCounts($object));
+	}//end testScopeCountsReadsFilesAndTimeline()
+
+	public function testScopeCountsAreZeroWhenTheScopeFails(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('u-1');
+
+		$scope = $this->createStub(DestructionScopeService::class);
+		$scope->method('preview')->willThrowException(new RuntimeException('no files app'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[ErasurePreview] Could not read the destruction scope', ['uuid' => 'u-1', 'error' => 'no files app']);
+
+		$counter = new ErasureScopeCounter($scope, $this->createStub(ErasureSchemaResolver::class), $logger);
+
+		$this->assertSame([ErasureBucket::FILES => 0, ErasureBucket::TIMELINE => 0], $counter->scopeCounts($object));
+	}//end testScopeCountsAreZeroWhenTheScopeFails()
+
+	public function testScopeCountsWithoutCounts(): void {
+		$scope = $this->createStub(DestructionScopeService::class);
+		$scope->method('preview')->willReturn([]);
+
+		$counter = new ErasureScopeCounter($scope, $this->createStub(ErasureSchemaResolver::class), $this->createStub(LoggerInterface::class));
+
+		$this->assertSame([ErasureBucket::FILES => 0, ErasureBucket::TIMELINE => 0], $counter->scopeCounts(new ObjectEntity()));
+	}//end testScopeCountsWithoutCounts()
+
+	public function testFormsStatus(): void {
+		$this->assertSame('archived', FormsAppRows::status(1, time() - 10));
+		$this->assertSame('draft', FormsAppRows::status(2, 0));
+		$this->assertSame('closed', FormsAppRows::status(0, time() - 10));
+		$this->assertSame('closed', FormsAppRows::status(0, time()));
+		$this->assertSame('open', FormsAppRows::status(0, time() + 3600));
+		$this->assertSame('open', FormsAppRows::status(0, 0));
+	}//end testFormsStatus()
+
+	public function testSubmissionCountFallsBackToZero(): void {
+		$db = $this->createStub(IDBConnection::class);
+		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no forms table'));
+
+		$this->assertSame(0, FormsAppRows::submissionCount($db, 4));
+	}//end testSubmissionCountFallsBackToZero()
+
+	public function testConsumerGrantsRows(): void {
+		$named = new Consumer();
+		$named->setUuid('c-1');
+		$named->setUserId('anna');
+		$named->setName('Zaaksysteem');
+		$named->setAuthorizationConfiguration(['grant' => ['read' => ['meldingen']], 'other' => 1]);
+
+		$bare = new Consumer();
+		$bare->setId(12);
+
+		$consumers = $this->createStub(ConsumerMapperInterface::class);
+		$consumers->method('findAll')->willReturn(['x' => $named, 'y' => $bare]);
+
+		$this->assertSame(
+			[
+				['tokenId' => 'c-1', 'holder' => 'anna', 'name' => 'Zaaksysteem', 'stored' => ['read' => ['meldingen']]],
+				['tokenId' => '12', 'holder' => '', 'name' => '12', 'stored' => null],
+			],
+			(new ConsumerGrantListing($consumers))->consumerGrants()
+		);
+	}//end testConsumerGrantsRows()
+
+	public function testCodeRunRequest(): void {
+		$run = new CodeRun(source: 'return items;', mode: 'all', items: [['a' => 1]], timeoutMs: 500, memoryMb: 64, egress: ['x' => 'api.example.org']);
+
+		$this->assertSame(
+			[
+				'source' => 'return items;',
+				'mode'   => 'all',
+				'items'  => [['a' => 1]],
+				'limits' => ['timeoutMs' => 500, 'memoryMb' => 64, 'egress' => ['api.example.org']],
+			],
+			$run->toRequest()
+		);
+	}//end testCodeRunRequest()
+}//end class

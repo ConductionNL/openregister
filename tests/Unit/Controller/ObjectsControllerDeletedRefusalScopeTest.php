@@ -47,7 +47,7 @@ use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\WebhookService;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -65,6 +65,8 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 
 	private ObjectService&MockObject $objectService;
 
+	private DeletionWindowService&MockObject $windowService;
+
 	private ObjectsController $controller;
 
 	protected function setUp(): void {
@@ -72,6 +74,7 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 
 		$this->magicMapper = $this->createMock(MagicMapper::class);
 		$this->objectService = $this->createMock(ObjectService::class);
+		$this->windowService = $this->createMock(DeletionWindowService::class);
 
 		// The scoped read answers null — the only way show() reaches the fallback.
 		$this->objectService->method('find')->willReturn(null);
@@ -114,9 +117,9 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
-			windowService: $this->createMock(DeletionWindowService::class)
+			windowService: $this->windowService
 		);
 	}
 
@@ -156,5 +159,45 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertArrayNotHasKey('deleted', $response->getData());
+	}
+
+	public function testATrashedObjectInScopeGetsTheWindowRefusal(): void {
+		// The caller may read it, it is in the trash: the 404 says so, with the window.
+		$deleted = new \OCA\OpenRegister\Db\ObjectEntity();
+		$deleted->setUuid('some-uuid');
+		$deleted->setDeleted(['deletedBy' => 'sanne', 'deleted' => '2026-12-01T10:00:00+00:00']);
+		$schema = new Schema();
+		$schema->setId(4);
+		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $deleted, 'schema' => $schema]);
+		$refusal = ['error' => 'Object with id some-uuid is deleted', 'deleted' => ['restorableUntil' => '2026-12-31']];
+		$this->windowService->expects($this->once())->method('refusalBody')
+			->with($deleted, $schema)
+			->willReturn($refusal);
+
+		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([404, $refusal], [$response->getStatus(), $response->getData()]);
+	}
+
+	public function testALiveObjectFromTheLookupGetsThePlain404(): void {
+		// The lookup found a row that is not soft-deleted: no trash refusal.
+		$live = new \OCA\OpenRegister\Db\ObjectEntity();
+		$live->setUuid('some-uuid');
+		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $live]);
+		$this->windowService->expects($this->never())->method('refusalBody');
+
+		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([404, ['error' => 'Object with id some-uuid not found']], [$response->getStatus(), $response->getData()]);
+	}
+
+	public function testAFailingTrashLookupGetsThePlain404(): void {
+		// The fallback is a courtesy: when it cannot be asked, the answer is the bare 404.
+		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new \RuntimeException('table gone'));
+		$this->windowService->expects($this->never())->method('refusalBody');
+
+		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([404, ['error' => 'Object with id some-uuid not found']], [$response->getStatus(), $response->getData()]);
 	}
 }//end class

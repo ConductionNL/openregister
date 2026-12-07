@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCA\OpenRegister\Service\Rbac\PrincipalReach;
 use OCA\OpenRegister\Service\Rbac\PrincipalReachService;
@@ -147,7 +147,7 @@ final class ReachRevocationServiceTest extends TestCase {
 		return new ReachRevocationService(
 			reach: $reach,
 			sources: new ReachSources(schemaMapper: $schemaMapper, derived: $store, delegations: $delegations),
-			log: new ReachRevocationLog(audit: $this->createMock(AuthorizationAuditService::class), logger: new NullLogger()),
+			log: new ReachRevocationLog(audit: $this->createMock(SchemaAccessChangeLogInterface::class), logger: new NullLogger()),
 			userSession: $session
 		);
 	}//end service()

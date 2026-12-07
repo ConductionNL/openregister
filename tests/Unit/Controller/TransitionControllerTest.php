@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\TransitionController;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -55,7 +55,6 @@ class TransitionControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->engine = $this->createMock(TransitionEngine::class);
 		$this->controller = new TransitionController(
-			'openregister',
 			$this->request,
 			$this->engine
 		);
@@ -83,8 +82,7 @@ class TransitionControllerTest extends TestCase {
 	 */
 	public function testTransitionReturnsOk(): void {
 		$this->stubParams(['action' => 'open']);
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'u-1', 'state' => 'open']);
+		$object = new ObjectEntity();
 		$this->engine->method('transition')->willReturn($object);
 
 		$response = $this->controller->transition('obj-1');
@@ -213,8 +211,7 @@ class TransitionControllerTest extends TestCase {
 	 */
 	public function testTransitionForwardsDataToEngine(): void {
 		$this->stubParams(['action' => 'submit', 'data' => ['hours' => 8]]);
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'u-1']);
+		$object = new ObjectEntity();
 		$this->engine->expects($this->once())
 			->method('transition')
 			->with('obj-1', 'submit', ['hours' => 8])

@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -34,6 +34,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NativeAggregationRequest;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -73,7 +77,11 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 			'pg sum scalar string'             => ['platform' => 'postgres', 'metric' => 'sum', 'field' => 'amount', 'rows' => [['agg' => '12.5']]],
 			'pg avg scalar null'               => ['platform' => 'postgres', 'metric' => 'avg', 'field' => 'amount', 'rows' => [['agg' => null]]],
 			'pg max scalar float'              => ['platform' => 'postgres', 'metric' => 'max', 'field' => 'amount', 'rows' => [['agg' => 4.0]]],
-			'mysql scalar refused'             => ['platform' => 'mysql'],
+			'mysql count scalar'               => ['platform' => 'mysql', 'rows' => [['agg' => '7']]],
+			'mysql sum scalar string'          => ['platform' => 'mysql', 'metric' => 'sum', 'field' => 'amount', 'rows' => [['agg' => '12.5']]],
+			'sqlite count scalar'              => ['platform' => 'sqlite', 'rows' => [['agg' => '3']]],
+			'mysql boolean binds as integer'   => ['platform' => 'mysql', 'filter' => ['isDraft' => true, 'flag' => ['ne' => false]], 'rows' => [['agg' => '2']]],
+			'pg boolean binds as text'         => ['platform' => 'postgres', 'filter' => ['isDraft' => true, 'flag' => ['ne' => false]], 'rows' => [['agg' => '2']]],
 			'unknown platform refused'         => ['platform' => 'unknown'],
 			'unsupported metric refused'       => ['platform' => 'postgres', 'metric' => 'median', 'field' => 'amount'],
 			'value metric without field'       => ['platform' => 'postgres', 'metric' => 'sum', 'field' => ''],
@@ -283,16 +291,24 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
-			placeholders: new PlaceholderResolver($userSession),
-			db: $db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
+				db: $db
+			),
 			cache: $this->createMock(AggregationCache::class),
-			permissionHandler: $this->createMock(PermissionHandler::class),
-			userSession: $userSession,
-			organisationService: $this->createMock(OrganisationService::class),
-			organizationHandler: $orgHandler,
-			translationHandler: $this->createMock(TranslationHandler::class),
-			languageService: $this->createMock(LanguageService::class),
+			access: new AggregationAccess(
+				permissionHandler: $this->createMock(PermissionHandler::class),
+				organizationHandler: $orgHandler
+			),
+			caller: new AggregationCaller(
+				userSession: $userSession,
+				organisationService: $this->createMock(OrganisationService::class),
+				placeholders: new PlaceholderResolver($userSession)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 	}//end runnerFor()
 

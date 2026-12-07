@@ -20,8 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CreateGuardInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -34,7 +36,8 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
-use OCA\OpenRegister\Service\RetentionServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
+use OCA\OpenRegister\Service\Rules\ExpressionDefaultException;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\TmloService;
@@ -42,6 +45,7 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -74,6 +78,8 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 
@@ -88,9 +94,9 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 	public static function resolvers(): array {
 		return [
 			'shared master data' => ['resolveSharedMasterDataService', SharedMasterDataService::class, 'SharedMasterDataService'],
-			'retention' => ['resolveRetentionService', RetentionServiceInterface::class, 'RetentionService'],
+			'retention' => ['resolveRetentionService', RecordRetentionStampsInterface::class, 'RetentionService'],
 			'unique hints' => ['resolveUniqueHintChecker', UniqueHintChecker::class, 'UniqueHintChecker'],
-			'dedup policy' => ['resolveDedupCreatePolicy', DedupCreatePolicyInterface::class, 'DedupCreatePolicy'],
+			'dedup policy' => ['resolveDedupCreatePolicy', CreateGuardInterface::class, 'DedupCreatePolicy'],
 		];
 	}//end resolvers()
 
@@ -103,6 +109,17 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 	 * @return mixed
 	 */
 	private function resolve(string $method, ?ContainerInterface $container): mixed {
+		return (new ReflectionMethod(SaveObject::class, $method))->invoke($this->handler(container: $container));
+	}//end resolve()
+
+	/**
+	 * A SaveObject on the given container, logging its debug lines into $this->debug.
+	 *
+	 * @param ContainerInterface|null $container The container.
+	 *
+	 * @return SaveObject
+	 */
+	private function handler(?ContainerInterface $container): SaveObject {
 		$this->debug = [];
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
@@ -110,7 +127,7 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 				$this->debug[] = (string) $message;
 			}
 		);
-		$handler = new SaveObject(
+		return new SaveObject(
 			services: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices(
 				persistence: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence(
 					mappers: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers(
@@ -136,8 +153,8 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -153,9 +170,7 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 			permissionHandler: $this->createMock(PermissionHandler::class),
 			folderManagementHandler: $this->createMock(FolderManagementHandler::class)
 		);
-
-		return (new ReflectionMethod(SaveObject::class, $method))->invoke($handler);
-	}//end resolve()
+	}//end handler()
 
 	/**
 	 * A container that answers one id with the given value or exception.
@@ -179,36 +194,82 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 		return $container;
 	}//end container()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testNoContainerResolvesNothingAndLogsNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, null));
 		$this->assertSame([], $this->debug);
 	}//end testNoContainerResolvesNothingAndLogsNothing()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testTheContainersServiceIsReturnedAsIs(string $method, string $id, string $label): void {
 		$service = $this->createMock($id);
 		$this->assertSame($service, $this->resolve($method, $this->container($id, $service)));
 		$this->assertSame([], $this->debug);
 	}//end testTheContainersServiceIsReturnedAsIs()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAFailingContainerResolvesNothingAndLogsWhy(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new RuntimeException('boom'))));
 		$this->assertSame(['[SaveObject] ' . $label . ' not available: boom'], $this->debug);
 	}//end testAFailingContainerResolvesNothingAndLogsWhy()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAnAnswerOfTheWrongTypeResolvesNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new stdClass())));
 		$this->assertSame([], $this->debug);
 	}//end testAnAnswerOfTheWrongTypeResolvesNothing()
+
+	/**
+	 * Expression defaults are the rules engine's work: the save path hands the schema and data to the Core port and returns its answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testExpressionDefaultsAreAskedOfTheCorePort(): void {
+		$schema = new Schema();
+		$port = $this->createMock(ExpressionDefaultsInterface::class);
+		$port->expects($this->once())->method('apply')->with($schema, ['a' => 1])->willReturn(['a' => 1, 'derived' => 2]);
+
+		$result = $this->handler(container: $this->container(ExpressionDefaultsInterface::class, $port))->applyExpressionDefaults(schema: $schema, data: ['a' => 1]);
+
+		$this->assertSame(['a' => 1, 'derived' => 2], $result);
+	}//end testExpressionDefaultsAreAskedOfTheCorePort()
+
+	/**
+	 * A refusal of the port reaches the caller unchanged, so the create is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testAnExpressionDefaultRefusalReachesTheCaller(): void {
+		$port = $this->createMock(ExpressionDefaultsInterface::class);
+		$port->method('apply')->willThrowException(new ExpressionDefaultException(property: 'due', message: 'due: no date'));
+
+		$this->expectException(ExpressionDefaultException::class);
+
+		$this->handler(container: $this->container(ExpressionDefaultsInterface::class, $port))->applyExpressionDefaults(schema: new Schema(), data: []);
+	}//end testAnExpressionDefaultRefusalReachesTheCaller()
+
+	/**
+	 * A container that cannot serve the port fails loudly instead of skipping the defaults.
+	 *
+	 * @return void
+	 */
+	public function testAContainerThatCannotServeTheExpressionDefaultsPortFailsLoudly(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('boom');
+
+		$this->handler(container: $this->container(ExpressionDefaultsInterface::class, new RuntimeException('boom')))->applyExpressionDefaults(schema: new Schema(), data: []);
+	}//end testAContainerThatCannotServeTheExpressionDefaultsPortFailsLoudly()
+
+	/**
+	 * A hand-built handler with no container derives nothing and returns the data as given.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAContainerNoExpressionDefaultIsDerived(): void {
+		$this->assertSame(['a' => 1], $this->handler(container: null)->applyExpressionDefaults(schema: new Schema(), data: ['a' => 1]));
+	}//end testWithoutAContainerNoExpressionDefaultIsDerived()
 }//end class

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
@@ -65,7 +66,7 @@ use Psr\Log\NullLogger;
 /**
  * Read with read, change with update, refuse with 404 and 403.
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
  */
 class FilesControllerObjectAccessTest extends TestCase {
 
@@ -123,7 +124,7 @@ class FilesControllerObjectAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
 	 */
 	public function testAListedOfficeDocumentCarriesItsOfficeUrl(): void {
 		$office = $this->createMock(OfficeSessionService::class);
@@ -200,12 +201,10 @@ class FilesControllerObjectAccessTest extends TestCase {
 		$this->objectService->method('find')->willReturnCallback(
 			static function () use ($permissionHandler, $schema, $object): ObjectEntity {
 				$mayRead = $permissionHandler->hasPermission(
-					schema: $schema,
-					action: 'read',
-					userId: null,
-					objectOwner: $object->getOwner(),
-					_rbac: true,
-					object: $object
+					ask: (new PermissionAsk(schema: $schema, action: 'read'))
+						->askedBy(userId: null, objectOwner: $object->getOwner())
+						->about(object: $object, register: null),
+					_rbac: true
 				);
 				if ($mayRead === false) {
 					throw new NotAuthorizedException('Not readable');

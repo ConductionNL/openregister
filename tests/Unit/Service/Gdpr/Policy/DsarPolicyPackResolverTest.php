@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Policy;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
@@ -57,7 +58,7 @@ class DsarPolicyPackResolverTest extends TestCase {
 	/**
 	 * Build a resolver whose ObjectService::findAll returns the given rows.
 	 *
-	 * @param array<int, array<string, mixed>> $rows Rendered pack rows.
+	 * @param array<int, array<string, mixed>|ObjectEntity> $rows Pack rows, rendered or as entities.
 	 *
 	 * @return DsarPolicyPackResolver
 	 */
@@ -132,4 +133,24 @@ class DsarPolicyPackResolverTest extends TestCase {
 		$this->assertSame('or.default.identity-verify.null', $resolver->identityVerifyProviderId([]));
 		$this->assertNull($resolver->regulatorEscalateProviderId([]));
 	}//end testUnsetSelectorOnPackReturnsNull()
+	/**
+	 * findAll() hands back ObjectEntity rows, as it does live: the pack is read
+	 * from their data, in a user's read and in a system sweep alike.
+	 *
+	 * @return void
+	 */
+	public function testObjectEntityRowsResolveTheirPack(): void {
+		$entities = array_map(
+			static function (array $data): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setObject($data);
+				return $entity;
+			},
+			$this->packs()
+		);
+		$resolver = $this->resolverReturning($entities);
+
+		$this->assertSame('leaf.identity.nl-brp', $resolver->identityVerifyProviderId(['jurisdiction' => 'nl-example']));
+		$this->assertSame('nl-example', $resolver->activePackForCase(case: ['jurisdiction' => 'nl-example'], systemContext: true)['jurisdiction']);
+	}//end testObjectEntityRowsResolveTheirPack()
 }//end class

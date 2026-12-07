@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ class RecordTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testARowReadsBackAsTheApiShape(): void {
 		$template = RecordTemplate::fromRow(
@@ -74,7 +74,7 @@ class RecordTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testUnsetValuesAndSharesAreEmpty(): void {
 		$template = new RecordTemplate();
@@ -91,7 +91,7 @@ class RecordTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testTheMapperOwnsItsTable(): void {
 		$mapper = new RecordTemplateMapper(db: $this->createMock(IDBConnection::class));

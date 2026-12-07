@@ -22,11 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
+use DateTimeImmutable;
+use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
+
 /**
  * Declares only what callers outside the component use of WorkingCalendar; the rest
  * of the class stays its own.
  */
-interface WorkingCalendarInterface {
+interface WorkingCalendarInterface extends BusinessCalendarInterface {
 
 	/**
 	 * The calendar's name.
@@ -67,7 +71,7 @@ interface WorkingCalendarInterface {
 	 *
 	 * @return array<int, int> ISO weekdays, 1 = Monday.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 	 */
 	public function getWorkingWeekdays(): array;
 
@@ -120,4 +124,34 @@ interface WorkingCalendarInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	public function nonWorkingDates(int $year): array;
+	/**
+	 * Whether the calendar day containing this instant is a working day.
+	 *
+	 * @param DateTimeInterface $moment Any instant on the day.
+	 *
+	 * @return boolean True on a working weekday that is not a non-working date.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
+	 */
+	public function isWorkingDay(DateTimeInterface $moment): bool;
+
+	/**
+	 * The hours of the day this calendar's clock runs, per weekday; empty when none are declared.
+	 *
+	 * @return ServiceHours The declared windows.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	public function getServiceHours(): ServiceHours;
+
+	/**
+	 * An instant on this calendar's wall clock: its own zone when it names one, else the moment's own clock.
+	 *
+	 * @param DateTimeInterface $moment Any instant.
+	 *
+	 * @return DateTimeImmutable The instant, on the calendar's wall clock.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	public function local(DateTimeInterface $moment): DateTimeImmutable;
 }//end interface

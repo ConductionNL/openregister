@@ -43,7 +43,7 @@ final class VocabularyEntries {
 	 *
 	 * @throws InvalidArgumentException When the value is not a list of valid entries.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function validateLinkRolesValue(mixed $value): array {
 		return $this->validateVocabulary(value: $value, vocabulary: ['config' => 'linkRoles', 'noun' => 'roles']);

@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\DestructionScope;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeReader;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
-use OCA\OpenRegister\Service\Edepot\AuditRecording;
+use OCA\OpenRegister\Service\Object\AuditRecording;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

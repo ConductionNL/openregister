@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 
 /**
@@ -135,6 +136,11 @@ interface PermissionCatalogueInterface {
 		// a read asks for it (ExplicitReveal). A flag, like `audit` above;
 		// Schema::validateRevealValue() checks its value.
 		ExplicitReveal::KEY,
+		// `conditions.<action>` holds condition scopes, read into conditional
+		// rules by AuthorizationBlock::normalise() (access-owner-and-condition-scopes).
+		// A map of actions, not a verb: read as a verb it refused every schema
+		// that declared one, and the mcp strip would reindex it into a list.
+		AuthorizationBlock::CONDITIONS_KEY,
 		// `onUndecidable: closed|open` says what an access question that
 		// cannot be decided means (UndecidablePosture). A setting, not a verb:
 		// read as a verb the narrower and the catalogue would treat it as a
@@ -145,7 +151,7 @@ interface PermissionCatalogueInterface {
 	/**
 	 * Every grantable permission, keyed by verb.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}>
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}>
 	 *         The catalogue.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
@@ -186,7 +192,7 @@ interface PermissionCatalogueInterface {
 	 *
 	 * @param string $verb The verb.
 	 *
-	 * @return array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}|null
+	 * @return array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}|null
 	 *         The entry, or null.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md

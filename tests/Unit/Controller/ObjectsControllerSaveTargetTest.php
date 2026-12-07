@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\WebhookService;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -78,6 +79,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ObjectsControllerSaveTargetTest extends TestCase {
 
@@ -161,7 +169,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 			$this->groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
@@ -178,9 +186,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 		];
 	}//end identifiers()
 
-	/**
-	 * @dataProvider identifiers
-	 */
+	#[DataProvider('identifiers')]
 	public function testPutWritesTheObjectTheCallerRead(string $identifier): void {
 		$result = $this->controller()->update('1', '2', $identifier, $this->objectService);
 
@@ -188,9 +194,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 		$this->assertSame(['uuid-b'], $this->saveTargets);
 	}
 
-	/**
-	 * @dataProvider identifiers
-	 */
+	#[DataProvider('identifiers')]
 	public function testPatchWritesTheObjectTheCallerRead(string $identifier): void {
 		$result = $this->controller()->patch('1', '2', $identifier, $this->objectService);
 
@@ -198,9 +202,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 		$this->assertSame(['uuid-b'], $this->saveTargets);
 	}
 
-	/**
-	 * @dataProvider identifiers
-	 */
+	#[DataProvider('identifiers')]
 	public function testPostPatchWritesTheObjectTheCallerRead(string $identifier): void {
 		$result = $this->controller()->postPatch('1', '2', $identifier, $this->objectService);
 

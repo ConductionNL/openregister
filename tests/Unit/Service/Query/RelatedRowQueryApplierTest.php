@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -200,6 +201,41 @@ class RelatedRowQueryApplierTest extends TestCase {
 	}//end testAnAmbiguousSchemaNameIsRefused()
 
 	/**
+	 * An unresolvable schema is the refusal the API answers with HTTP 400, as a bad `_ref` block is.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsTheRefusalTheApiAnswersWith400(): void {
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
+
+		$this->applierFinding(found: [])->apply(
+			target: new RelatedRowFilterTarget(
+				qb: $this->createMock(IQueryBuilder::class),
+				register: $this->register(),
+				organisationScopeFor: $this->allOrganisations()
+			),
+			query: $this->relatedQuery()
+		);
+	}//end testAnUnresolvableSchemaIsTheRefusalTheApiAnswersWith400()
+
+	/**
+	 * A malformed `_related` block is the refusal the API answers with HTTP 400, never a 500.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedRelatedBlockIsTheRefusalTheApiAnswersWith400(): void {
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->expects($this->never())->method('andWhere');
+
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
+
+		$this->applierFinding(found: [$this->schema()])->apply(
+			target: new RelatedRowFilterTarget(qb: $qb, register: $this->register(), organisationScopeFor: $this->allOrganisations()),
+			query: ['_related' => 'x']
+		);
+	}//end testAMalformedRelatedBlockIsTheRefusalTheApiAnswersWith400()
+
+	/**
 	 * A resolvable block narrows the query and binds its parameters.
 	 *
 	 * The control for the two refusals above: without it, "0 clauses applied"
@@ -256,7 +292,7 @@ class RelatedRowQueryApplierTest extends TestCase {
 	 */
 	public function testAReferencedSchemaWithoutATableMatchesNothing(): void {
 		$conditions = [];
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('createFunction')->willReturnArgument(0);
 		$qb->expects($this->never())->method('setParameter');
 		$qb->method('andWhere')->willReturnCallback(
@@ -274,8 +310,8 @@ class RelatedRowQueryApplierTest extends TestCase {
 				],
 			]);
 
-		$this->assertSame(expected: 1, actual: $applied);
-		$this->assertSame(expected: ['1 = 0'], actual: $conditions);
+		$this->assertSame(1, $applied);
+		$this->assertSame(['1 = 0'], $conditions);
 	}//end testAReferencedSchemaWithoutATableMatchesNothing()
 
 	/**

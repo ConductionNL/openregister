@@ -61,7 +61,7 @@ import type { APIRequestContext } from '@playwright/test'
  *     same file meets a state the first run never saw. Teardown breaks every
  *     lock as the administrator before it purges.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md
+ * @spec openspec/specs/run-scoped-object-locking/spec.md
  */
 import { request as apiRequest, expect, test } from '@playwright/test'
 import { execSync } from 'node:child_process'

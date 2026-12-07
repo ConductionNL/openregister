@@ -164,7 +164,11 @@
                 "flowNode": "text-flowNode",
                 "flowStep": 7,
                 "purpose": "text-purpose",
-                "consumer": "text-consumer"
+                "consumer": "text-consumer",
+                "triggerObject": "text-triggerObject",
+                "ruleDigest": "text-ruleDigest",
+                "ruleVersion": "text-ruleVersion",
+                "category": "text-category"
             },
             "updated": [
                 "id",
@@ -204,7 +208,11 @@
                 "flowNode",
                 "flowStep",
                 "purpose",
-                "consumer"
+                "consumer",
+                "triggerObject",
+                "ruleDigest",
+                "ruleVersion",
+                "category"
             ]
         },
         "filled json": {
@@ -253,7 +261,11 @@
                 "flowNode": "text-flowNode",
                 "flowStep": 7,
                 "purpose": "text-purpose",
-                "consumer": "text-consumer"
+                "consumer": "text-consumer",
+                "triggerObject": "text-triggerObject",
+                "ruleDigest": "text-ruleDigest",
+                "ruleVersion": "text-ruleVersion",
+                "category": "text-category"
             },
             "updated": [
                 "id",
@@ -295,7 +307,11 @@
                 "flowNode",
                 "flowStep",
                 "purpose",
-                "consumer"
+                "consumer",
+                "triggerObject",
+                "ruleDigest",
+                "ruleVersion",
+                "category"
             ]
         }
     },
@@ -425,7 +441,8 @@
     },
     "FederatedShare": {
         "jsonFields": [
-            "queryFilter"
+            "queryFilter",
+            "crosses"
         ],
         "empty json": {
             "returnsSelf": true,
@@ -448,7 +465,8 @@
                 "owner": "text-owner",
                 "created": "2026-02-03T04:05:06+00:00",
                 "updated": "2026-02-03T04:05:06+00:00",
-                "expiresAt": "2026-02-03T04:05:06+00:00"
+                "expiresAt": "2026-02-03T04:05:06+00:00",
+                "crosses": null
             },
             "updated": [
                 "id",
@@ -494,7 +512,10 @@
                 "owner": "text-owner",
                 "created": "2026-02-03T04:05:06+00:00",
                 "updated": "2026-02-03T04:05:06+00:00",
-                "expiresAt": "2026-02-03T04:05:06+00:00"
+                "expiresAt": "2026-02-03T04:05:06+00:00",
+                "crosses": {
+                    "k": "v"
+                }
             },
             "updated": [
                 "id",
@@ -515,7 +536,8 @@
                 "owner",
                 "created",
                 "updated",
-                "expiresAt"
+                "expiresAt",
+                "crosses"
             ]
         }
     },
@@ -887,7 +909,8 @@
     },
     "SyncRecord": {
         "jsonFields": [
-            "rawData"
+            "rawData",
+            "resolutions"
         ],
         "empty json": {
             "returnsSelf": true,
@@ -904,6 +927,11 @@
                 "errorMessage": "text-errorMessage",
                 "attempts": 7,
                 "organisation": "text-organisation",
+                "conflictReason": "text-conflictReason",
+                "tombstoned": true,
+                "tombstonedAt": "2026-02-03T04:05:06+00:00",
+                "lastAppliedAt": "2026-02-03T04:05:06+00:00",
+                "resolutions": null,
                 "updated": "2026-02-03T04:05:06+00:00",
                 "created": "2026-02-03T04:05:06+00:00"
             },
@@ -919,6 +947,10 @@
                 "errorMessage",
                 "attempts",
                 "organisation",
+                "conflictReason",
+                "tombstoned",
+                "tombstonedAt",
+                "lastAppliedAt",
                 "updated",
                 "created"
             ]
@@ -940,6 +972,13 @@
                 "errorMessage": "text-errorMessage",
                 "attempts": 7,
                 "organisation": "text-organisation",
+                "conflictReason": "text-conflictReason",
+                "tombstoned": true,
+                "tombstonedAt": "2026-02-03T04:05:06+00:00",
+                "lastAppliedAt": "2026-02-03T04:05:06+00:00",
+                "resolutions": {
+                    "k": "v"
+                },
                 "updated": "2026-02-03T04:05:06+00:00",
                 "created": "2026-02-03T04:05:06+00:00"
             },
@@ -956,6 +995,11 @@
                 "errorMessage",
                 "attempts",
                 "organisation",
+                "conflictReason",
+                "tombstoned",
+                "tombstonedAt",
+                "lastAppliedAt",
+                "resolutions",
                 "updated",
                 "created"
             ]
@@ -1839,6 +1883,7 @@
             "allOf",
             "oneOf",
             "anyOf",
+            "catalogue",
             "authorization",
             "sharedWith",
             "configuration",
@@ -1851,12 +1896,17 @@
             "calendar",
             "talk",
             "deck",
-            "draft"
+            "draft",
+            "formerSlugs"
         ]
     },
     "Source": {
         "jsonFields": [
-            "authConfig"
+            "authConfig",
+            "config",
+            "protectedFields",
+            "provenance",
+            "conflictRules"
         ]
     }
 }

@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-1.2
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ProcessingLogService;

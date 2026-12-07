@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
+use OCA\OpenRegister\Files\Service\File\PipelineStepImplementers;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\SanitizationResult;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
@@ -49,6 +50,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Controller\AnonymisationPipelineController
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
  * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
+ * @covers \OCA\OpenRegister\Files\Service\File\PipelineStepImplementers
  * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
@@ -68,6 +70,11 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 final class PipelineStepReportTest extends TestCase {
 	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -104,11 +111,12 @@ final class PipelineStepReportTest extends TestCase {
 	public function testEveryRegisteredStepHasAReportEntry(): void {
 		$reported = array_column($this->report(recognitionEnabled: true)->report(), 'step');
 		$this->assertSame(
-			['anonymiser', 'pdf-text-replacer', 'pdf-metadata-sanitiser', 'docx-sanitiser', 'odt-sanitiser', 'image-burner'],
+			['anonymiser', 'pdf-text-replacer', 'pdf-metadata-sanitiser', 'docx-sanitiser', 'odt-sanitiser', 'xlsx-sanitiser', 'pptx-sanitiser', 'image-burner'],
 			$reported
 		);
 
 		$steps = new PipelineSteps();
+		$implementers = new PipelineStepImplementers();
 		$root = dirname(__DIR__, 4);
 		$found = 0;
 		foreach (self::STEP_DIRS as $dir) {
@@ -119,7 +127,7 @@ final class PipelineStepReportTest extends TestCase {
 				}
 
 				$found++;
-				$step = $steps->stepImplementedBy(class: $class);
+				$step = $implementers->stepImplementedBy(class: $class);
 				$this->assertNotNull($step, $class . ' alters document content but is no registered pipeline step');
 				$this->assertContains($step, $reported, 'step ' . $step . ' has no report entry');
 			}
@@ -128,14 +136,15 @@ final class PipelineStepReportTest extends TestCase {
 		// The DOCX and ODT sanitisers, the PDF text replacer and the PDF metadata sanitiser.
 		$this->assertGreaterThanOrEqual(4, $found);
 
-		// The image seam's burner paints into pixels: it is a step too, for the standalone image types and the images inside DOCX and ODT.
-		$this->assertSame('image-burner', $steps->stepImplementedBy(class: \OCA\OpenRegister\Service\File\ImageBurner::class));
+		// The image seam's burner paints into pixels: it is a step too, for the standalone image types and the images inside PDF, DOCX and ODT.
+		$this->assertSame('image-burner', $implementers->stepImplementedBy(class: \OCA\OpenRegister\Service\File\ImageBurner::class));
 		$this->assertSame(
 			[
 				'image/png',
 				'image/jpeg',
 				'image/tiff',
 				'image/webp',
+				'application/pdf',
 				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 				'application/vnd.oasis.opendocument.text',
 			],
@@ -204,7 +213,7 @@ final class PipelineStepReportTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper
+				anonymisationLogs: $logMapper
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -223,6 +232,8 @@ final class PipelineStepReportTest extends TestCase {
 				'pdf-metadata-sanitiser' => ['outcome' => 'not-applicable'],
 				'docx-sanitiser' => ['outcome' => 'ran'],
 				'odt-sanitiser' => ['outcome' => 'not-applicable'],
+				'xlsx-sanitiser' => ['outcome' => 'not-applicable'],
+				'pptx-sanitiser' => ['outcome' => 'not-applicable'],
 				'image-burner' => ['outcome' => 'skipped', 'reason' => 'the step did not run for this file'],
 			],
 			$logged->getStepsArray()
@@ -273,7 +284,7 @@ final class PipelineStepReportTest extends TestCase {
 		$answered = $controller->index();
 		$this->assertSame(200, $answered->getStatus());
 		$this->assertSame('anonymiser', $answered->getData()['steps'][0]['step']);
-		$this->assertCount(6, $answered->getData()['steps']);
+		$this->assertCount(8, $answered->getData()['steps']);
 	}//end testTheRouteIsAdminOnly()
 
 	/**

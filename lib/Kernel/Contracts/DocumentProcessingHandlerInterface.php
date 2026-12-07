@@ -59,6 +59,17 @@ interface DocumentProcessingHandlerInterface {
 	public function getLastStructurePreservation(): ?StructurePreservation;
 
 	/**
+	 * The irreversibility verdict of the copy the most recent run wrote.
+	 *
+	 * @return array<string, mixed>|null The public form (verdict, mayBePublished, outputMode,
+	 *                                   routesChecked, findings with route and count), or null
+	 *                                   when the last run wrote no verified copy.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	public function getLastVerification(): ?array;
+
+	/**
 	 * Per-entity placeholder map from the most recent anonymize() call.
 	 *
 	 * Maps the internal global entity id (stringified) to the exact placeholder
@@ -80,7 +91,7 @@ interface DocumentProcessingHandlerInterface {
 	 * footers, tables, and lists.
 	 *
 	 * @param WordReplacementRequest $request The node, the replacements (search => replace), the output
-	 *                                         name and the PDF validation options.
+	 *                                        name and the PDF validation options.
 	 *
 	 * @throws Exception If node is not a file or replacement fails.
 	 *

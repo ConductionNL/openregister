@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File\Sanitizer;
+namespace OCA\OpenRegister\Tests\Unit\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer;

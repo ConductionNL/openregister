@@ -180,7 +180,41 @@ class ActivityLinksControllerTest extends TestCase {
 		$response = $this->controller->index('reg', 'sch', 'obj');
 
 		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
 	}//end testIndexReturns500OnUnexpectedException()
+
+	public function testAnUntypedFailureIsLoggedWithItsDetailNotReturned(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains('DB failure at host db-1'), $this->anything());
+		$controller = ActivityLinksControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->filterService,
+			$this->objectService,
+			$this->visibility,
+			$logger,
+		);
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturn(null);
+		$this->filterService->method('getActivityEntries')->willThrowException(new Exception('DB failure at host db-1'));
+
+		$response = $controller->index('reg', 'sch', 'obj');
+
+		$this->assertSame([500, ['error' => 'Internal server error']], [$response->getStatus(), $response->getData()]);
+	}//end testAnUntypedFailureIsLoggedWithItsDetailNotReturned()
+
+	public function testATypedFailureOnTheFilterValuesKeepsItsStatus(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturn('reg/sch/obj');
+		$this->filterService->method('getActivityTypes')->willThrowException(new \InvalidArgumentException('Unknown filter'));
+
+		$response = $this->controller->types();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['message' => 'Unknown filter', 'error' => 'invalid-argument'], $response->getData());
+	}//end testATypedFailureOnTheFilterValuesKeepsItsStatus()
 
 	public function testTypesReturns501WhenActivityUnavailable(): void {
 		$this->filterService->method('isActivityAvailable')->willReturn(false);
@@ -314,4 +348,74 @@ class ActivityLinksControllerTest extends TestCase {
 		$this->assertTrue($response->getData()['canSetVisibility']);
 		$this->assertCount(1, $response->getData()['results']);
 	}//end testTheFeedLeavesAHandlerUnfiltered()
+
+	public function testTheFiltersAreTrimmedBlankOnesDroppedAndNumbersRead(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->mockObject(uuid: 'zaak-1');
+		$params = ['type' => '  files ', 'actor' => '   ', 'after' => '1779000000', 'cursor' => '42', 'limit' => '5'];
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => ($params[$key] ?? $default)
+		);
+		$seen = null;
+		$this->filterService->expects($this->once())->method('getActivityEntries')->willReturnCallback(
+			function (ActivityFilter $filter, ActivityEntriesOptions $options) use (&$seen): array {
+				$seen = [$filter, $options];
+				return ['results' => [], 'total' => 0, 'nextCursor' => null];
+			}
+		);
+
+		$this->assertSame(200, $this->controller->index('reg', 'sch', 'obj')->getStatus());
+
+		[$filter] = $seen;
+		$this->assertSame('zaak-1', $filter->objectUuid);
+		$this->assertSame('files', $filter->type);
+		$this->assertNull($filter->actor, 'a blank actor is no actor filter');
+		$this->assertSame(1779000000, $filter->after);
+		$this->assertSame(42, $filter->cursor());
+	}//end testTheFiltersAreTrimmedBlankOnesDroppedAndNumbersRead()
+
+	public function testAnEmptyCursorIsNoCursor(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => (['cursor' => '', 'after' => ''][$key] ?? $default)
+		);
+		$seen = null;
+		$this->filterService->method('getActivityEntries')->willReturnCallback(
+			function (ActivityFilter $filter) use (&$seen): array {
+				$seen = $filter;
+				return ['results' => [], 'total' => 0, 'nextCursor' => null];
+			}
+		);
+
+		$this->controller->index('reg', 'sch', 'obj');
+
+		$this->assertNull($seen->cursor());
+		$this->assertNull($seen->after);
+	}//end testAnEmptyCursorIsNoCursor()
+
+	public function testAnObjectThatDoesNotExistIs404OnTheFeed(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setObject')->willReturnSelf();
+		$this->objectService->method('getObject')->willThrowException(new DoesNotExistException('gone'));
+		$this->filterService->expects($this->never())->method('getActivityEntries');
+
+		$response = $this->controller->index('reg', 'sch', 'gone');
+
+		$this->assertSame([404, ['error' => 'Object not found']], [$response->getStatus(), $response->getData()]);
+	}//end testAnObjectThatDoesNotExistIs404OnTheFeed()
+
+	public function testTheDropdownOfAnObjectTheReadFindsNothingForIs404(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setObject')->willReturnSelf();
+		$this->objectService->method('getObject')->willReturn(null);
+		$this->filterService->expects($this->never())->method('getActivityActors');
+		$this->request->method('getParam')->willReturn('reg/sch/missing');
+
+		$this->assertSame(404, $this->controller->actors()->getStatus());
+	}//end testTheDropdownOfAnObjectTheReadFindsNothingForIs404()
 }//end class

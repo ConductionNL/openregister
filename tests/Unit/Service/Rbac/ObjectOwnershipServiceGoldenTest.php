@@ -112,6 +112,9 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipWriters
  * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
@@ -158,7 +161,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 		$this->userManager->method('userExists')->willReturnCallback(
 			static fn (string $uid) => in_array($uid, $knownUsers, true)
 		);
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('recordChange')->willReturn(new AuditTrail());
 
 		$notices      = &$this->notices;
 		$this->notificationManager->method('createNotification')->willReturnCallback(
@@ -218,6 +221,8 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$this->groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 	}//end signIn()
 
 	/**

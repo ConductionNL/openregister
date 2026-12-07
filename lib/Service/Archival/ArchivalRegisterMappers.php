@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 /**
  * The register, schema and object mappers the archival services read the selection list and the retained records through.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class ArchivalRegisterMappers {
 	/**

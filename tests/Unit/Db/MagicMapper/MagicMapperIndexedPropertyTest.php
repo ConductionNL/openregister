@@ -13,7 +13,7 @@
  *
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+ * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -49,6 +49,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
  * @uses   \OCA\OpenRegister\Db\ObjectHandling
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
+ * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicMapperIndexedPropertyTest extends TestCase {
 
@@ -107,8 +111,8 @@ class MagicMapperIndexedPropertyTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(array $properties): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 

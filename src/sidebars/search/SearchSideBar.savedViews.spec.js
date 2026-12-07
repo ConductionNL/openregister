@@ -279,7 +279,7 @@ describe('SearchSideBar favourites', () => {
 		global.fetch.mockResolvedValue({ ok: true })
 		await sidebar().toggleFavorite({ id: 7, favoredBy: ['bob'] })
 		const [url, init] = global.fetch.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/views/7')
+		expect(url).toBe('/apps/openregister/api/v1/views/7')
 		expect(init.method).toBe('PATCH')
 		expect(init.headers.requesttoken).toBe('tok')
 		expect(JSON.parse(init.body)).toEqual({ favoredBy: ['bob', 'ann'] })
@@ -319,7 +319,7 @@ describe('SearchSideBar facet filters', () => {
 	it('writes the non-empty filters as plain values with the joined terms', () => {
 		const vm = sidebar({ searchTerms: ['x', 'y'], facetFilters: { a: [{ value: 'v1' }, 'raw'], empty: [], none: null } })
 		vm.applyFiltersToObjectStore()
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ search: 'x y', filters: { a: ['v1', 'raw'] } })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ _search: 'x y', filters: { a: ['v1', 'raw'] } })
 	})
 
 	it('marks the store loading while the filtered search runs, also when it fails', async () => {

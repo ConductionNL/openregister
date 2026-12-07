@@ -1,10 +1,58 @@
+import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 import { Organisation } from '../../entities/index.js'
 import { loadNextcloudGroupsInto } from '../../services/groupSearch.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions } from './listState.js'
 
-const ORGANISATIONS = '/index.php/apps/openregister/api/organisations'
+const ORGANISATIONS = '/index.php/apps/openregister/api/v1/organisations'
+
+/**
+ * The organisation list read that has not answered yet. The app's boot read
+ * and the Organisations page each read the list on the same load; the page
+ * shares the boot read while it runs (`shareInFlight`).
+ *
+ * @type {Promise<{response: Response, data: object}>|null}
+ */
+let listReadInFlight = null
+
+/**
+ * Whether the page's own copy of the organisation list was already used.
+ *
+ * @type {boolean}
+ */
+let pageListTaken = false
+
+/**
+ * The organisation list the page was rendered with (`organisations` initial
+ * state: what GET /api/organisations answers the signed-in user), once per
+ * page load. Every later read, and a page without it, asks the endpoint.
+ *
+ * @return {object|null} The answer, or null when there is none to take.
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md
+ */
+export function takeOrganisationListFromPage() {
+	if (pageListTaken) {
+		return null
+	}
+	pageListTaken = true
+	try {
+		const data = loadState('openregister', 'organisations', null)
+		return data !== null && typeof data === 'object' && Array.isArray(data.results) ? data : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Forget that the page's copy was used (tests).
+ *
+ * @return {void}
+ * @spec exclude Test seam: resets module state between tests.
+ */
+export function resetOrganisationListFromPage() {
+	pageListTaken = false
+}
 
 /**
  * Whether an organisation is the one a uuid or id names.
@@ -262,24 +310,60 @@ export const useOrganisationStore = defineStore('organisation', {
 		},
 		...listStateActions(14),
 		/**
-		 * @spec exclude Thin API passthrough — GET /api/organisations list; observable contract owned by tenant-lifecycle.
+		 * Keep a GET /api/organisations answer: the user's statistics and the
+		 * list the dropdowns use.
+		 *
+		 * @param {object} data The answer.
+		 * @return {void}
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
 		 */
-		/* istanbul ignore next */ // ignore this for Jest until moved into a service
-		async refreshOrganisationList() {
-			const endpoint = '/index.php/apps/openregister/api/organisations'
-			const response = await fetch(endpoint, {
-				method: 'GET',
-			})
-
-			const data = await response.json()
+		keepOrganisationList(data) {
 			this.setUserStats(data)
 
 			// Also populate the organisationList for use in dropdowns
 			if (data.results) {
 				this.setOrganisationList(data.results)
 			}
+		},
+		/**
+		 * Read the organisation list (and the user's statistics and active
+		 * organisation it carries) into the store. The first read of a page
+		 * load takes the copy the page was rendered with, when it has one,
+		 * instead of a request.
+		 *
+		 * @param {{shareInFlight?: boolean}} [options] `shareInFlight`: answer
+		 *     with a list read that is still running instead of sending another
+		 *     (for a page load; a refresh after a change always reads anew).
+		 * @return {Promise<{response: Response|null, data: object}>} The answer (`response` is null for the page's copy)
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
+		 */
+		async refreshOrganisationList(options = {}) {
+			if (options.shareInFlight && listReadInFlight) {
+				return listReadInFlight
+			}
+			const fromPage = takeOrganisationListFromPage()
+			if (fromPage !== null) {
+				this.keepOrganisationList(fromPage)
+				return { response: null, data: fromPage }
+			}
+			const read = (async () => {
+				const response = await fetch(ORGANISATIONS, {
+					method: 'GET',
+				})
 
-			return { response, data }
+				const data = await response.json()
+				this.keepOrganisationList(data)
+
+				return { response, data }
+			})()
+			listReadInFlight = read
+			const settle = () => {
+				if (listReadInFlight === read) {
+					listReadInFlight = null
+				}
+			}
+			read.then(settle, settle)
+			return read
 		},
 		// Get active organisation
 		/**
@@ -409,7 +493,7 @@ export const useOrganisationStore = defineStore('organisation', {
 			const uuid = organisationItem.uuid || organisationItem.id
 
 			const response = await fetch(
-				`/index.php/apps/openregister/api/organisations/${uuid}`,
+				`/index.php/apps/openregister/api/v1/organisations/${uuid}`,
 				withRequestToken({
 					method: 'DELETE',
 				}),

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -38,6 +39,13 @@ class DeletedControllerTest extends TestCase {
 	private IGroupManager&MockObject $groupManager;
 	private PermissionHandler&MockObject $permissionHandler;
 
+	/**
+	 * The controller's logger.
+	 *
+	 * @var \Psr\Log\LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private \Psr\Log\LoggerInterface $logger;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -50,10 +58,10 @@ class DeletedControllerTest extends TestCase {
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
 
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
@@ -63,15 +71,15 @@ class DeletedControllerTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->registerMapper,
 			$this->userSession,
-			$this->createMock(originalClassName: AuditTrailMapper::class),
+			$this->createMock(AuditTrailMapper::class),
 			$deletion,
 			$authorizer,
-			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class)
+			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class),
+			$this->logger = $this->createMock(\Psr\Log\LoggerInterface::class)
 		);
 	}
 
@@ -92,8 +100,7 @@ class DeletedControllerTest extends TestCase {
 		// index() now scans every magic table for soft-deleted rows directly
 		// (the register/schema-less searchObjectsPaginated path always returned
 		// empty — BUG-1).
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([]);
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(0);
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturn(['objects' => [], 'total' => 0]);
 
 		$result = $this->controller->index();
 
@@ -103,10 +110,31 @@ class DeletedControllerTest extends TestCase {
 		$this->assertArrayHasKey('total', $data);
 	}
 
+	/**
+	 * The list reads its page and its total in one walk over the magic tables: no separate count walk.
+	 *
+	 * @return void
+	 */
+	public function testIndexReadsThePageAndItsTotalInOneWalk(): void {
+		$this->request->method('getParams')->willReturn(['_limit' => '5', '_page' => '2']);
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$this->objectMapper->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
+			->with(5, 5, true, true, $this->isInstanceOf(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class))
+			->willReturn(['objects' => [], 'total' => 7]);
+		$this->objectMapper->expects($this->never())->method('findDeletedAcrossAllMagicTables');
+		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');
+
+		$result = $this->controller->index();
+
+		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(7, $result->getData()['total']);
+	}
+
 	public function testIndexException(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')
 			->willThrowException(new \Exception('Error'));
 
 		$result = $this->controller->index();
@@ -114,12 +142,35 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(500, $result->getStatus());
 	}
 
+	/**
+	 * Answer the one-walk trash count and record each call's moments.
+	 *
+	 * @param int                                          $total The total.
+	 * @param int                                          $week  The last seven days.
+	 * @param int                                          $today Today.
+	 * @param array<int, array<string, \DateTimeImmutable>> $calls Receives each call's moments.
+	 *
+	 * @return void
+	 */
+	private function trashCounts(int $total, int $week, int $today, array &$calls): void {
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
+			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $total, $week, $today): array {
+				$calls[] = $since;
+				return ['total' => $total, 'since' => ['week' => $week, 'today' => $today]];
+			}
+		);
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
 	public function testStatisticsSuccess(): void {
-		// totalDeleted now comes from the cross-table count (BUG-1 fix);
-		// deletedToday/deletedThisWeek still use countAll.
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(100);
-		$this->objectMapper->method('countAll')
-			->willReturnOnConsecutiveCalls(5, 20);
+		// All three come from one walk over the magic tables: the total, and this
+		// week and today as deletion windows of that walk.
+		$calls = [];
+		$this->objectMapper->expects($this->never())->method('countAll');
+		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');
+		$this->trashCounts(total: 100, week: 20, today: 5, calls: $calls);
 
 		$result = $this->controller->statistics();
 
@@ -128,15 +179,63 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(100, $data['totalDeleted']);
 		$this->assertEquals(5, $data['deletedToday']);
 		$this->assertEquals(20, $data['deletedThisWeek']);
+
+		$this->assertCount(1, $calls);
+		$today = new \DateTimeImmutable('today');
+		$this->assertEquals(['week' => $today->modify('-7 days'), 'today' => $today], $calls[0]);
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
+	 */
+	public function testAnEmptyTrashIsCountedOnce(): void {
+		$calls = [];
+		$this->trashCounts(total: 0, week: 0, today: 0, calls: $calls);
+
+		$data = $this->controller->statistics()->getData();
+
+		$this->assertSame(['totalDeleted' => 0, 'deletedToday' => 0, 'deletedThisWeek' => 0, 'oldestDays' => 0], $data);
+		$this->assertCount(1, $calls);
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
+	public function testNothingDeletedThisWeekReadsAsZeroFromTheSameWalk(): void {
+		$calls = [];
+		$this->trashCounts(total: 7, week: 0, today: 0, calls: $calls);
+
+		$data = $this->controller->statistics()->getData();
+
+		$this->assertSame(7, $data['totalDeleted']);
+		$this->assertSame(0, $data['deletedThisWeek']);
+		$this->assertSame(0, $data['deletedToday']);
+		$this->assertCount(1, $calls);
 	}
 
 	public function testStatisticsException(): void {
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')
-			->willThrowException(new \Exception('Error'));
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
+			->willThrowException(new \Exception('Error at db-host'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[' . DeletedController::class . '] Failed to get statistics: Error at db-host',
+			$this->anything()
+		);
 
 		$result = $this->controller->statistics();
 
+		// The cause goes to the server log, never into the response body.
 		$this->assertEquals(500, $result->getStatus());
+		$this->assertSame(['error' => 'Internal server error'], $result->getData());
+	}
+
+	public function testStatisticsTypedFailureKeepsItsStatus(): void {
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
+			->willThrowException(new \OCA\OpenRegister\Exception\NotAuthorizedException('Not allowed to read the trash'));
+
+		$result = $this->controller->statistics();
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['message' => 'Not allowed to read the trash', 'error' => 'not-authorized'], $result->getData());
 	}
 
 	public function testTopDeleters(): void {
@@ -159,6 +258,20 @@ class DeletedControllerTest extends TestCase {
 		$result = $this->controller->topDeleters();
 
 		$this->assertEquals(403, $result->getStatus());
+	}
+
+	/**
+	 * Restoring needs a session: anonymous is 401 and nothing is looked up.
+	 *
+	 * @return void
+	 */
+	public function testRestoreAnonymousRejected(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->objectMapper->expects($this->never())->method('find');
+
+		$result = $this->controller->restore('some-uuid');
+
+		$this->assertSame([401, ['error' => 'Not authenticated']], [$result->getStatus(), $result->getData()]);
 	}
 
 	public function testRestoreObjectNotDeleted(): void {
@@ -342,9 +455,9 @@ class DeletedControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->schemaMapper->method('find')->willReturn(new \OCA\OpenRegister\Db\Schema());
-		$this->permissionHandler->method('hasPermission')->willReturnCallback(
+		$this->permissionHandler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static fn (...$args): bool => ($args[3] ?? null) === 'bob'
-		);
+		));
 
 		$slim = new ObjectEntity();
 		$slim->setUuid('uuid-1');
@@ -451,8 +564,7 @@ class DeletedControllerTest extends TestCase {
 		]);
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([]);
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(0);
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturn(['objects' => [], 'total' => 0]);
 
 		$result = $this->controller->index();
 

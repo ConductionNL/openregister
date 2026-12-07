@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SourcesControllerFactory;
 use OCA\OpenRegister\Controller\SourcesController;
@@ -30,7 +30,7 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for SourcesController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class SourcesControllerTest extends TestCase {
 	private SourcesController $controller;
@@ -792,6 +792,56 @@ class SourcesControllerTest extends TestCase {
 	}
 
 	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesRequiresAdmin(): void {
+		$controller = $this->buildController(isAdmin: false);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->tables(1)->getStatus());
+	}
+
+	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesRejectsNonDatabaseSource(): void {
+		$source = new Source();
+		$source->setType('internal');
+		$this->sourceMapper->method('find')->willReturn($source);
+
+		$this->assertSame(422, $this->controller->tables(1)->getStatus());
+	}
+
+	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesAnswersTheNamesOnly(): void {
+		$source = $this->sqliteDatabaseSource();
+		$this->sourceMapper->method('find')->willReturn($source);
+		$this->introspectionService->expects($this->once())
+			->method('listTables')
+			->with($this->identicalTo($source))
+			->willReturn(['tables' => ['applicants', 'permits'], 'views' => ['active_permits'], 'chosen' => ['permits']]);
+
+		$result = $this->controller->tables(5);
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame(['permits'], $result->getData()['chosen']);
+		$this->assertStringNotContainsString('password', strtolower(json_encode($result->getData())));
+	}
+
+	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesUnreachableSourceReturns503(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->introspectionService->method('listTables')->willThrowException(
+			new \OCA\OpenRegister\Service\Dbal\DbalConnectionException('unreachable')
+		);
+
+		$this->assertSame(503, $this->controller->tables(5)->getStatus());
+	}
+
+	/**
 	 * Build the controller with the sync collaborators under test control.
 	 *
 	 * @param bool $isAdmin Whether the acting user is an admin.
@@ -974,6 +1024,37 @@ class SourcesControllerTest extends TestCase {
 		$this->assertSame(404, $result->getStatus());
 	}
 
+	public function testTypesListsTheRegisteredTypesForAnAdmin(): void {
+		$types = [
+			['type' => 'rest-api', 'displayName' => 'REST API', 'application' => 'openregister', 'configSchema' => []],
+			['type' => 'opencatalogi.dcat-jsonld', 'displayName' => 'DCAT', 'application' => 'opencatalogi', 'configSchema' => ['type' => 'object']],
+		];
+		$registry = $this->createMock(SourceFetcherRegistry::class);
+		$registry->method('types')->willReturn($types);
+		$controller = $this->buildSyncController(
+			isAdmin: true,
+			fetcherRegistry: $registry,
+			pipeline: $this->createMock(HarvestPipelineService::class)
+		);
+
+		$result = $controller->types();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['results' => $types], $result->getData());
+	}
+
+	public function testTypesIsRefusedForANonAdmin(): void {
+		$registry = $this->createMock(SourceFetcherRegistry::class);
+		$registry->expects($this->never())->method('types');
+		$controller = $this->buildSyncController(
+			isAdmin: false,
+			fetcherRegistry: $registry,
+			pipeline: $this->createMock(HarvestPipelineService::class)
+		);
+
+		$this->assertSame(403, $controller->types()->getStatus());
+	}
+
 	// -------------------------------------------------------------------------
 	// queryPreview() — dbal-query-schema-guarded-and-previewed (design D-3)
 	// -------------------------------------------------------------------------
@@ -994,7 +1075,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A join previews its columns and at most 50 rows.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewAnswersColumnsAndRows(): void {
 		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
@@ -1013,7 +1094,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A non-administrator is refused before the source is read.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewRequiresAdmin(): void {
 		$controller = $this->buildController(isAdmin: false);
@@ -1025,7 +1106,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * Another organisation's source is not found.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewOfAnotherOrganisationsSourceIs404(): void {
 		$this->sourceMapper->method('find')->willThrowException(new DoesNotExistException('other organisation'));
@@ -1037,7 +1118,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A data-changing statement is a 400 naming the rule, and nothing is written.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewRefusesAStatementThatIsNotARead(): void {
 		$source = $this->sqliteDatabaseSource();
@@ -1055,7 +1136,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A database error answers a fixed sentence and its class, never the database's message.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewKeepsTheDatabaseMessageOut(): void {
 		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
@@ -1070,7 +1151,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A source that is not a database source is refused.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewRejectsANonDatabaseSource(): void {
 		$source = new Source();
@@ -1078,5 +1159,34 @@ class SourcesControllerTest extends TestCase {
 		$this->sourceMapper->method('find')->willReturn($source);
 
 		$this->assertSame(422, $this->controller->queryPreview(1)->getStatus());
+	}
+
+	/**
+	 * Any other listing failure is a fixed 502 that does not echo the cause.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesUnexpectedFailureIsAFixed502(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->introspectionService->method('listTables')->willThrowException(new \RuntimeException('secret dsn host=db.internal'));
+
+		$result = $this->controller->tables(5);
+
+		$this->assertSame(502, $result->getStatus());
+		$this->assertStringNotContainsString('db.internal', (string) json_encode($result->getData()));
+	}
+
+	/**
+	 * A query parameter that is not text is previewed as an empty query, which is refused.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testQueryPreviewOfANonTextQueryIsABadRequest(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'query' ? ['SELECT 1'] : $default
+		);
+
+		$this->assertSame(400, $this->controller->queryPreview(5)->getStatus());
 	}
 }

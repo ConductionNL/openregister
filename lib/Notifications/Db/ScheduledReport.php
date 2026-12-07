@@ -340,11 +340,11 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @return string The kind.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function getKindOrDefault(): string {
 		if ($this->kind === null || $this->kind === '') {
-			return 'export';
+			return self::KIND_EXPORT;
 		}
 
 		return $this->kind;
@@ -355,7 +355,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @return array<string, mixed> The options.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function getOptionsArray(): array {
 		if ($this->options === null || $this->options === '') {

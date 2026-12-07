@@ -99,8 +99,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * resolver. Splitting them off would put part of the guard chain in another class,
  * which is the failure mode the ExcessiveClassLength note below already describes:
  * a caller ends up skipping a guard because it did not know the other class existed.
- * @SuppressWarnings(PHPMD.StaticAccess)             Two calls to {@see OAuth2InstanceHost},
- * a stateless security predicate. Injecting it would make the host-lock substitutable.
+ * @SuppressWarnings(PHPMD.StaticAccess)             OutsideCustody::isOutside, a pure read of the
+ * credential's custody field, and WriteCause, the request-scoped write-cause stack.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The fail-closed guard chain
  *   (scope dispatch + owner/membership + allowedApps + provider rules + host-lock)
  *   is deliberately decomposed into small single-purpose guard methods so each
@@ -223,9 +223,36 @@ class CredentialBrokerService {
 		?string $body = null,
 		?string $actingUserId = null,
 	): array {
-		$method = strtoupper($method);
-		$matchPath = $this->normalisePath(path: $path);
+		$run = new BrokerCallRun();
+		$run->credentialId = $credentialId;
+		$run->appId        = $appId;
+		$run->method       = strtoupper($method);
+		$run->matchPath    = $this->normalisePath(path: $path);
+		$run->path         = $path;
+		$run->headers      = $headers;
+		$run->body         = $body;
+		$run->actingUserId = $actingUserId;
 
+		$this->admitCall(run: $run);
+		$resolvedUrl = $this->lockedCallUrl(run: $run);
+
+		return $this->dispatchCall(run: $run, url: $resolvedUrl);
+	}//end request()
+
+	/**
+	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the
+	 * calling app is allowed, and resolve the provider; the run takes the credential's
+	 * document, scope and provider.
+	 *
+	 * @param BrokerCallRun $run The call.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When a guard fails closed.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function admitCall(BrokerCallRun $run): void {
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
 		// TRUST BOUNDARY (openregister#450): request() is HTTP-routed (credential#brokerRequest),
 		// so it MUST NEVER let a caller assert an acting organisation — passing null keeps the
@@ -235,64 +262,109 @@ class CredentialBrokerService {
 		// enabled member of the credential's organisation, and that value comes only from
 		// trusted in-process code: both HTTP endpoints refuse a caller without a session.
 		$credential = $this->loadAdmittedCredential(
-			credentialId: $credentialId,
-			actingUserId: $actingUserId,
+			credentialId: $run->credentialId,
+			actingUserId: $run->actingUserId,
 			actingOrganisationId: null
 		);
-		$data = $credential->jsonSerialize();
-		$scope = $this->scopeOf(data: $data);
+		$run->data  = $credential->jsonSerialize();
+		$run->scope = $this->scopeOf(data: $run->data);
 
 		// Guard 2 — allowed app.
-		$this->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
+		$this->assertAppAllowed(data: $run->data, appId: $run->appId, credentialId: $run->credentialId);
 
 		// Guard 3 + 4 — provider resolution, allow-rules, host-lock.
-		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		$run->provider = $this->resolveProvider(data: $run->data, credentialId: $run->credentialId);
 
 		// A vault connection's secret is the vault's own login: it serves outside
 		// credentials inside the broker and is never sent anywhere else.
-		if ($this->kindOf(provider: $provider) === self::KIND_OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never proxied', credentialId: $credentialId);
+		if ($this->kindOf(provider: $run->provider) === self::KIND_OUTSIDE_VAULT) {
+			$this->deny(reason: 'an outside-vault connection is never proxied', credentialId: $run->credentialId);
 		}
+	}//end admitCall()
 
+	/**
+	 * Guard 4 of a brokered call: refuse an inject-only provider, match the allow-rules,
+	 * and resolve the host-locked URL.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The resolved, host-locked URL.
+	 *
+	 * @throws CredentialAccessDeniedException When a guard fails closed.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function lockedCallUrl(BrokerCallRun $run): string {
 		// An inject-only provider carries no baseUrl/allowRules and MUST NEVER be proxied
 		// (an unbounded host is exactly what the constrained proxy exists to prevent). Its
 		// secret is reachable only app-side via resolveInjectable(); fail closed here.
-		if ($this->isInjectOnly(provider: $provider) === true) {
-			$this->deny(reason: 'inject-only provider cannot be proxied; use resolveInjectable', credentialId: $credentialId);
+		if ($this->isInjectOnly(provider: $run->provider) === true) {
+			$this->deny(reason: 'inject-only provider cannot be proxied; use resolveInjectable', credentialId: $run->credentialId);
 		}
 
-		$this->assertRuleAllowed(provider: $provider, method: $method, matchPath: $matchPath, credentialId: $credentialId);
-		$resolvedUrl = $this->resolveAndLockUrl(
-			provider: $provider,
-			path: $path,
-			credentialId: $credentialId,
-			data: $data
-		);
+		$this->assertRuleAllowed(provider: $run->provider, method: $run->method, matchPath: $run->matchPath, credentialId: $run->credentialId);
 
+		return $this->resolveAndLockUrl(
+			provider: $run->provider,
+			path: $run->path,
+			credentialId: $run->credentialId,
+			data: $run->data
+		);
+	}//end lockedCallUrl()
+
+	/**
+	 * Inject the credential's value and make the call, once every guard has passed.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 * @param string        $url The resolved, host-locked URL.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream status, headers, and body.
+	 *
+	 * @throws CredentialUpstreamException When a refresh or the outbound call fails.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function dispatchCall(BrokerCallRun $run, string $url): array {
 		// All guards passed — resolve the value to inject. For the pre-existing
 		// `secret` kind that is the stored secret verbatim; for `oauth2-token-set`
 		// it is the access token in force after any refresh the margin required.
 		// The dispatch is deliberately BELOW every guard, so a caller who is not
 		// admitted never causes a token endpoint to be contacted.
-		$secret = $this->injectionSecret(
-			data: $data,
-			provider: $provider,
-			credentialId: $credentialId,
-			scope: $scope,
-			actingUserId: $actingUserId
-		);
+		$secret = $this->callSecret(run: $run);
 
-		$requestHeaders = $this->injectAuth(provider: $provider, headers: $headers, secret: (string)$secret);
+		$requestHeaders = $this->injectAuth(provider: $run->provider, headers: $run->headers, secret: (string)$secret);
 
 		return $this->performCall(
-			method: $method,
-			url: $resolvedUrl,
+			method: $run->method,
+			url: $url,
 			headers: $requestHeaders,
-			body: $body,
-			credentialId: $credentialId,
+			body: $run->body,
+			credentialId: $run->credentialId,
 			secret: (string)$secret
 		);
-	}//end request()
+	}//end dispatchCall()
+
+	/**
+	 * The value a brokered call injects: the stored secret, or the access token in force
+	 * after any refresh the margin required.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The value to inject.
+	 *
+	 * @throws CredentialUpstreamException When a required refresh could not be completed.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-injection-is-selected-by-kind
+	 */
+	private function callSecret(BrokerCallRun $run): string {
+		return $this->injectionSecret(
+			data: $run->data,
+			provider: $run->provider,
+			credentialId: $run->credentialId,
+			scope: $run->scope,
+			actingUserId: $run->actingUserId
+		);
+	}//end callSecret()
 
 	/**
 	 * Broker a call for a background task's user, judged by the sessionless rules only.
@@ -319,7 +391,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When the user is empty or any guard fails closed.
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function requestForBackgroundUser(
 		string $credentialId,
@@ -516,7 +588,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When no reader is available or the reference is not usable.
 	 * @throws CredentialUpstreamException When the vault cannot give the secret.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
 	 */
 	private function outsideSecret(array $data, string $credentialId): string {
 		$custody = $this->outbound->outsideCustody;
@@ -728,7 +800,7 @@ class CredentialBrokerService {
 
 		$host = trim((string)($metadata['instanceBaseUrl'] ?? ''));
 		if ($host !== '') {
-			$accepted['instanceBaseUrl'] = OAuth2InstanceHost::normalise(candidate: $host);
+			$accepted['instanceBaseUrl'] = OAuth2InstanceOrigin::normalise(candidate: $host);
 		}
 
 		return $accepted;
@@ -836,40 +908,7 @@ class CredentialBrokerService {
 		?string $actingUserId = null,
 		?string $actingOrganisationId = null,
 	): ObjectEntity {
-		try {
-			$credential = WriteCause::asLookup(fn () => $this->sources->objectService->find(
-				id: $credentialId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
-				_rbac: false
-			));
-		} catch (Throwable $e) {
-			// Log the REASON. A credential that is genuinely absent and a lookup
-			// that THREW are entirely different problems, and collapsing both
-			// into `$credential = null` makes them indistinguishable — the
-			// operator is told "credential not found" about a credential that
-			// demonstrably exists.
-			//
-			// Measured 2026-08-01: a brokered call that returns 200 outside a
-			// flow run is denied inside one with `credential not found`, and the
-			// reason it is really failing was sitting in this swallowed
-			// exception. Diagnosing it without this meant guessing at guards
-			// that were never reached.
-			//
-			// Not re-thrown: a missing credential must still deny rather than
-			// 500, and the caller's contract is unchanged. Only the diagnosis
-			// improves.
-			$this->outbound->logger->warning(
-				'[CredentialBrokerService] the credential lookup threw; treating as not found',
-				[
-					'credential' => $credentialId,
-					'reason' => $e->getMessage(),
-					'class' => get_class($e),
-				]
-			);
-
-			$credential = null;
-		}//end try
-
+		$credential = $this->findCredential(credentialId: $credentialId);
 		if ($credential === null) {
 			$this->deny(reason: 'credential not found', credentialId: $credentialId);
 		}
@@ -926,6 +965,59 @@ class CredentialBrokerService {
 			actingOrganisationId: $actingOrganisationId
 		);
 	}//end loadAdmittedCredential()
+
+	/**
+	 * Look up a credential object; a lookup that throws is logged with its reason and answers null.
+	 *
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return ObjectEntity|null The credential, or null when absent or the lookup threw.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function findCredential(string $credentialId): ?ObjectEntity {
+		// A sessionless caller (a counterparty request, a background job) has no
+		// active organisation, so a tenant-filtered lookup never finds an
+		// organisation credential and every guard below is skipped with
+		// "credential not found". Without a session the lookup is unscoped and
+		// Guard 1 alone decides, on the explicit acting user and organisation;
+		// with a session it stays scoped to that session's tenant.
+		$sessionless = ($this->sessionUser() === null);
+		try {
+			return WriteCause::asLookup(fn () => $this->sources->objectService->find(
+				id: $credentialId,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
+				_rbac: false,
+				_multitenancy: ($sessionless === false)
+			));
+		} catch (Throwable $e) {
+			// Log the REASON. A credential that is genuinely absent and a lookup
+			// that THREW are entirely different problems, and collapsing both
+			// into `$credential = null` makes them indistinguishable — the
+			// operator is told "credential not found" about a credential that
+			// demonstrably exists.
+			//
+			// Measured 2026-08-01: a brokered call that returns 200 outside a
+			// flow run is denied inside one with `credential not found`, and the
+			// reason it is really failing was sitting in this swallowed
+			// exception. Diagnosing it without this meant guessing at guards
+			// that were never reached.
+			//
+			// Not re-thrown: a missing credential must still deny rather than
+			// 500, and the caller's contract is unchanged. Only the diagnosis
+			// improves.
+			$this->outbound->logger->warning(
+				'[CredentialBrokerService] the credential lookup threw; treating as not found',
+				[
+					'credential' => $credentialId,
+					'reason' => $e->getMessage(),
+					'class' => get_class($e),
+				]
+			);
+
+			return null;
+		}//end try
+	}//end findCredential()
 
 	/**
 	 * The scope half of Guard 1 — organisation membership, or personal ownership.
@@ -1192,7 +1284,7 @@ class CredentialBrokerService {
 	 *                                         an enabled member of it.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function assertOrganisationMember(
 		array $data,
@@ -1248,7 +1340,7 @@ class CredentialBrokerService {
 	 *
 	 * @return bool True when the asserted user exists, is enabled and is a member of the organisation.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function actingUserIsMember(string $organisation, ?string $actingUserId): bool {
 		if ($actingUserId === null || $actingUserId === '' || $this->principals->userManager === null) {
@@ -1347,7 +1439,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When the provider is unknown or not admitted.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/credential-broker/spec.md
+	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function resolveProvider(array $data, string $credentialId): array {
 		$providerId = (string)($data['provider'] ?? '');
@@ -1379,7 +1471,7 @@ class CredentialBrokerService {
 	 *
 	 * @throws CredentialAccessDeniedException When the declaration is not admitted or the credential is shared wider.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private function admittedDeclaredProvider(DeclaredProviderResolver $declared, array $data, string $credentialId): array {
 		$providerId = (string)($data['provider'] ?? '');
@@ -1523,7 +1615,7 @@ class CredentialBrokerService {
 		}
 
 		try {
-			return OAuth2InstanceHost::normalise(candidate: (string)($data['instanceBaseUrl'] ?? ''));
+			return OAuth2InstanceOrigin::normalise(candidate: (string)($data['instanceBaseUrl'] ?? ''));
 		} catch (InvalidArgumentException $badHost) {
 			$this->deny(reason: 'per-credential host is unusable: ' . $badHost->getMessage(), credentialId: $credentialId);
 		}

@@ -89,7 +89,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
-	public function constraints(?array $configuration, bool $includeLegacy = false): array {
+	public function constraints(?array $configuration, bool $includeLegacy): array {
 		if ($configuration === null) {
 			return [];
 		}
@@ -101,6 +101,31 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 
 		return array_merge($legacy, $this->declaredConstraints(declared: ($configuration[self::CONFIG_KEY] ?? null)));
 	}//end constraints()
+
+	/**
+	 * The names an upsert may use as its key.
+	 *
+	 * These are the schema's uniqueness constraints with action `refuse`,
+	 * the legacy `unique` key included and named by its properties joined
+	 * with `+`. A `report` constraint allows duplicates on purpose, so it
+	 * never identifies one record.
+	 *
+	 * @param array<string,mixed>|null $configuration The schema's configuration block.
+	 *
+	 * @return array<int, string> The constraint names, in declaration order.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public function upsertKeys(?array $configuration): array {
+		$keys = [];
+		foreach ($this->constraints(configuration: $configuration, includeLegacy: true) as $constraint) {
+			if ($constraint['action'] === self::ACTION_REFUSE) {
+				$keys[] = $constraint['name'];
+			}
+		}
+
+		return $keys;
+	}//end upsertKeys()
 
 	/**
 	 * The schema's identity: the declared `refuse` constraint that says `identity: true`.
@@ -115,7 +140,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity, or null when none is declared.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identity(?array $configuration): ?array {
 		$declared = ($configuration[self::CONFIG_KEY] ?? null);
@@ -146,7 +171,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array<int,array{code:string,message:string}> The refusals, empty when the declaration is sound.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identityRefusals(?array $configuration): array {
 		$declared = ($configuration[self::CONFIG_KEY] ?? null);
@@ -227,7 +252,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return string|null The key, or null when one of the values is absent, empty or not scalar.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function keyOf(array $identity, array $object): ?string {
 		$values = $this->filledValues(properties: $identity['properties'], object: $object);

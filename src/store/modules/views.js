@@ -69,7 +69,7 @@ const SEARCH_STATE = [
 	{ key: 'columns', field: 'columns', setter: 'setColumns', empty: () => ({}) },
 ]
 
-const VIEWS_API = '/index.php/apps/openregister/api/views'
+const VIEWS_API = '/index.php/apps/openregister/api/v1/views'
 
 /**
  * Run one request of the store: loading is on while it runs, and a failure
@@ -170,6 +170,9 @@ function kanbanQuery(params) {
 		query.set('_limit', params._limit)
 	if (params._offset !== null && params._offset !== undefined)
 		query.set('_offset', params._offset)
+	// A reader's switch for this page only (REQ-VIEW-PRES-07).
+	if (params._presentation)
+		query.set('_presentation', JSON.stringify(params._presentation))
 	const qs = query.toString()
 	return qs ? `?${qs}` : ''
 }
@@ -503,11 +506,12 @@ export const useViewsStore = defineStore('views', {
 		 * @param {string} id - The view ID
 		 * @param {string} rangeStart - Inclusive range start (ISO 8601 date/datetime)
 		 * @param {string} rangeEnd - Inclusive range end (ISO 8601 date/datetime)
+		 * @param {object|null} [presentation] - A presentation for this page only, not stored
 		 * @return {Promise<{viewType: string, dateField: string, endDateField: (string|null), rangeStart: string, rangeEnd: string, objects: Array<object>, total: number}>}
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md#requirement-calendar-plots-objects-by-a-date-field-over-a-range-req-view-cal-04
 		 */
-		async fetchCalendarObjects(id, rangeStart, rangeEnd) {
+		async fetchCalendarObjects(id, rangeStart, rangeEnd, presentation = null) {
 			return tracked(this, {
 				failure: 'Error fetching calendar objects:',
 				run: () => {
@@ -515,6 +519,10 @@ export const useViewsStore = defineStore('views', {
 						start: rangeStart,
 						end: rangeEnd,
 					})
+					// A reader's switch for this page only (REQ-VIEW-PRES-07).
+					if (presentation) {
+						query.set('_presentation', JSON.stringify(presentation))
+					}
 					return presentationOf(`/${id}/calendar?${query.toString()}`)
 				},
 			})

@@ -21,13 +21,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\FormsControllerServices;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -61,7 +62,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One controller for the three form routes;
  * each collaborator serves one of them.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormsController extends Controller {
 
@@ -138,18 +139,16 @@ class FormsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                   $appName     The app id.
 	 * @param IRequest                 $request     The request.
 	 * @param FormsControllerServices $services The forms controller services.
 	 *
 	 * request, session, throttler, translations and logger every public controller here takes.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		FormsControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->resolver = $services->domain->resolver;
 		$this->submitter = $services->domain->submitter;
 		$this->validator = $services->domain->validator;
@@ -170,7 +169,7 @@ class FormsController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the findings, 404 when the schema does not exist.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	#[NoAdminRequired]
 	public function validate(): JSONResponse {
@@ -214,7 +213,7 @@ class FormsController extends Controller {
 	 * @return JSONResponse 201 with reference, id, receivedAt and confirmation; 202 for a honeypot hit;
 	 *                      401, 403, 404, 422 or 503 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -292,7 +291,7 @@ class FormsController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{ id, status }`; 401, 404, 422 or 503 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
@@ -344,7 +343,7 @@ class FormsController extends Controller {
 	 * @return JSONResponse 201 `{ token, expiresAt }`; 401 for an anonymous visitor of a sign-in-only form;
 	 *                      404 or 422 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -480,7 +479,7 @@ class FormsController extends Controller {
 	 */
 	private function schemaProperties(array $write): array {
 		try {
-			return $this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties();
+			return ($this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties() ?? []);
 		} catch (Throwable) {
 			return [];
 		}

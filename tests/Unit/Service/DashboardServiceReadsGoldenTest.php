@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -83,6 +83,7 @@ class DashboardServiceReadsGoldenTest extends TestCase {
 	 */
 	private function service(bool $fail): DashboardService {
 		$objects = $this->createMock(MagicMapper::class);
+		$objects->method('rememberPairCounts')->willReturnCallback(static fn (callable $work): mixed => $work());
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$webhooks = $this->createMock(WebhookLogMapper::class);
 		$registers = $this->createMock(RegisterMapper::class);
@@ -99,6 +100,9 @@ class DashboardServiceReadsGoldenTest extends TestCase {
 		$schema->setTitle('Sch');
 		$registers->method('findAll')->willReturn([$register]);
 		$registers->method('getSchemasByRegisterId')->willReturn([$schema]);
+		$registers->method('getSchemasOfRegister')->willReturn([$schema]);
+		// Per-scope reads, as recorded: the grouped audit read is unavailable to this double.
+		$audit->method('statisticsTotalsPerPair')->willThrowException(new Exception('per-scope double'));
 
 		if ($fail === true) {
 			$boom = new Exception('boom');

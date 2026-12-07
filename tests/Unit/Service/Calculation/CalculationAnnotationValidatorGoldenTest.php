@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,6 +54,10 @@ class CalculationAnnotationValidatorGoldenTest extends TestCase {
 			'unknown-op' => $calc(['a' => $num(['pow' => [1, 2]])]),
 			'prop-ok' => $calc(['a' => $num(['prop' => 'amount'])]),
 			'prop-unknown' => $calc(['a' => $num(['prop' => 'nope'])]),
+			'prop-dotted-ok' => $calc(['a' => $num(['prop' => 'qty.value']), 'b' => $num(['prop' => 'a.x.y'])]),
+			'prop-dotted-unknown-head' => $calc(['a' => $num(['prop' => 'nope.value'])]),
+			'prop-dotted-cycle' => $calc(['a' => $num(['prop' => 'b.x']), 'b' => $num(['prop' => 'a.y'])]),
+			'prop-dotted-empty-head' => $calc(['a' => $num(['prop' => '.value'])]),
 			'prop-empty' => $calc(['a' => $num(['prop' => ''])]),
 			'prop-list' => $calc(['a' => $num(['prop' => ['amount', 'x']]), 'b' => $num(['prop' => ['nope']])]),
 			'prop-empty-list' => $calc(['a' => $num(['prop' => []])]),
@@ -80,6 +84,8 @@ class CalculationAnnotationValidatorGoldenTest extends TestCase {
 			'cycle-after-finished-branch' => $calc(['a' => $num(['max' => [['prop' => 'x'], ['prop' => 'b']]]), 'b' => $num(['prop' => 'a']), 'x' => $num(['lit' => 1])]),
 			'cycle-two' => $calc(['a' => $num(['prop' => 'b']), 'b' => $num(['prop' => 'a'])]),
 			'cycle-self' => $calc(['a' => $num(['prop' => 'a'])]),
+			'self-default-materialised' => [['properties' => ['a' => []], 'x-openregister-calculations' => ['a' => $num(['coalesce' => [['prop' => 'a'], ['lit' => 1]]]) + ['materialise' => true]]]],
+			'self-default-in-a-cycle' => [['properties' => ['a' => [], 'b' => []], 'x-openregister-calculations' => ['a' => $num(['coalesce' => [['prop' => 'a'], ['prop' => 'b']]]) + ['materialise' => true], 'b' => $num(['prop' => 'a']) + ['materialise' => true]]]],
 			'cycle-three' => $calc(['x' => $num(['prop' => 'amount']), 'a' => $num(['prop' => 'b']), 'b' => $num(['max' => [['prop' => 'c'], ['prop' => 'x']]]), 'c' => $num(['prop' => 'a'])]),
 			'chain-no-cycle' => $calc(['a' => $num(['prop' => 'b']), 'b' => $num(['prop' => 'c']), 'c' => $num(['prop' => 'amount'])]),
 			'diamond' => $calc(['a' => $num(['max' => [['prop' => 'b'], ['prop' => 'c']]]), 'b' => $num(['prop' => 'd']), 'c' => $num(['prop' => 'd']), 'd' => $num(['lit' => 1])]),

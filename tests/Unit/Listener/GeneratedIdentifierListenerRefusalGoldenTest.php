@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\GeneratedIdentifierListener;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
+use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -80,7 +81,7 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new GeneratedIdentifierListener(
 			$this->schemaMapper,
-			$this->sequences,
+			new RunningNumbers($this->sequences),
 			$this->logger,
 			new ObjectEventGate($this->createMock(IEventDispatcher::class))
 		);
@@ -95,8 +96,8 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function schemaWith(array $properties): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 	}//end schemaWith()

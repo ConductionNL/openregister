@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
+use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 
 /**
  * Caller `alice` sends one row naming a stored row in a given state. The permission handler
@@ -99,6 +100,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunFrame;
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class SaveObjectsStoredStateGuardTest extends TestCase {
 
@@ -135,6 +137,13 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 	 * The flow-run stack the write happens under.
 	 */
 	private FlowRunContext $flow;
+
+	/**
+	 * A run context other than the flow engine's stack, when a test sets one.
+	 *
+	 * @var CurrentFlowRunInterface|null
+	 */
+	private ?CurrentFlowRunInterface $runContext = null;
 
 	protected function setUp(): void {
 		$this->flow = new FlowRunContext();
@@ -186,13 +195,13 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$mapper->method('findObjectsByUuidsInRegisterSchema')->willReturnCallback(fn (): array => $this->prefetched);
 		$mapper->method('callerOrganisationsHold')->willReturn(true);
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(fn (): bool => $this->granted);
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(fn (): bool => $this->granted));
 
 		return new SaveObjects(
 			stores: new BulkSaveStores(catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $mapper), saveHandler: $this->createMock(SaveObject::class)),
 			session: new BulkSaveSession(userSession: $session, organisationService: $this->createMock(OrganisationService::class), groupManager: $this->createMock(IGroupManager::class)),
 			reporting: new BulkSaveReporting(logger: new NullLogger()),
-			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(runContext: $this->flow))
+			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(runContext: $this->runContext ?? $this->flow))
 		);
 	}//end handler()
 
@@ -200,8 +209,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setLocked(self::BOB_LOCK);
 
 		$this->assertSame(
-			expected: 'Cannot update object: Object is locked by bob. Please unlock the object before attempting to update it.',
-			actual: $this->screen()
+			'Cannot update object: Object is locked by bob. Please unlock the object before attempting to update it.',
+			$this->screen()
 		);
 	}
 
@@ -209,8 +218,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setLocked(self::BOB_LOCK);
 
 		$this->assertStringContainsString(
-			needle: 'locked by bob',
-			haystack: (string)$this->screen(flags: ['rbac' => false, 'multitenancy' => false])
+			'locked by bob',
+			(string)$this->screen(flags: ['rbac' => false, 'multitenancy' => false])
 		);
 	}
 
@@ -227,10 +236,29 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->assertNull($this->screen());
 	}
 
+	/**
+	 * The bulk rules need only the Core port that names the writing run, not the flow engine's stack.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-areas-reference-only-lower-areas
+	 */
+	public function testAnyCurrentRunPortAdmitsTheRunHoldingALock(): void {
+		$this->stored->setLocked(self::RUN_LOCK);
+		$this->runContext = new class(self::RUN) implements CurrentFlowRunInterface {
+			public function __construct(private readonly string $run) {
+			}
+
+			public function currentRunUuid(): ?string {
+				return $this->run;
+			}
+		};
+
+		$this->assertNull($this->screen());
+	}//end testAnyCurrentRunPortAdmitsTheRunHoldingALock()
+
 	public function testARunLockRefusesAPerson(): void {
 		$this->stored->setLocked(self::RUN_LOCK);
 
-		$this->assertStringContainsString(needle: 'Object is locked by', haystack: (string)$this->screen());
+		$this->assertStringContainsString('Object is locked by', (string)$this->screen());
 	}
 
 	public function testALockIsNotAnnouncedToACallerWithoutTheUpdateRight(): void {
@@ -238,8 +266,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->granted = false;
 
 		$this->assertSame(
-			expected: 'Permission denied for action update on schema planned',
-			actual: $this->screen()
+			'Permission denied for action update on schema planned',
+			$this->screen()
 		);
 	}
 
@@ -247,8 +275,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setArchived(self::STATE);
 
 		$this->assertStringContainsString(
-			needle: 'Cannot write to this object: it was archived by',
-			haystack: (string)$this->screen()
+			'Cannot write to this object: it was archived by',
+			(string)$this->screen()
 		);
 	}
 
@@ -256,8 +284,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setFrozen(self::STATE);
 
 		$this->assertStringContainsString(
-			needle: 'Cannot write to this object: it was frozen by',
-			haystack: (string)$this->screen()
+			'Cannot write to this object: it was frozen by',
+			(string)$this->screen()
 		);
 	}
 

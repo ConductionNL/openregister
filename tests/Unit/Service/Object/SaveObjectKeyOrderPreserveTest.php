@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 
 /**
- * Pins REQ-OBJ-KO-01 (openspec/changes/put-preserve-key-order): the object
+ * Pins REQ-OBJ-KO-01 (openspec/changes/archive/2026-11-30-put-preserve-key-order): the object
  * create/update write path MUST preserve the client-submitted key order of a
  * JSON object-typed schema property end-to-end, and a sibling property that
  * was not touched by the reorder must survive the PUT-semantic carry-forward.
@@ -99,8 +99,8 @@ class SaveObjectKeyOrderPreserveTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -194,7 +194,7 @@ class SaveObjectKeyOrderPreserveTest extends TestCase {
 	 * drag-reorder of an object-keyed property must survive PUT and a
 	 * sibling field the client did not touch must survive alongside it.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testDragReorderSurvivesThePreparedUpdate(): void {
 		$schema = $this->orderedMapSchema();
@@ -235,7 +235,7 @@ class SaveObjectKeyOrderPreserveTest extends TestCase {
 	 * Saving an object-typed property unchanged must not alphabetise or
 	 * otherwise canonicalise its key order.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testUnchangedSaveDoesNotReorder(): void {
 		$schema = $this->orderedMapSchema();
@@ -260,7 +260,7 @@ class SaveObjectKeyOrderPreserveTest extends TestCase {
 	 * must keep the client's key order (the requirement covers create AND
 	 * update).
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testKeyOrderSurvivesThePreparedCreation(): void {
 		$schema = $this->orderedMapSchema();
@@ -288,7 +288,7 @@ class SaveObjectKeyOrderPreserveTest extends TestCase {
 	 * Neither step re-keys — this pins that no future change introduces a
 	 * `ksort`/rebuild between the two.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testMagicMapperEncodeDecodeRoundTripPreservesOrder(): void {
 		$ordered = ['c' => 3, 'b' => 2, 'a' => 1];

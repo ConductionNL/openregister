@@ -34,6 +34,16 @@ use PHPUnit\Framework\TestCase;
 class AccessEventDeclarationsGoldenTest extends TestCase {
 
 	/**
+	 * A verb with a trailing line ending is outside the grammar.
+	 */
+	public function testAVerbWithALineEndingIsRefused(): void {
+		$event = new PermissionsDeclaringEvent();
+
+		$this->assertFalse($event->declareVerb("sign\n", 'appD', 'Line ending'));
+		$this->assertTrue($event->declareVerb('sign', 'appD', 'Sign'));
+	}//end testAVerbWithALineEndingIsRefused()
+
+	/**
 	 * A verb in the grammar is declared with its string levels only; a bad or taken verb is refused.
 	 *
 	 * @return void

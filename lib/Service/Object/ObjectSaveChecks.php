@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 declare(strict_types=1);
@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
 use OCA\OpenRegister\Listener\CodedValueValidationListener;
-use OCA\OpenRegister\Listener\DependentValueListener;
 
 /**
  * Collects the ObjectSaveCheck rules, in the order their listeners are
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Listener\DependentValueListener;
  *
  * A later guard joins by implementing ObjectSaveCheck and being added here.
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 class ObjectSaveChecks {
 
@@ -49,18 +49,25 @@ class ObjectSaveChecks {
 	/**
 	 * Constructor.
 	 *
-	 * @param CodedValueValidationListener $codedValues     The coded-value and concept-shape rule.
-	 * @param DependentValueListener       $dependentValues The dependent-value rule.
+	 * @param CodedValueValidationListener  $codedValues     The coded-value and concept-shape rule.
+	 * @param DependentValueCheckInterface  $dependentValues The dependent-value rule.
+	 * @param ClassificationFloorCheck|null $floor           The classification floor, which the save checks itself.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function __construct(
 		CodedValueValidationListener $codedValues,
-		DependentValueListener $dependentValues,
+		DependentValueCheckInterface $dependentValues,
+		?ClassificationFloorCheck $floor=null,
 	) {
-		$this->checks = [$codedValues, $dependentValues];
+		$checks = [$codedValues, $dependentValues];
+		if ($floor !== null) {
+			$checks[] = $floor;
+		}
+
+		$this->checks = $checks;
 	}//end __construct()
 
 	/**
@@ -68,7 +75,7 @@ class ObjectSaveChecks {
 	 *
 	 * @return array<int, ObjectSaveCheck>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function all(): array {
 		return $this->checks;
@@ -83,7 +90,7 @@ class ObjectSaveChecks {
 	 *
 	 * @return array<int, array{property: string, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function violations(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		$violations = [];

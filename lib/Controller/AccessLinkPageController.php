@@ -24,15 +24,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\AccessLinkPageControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -45,7 +45,7 @@ use OCP\IRequest;
 /**
  * Serves the holder's page for one access link.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 class AccessLinkPageController extends Controller {
 
@@ -80,7 +80,7 @@ class AccessLinkPageController extends Controller {
 		IRequest $request,
 		AccessLinkPageControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->initialState = $services->initialState;
 		$this->l10n = $services->l10n;
 	}//end __construct()
@@ -92,7 +92,7 @@ class AccessLinkPageController extends Controller {
 	 *
 	 * @return PublicTemplateResponse The page.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

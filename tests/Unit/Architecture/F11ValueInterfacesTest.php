@@ -60,9 +60,14 @@ final class F11ValueInterfacesTest extends TestCase {
 	 * The e-Depot background jobs below still inject the classes; they are left for
 	 * the lane that owns lib/BackgroundJob.
 	 *
+	 * The Core field rules port returns the class: PropertyRbacHandlerInterface::stateFieldRulesFor()
+	 * publishes StateFieldRules to its callers, and the port answers that method.
+	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [];
+	private const KEPT_CALLERS = [
+		StateFieldRules::class => ['Kernel/Contracts/Core/FieldRulesSourceInterface.php'],
+	];
 
 	/**
 	 * One case per class.
@@ -88,9 +93,9 @@ final class F11ValueInterfacesTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Declared in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Declared in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -109,7 +114,7 @@ final class F11ValueInterfacesTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

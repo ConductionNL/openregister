@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Exception\LockedException;
@@ -144,8 +145,9 @@ class RevertHandler implements RevertHandlerInterface {
 
 	/**
 	 * Refuse a revert the caller may not make, in this order: no update
-	 * permission on the object, a lock held by someone else, an archived or
-	 * frozen object.
+	 * permission on the object, a Default Organisation row the caller reads
+	 * only as shipped configuration, a lock held by someone else, an archived
+	 * or frozen object.
 	 *
 	 * Lock ownership is decided by the one production predicate, so a
 	 * run-held lock refuses the run's own runAs user here as at every other
@@ -159,10 +161,21 @@ class RevertHandler implements RevertHandlerInterface {
 	 * @throws NotAuthorizedException If the caller may not update the object
 	 * @throws LockedException If someone else holds the object's lock
 	 * @throws ObjectStateWriteException If the object is archived or frozen
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function assertMayRevert(array $context): void {
 		$object = $context['object'];
-		if ($this->permissionHandler->hasPermission(schema: $context['schema'], action: 'update', object: $object) === false) {
+		if ($this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $context['schema'], action: 'update'))
+				->about(object: $object, register: null)
+		) === false) {
+			throw new NotAuthorizedException(message: 'You do not have permission to revert this object');
+		}
+
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; reverting it stays with that organisation.
+		if ($this->stores->objectEntityMapper->readsOnlyAsShippedConfiguration(row: $object) === true) {
 			throw new NotAuthorizedException(message: 'You do not have permission to revert this object');
 		}
 
@@ -191,7 +204,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @throws ValidationException If the restored data fails the current schema; nothing is written.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function saveReverted(ObjectEntity $reverted, array $context, RevertPoint $point): ObjectEntity {
 		$this->validateAgainstCurrentSchema(object: $reverted, schema: $context['schema']);
@@ -208,7 +221,7 @@ class RevertHandler implements RevertHandlerInterface {
 			options: new ObjectUpdateOptions(
 				oldObject: clone $stored,
 				origin: 'revert',
-				marks: self::revertMarks(point: $point, reverted: $reverted)
+				marks: self::revertMarks(point: $point)
 			)
 		);
 	}//end saveReverted()
@@ -217,14 +230,13 @@ class RevertHandler implements RevertHandlerInterface {
 	 * The markers the `revert` audit row carries: the point restored to as the
 	 * request named it, and the version restored to when the point is a version.
 	 *
-	 * @param RevertPoint  $point    The point restored to.
-	 * @param ObjectEntity $reverted The restored state.
+	 * @param RevertPoint $point The point restored to.
 	 *
 	 * @return array{revertedTo: string, revertedToVersion?: string} The markers.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
-	private static function revertMarks(RevertPoint $point, ObjectEntity $reverted): array {
+	private static function revertMarks(RevertPoint $point): array {
 		$until = $point->until;
 		if ($until instanceof \DateTimeInterface) {
 			return ['revertedTo' => $until->format(\DateTimeInterface::ATOM)];
@@ -314,16 +326,16 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @return string|null The executing run's uuid, or null.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	private function callerRunUuid(): ?string {
 		try {
-			$flowContext = $this->container->get(\OCA\OpenRegister\Service\Flow\FlowRunContext::class);
+			$flowContext = $this->container->get(CurrentFlowRunInterface::class);
 		} catch (\Throwable $unavailable) {
 			return null;
 		}
 
-		if ($flowContext instanceof \OCA\OpenRegister\Service\Flow\FlowRunContext === false) {
+		if ($flowContext instanceof CurrentFlowRunInterface === false) {
 			return null;
 		}
 

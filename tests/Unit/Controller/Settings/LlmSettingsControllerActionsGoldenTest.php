@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Settings;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Search\Service\VectorizationService;
@@ -52,6 +53,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsDomain
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe
  */
 class LlmSettingsControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/llm-actions-golden.json';
@@ -193,8 +195,8 @@ class LlmSettingsControllerActionsGoldenTest extends TestCase {
 
 	private function container(array $case): ContainerInterface {
 		$chat = $this->createMock(ChatServiceInterface::class);
-		$chat->method('testChat')->willReturnCallback(function (string $provider, array $config, string $message) use ($case) {
-			$this->calls[] = ['chat.testChat' => [$provider, $config, $message]];
+		$chat->method('testChat')->willReturnCallback(function (ChatProbe $probe) use ($case) {
+			$this->calls[] = ['chat.testChat' => [$probe->provider, $probe->config, $probe->testMessage]];
 			return $this->outcome($case, ['reply' => 'hello']);
 		});
 		$container = $this->createMock(ContainerInterface::class);

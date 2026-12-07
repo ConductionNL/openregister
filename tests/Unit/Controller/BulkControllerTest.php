@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\BulkControllerFactory;
 use OCA\OpenRegister\Controller\BulkController;
@@ -260,8 +260,8 @@ class BulkControllerTest extends TestCase {
 
 		$this->assertEquals(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 		$data = $result->getData();
-		$this->assertStringContainsString('Delete error', $data['error']);
-		$this->assertStringContainsString('Bulk delete operation failed', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
+		$this->assertStringNotContainsString('Bulk delete operation failed', $data['error']);
 	}
 
 	public function testDeleteRegisterNotFound(): void {
@@ -346,6 +346,22 @@ class BulkControllerTest extends TestCase {
 		$this->assertStringContainsString('permission', $data['error']);
 	}
 
+	/**
+	 * A bulk save into a schema whose record cannot be read for the manage check is a 404, and nothing is saved.
+	 */
+	public function testSaveIntoASchemaTheGateCannotReadIs404(): void {
+		$this->stubAdminUser();
+		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->setupResolveSuccess();
+		$this->request->method('getParams')->willReturn(['objects' => [['name' => 'obj1']]]);
+		$this->objectService->expects($this->never())->method('saveObjects');
+
+		$result = $this->controller->save('1', '2');
+
+		$this->assertEquals(Http::STATUS_NOT_FOUND, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}
+
 	public function testSaveMissingObjects(): void {
 		$this->stubAdminUser();
 		$this->stubSchemaLookup(2);
@@ -427,8 +443,8 @@ class BulkControllerTest extends TestCase {
 
 		$this->assertEquals(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 		$data = $result->getData();
-		$this->assertStringContainsString('Bulk save operation failed', $data['error']);
-		$this->assertStringContainsString('Save error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
+		$this->assertStringNotContainsString('Save error', $data['error']);
 	}
 
 	public function testSaveMixedSchemaMode(): void {
@@ -1286,8 +1302,8 @@ class BulkControllerTest extends TestCase {
 
 		$this->assertEquals(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 		$data = $result->getData();
-		$this->assertStringContainsString('Schema objects deletion failed', $data['error']);
-		$this->assertStringContainsString('Schema delete error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
+		$this->assertStringNotContainsString('Schema delete error', $data['error']);
 	}
 
 	// ========================================================================
@@ -1395,8 +1411,8 @@ class BulkControllerTest extends TestCase {
 
 		$this->assertEquals(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 		$data = $result->getData();
-		$this->assertStringContainsString('Objects deletion failed', $data['error']);
-		$this->assertStringContainsString('Delete objects error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
+		$this->assertStringNotContainsString('Delete objects error', $data['error']);
 	}
 
 	// ========================================================================
@@ -1458,8 +1474,8 @@ class BulkControllerTest extends TestCase {
 
 		$this->assertEquals(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 		$data = $result->getData();
-		$this->assertStringContainsString('Register objects deletion failed', $data['error']);
-		$this->assertStringContainsString('Register delete error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
+		$this->assertStringNotContainsString('Register delete error', $data['error']);
 	}
 
 	/**

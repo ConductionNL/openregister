@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
  * @uses   \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class AccessReviewGateTest extends TestCase {
 
@@ -99,7 +101,7 @@ class AccessReviewGateTest extends TestCase {
 				? array_merge($resolved, $objectLevel)
 				: $resolved
 		);
-		$handler->method('hasPermission')->willReturnCallback($hasPermission ?? static fn (): bool => false);
+		$handler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread($hasPermission ?? static fn (): bool => false));
 		$handler->method('hasGroupPermission')->willReturnCallback([self::class, 'entryAdmits']);
 
 		$objectService = $this->createMock(ObjectService::class);

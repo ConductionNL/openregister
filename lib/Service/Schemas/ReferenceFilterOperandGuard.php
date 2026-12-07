@@ -64,7 +64,7 @@ class ReferenceFilterOperandGuard {
 	 *
 	 * @throws ReferenceFilterException When an operand is not declared on either schema.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	public function assertProperties(array $properties): void {
 		foreach ($properties as $name => $config) {
@@ -115,6 +115,7 @@ class ReferenceFilterOperandGuard {
 		}
 
 		try {
+			// Stays global: a schema body is validated on its own; no register is in the request.
 			$schema = $this->schemaMapper->find(id: $target);
 		} catch (\Throwable $e) {
 			return [];

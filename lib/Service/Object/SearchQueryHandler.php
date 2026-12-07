@@ -30,15 +30,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
+use OCA\OpenRegister\Exception\SearchTermSyntaxException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
+use OCA\OpenRegister\Service\Search\SearchFieldTerms;
+use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\SearchMeasurement;
-use OCA\OpenRegister\Service\SearchTrailService;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander;
 use OCA\OpenRegister\Support\FilterParams;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -118,11 +124,14 @@ class SearchQueryHandler {
 	 * @param SchemaMapperInterface $schemaMapper Mapper for schema operations.
 	 * @param SettingsServiceInterface $settingsService Service for settings operations.
 	 * @param LoggerInterface $logger Logger for performance monitoring.
-	 * @param SearchTrailService $searchTrailService Service for recording search trails.
+	 * @param SearchTrailRecorderInterface $searchTrailService Records the search trails (Compliance answers it).
 	 * @param IUserSession|null $userSession Resolves the caller for that lens.
 	 * @param CodedFilterExpander|null $codedFilters Expands a branch filter into the concepts under it.
 	 * @param SearchReferenceResolver|null $referenceResolver Resolves a register/schema slug or uuid to its id.
-	 * @param ReadHistoryService|null $readHistory The read history behind the `_recent` lens.
+	 * @param ReadHistoryInterface|null $readHistory The read history behind the `_recent` lens.
+	 * @param RegisterMapperInterface|null $registerMapper Scopes a schema slug to the searched register.
+	 * @param IFactory|null $l10nFactory The active language a field term's name is read in.
+	 * @param LanguageServiceInterface|null $requestLanguages The language this request asked for (`_lang` or Accept-Language).
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 *
@@ -133,7 +142,7 @@ class SearchQueryHandler {
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly SearchTrailService $searchTrailService,
+		private readonly SearchTrailRecorderInterface $searchTrailService,
 		private readonly ?IUserSession $userSession = null,
 		// The branch-filter expander. Nullable with a null default so the many
 		// unit tests that build this handler positionally keep working; the
@@ -147,7 +156,19 @@ class SearchQueryHandler {
 		// The read history behind the `_recent` lens. Nullable and last for the
 		// same reason; absent, the lens answers an empty page that says the
 		// history could not be read, never the whole register.
-		private readonly ?ReadHistoryService $readHistory = null,
+		private readonly ?ReadHistoryInterface $readHistory = null,
+		// The register reader that scopes a schema slug to the searched
+		// register's own schemas (register-scoped-schema-slug-resolution).
+		// Nullable and last for the same reason; absent, a slug resolves
+		// globally, as before.
+		private readonly ?RegisterMapperInterface $registerMapper = null,
+		// The active language, for a field term named in it (`behandelaar:me`).
+		// Nullable and last for the same reason; absent, only `_lang` names one.
+		private readonly ?IFactory $l10nFactory = null,
+		// The language the request asked for, as the language middleware
+		// negotiated it. Nullable and last for the same reason; absent, the
+		// account language is the only one besides `_lang`.
+		private readonly ?LanguageServiceInterface $requestLanguages = null,
 	) {
 	}//end __construct()
 
@@ -172,26 +193,36 @@ class SearchQueryHandler {
 	 * the object-source Source lookup, openregister#2089).
 	 *
 	 * @param int|string|array|null $schema The schema id/slug (single value only).
+	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
 	 *
 	 * @return bool True when the schema declares an x-openregister-object-source.
 	 */
-	private function schemaHasObjectSource(int|string|array|null $schema): bool {
+	private function schemaHasObjectSource(int|string|array|null $schema, int|string|array|null $register = null): bool {
 		if ($schema === null || is_array($schema) === true) {
 			return false;
 		}
 
-		return ($this->schemaOrNull(reference: $schema)?->getObjectSource() !== null);
+		return ($this->schemaOrNull(reference: $schema, register: $register)?->getObjectSource() !== null);
 	}//end schemaHasObjectSource()
 
 	/**
 	 * Read one schema, answering null when it cannot be read.
 	 *
 	 * @param mixed $reference The schema reference, as a schema list may hold it.
+	 * @param int|string|array|null $register The searched register; a slug resolves among its schemas first.
 	 *
 	 * @return Schema|null The schema.
 	 */
-	private function schemaOrNull(mixed $reference): ?Schema {
+	private function schemaOrNull(mixed $reference, int|string|array|null $register = null): ?Schema {
 		try {
+			if ((is_int($reference) === true || is_string($reference) === true) && is_array($register) === false) {
+				// A slug resolves among the searched register's own schemas
+				// first, so a same-slug schema of another register never
+				// decides how this search's parameters are parsed.
+				return (new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
+					->find(schemaRef: $reference, register: $register, _rbac: false, _multitenancy: false);
+			}
+
 			return $this->schemaMapper->find(id: $reference, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
@@ -211,14 +242,15 @@ class SearchQueryHandler {
 	 * bypasses RBAC and multitenancy. The data read stays checked downstream.
 	 *
 	 * @param int|string|array|null $schema The schema id/slug, or a list of them.
+	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
 	 *
 	 * @return bool True when a target schema declares a `filter` property.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-both-filter-spellings-mean-the-same-filter-on-object-search-and-the-aggregations
 	 */
-	private function schemaDeclaresFilterProperty(int|string|array|null $schema): bool {
+	private function schemaDeclaresFilterProperty(int|string|array|null $schema, int|string|array|null $register = null): bool {
 		foreach ((array)$schema as $schemaRef) {
-			$properties = ($this->schemaOrNull(reference: $schemaRef)?->getProperties() ?? []);
+			$properties = ($this->schemaOrNull(reference: $schemaRef, register: $register)?->getProperties() ?? []);
 			if (array_key_exists(FilterParams::FILTER_KEY, $properties) === true) {
 				return true;
 			}
@@ -251,7 +283,11 @@ class SearchQueryHandler {
 		int|string|array|null $schema = null,
 		?array $ids = null,
 	): array {
-		$params = $this->searchableParams(requestParams: $requestParams, schema: $schema);
+		$params = $this->withFieldTerms(
+			params: $this->searchableParams(requestParams: $requestParams, schema: $schema, register: $register),
+			schema: $schema,
+			register: $register
+		);
 		$scope = (new SearchScopeFilters(resolver: $this->referenceResolver))->forScope(register: $register, schema: $schema);
 		$parts = $this->splitSearchParams(params: $params, self: $scope);
 		$query = array_merge(['@self' => $parts->self], $this->expandedFilters(filters: $parts->objectFilters, schema: $schema));
@@ -262,6 +298,112 @@ class SearchQueryHandler {
 
 		return $this->lenses()->apply(query: $this->mergeSpecialParams(query: $query, special: $parts->special));
 	}//end buildSearchQuery()
+
+	/**
+	 * Turn the field terms of `_search` (`behandelaar:me`) into property filters.
+	 *
+	 * Only for a search over one schema: the field names are that schema's. A
+	 * name resolves through the technical name and the property's name in the
+	 * active language; `me` stands for the caller. A filter given as a
+	 * parameter is not overridden: naming it twice is refused.
+	 *
+	 * @param array<string, mixed>  $params   The searchable parameters.
+	 * @param int|string|array|null $schema   The schema searched.
+	 * @param int|string|array|null $register The register searched.
+	 *
+	 * @throws SearchTermSyntaxException When a field name is ambiguous or misplaced.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function withFieldTerms(array $params, int|string|array|null $schema, int|string|array|null $register): array {
+		$search = ($params['_search'] ?? null);
+		if (is_string($search) === false || str_contains($search, ':') === false || is_array($schema) === true || $schema === null) {
+			return $params;
+		}
+
+		$properties = ($this->schemaOrNull(reference: $schema, register: $register)?->getProperties() ?? []);
+		$split      = (new SearchFieldTerms())->split(search: trim($search), properties: $properties, language: $this->activeLanguage(params: $params));
+		foreach ($split->filters as $property => $value) {
+			if (array_key_exists($property, $params) === true) {
+				throw new SearchTermSyntaxException(
+					reason: "The field '$property' is named twice",
+					position: 1,
+					term: $search
+				);
+			}
+
+			$params[$property] = $this->fieldTermValue(value: $value);
+		}
+
+		unset($params['_search']);
+		if ($split->remaining !== '') {
+			$params['_search'] = $split->remaining;
+		}
+
+		return $params;
+	}//end withFieldTerms()
+
+	/**
+	 * The language field names are read in: `_lang`, else the language the
+	 * request asked for (its query or its Accept-Language header), else the
+	 * caller's account language.
+	 *
+	 * @param array<string, mixed> $params The searchable parameters.
+	 *
+	 * @return string|null The language tag, or null when none is known.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
+	 */
+	private function activeLanguage(array $params): ?string {
+		$lang = ($params['_lang'] ?? null);
+		if (is_string($lang) === true && trim($lang) !== '') {
+			return trim($lang);
+		}
+
+		$requested = $this->requestedLanguage();
+		if ($requested !== null) {
+			return $requested;
+		}
+
+		return $this->l10nFactory?->findLanguage(appId: 'openregister');
+	}//end activeLanguage()
+
+	/**
+	 * The language this request asked for, null when it named none.
+	 *
+	 * @return string|null The language tag.
+	 */
+	private function requestedLanguage(): ?string {
+		if ($this->requestLanguages === null
+			|| in_array($this->requestLanguages->getRequestedLanguageSource(), ['query', 'header'], true) === false
+		) {
+			return null;
+		}
+
+		$preferred = trim($this->requestLanguages->getPreferredLanguage());
+		if ($preferred === '') {
+			return null;
+		}
+
+		return $preferred;
+	}//end requestedLanguage()
+
+	/**
+	 * A field term's value as a filter: `me` is the caller, and without a caller nobody.
+	 *
+	 * @param string $value The typed value.
+	 *
+	 * @return string The filter value.
+	 */
+	private function fieldTermValue(string $value): string {
+		if (mb_strtolower($value) !== 'me') {
+			return $value;
+		}
+
+		return ($this->userSession?->getUser()?->getUID() ?? '__no-field-term-caller__');
+	}//end fieldTermValue()
 
 	/**
 	 * The lenses of this request.
@@ -277,14 +419,16 @@ class SearchQueryHandler {
 	 *
 	 * @param array                 $requestParams The request parameters.
 	 * @param int|string|array|null $schema        The schema, or schemas, searched.
+	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
 	 *
 	 * @return array The parameters.
 	 */
-	private function searchableParams(array $requestParams, int|string|array|null $schema): array {
+	private function searchableParams(array $requestParams, int|string|array|null $schema, int|string|array|null $register = null): array {
 		return $this->filterableParams(
 			params: $this->liftBracketFilterUnlessDeclared(
-				params: $this->restoreDottedParams(requestParams: $requestParams, schema: $schema),
-				schema: $schema
+				params: $this->restoreDottedParams(requestParams: $requestParams, schema: $schema, register: $register),
+				schema: $schema,
+				register: $register
 			)
 		);
 	}//end searchableParams()
@@ -319,13 +463,14 @@ class SearchQueryHandler {
 	 *
 	 * @param array                 $requestParams The request parameters.
 	 * @param int|string|array|null $schema        The schema reference of the search.
+	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
 	 *
 	 * @return array<string, mixed> The parameters with nested paths rebuilt.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function restoreDottedParams(array $requestParams, int|string|array|null $schema): array {
-		$keepsUnderscores = $this->schemaHasObjectSource(schema: $schema);
+	private function restoreDottedParams(array $requestParams, int|string|array|null $schema, int|string|array|null $register = null): array {
+		$keepsUnderscores = $this->schemaHasObjectSource(schema: $schema, register: $register);
 
 		$tree = new DottedParamTree();
 		foreach ($requestParams as $key => $value) {
@@ -363,14 +508,15 @@ class SearchQueryHandler {
 	 *
 	 * @param array<string, mixed>  $params The parameters.
 	 * @param int|string|array|null $schema The schema reference of the search.
+	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
 	 *
 	 * @return array<string, mixed> The parameters.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function liftBracketFilterUnlessDeclared(array $params, int|string|array|null $schema): array {
+	private function liftBracketFilterUnlessDeclared(array $params, int|string|array|null $schema, int|string|array|null $register = null): array {
 		if (is_array($params[FilterParams::FILTER_KEY] ?? null) === true
-			&& $this->schemaDeclaresFilterProperty(schema: $schema) === false
+			&& $this->schemaDeclaresFilterProperty(schema: $schema, register: $register) === false
 		) {
 			return FilterParams::liftBracketFilter(params: $params);
 		}

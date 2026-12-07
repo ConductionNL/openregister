@@ -119,7 +119,8 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 			'deleted as timestamp'    => ['row' => ['_deleted' => '2026-01-05 10:00:00']],
 			'relevance'               => ['row' => ['_relevance' => '87.5']],
 			'relevance int'           => ['row' => ['_relevance' => 3]],
-			'unhandled metadata'      => ['row' => ['_schema_version' => '2', '_status' => 'open', '_archived' => '{}', '_register' => '9']],
+			'unhandled metadata'      => ['row' => ['_schema_version' => '2', '_archived' => '{}', '_register' => '9']],
+			'status'                  => ['row' => ['_status' => 'draft']],
 			'properties typed'        => [
 				'row' => [
 					'title'        => 'Hello',
@@ -186,7 +187,7 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testRowHydratesTheRecordedEntity(array $case, array $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(case: $case));
+		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testRowHydratesTheRecordedEntity()
 
 	/**
@@ -196,7 +197,7 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 	 */
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/row-to-entity.php';
-		$this->assertSame(expected: array_keys(self::cases()), actual: array_keys($expected));
+		$this->assertSame(array_keys(self::cases()), array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -229,13 +230,13 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 			}//end log()
 		};
 		$handler = new MagicSearchHandler(
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(IDBConnection::class),
 			logger: $logger,
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
+			rbacHandler: $this->createMock(MagicRbacHandler::class),
+			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
 			schemaTypeConverter: new SchemaTypeConverter(),
 			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 
 		$register = new Register();

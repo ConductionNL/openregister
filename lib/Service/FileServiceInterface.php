@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileTagCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCA\OpenRegister\Service\File\FileBatchHandler;
@@ -39,8 +40,17 @@ use OCP\Files\Node;
 
 /**
  * The file operations controllers and the Files component call on FileService.
+ *
+ * It names FileReaderInterface and FileWriterInterface as well as ObjectFilesInterface,
+ * whose read and write halves are the Core ports those two extend.
  */
-interface FileServiceInterface extends ObjectFilesInterface, FileFolderServiceInterface {
+interface FileServiceInterface extends
+	ObjectFilesInterface,
+	FileReaderInterface,
+	FileWriterInterface,
+	FileFolderServiceInterface,
+	FileTagCatalogueInterface
+{
 
 	/**
 	 * Anonymize a document by replacing detected entities (DELEGATED to DocumentProcessingHandler).
@@ -112,22 +122,6 @@ interface FileServiceInterface extends ObjectFilesInterface, FileFolderServiceIn
 	public function formatFiles(array $files, ?array $requestParams = []): array;
 
 	/**
-	 * Retrieves all available tags in the system.
-	 *
-	 * Delegates to TaggingHandler for single-responsibility tag management operations.
-	 *
-	 * @throws \Exception If there's an error retrieving the tags.
-	 *
-	 * @return string[]
-	 *
-	 * @psalm-return   list<string>
-	 * @phpstan-return array<int, string>
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	public function getAllTags(): array;
-
-	/**
 	 * Get the file audit handler.
 	 *
 	 * @return FileAuditHandlerInterface The audit handler.
@@ -166,6 +160,15 @@ interface FileServiceInterface extends ObjectFilesInterface, FileFolderServiceIn
 	 * @spec exclude One-line delegation to DocumentProcessingHandler::getLastStructurePreservation.
 	 */
 	public function getLastStructurePreservation(): ?StructurePreservation;
+
+	/**
+	 * The irreversibility verdict of the copy the most recent anonymizeDocument() call wrote.
+	 *
+	 * @return array<string, mixed>|null The verdict, or null when no copy was verified.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	public function getLastVerification(): ?array;
 
 	/**
 	 * Get the file lock handler.

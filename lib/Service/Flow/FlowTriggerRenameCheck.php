@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,9 @@ use Throwable;
  * refused for that: the warning names each flow and step so the maker can
  * update the trigger.
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
  */
-class FlowTriggerRenameCheck {
+class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 
 	/**
 	 * Flows read per page.
@@ -73,7 +74,7 @@ class FlowTriggerRenameCheck {
 	 *
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function warningsFor(Schema $schema, SchemaChangeSet $changeSet): array {
 		$renames = self::renamesOf(changeSet: $changeSet);

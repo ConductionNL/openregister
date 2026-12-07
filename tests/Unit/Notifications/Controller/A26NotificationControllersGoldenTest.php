@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use OCA\OpenRegister\Kernel\Contracts\NotificationTemplatesInterface;
 use OCA\OpenRegister\Notifications\Controller\NotificationBroadcastController;
+use OCA\OpenRegister\Notifications\Controller\Support\GroupAdministration;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationBroadcastControllerServices;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationDeliveryWindowControllerServices;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationGroupPreferencesControllerServices;
@@ -92,6 +93,7 @@ use OCA\OpenRegister\Notifications\Db\SubscriptionKey;
  * @uses \OCA\OpenRegister\Notifications\Db\BroadcastMessage
  * @uses \OCA\OpenRegister\Notifications\Db\BroadcastWindow
  * @uses \OCA\OpenRegister\Notifications\Db\SubscriptionKey
+ * @uses \OCA\OpenRegister\Notifications\Controller\Support\GroupAdministration
  */
 class A26NotificationControllersGoldenTest extends TestCase {
 
@@ -219,9 +221,7 @@ class A26NotificationControllersGoldenTest extends TestCase {
 			'prefs'     => new NotificationPreferencesController($request, new NotificationPreferencesControllerServices($this->preferences(), $session)),
 			'group'     => new NotificationGroupPreferencesController(
 				$request,
-				new NotificationGroupPreferencesControllerServices($this->preferences(), $this->schemas(), $session),
-				$groups,
-				$subAdmin
+				new NotificationGroupPreferencesControllerServices($this->preferences(), $this->schemas(), $session, new GroupAdministration($groups, $subAdmin))
 			),
 			'broadcast' => new NotificationBroadcastController($request, new NotificationBroadcastControllerServices($this->broadcasts(), $this->controllerSession(session: $session, groups: $groups))),
 			'templates' => new NotificationTemplatesController($request, new NotificationTemplatesControllerServices($this->templates(), $this->controllerSession(session: $session, groups: $groups))),
@@ -272,8 +272,23 @@ class A26NotificationControllersGoldenTest extends TestCase {
 	}//end schemas()
 
 	private function broadcasts(): NotificationBroadcastService {
-		$broadcast = $this->createMock(NotificationBroadcast::class);
-		$broadcast->method('jsonSerialize')->willReturn(['uuid' => 'b-1']);
+		$broadcast = new class(['uuid' => 'b-1']) extends NotificationBroadcast {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		return $this->recording(
 			class: NotificationBroadcastService::class,
 			returns: [
@@ -300,8 +315,23 @@ class A26NotificationControllersGoldenTest extends TestCase {
 	}//end templates()
 
 	private function subscriptions(IRequest $request, IUserSession $session): NotificationSubscriptionsController {
-		$entity = $this->createMock(NotificationSubscription::class);
-		$entity->method('jsonSerialize')->willReturn(['id' => 1]);
+		$entity = new class(['id' => 1]) extends NotificationSubscription {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		$mapper = $this->createMock(NotificationSubscriptionMapper::class);
 		$mapper->method('findByUser')->willReturnCallback(fn (string $userId): array => $this->log(call: 'mapper::findByUser', args: [$userId], result: [$entity]));
 		$mapper->method('subscribeTo')->willReturnCallback(

@@ -33,13 +33,13 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -63,7 +63,7 @@ class GetObject
      *
      * @param MagicObjectFinderInterface $objectMapper     Object entity data mapper.
      * @param AuditTrailMapperInterface  $auditTrailMapper Audit trail mapper for logs.
-     * @param ReadHistoryService         $readHistory      The one read registration (audit trail and AVG log).
+     * @param ReadHistoryInterface       $readHistory      The one read registration (audit trail and AVG log).
      * @param GetObjectSources           $sources          Object-source registry and the logger for its warnings.
      *
      * @spec openspec/specs/object-lifecycle/spec.md
@@ -71,7 +71,7 @@ class GetObject
     public function __construct(
         private readonly MagicObjectFinderInterface $objectMapper,
         private readonly AuditTrailMapperInterface $auditTrailMapper,
-        private readonly ReadHistoryService $readHistory,
+        private readonly ReadHistoryInterface $readHistory,
         private readonly GetObjectSources $sources
     ) {
     }//end __construct()
@@ -158,7 +158,7 @@ class GetObject
         // provider and never read from the magic table. Absent/denied → 404.
         $source = $this->sourceBinding(scope: $scope);
         if ($source !== null) {
-            return $this->findInSource(source: $source, id: $request->id);
+            return $this->findInSource(source: $source, request: $request);
         }
 
         // Register the read on the audit trail (read-history-on-audit-trail).
@@ -177,24 +177,34 @@ class GetObject
     }//end find()
 
     /**
-     * Fetch one object live from its object-source provider; a missing provider or object is a 404.
+     * Fetch one object live from its object source.
      *
-     * @param ObjectSourceBinding $source The provider (null when missing or disabled), register and schema.
-     * @param string              $id     The object id.
+     * A provider reads the external store without the caller's rights, so the
+     * read check runs here, on the object it answered: a caller who may not read
+     * it gets the same "not found" as for an id that does not exist, which is
+     * what a native schema answers (its RBAC-filtered query finds nothing). A
+     * refusal that differed from a miss would tell anyone probing ids which
+     * external rows exist. A read with RBAC off is not checked.
      *
-     * @return ObjectEntity The object
+     * @param ObjectSourceBinding $source  The schema's object source.
+     * @param ObjectFindRequest   $request The id and whether the caller's read right is checked.
      *
-     * @throws DoesNotExistException When the provider is unavailable or has no such object.
+     * @return ObjectEntity The object.
      *
-     * @spec openspec/specs/object-lifecycle/spec.md
+     * @throws DoesNotExistException When the source has no such object, or the caller may not read it.
+     *
+     * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
      */
-    private function findInSource(ObjectSourceBinding $source, string $id): ObjectEntity
+    private function findInSource(ObjectSourceBinding $source, ObjectFindRequest $request): ObjectEntity
     {
+        $id      = (string) $request->id;
         $virtual = $source->provider?->find(
             source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
             id: $id
         );
-        if ($virtual === null) {
+        if ($virtual === null
+            || ($request->rbac === true && $this->sources->refusesRead(schema: $source->schema, object: $virtual) === true)
+        ) {
             throw new DoesNotExistException(sprintf('Object %s not found', $id));
         }
 
@@ -270,7 +280,7 @@ class GetObject
         // Object-source delegation (silent read, no audit) — see find().
         $source = $this->sourceBinding(scope: $scope);
         if ($source !== null) {
-            return $this->findInSource(source: $source, id: $request->id);
+            return $this->findInSource(source: $source, request: $request);
         }
 
         // No audit trail creation - this is a silent read.

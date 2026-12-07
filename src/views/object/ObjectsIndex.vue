@@ -16,14 +16,13 @@ import {
 			<NcEmptyContent
 				v-if="!objectStore.objectItem || !isObjectsRoute"
 				class="detailContainer"
-				name="No object"
-				description="No object selected yet">
+				:name="t('openregister', 'No object selected')">
 				<template #icon>
 					<DatabaseOutline />
 				</template>
 				<template #action>
 					<NcButton variant="primary" @click="addObject">
-						Add Object
+						{{ t('openregister', 'Add object') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>
@@ -84,7 +83,7 @@ async function loadListContext(register, schema) {
  */
 function linkedObjectUrl(params) {
 	const { register, schema, id } = params
-	return `/index.php/apps/openregister/api/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`
+	return `/index.php/apps/openregister/api/v1/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`
 		+ '?_extend=@self.can'
 }
 
@@ -186,8 +185,12 @@ export default {
 			}
 			try {
 				primeListFilters(register, schema)
-				await loadListContext(register, schema)
-				await openLinkedObject(params)
+				// The record needs only the route: read it beside the list
+				// context (register, schema, then the list), not after it.
+				await Promise.all([
+					loadListContext(register, schema),
+					openLinkedObject(params),
+				])
 			} catch (e) {
 				console.error('[ObjectsIndex] deep-link fetch failed', e)
 			}

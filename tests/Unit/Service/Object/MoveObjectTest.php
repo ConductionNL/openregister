@@ -33,6 +33,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
+use OCA\OpenRegister\Kernel\Contracts\TimerChange;
+use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -74,7 +78,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
@@ -85,6 +89,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
  * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
  */
 final class MoveObjectTest extends TestCase {
 
@@ -118,7 +125,7 @@ final class MoveObjectTest extends TestCase {
 		$this->validator = $this->createMock(ValidateObject::class);
 		$this->audit = $this->createMock(AuditTrailMapper::class);
 		$this->relations = $this->createMock(RelationAddressRewriteInterface::class);
-		$this->audit->method('recordObjectEvent')->willReturn(new AuditTrail());
+		$this->audit->method('writeObjectEvent');
 
 		$this->objects->method('update')->willReturnCallback(
 			function (ObjectEntity $entity): ObjectEntity {
@@ -304,9 +311,9 @@ final class MoveObjectTest extends TestCase {
 			)
 		);
 
-		self::assertFalse(condition: $outcome['moved']);
-		self::assertSame(expected: ['This object is locked, so it was not moved.'], actual: $outcome['errors']);
-		self::assertSame(expected: 'This object is locked, so it was not moved.', actual: $service->keptReason(object: $object));
+		self::assertFalse($outcome['moved']);
+		self::assertSame(['This object is locked, so it was not moved.'], $outcome['errors']);
+		self::assertSame('This object is locked, so it was not moved.', $service->keptReason(object: $object));
 	}
 
 	/**
@@ -324,7 +331,7 @@ final class MoveObjectTest extends TestCase {
 
 		$reason = $this->service()->keptReason(object: $object);
 
-		self::assertNotNull(actual: $reason);
+		self::assertNotNull($reason);
 		// The migration path gives the same reason a move refuses with.
 		$outcome = $this->service()->perform(
 			move: new ObjectMove(
@@ -334,7 +341,7 @@ final class MoveObjectTest extends TestCase {
 				actor: 'anna'
 			)
 		);
-		self::assertSame(expected: [$reason], actual: $outcome['errors']);
+		self::assertSame([$reason], $outcome['errors']);
 	}
 
 	/**
@@ -345,7 +352,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testTheWriteCarriesTheOldEntityFromTheSource(): void {
 		$seen = null;
@@ -377,7 +384,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testAnObjectThatDoesNotLiveAtTheSourceIsRefused(): void {
 		foreach ([[3, 10], [1, 30]] as [$register, $schema]) {
@@ -404,7 +411,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testTheUuidAndTheNumberComeAlong(): void {
 		$object = $this->object();
@@ -469,7 +476,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testTheWriteHappensBeforeTheRemoval(): void {
 		$this->service()->perform(
@@ -493,7 +500,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function testTheRelationRowsArePointedAtTheNewAddressAfterTheMove(): void {
 		$this->relations->expects(self::once())->method('rewrite')
@@ -523,7 +530,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function testARefusedMoveLeavesTheRelationRowsAlone(): void {
 		$this->relations->expects(self::never())->method('rewrite');
@@ -545,11 +552,11 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function testAFailedRelationRewriteStillReportsTheMove(): void {
 		$this->relations->method('rewrite')->willThrowException(new RuntimeException('relation table locked'));
-		$this->audit->expects(self::once())->method('recordObjectEvent');
+		$this->audit->expects(self::once())->method('writeObjectEvent');
 
 		$outcome = $this->service()->perform(
 			move: new ObjectMove(
@@ -566,11 +573,97 @@ final class MoveObjectTest extends TestCase {
 	}
 
 	/**
+	 * A move with this timer control.
+	 *
+	 * @param FlowTimerControlInterface $timers The timers.
+	 * @param int                       $to     The target schema id; the source's (10) makes it a move to where it already is.
+	 *
+	 * @return array The answer.
+	 */
+	private function moveWithTimers(FlowTimerControlInterface $timers, int $to=20): array {
+		$toRegister = 2;
+		if ($to === 10) {
+			$toRegister = 1;
+		}
+
+		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations, $this->timerContainer($timers));
+
+		return $service->perform(
+			move: new ObjectMove(
+				object: $this->object(),
+				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
+				target: new MoveAddress(register: $this->register($toRegister), schema: $this->schema($to)),
+				actor: 'anna'
+			)
+		);
+	}
+
+	/**
+	 * After the move the object's timers are asked to follow the target schema's calendar, with reason `moved`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	public function testTheTimersFollowTheTargetSchemasCalendarAfterTheMove(): void {
+		$timers = $this->createMock(FlowTimerControlInterface::class);
+		$timers->expects(self::once())->method('recalendarForSubject')->willReturnCallback(
+			function (TimerSubjectRef $subject, string $recordType, TimerChange $change): int {
+				$this->calls[] = 'timers';
+				self::assertSame(['object', self::UUID], [$subject->type, $subject->uuid]);
+				self::assertSame('20', $recordType);
+				self::assertSame([MoveObject::TIMER_REASON, 'anna'], [$change->reason, $change->actor]);
+				return 1;
+			}
+		);
+
+		$outcome = $this->moveWithTimers(timers: $timers);
+
+		self::assertTrue($outcome['moved']);
+		self::assertSame(['write', 'remove', 'timers'], $this->calls);
+	}
+
+	/**
+	 * A refused move leaves the timers on the calendar the object still has.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	public function testARefusedMoveLeavesTheTimersAlone(): void {
+		$timers = $this->createMock(FlowTimerControlInterface::class);
+		$timers->expects(self::never())->method('recalendarForSubject');
+
+		$outcome = $this->moveWithTimers(timers: $timers, to: 10);
+
+		self::assertFalse($outcome['moved']);
+	}
+
+	/**
+	 * Timers that cannot follow do not undo or fail a completed move.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	public function testAFailedTimerRecalendarStillReportsTheMove(): void {
+		$timers = $this->createMock(FlowTimerControlInterface::class);
+		$timers->method('recalendarForSubject')->willThrowException(new RuntimeException('timer table locked'));
+		$this->audit->expects(self::once())->method('writeObjectEvent');
+
+		$outcome = $this->moveWithTimers(timers: $timers);
+
+		self::assertTrue($outcome['moved']);
+		self::assertSame([], $outcome['errors']);
+		self::assertSame(['write', 'remove'], $this->calls);
+	}
+
+	/**
 	 * 🔴 A target the object does not fit refuses, and NOTHING is written.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testATargetThatDoesNotFitRefusesAndWritesNothing(): void {
 		$validator = $this->createMock(ValidateObject::class);
@@ -602,7 +695,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testAFailedWriteRollsTheEntityBack(): void {
 		$objects = $this->createMock(MagicMapper::class);
@@ -635,7 +728,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testAFailedRemovalStillReportsTheMoveAndNamesTheStrandedRow(): void {
 		$objects = $this->createMock(MagicMapper::class);
@@ -666,7 +759,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testTheSourceRowIsHardDeletedWithNoEvents(): void {
 		$objects = $this->createMock(MagicMapper::class);
@@ -697,12 +790,12 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testOneMovedEntryNamesBothAddresses(): void {
 		$recorded = [];
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context = [], ?string $actorId = null) use (&$recorded): AuditTrail {
 				$recorded[] = ['action' => $action, 'context' => $context, 'actor' => $actorId];
 				return new AuditTrail();
@@ -731,7 +824,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testAMoveToWhereItAlreadyIsIsRefused(): void {
 		$outcome = $this->service()->perform(
@@ -757,7 +850,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testTheGeneratedPropertiesOfTheTargetAreNamed(): void {
 		$target = $this->schema(
@@ -781,7 +874,7 @@ final class MoveObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function testAnUnrunnableValidationRefusesRatherThanPassing(): void {
 		$validator = $this->createMock(ValidateObject::class);
@@ -792,5 +885,19 @@ final class MoveObjectTest extends TestCase {
 
 		self::assertFalse($verdict['fits']);
 		self::assertStringContainsString('could not be checked', $verdict['errors'][0]);
+	}
+
+	/**
+	 * A container that offers the given timer control, or none.
+	 *
+	 * @param mixed $timers The timer control, or null.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function timerContainer(mixed $timers): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn($timers !== null);
+		$container->method('get')->willReturn($timers);
+		return $container;
 	}
 }//end class

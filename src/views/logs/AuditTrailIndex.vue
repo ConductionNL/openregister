@@ -7,8 +7,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
-			ref="indexPage"
-			:title="t('openregister', 'Audit Trails')"
+			:title="t('openregister', 'Audit trails')"
 			:description="
 				t(
 					'openregister',
@@ -23,8 +22,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			viewMode="table"
 			:availableViewModes="['table']"
 			:showViewToggle="false"
-			:selectable="true"
-			:selectedIds="selectedAuditTrails"
+			:selectable="false"
 			:showAdd="false"
 			:showFormDialog="false"
 			:showViewAction="false"
@@ -34,8 +32,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			:showMassImport="false"
 			:showMassExport="false"
 			:showMassCopy="false"
-			showMassDelete
-			:nameFormatter="auditTrailName"
+			:showMassDelete="false"
 			rowKey="id"
 			:rowClass="getRowClass"
 			:refreshing="isRefreshing"
@@ -44,9 +41,50 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			@refresh="handleRefresh"
 			@sort="onSort"
 			@pageChanged="onPageChanged"
-			@pageSizeChanged="onPageSizeChanged"
-			@select="onSelect"
-			@massDelete="handleMassDelete">
+			@pageSizeChanged="onPageSizeChanged">
+			<!-- REQ-HSA-011: record history by default; the administrative
+			     changes (schemas, registers, organisations, settings) on request. -->
+			<template #below-header>
+				<div
+					class="audit-category-switch"
+					role="radiogroup"
+					:aria-label="t('openregister', 'Which changes to show')">
+					<NcCheckboxRadioSwitch
+						:modelValue="auditTrailStore.auditTrailCategory"
+						:buttonVariant="true"
+						value="domain"
+						name="audit_category_radio"
+						type="radio"
+						buttonVariantGrouped="horizontal"
+						data-testid="audit-category-domain"
+						@update:modelValue="setCategory">
+						{{ t('openregister', 'Record history') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						:modelValue="auditTrailStore.auditTrailCategory"
+						:buttonVariant="true"
+						value="administrative"
+						name="audit_category_radio"
+						type="radio"
+						buttonVariantGrouped="horizontal"
+						data-testid="audit-category-administrative"
+						@update:modelValue="setCategory">
+						{{ t('openregister', 'Administrative changes') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						:modelValue="auditTrailStore.auditTrailCategory"
+						:buttonVariant="true"
+						value="settings"
+						name="audit_category_radio"
+						type="radio"
+						buttonVariantGrouped="horizontal"
+						data-testid="audit-category-settings"
+						@update:modelValue="setCategory">
+						{{ t('openregister', 'Settings changes') }}
+					</NcCheckboxRadioSwitch>
+				</div>
+			</template>
+
 			<!-- Export covers the current filter set rather than the row selection,
 			     so it stays a custom entry instead of the built-in mass export. -->
 			<template #action-items>
@@ -98,6 +136,14 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 				{{ row.schema || '-' }}
 			</template>
 
+			<template #column-setting="{ row }">
+				{{ settingOf(row) }}
+			</template>
+
+			<template #column-diff="{ row }">
+				<span class="audit-settings-diff">{{ settingDiffOf(row) }}</span>
+			</template>
+
 			<template #column-size="{ row }">
 				{{ formatBytes(row.size) }}
 			</template>
@@ -133,6 +179,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcActionButton,
 	NcAppContent,
+	NcCheckboxRadioSwitch,
 	NcDateTime,
 	NcEmptyContent,
 } from '@nextcloud/vue'
@@ -210,9 +257,13 @@ function exportParamsOf(options) {
 
 	// Add current filters. The state field is auditTrailFilters — reading
 	// `filters` silently dropped every active filter, including the
-	// dateFrom/dateTo range the compliance export requires.
-	if (auditTrailStore.auditTrailFilters) {
-		appendSetFilters(params, auditTrailStore.auditTrailFilters)
+	// dateFrom/dateTo range the compliance export requires. The list's own
+	// filters carry the category too, so the file holds the rows on screen.
+	const filters = auditTrailStore.listFilters
+		? auditTrailStore.listFilters()
+		: auditTrailStore.auditTrailFilters
+	if (filters) {
+		appendSetFilters(params, filters)
 	}
 	return params
 }
@@ -242,7 +293,7 @@ function appendSetFilters(params, filters) {
 async function fetchExport(options) {
 	// Make the API request
 	const response = await fetch(
-		`/index.php/apps/openregister/api/audit-trails/export?${exportParamsOf(options).toString()}`,
+		`/index.php/apps/openregister/api/v1/audit-trails/export?${exportParamsOf(options).toString()}`,
 	)
 	const result = await response.json()
 
@@ -273,6 +324,33 @@ function downloadExport(data) {
 	document.body.removeChild(a)
 }
 
+/**
+ * A settings value as the page shows it: text as it is, anything else as JSON,
+ * and an absent value (a key introduced or removed) as `not set`.
+ *
+ * @param {string|number|boolean|object|null} value The stored value; a secret arrives already masked
+ * @return {string} The value
+ */
+function settingValueText(value) {
+	if (value === null || value === undefined) {
+		return t('openregister', 'not set')
+	}
+	return typeof value === 'string' ? value : JSON.stringify(value)
+}
+
+/**
+ * The settings change a row records, or null for any other row.
+ *
+ * @param {object} row The audit trail row
+ * @return {object|null} Its `changed` block
+ */
+function settingsChangeOf(row) {
+	if (!row || typeof row.action !== 'string' || !row.action.startsWith('settings.')) {
+		return null
+	}
+	return row.changed && typeof row.changed === 'object' ? row.changed : null
+}
+
 export default {
 	name: 'AuditTrailIndex',
 	components: {
@@ -280,6 +358,7 @@ export default {
 		NcAppContent,
 		NcEmptyContent,
 		NcActionButton,
+		NcCheckboxRadioSwitch,
 		NcDateTime,
 		CnIndexPage,
 		CnStatusBadge,
@@ -326,6 +405,15 @@ export default {
 		 * @return {Array<object>}
 		 */
 		tableColumns() {
+			if (auditTrailStore.auditTrailCategory === 'settings') {
+				return [
+					actionColumn(),
+					timestampColumn(),
+					constrainedColumn('setting', t('openregister', 'Setting')),
+					{ key: 'diff', label: t('openregister', 'Change') },
+					constrainedColumn('userName', t('openregister', 'User')),
+				]
+			}
 			return [
 				actionColumn(),
 				timestampColumn(),
@@ -426,12 +514,12 @@ export default {
 			const copied = this.copyStates[row.id]
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: Eye,
 					run: () => this.viewDetails(row),
 				},
 				{
-					label: t('openregister', 'View Changes'),
+					label: t('openregister', 'View changes'),
 					icon: CompareHorizontal,
 					run: () => this.viewChanges(row),
 					hidden: !this.hasChanges(row),
@@ -439,16 +527,11 @@ export default {
 				{
 					label: copied
 						? t('openregister', 'Copied!')
-						: t('openregister', 'Copy Data'),
+						: t('openregister', 'Copy data'),
 
 					icon: copied ? Check : ContentCopy,
 					iconClass: copied ? 'copySuccessIcon' : undefined,
 					run: () => this.copyData(row),
-				},
-				{
-					label: t('openregister', 'Delete'),
-					icon: Delete,
-					run: () => this.deleteAuditTrail(row),
 				},
 			]
 		},
@@ -468,6 +551,59 @@ export default {
 				console.error('Error loading audit trails:', error)
 				showError(t('openregister', 'Error loading audit trails'))
 			}
+		},
+
+		/**
+		 * The setting a settings row names: the app and the key, or the app
+		 * alone for an import.
+		 *
+		 * @param {object} row The audit trail row
+		 * @return {string} The setting, or '-' for any other row
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 */
+		settingOf(row) {
+			const change = settingsChangeOf(row)
+			if (change === null) {
+				return '-'
+			}
+			return change.key ? `${change.app} ${change.key}` : String(change.app || '-')
+		},
+
+		/**
+		 * What a settings row changed: old and new value, or for an import how
+		 * many stored keys it overwrote.
+		 *
+		 * @param {object} row The audit trail row
+		 * @return {string} The change, or '-' for any other row
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 */
+		settingDiffOf(row) {
+			const change = settingsChangeOf(row)
+			if (change === null) {
+				return '-'
+			}
+			if (row.action === 'settings.imported') {
+				return t('openregister', 'Import, keys overwritten: {count}', { count: change.keysOverwritten ?? 0 })
+			}
+			return `${settingValueText(change.old)} → ${settingValueText(change.new)}`
+		},
+
+		/**
+		 * Switch between the record history and the administrative changes,
+		 * from the first page, with nothing selected.
+		 *
+		 * @param {string} category - `domain` or `administrative`
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 */
+		setCategory(category) {
+			auditTrailStore.setAuditTrailCategory(category)
+			auditTrailStore.setAuditTrailPagination({ ...auditTrailStore.auditTrailPagination, page: 1 })
+			this.selectedAuditTrails = []
+			this.loadAuditTrails()
 		},
 
 		/**
@@ -527,29 +663,6 @@ export default {
 			const variant =
 				this.actionColorMap[String(auditTrail.action || '').toLowerCase()]
 			return variant ? `auditTrailRow--${variant}` : ''
-		},
-
-		/**
-		 * Track the selected audit trail ids for mass actions.
-		 *
-		 * @spec exclude UI plumbing — row-selection state mutation.
-		 * @param {Array} ids - selected audit trail ids
-		 * @return {void}
-		 */
-		onSelect(ids) {
-			this.selectedAuditTrails = ids
-		},
-
-		/**
-		 * Label an audit trail in the mass-delete dialog. Entries have no title
-		 * field, so the id is the only stable identifier to show.
-		 *
-		 * @spec exclude UI plumbing — display formatter for the mass-action dialog.
-		 * @param {object} auditTrail - audit trail row
-		 * @return {string}
-		 */
-		auditTrailName(auditTrail) {
-			return t('openregister', 'Audit trail #{id}', { id: auditTrail.id })
 		},
 
 		/**
@@ -670,21 +783,6 @@ export default {
 		},
 
 		/**
-		 * Delete a single audit trail using the new modal
-		 *
-		 * @param {object} auditTrail - Audit trail to delete
-		 * @return {void}
-		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 */
-		deleteAuditTrail(auditTrail) {
-			// Set the audit trail item in the store
-			auditTrailStore.setAuditTrailItem(auditTrail)
-			// Open the delete modal
-			navigationStore.setDialog('deleteAuditTrail')
-		},
-
-		/**
 		 * Refresh audit trails list
 		 *
 		 * @return {Promise<void>}
@@ -769,57 +867,23 @@ export default {
 				return false
 			}
 		},
-
-		/**
-		 * Delete the audit trails confirmed in the mass-delete dialog. The dialog
-		 * lets the user drop individual rows, so the emitted ids win over the
-		 * current selection.
-		 *
-		 * @param {Array} ids - Audit trail ids confirmed for deletion
-		 * @return {Promise<void>}
-		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 */
-		async handleMassDelete(ids) {
-			try {
-				// Make the API request to delete selected audit trails
-				const response = await fetch(
-					'/index.php/apps/openregister/api/audit-trails/bulk-delete',
-					{
-						method: 'DELETE',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({ ids }),
-					},
-				)
-
-				const result = await response.json()
-
-				if (!result.success) {
-					throw new Error(result.error || 'Deletion failed')
-				}
-
-				this.$refs.indexPage.setMassDeleteResult({ success: true })
-				// Clear selection
-				this.selectedAuditTrails = []
-				// Refresh the list
-				await this.loadAuditTrails()
-			} catch (error) {
-				console.error('Error deleting audit trails:', error)
-				this.$refs.indexPage.setMassDeleteResult({
-					success: false,
-					error: error.message,
-				})
-			}
-		},
 	},
 }
 </script>
 
 <style scoped lang="scss">
 @use '../../styles/views.scss' as *;
+
+.audit-category-switch {
+	display: flex;
+	gap: 0;
+	margin-block: 8px;
+}
+
+.audit-settings-diff {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
 
 /* Row accent, keyed on the CnStatusBadge variant that getRowClass resolves from
    actionColorMap — so the accent colour is always the Action badge's colour.

@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class ContactMatchingService implements ContactMatcherInterface {
+class ContactMatchingService implements ContactMatcherInterface, ContactMatchCacheInterface {
 
 	/**
 	 * Cache TTL in seconds.
@@ -430,7 +431,7 @@ class ContactMatchingService implements ContactMatcherInterface {
 	/**
 	 * Invalidate cache for all email-like property values in an object.
 	 *
-	 * @param array $object The object data array
+	 * @param array<string, mixed> $object The object data array
 	 *
 	 * @return void
 	 *
@@ -490,7 +491,10 @@ class ContactMatchingService implements ContactMatcherInterface {
 	private ?bool $hasContactLinkedSchemasCache = null;
 
 	/**
-	 * Returns true when at least one schema declares `linkedTypes: ["contact"]` in its configuration.
+	 * Returns true when at least one schema declares `linkedTypes: ["contacts"]` in its configuration.
+	 *
+	 * `contacts` is the id a schema can store (the ContactsProvider id and the
+	 * linked-entity-types vocabulary); the singular never survives a save.
 	 *
 	 * Used as a fast-path skip in matchByEmail/Name/Organization so the
 	 * ContactsMenuProvider doesn't run an expensive cross-schema search
@@ -507,7 +511,7 @@ class ContactMatchingService implements ContactMatcherInterface {
 			$schemas = $this->mappers->schemaMapper->findAll(_multitenancy: false);
 			foreach ($schemas as $schema) {
 				$linkedTypes = $schema->getLinkedTypes();
-				if (in_array('contact', $linkedTypes, true) === true) {
+				if (in_array('contacts', $linkedTypes, true) === true) {
 					return $this->hasContactLinkedSchemasCache = true;
 				}
 			}
@@ -779,7 +783,7 @@ class ContactMatchingService implements ContactMatcherInterface {
 			$schema = $this->mappers->schemaMapper->find($schemaId);
 			return [
 				'id' => $schemaId,
-				'title' => $schema->getTitle() ?? $schema->getName() ?? 'Unknown',
+				'title' => $schema->getTitle() ?? 'Unknown',
 			];
 		} catch (\Exception $e) {
 			return ['id' => $schemaId, 'title' => 'Unknown'];
@@ -803,7 +807,7 @@ class ContactMatchingService implements ContactMatcherInterface {
 			$register = $this->mappers->registerMapper->find($registerId);
 			return [
 				'id' => $registerId,
-				'title' => $register->getTitle() ?? $register->getName() ?? 'Unknown',
+				'title' => $register->getTitle() ?? 'Unknown',
 			];
 		} catch (\Exception $e) {
 			return ['id' => $registerId, 'title' => 'Unknown'];

@@ -50,7 +50,6 @@ class WebhooksControllerTest extends TestCase {
 		$this->setupAdminUser();
 
 		$this->controller = WebhooksControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->webhookMapper,
 			$this->webhookLogMapper,
@@ -136,9 +135,9 @@ class WebhooksControllerTest extends TestCase {
 	 *
 	 * @param array $config Method return value map
 	 *
-	 * @return WebhookLog&MockObject
+	 * @return WebhookLog
 	 */
-	private function createWebhookLogMockForRetry(array $config = []): WebhookLog&MockObject {
+	private function createWebhookLogMockForRetry(array $config = []): WebhookLog {
 		$defaults = [
 			'getWebhook' => 1,
 			'getSuccess' => false,
@@ -154,27 +153,14 @@ class WebhooksControllerTest extends TestCase {
 
 		$merged = array_merge($defaults, $config);
 
-		// All getter methods on WebhookLog are magic (__call) so they must
-		// use addMethods, not onlyMethods. Only getPayloadArray is a real method.
-		$log = $this->getMockBuilder(WebhookLog::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getPayloadArray'])
-			->addMethods([
-				'getWebhook', 'getSuccess', 'getEventClass',
-				'getRequestBody', 'getPayload', 'getAttempt',
-				'getErrorMessage', 'getStatusCode', 'getResponseBody',
-			])
-			->getMock();
+		$log = new WebhookLog();
+		$log->setId($config['id'] ?? 1);
+		foreach ($merged as $getter => $value) {
+			if ($getter === 'getPayloadArray' || $value === null) {
+				continue;
+			}
 
-		// Set ID via reflection.
-		$ref = new \ReflectionClass($log);
-		$parent = $ref->getParentClass();
-		$idProp = $parent->getProperty('id');
-		$idProp->setAccessible(true);
-		$idProp->setValue($log, $config['id'] ?? 1);
-
-		foreach ($merged as $method => $returnValue) {
-			$log->method($method)->willReturn($returnValue);
+			$log->{'set' . substr($getter, 3)}($value);
 		}
 
 		return $log;
@@ -372,7 +358,7 @@ class WebhooksControllerTest extends TestCase {
 		$logged = [];
 		$this->logger->method('error')->willReturnCallback(
 			static function (string $message, array $context) use (&$logged): void {
-				$logged[] = $context['fields'] ?? $context;
+				$logged[] = $message;
 			}
 		);
 		$this->request->method('getParams')->willReturn([
@@ -386,7 +372,13 @@ class WebhooksControllerTest extends TestCase {
 		$this->controller->create();
 		$this->controller->update(1);
 
-		$this->assertSame([['name', 'url', 'secret'], ['name', 'url', 'secret']], $logged);
+		$this->assertSame(
+			[
+				'[' . WebhooksController::class . '] Webhook creation failed (fields: name, url, secret): refused',
+				'[' . WebhooksController::class . '] Webhook update failed (fields: name, url, secret): refused',
+			],
+			$logged
+		);
 	}
 
 	public function testCreateMissingRequired(): void {
@@ -1537,7 +1529,6 @@ class WebhooksControllerTest extends TestCase {
 		$this->nonAdminWebhookService = $webhookService;
 
 		return WebhooksControllerFactory::create(
-			'openregister',
 			$request,
 			$webhookMapper,
 			$webhookLogMapper,
@@ -1567,7 +1558,6 @@ class WebhooksControllerTest extends TestCase {
 		$this->nonAdminWebhookService = $webhookService;
 
 		return WebhooksControllerFactory::create(
-			'openregister',
 			$request,
 			$webhookMapper,
 			$webhookLogMapper,

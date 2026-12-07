@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ namespace OCA\OpenRegister\Service;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 final class WriteCause {
 
@@ -120,7 +120,7 @@ final class WriteCause {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public const SEED = 'seed';
 
@@ -168,7 +168,7 @@ final class WriteCause {
 	 *
 	 * @return mixed Whatever the work returned.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public static function runAs(CauseFrame $frame, callable $operation): mixed {
 		self::$frames[] = ['cause' => self::normalise(cause: $frame->cause), 'run' => $frame->run];
@@ -213,7 +213,7 @@ final class WriteCause {
 	 *
 	 * @return array{cause: string, run: string|null} The innermost frame.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public static function current(): array {
 		$frame = end(self::$frames);
@@ -242,7 +242,7 @@ final class WriteCause {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public static function noteClientAttempt(string $objectUuid): void {
 		if ($objectUuid !== '') {
@@ -257,7 +257,7 @@ final class WriteCause {
 	 *
 	 * @return boolean True when the write of that object carried the attempt.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public static function clientAttemptedFor(string $objectUuid): bool {
 		return isset(self::$clientAttempts[$objectUuid]);
@@ -274,7 +274,7 @@ final class WriteCause {
 	 *
 	 * @return string The normalised cause.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public static function normalise(string $cause): string {
 		$cause = strtolower(trim($cause));
@@ -291,7 +291,7 @@ final class WriteCause {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public static function reset(): void {
 		self::$frames = [];

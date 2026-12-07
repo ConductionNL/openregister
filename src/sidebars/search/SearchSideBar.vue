@@ -24,7 +24,7 @@
 						<NcTextField
 							v-model="activeViewName"
 							:placeholder="t('openregister', 'View name')"
-							:label="t('openregister', 'View Name')"
+							:label="t('openregister', 'View name')"
 							class="activeViewNameInput">
 							<template #trailing-button-icon>
 								<Pencil :size="20" />
@@ -84,7 +84,7 @@
 					<NcTextField
 						v-model="viewName"
 						:placeholder="t('openregister', 'Enter view name...')"
-						:label="t('openregister', 'View Name')"
+						:label="t('openregister', 'View name')"
 						:required="true"
 						:error="viewName.trim() === '' && viewNameTouched"
 						:helperText="
@@ -98,6 +98,11 @@
 							<ContentSaveOutline :size="20" />
 						</template>
 					</NcTextField>
+					<CnViewPresentationPicker
+						:schema="objectStore.searchSchema || null"
+						:value="viewPresentation"
+						:errors="viewPresentationErrors"
+						@input="onViewPresentationInput" />
 					<div class="saveViewFormActions">
 						<NcButton
 							variant="primary"
@@ -125,7 +130,7 @@
 
 			<!-- Filter Section -->
 			<div class="filterSection">
-				<h3>{{ t('openregister', 'Filter Objects') }}</h3>
+				<h3>{{ t('openregister', 'Filter objects') }}</h3>
 				<div
 					v-for="picker in scopePickers"
 					:key="picker.id"
@@ -158,7 +163,7 @@
 			<!-- Unified Faceting Section -->
 			<div class="section">
 				<h3 class="sectionTitle">
-					{{ t('openregister', 'Advanced Filters') }}
+					{{ t('openregister', 'Advanced filters') }}
 				</h3>
 
 				<!-- Stage 1: Facet Discovery -->
@@ -173,7 +178,7 @@
 							<NcLoadingIcon v-if="facetsLoading" :size="20" />
 							<FilterIcon v-else :size="20" />
 						</template>
-						{{ t('openregister', 'Load Advanced Filters') }}
+						{{ t('openregister', 'Load advanced filters') }}
 					</NcButton>
 					<p class="facets-description">
 						{{
@@ -198,7 +203,7 @@
 				<!-- Available Facets (Stage 1 Complete) -->
 				<div v-else-if="facetableFields" class="available-facets-container">
 					<h4 class="available-facets-title">
-						{{ t('openregister', 'Available Filters') }}
+						{{ t('openregister', 'Available filters') }}
 					</h4>
 
 					<!-- Metadata and Object Field Facets -->
@@ -260,7 +265,7 @@
 					v-else-if="facetData && Object.keys(facetData).length > 0"
 					class="active-facets-container">
 					<h4 class="active-facets-title">
-						{{ t('openregister', 'Active Filters') }}
+						{{ t('openregister', 'Active filters') }}
 					</h4>
 
 					<!-- Metadata facets (@self) -->
@@ -304,7 +309,7 @@
 					<!-- Reset Facets Button -->
 					<div class="facets-reset-container">
 						<NcButton variant="secondary" @click="resetFacets">
-							{{ t('openregister', 'Reset Filters') }}
+							{{ t('openregister', 'Reset filters') }}
 						</NcButton>
 					</div>
 				</div>
@@ -322,7 +327,7 @@
 				</template>
 
 				<div class="viewsSection">
-					<h3>{{ t('openregister', 'Saved Views') }}</h3>
+					<h3>{{ t('openregister', 'Saved views') }}</h3>
 					<p class="viewsDescription">
 						{{
 							t(
@@ -337,7 +342,7 @@
 						<NcTextField
 							v-model="viewSearchQuery"
 							:placeholder="t('openregister', 'Search views...')"
-							:label="t('openregister', 'Search Views')">
+							:label="t('openregister', 'Search views')">
 							<template #icon>
 								<Magnify :size="20" />
 							</template>
@@ -373,7 +378,7 @@
 								<div class="viewRowTitle">
 									<strong>{{
 										view.name
-										|| t('openregister', 'Untitled View')
+										|| t('openregister', 'Untitled view')
 									}}</strong>
 									<span
 										v-if="view.isDefault"
@@ -483,7 +488,7 @@
 </template>
 
 <script>
-import { CnIndexSidebar } from '@conduction/nextcloud-vue'
+import { CnIndexSidebar, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -509,6 +514,7 @@ import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline
 import SelectOption from '../../components/shared/SelectOption.vue'
 import DeleteView from '../../modals/view/DeleteView.vue'
 import EditView from '../../modals/view/EditView.vue'
+import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
 import { freshState } from '../../services/initialState.js'
 import {
 	navigationStore,
@@ -517,6 +523,7 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
+import { inheritedProperties } from '../../views/search/inheritedProperties.js'
 import { scopeListLoader } from '../scopeListLoader.js'
 import { rememberedSearchColumns, rememberSearchColumns } from './searchColumnMemory.js'
 
@@ -549,6 +556,8 @@ const INITIAL_STATE = {
 	viewDescription: '',
 	viewIsPublic: false,
 	viewIsDefault: false,
+	viewPresentation: { viewType: 'table' }, // How the new view shows its objects
+	viewPresentationErrors: {}, // A save refusal, under the picker field it names
 	activeViewName: '', // Editable name for the active view
 	// Edit view dialog
 	showEditDialog: false,
@@ -602,10 +611,108 @@ function facetEntries(fields, keys, label) {
 	})
 }
 
+/**
+ * The register picker of the sidebar's scope pickers.
+ *
+ * @param {object} sidebar The sidebar
+ * @return {object} The picker
+ */
+function registerPicker(sidebar) {
+	return {
+		id: 'registerSelect',
+		label: t('openregister', 'Registers'),
+		bag: sidebar.registerOptions,
+		value: sidebar.selectedRegisters,
+		loading: sidebar.registerLoading,
+		disabled: sidebar.registerLoading,
+		placeholder: t('openregister', 'Select one or more registers'),
+		change: sidebar.handleRegisterChange,
+		hint: t('openregister', 'register(s) selected'),
+	}
+}
+
+/**
+ * The schema picker of the sidebar's scope pickers; disabled until a
+ * register is picked.
+ *
+ * @param {object} sidebar The sidebar
+ * @return {object} The picker
+ */
+function schemaPicker(sidebar) {
+	return {
+		id: 'schemaSelect',
+		label: t('openregister', 'Schemas'),
+		bag: sidebar.schemaOptions,
+		value: sidebar.selectedSchemas,
+		loading: sidebar.schemaLoading,
+		disabled: sidebar.selectedRegisters.length === 0 || sidebar.schemaLoading,
+		placeholder: t('openregister', 'Select one or more schemas'),
+		change: sidebar.handleSchemaChange,
+		hint: t('openregister', 'schema(s) selected'),
+	}
+}
+
+/**
+ * The metadata (`@self`) facet category.
+ *
+ * @param {object} facetableFields The facetable fields by category
+ * @return {object} The category
+ */
+function metadataFacetCategory(facetableFields) {
+	return {
+		key: '@self',
+		title: t('openregister', 'Metadata filters'),
+		entries: facetEntries(
+			facetableFields['@self'],
+			(fieldName) => [
+				`@self.${fieldName}`,
+				`facet-@self-${fieldName}`,
+			],
+			(field, fieldName) => field.description || fieldName,
+		),
+	}
+}
+
+/**
+ * The content (object field) facet category.
+ *
+ * @param {object} facetableFields The facetable fields by category
+ * @return {object} The category
+ */
+function contentFacetCategory(facetableFields) {
+	return {
+		key: 'object_fields',
+		title: t('openregister', 'Content filters'),
+		entries: facetEntries(
+			facetableFields.object_fields,
+			(fieldName) => [fieldName, `facet-${fieldName}`],
+			(field, fieldName) =>
+				field.title || field.description || fieldName,
+		),
+	}
+}
+
+/**
+ * How one facet is asked for: by the field's first facet type, terms by
+ * default, and a date histogram bucketed by month.
+ *
+ * @param {object|undefined} fieldInfo The facetable field
+ * @return {{type: string, interval?: string}} The facet request
+ */
+function facetRequest(fieldInfo) {
+	const facetType = fieldInfo?.facet_types?.[0] || 'terms'
+	const request = { type: facetType }
+	if (facetType === 'date_histogram') {
+		request.interval = 'month'
+	}
+	return request
+}
+
 export default {
 	name: 'SearchSideBar',
 	components: {
 		CnIndexSidebar,
+		CnViewPresentationPicker,
 		NcAppSidebarTab,
 		NcSelect,
 		NcNoteCard,
@@ -651,7 +758,7 @@ export default {
 		 * Whether the signed-in user owns the active view; only the owner may
 		 * share it by link.
 		 *
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {boolean}
 		 */
 		ownsActiveView() {
@@ -668,30 +775,7 @@ export default {
 		 * @return {Array<object>} The pickers, registers first
 		 */
 		scopePickers() {
-			return [
-				{
-					id: 'registerSelect',
-					label: t('openregister', 'Registers'),
-					bag: this.registerOptions,
-					value: this.selectedRegisters,
-					loading: this.registerLoading,
-					disabled: this.registerLoading,
-					placeholder: t('openregister', 'Select one or more registers'),
-					change: this.handleRegisterChange,
-					hint: t('openregister', 'register(s) selected'),
-				},
-				{
-					id: 'schemaSelect',
-					label: t('openregister', 'Schemas'),
-					bag: this.schemaOptions,
-					value: this.selectedSchemas,
-					loading: this.schemaLoading,
-					disabled: this.selectedRegisters.length === 0 || this.schemaLoading,
-					placeholder: t('openregister', 'Select one or more schemas'),
-					change: this.handleSchemaChange,
-					hint: t('openregister', 'schema(s) selected'),
-				},
-			]
+			return [registerPicker(this), schemaPicker(this)]
 		},
 
 		/**
@@ -703,28 +787,8 @@ export default {
 		 */
 		facetCategories() {
 			return [
-				{
-					key: '@self',
-					title: t('openregister', 'Metadata Filters'),
-					entries: facetEntries(
-						this.facetableFields['@self'],
-						(fieldName) => [
-							`@self.${fieldName}`,
-							`facet-@self-${fieldName}`,
-						],
-						(field, fieldName) => field.description || fieldName,
-					),
-				},
-				{
-					key: 'object_fields',
-					title: t('openregister', 'Content Filters'),
-					entries: facetEntries(
-						this.facetableFields.object_fields,
-						(fieldName) => [fieldName, `facet-${fieldName}`],
-						(field, fieldName) =>
-							field.title || field.description || fieldName,
-					),
-				},
+				metadataFacetCategory(this.facetableFields),
+				contentFacetCategory(this.facetableFields),
 			]
 		},
 
@@ -735,7 +799,7 @@ export default {
 		 * @return {string} Current search string
 		 */
 		searchValueForSidebar() {
-			return objectStore.searchParams.search || ''
+			return objectStore.searchParams._search || ''
 		},
 
 		/**
@@ -1006,19 +1070,19 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
-			console.error('Error loading views:', error)
-		})
+		// Load views; the default view can only be found once they are in
+		viewsStore
+			.fetchViews()
+			.then(() => this.applyDefaultView())
+			.catch((error) => {
+				console.error('Error loading views:', error)
+			})
 
 		// Only load lists if they're empty
 		this.loadScopeLists()
 
-		// Load default view if available
-		const defaultView = viewsStore.getDefaultView
-		if (defaultView) {
-			this.applyViewConfiguration(defaultView)
-		}
+		// Views already loaded (an earlier visit): apply the default now
+		this.applyDefaultView()
 
 		// Initialize from query params after lists potentially load
 		this.applyQueryParamsFromRoute()
@@ -1034,7 +1098,7 @@ export default {
 		 */
 		onSearchInput(value) {
 			const search = value || ''
-			objectStore.updateSearchParams({ search })
+			objectStore.updateSearchParams({ _search: search })
 			this.searchTerms = search
 				? search.trim().split(/\s+/).filter(Boolean)
 				: []
@@ -1063,7 +1127,7 @@ export default {
 		 * CnIndexSidebar @columns-change: persist visible columns.
 		 *
 		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
-		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @param {Array<string>} columns
 		 */
 		onColumnsChange(columns) {
@@ -1300,7 +1364,8 @@ export default {
 			objectStore.setSearchParams({
 				register: registerId,
 				schema: schemaId,
-				search,
+				// Underscored: the objects API reads a bare `search` as a filter on a property of that name.
+				_search: search,
 				filters,
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
@@ -1425,21 +1490,7 @@ export default {
 		 * @return {object} Merged properties object
 		 */
 		resolveInheritedProperties(schema) {
-			const allOf = schema?.allOf || []
-			const inherited = {}
-			for (const ref of allOf) {
-				const schemaId = typeof ref === 'object' ? ref.id : ref
-				const parentSchema = schemaStore.schemaList.find(
-					(s) =>
-						s.id === schemaId
-						|| s.uuid === schemaId
-						|| String(s.id) === String(schemaId),
-				)
-				if (parentSchema?.properties) {
-					Object.assign(inherited, parentSchema.properties)
-				}
-			}
-			return { ...inherited, ...(schema?.properties || {}) }
+			return { ...inheritedProperties(schema), ...(schema?.properties || {}) }
 		},
 
 		/**
@@ -1514,23 +1565,14 @@ export default {
 					const field = fieldName.replace('@self.', '')
 					if (!config['@self']) config['@self'] = {}
 
-					const fieldInfo = this.facetableFields?.['@self']?.[field]
-					const facetType = fieldInfo?.facet_types?.[0] || 'terms'
-
-					config['@self'][field] = { type: facetType }
-					if (facetType === 'date_histogram') {
-						config['@self'][field].interval = 'month'
-					}
+					config['@self'][field] = facetRequest(
+						this.facetableFields?.['@self']?.[field],
+					)
 				} else {
 					// Object field facet
-					const fieldInfo =
-						this.facetableFields?.object_fields?.[fieldName]
-					const facetType = fieldInfo?.facet_types?.[0] || 'terms'
-
-					config[fieldName] = { type: facetType }
-					if (facetType === 'date_histogram') {
-						config[fieldName].interval = 'month'
-					}
+					config[fieldName] = facetRequest(
+						this.facetableFields?.object_fields?.[fieldName],
+					)
 				}
 			})
 
@@ -1724,6 +1766,22 @@ export default {
 		},
 
 		/**
+		 * Apply the default view once per mount, as soon as the view list holds
+		 * it, then let the route's own query win over it.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#the-default-view-is-applied-on-mount
+		 * @return {void}
+		 */
+		applyDefaultView() {
+			if (this.defaultViewApplied) return
+			const defaultView = viewsStore.getDefaultView
+			if (!defaultView) return
+			this.defaultViewApplied = true
+			this.applyViewConfiguration(defaultView)
+			this.applyQueryParamsFromRoute()
+		},
+
+		/**
 		 * Apply a saved view's stored query config to the live search state and re-run search.
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md
@@ -1805,6 +1863,7 @@ export default {
 					isPublic: this.viewIsPublic,
 					isDefault: this.viewIsDefault,
 					configuration: this.viewConfiguration(),
+					presentation: this.viewPresentation,
 				}
 
 				const newView = await viewsStore.createView(viewData)
@@ -1822,6 +1881,7 @@ export default {
 				this.viewDescription = ''
 				this.viewIsPublic = false
 				this.viewIsDefault = false
+				this.resetViewPresentation()
 				this.showSaveForm = false
 
 				// Show success message
@@ -1830,6 +1890,8 @@ export default {
 				)
 			} catch (error) {
 				console.error('Error saving view:', error)
+				// A refused presentation stays in the form, under the field it names.
+				this.viewPresentationErrors = presentationErrorsFrom(saveFailureMessage(error))
 				OC.Notification.showTemporary(
 					this.t('openregister', 'Failed to save view: {error}', {
 						error: error.message,
@@ -1849,7 +1911,31 @@ export default {
 			this.viewName = ''
 			this.viewNameTouched = false
 			this.viewDescription = ''
+			this.resetViewPresentation()
 			this.showSaveForm = false
+		},
+
+		/**
+		 * Record the presentation chosen for the new view and clear a refusal shown on it.
+		 *
+		 * @param {object} presentation The presentation the picker emits.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
+		 */
+		onViewPresentationInput(presentation) {
+			this.viewPresentation = presentation
+			this.viewPresentationErrors = {}
+		},
+
+		/**
+		 * Put the save form's presentation back to a table, with no refusal.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
+		 */
+		resetViewPresentation() {
+			this.viewPresentation = { viewType: 'table' }
+			this.viewPresentationErrors = {}
 		},
 
 		/**
@@ -2025,7 +2111,7 @@ export default {
 				// Use PATCH to update only the favoredBy property
 				const response = await fetch(
 					generateUrl(
-						`/apps/openregister/api/views/${view.id || view.uuid}`,
+						`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
 					),
 					{
 						method: 'PATCH',
@@ -2144,7 +2230,7 @@ export default {
 				}
 			})
 			objectStore.updateSearchParams({
-				search:
+				_search:
 					this.searchTerms.length > 0 ? this.searchTerms.join(' ') : '',
 				filters: activeFilters,
 			})

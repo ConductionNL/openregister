@@ -28,6 +28,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -127,10 +128,10 @@ class AnonymousConfigurationRowsTest extends TestCase {
 	}//end configurationControllers()
 
 	/**
-	 * @dataProvider configurationControllers
 	 *
 	 * @param class-string<Controller> $class The controller that answered.
 	 */
+	#[DataProvider('configurationControllers')]
 	public function testTheMiddlewareRedactsAnAnonymousConfigurationAnswer(string $class): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);

@@ -46,6 +46,7 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -64,9 +65,7 @@ class MagicMapperFlaggedEncryptionTest extends TestCase {
 	private array $handedToBulk = [];
 
 	private function schema(bool $encrypted, ?string $slug = 'people'): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getLinkedTypes', 'hasEncryptedProperties'])->getMock();
-		$schema->method('getLinkedTypes')->willReturn([]);
-		$schema->method('hasEncryptedProperties')->willReturn($encrypted);
+		$schema = new Schema();
 		$schema->setId(5);
 		$schema->setSlug($slug);
 		$schema->setProperties(['bsn' => ['type' => 'string', 'x-openregister-encrypted' => $encrypted]]);

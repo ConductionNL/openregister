@@ -195,6 +195,19 @@ class GrantRuleFitTest extends TestCase {
 	}//end testPrincipalNamedByAUserEntryIsAUser()
 
 	/**
+	 * An `app:` prefixed principal is an app, not a group; a bare `app:` stays a group name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 */
+	public function testAppPrefixedPrincipalIsAnApp(): void {
+		$this->assertSame(['app', 'portaliq'], $this->fit->principalOf(principal: 'app:portaliq', entry: 'app:portaliq'));
+		$this->assertSame(['group', 'app:'], $this->fit->principalOf(principal: 'app:', entry: null));
+		$this->assertSame(['group', 'apps'], $this->fit->principalOf(principal: 'apps', entry: null));
+	}//end testAppPrefixedPrincipalIsAnApp()
+
+	/**
 	 * Pseudo principals keep their own type; anything else is a group.
 	 *
 	 * @return void

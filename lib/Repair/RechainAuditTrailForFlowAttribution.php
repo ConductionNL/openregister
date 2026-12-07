@@ -45,7 +45,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);
@@ -55,17 +55,19 @@ namespace OCA\OpenRegister\Repair;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\AuditCanonicalV1;
-use OCA\OpenRegister\Repair\Support\RepairPlatform;
 use OCA\OpenRegister\Service\AuditRechainInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IAppConfig;
+use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Pre-verifies the v1 chain and re-seals the audit trail under the v2 seed.
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	/**
@@ -98,12 +100,15 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param RepairPlatform        $platform Reads the audit rows to verify (db), stores the verdict and
-	 *                                        the done-marker (config) and records the verdict in the log.
-	 * @param AuditRechainInterface $hashes   Performs the re-seal.
+	 * @param IDBConnection         $db     Reads the audit rows to verify.
+	 * @param IAppConfig            $config Stores the verdict and the done-marker.
+	 * @param LoggerInterface       $logger Records the verdict in the log.
+	 * @param AuditRechainInterface $hashes Performs the re-seal.
 	 */
 	public function __construct(
-		private readonly RepairPlatform $platform,
+		private readonly IDBConnection $db,
+		private readonly IAppConfig $config,
+		private readonly LoggerInterface $logger,
 		private readonly AuditRechainInterface $hashes,
 	) {
 	}//end __construct()
@@ -113,7 +118,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return string The human-readable name.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function getName(): string {
 		return 'Verify and re-seal the OpenRegister audit chain for flow attribution (seed v1 → v2)';
@@ -126,10 +131,10 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function run(IOutput $output): void {
-		if ($this->platform->config->getValueString('openregister', self::DONE_KEY, '') !== '') {
+		if ($this->config->getValueString('openregister', self::DONE_KEY, '') !== '') {
 			$output->info('Audit chain already re-sealed under seed v2; nothing to do.');
 			return;
 		}
@@ -153,7 +158,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 
 		$result = $this->hashes->rechainAll();
 
-		$this->platform->config->setValueString('openregister', self::DONE_KEY, (new DateTime())->format('c'));
+		$this->config->setValueString('openregister', self::DONE_KEY, (new DateTime())->format('c'));
 
 		$output->info(
 			sprintf(
@@ -177,7 +182,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function reportVerdict(array $verdict, IOutput $output): void {
 		if ($verdict['valid'] === true) {
@@ -220,7 +225,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return array{valid: bool, entriesVerified: int, brokenAt: int|null, skippedNullHashes: int, purgedTombstones: int}
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function verifyUnderV1(): array {
 		$walk = new V1ChainVerificationRun();
@@ -244,10 +249,10 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return array<int, array<string, mixed>> The raw rows.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function auditWindow(int $afterId): array {
-		$qb = $this->platform->db->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_audit_trails')
 			->where($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
@@ -269,7 +274,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function walkWindow(array $rows, V1ChainVerificationRun $walk): void {
 		foreach ($rows as $row) {
@@ -293,7 +298,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 * entity as it WAS, and a substituted implementation would silently invalidate the
 	 * only check that can still tell an intact v1 chain from a tampered one.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function verifyRow(array $row, V1ChainVerificationRun $walk): bool {
 		$walk->afterId = (int)$row['id'];
@@ -325,7 +330,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return boolean True when the row was carried and needs no hash check.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function carriesLinkUnchecked(AuditTrail $entity, V1ChainVerificationRun $walk): bool {
 		$storedHash = $entity->getHash();
@@ -362,7 +367,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return AuditTrail The hydrated entity.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function hydrate(array $row): AuditTrail {
 		$mapped = [];
@@ -391,7 +396,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return boolean True when the verdict is durably stored.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function recordVerdict(array $verdict, IOutput $output): bool {
 		$payload = $this->verdictPayload(verdict: $verdict);
@@ -399,7 +404,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 			return false;
 		}
 
-		$this->platform->logger->warning(
+		$this->logger->warning(
 			message: '[RechainAuditTrailForFlowAttribution] Pre-re-chain audit chain verdict: ' . $payload,
 			context: ['file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister']
 		);
@@ -414,7 +419,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return string|false The JSON payload, or false when it cannot be encoded.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function verdictPayload(array $verdict): string|false {
 		return json_encode(
@@ -434,11 +439,11 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @return boolean True when the stored value reads back as the payload.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function storeVerdict(string $payload, IOutput $output): bool {
 		try {
-			$this->platform->config->setValueString('openregister', self::VERDICT_KEY, $payload);
+			$this->config->setValueString('openregister', self::VERDICT_KEY, $payload);
 		} catch (Throwable $e) {
 			$output->warning('Could not store the pre-verification verdict: ' . $e->getMessage());
 			return false;
@@ -446,6 +451,6 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 
 		// Read it back. "The setter did not throw" is not evidence the value is
 		// there, and this is the one fact the whole step exists to preserve.
-		return ($this->platform->config->getValueString('openregister', self::VERDICT_KEY, '') === $payload);
+		return ($this->config->getValueString('openregister', self::VERDICT_KEY, '') === $payload);
 	}//end storeVerdict()
 }//end class

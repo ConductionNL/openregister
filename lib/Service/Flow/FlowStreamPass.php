@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -126,7 +126,7 @@ final class FlowStreamPass {
 	 *
 	 * @return array<int, object> The candidate transitions, in declaration order.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function candidatesFor(string $streamId): array {
 		$place = $this->streams->placeOf(id: $streamId);
@@ -147,7 +147,7 @@ final class FlowStreamPass {
 	 *
 	 * @return array{status: string, log: array, context: array, items: array} The envelope.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function result(string $status): array {
 		return ['status' => $status, 'log' => $this->log, 'context' => $this->context, 'items' => $this->items];
@@ -161,7 +161,7 @@ final class FlowStreamPass {
 	 *
 	 * @return array The run result.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function finish(): array {
 		$enabled = $this->streams->workRemains(transitions: $this->workflow->getEnabledTransitions(subject: $this->subject));

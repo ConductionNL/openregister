@@ -25,7 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -94,14 +96,31 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 	}//end mapper()
 
 	private function register(bool $magic): Register {
-		$register = $this->getMockBuilder(Register::class)->onlyMethods(['isMagicMappingEnabledForSchema'])->getMock();
-		$register->setId(3);
-		$register->method('isMagicMappingEnabledForSchema')->willReturnCallback(
-			function (int $schemaId, ?string $schemaSlug) use ($magic): bool {
-				$this->log[] = 'magic? ' . $schemaId . ' ' . $schemaSlug . ' ' . var_export($magic, true);
-				return $magic;
+		$answer = function (int $schemaId, ?string $schemaSlug) use ($magic): bool {
+			$this->log[] = 'magic? ' . $schemaId . ' ' . $schemaSlug . ' ' . var_export($magic, true);
+			return $magic;
+		};
+		$register = new class($answer) extends Register {
+			/**
+			 * @param \Closure(int, ?string): bool $magicAnswer Records the question and answers it.
+			 */
+			public function __construct(private readonly \Closure $magicAnswer) {
+				parent::__construct();
 			}
-		);
+
+			/**
+			 * Records the question and answers it.
+			 *
+			 * @param int $schemaId What the override reads.
+			 * @param ?string $schemaSlug What the override reads.
+			 *
+			 * @return bool
+			 */
+			public function isMagicMappingEnabledForSchema(int $schemaId, ?string $schemaSlug = null): bool {
+				return ($this->magicAnswer)($schemaId, $schemaSlug);
+			}
+		};
+		$register->setId(3);
 		return $register;
 	}//end register()
 
@@ -114,7 +133,7 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 
 	public function testSearchOnAMissingTableWithoutMagicMappingFindsNothing(): void {
 		$mapper = $this->mapper(exists: false);
-		$result = $mapper->searchObjectsInRegisterSchemaTable(query: [], register: $this->register(magic: false), schema: $this->schema());
+		$result = $mapper->searchObjectsInRegisterSchemaTable(table: new RegisterSchema(register: $this->register(magic: false), schema: $this->schema()), query: []);
 
 		$this->assertSame([], $result);
 		$this->assertSame(
@@ -156,9 +175,8 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 	 * @param array       $log      The recorded calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider countCases
 	 */
+	#[DataProvider('countCases')]
 	public function testCountTable(bool $exists, bool $magic, ?string $expected, array $log): void {
 		$mapper = $this->mapper(exists: $exists);
 		$count  = new ReflectionMethod(MagicMapper::class, 'resolveCountTable');
@@ -175,9 +193,8 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 	 * @param array       $log      The recorded calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider countCases
 	 */
+	#[DataProvider('countCases')]
 	public function testEnsureTableWhenMagicEnabled(bool $exists, bool $magic, ?string $expected, array $log): void {
 		unset($expected);
 		$mapper = $this->mapper(exists: $exists);

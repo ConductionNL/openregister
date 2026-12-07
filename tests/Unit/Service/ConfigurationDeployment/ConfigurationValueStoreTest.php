@@ -17,12 +17,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -64,7 +64,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		// assertion below would fail.
 		$appConfig->method('getValueString')->willReturn('{"enabled":true}');
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$snapshot = $store->read(ConfigurationLayer::INSTANCE, null, 'rbac');
 
 		$this->assertSame(['enabled' => true], $snapshot->value);
@@ -82,7 +82,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('hasKey')->willReturn(false);
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$snapshot = $store->read(ConfigurationLayer::INSTANCE, null, 'rbac');
 
 		$this->assertFalse($snapshot->present);
@@ -98,7 +98,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('getValueString');
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$snapshot = $store->read(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail');
 
 		$this->assertSame(['relay' => 'smtp'], $snapshot->value);
@@ -112,8 +112,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 
 		$store = new ConfigurationValueStore(
 			$mapper,
-			$this->createMock(IAppConfig::class),
-			'openregister'
+			$this->createMock(IAppConfig::class)
 		);
 		$snapshot = $store->read(ConfigurationLayer::SUBJECT, 'zaak', 'permission.matrix');
 
@@ -131,7 +130,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('hasKey')->willReturn(false);
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 
 		$below = $store->read(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail');
 		$this->assertSame(
@@ -157,7 +156,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('setValueString');
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$undo = $store->write(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'zaken', 'integration.mail'), new ConfigurationWrite(['relay' => 'new'], 'dep-2', 'bob'));
 
 		$this->assertSame(['value' => ['relay' => 'new']], $row->getConfigValue());
@@ -179,7 +178,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 			}
 		);
 
-		$store = new ConfigurationValueStore($mapper, $this->createMock(IAppConfig::class), 'openregister');
+		$store = new ConfigurationValueStore($mapper, $this->createMock(IAppConfig::class));
 		$store->write(new ConfigurationAddress(ConfigurationLayer::SUBJECT, 'zaak', 'permission.matrix'), new ConfigurationWrite(['read' => ['*']], null, 'bob'));
 
 		$this->assertSame(
@@ -211,7 +210,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 			->method('setValueString')
 			->with('openregister', 'rbac', '{"enabled":false}');
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$undo = $store->write(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), new ConfigurationWrite(['enabled' => false], 'dep-8', 'admin'));
 
 		$this->assertSame(ConfigurationLayer::INSTANCE, $undo['layer']);
@@ -231,8 +230,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 
 		$store = new ConfigurationValueStore(
 			$this->createMock(ConfigurationValueMapper::class),
-			$appConfig,
-			'openregister'
+			$appConfig
 		);
 
 		$restored = $store->restore(
@@ -260,12 +258,56 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('{"enabled":true}');
 		$appConfig->expects($this->once())->method('deleteKey')->with('openregister', 'archival');
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$undo = $store->remove(ConfigurationLayer::INSTANCE, null, 'archival');
 
 		$this->assertTrue($undo['present']);
 		$this->assertSame('{"enabled":true}', $undo['raw']);
 	}//end testRemovingAnInstanceKeyDeletesItFromAppConfig()
+
+	public function testRemovingBelowTheInstanceRemovesOnlyTheRow(): void {
+		$row = $this->row(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail', ['host' => 'smtp.example'], 'dep-2');
+
+		$mapper = $this->createMock(ConfigurationValueMapper::class);
+		$mapper->expects($this->once())
+			->method('findAtAddress')
+			->with(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')
+			->willReturn($row);
+		$mapper->expects($this->once())->method('remove')->with($row);
+
+		// A layer below the instance has no app config side: nothing is read or deleted there.
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->never())->method('hasKey');
+		$appConfig->expects($this->never())->method('deleteKey');
+
+		$store = new ConfigurationValueStore($mapper, $appConfig);
+		$undo = $store->removeAt(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail'));
+
+		$this->assertSame(
+			['layer' => ConfigurationLayer::REGISTER, 'key' => 'integration.mail', 'present' => false, 'raw' => ''],
+			$undo
+		);
+	}//end testRemovingBelowTheInstanceRemovesOnlyTheRow()
+
+	public function testRemovingAnInstanceKeyWithoutARowStillDeletesItFromAppConfig(): void {
+		$mapper = $this->createMock(ConfigurationValueMapper::class);
+		$mapper->method('findAtAddress')->willReturn(null);
+		$mapper->expects($this->never())->method('remove');
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('hasKey')->with('openregister', 'archival')->willReturn(false);
+		$appConfig->expects($this->never())->method('getValueString');
+		$appConfig->expects($this->once())->method('deleteKey')->with('openregister', 'archival');
+
+		$store = new ConfigurationValueStore($mapper, $appConfig);
+		$undo = $store->removeAt(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'archival'));
+
+		// Undo says the key was absent, so restore deletes it again instead of writing a value.
+		$this->assertSame(
+			['layer' => ConfigurationLayer::INSTANCE, 'key' => 'archival', 'present' => false, 'raw' => ''],
+			$undo
+		);
+	}//end testRemovingAnInstanceKeyWithoutARowStillDeletesItFromAppConfig()
 
 	public function testABooleanIsStoredTheWayTheSettingsReadersReadIt(): void {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
@@ -280,7 +322,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 			->method('setValueString')
 			->with('openregister', 'flow_kill_switch', '1');
 
-		$store = new ConfigurationValueStore($mapper, $appConfig, 'openregister');
+		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$store->write(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'flow_kill_switch'), new ConfigurationWrite(true, 'dep-9', 'admin'));
 	}//end testABooleanIsStoredTheWayTheSettingsReadersReadIt()
 }//end class

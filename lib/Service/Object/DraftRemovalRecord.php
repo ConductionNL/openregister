@@ -10,7 +10,8 @@
  * entry is built from the object's identifiers alone, and no property value
  * is read.
  *
- * It is written through AuditTrailMapper::createAuditTrailEntry(), the entry
+ * It is written through ObjectAuditRecorderInterface, the Core port behind the audit
+ * trail's recordObjectEvent(), the entry
  * point every recorded moment that is not a plain change uses, so it is
  * hash-chained and shows where other audit rows show.
  *
@@ -28,25 +29,23 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Writes the entry, and knows which job is removing drafts right now.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 class DraftRemovalRecord {
 
@@ -78,11 +77,11 @@ class DraftRemovalRecord {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrail Writes the hash-chained entry.
+	 * @param ObjectAuditRecorderInterface $auditTrail Writes the hash-chained entry.
 	 * @param LoggerInterface  $logger     Keeps the facts when the entry cannot be written.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -98,7 +97,7 @@ class DraftRemovalRecord {
 	 *
 	 * @template T
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public static function asJob(string $job, callable $operation): mixed {
 		$previous = self::$actingJob;
@@ -122,7 +121,7 @@ class DraftRemovalRecord {
 	 *
 	 * @return bool True when the entry was written.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public function write(RemovedDraft $removed): bool {
 		$draft = $removed->draft;
@@ -136,13 +135,8 @@ class DraftRemovalRecord {
 		}
 
 		try {
-			$this->auditTrail->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $draft,
-					action: self::ACTION,
-					context: $facts,
-					options: new ObjectAuditEventOptions(actor: new NamedActor(id: $actorId, name: $actorName))
-				)
+			$this->auditTrail->writeObjectEvent(
+				entry: new ObjectAuditEntry(object: $draft, action: self::ACTION, context: $facts, actorId: $actorId, actorName: $actorName)
 			);
 
 			return true;

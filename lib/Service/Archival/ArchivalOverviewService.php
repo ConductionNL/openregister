@@ -22,18 +22,18 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\RetentionService;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCP\IL10N;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -61,7 +61,7 @@ class ArchivalOverviewService {
 	 * @param RetentionService                $retention       Scans the records that carry retention.
 	 * @param TransferRecordService           $transfers       Reads the e-Depot transfer lists.
 	 * @param SelectielijstImportService      $selectielijst   Reads the stored selection lists.
-	 * @param ArchivalSettingsReaderInterface $settingsHandler Reads the archival settings.
+	 * @param ArchivalSettingsInterface       $settingsHandler Reads the archival settings.
 	 * @param DestructionListCreator          $creator         Creates a list for the objects named.
 	 * @param IUserManager                    $userManager     Resolves display names.
 	 * @param IL10N                           $l10n            Translates the status labels.
@@ -75,7 +75,7 @@ class ArchivalOverviewService {
 		private readonly RetentionService $retention,
 		private readonly TransferRecordService $transfers,
 		private readonly SelectielijstImportService $selectielijst,
-		private readonly ArchivalSettingsReaderInterface $settingsHandler,
+		private readonly ArchivalSettingsInterface $settingsHandler,
 		private readonly DestructionListCreator $creator,
 		private readonly IUserManager $userManager,
 		private readonly IL10N $l10n,
@@ -88,7 +88,7 @@ class ArchivalOverviewService {
 	 *
 	 * @return array<string, mixed> The counts, the rows per tab and the two fact cards.
 	 *
-	 * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
 	 */
 	public function overview(): array {
 		$configured = $this->lists->isConfigured();
@@ -149,7 +149,7 @@ class ArchivalOverviewService {
 	 *
 	 * @throws \InvalidArgumentException When no destruction list register is configured.
 	 *
-	 * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-can-be-drawn-up-from-the-page-req-aov-003
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-can-be-drawn-up-from-the-page-req-aov-003
 	 */
 	public function drawUpList(): array {
 		$eligible = $this->retention->findEligibleForDestruction(

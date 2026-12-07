@@ -54,7 +54,7 @@ interface PropertyRbacHandlerInterface {
 	 *
 	 * @return bool True unless no row could ever show this property to the user
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function couldReadProperty(Schema $schema, string $property): bool;
 
@@ -147,6 +147,18 @@ interface PropertyRbacHandlerInterface {
 	 *       property update rules; skips unchanged values so PATCH may resubmit protected fields)
 	 */
 	public function getUnauthorizedProperties(PropertyWriteCheck $write): array;
+
+	/**
+	 * The properties the current user may read but may not change, for one object.
+	 *
+	 * @param Schema               $schema The object's schema.
+	 * @param array<string, mixed> $object The object data, for a rule's `match` condition.
+	 *
+	 * @return array<int, string> The read-only property names, in schema order.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 */
+	public function readOnlyProperties(Schema $schema, array $object = []): array;
 
 	/**
 	 * The lifecycle state's field rules for one object.

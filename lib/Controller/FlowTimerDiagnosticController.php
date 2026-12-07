@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -36,15 +36,15 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTimeImmutable;
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\FlowTimerDiagnosticControllerServices;
 use OCA\OpenRegister\Controller\Support\TermExplanationRequest;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
+use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\Timer\TermDiagnosticInterface;
 use OCA\OpenRegister\Service\Flow\Timer\TermQuery;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinitionsInterface;
-use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -55,7 +55,7 @@ use OCP\IUserSession;
 /**
  * The read-only term-engine diagnostic.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class FlowTimerDiagnosticController extends Controller {
 
@@ -97,7 +97,7 @@ class FlowTimerDiagnosticController extends Controller {
 		IRequest $request,
 		FlowTimerDiagnosticControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->userSession = $services->userSession;
 		$this->groupManager = $services->groupManager;
 		$this->diagnostic = $services->diagnostic;
@@ -120,9 +120,9 @@ class FlowTimerDiagnosticController extends Controller {
 	 *
 	 * @return JSONResponse The walk, or a refusal.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
-	#[AuthorizedAdminSetting(settings: OpenRegisterAdmin::class)]
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function explain(array $calendar = [], string $anchorAt = '', array $sla = [], array $ladder = []): JSONResponse {
 		return $this->explainAsAdmin(term: new TermExplanationRequest(calendar: $calendar, anchorAt: $anchorAt, sla: $sla, ladder: $ladder));
 	}//end explain()
@@ -134,7 +134,7 @@ class FlowTimerDiagnosticController extends Controller {
 	 *
 	 * @return JSONResponse The walk, or a refusal.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function explainAsAdmin(TermExplanationRequest $term): JSONResponse {
 		$refusal = $this->requireAdmin();
@@ -159,7 +159,7 @@ class FlowTimerDiagnosticController extends Controller {
 	 *
 	 * @throws FlowTimerValidationException When the anchor or the calendar cannot be read.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function termQuery(TermExplanationRequest $term): TermQuery {
 		$anchor = $this->readAnchor(anchorAt: $term->anchorAt);

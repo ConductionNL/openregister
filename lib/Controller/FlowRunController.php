@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowRunControllerServices;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -42,12 +42,16 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Exception\FlowSignalRefused;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
+use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignals;
+use OCA\OpenRegister\Service\Flow\FlowUnattributedInterface;
 use OCA\OpenRegister\Service\Flow\RunSignal;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
@@ -88,8 +92,14 @@ use Throwable;
  * filed away in a PR description nobody reads at the call site. Trimming that
  * explanation to duck the line counter is the same corrosive trade the other
  * three suppressions on this class already decline to make.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           Each public method is one route of
+ * the flow-run REST surface (list, show, retry, resume, signal, objects, ...); the
+ * rest are the small private guard helpers named above. Splitting the routes over
+ * several controllers would move the shared run guard into a second place.
  */
 class FlowRunController extends Controller {
+	use FlowLifecycleRefusalTrait;
+
 	/**
 	 * Reads runs.
 	 *
@@ -170,7 +180,7 @@ class FlowRunController extends Controller {
 		IRequest $request,
 		FlowRunControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->mapper = $services->runs->mapper;
 		$this->runner = $services->runs->runner;
 		$this->resolvers = $services->runs->resolvers;
@@ -795,7 +805,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -892,7 +902,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return FlowRun|null The run, or null when absent or not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	private function visibleRun(string $uuid): ?FlowRun {
 		if ($this->isAdmin() === true) {
@@ -928,7 +938,18 @@ class FlowRunController extends Controller {
 			return $run;
 		}
 
-		$new = $this->runner->retry($run);
+		try {
+			// Acts as the caller: a run-share recipient retrying the owner's run
+			// must not get a run with the owner's rights.
+			$new = $this->runner->retry(run: $run, retriedBy: $this->callerUid());
+		} catch (FlowLifecycleRefusedInterface $refused) {
+			// A retry queues a real (non-test) run, so a flow with no published
+			// version refuses it. Uncaught, that was an HTML 500 hiding the reason.
+			return $this->lifecycleRefusal(refusal: $refused);
+		} catch (FlowDeadEndInterface | FlowUnattributedInterface $refused) {
+			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_CONFLICT);
+		}
+
 		if ($new === null) {
 			// The source is not terminal — queued, running, or suspended. Retry
 			// is for finished runs; the others are already progressing.

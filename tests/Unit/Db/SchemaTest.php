@@ -493,7 +493,7 @@ class SchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testLinkRolesRoundTripAndNormalise(): void {
 		$this->schema->setConfiguration(
@@ -522,7 +522,7 @@ class SchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testNoLinkRolesIsAnEmptyVocabulary(): void {
 		$this->schema->setConfiguration(['allowFiles' => true]);
@@ -536,7 +536,7 @@ class SchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testInvalidLinkRolesAreDroppedWithoutLosingTheRest(): void {
 		foreach ([
@@ -569,6 +569,7 @@ class SchemaTest extends TestCase {
 	 * that throw is swallowed and the schema silently lost its ENTIRE config
 	 * (including `x-openregister-mcp`, so no MCP tools derived). The per-key
 	 * isolation must drop only the offending key and keep valid siblings.
+	 * Within `linkedTypes` only the unknown id goes: the known ids stay.
 	 */
 	public function testSetConfigurationDropsInvalidValueKeepsRest(): void {
 		$this->schema->setConfiguration([
@@ -578,8 +579,8 @@ class SchemaTest extends TestCase {
 		]);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
-		// The offending key is dropped ...
-		$this->assertArrayNotHasKey('linkedTypes', $result);
+		// The unknown id is dropped, the known one kept ...
+		$this->assertSame(['mail'], $result['linkedTypes']);
 		// ... but valid siblings survive.
 		$this->assertSame('name', $result['objectNameField']);
 		$this->assertArrayHasKey('x-openregister-mcp', $result);

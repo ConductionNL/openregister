@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
  * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
  * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\File\DangerousExtensionLists
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
  * @uses   \OCA\OpenRegister\Service\SecurityService
  * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl

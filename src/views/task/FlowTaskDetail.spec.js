@@ -46,10 +46,20 @@ function mountPage(uuid = 'task-1') {
 			mocks: {
 				$route: { params: { uuid } },
 				t: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text),
+				n: (app, one, many, count, vars) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) => vars[k]),
 			},
 			stubs: { RouterLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
 		},
 	})
+}
+
+/**
+ * The task reads the page made, leaving out the audit reads.
+ *
+ * @return {Array<string>} The task URLs read.
+ */
+function taskReads() {
+	return axios.get.mock.calls.map((call) => call[0]).filter((url) => !url.endsWith('/audit'))
 }
 
 /**
@@ -74,7 +84,7 @@ describe('FlowTaskDetail read', () => {
 	it('reads the task and renders its facts', async () => {
 		const wrapper = await pageWith(TASK)
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/task-1')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1')
 		expect(wrapper.find('[data-testid="task-title"]').text()).toBe('Review the request')
 		expect(wrapper.text()).toContain('Check the attachments')
 		const cells = wrapper.findAll('td').map((td) => td.text())
@@ -113,7 +123,37 @@ describe('FlowTaskDetail read', () => {
 		wrapper.vm.$options.watch['$route.params.uuid'].call(wrapper.vm)
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(taskReads()).toHaveLength(2)
+	})
+
+	it('lists the audit trail under the details, naming who a step was on behalf of', async () => {
+		axios.get.mockImplementation((url) => Promise.resolve(url.endsWith('/audit')
+			? { data: { results: [
+				{ id: 1, action: 'create', actor: 'admin', onBehalfOf: null, reason: null, created: '2026-12-05T12:00:00Z' },
+				{ id: 2, action: 'substitute', actor: 'absence:2', onBehalfOf: 'j.devries', reason: "'j.devries' is absent; 'p.bakker' stands in.", created: '2026-12-05T12:00:01Z' },
+			] } }
+			: { data: TASK }))
+		const wrapper = mountPage()
+		await flushPromises()
+
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/audit')
+		const row = wrapper.find('[data-testid="task-audit"] tr[data-action="substitute"]')
+		expect(row.exists()).toBe(true)
+		expect(row.text()).toContain('absence:2 (j.devries)')
+		expect(row.text()).toContain("'p.bakker' stands in.")
+	})
+
+	it('keeps the task on screen and hides the audit when the audit cannot be read', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+		axios.get.mockImplementation((url) => (url.endsWith('/audit')
+			? Promise.reject(new Error('nope'))
+			: Promise.resolve({ data: TASK })))
+		const wrapper = mountPage()
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="task-title"]').text()).toBe('Review the request')
+		expect(wrapper.find('[data-testid="task-audit"]').exists()).toBe(false)
+		warn.mockRestore()
 	})
 })
 
@@ -174,8 +214,8 @@ describe('FlowTaskDetail verbs', () => {
 		await wrapper.find('[data-testid="task-claim"]').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/task-2/claim', {})
-		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-2/claim', {})
+		expect(taskReads()).toHaveLength(2)
 	})
 
 	it('offers one complete button per declared outcome to the assignee', async () => {
@@ -188,7 +228,7 @@ describe('FlowTaskDetail verbs', () => {
 		await buttons[0].trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/task-1/complete', { outcome: 'approve' })
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'approve' })
 	})
 
 	it('falls back to the default outcome', async () => {

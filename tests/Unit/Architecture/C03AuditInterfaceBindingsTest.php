@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
@@ -35,7 +35,9 @@ use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Gdpr\Export\SubjectExportService;
 use OCA\OpenRegister\Service\Gdpr\Export\SubjectExportServiceInterface;
 use OCA\OpenRegister\Service\History\StateHistoryProjector;
@@ -69,17 +71,17 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		PartyIndicatorGuard::class => [PartyIndicatorGuardInterface::class, ContractBindings::class],
-		ProcessingLogMapper::class => [ProcessingLogMapperInterface::class, DbRegistrar::class],
-		ProcessingPurposeMapper::class => [ProcessingPurposeMapperInterface::class, DbRegistrar::class],
-		PurposeGuard::class => [PurposeGuardInterface::class, ContractBindings::class],
-		PurposeRegistry::class => [PurposeRegistryInterface::class, ContractBindings::class],
-		SearchTrailMapper::class => [SearchTrailMapperInterface::class, DbRegistrar::class],
-		StateHistoryProjector::class => [StateHistoryProjectorInterface::class, ContractBindings::class],
-		SubjectExportService::class => [SubjectExportServiceInterface::class, ContractBindings::class],
-		UniqueHintWarnings::class => [UniqueHintWarningsInterface::class, ContractBindings::class],
-		VerwerkingsactiviteitMapper::class => [VerwerkingsactiviteitMapperInterface::class, DbRegistrar::class],
-		ViewerReachResolver::class => [ViewerReachResolverInterface::class, ContractBindings::class],
+		PartyIndicatorGuard::class => [PartyIndicatorGuardInterface::class, ProcessesServiceBindings::class],
+		ProcessingLogMapper::class => [ProcessingLogMapperInterface::class, ComplianceMapperRegistrar::class],
+		ProcessingPurposeMapper::class => [ProcessingPurposeMapperInterface::class, ComplianceMapperRegistrar::class],
+		PurposeGuard::class => [PurposeGuardInterface::class, ComplianceServiceBindings::class],
+		PurposeRegistry::class => [PurposeRegistryInterface::class, ComplianceServiceBindings::class],
+		SearchTrailMapper::class => [SearchTrailMapperInterface::class, ComplianceMapperRegistrar::class],
+		StateHistoryProjector::class => [StateHistoryProjectorInterface::class, CoreServiceBindings::class],
+		SubjectExportService::class => [SubjectExportServiceInterface::class, ComplianceServiceBindings::class],
+		UniqueHintWarnings::class => [UniqueHintWarningsInterface::class, CoreServiceBindings::class],
+		VerwerkingsactiviteitMapper::class => [VerwerkingsactiviteitMapperInterface::class, ComplianceMapperRegistrar::class],
+		ViewerReachResolver::class => [ViewerReachResolverInterface::class, CoreServiceBindings::class],
 	];
 
 	/**
@@ -123,9 +125,9 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -139,8 +141,8 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -159,7 +161,7 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

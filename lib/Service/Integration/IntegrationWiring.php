@@ -20,8 +20,42 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface;
+use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
+use OCA\OpenRegister\Contract\EmailLinkReaderInterface;
+use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
+use OCA\OpenRegister\Contract\ToolInvocationRecorderInterface;
 use OCA\OpenRegister\Controller\IntegrationControllersRegistrar;
 use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ConnectionStatusReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CredentialSecretReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\OutboundMailLinkRecorderInterface;
+use OCA\OpenRegister\Listener\MailMessageLinksListener;
+use OCA\OpenRegister\Listener\SourceFetcherRegistrationListener;
+use OCA\OpenRegister\Listener\WebhookRequestInterceptionListener;
+use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar;
+use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder;
+use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
+use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Service\Connection\ConnectionReporter;
+use OCA\OpenRegister\Service\Credential\CredentialStore;
+use OCA\OpenRegister\Service\Credential\CredentialStoreResolver;
+use OCA\OpenRegister\Service\EmailLinkService;
+use OCA\OpenRegister\Notifications\Service\EmailService;
+use OCA\OpenRegister\Notifications\Service\EmailServiceInterface;
+use OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter;
+use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
+use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter;
+use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
+use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
+use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
+use OCA\OpenRegister\Service\Capability\ToolReachLevels;
+use OCA\OpenRegister\Service\Capability\ToolReachResolver;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\AuditTrailProvider;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\NotesProvider;
@@ -33,6 +67,7 @@ use OCA\OpenRegister\Service\Integration\Providers\ContactsProvider;
 use OCA\OpenRegister\Service\Integration\Providers\DeckProvider;
 use OCA\OpenRegister\Service\Integration\Providers\EmailProvider;
 use OCA\OpenRegister\Service\Integration\Providers\KvkLookupInterface;
+use OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider;
 use OCA\OpenRegister\Service\Integration\Providers\KvkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
@@ -40,9 +75,16 @@ use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
 use OCA\OpenRegister\Service\Integration\Providers\OpenProjectProvider;
 use OCA\OpenRegister\Service\Integration\Providers\PollsProvider;
+use OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery;
 use OCA\OpenRegister\Service\Integration\Providers\SharesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
+use OCA\OpenRegister\Service\ObjectRelationCleanupService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
+use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
+use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -65,18 +107,43 @@ final class IntegrationWiring {
 	 * Callers that only read the registry type against its read-side contracts;
 	 * registration (addProvider, withProviders, setLeafLoader) stays on
 	 * IntegrationRegistry. The lookup and dispatch controllers type against the
-	 * provider contracts.
+	 * provider contracts. The mail-sidebar link service is bound here because
+	 * linking Mail messages to objects is integration work. The CloudEvent
+	 * formatter and the webhook interception cache are bound here because
+	 * their only users are the webhook services, which are integration work.
+	 * The MCP tool reach levels are bound here because the tool grants and reach
+	 * of lib/Service/Capability are MCP agent work and count to Integrations.
+	 * The Core credential reader port resolves to the active credential store
+	 * leaf, so Core's DBAL connection factory reads secrets without naming it.
 	 *
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		\OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface::class => PromotionIntegrationRows::class,
+		AccountConsumerInterface::class => AccountConsumerLookup::class,
+		AppDeepLinksInterface::class => DeepLinkRegistryService::class,
+		CloudEventFormatterInterface::class => CloudEventFormatter::class,
+		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
+		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
+		CredentialSecretReaderInterface::class => CredentialStore::class,
+		EmailServiceInterface::class => EmailService::class,
+		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
 		IntegrationIdIndexInterface::class => IntegrationRegistry::class,
+		ExternalRegisterLookupInterface::class => ExternalRegisterLookup::class,
 		KvkLookupInterface::class => KvkProvider::class,
 		LeafRegistryInterface::class => LeafRegistry::class,
 		MessageDispatcherInterface::class => MessageDispatchProvider::class,
 		OpenCorporatesSearchInterface::class => OpenCorporatesProvider::class,
+		PageWidgetDeclarationInterface::class => IntegrationRegistry::class,
 		PageWidgetRegistryInterface::class => IntegrationRegistry::class,
+		ScheduledMessageDeliveryInterface::class => ScheduledMessageDelivery::class,
+		ObjectTimelineLinksInterface::class => ObjectRelationCleanupService::class,
+		ToolInvocationRecorderInterface::class => ToolInvocationRecorder::class,
+		ToolReachLevels::class => ToolReachResolver::class,
+		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
+		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
+		RequestMetricsInterface::class => RequestMetricsRecorder::class,
 	];
 
 	/**
@@ -98,6 +165,8 @@ final class IntegrationWiring {
 		// @spec openspec/specs/integration-registry/spec.md (canonical spec).
 		KvkProvider::class,
 		OpenCorporatesProvider::class,
+		// @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+		ExternalRegisterProvider::class,
 		// Leaves: NC-native, backend-shipped (wrap existing OR services).
 		// @spec openspec/specs/integration-calendar/spec.md (canonical spec).
 		CalendarProvider::class,
@@ -138,6 +207,16 @@ final class IntegrationWiring {
 	];
 
 	/**
+	 * The object-source providers of this component bootObjectSources() adds to the object source registry, in order.
+	 *
+	 * @var list<class-string>
+	 */
+	private const OBJECT_SOURCE_PROVIDERS = [
+		// An external register (BAG, BRK, WOZ, ...) through a configured OpenConnector source.
+		OpenConnectorHttpProvider::class,
+	];
+
+	/**
 	 * Register the IntegrationRegistry + ExternalIntegrationRouter
 	 * services used by the pluggable integration registry.
 	 *
@@ -159,7 +238,25 @@ final class IntegrationWiring {
 		self::registerValidators(context: $context);
 		self::registerLeafRegistry(context: $context);
 		self::registerBuiltinIntegrationProviders(context: $context);
+		self::registerSeams(context: $context);
 		IntegrationControllersRegistrar::register(context: $context);
+		$context->registerEventListener(ObjectWriteRequestEvent::class, WebhookRequestInterceptionListener::class);
+		// Harvest protocols. OpenRegister registers its own fetchers through the
+		// same event an app uses to add one (app-harvest-fetchers-and-flow-node).
+		$context->registerEventListener(RegisterSourceFetchersEvent::class, SourceFetcherRegistrationListener::class);
+		// A removed or disabled person's owned webhooks are disabled, kept for review.
+		$context->registerEventListener(
+			\OCP\User\Events\BeforeUserDeletedEvent::class,
+			\OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class
+		);
+		$context->registerEventListener(\OCP\User\Events\UserChangedEvent::class, \OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class);
+		// Inbound calendar changes refresh the link rows (calendar-leaf-inbound, REQ-CAL-INB-001).
+		CalendarLinkListenerRegistrar::register(context: $context);
+		// Mail removing, moving or storing a message repoints or removes its email links.
+		foreach (MailMessageLinksListener::EVENTS as $event) {
+			$context->registerEventListener($event, MailMessageLinksListener::class, MailMessageLinksListener::PRIORITY);
+		}
+
 		foreach (self::BINDINGS as $contract => $service) {
 			$context->registerServiceAlias($contract, $service);
 		}
@@ -265,13 +362,80 @@ final class IntegrationWiring {
 	}//end registerBuiltinIntegrationProviders()
 
 	/**
-	 * Resolve every BuiltinProviders/* class and register it with the
-	 * shared IntegrationRegistry.
+	 * Register the integration seams that need a factory: the published email-link read, the reply-thread resolve, the credential store and the
+	 * source-fetcher registry.
+	 *
+	 * Each is integration work, so this area binds it rather than Core's
+	 * ServiceRegistrar, which only names Core classes.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-credential-store-backend-resolution
+	 */
+	private static function registerSeams(IRegistrationContext $context): void {
+		// The published read of an object's linked emails, for consuming apps.
+		$context->registerService(
+			EmailLinkReaderInterface::class,
+			static function (ContainerInterface $c) {
+				return $c->get(EmailLinkService::class);
+			}
+		);
+
+		// The granted resolve of a reply's headers (ADR-099), for a mail intake.
+		$context->registerService(
+			ReplyThreadResolutionInterface::class,
+			static function (ContainerInterface $c) {
+				return $c->get(ReplyThreadService::class);
+			}
+		);
+
+		// Credential broker (credential-broker-service + credential-doriath-leaf):
+		// bind the CredentialStore abstraction through the CredentialStoreResolver
+		// (design D-A) — the Doriath application-vault leaf when the doriath app is
+		// eligible (enabled + service classes + application-scoped seam methods +
+		// OR self-registration), else the NC encrypted per-user vault leaf. The
+		// broker and controller keep depending only on the CredentialStore
+		// interface; this factory is the ONLY place the selection happens.
+		$context->registerService(
+			CredentialStore::class,
+			static function (ContainerInterface $c) {
+				return $c->get(CredentialStoreResolver::class)->resolve();
+			}
+		);
+
+		// The data-sync source-fetcher registry; every fetcher, the built-in
+		// REST/OpenRegister one included, arrives through
+		// RegisterSourceFetchersEvent on first use.
+		$context->registerService(SourceFetcherRegistry::class, self::buildSourceFetcherRegistry(...));
+	}//end registerSeams()
+
+	/**
+	 * Build the SourceFetcherRegistry service.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return SourceFetcherRegistry
+	 */
+	private static function buildSourceFetcherRegistry(ContainerInterface $container): SourceFetcherRegistry {
+		// Every fetcher, OpenRegister's own included, arrives through
+		// RegisterSourceFetchersEvent on first use.
+		return new SourceFetcherRegistry(
+			fetchers: [],
+			dispatcher: $container->get(\OCP\EventDispatcher\IEventDispatcher::class),
+			logger: $container->get(\Psr\Log\LoggerInterface::class)
+		);
+	}//end buildSourceFetcherRegistry()
+
+	/**
+	 * Install the loader that resolves every built-in provider and adds it
+	 * to the shared IntegrationRegistry on the registry's first read.
 	 *
 	 * Kept separate from the DI registration in register() because
-	 * addProvider() needs the registry instance — i.e. it has to run after
-	 * the container has fully bootstrapped. `boot()` is the canonical
-	 * post-registration hook for that.
+	 * addProvider() needs the registry instance. The providers are built
+	 * lazily because boot() runs on every Nextcloud request and most of
+	 * those never read the registry.
 	 *
 	 * @param mixed $server Server container (passed in from boot()).
 	 *
@@ -290,7 +454,11 @@ final class IntegrationWiring {
 			return;
 		}
 
-		self::addBuiltinProviders(server: $server, registry: $integrationRegistry);
+		$integrationRegistry->setBuiltinLoader(
+			static function () use ($server, $integrationRegistry): void {
+				self::addBuiltinProviders(server: $server, registry: $integrationRegistry);
+			}
+		);
 	}//end boot()
 
 	/**
@@ -336,6 +504,41 @@ final class IntegrationWiring {
 			}
 		}
 	}//end addBuiltinProviders()
+
+	/**
+	 * Add this component's object-source providers to the shared ObjectSourceRegistry.
+	 *
+	 * Runs in boot() after ObjectSourceRegistrar::boot(), so these providers follow
+	 * the built-in ones in the registry. Like that step it installs a loader that
+	 * runs on the registry's first read, so boot() builds no provider. Guarded:
+	 * without a registry nothing is added, and a provider that cannot be resolved
+	 * is logged and skipped.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 */
+	public static function bootObjectSources($server): void {
+		try {
+			$registry = $server->get(ObjectSourceRegistry::class);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		$registry->addLoader(
+			static function (ObjectSourceRegistry $registry) use ($server): void {
+				foreach (self::OBJECT_SOURCE_PROVIDERS as $providerClass) {
+					try {
+						$registry->addProvider($server->get($providerClass));
+					} catch (\Throwable $e) {
+						self::bootLogger(server: $server)?->warning('[ObjectSource] could not register ' . $providerClass . ': ' . $e->getMessage());
+					}
+				}
+			}
+		);
+	}//end bootObjectSources()
 
 	/**
 	 * Install the lazy leaf loader on the shared IntegrationRegistry.

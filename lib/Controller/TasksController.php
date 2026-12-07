@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\ObjectTask;
 use OCA\OpenRegister\Controller\Support\TasksControllerServices;
@@ -38,7 +37,9 @@ use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
+use OCA\OpenRegister\Exception\TaskListAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskValidationException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -128,7 +129,7 @@ class TasksController extends Controller {
 		IRequest $request,
 		TasksControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->inbox = $services->domain->inbox;
 		$this->userSession = $services->platform->userSession;
 		$this->temporal = $services->domain->temporal;
@@ -165,7 +166,7 @@ class TasksController extends Controller {
 	 * @no-admin-idor-exempt Session-scoped list: TaskInboxService::inbox() narrows visibility to the
 	 *   IUserSession UID inside the query; no request parameter names another user.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	public function allUserTasks(): JSONResponse {
 		$uid = $this->sessionUid();
@@ -289,7 +290,7 @@ class TasksController extends Controller {
 	 *
 	 * @throws TaskValidationException When a value is in no known vocabulary
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	private function requestedStates(): array {
 		$raw = ($this->request->getParam('state') ?? $this->request->getParam('status'));
@@ -522,10 +523,14 @@ class TasksController extends Controller {
 			return new JSONResponse(data: ['error' => 'Task summary is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$task = $this->taskService->createObjectTask(
-			ref: new ObjectRef(register: (int)$object->getRegister(), schema: (int)$object->getSchema(), id: (string)$object->getUuid()),
-			draft: new LinkedTaskDraft(objectTitle: $object->getName() ?? $object->getUuid(), data: $data)
-		);
+		try {
+			$task = $this->taskService->createObjectTask(
+				ref: new ObjectRef(register: (int)$object->getRegister(), schema: (int)$object->getSchema(), id: (string)$object->getUuid()),
+				draft: new LinkedTaskDraft(objectTitle: $object->getName() ?? $object->getUuid(), data: $data)
+			);
+		} catch (TaskListAccessDeniedException $refused) {
+			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
 
 		return new JSONResponse(data: $task, statusCode: Http::STATUS_CREATED);
 	}//end createFor()

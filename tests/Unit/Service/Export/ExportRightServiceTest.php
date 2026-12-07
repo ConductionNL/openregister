@@ -26,15 +26,17 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -71,7 +73,7 @@ final class ExportRightServiceTest extends TestCase {
 
 		$permissions = $this->createMock(PermissionHandler::class);
 		$permissions->method('resolveAuthorization')->willReturn($authorization);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (...$args) use ($holds): bool {
 				// PHPUnit invokes the callback with the declared parameters in
 				// order, so the verb is the second one whether the caller used
@@ -81,7 +83,7 @@ final class ExportRightServiceTest extends TestCase {
 
 				return (bool)($holds[$action] ?? false);
 			}
-		);
+		));
 
 		return new ExportRightService($permissions, $session, $groups, new NullLogger());
 	}//end service()
@@ -240,4 +242,50 @@ final class ExportRightServiceTest extends TestCase {
 		self::assertSame(403, $refusal->getStatusCode());
 		self::assertSame('read', $refusal->toResponseBody()['evaluated']);
 	}//end testAThrowingPermissionCheckRefusesAndAnUnresolvableBlockFallsBackToRead()
+	/**
+	 * A row grant ("managers contains me") is evaluated against the object the
+	 * export names, and the object's owner is passed with it. A schema-level ask
+	 * still names no object, so nothing widens for an export of every row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 */
+	public function testARowGrantIsEvaluatedAgainstTheNamedObject(): void {
+		$seen = [];
+		$permissions = $this->createMock(PermissionHandler::class);
+		$permissions->method('resolveAuthorization')->willReturn(
+			['read' => [['group' => 'authenticated', 'match' => ['managers' => ['$contains' => '$userId']]]]]
+		);
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
+			static function (...$args) use (&$seen): bool {
+				$seen[] = ['owner' => $args[3], 'object' => $args[5]];
+
+				// The handler decides a row grant only when it has the row.
+				return $args[5] !== null;
+			}
+		));
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('manager-1');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(false);
+
+		$service = new ExportRightService($permissions, $session, $groups, new NullLogger());
+
+		$project = new ObjectEntity();
+		$project->setUuid('11111111-1111-4111-8111-111111111111');
+		$project->setOwner('creator-1');
+		$project->setObject(['managers' => ['manager-1']]);
+
+		self::assertNull($service->refusalFor($this->schema(), $project));
+		self::assertSame($project, $seen[0]['object']);
+		self::assertSame('creator-1', $seen[0]['owner']);
+
+		$refusal = $service->refusalFor($this->schema());
+		self::assertNotNull($refusal);
+		self::assertSame('export-right-missing', $refusal->getRule());
+		self::assertNull($seen[1]['object']);
+		self::assertNull($seen[1]['owner']);
+	}//end testARowGrantIsEvaluatedAgainstTheNamedObject()
 }//end class

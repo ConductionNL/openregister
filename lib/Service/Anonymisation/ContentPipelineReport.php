@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
 /**
  * One entry per step: `on`, `off` (naming the setting that turned it off) or `always-on`.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 class ContentPipelineReport {
 	public const STATE_ON = 'on';
@@ -58,7 +58,7 @@ class ContentPipelineReport {
 	 *
 	 * @return list<array{step: string, label: string, state: string, setting: string|null, appliesTo: list<string>|null}>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function report(): array {
 		$entries = [];
@@ -87,7 +87,7 @@ class ContentPipelineReport {
 			return self::STATE_ALWAYS_ON;
 		}
 
-		if ($this->backend->getState()->entityRecognitionEnabled === true) {
+		if ($this->backend->getState()->recognitionEnabled === true) {
 			return self::STATE_ON;
 		}
 

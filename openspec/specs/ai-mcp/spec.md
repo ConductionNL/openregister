@@ -455,6 +455,12 @@ for an agent to page deliberately.
 - **THEN** the payload MUST be limited to the page size
 - **AND** the response MUST indicate more results exist (has-more / total count)
 
+#### Scenario: Derived reads carry the schema's virtual calculations
+- **GIVEN** a schema declaring `x-openregister-calculations` with `materialise: false` (for example a lead's `daysSinceActivity`)
+- **WHEN** an agent calls the derived `search` or `get` tool
+- **THEN** each returned object MUST carry those calculated values, as the REST read gives them with `_extend=calculations`
+- **AND** an agent MUST NOT need a separate aggregation tool to read a value the schema already declares
+
 ### Requirement: REQ-DERIVED-005 — Writes go through ObjectService with RBAC intact
 
 The derived `create` / `update` / `delete` tools MUST perform their writes
@@ -840,3 +846,40 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 - The facade does not set `setAgent()` on the underlying tool instances; see
   design.md's Non-Goals for the accepted trade-off this implies for
   `AbstractTool`-derived built-in tools' view-scoped filtering.
+
+### Requirement: A derived tool entry may declare its reach
+
+A verb entry of the `x-openregister-mcp` dialect MAY carry a `reach` key whose value MUST be one of `self`, `user`, `instance` or `external` (`ToolReachLevels::ORDER`). The schema save MUST refuse any other value with the error code `mcp-bad-reach`. The tool derived from that verb MUST carry the declared value on its descriptor under `reach`, the key `ToolReachResolver` reads, and a verb that declares no `reach` MUST NOT get one invented. `reach` is advisory and MUST NOT gate invocation.
+
+#### Scenario: a declared reach reaches the descriptor
+- **GIVEN** a schema whose `x-openregister-mcp` tools declare `get` with `reach: user` and `update` with `reach: instance`
+- **WHEN** the derived tools are listed
+- **THEN** the `get` descriptor carries `reach: user` and the `update` descriptor `reach: instance`
+- **AND** a `delete` verb that declares no reach carries no `reach` key
+
+#### Scenario: an unknown reach is refused
+- **WHEN** a schema is saved with a verb entry declaring `reach: everyone`
+- **THEN** the save is refused with `mcp-bad-reach`
+
+### Requirement: REQ-AGENT-001 — An invocation made for an agent names the agent
+
+An MCP caller acting for an agent MUST be able to name that agent through `OCA\OpenRegister\Contract\ActingAgentContextInterface::run(agentId, operation)`. Every audit row inserted while the frame is open MUST carry `resultSummary.agentId`, stamped before the insert so the hash chain seals it. The row's `user` MUST stay the signed-in user. Outside a frame no `agentId` is written. Frames nest (the innermost agent is current), close when the operation returns or throws, and an empty agent id MUST be refused.
+
+#### Scenario: a tool call inside a frame names the agent
+
+- **GIVEN** a caller runs `shillinq.receipt.book` inside `run('agent-7', ...)`
+- **WHEN** the invocation is audited
+- **THEN** the `mcp.book` row's `resultSummary` holds `agentId: agent-7`
+- **AND** its `user` is the signed-in user
+
+#### Scenario: a tool call outside a frame names no agent
+
+- **GIVEN** no acting-agent frame is open
+- **WHEN** a tool invocation is audited
+- **THEN** its `resultSummary` has no `agentId`
+
+#### Scenario: a failing call still closes the frame
+
+- **GIVEN** the operation inside `run()` throws
+- **WHEN** the exception passes through
+- **THEN** `current()` returns null afterwards

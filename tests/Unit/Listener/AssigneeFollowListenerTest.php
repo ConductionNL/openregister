@@ -35,6 +35,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\AssigneeFollowServices;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 
 /**
  * Who follows on assignment, and who does not.
@@ -85,7 +86,7 @@ class AssigneeFollowListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->watchers = $this->createMock(originalClassName: WatcherService::class);
+		$this->watchers = $this->createMock(WatcherService::class);
 
 	}//end setUp()
 
@@ -95,23 +96,24 @@ class AssigneeFollowListenerTest extends TestCase {
 	 * @return AssigneeFollowListener
 	 */
 	private function makeListener(): AssigneeFollowListener {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn($this->properties);
+		$schema = new Schema();
+		$schema->setProperties($this->properties);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(fn (string $uid): bool => in_array($uid, $this->users, true));
 
-		$permissions = $this->createMock(originalClassName: PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(fn (): bool => $this->mayRead);
+		$permissions = $this->createMock(PermissionHandler::class);
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(fn (): bool => $this->mayRead));
 
 		return new AssigneeFollowListener(
 			$schemaMapper,
 			new AssigneeFollowServices(new SemanticRoleHandler(), $users, $this->watchers),
 			$permissions,
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end makeListener()
@@ -218,6 +220,27 @@ class AssigneeFollowListenerTest extends TestCase {
 		$this->makeListener()->handle(new ObjectCreatedEvent($this->makeObject(assignee: 'jan')));
 
 	}//end testASchemaWithoutTheRoleIsSkipped()
+
+	/**
+	 * An object that names no schema or carries no uuid is not followed, and no
+	 * schema is read for it: there is nothing to follow.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaOrUuidIsNotFollowed(): void {
+		$this->watchers->expects($this->never())->method('followAssigned');
+
+		$schemaless = $this->makeObject(assignee: 'jan');
+		$schemaless->setSchema('');
+		$uuidless = $this->makeObject(assignee: 'jan');
+		$uuidless->setUuid('');
+
+		$this->makeListener()->handle(new ObjectCreatedEvent($schemaless));
+		$this->makeListener()->handle(new ObjectCreatedEvent($uuidless));
+
+		$this->addToAssertionCount(1);
+
+	}//end testAnObjectWithoutASchemaOrUuidIsNotFollowed()
 
 	/**
 	 * A failing follow never fails the save.

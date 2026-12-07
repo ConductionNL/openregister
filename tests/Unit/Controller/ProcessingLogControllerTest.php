@@ -33,8 +33,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ProcessingLogController;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
@@ -62,8 +63,11 @@ use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
  * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
  * @uses \OCA\OpenRegister\Db\ProcessingLogReadScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ProcessingLogControllerTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * @var IRequest&MockObject
@@ -107,6 +111,7 @@ class ProcessingLogControllerTest extends TestCase {
 		$this->logMapper = $this->createMock(ProcessingLogMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->organisationService = $this->createMock(OrganisationService::class);
 

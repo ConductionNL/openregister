@@ -104,4 +104,24 @@ module.exports = {
 	searchPlugin: noopPlugin('search'),
 	selectionPlugin: noopPlugin('selection'),
 	liveUpdatesPlugin,
+	// The dashboard widget registry is empty here: no library widget type resolves.
+	getWidgetTypeEntry: () => null,
+	loadLazyComponent: (component) => Promise.resolve(component || null),
+	// The field access editor renders nothing here; its own tests live in the library.
+	CnPropertyAccessEditor: { name: 'CnPropertyAccessEditor', props: ['modelValue', 'groups', 'required', 'schemaAuthorization', 'disabled'], render: () => require('vue').h('div') },
+	// The dialog shell hands everything to NcDialog, whatever stand-in the spec gives @nextcloud/vue,
+	// so a dialog's own markup reads as it did; the shell itself is tested in the library.
+	CnDialog: {
+		name: 'CnDialog',
+		inheritAttrs: false,
+		render() {
+			const { h } = require('vue')
+			const NcDialog = require('@nextcloud/vue').NcDialog
+			if (NcDialog) {
+				return h(NcDialog, this.$attrs, this.$slots)
+			}
+			// A spec whose @nextcloud/vue stand-in has no NcDialog: the title, the body and the footer.
+			return h('div', { class: 'cn-dialog-stub' }, [h('h2', this.$attrs.name), this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }

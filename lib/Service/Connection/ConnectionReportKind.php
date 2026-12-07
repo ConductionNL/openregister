@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
 
 declare(strict_types=1);
@@ -28,30 +28,31 @@ namespace OCA\OpenRegister\Service\Connection;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 
 /**
  * Options and run of the connection-health report kind.
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
 class ConnectionReportKind {
 
 	/**
 	 * The kind of an object export, the default.
 	 */
-	public const EXPORT = 'export';
+	public const EXPORT = ScheduledReport::KIND_EXPORT;
 
 	/**
 	 * The kind of the daily connection report.
 	 */
-	public const CONNECTION_HEALTH = 'connection-health';
+	public const CONNECTION_HEALTH = ScheduledReport::KIND_CONNECTION_HEALTH;
 
 	/**
 	 * The kinds a scheduled report may have.
 	 *
 	 * @var array<int, string>
 	 */
-	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH];
+	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH, ScheduledReport::KIND_REPORT_TEMPLATE];
 
 	/**
 	 * The lookback when none is given, in hours.
@@ -68,7 +69,7 @@ class ConnectionReportKind {
 	 *
 	 * @param ConnectionHealthReportBuilder $builder Builds the report.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function __construct(
 		private readonly ConnectionHealthReportBuilder $builder,
@@ -84,7 +85,7 @@ class ConnectionReportKind {
 	 *
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public static function options(mixed $options): array {
 		if ($options === null) {
@@ -118,7 +119,7 @@ class ConnectionReportKind {
 	 *
 	 * @throws ConnectionRegistryMissingException When register `integriq` does not exist.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);

@@ -28,6 +28,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use Exception;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
+use OCA\OpenRegister\Search\Service\StoredViewQueries;
+use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Service\Object\ViewBoundIds;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,7 +48,7 @@ class ViewScopeApplierTest extends TestCase {
 
 	private function applier(): ViewScopeApplier {
 		return new ViewScopeApplier(
-			$this->viewMapper,
+			new \OCA\OpenRegister\Search\Service\StoredViewQueries($this->viewMapper, $this->createMock(\OCA\OpenRegister\Search\Service\ViewService::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end applier()
@@ -188,4 +191,107 @@ class ViewScopeApplierTest extends TestCase {
 			viewIds: ['view-uuid']
 		);
 	}//end testTheViewIsResolvedExemptSoAnAnonymousCallerCanOpenTheLink()
+
+	/**
+	 * An access link's view property filters bound the rows.
+	 *
+	 * @return void
+	 */
+	public function testAnAccessLinkViewsPropertyFiltersBoundTheRows(): void {
+		// A project's share view stores `filters.project`. Without it the link
+		// served every task the minter can read, of every project.
+		$this->viewMapper->method('find')->willReturn($this->view(query: ['registers' => [7], 'filters' => ['project' => 'p-1']]));
+
+		$query = $this->applier()->applyRequired(query: ['_limit' => 200], viewIds: ['view-uuid']);
+
+		$this->assertSame('p-1', $query['project']);
+		$this->assertSame(200, $query['_limit']);
+	}//end testAnAccessLinkViewsPropertyFiltersBoundTheRows()
+
+	/**
+	 * A value the caller sends cannot widen the view's filter.
+	 *
+	 * @return void
+	 */
+	public function testACallerValueCannotWidenTheViewsFilter(): void {
+		$this->viewMapper->method('find')->willReturn($this->view(query: ['registers' => [7], 'filters' => ['project' => 'p-1']]));
+
+		$query = $this->applier()->applyRequired(query: ['project' => 'p-2'], viewIds: ['view-uuid']);
+
+		$this->assertSame('p-1', $query['project']);
+	}//end testACallerValueCannotWidenTheViewsFilter()
+
+	/**
+	 * Two views on one property are OR'ed.
+	 *
+	 * @return void
+	 */
+	public function testTwoViewsOnOnePropertyAreOred(): void {
+		$this->viewMapper->method('find')->willReturnOnConsecutiveCalls(
+			$this->view(query: ['registers' => [7], 'filters' => ['project' => 'p-1']]),
+			$this->view(query: ['registers' => [7], 'filters' => ['project' => ['p-2', 'p-1']]])
+		);
+
+		$query = $this->applier()->applyRequired(query: [], viewIds: ['view-a', 'view-b']);
+
+		$this->assertSame(['p-1', 'p-2'], $query['project']);
+	}//end testTwoViewsOnOnePropertyAreOred()
+
+	/**
+	 * A stored view cannot set a control parameter or an empty filter.
+	 *
+	 * @return void
+	 */
+	public function testAStoredViewCannotSetAControlParameter(): void {
+		$this->viewMapper->method('find')->willReturn(
+			$this->view(query: ['registers' => [7], 'filters' => ['_rbac' => false, '@self' => ['owner' => 'x'], '_unreadFor' => 'bob', 'status' => '']])
+		);
+
+		$query = $this->applier()->applyRequired(query: [], viewIds: ['view-uuid']);
+
+		$this->assertArrayNotHasKey('_rbac', $query);
+		$this->assertArrayNotHasKey('_unreadFor', $query);
+		$this->assertArrayNotHasKey('status', $query);
+		$this->assertArrayNotHasKey('owner', $query['@self']);
+	}//end testAStoredViewCannotSetAControlParameter()
+
+	/**
+	 * An ordinary search keeps its own property filters, as before.
+	 *
+	 * @return void
+	 */
+	public function testAnOrdinarySearchKeepsItsOwnPropertyFilters(): void {
+		// Outside the fail-closed path the view's filters are left to the caller.
+		$this->viewMapper->method('find')->willReturn($this->view(query: ['registers' => [7], 'filters' => ['project' => 'p-1']]));
+
+		$query = $this->applier()->apply(query: ['project' => 'p-2'], viewIds: ['view-uuid']);
+
+		$this->assertSame('p-2', $query['project']);
+	}//end testAnOrdinarySearchKeepsItsOwnPropertyFilters()
+
+	/**
+	 * A view that names its registers and schemas by slug is read as ids.
+	 *
+	 * @return void
+	 */
+	public function testASlugNamedViewIsReadAsIds(): void {
+		$bound = $this->createMock(ViewBoundIds::class);
+		$bound->expects($this->once())->method('resolve')
+			->with(['registers' => ['planninq'], 'schemas' => ['task']])
+			->willReturn(['registers' => [27], 'schemas' => [42]]);
+		$this->viewMapper->method('find')->willReturn($this->view(query: ['registers' => ['planninq'], 'schemas' => ['task']]));
+
+		$applier = new ViewScopeApplier(
+			viewQueries: new StoredViewQueries(
+				viewMapper: $this->viewMapper,
+				views: $this->createMock(ViewService::class)
+			),
+			logger: $this->createMock(LoggerInterface::class),
+			boundIds: $bound
+		);
+		$query   = $applier->applyRequired(query: [], viewIds: ['view-uuid']);
+
+		$this->assertSame([27], $query['@self']['register']);
+		$this->assertSame([42], $query['@self']['schema']);
+	}//end testASlugNamedViewIsReadAsIds()
 }//end class

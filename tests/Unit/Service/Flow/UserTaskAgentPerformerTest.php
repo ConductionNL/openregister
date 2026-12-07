@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\AgentRunRequestedEvent;
@@ -80,6 +80,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
  * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
  */
 final class UserTaskAgentPerformerTest extends TestCase {
 

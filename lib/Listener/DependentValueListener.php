@@ -33,7 +33,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueWrite;
-use OCA\OpenRegister\Service\Object\ObjectSaveCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -59,7 +59,7 @@ use Throwable;
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
-class DependentValueListener implements IEventListener, ObjectSaveCheck {
+class DependentValueListener implements IEventListener, DependentValueCheckInterface {
 
 	/**
 	 * The error code a refused dependent value carries, so a client can branch on it.
@@ -110,7 +110,7 @@ class DependentValueListener implements IEventListener, ObjectSaveCheck {
 	 *
 	 * @return array<int, array{property: string, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		try {

@@ -18,14 +18,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Archival\DependantRetentionIndexInterface;
@@ -68,7 +68,7 @@ class RelatedRetentionRecalculationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
@@ -105,11 +105,11 @@ class RelatedRetentionRecalculationListener implements IEventListener {
 		}
 
 		$argument = ['uuid' => $uuid];
-		if ($this->jobList->has(JobHandles::RELATED_RETENTION_RECALCULATION, $argument) === true) {
+		if ($this->jobList->has(ComplianceJobHandlesInterface::RELATED_RETENTION_RECALCULATION, $argument) === true) {
 			return;
 		}
 
-		$this->jobList->add(JobHandles::RELATED_RETENTION_RECALCULATION, $argument);
+		$this->jobList->add(ComplianceJobHandlesInterface::RELATED_RETENTION_RECALCULATION, $argument);
 	}//end queueWhenWatchedChanged()
 
 	/**

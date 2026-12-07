@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * Pushes who has an object open to the clients watching it.
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 interface PresencePushInterface {
 
@@ -39,7 +39,7 @@ interface PresencePushInterface {
 	 *
 	 * @return bool Whether a push was sent.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function pushPresence(ObjectEntity $object, array $present): bool;
 }//end interface

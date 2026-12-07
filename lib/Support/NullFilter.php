@@ -156,7 +156,7 @@ final class NullFilter {
 	 * @return list<string|\Stringable> The conditions to AND into the query.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-value-or-empty-filter/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
 	 */
 	public static function conditionsFor(mixed $criterion, string $column, callable $build, ?\Closure $postgres = null): array {
 		[$criterion, $inOrEmpty] = self::splitInOrEmpty(criterion: $criterion);
@@ -166,7 +166,11 @@ final class NullFilter {
 				return $build($criterion);
 			}
 
-			return $criterion === [] ? [] : self::admitNull(conditions: $build($criterion), column: $column);
+			if ($criterion === []) {
+				return [];
+			}
+
+			return self::admitNull(conditions: $build($criterion), column: $column);
 		}
 
 		$conditions = [];
@@ -189,7 +193,7 @@ final class NullFilter {
 	 *
 	 * @return array{0: mixed, 1: list<mixed>|null} The criterion without it, and its values (null when absent).
 	 *
-	 * @spec openspec/changes/search-value-or-empty-filter/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
 	 */
 	public static function splitInOrEmpty(mixed $criterion): array {
 		if (is_array($criterion) === false || array_key_exists(self::IN_OR_EMPTY, $criterion) === false) {

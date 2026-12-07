@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\ActionRightsController;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
-use OCA\OpenRegister\Service\ActionRightsCatalogueInterface;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActionRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -65,16 +65,16 @@ final class ActionRightsControllerTest extends TestCase {
 	/**
 	 * The catalogue.
 	 *
-	 * @var ActionRightsCatalogueInterface&MockObject
+	 * @var ActionRightsInterface&MockObject
 	 */
-	private ActionRightsCatalogueInterface&MockObject $catalogue;
+	private ActionRightsInterface&MockObject $catalogue;
 
 	/**
 	 * The node map.
 	 *
-	 * @var FlowNodeRightsGuardInterface&MockObject
+	 * @var NodeRightsMapInterface&MockObject
 	 */
-	private FlowNodeRightsGuardInterface&MockObject $nodeRights;
+	private NodeRightsMapInterface&MockObject $nodeRights;
 
 	/**
 	 * The session.
@@ -97,8 +97,8 @@ final class ActionRightsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->catalogue = $this->createMock(ActionRightsCatalogueInterface::class);
-		$this->nodeRights = $this->createMock(FlowNodeRightsGuardInterface::class);
+		$this->catalogue = $this->createMock(ActionRightsInterface::class);
+		$this->nodeRights = $this->createMock(NodeRightsMapInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 
@@ -130,7 +130,7 @@ final class ActionRightsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAnAdministratorReadsTheRightsAndTheNodeMap(): void {
 		$this->catalogue->method('actionsWithGroups')->willReturn([self::LISTED]);
@@ -149,7 +149,7 @@ final class ActionRightsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testANonAdministratorIsRefused(): void {
 		$this->catalogue->expects($this->never())->method('actionsWithGroups');
@@ -167,7 +167,7 @@ final class ActionRightsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAnAdministratorGrantsARightToAGroup(): void {
 		$this->request->method('getParam')->willReturnCallback(
@@ -190,7 +190,7 @@ final class ActionRightsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAnUnknownActionAnswers400AndRestoresTheMap(): void {
 		$this->request->method('getParam')->willReturnCallback(
@@ -226,7 +226,7 @@ final class ActionRightsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testANodeMapNamingAnotherAppsActionIsRefused(): void {
 		$this->request->method('getParam')->willReturnCallback(
@@ -252,7 +252,7 @@ final class ActionRightsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAMalformedGroupsBodyAnswers400(): void {
 		$this->request->method('getParam')->willReturnCallback(

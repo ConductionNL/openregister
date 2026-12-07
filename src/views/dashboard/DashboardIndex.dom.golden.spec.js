@@ -13,7 +13,10 @@ import DashboardIndex from './DashboardIndex.vue'
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		vars ? `${text} ${JSON.stringify(vars)}` : text,
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => {
+		const text = count === 1 ? one : many
+		return vars ? `${text} ${JSON.stringify(vars)}` : text
+	},
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -167,7 +170,10 @@ function emptyStores() {
 		loading: false,
 		getSystemTotals: undefined,
 		chartData: {},
-		preload: fn('preload'),
+		registers: [],
+		preloadRegisters: fn('preloadRegisters'),
+		fetchAllPanels: fn('fetchAllPanels'),
+		fetchTotals: fn('fetchTotals'),
 		fetchAllChartData: fn('fetchAllChartData'),
 		fetchRegisters: fn('fetchRegisters'),
 		fetchAllStatistics: fn('fetchAllStatistics'),
@@ -327,7 +333,19 @@ describe('DashboardIndex markup', () => {
 	it('keeps showing data while the search statistics load', async () => {
 		filledStores()
 		searchTrailStore.statisticsLoading = true
-		expect(attrsOf(await mountPage(), 'CnDashboardPage').loading).toBe(false)
+		const html = domOf(await mountPage())
+		expect(html).not.toContain('widget-loading')
+		expect(html).not.toContain('<x-ncloadingicon class="kpi-value"')
+	})
+
+	it('mounts the grid at once and lets each widget wait for its own data', async () => {
+		dashboardStore.loading = true
+		const wrapper = await mountPage()
+		expect(attrsOf(wrapper, 'CnDashboardPage').loading).toBeUndefined()
+		const html = domOf(wrapper)
+		expect(html.match(/class="widget-loading"/g)).toHaveLength(4)
+		expect(html.match(/<x-ncloadingicon class="kpi-value"/g)).toHaveLength(5)
+		expect(html).not.toContain('No register data available')
 	})
 
 	it('renders a dashboard with data on all time', async () => {
@@ -450,11 +468,12 @@ describe('DashboardIndex actions', () => {
 	it('clears the flag when a refresh fails', async () => {
 		const wrapper = await mountPage()
 		log.length = 0
-		dashboardStore.preload.mockRejectedValueOnce(new Error('down'))
+		dashboardStore.fetchTotals.mockRejectedValueOnce(new Error('down'))
 		attrsOf(wrapper, 'NcButton').onClick()
 		await flushPromises()
 		expect(wrapper.vm.refreshing).toBe(false)
-		expect(log).toEqual([])
+		// The panels go out beside the totals; nothing after them runs.
+		expect(log).toEqual([['fetchAllPanels']])
 	})
 
 	it('keeps a layout the page reports', async () => {

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * Reads `maxSize`, `allowedTypes` and their editor spellings off a file property.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 class FilePropertyRules {
 
@@ -41,7 +41,7 @@ class FilePropertyRules {
 	 *
 	 * @return array<string, mixed>|null The file configuration, or null when the property holds no files.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function fileConfigOf(array $property): ?array {
 		if (($property['type'] ?? null) === 'file') {
@@ -74,7 +74,7 @@ class FilePropertyRules {
 	 *
 	 * @return array<int, string> The accepted types; empty when any type is accepted.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function allowedTypes(array $fileConfig): array {
 		$types = ($fileConfig['allowedTypes'] ?? null);
@@ -104,7 +104,7 @@ class FilePropertyRules {
 	 *
 	 * @return int The limit in bytes, 0 when there is no limit.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function maxSizeBytes(array $fileConfig): int {
 		$bytes = $this->positiveNumber(value: ($fileConfig['maxSize'] ?? null));

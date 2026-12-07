@@ -53,14 +53,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Throwable;
 
@@ -100,13 +103,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @var string
 	 */
 	public const NOTIFICATION_SUBJECT = 'object_ownership_changed';
-
-	/**
-	 * The administrator group.
-	 *
-	 * @var string
-	 */
-	private const ADMIN_GROUP = 'admin';
 
 	/**
 	 * How many generations of children one transfer walks.
@@ -695,10 +691,12 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			$this->guards->sharerAccess?->endViewOf(object: $object, uid: $record->previousOwner);
 		}
 
-		$this->writers->auditTrailMapper->createAuditTrail(
-			old: $before,
-			new: $object,
-			action: self::AUDIT_ACTION
+		$this->writers->auditTrailMapper->recordChange(
+			change: new AuditedChange(
+				old: $before,
+				new: $object,
+				action: self::AUDIT_ACTION
+			)
 		);
 
 		$this->notifyPreviousOwner(record: $record, newOwner: $handover->newOwner);
@@ -946,10 +944,9 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function mayEdit(Schema $schema, ObjectEntity $object): bool {
 		try {
 			return $this->guards->permissions->hasPermission(
-				schema: $schema,
-				action: 'update',
-				objectOwner: $object->getOwner(),
-				object: $object
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: null, objectOwner: $object->getOwner())
+					->about(object: $object, register: null)
 			);
 		} catch (Throwable $e) {
 			// Fail closed: a verdict that could not be reached is not a yes.
@@ -977,7 +974,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function requireMayNameOwnerGroup(ObjectEntity $object, ?string $group): void {
 		$uid = $this->callerUid();
@@ -1018,7 +1015,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return;
 		}
 
-		if (in_array(needle: self::ADMIN_GROUP, haystack: $this->callerGroups(), strict: true) === false) {
+		if ($this->callerIsAdministrator() === false) {
 			throw new NotAuthorizedException(
 				message: 'Only an administrator may assign a record to somebody else'
 			);
@@ -1044,7 +1041,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
 		if (SystemOperationContext::isActive() === true
-			|| in_array(needle: self::ADMIN_GROUP, haystack: $this->callerGroups(), strict: true) === true
+			|| $this->callerIsAdministrator() === true
 		) {
 			return;
 		}
@@ -1092,10 +1089,9 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		try {
 			return $this->guards->permissions->hasPermission(
-				schema: $schema,
-				action: 'assign',
-				objectOwner: $object->getOwner(),
-				object: $object
+				ask: (new PermissionAsk(schema: $schema, action: 'assign'))
+					->askedBy(userId: null, objectOwner: $object->getOwner())
+					->about(object: $object, register: null)
 			);
 		} catch (Throwable $e) {
 			// Fail closed: a verdict that could not be reached is not a yes.
@@ -1159,6 +1155,23 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function callerUid(): ?string {
 		return $this->guards->userSession->getUser()?->getUID();
 	}//end callerUid()
+
+	/**
+	 * Whether the session caller is an administrator, by Nextcloud's own check.
+	 *
+	 * Through `IGroupManager::isAdmin()`, so an `admin` group member outside
+	 * `allowed_admin_ranges` is not one.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 */
+	private function callerIsAdministrator(): bool {
+		return AdministratorCheck::isAdministrator(
+			groupManager: $this->sources->directory->groupManager,
+			user: $this->guards->userSession->getUser()
+		);
+	}//end callerIsAdministrator()
 
 	/**
 	 * The caller's group ids.

@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Task;
  * question the calendar write-back listener asks of a document, so that the
  * listener need not name the projector.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md
+ * @spec openspec/specs/flow-task-projections/spec.md
  */
 final class TaskCalendarDocument implements TaskCalendarDocumentInterface {
 	/**
@@ -42,7 +42,7 @@ final class TaskCalendarDocument implements TaskCalendarDocumentInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) TaskCalendarProjector::taskUuidOf is the
 	 * stateless VTODO reader this class stands in front of.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md
+	 * @spec openspec/specs/flow-task-projections/spec.md
 	 */
 	public function taskUuidOf(string $calendarData): ?string {
 		return TaskCalendarProjector::taskUuidOf(calendarData: $calendarData);

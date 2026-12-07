@@ -39,6 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\DeclaredPair;
 use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
@@ -58,6 +60,20 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
+
+	/**
+	 * Whether the Default Organisation was looked up already (once per instance).
+	 *
+	 * @var bool
+	 */
+	private bool $defaultOrgRead = false;
+
+	/**
+	 * The Default Organisation's UUID, once looked up.
+	 *
+	 * @var string|null
+	 */
+	private ?string $defaultOrgUuid = null;
 
 	/**
 	 * Constructor for MagicOrganizationHandler.
@@ -173,9 +189,101 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		?int $registerId = null,
 		?int $schemaId = null,
 	): array {
-		return $this->scopeOf(adminBypassEnabled: $adminBypassEnabled, table: new OrganisationScopeTable(registerId: $registerId, schemaId: $schemaId));
+		return $this->admitShippedConfiguration(
+			scope: $this->resolveWriteScope(adminBypassEnabled: $adminBypassEnabled, registerId: $registerId, schemaId: $schemaId)
+		);
 
 	}//end resolveOrganizationScope()
+
+	/**
+	 * The caller's OWN organisations, for deciding whether a write may land on a stored row.
+	 *
+	 * The read scope ({@see resolveOrganizationScope()}) also admits the Default
+	 * Organisation's shipped configuration; a write must not follow it there, so
+	 * write guards (MagicMapper::callerOrganisationsHold()) ask this instead.
+	 *
+	 * @param bool     $adminBypassEnabled Whether the caller honours the admin bypass (disabled in SaaS mode).
+	 * @param int|null $registerId         The register of the table, for shared master data.
+	 * @param int|null $schemaId           The schema of the table, for shared master data.
+	 *
+	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same flag resolveOrganizationScope() takes.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function resolveWriteScope(
+		bool $adminBypassEnabled = false,
+		?int $registerId = null,
+		?int $schemaId = null,
+	): array {
+		return $this->scopeOf(adminBypassEnabled: $adminBypassEnabled, table: new OrganisationScopeTable(registerId: $registerId, schemaId: $schemaId));
+
+	}//end resolveWriteScope()
+
+	/**
+	 * Widen a read scope by the Default Organisation: its rows are app-shipped configuration.
+	 *
+	 * An app's shipped configuration (case types, value lists, templates) is
+	 * stamped with the organisation that imported it, the Default Organisation
+	 * on a fresh install. A caller scoped to its own organisations (SCOPE_IN,
+	 * SCOPE_IN_OR_NULL), or code acting for an organisation, reads those rows
+	 * too, as ReferenceTenantGuard rule 5 admits them to reference reads. Every
+	 * other organisation's rows stay outside. A scope without organisations
+	 * (none, org-less only, all) is returned untouched, as is any scope when no
+	 * Default Organisation is configured or the configuration cannot be read.
+	 *
+	 * @param array{mode: string, uuids: array<int, string>} $scope The decided scope.
+	 *
+	 * @return array{mode: string, uuids: array<int, string>} The scope, widened for reading.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	private function admitShippedConfiguration(array $scope): array {
+		$mode = ($scope['mode'] ?? null);
+		if ($mode !== self::SCOPE_IN && $mode !== self::SCOPE_IN_OR_NULL) {
+			return $scope;
+		}
+
+		$default = $this->defaultOrganisation();
+		if ($default === null || in_array($default, $scope['uuids'], true) === true) {
+			return $scope;
+		}
+
+		$scope['uuids'][] = $default;
+		return $scope;
+	}//end admitShippedConfiguration()
+
+	/**
+	 * The configured Default Organisation's UUID, or null when none is configured or it cannot be read.
+	 *
+	 * @return string|null The UUID.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function defaultOrganisation(): ?string {
+		if ($this->defaultOrgRead === true) {
+			return $this->defaultOrgUuid;
+		}
+
+		$this->defaultOrgRead = true;
+		try {
+			$organisations = $this->container->get(OrganisationMapperInterface::class);
+			if (($organisations instanceof OrganisationMapperInterface) === true) {
+				$uuid = $organisations->getDefaultOrganisationFromConfig();
+				if (is_string($uuid) === true && $uuid !== '') {
+					$this->defaultOrgUuid = $uuid;
+				}
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicOrganizationHandler] Default Organisation unreadable; shipped configuration not admitted',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}
+
+		return $this->defaultOrgUuid;
+	}//end defaultOrganisation()
 
 	/**
 	 * The organisation scope of a table: the active organisation context's, else the session caller's.
@@ -233,13 +341,15 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @param \OCP\IUser|null $user The session user.
 	 *
 	 * @return bool True for a member of the admin group.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isAdmin(?\OCP\IUser $user): bool {
 		if ($user === null) {
 			return false;
 		}
 
-		return in_array('admin', $this->identity->groupManager->getUserGroupIds($user), true);
+		return AdministratorCheck::isAdministrator(groupManager: $this->identity->groupManager, user: $user);
 	}//end isAdmin()
 
 	/**
@@ -343,7 +453,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} SCOPE_IN, or SCOPE_NONE when the organisation is unknown.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function contextOrganizationScope(OrganisationScopeTable $table): array {
 		$orgUuids = $this->getActiveOrganizationUuids();

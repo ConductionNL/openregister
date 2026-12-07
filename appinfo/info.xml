@@ -40,10 +40,16 @@ Open Register drijft apps zoals OpenCatalogi, Procest, Pipelinq en Software Cata
 
 Vrij en open source onder de EUPL-licentie.
     ]]></description>
-    <version>2.2.0-dev.2</version>
+    <version>2.2.0-dev.72</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>OpenRegister</namespace>
+    <!-- 'dav' makes apps/dav's PluginManager load the <sabre> plugins below:
+         it skips every app whose types do not name dav. Without it the
+         in-band task write-back plugin is never registered. -->
+    <types>
+        <dav/>
+    </types>
     <documentation>
         <user>https://conduction.gitbook.io/openregister-nextcloud/</user>
         <admin>https://conduction.gitbook.io/openregister-nextcloud/</admin>
@@ -60,7 +66,7 @@ Vrij en open source onder de EUPL-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/openregister/main/img/screenshot-registers.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/ConductionNL/openregister/main/img/screenshot-objects.png</screenshot>
 
-    <!-- @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-007 -->
+    <!-- @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-007 -->
     <dependencies>
         <php min-version="8.3" min-int-size="64"/>
         <database min-version="10">pgsql</database>
@@ -132,17 +138,23 @@ Vrij en open source onder de EUPL-licentie.
 
 	<background-jobs>
 		<job>OCA\OpenRegister\BackgroundJob\LogCleanUpTask</job>
+		<job>OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\RequestAlertJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\BackfillCalendarLinksJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\PublishedDigestVerifyJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\FormUploadPurgeJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\OriginalRetentionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ExampleSetDailyRefreshJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\StateHistoryRebuildJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ExternalGrantLapseJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\TokenGrantLapseJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ViewAlertSweepJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ConfigurationCheckJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\NameCacheWarmupJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\ObjectIndexBackfillJob</job>
 		<job>OCA\OpenRegister\Files\BackgroundJob\CronFileTextExtractionJob</job>
 		<job>OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\WebhookRetryJob</job>
@@ -162,6 +174,7 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\BackgroundJob\ImportRunRetentionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\QualityAuditScheduleJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\AuditSealJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\SealAuditBacklogJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob</job>
 		<!--
 			Deletes the files of expired export runs and keeps the rows. An
@@ -190,8 +203,10 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob</job>
 		<job>OCA\OpenRegister\Notifications\BackgroundJob\TaskScheduledNotificationJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask</job>
+		<job>OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\FlowRunWorker</job>
 		<job>OCA\OpenRegister\BackgroundJob\FlowScheduleWorker</job>
+		<job>OCA\OpenRegister\BackgroundJob\FlowCalendarWorker</job>
 		<job>OCA\OpenRegister\BackgroundJob\FlowTimerWorker</job>
 		<job>OCA\OpenRegister\BackgroundJob\CasePlanTimerRearmJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\HandoffQueueDrainJob</job>
@@ -209,10 +224,34 @@ Vrij en open source onder de EUPL-licentie.
 		-->
 		<job>OCA\OpenRegister\BackgroundJob\DraftExpiryJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SeedDirectoryJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\IndexReconciliationJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\BagRefreshJob</job>
 	</background-jobs>
 
 	<repair-steps>
+		<pre-migration>
+			<!-- BEFORE the migrations, because it is the migrations it speeds up.
+			     On MariaDB every schema read Nextcloud makes rescans all tables
+			     once per LONGTEXT column, and a magic table created as JSON holds
+			     thirteen of them: about four minutes a read on an instance with a
+			     thousand magic tables, three reads for every migration step of any
+			     app (#10612). Needs only the catalogue and the magic tables, so
+			     nothing a migration of this upgrade creates. Never fails the
+			     upgrade; large tables are left to
+			     `occ openregister:tables:narrow-json`. Idempotent. -->
+			<step>OCA\OpenRegister\Repair\NarrowMagicJsonColumns</step>
+		</pre-migration>
 		<post-migration>
+			<!-- Heals an instance installed fresh since the audit seal migrations shipped,
+			     which has neither idx_audit_unsealed nor the cutover marker (see <install>).
+			     Idempotent: the index is created only when missing, a marker never moves. -->
+			<step>OCA\OpenRegister\Repair\PrepareAuditSealing</step>
+			<!-- Fills the object index the migration created; the background job finishes what one minute does not. -->
+			<step>OCA\OpenRegister\Repair\BackfillObjectIndex</step>
+			<!-- Heals an instance installed fresh since the search extension migrations shipped:
+			     pg_trgm, unaccent and openregister_fold() come from post-schema steps a fresh
+			     install skips (see <install>). Idempotent; PostgreSQL only. -->
+			<step>OCA\OpenRegister\Repair\PrepareSearchExtensions</step>
 			<!--
 				The two job-list steps are a pair and run together.
 
@@ -246,6 +285,8 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\AdoptOrganisationlessRows</step>
 			<step>OCA\OpenRegister\Repair\GiveFederationSharesALifetime</step>
 			<step>OCA\OpenRegister\Repair\WithholdRevealValuesFromRelations</step>
+			<!-- Reports duplicate uuids per object table; adds the unique uuid index only once a table has none. Deletes nothing. -->
+			<step>OCA\OpenRegister\Repair\AddUniqueUuidIndex</step>
 			<!-- The flows register must EXIST before any step reads flows.
 			     ImportFlowRegister was written, and named here zero times, so
 			     the `flows` register was never created and every flow step
@@ -262,6 +303,8 @@ Vrij en open source onder de EUPL-licentie.
 			     while `occ upgrade` reported success: exactly the failure the
 			     comment above records, one register later. -->
 			<step>OCA\OpenRegister\Repair\ImportSurveyRegister</step>
+			<!-- The forms register: form and journey, which the journey run API reads. -->
+			<step>OCA\OpenRegister\Repair\ImportFormsRegister</step>
 			<!-- Rewrite before the index is derived: the index is built FROM node
 			     types, so the types should already be the current ones. -->
 			<step>OCA\OpenRegister\Repair\MigrateRenamedFlowNodeTypes</step>
@@ -295,9 +338,15 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\SeedAppVirtualSchemas</step>
 			<step>OCA\OpenRegister\Repair\SeedTablesVirtualSchemas</step>
 			<step>OCA\OpenRegister\Repair\ImportCredentialBrokerRegister</step>
+			<!-- After the register import: a credential written before the derived
+			     share lists existed, or by a path that bypassed the deriver, has
+			     sharedUsers/sharedGroups brought in line with its sharedWith
+			     (shared-credentials-and-flows 3.7). Rewrites only stale rows. -->
+			<step>OCA\OpenRegister\Repair\RepairSharedPrincipalLists</step>
 			<step>OCA\OpenRegister\Repair\ImportDsarRegisters</step>
 			<step>OCA\OpenRegister\Repair\ImportEdepotTransferRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportDestructionListRegister</step>
+			<step>OCA\OpenRegister\Repair\ImportReportTemplatesRegister</step>
 			<!-- `merge-operation` is where MergeService writes the audit row for
 			     every merge, and where reverseMerge reads the preMergeSnapshot
 			     back from. Its descriptor shipped with no Repair step, so the
@@ -305,6 +354,7 @@ Vrij en open source onder de EUPL-licentie.
 			     and a reversal that has nothing to read. -->
 			<step>OCA\OpenRegister\Repair\ImportMergeOperationRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportDismissedPairRegister</step>
+			<step>OCA\OpenRegister\Repair\ImportExternalRegisterRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportDecisionTableRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportRedactionPolicyRegister</step>
 			<!-- The glossary and style guides AI translation follows (ai-translation-with-a-glossary). -->
@@ -378,6 +428,12 @@ Vrij en open source onder de EUPL-licentie.
 			     reports them rather than cancelling them. Post-migration because
 			     both need the openregister_flow_timers tables. -->
 			<step>OCA\OpenRegister\Repair\SeedFlowTimerRegister</step>
+			<!-- calendar-time-zone 1.3: a working calendar saved before its
+			     zone was asked for gets the instance default_timezone (UTC,
+			     with a warning, when that is not set or not an IANA name).
+			     After the seed, so the register exists; a calendar that names
+			     a zone is never touched. -->
+			<step>OCA\OpenRegister\Repair\FillCalendarTimeZones</step>
 			<step>OCA\OpenRegister\Repair\CheckFlowTimerInvariants</step>
 			<!-- Approval consolidation (flow-approval-consolidation): moves
 			     every approval chain, step set and in-flight decision onto
@@ -389,15 +445,6 @@ Vrij en open source onder de EUPL-licentie.
 			     openregister:approval:rollback-to-steps command. -->
 			<step>OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks</step>
 			<step>OCA\OpenRegister\Repair\SeedCaseFixtures</step>
-			<!-- Business timers (flow-business-timers, ADR-001): the flow-timers
-			     register with its working-calendar and escalation-ladder schemas
-			     and seeded defaults (nl-national, nl-termijn-default), idempotent
-			     with force: false so administrator edits survive. Then the
-			     invariant check, which COUNTS orphaned or inconsistent timers and
-			     reports them rather than cancelling them. Post-migration because
-			     both need the openregister_flow_timers tables. -->
-			<step>OCA\OpenRegister\Repair\SeedFlowTimerRegister</step>
-			<step>OCA\OpenRegister\Repair\CheckFlowTimerInvariants</step>
 			<!-- The archive and freeze columns (object-archive-state). The
 			     default object list now carries `_archived IS NULL`, and a
 			     magic table that predates the column answers that with an SQL
@@ -440,6 +487,11 @@ Vrij en open source onder de EUPL-licentie.
 			     1,664 tables, measured 2026-10-06). Last, after every step that
 			     creates tasks. Idempotent. -->
 			<step>OCA\OpenRegister\Repair\BackfillTaskSubjectLocation</step>
+			<!-- Detected entities were created without an organisation, so only
+			     administrators could read them. Fills NULLs from the organisation of
+			     the chunks they were found in; one with no source or sources in more
+			     than one organisation stays with administrators. Idempotent. -->
+			<step>OCA\OpenRegister\Repair\BackfillEntityOrganisation</step>
 			<!-- A schedule in an app's own manifest has no publisher: say so, it does not run. -->
 			<step>OCA\OpenRegister\Repair\ReportUnpublishedSchedules</step>
 			<!-- Special rights are enforced (decision 239). Until then nobody's
@@ -460,6 +512,15 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\SeedFromDirectory</step>
 		</post-migration>
 		<install>
+			<!-- FIRST, before any step writes an audit row: a fresh install runs the
+			     migrations schema-only, which skips the post-schema steps creating
+			     idx_audit_unsealed and recording audit_seal_cutover_id. Recorded here,
+			     the cutover is 1 and every row this instance writes must be sealed. -->
+			<step>OCA\OpenRegister\Repair\PrepareAuditSealing</step>
+			<!-- A fresh install runs the migrations schema-only, which skips the post-schema
+			     steps creating pg_trgm, unaccent and openregister_fold(): without them object
+			     search stays accent-sensitive and no trigram index is built. -->
+			<step>OCA\OpenRegister\Repair\PrepareSearchExtensions</step>
 			<step>OCA\OpenRegister\Repair\ReconcileDeclaredBackgroundJobs</step>
 			<step>OCA\OpenRegister\Repair\RegisterRiskLevelMetadata</step>
 			<step>OCA\OpenRegister\Repair\LogDanglingLinkedTypes</step>
@@ -473,6 +534,8 @@ Vrij en open source onder de EUPL-licentie.
 			     while `occ upgrade` reported success: exactly the failure the
 			     comment above records, one register later. -->
 			<step>OCA\OpenRegister\Repair\ImportSurveyRegister</step>
+			<!-- The forms register: form and journey, which the journey run API reads. -->
+			<step>OCA\OpenRegister\Repair\ImportFormsRegister</step>
 			<!-- Rewrite before the index is derived: the index is built FROM node
 			     types, so the types should already be the current ones. -->
 			<step>OCA\OpenRegister\Repair\MigrateRenamedFlowNodeTypes</step>
@@ -508,6 +571,7 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\ImportDsarRegisters</step>
 			<step>OCA\OpenRegister\Repair\ImportEdepotTransferRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportDestructionListRegister</step>
+			<step>OCA\OpenRegister\Repair\ImportReportTemplatesRegister</step>
 			<!-- `merge-operation` is where MergeService writes the audit row for
 			     every merge, and where reverseMerge reads the preMergeSnapshot
 			     back from. Its descriptor shipped with no Repair step, so the
@@ -515,6 +579,7 @@ Vrij en open source onder de EUPL-licentie.
 			     and a reversal that has nothing to read. -->
 			<step>OCA\OpenRegister\Repair\ImportMergeOperationRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportDismissedPairRegister</step>
+			<step>OCA\OpenRegister\Repair\ImportExternalRegisterRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportDecisionTableRegister</step>
 			<step>OCA\OpenRegister\Repair\ImportRedactionPolicyRegister</step>
 			<!-- The glossary and style guides AI translation follows (ai-translation-with-a-glossary). -->
@@ -549,11 +614,17 @@ Vrij en open source onder de EUPL-licentie.
 		<!-- <command>OCA\OpenRegister\Command\MigrateStorageCommand</command> -->
 		<!-- Annotation-related commands have light DI graphs (mappers + evaluator). -->
 		<command>OCA\OpenRegister\Command\RematerialiseCalculationsCommand</command>
+		<command>OCA\OpenRegister\Command\RebuildObjectIndexCommand</command>
 		<command>OCA\OpenRegister\Command\ResetSchemaToShippedCommand</command>
+		<command>OCA\OpenRegister\Command\ApiConformanceCommand</command>
 		<command>OCA\OpenRegister\Command\DocumentStoreStatusCommand</command>
+		<command>OCA\OpenRegister\Command\DocumentStoreMoveCommand</command>
 		<command>OCA\OpenRegister\Command\BackfillSystemOwnerCommand</command>
 		<command>OCA\OpenRegister\Command\AdoptOrganisationlessRowsCommand</command>
+		<command>OCA\OpenRegister\Command\ReconcileOrganisationCommand</command>
+		<command>OCA\OpenRegister\Command\UniqueUuidIndexCommand</command>
 		<command>OCA\OpenRegister\Command\BackfillObjectSlugsCommand</command>
+		<command>OCA\OpenRegister\Command\ImportFilinqPolicyCommand</command>
 		<command>OCA\OpenRegister\Files\Command\MoveObjectFilesCommand</command>
 		<command>OCA\OpenRegister\Command\ImportSkosCsvCommand</command>
 		<!-- App-rename repair: re-points registers and schemas at a new owning
@@ -563,6 +634,7 @@ Vrij en open source onder de EUPL-licentie.
 		     rollback tool, deliberately NOT a repair step. -->
 		<command>OCA\OpenRegister\Command\RollbackApprovalMigrationCommand</command>
 		<command>OCA\OpenRegister\Command\RechainAuditTrailCommand</command>
+		<command>OCA\OpenRegister\Command\SealAuditBacklogCommand</command>
 		<!-- Read-only report: federated shares whose creator does not hold the rights the share grants. -->
 		<command>OCA\OpenRegister\Command\FederationShareRightsCommand</command>
 		<command>OCA\OpenRegister\Command\FederationSharesExpiringCommand</command>
@@ -589,6 +661,7 @@ Vrij en open source onder de EUPL-licentie.
 		<command>OCA\OpenRegister\Command\PruneRetiredSchemasCommand</command>
 		<command>OCA\OpenRegister\Command\RelinkRegisterSchemasCommand</command>
 		<command>OCA\OpenRegister\Command\ReconcileMagicTablesCommand</command>
+		<command>OCA\OpenRegister\Command\NarrowMagicJsonColumnsCommand</command>
 		<command>OCA\OpenRegister\Search\Command\SearchIndexCommand</command>
 		<!-- The sanctioned administrative purge. Every HTTP delete route refuses an
 		     archival record; this is the one path that can still destroy one, and it
@@ -600,7 +673,9 @@ Vrij en open source onder de EUPL-licentie.
 		<!-- Read-only: how many drafts the daily draft cleanup would remove per
 		     schema. For a look before the first run after an upgrade (decision 228). -->
 		<command>OCA\OpenRegister\Command\DraftsExpiredCommand</command>
+		<command>OCA\OpenRegister\Command\ExpirySweepCommand</command>
 		<command>OCA\OpenRegister\Command\RetentionDryRunCommand</command>
+		<command>OCA\OpenRegister\Command\EvaluateDetectorCommand</command>
 		<!-- Web Push VAPID keypair generation (openregister-web-push-engine). Light DI graph (IAppConfig only). -->
 		<command>OCA\OpenRegister\Notifications\Command\GenerateVapidKeys</command>
 		<!-- Reconcile the `tables` virtual register with the Nextcloud Tables app. -->
@@ -614,11 +689,11 @@ Vrij en open source onder de EUPL-licentie.
 		<command>OCA\OpenRegister\Command\ExampleSetListCommand</command>
 		<command>OCA\OpenRegister\Command\SeedImportCommand</command>
 		<command>OCA\OpenRegister\Command\RotateTenantKeyCommand</command>
+		<command>OCA\OpenRegister\Command\BagLoadCommand</command>
 	</commands>
 
 	<settings>
 		<admin>OCA\OpenRegister\Settings\OpenRegisterAdmin</admin>
-		<admin>OCA\OpenRegister\Settings\IntegrationsAdminSettings</admin>
 		<admin-section>OCA\OpenRegister\Sections\OpenRegisterAdmin</admin-section>
 	</settings>
 

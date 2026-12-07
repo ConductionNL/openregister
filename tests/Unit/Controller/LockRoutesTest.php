@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use PHPUnit\Framework\TestCase;
@@ -29,9 +29,9 @@ use ReflectionClass;
  * 🔑 THE TWO VERBS MUST RESOLVE TO ONE METHOD. Two implementations of "release
  * this lock" is how one of them grows a check the other does not have.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
  */
 class LockRoutesTest extends TestCase {
 
@@ -78,7 +78,7 @@ class LockRoutesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testDeleteOnTheLockIsDeclared(): void {
 		$onLock = $this->lockRoutes(suffix: 'lock');
@@ -99,7 +99,7 @@ class LockRoutesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testBothReleaseVerbsReachTheSameMethod(): void {
 		$deleteTarget = ($this->lockRoutes(suffix: 'lock')['DELETE'] ?? '');
@@ -121,7 +121,7 @@ class LockRoutesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testTheTargetMethodsExist(): void {
 		$reflection = new ReflectionClass(ObjectsController::class);

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Quality;
 
 use OCA\OpenRegister\Db\TextSignatureMapper;
-use OCA\OpenRegister\Files\Db\FileMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Service\Quality\TextSignature;
 
 /**
@@ -49,12 +49,12 @@ final class ObjectTextSimilarity {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileMapperInterface $files      Which files are attached to an object.
+	 * @param FileScopeInterface  $files      Which files are attached to an object.
 	 * @param TextSignatureMapper $signatures The stored signatures.
 	 * @param TextSignature       $signer     Estimates the similarity of two signatures.
 	 */
 	public function __construct(
-		private readonly FileMapperInterface $files,
+		private readonly FileScopeInterface $files,
 		private readonly TextSignatureMapper $signatures,
 		private readonly TextSignature $signer=new TextSignature(),
 	) {
@@ -67,7 +67,7 @@ final class ObjectTextSimilarity {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public static function isTextRule(mixed $rule): bool {
 		return is_array($rule) === true && ($rule['method'] ?? null) === self::METHOD;
@@ -82,7 +82,7 @@ final class ObjectTextSimilarity {
 	 *
 	 * @return array<string, list<list<int>>> Uuid => the signatures of its files.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public function signaturesOf(array $uuids): array {
 		$uuids = array_values(array_unique(array_filter($uuids, static fn (string $uuid): bool => $uuid !== '')));
@@ -90,7 +90,7 @@ final class ObjectTextSimilarity {
 			return [];
 		}
 
-		$fileIdsByObject = $this->files->getFileIdsForObjects(uuids: $uuids);
+		$fileIdsByObject = $this->files->fileIdsOfObjects(uuids: $uuids);
 		$allFileIds      = [];
 		foreach ($fileIdsByObject as $fileIds) {
 			array_push($allFileIds, ...array_map('intval', $fileIds));
@@ -123,7 +123,7 @@ final class ObjectTextSimilarity {
 	 *
 	 * @return float 0 to 1; 0 when either object has no signed file.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public function similarity(array $first, array $second): float {
 		$best = 0.0;

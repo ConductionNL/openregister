@@ -32,6 +32,7 @@ use LLPhant\Embeddings\EmbeddingGenerator\OpenAI\OpenAI3SmallEmbeddingGenerator;
 use LLPhant\Embeddings\EmbeddingGenerator\OpenAI\OpenAIADA002EmbeddingGenerator;
 use LLPhant\OllamaConfig;
 use LLPhant\OpenAIConfig;
+use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,6 +43,9 @@ use Psr\Log\LoggerInterface;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Vectorization\Handlers
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One generator class per provider and model, plus the
+ *   breaker guard every generator is wrapped in; each type is load-bearing.
  */
 class EmbeddingGeneratorHandler {
 	/**
@@ -67,10 +71,12 @@ class EmbeddingGeneratorHandler {
 	/**
 	 * Constructor
 	 *
-	 * @param LoggerInterface $logger PSR-3 logger
+	 * @param LoggerInterface      $logger   PSR-3 logger
+	 * @param DependencyBreakerInterface|null $breakers The dependency breakers; null leaves the provider unguarded.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly ?DependencyBreakerInterface $breakers = null,
 	) {
 	}//end __construct()
 
@@ -97,7 +103,12 @@ class EmbeddingGeneratorHandler {
 			$this->logCreated(config: $config, generator: $this->generatorCache[$cacheKey]);
 		}
 
-		return $this->generatorCache[$cacheKey];
+		if ($this->breakers === null) {
+			return $this->generatorCache[$cacheKey];
+		}
+
+		// Every embedding call goes through the `llm` breaker (operate-load-shedding D-3).
+		return new BreakerGuardedEmbeddingGenerator(inner: $this->generatorCache[$cacheKey], breaker: $this->breakers);
 	}//end getGenerator()
 
 	/**
@@ -153,7 +164,7 @@ class EmbeddingGeneratorHandler {
 		// Create appropriate generator based on provider and model.
 		return match ($config['provider']) {
 			'openai' => $this->createOpenAIGenerator(model: $config['model'], config: $config),
-			'fireworks' => $this->createFireworksGenerator(model: $config['model'], config: $config),
+			'fireworks' => $this->createFireworksGenerator(config: $config),
 			'ollama' => $this->createOllamaGenerator(model: $config['model'], config: $config),
 			default => throw new Exception("Unsupported embedding provider: {$config['provider']}")
 		};
@@ -229,14 +240,13 @@ class EmbeddingGeneratorHandler {
 	 * Fireworks AI uses an OpenAI-compatible API, so a dedicated client
 	 * works with any Fireworks model name without LLPhant's restrictions.
 	 *
-	 * @param string $model Model name (e.g., 'nomic-ai/nomic-embed-text-v1.5')
-	 * @param array $config Configuration array with api_key and base_url
+	 * @param array $config Configuration array with model, api_key and base_url
 	 *
 	 * @return object Generator instance
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
-	private function createFireworksGenerator(string $model, array $config): object {
+	private function createFireworksGenerator(array $config): object {
 		return new FireworksEmbeddingGenerator(config: $config, logger: $this->logger);
 	}//end createFireworksGenerator()
 

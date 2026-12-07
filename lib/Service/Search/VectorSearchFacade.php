@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * and schemas of those views; file rows are not in a register and are not
  * narrowed by it.
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 class VectorSearchFacade {
 
@@ -77,7 +77,7 @@ class VectorSearchFacade {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function isAvailable(): bool {
 		try {
@@ -96,23 +96,67 @@ class VectorSearchFacade {
 	}//end isAvailable()
 
 	/**
+	 * The id of the model embeddings are made with now: `<provider>:<model>`.
+	 *
+	 * Vectors from two models cannot be compared, so a consumer that caches
+	 * embeddings (hermiq's tool search) keys its cache on this. The model is the
+	 * one the embedding service uses for the configured provider, its default
+	 * included. Empty while no embedding provider is available.
+	 *
+	 * @return string The model id, or '' when vector search is unavailable.
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	public function embeddingModelId(): string {
+		if ($this->isAvailable() === false) {
+			return '';
+		}
+
+		try {
+			$llm = $this->settings->getLLMSettingsOnly();
+		} catch (Throwable $e) {
+			return '';
+		}
+
+		$provider = (string)$llm['embeddingProvider'];
+		$model    = match ($provider) {
+			'fireworks' => $llm['fireworksConfig']['embeddingModel'] ?? 'thenlper/gte-base',
+			'ollama' => $llm['ollamaConfig']['model'] ?? 'nomic-embed-text',
+			'openai' => $llm['openaiConfig']['model'] ?? 'text-embedding-ada-002',
+			default => 'text-embedding-ada-002',
+		};
+
+		return $provider . ':' . (string)$model;
+	}//end embeddingModelId()
+
+	/**
 	 * The passages most similar to a query, as the caller.
 	 *
-	 * @param string                 $query The question.
-	 * @param int                    $limit At most this many rows, capped at MAX_LIMIT.
-	 * @param array<int, int|string> $views View ids narrowing object rows; empty for all.
+	 * @param string                 $query   The question.
+	 * @param int                    $limit   At most this many rows, capped at MAX_LIMIT.
+	 * @param array<int, int|string> $views   View ids narrowing object rows; empty for all.
+	 * @param array<int, int|string> $fileIds Only passages of these files; empty for no file scope.
 	 *
 	 * @return array<int, array{entity_id: int|string, entity_type: string, chunk_text: string|null, similarity: float, metadata: array}>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
-	public function searchSemantic(string $query, int $limit = 10, array $views = []): array {
+	public function searchSemantic(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
 		$limit = self::cappedLimit(limit: $limit);
 		$candidates = $this->vectors->semanticSearch(
-			request: new SemanticSearchRequest(query: $query, limit: $limit * VectorResultFilter::OVER_FETCH)
+			request: new SemanticSearchRequest(
+				query: $query,
+				limit: $limit * VectorResultFilter::OVER_FETCH,
+				filters: self::fileFilters(fileIds: $fileIds)
+			)
 		);
 
-		return $this->rows(candidates: $candidates, views: $views, limit: $limit, score: 'similarity');
+		return $this->rows(
+			candidates: self::inFiles(results: $candidates, fileIds: $fileIds),
+			views: $views,
+			limit: $limit,
+			score: 'similarity'
+		);
 	}//end searchSemantic()
 
 	/**
@@ -120,27 +164,38 @@ class VectorSearchFacade {
 	 *
 	 * `similarity` holds the fused rank score.
 	 *
-	 * @param string                 $query The question.
-	 * @param int                    $limit At most this many rows, capped at MAX_LIMIT.
-	 * @param array<int, int|string> $views View ids narrowing object rows; empty for all.
+	 * @param string                 $query   The question.
+	 * @param int                    $limit   At most this many rows, capped at MAX_LIMIT.
+	 * @param array<int, int|string> $views   View ids narrowing object rows; empty for all.
+	 * @param array<int, int|string> $fileIds Only passages of these files; empty for no file scope.
 	 *
 	 * @return array<int, array{entity_id: int|string, entity_type: string, chunk_text: string|null, similarity: float, metadata: array}>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
-	public function searchHybrid(string $query, int $limit = 10, array $views = []): array {
+	public function searchHybrid(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
 		$limit = self::cappedLimit(limit: $limit);
 		$pool = $limit * VectorResultFilter::OVER_FETCH;
 
-		// Scoped before fusion, so an unreadable hit cannot lift a readable one's rank.
+		// Scoped before fusion, so an unreadable hit (or one outside the file
+		// scope) cannot lift a readable one's rank.
 		$keyword = $this->filter->readable(
-			results: $this->chunks->searchByKeyword(search: new KeywordChunkSearch(query: $query, limit: $pool))
+			results: self::inFiles(
+				results: $this->chunks->searchByKeyword(search: new KeywordChunkSearch(query: $query, limit: $pool)),
+				fileIds: $fileIds
+			)
 		);
 		$fused = $this->vectors->hybridSearch(
-			request: new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool)
+			request: (new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool))
+				->withFilters(filters: self::fileFilters(fileIds: $fileIds))
 		);
 
-		return $this->rows(candidates: ($fused['results'] ?? []), views: $views, limit: $limit, score: 'combined_score');
+		return $this->rows(
+			candidates: self::inFiles(results: ($fused['results'] ?? []), fileIds: $fileIds),
+			views: $views,
+			limit: $limit,
+			score: 'combined_score'
+		);
 	}//end searchHybrid()
 
 	/**
@@ -150,7 +205,7 @@ class VectorSearchFacade {
 	 *
 	 * @return array<int, array<int, float>>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function embedTexts(array $texts): array {
 		$vectors = [];
@@ -192,6 +247,56 @@ class VectorSearchFacade {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The vector filters of a file scope: file passages of those files only; none without a scope.
+	 *
+	 * @param array<int, int|string> $fileIds The files in scope.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private static function fileFilters(array $fileIds): array {
+		if ($fileIds === []) {
+			return [];
+		}
+
+		return [
+			'entity_type' => 'file',
+			'entity_id' => array_values(array_unique(array_map('strval', $fileIds))),
+		];
+	}//end fileFilters()
+
+	/**
+	 * The results within a file scope: file results of those files only; all without a scope.
+	 *
+	 * Applied after the store's own filter too, so a backend that ignores a filter
+	 * still cannot return a passage outside the scope.
+	 *
+	 * @param array<int, mixed>      $results The results.
+	 * @param array<int, int|string> $fileIds The files in scope.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private static function inFiles(array $results, array $fileIds): array {
+		if ($fileIds === []) {
+			return $results;
+		}
+
+		$scope = array_map('strval', $fileIds);
+
+		return array_values(
+			array_filter(
+				$results,
+				static fn (mixed $row): bool => is_array($row) === true
+					&& ($row['entity_type'] ?? null) === 'file'
+					&& in_array((string)($row['entity_id'] ?? ''), $scope, true) === true
+			)
+		);
+	}//end inFiles()
 
 	/**
 	 * A requested limit between 1 and MAX_LIMIT.

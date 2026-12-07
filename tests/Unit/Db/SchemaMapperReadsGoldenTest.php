@@ -54,6 +54,9 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  */
 class SchemaMapperReadsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -94,11 +97,22 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 			'slug page' => [[[self::ROW, self::TWIN]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 4))],
 			'slug without tenancy' => [[[self::ROW]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10), _multitenancy: false)],
 			'slug none' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10))],
+			'slug none, former slug hit' => [
+				[[], [self::ROW + ['former_slugs' => '["seven"]'], self::TWIN + ['former_slugs' => '["sevens"]']]],
+				static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10)),
+			],
+			'former slug in ids hit' => [
+				[[self::TWIN + ['former_slugs' => '["sevens"]'], self::ROW + ['former_slugs' => '["old","seven"]']]],
+				static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', [7, 9]),
+			],
+			'former slug in ids miss' => [[[self::TWIN + ['former_slugs' => '["sevens"]']]], static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', [9])],
+			'former slug in ids empty set' => [[], static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', ['x', 0])],
+			'slug none, former slug miss' => [[[], []], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10), _multitenancy: false)],
 			'all defaults' => [[[self::ROW, self::TWIN]], static fn (SchemaMapper $mapper) => $mapper->findAll()],
 			'all without tenancy' => [[[self::ROW]], static fn (SchemaMapper $mapper) => $mapper->findAll(_multitenancy: false)],
 			'all filtered and searched' => [
 				[[self::ROW]],
-				static fn (SchemaMapper $mapper) => $mapper->findAll(3, 6, ['a' => 'IS NULL', 'b' => 'IS NOT NULL', 'c' => 1], ['x LIKE :q', 'y LIKE :q'], ['q' => '%s%', 'r' => 2]),
+				static fn (SchemaMapper $mapper) => $mapper->findAll(3, 6, ['uuid' => 'IS NULL', 'updated' => 'IS NOT NULL', 'id' => 1], ['x LIKE :q', 'y LIKE :q'], ['q' => '%s%', 'r' => 2]),
 			],
 			'all conditions without params' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findAll(null, null, null, ['x = 1'], null)],
 			'all params without conditions' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findAll(searchParams: ['q' => 1])],

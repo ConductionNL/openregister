@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
+use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IURLGenerator;
@@ -95,7 +96,7 @@ class AccessLinkServiceTest extends TestCase {
 
 		$this->service = new AccessLinkService(
 			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(auditTrail: $this->auditTrail, logger: $this->logger),
+			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger),
 			secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher),
 			urlGenerator: $this->urlGenerator
 		);
@@ -373,7 +374,7 @@ class AccessLinkServiceTest extends TestCase {
 	public function testFourUsesOfOneLinkWriteFourEntriesNamingTheLink(): void {
 		$link = $this->liveLink();
 		$link->setLabel('Advice request');
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 
 		$actors = [];
 		$addresses = [];
@@ -490,5 +491,64 @@ class AccessLinkServiceTest extends TestCase {
 				)
 			)
 		);
+	}
+
+	public function testADraftPreviewLinkIsMintedReadOnlyOverTheDraft(): void {
+		$minted = $this->service->mint(
+			new LinkMintRequest(
+				minter: 'owner',
+				subjectType: AccessLink::SUBJECT_OBJECT_DRAFT,
+				subjectId: 'draft-uuid',
+				terms: new AccessLinkTerms(capabilities: ['read'], expiresAt: '+1 day')
+			)
+		);
+
+		$this->assertSame('object-draft', $minted['subjectType']);
+		$this->assertSame('draft-uuid', $minted['subjectId']);
+	}
+
+	public function testADraftPreviewLinkThatWouldCommentOrUploadIsRefused(): void {
+		$this->mapper->expects($this->never())->method('insert');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A draft preview link can only read.');
+
+		$this->service->mint(
+			new LinkMintRequest(
+				minter: 'owner',
+				subjectType: AccessLink::SUBJECT_OBJECT_DRAFT,
+				subjectId: 'draft-uuid',
+				terms: new AccessLinkTerms(capabilities: ['read', 'comment'], expiresAt: '+1 day')
+			)
+		);
+	}
+
+	public function testADraftPreviewLinkStillNeedsAnExpiry(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessageMatches('/must carry an expiry/');
+
+		$this->service->mint(
+			new LinkMintRequest(
+				minter: 'owner',
+				subjectType: AccessLink::SUBJECT_OBJECT_DRAFT,
+				subjectId: 'draft-uuid',
+				terms: new AccessLinkTerms(capabilities: ['read'])
+			)
+		);
+	}
+
+	public function testAnExpiredOrRevokedDraftPreviewLinkNoLongerResolves(): void {
+		$expired = $this->liveLink();
+		$expired->setSubjectType(AccessLink::SUBJECT_OBJECT_DRAFT);
+		$expired->setExpiresAt(new DateTime('-1 hour'));
+		$revoked = $this->liveLink();
+		$revoked->setSubjectType(AccessLink::SUBJECT_OBJECT_DRAFT);
+		$revoked->setRevokedAt(new DateTime('-1 minute'));
+		$live = $this->liveLink();
+		$live->setSubjectType(AccessLink::SUBJECT_OBJECT_DRAFT);
+		$this->mapper->method('findByAnchor')->willReturnOnConsecutiveCalls($expired, $revoked, $live);
+
+		$this->assertNull($this->service->resolve('AnchorValueThatIsOpaque'));
+		$this->assertNull($this->service->resolve('AnchorValueThatIsOpaque'));
+		$this->assertSame($live, $this->service->resolve('AnchorValueThatIsOpaque'));
 	}
 }

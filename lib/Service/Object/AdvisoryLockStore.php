@@ -41,6 +41,7 @@ use OCP\IDBConnection;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
+use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 
 /**
  * The appConfig-backed advisory lock store.
@@ -99,7 +100,7 @@ class AdvisoryLockStore {
 	 * A still-valid lock raises LockedException; an expired one is silently
 	 * overwritten.
 	 *
-	 * @param LockRequest $request The identifier, the process tag and the duration in seconds.
+	 * @param PublishedLockRequest $request The identifier, the process tag and the duration in seconds.
 	 *
 	 * @return array{uuid: string, locked: array<string, mixed>} Advisory lock result.
 	 *
@@ -107,14 +108,16 @@ class AdvisoryLockStore {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function acquire(LockRequest $request): array {
+	public function acquire(PublishedLockRequest $request): array {
 		$now = new DateTime();
 		$lock = $this->payload(request: $request, now: $now, ownerId: $this->userSession->getUser()?->getUID());
 
 		if ($this->db === null) {
 			$this->assertNotHeld(identifier: $request->identifier, now: $now);
 			$this->appConfig->setValueString('openregister', $this->key(identifier: $request->identifier), json_encode($lock));
-		} else {
+		}
+
+		if ($this->db !== null) {
 			// Atomic: decide on the row as stored, then write only while it is unchanged.
 			$stored = $this->storedRaw(key: $this->key(identifier: $request->identifier));
 			if ($this->isLive(lock: self::decoded(raw: $stored), now: $now) === true
@@ -222,21 +225,14 @@ class AdvisoryLockStore {
 	 * @return bool True when exactly this write took the lock.
 	 */
 	private function swap(string $key, ?string $previous, string $next): bool {
-		if ($previous === null) {
-			$changed = $this->db->insertIfNotExist(
+		$changed = match ($previous) {
+			null => $this->db->insertIfNotExist(
 				'*PREFIX*appconfig',
 				['appid' => 'openregister', 'configkey' => $key, 'configvalue' => $next],
 				['appid', 'configkey']
-			);
-		} else {
-			$qb = $this->db->getQueryBuilder();
-			$qb->update('appconfig')
-				->set('configvalue', $qb->createNamedParameter($next, IQueryBuilder::PARAM_STR))
-				->where($qb->expr()->eq('appid', $qb->createNamedParameter('openregister', IQueryBuilder::PARAM_STR)))
-				->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter($key, IQueryBuilder::PARAM_STR)))
-				->andWhere($qb->expr()->eq('configvalue', $qb->createNamedParameter($previous, IQueryBuilder::PARAM_STR)));
-			$changed = $qb->executeStatement();
-		}
+			),
+			default => $this->updateIfUnchanged(key: $key, previous: $previous, next: $next),
+		};
 
 		if ($changed !== 1) {
 			return false;
@@ -247,6 +243,26 @@ class AdvisoryLockStore {
 
 		return true;
 	}//end swap()
+
+	/**
+	 * Overwrite the stored lock row only while it still holds the value read before.
+	 *
+	 * @param string $key      The app config key.
+	 * @param string $previous The value as read.
+	 * @param string $next     The value to write.
+	 *
+	 * @return int The number of rows written (1 on success).
+	 */
+	private function updateIfUnchanged(string $key, string $previous, string $next): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('appconfig')
+			->set('configvalue', $qb->createNamedParameter($next, IQueryBuilder::PARAM_STR))
+			->where($qb->expr()->eq('appid', $qb->createNamedParameter('openregister', IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter($key, IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->eq('configvalue', $qb->createNamedParameter($previous, IQueryBuilder::PARAM_STR)));
+
+		return $qb->executeStatement();
+	}//end updateIfUnchanged()
 
 	/**
 	 * A stored lock value decoded, or null when there is none or it is unreadable.
@@ -284,11 +300,11 @@ class AdvisoryLockStore {
 	/**
 	 * Log an acquired advisory lock.
 	 *
-	 * @param LockRequest $request The lock request.
+	 * @param PublishedLockRequest $request The lock request.
 	 *
 	 * @return void
 	 */
-	private function logAcquired(LockRequest $request): void {
+	private function logAcquired(PublishedLockRequest $request): void {
 		$this->logger->info(
 			message: '[AdvisoryLockStore] Advisory (pre-creation) lock acquired',
 			context: [
@@ -303,13 +319,13 @@ class AdvisoryLockStore {
 	/**
 	 * The stored payload of an advisory lock taken now, for the default duration when none was asked.
 	 *
-	 * @param LockRequest $request The process tag and the duration in seconds.
-	 * @param DateTime    $now     The moment the lock is taken.
-	 * @param string|null $ownerId The holder.
+	 * @param PublishedLockRequest $request The process tag and the duration in seconds.
+	 * @param DateTime             $now     The moment the lock is taken.
+	 * @param string|null          $ownerId The holder.
 	 *
 	 * @return array<string, mixed> The lock payload.
 	 */
-	private function payload(LockRequest $request, DateTime $now, ?string $ownerId): array {
+	private function payload(PublishedLockRequest $request, DateTime $now, ?string $ownerId): array {
 		$duration = ($request->duration ?? self::DEFAULT_DURATION);
 		$expiration = (clone $now)->modify("+{$duration} seconds");
 

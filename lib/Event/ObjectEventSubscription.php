@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
-use OCA\OpenRegister\Listener\ListenerClassesInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -93,6 +92,18 @@ use OCP\EventDispatcher\IEventDispatcher;
 final class ObjectEventSubscription {
 
 	/**
+	 * The service name of the proxy listener every filtered subscription shares.
+	 *
+	 * The dispatcher resolves this name from the server container; this class only
+	 * registers it. Its value is the Core ObjectEventProxyListener's class name,
+	 * which Listener\ListenerClassesInterface::OBJECT_EVENT_PROXY defines as this
+	 * constant.
+	 *
+	 * @var string
+	 */
+	public const PROXY_LISTENER = 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener';
+
+	/**
 	 * Declared subscriptions, keyed by event class name.
 	 *
 	 * @var array<string, array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>>
@@ -124,6 +135,8 @@ final class ObjectEventSubscription {
 	 * would silently stop being invoked after the first request a worker served.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.Superglobals) Reads the request start time, which only $_SERVER carries.
 	 */
 	private static function scopeToRequest(): void {
 		$token = (string)($_SERVER['REQUEST_TIME_FLOAT'] ?? 'no-request');
@@ -174,7 +187,7 @@ final class ObjectEventSubscription {
 		?array $schemas = null,
 	): void {
 		if (self::needsProxy(event: $event) === true) {
-			$context->registerEventListener($event, ListenerClassesInterface::OBJECT_EVENT_PROXY);
+			$context->registerEventListener($event, self::PROXY_LISTENER);
 			self::$proxied[$event] = true;
 		}
 
@@ -215,7 +228,7 @@ final class ObjectEventSubscription {
 		?array $schemas = null,
 	): void {
 		if (self::needsProxy(event: $event) === true) {
-			$dispatcher->addServiceListener($event, ListenerClassesInterface::OBJECT_EVENT_PROXY);
+			$dispatcher->addServiceListener($event, self::PROXY_LISTENER);
 			self::$proxied[$event] = true;
 		}
 

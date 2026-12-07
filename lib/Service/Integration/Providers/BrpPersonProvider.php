@@ -334,6 +334,11 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			return ['results' => [], 'total' => 0, 'meta' => $this->emptyMeta()];
 		}
 
+		$seeded = $this->seededPerson(bsn: $bsn);
+		if ($seeded !== null) {
+			return ['results' => [$seeded], 'total' => 1, 'meta' => $this->shapeMeta(meta: ['status' => 200, 'durationMs' => 0])];
+		}
+
 		try {
 			$envelope = $this->router->callWithMeta(
 				provider: $this,
@@ -377,7 +382,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
-	public function lookupFamily(string $bsn, array $relations=self::FAMILY_RELATIONS, bool $sameAddressOnly=false): array {
+	public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
 		$bsn = trim($bsn);
 		$relations = array_values(array_intersect(self::FAMILY_RELATIONS, $relations));
 		if ($bsn === '' || $relations === []) {
@@ -502,6 +507,32 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	}//end familyCall()
 
 	/**
+	 * The seeded person of one BSN when the source is the mock source, else null.
+	 *
+	 * Design D4, as for the family lookup: a canned mockResponse answers one
+	 * fixed body whatever BSN is asked, so on the mock source a person seeded
+	 * in the mock register answers for their own BSN. A BSN the register does
+	 * not hold falls through to the canned body, as before.
+	 *
+	 * @param string $bsn The BSN asked.
+	 *
+	 * @return array<string,mixed>|null The person in the HaalCentraal shape.
+	 *
+	 * @spec openspec/specs/integration-person-lookup/spec.md
+	 */
+	private function seededPerson(string $bsn): ?array {
+		if ($this->mockRegister === null || $this->runsOnMock() === false) {
+			return null;
+		}
+
+		try {
+			return ($this->mockRegister->persons(bsns: [$bsn])[0] ?? null);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end seededPerson()
+
+	/**
 	 * Whether the BRP source is the mock source (`configuration.mock: true`).
 	 *
 	 * A source that cannot be read is not the mock: the real call then
@@ -509,7 +540,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/brp-family-members-lookup/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
 	 */
 	private function runsOnMock(): bool {
 		try {

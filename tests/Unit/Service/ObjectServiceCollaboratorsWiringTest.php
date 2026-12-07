@@ -46,12 +46,39 @@ class ObjectServiceCollaboratorsWiringTest extends TestCase {
 		$service    = new ObjectService(...$args);
 		$reflection = new ReflectionClass(ObjectService::class);
 
-		$this->assertCount(expectedCount: 40, haystack: $leaves);
+		$this->assertCount(32, $leaves);
 		foreach ($leaves as $name => $leaf) {
-			$this->assertTrue(condition: $reflection->hasProperty($name), message: 'ObjectService has no property ' . $name);
-			$this->assertSame(expected: $leaf, actual: $reflection->getProperty($name)->getValue($service), message: 'ObjectService loses ' . $name);
+			$this->assertSame($leaf, $this->reach(service: $service, name: $name), 'ObjectService loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesObjectService()
+
+	/**
+	 * A leaf as ObjectService holds it: under its own name, or inside a bundle it keeps whole.
+	 *
+	 * @param ObjectService $service The service.
+	 * @param string        $name    The leaf's field name.
+	 *
+	 * @return object|null The leaf, or null when ObjectService does not reach it.
+	 */
+	private function reach(ObjectService $service, string $name): ?object {
+		$reflection = new ReflectionClass(ObjectService::class);
+		if ($reflection->hasProperty($name) === true) {
+			return $reflection->getProperty($name)->getValue($service);
+		}
+
+		foreach ($reflection->getProperties() as $property) {
+			if ($property->isInitialized($service) === false) {
+				continue;
+			}
+
+			$held = $property->getValue($service);
+			if (is_object($held) === true && (new ReflectionClass($held))->isFinal() === true && property_exists($held, $name) === true) {
+				return $held->$name;
+			}
+		}
+
+		return null;
+	}//end reach()
 
 	/**
 	 * A double for a constructor argument; a final bundle is built from doubles of its own arguments.
@@ -64,7 +91,7 @@ class ObjectServiceCollaboratorsWiringTest extends TestCase {
 	private function standIn(string $type, array &$leaves): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];

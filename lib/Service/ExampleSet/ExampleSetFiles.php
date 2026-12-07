@@ -7,7 +7,8 @@
  * by a path relative to its own `lib/Settings/example-sets/` folder; a path
  * that leaves that folder is refused before anything is written. Files are
  * added with OpenRegister's FileService after the object is written, shared
- * when the fragment asks, and recorded so remove deletes them with the object.
+ * and tagged when the fragment asks, and recorded so remove deletes them with
+ * the object.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -34,7 +35,10 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCP\Files\IRootFolder;
+use OCP\Files\ISetupManager;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -43,6 +47,16 @@ use Throwable;
  * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
  */
 class ExampleSetFiles {
+	/**
+	 * How a refusal the read-back found starts.
+	 */
+	private const REFUSED = 'refused by the instance: ';
+
+	/**
+	 * Where to look next, after a refusal the read-back found.
+	 */
+	private const HINT = ' (files_antivirus refuses every file while it cannot reach a scanner; see the Nextcloud log)';
+
 	/**
 	 * Constructor.
 	 *
@@ -54,6 +68,39 @@ class ExampleSetFiles {
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
+
+	/**
+	 * Set up OpenRegister's own files account before any other account in this process.
+	 *
+	 * Nextcloud raises its file events (NodeCreatedEvent and the rest) only for
+	 * files under the account whose files a process set up first. A set's files
+	 * are written into OpenRegister's account, so an install that set up an
+	 * adopted account first (an appointment, a profile) wrote them without a
+	 * single event, and an app that acts on a new file in the register tree
+	 * (dossiq homes a document into its case) never heard of them: on a fresh
+	 * instance with the accounts adopted, MVZ-2026-4021's nota stayed in its
+	 * record's folder, while a second run, or one without --adopt, homed it.
+	 * In a web request the signed-in account is already set up and this
+	 * changes nothing. It never throws: attach reports a failing file itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	public function setUpOwnAccountFirst(): void {
+		try {
+			$account = $this->container->get(FileService::class)->getUser();
+			if (interface_exists(ISetupManager::class) === true) {
+				$this->container->get(ISetupManager::class)->setupForUser($account);
+				return;
+			}
+
+			// Before Nextcloud 34: the user folder is set up on its first real use.
+			$this->container->get(IRootFolder::class)->getUserFolder($account->getUID())->getStorage();
+		} catch (Throwable) {
+			return;
+		}
+	}//end setUpOwnAccountFirst()
 
 	/**
 	 * Why the files of an object cannot be attached: each file that is not a
@@ -72,10 +119,38 @@ class ExampleSetFiles {
 			if ($this->pathOf(dir: $dir, path: (string) $file['path']) === null) {
 				$refusals[] = 'file "'.$file['path'].'" is not a readable file inside the fragment\'s folder';
 			}
+
+			if ($this->tagsOf(file: $file) === null) {
+				$refusals[] = 'file "'.$file['path'].'": tags must be a list of non-empty names';
+			}
 		}
 
 		return $refusals;
 	}//end refusals()
+
+	/**
+	 * The tags a declared file asks for: none when it names none, null when `tags` is not a list of non-empty names.
+	 *
+	 * @param array<string, mixed> $file The declared file.
+	 *
+	 * @return array<int, string>|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function tagsOf(array $file): ?array {
+		$tags = ($file['tags'] ?? []);
+		if (is_array($tags) === false || array_is_list($tags) === false) {
+			return null;
+		}
+
+		foreach ($tags as $tag) {
+			if (is_string($tag) === false || trim($tag) === '') {
+				return null;
+			}
+		}
+
+		return array_values(array_unique($tags));
+	}//end tagsOf()
 
 	/**
 	 * Attach the files of an object to the written object.
@@ -119,7 +194,7 @@ class ExampleSetFiles {
 	 * Attach one declared file to the object: the file as the record keeps it, or why it was not attached.
 	 *
 	 * @param FileAttachRun        $run  The fragment's folder and the object's id.
-	 * @param array<string, mixed> $file The declared file: `path`, and `share`.
+	 * @param array<string, mixed> $file The declared file: `path`, `share` and `tags`.
 	 *
 	 * @return array{id: string, name: string, shared: bool}|array{error: string}
 	 */
@@ -129,8 +204,13 @@ class ExampleSetFiles {
 			return ['error' => 'file "'.$file['path'].'" is not there'];
 		}
 
+		$tags = $this->tagsOf(file: $file);
+		if ($tags === null) {
+			return ['error' => 'file "'.$file['path'].'": tags must be a list of non-empty names'];
+		}
+
 		try {
-			return $this->add(run: $run, file: new LocalFile(path: $path, share: (($file['share'] ?? false) === true)));
+			return $this->add(run: $run, file: new LocalFile(path: $path, share: (($file['share'] ?? false) === true), tags: $tags));
 		} catch (Throwable $e) {
 			return ['error' => 'file "'.$file['path'].'": '.$e->getMessage()];
 		}
@@ -241,18 +321,61 @@ class ExampleSetFiles {
 	 * Attach one file to the object.
 	 *
 	 * @param FileAttachRun $run  The object's id.
-	 * @param LocalFile     $file The file's real path and whether it is shared publicly.
+	 * @param LocalFile     $file The file's real path, whether it is shared publicly, and its tags.
 	 *
 	 * @return array{id: string, name: string, shared: bool} The file as the record keeps it.
 	 */
 	private function add(FileAttachRun $run, LocalFile $file): array {
-		$added = $this->fileService()->addFile(
+		$content = (string) file_get_contents($file->path);
+		$added   = $this->fileService()->addFile(
 			target: new FileTarget(object: $run->objectId),
-			upload: new FileUpload(fileName: basename($file->path), content: (string) file_get_contents($file->path), share: $file->share)
+			upload: new FileUpload(fileName: basename($file->path), content: $content, share: $file->share, tags: $file->tags)
 		);
+
+		$kept = new AttachedFile(id: (string) $added->getId(), name: basename($file->path));
+		$this->assertKept(added: $kept, objectId: $run->objectId, size: strlen($content));
 
 		return ['id' => (string) $added->getId(), 'name' => basename($file->path), 'shared' => $file->share];
 	}//end add()
+
+	/**
+	 * Read a just-written file back and refuse it when the instance did not keep all of it.
+	 *
+	 * A storage wrapper may take a file away after the write returned: files_antivirus removes, or leaves
+	 * empty, every file it cannot scan while no scanner answers, and the write itself reports no error. A
+	 * read-back that cannot run proves nothing either way and is not a refusal; nor is an id that cannot be
+	 * found while the object's folder still lists the file by its name (getFileById answers null on any error).
+	 *
+	 * @param AttachedFile $added    The id the write returned and the file's name.
+	 * @param string       $objectId The object's id.
+	 * @param int          $size     The number of bytes that were sent.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the file is gone or holds fewer or other bytes than were sent.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function assertKept(AttachedFile $added, string $objectId, int $size): void {
+		try {
+			$stored = $this->fileService()->getFileById(fileId: (int) $added->id);
+		} catch (Throwable) {
+			return;
+		}
+
+		if ($stored === null) {
+			if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
+				return;
+			}
+
+			throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+		}
+
+		$kept = (int) $stored->getSize();
+		if ($kept !== $size) {
+			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
+		}
+	}//end assertKept()
 
 	/**
 	 * The real path of a file inside the fragment's folder, or null.

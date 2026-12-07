@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
 use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the save-time refusal of a search result declaration.
@@ -37,6 +36,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 final class SchemaSearchResultRefusalTest extends TestCase {
 
@@ -64,7 +65,7 @@ final class SchemaSearchResultRefusalTest extends TestCase {
 	 * @return RecordAnnotationRefusals The checks.
 	 */
 	private function checks(): RecordAnnotationRefusals {
-		return new RecordAnnotationRefusals(logger: $this->createMock(LoggerInterface::class));
+		return new RecordAnnotationRefusals();
 	}//end checks()
 
 	public function testADeclarationNamingAnAbsentPropertyFailsTheSave(): void {

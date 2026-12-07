@@ -27,6 +27,7 @@ use DateTime;
 use GraphQL\GraphQL;
 use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Controller\McpController;
+use OCA\OpenRegister\Controller\ObjectExportController;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverShaping;
+use OCA\OpenRegister\Service\GraphQL\ListAggregations;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
@@ -55,7 +57,6 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
-use OCA\OpenRegister\Service\WebhookService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -141,6 +142,16 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\DraftKeysOnList
+ * @uses \OCA\OpenRegister\Controller\Support\DraftVersionRead
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\ListingSyncParams
+ * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
+ * @uses \OCA\OpenRegister\Service\Federation\ShareCrosses
+ * @uses \OCA\OpenRegister\Service\GraphQL\ListAggregations
  */
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 
@@ -246,7 +257,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			null,
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -381,8 +392,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			),
 			new GraphQLResolverShaping(
 				$translation,
-				$this->createMock(AggregationRunner::class),
-				new TimeseriesRequestValidator()
+				new ListAggregations(runner: $this->createMock(AggregationRunner::class), validator: new TimeseriesRequestValidator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -423,9 +433,9 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testAnAnonymousAnswerCarriesNoUserId(string $path): void {
 		$received = $this->received(path: $path, signedIn: false);
 
-		$this->assertStringContainsString(needle: 'A public record', haystack: $received);
-		$this->assertStringContainsString(needle: 'org-1', haystack: $received);
-		$this->assertStringNotContainsString(needle: self::USER_ID, haystack: $received);
+		$this->assertStringContainsString('A public record', $received);
+		$this->assertStringContainsString('org-1', $received);
+		$this->assertStringNotContainsString(self::USER_ID, $received);
 	}//end testAnAnonymousAnswerCarriesNoUserId()
 
 	/**
@@ -435,8 +445,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 */
 	public function testAnAnonymousGraphQlAnswerCarriesNoOwner(): void {
 		$this->assertSame(
-			expected: ['title' => 'A public record', '_owner' => null, 'madeBy' => null],
-			actual: $this->graphQlResult(signedIn: false)['data']['document']
+			['title' => 'A public record', '_owner' => null, 'madeBy' => null],
+			$this->graphQlResult(signedIn: false)['data']['document']
 		);
 	}//end testAnAnonymousGraphQlAnswerCarriesNoOwner()
 
@@ -448,8 +458,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testAnAnonymousRuleStillReadsTheOwner(): void {
 		$this->graphQlResult(signedIn: false);
 
-		$this->assertSame(expected: self::USER_ID, actual: $this->ruleSaw['@self']['owner']);
-		$this->assertSame(expected: self::USER_ID, actual: $this->ruleSaw['_owner']);
+		$this->assertSame(self::USER_ID, $this->ruleSaw['@self']['owner']);
+		$this->assertSame(self::USER_ID, $this->ruleSaw['_owner']);
 	}//end testAnAnonymousRuleStillReadsTheOwner()
 
 	/**
@@ -465,13 +475,16 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 		$answers['graphql'] = json_encode($this->graphQlResult(signedIn: true));
 
+		// The list's syncWatermark is the read's own start time (REQ-SYNC-004); its shape is pinned, not its value.
+		$answers['index'] = (string)preg_replace('/"syncWatermark":"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00"/', '"syncWatermark":"<watermark>"', $answers['index']);
+
 		if (getenv('RECORD_GOLDEN') === '1') {
 			file_put_contents(self::GOLDEN, json_encode($answers, JSON_PRETTY_PRINT));
 		}
 
 		$this->assertSame(
-			expected: json_decode((string)file_get_contents(self::GOLDEN), true),
-			actual: $answers
+			json_decode((string)file_get_contents(self::GOLDEN), true),
+			$answers
 		);
 	}//end testTheSignedInAnswersMatchTheGolden()
 
@@ -491,10 +504,10 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			new JSONResponse(['results' => [$record]])
 		);
 
-		$this->assertArrayNotHasKey(key: 'owner', array: $answer->getData()['results'][0]['@self']);
-		$this->assertSame(expected: self::USER_ID, actual: $record->getMatchEnvelope()['@self']['owner']);
-		$this->assertSame(expected: $before, actual: $record->getMatchEnvelope());
-		$this->assertSame(expected: self::USER_ID, actual: $record->jsonSerialize()['@self']['owner']);
+		$this->assertArrayNotHasKey('owner', $answer->getData()['results'][0]['@self']);
+		$this->assertSame(self::USER_ID, $record->getMatchEnvelope()['@self']['owner']);
+		$this->assertSame($before, $record->getMatchEnvelope());
+		$this->assertSame(self::USER_ID, $record->jsonSerialize()['@self']['owner']);
 	}//end testRedactingLeavesTheRecordsMatchEnvelopeWhole()
 
 	/**
@@ -507,10 +520,10 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 		$controller = $this->createMock(Controller::class);
 
 		$ocs = $middleware->afterController($controller, 'x', new DataResponse(['@self' => ['owner' => self::USER_ID]]));
-		$this->assertSame(expected: ['@self' => []], actual: $ocs->getData());
+		$this->assertSame(['@self' => []], $ocs->getData());
 
 		$download = new DataDownloadResponse('{}', 'f.json', 'application/json');
-		$this->assertSame(expected: $download, actual: $middleware->afterController($controller, 'x', $download));
+		$this->assertSame($download, $middleware->afterController($controller, 'x', $download));
 	}//end testOnlyDataAnswersAreRedacted()
 
 	/**
@@ -525,8 +538,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 		$received = $middleware->afterController($this->createMock(Controller::class), 'x', $answer);
 
-		$this->assertSame(expected: $answer, actual: $received);
-		$this->assertSame(expected: $record, actual: $received->getData()['results'][0]);
+		$this->assertSame($answer, $received);
+		$this->assertSame($record, $received->getData()['results'][0]);
 	}//end testASignedInAnswerIsNotRewritten()
 
 	/**
@@ -537,9 +550,9 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExportIsPublicOnlyWithItsOwnLimit(): void {
-		$route = new ReflectionMethod(ObjectsController::class, 'export');
+		$route = new ReflectionMethod(ObjectExportController::class, 'export');
 
-		$this->assertStringContainsString(needle: '@PublicPage', haystack: (string)$route->getDocComment());
+		$this->assertStringContainsString('@PublicPage', (string)$route->getDocComment());
 		$limits = $route->getAttributes(\OCP\AppFramework\Http\Attribute\AnonRateLimit::class);
 		$this->assertCount(1, $limits);
 		$this->assertSame(['limit' => 10, 'period' => 60], $limits[0]->getArguments());
@@ -560,10 +573,10 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testRoutesOutsideTheMiddlewareStayBehindALogin(string $controller, string $method): void {
 		$route = new ReflectionMethod($controller, $method);
 
-		$this->assertStringNotContainsString(needle: '@PublicPage', haystack: (string)$route->getDocComment());
+		$this->assertStringNotContainsString('@PublicPage', (string)$route->getDocComment());
 		$this->assertSame(
-			expected: [],
-			actual: $route->getAttributes(\OCP\AppFramework\Http\Attribute\PublicPage::class)
+			[],
+			$route->getAttributes(\OCP\AppFramework\Http\Attribute\PublicPage::class)
 		);
 	}//end testRoutesOutsideTheMiddlewareStayBehindALogin()
 

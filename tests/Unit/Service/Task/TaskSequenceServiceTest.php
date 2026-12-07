@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -294,7 +295,8 @@ class TaskSequenceServiceTest extends TestCase {
 			}
 		);
 		$this->tasks->expects(self::never())->method('enable');
-		$this->dispatcher->expects(self::never())->method('dispatchTyped');
+		// The rejection is announced once, so a held change can be discarded.
+		$this->dispatcher->expects(self::once())->method('dispatchTyped')->with(self::isInstanceOf(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class));
 
 		$this->service->onTaskTerminal(task: $this->positionTask(1, Task::STATE_COMPLETED, 'rejected'));
 
@@ -384,9 +386,7 @@ class TaskSequenceServiceTest extends TestCase {
 		];
 	}//end undecidedOutcomes()
 
-	/**
-	 * @dataProvider undecidedOutcomes
-	 */
+	#[DataProvider('undecidedOutcomes')]
 	public function testAnOutcomeThatNeitherApprovesNorRejectsDoesNotEnableTheNextPosition(?string $outcome): void {
 		$sequence = $this->runningSequence();
 		$this->firstPositionCompletedWith($outcome);
@@ -445,9 +445,7 @@ class TaskSequenceServiceTest extends TestCase {
 		];
 	}//end defaultApprovingOutcomes()
 
-	/**
-	 * @dataProvider defaultApprovingOutcomes
-	 */
+	#[DataProvider('defaultApprovingOutcomes')]
 	public function testTheDefaultSetApprovesDoneAndApproved(string $outcome): void {
 		$sequence = $this->runningSequence();
 		$this->firstPositionCompletedWith($outcome);
@@ -511,7 +509,8 @@ class TaskSequenceServiceTest extends TestCase {
 		$this->recordTerminations();
 
 		$this->tasks->expects(self::never())->method('enable');
-		$this->dispatcher->expects(self::never())->method('dispatchTyped');
+		// The rejection is announced once, so a held change can be discarded.
+		$this->dispatcher->expects(self::once())->method('dispatchTyped')->with(self::isInstanceOf(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class));
 
 		$this->service->onTaskTerminal(task: $this->positionTask(1, Task::STATE_COMPLETED, 'rejected'));
 

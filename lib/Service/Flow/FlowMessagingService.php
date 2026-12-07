@@ -55,6 +55,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
 use LogicException;
 use RuntimeException;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
+use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
+use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 
 /**
  * Sends on behalf of a flow run, through the notification subsystem.
@@ -620,15 +622,17 @@ class FlowMessagingService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function mailAddress(FlowSend $send, FlowSendItem $item): void {
 		$unsubscribe = $this->optOut->decisionFor(decisions: $send->decisions, address: $item->recipient)['unsubscribe'];
 		$outcome = $this->channels->emailSender->sendMailTo(
-			addressee: new \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee(address: $item->recipient, displayName: $item->name),
-			content: new \OCA\OpenRegister\Notifications\Service\Notification\MailContent(
+			addressee: new MailAddressee(address: $item->recipient, displayName: $item->name),
+			content: new MailContent(
 				subject: $item->title,
 				body: $this->optOut->withLink(body: $item->body, unsubscribe: $unsubscribe),
-				unsubscribe: $unsubscribe
+				unsubscribe: $unsubscribe,
+				object: \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::fromObjectJson(json: $item->json, linkedBy: $send->actor)
 			)
 		);
 		if ($outcome === EmailSenderInterface::OUTCOME_DISPATCHED) {

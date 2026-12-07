@@ -43,9 +43,11 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CalendarEventsControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\LinkTarget;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 
 /**
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
@@ -78,12 +80,12 @@ class CalendarEventsControllerTest extends TestCase {
 
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn(new Schema());
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action): bool {
 				$this->askedActions[] = $action;
 				return $action === 'update' ? $this->mayUpdate : true;
 			}
-		);
+		));
 
 		$this->controller = CalendarEventsControllerFactory::create(
 			'openregister',
@@ -127,9 +129,7 @@ class CalendarEventsControllerTest extends TestCase {
 		return ['create' => ['create'], 'link' => ['link'], 'unlink' => ['unlink'], 'destroy' => ['destroy']];
 	}
 
-	/**
-	 * @dataProvider writes
-	 */
+	#[DataProvider('writes')]
 	public function testEveryWriteNeedsTheObjectUpdateRight(string $write): void {
 		$this->mayUpdate = false;
 		$this->calendarLinkService->expects($this->never())->method('createLinkedEvent');
@@ -255,5 +255,23 @@ class CalendarEventsControllerTest extends TestCase {
 
 		$response = $this->controller->destroy('r', 's', 'id', 'event.ics');
 		$this->assertSame(200, $response->getStatus());
+	}
+
+	public function testIndexListsTheLinkedEventsWithTheirCount(): void {
+		$this->calendarLinkService->expects($this->once())->method('getLinkedEvents')->with(self::OBJ_UUID)
+			->willReturn([['uid' => 'e-1'], ['uid' => 'e-2']]);
+
+		$response = $this->controller->index('1', '2', self::OBJ_UUID);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['results' => [['uid' => 'e-1'], ['uid' => 'e-2']], 'total' => 2], $response->getData());
+	}
+
+	public function testIndexOfAnObjectThatDoesNotExistIs404(): void {
+		$this->calendarLinkService->method('getLinkedEvents')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$response = $this->controller->index('1', '2', self::OBJ_UUID);
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
 	}
 }

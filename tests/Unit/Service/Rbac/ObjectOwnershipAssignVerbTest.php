@@ -59,6 +59,7 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Checked, recorded, announced handovers.
@@ -207,6 +208,8 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$this->groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 	}//end signIn()
 
 	/**
@@ -277,7 +280,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 	private function rules(array $verbs, ?array $authorization): void {
 		$this->permissions->method('resolveAuthorization')->willReturn($authorization);
 		$this->permissions->method('hasPermission')->willReturnCallback(
-			static fn (Schema $schema, string $action): bool => ($verbs[$action] ?? false)
+			static fn (PermissionAsk $ask): bool => ($verbs[$ask->action] ?? false)
 		);
 	}//end rules()
 
@@ -304,7 +307,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->signIn('cora', ['coordinators']);
 		$this->rules(verbs: ['read' => true, 'assign' => true, 'update' => false], authorization: ['assign' => ['coordinators']]);
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$this->ownerWriter->expects($this->once())->method('writeOwner')->with($this->anything(), new OwnerAssignment('uuid-1', 'carol'));
 
 		$outcome = $this->assignToCarol();
@@ -322,16 +325,17 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->permissions->method('resolveAuthorization')->willReturn(['assign' => ['coordinators']]);
 		$this->permissions->expects($this->once())->method('hasPermission')
 			->with(
-				$this->isInstanceOf(Schema::class),
-				'assign',
-				null,
-				'alice',
-				true,
-				$this->callback(static fn (ObjectEntity $o): bool => $o->getUuid() === 'uuid-1')
+				$this->callback(
+					static fn (PermissionAsk $ask): bool => $ask->schema instanceof Schema
+						&& $ask->action === 'assign'
+						&& $ask->userId === null
+						&& $ask->objectOwner === 'alice'
+						&& $ask->object?->getUuid() === 'uuid-1'
+				)
 			)
 			->willReturn(true);
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 
 		$this->assertSame('alice', $this->assignToCarol()['previousOwner']);
 	}//end testTheRuleAskedIsAssignOnTheRecord()
@@ -456,7 +460,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->permissions->expects($this->never())->method('resolveAuthorization');
 		$this->permissions->expects($this->never())->method('hasPermission');
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 
 		$this->assertSame('carol', $this->assignToCarol()['newOwner']);
 	}//end testAnAdministratorStillAssignsWithoutTheVerbDeclared()
@@ -471,14 +475,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->signIn('cora', ['coordinators']);
 		$this->permissions->method('resolveAuthorization')->willReturn(['assign' => ['coordinators']]);
 		$this->permissions->method('hasPermission')->willReturnCallback(
-			static fn (
-				Schema $schema,
-				string $action,
-				?string $userId = null,
-				?string $objectOwner = null,
-				bool $rbac = true,
-				?ObjectEntity $object = null
-			): bool => $action === 'assign' && $object?->getUuid() !== 'uuid-grandchild'
+			static fn (PermissionAsk $ask): bool => $ask->action === 'assign' && $ask->object?->getUuid() !== 'uuid-grandchild'
 		);
 		$this->relatedFamily();
 		$this->ownerWriter->expects($this->never())->method('writeOwner');
@@ -500,7 +497,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->rules(verbs: ['assign' => true, 'update' => false], authorization: ['assign' => ['coordinators']]);
 		$this->relatedFamily();
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$written = [];
 		$this->ownerWriter->method('writeOwner')->willReturnCallback(
 			static function ($table, OwnerAssignment $assignment) use (&$written): void {
@@ -512,4 +509,187 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 
 		$this->assertSame(['uuid-1' => 'carol', 'uuid-child' => 'carol', 'uuid-grandchild' => 'carol'], $written);
 	}//end testACascadeCarriesWhenTheCallerMayAssignEveryChild()
+
+	/**
+	 * Answer the related records of each uuid from a map, and the child schemas as given.
+	 *
+	 * @param array<string, ObjectEntity[]> $children The children per parent uuid.
+	 * @param bool                          $schemaReadable Whether a child's schema can be read.
+	 *
+	 * @return void
+	 */
+	private function family(array $children, bool $schemaReadable = true): void {
+		$this->magicMapper->method('findByRelationUsingRelationsColumn')->willReturnCallback(
+			static fn (string $uuid): array => ($children[$uuid] ?? [])
+		);
+		$this->registerMapper->method('find')->willReturn(new Register());
+		if ($schemaReadable === false) {
+			$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema table locked'));
+			return;
+		}
+
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+	}//end family()
+
+	/**
+	 * A cascade whose child schema cannot be read is refused before anything moves.
+	 *
+	 * @return void
+	 */
+	public function testACascadeIsRefusedWhenAChildsSchemaCannotBeRead(): void {
+		$this->signIn('cora', ['coordinators']);
+		$this->rules(verbs: ['assign' => true], authorization: ['assign' => ['coordinators']]);
+		$this->family(children: ['uuid-1' => [$this->record(uuid: 'uuid-child', owner: 'alice')]], schemaReadable: false);
+		$this->ownerWriter->expects($this->never())->method('writeOwner');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Only somebody who may assign every related record can assign this record with its related records');
+		$this->assignToCarol(cascade: true);
+	}//end testACascadeIsRefusedWhenAChildsSchemaCannotBeRead()
+
+	/**
+	 * The family check passes over a child somebody else owns, a record met before and a child it cannot read whole.
+	 *
+	 * @return void
+	 */
+	public function testTheFamilyCheckSkipsOtherOwnersCyclesAndUnreadableChildren(): void {
+		$this->signIn('cora', ['coordinators']);
+		$this->permissions->method('resolveAuthorization')->willReturn(['assign' => ['coordinators']]);
+		$asked = [];
+		$this->permissions->method('hasPermission')->willReturnCallback(
+			static function (PermissionAsk $ask) use (&$asked): bool {
+				$asked[] = $ask->object?->getUuid();
+				return $ask->action === 'assign';
+			}
+		);
+		$slim = new PartialObjectEntity();
+		$slim->setUuid('uuid-slim');
+		$slim->setOwner('alice');
+		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $slim]);
+		$this->family(
+			children: [
+				'uuid-1' => [$this->record(uuid: 'uuid-bob', owner: 'bob'), $this->record(uuid: 'uuid-child', owner: 'alice'), $slim],
+				'uuid-child' => [$this->record(uuid: 'uuid-1', owner: 'alice'), $this->record(uuid: 'uuid-child', owner: 'alice')],
+			]
+		);
+		$this->expectNotification();
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
+
+		$this->assignToCarol(cascade: true);
+
+		$this->assertNotContains('uuid-bob', $asked, 'a child of another owner is not part of the family');
+		$this->assertNotContains('uuid-slim', $asked, 'a child that cannot be read whole is not asked about');
+		$this->assertSame(1, count(array_keys($asked, 'uuid-child', true)), 'a child met again through a cycle is asked about once');
+	}//end testTheFamilyCheckSkipsOtherOwnersCyclesAndUnreadableChildren()
+
+	/**
+	 * The family check stops at the cascade's depth cap: a refusal below it does not refuse the cascade.
+	 *
+	 * @return void
+	 */
+	public function testTheFamilyCheckStopsAtTheDepthCap(): void {
+		$this->signIn('cora', ['coordinators']);
+		$this->permissions->method('resolveAuthorization')->willReturn(['assign' => ['coordinators']]);
+		$this->permissions->method('hasPermission')->willReturnCallback(
+			static fn (PermissionAsk $ask): bool => $ask->action === 'assign' && $ask->object?->getUuid() !== 'uuid-level-6'
+		);
+		$chain = ['uuid-1' => [$this->record(uuid: 'uuid-level-1', owner: 'alice')]];
+		for ($level = 1; $level <= 5; $level++) {
+			$chain['uuid-level-' . $level] = [$this->record(uuid: 'uuid-level-' . ($level + 1), owner: 'alice')];
+		}
+
+		$this->family(children: $chain);
+		$this->expectNotification();
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
+
+		$outcome = $this->assignToCarol(cascade: true);
+
+		$this->assertSame('carol', $outcome['newOwner']);
+	}//end testTheFamilyCheckStopsAtTheDepthCap()
+
+	/**
+	 * A claim with its related records is refused when the caller may not edit one of them.
+	 *
+	 * @return void
+	 */
+	public function testAClaimWithItsFamilyIsRefusedWhenAChildMayNotBeEdited(): void {
+		$this->signIn('dirk');
+		$this->permissions->method('hasPermission')->willReturnCallback(
+			static fn (PermissionAsk $ask): bool => $ask->action === 'update' && $ask->object?->getUuid() !== 'uuid-child'
+		);
+		$this->family(children: ['uuid-1' => [$this->record(uuid: 'uuid-child', owner: 'alice')]]);
+		$this->ownerWriter->expects($this->never())->method('writeOwner');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Only somebody who may edit every related record can take ownership of this record with its related records');
+		$this->service->claim(
+			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', 'alice')),
+			cascade: true
+		);
+	}//end testAClaimWithItsFamilyIsRefusedWhenAChildMayNotBeEdited()
+
+	/**
+	 * A record without uuid cannot be handed to the system, even by a system operation.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutUuidCannotBeHandedToTheSystem(): void {
+		$this->ownerWriter->expects($this->never())->method('writeOwner');
+		$nameless = $this->record(uuid: '', owner: 'alice');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('A record with no uuid cannot change hands');
+		\OCA\OpenRegister\Service\SystemOperationContext::run(
+			fn () => $this->service->releaseToSystem(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $nameless))
+		);
+	}//end testARecordWithoutUuidCannotBeHandedToTheSystem()
+
+	/**
+	 * A cascade is refused when a child's rules declare no `assign`, although the caller holds it on the parent.
+	 *
+	 * @return void
+	 */
+	public function testACascadeIsRefusedWhenAChildDeclaresNoAssign(): void {
+		$this->signIn('cora', ['coordinators']);
+		$this->permissions->method('resolveAuthorization')->willReturnCallback(
+			static fn (Schema $schema, ?ObjectEntity $object = null): ?array => match ($object?->getUuid()) {
+				'uuid-child' => ['update' => ['coordinators']],
+				default => ['assign' => ['coordinators']],
+			}
+		);
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$this->family(children: ['uuid-1' => [$this->record(uuid: 'uuid-child', owner: 'alice')]]);
+		$this->ownerWriter->expects($this->never())->method('writeOwner');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Only somebody who may assign every related record can assign this record with its related records');
+		$this->assignToCarol(cascade: true);
+	}//end testACascadeIsRefusedWhenAChildDeclaresNoAssign()
+
+	/**
+	 * A claim with its family on a record that had no owner looks up no children: it has no family to carry.
+	 *
+	 * @return void
+	 */
+	public function testAClaimOfAnUnownedRecordLooksUpNoFamily(): void {
+		$this->signIn('dirk');
+		$this->permissions->method('hasPermission')->willReturnCallback(static fn (PermissionAsk $ask): bool => $ask->action === 'update');
+		$this->magicMapper->expects($this->never())->method('findByRelationUsingRelationsColumn');
+		$this->expectNotification();
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
+		$written = [];
+		$this->ownerWriter->method('writeOwner')->willReturnCallback(
+			static function ($table, OwnerAssignment $assignment) use (&$written): void {
+				$written[$assignment->objectUuid] = $assignment->owner;
+			}
+		);
+
+		$this->service->claim(
+			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', null)),
+			cascade: true
+		);
+
+		$this->assertSame(['uuid-1' => 'dirk'], $written);
+	}//end testAClaimOfAnUnownedRecordLooksUpNoFamily()
+
 }//end class

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * A derive: the object a new one comes out of, and the register and schema
  * the new one is saved into.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectDerivation {
 	/**
@@ -38,7 +38,7 @@ final class ObjectDerivation {
 	 * @param string       $register The register slug or id.
 	 * @param string       $schema   The schema slug or id.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $source,

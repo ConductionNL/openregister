@@ -17,14 +17,14 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectReadStateController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadNoticeClearingInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -49,9 +49,9 @@ class ObjectReadStateControllerTest extends TestCase {
 	/**
 	 * The bell, mocked.
 	 *
-	 * @var NotificationClearingService
+	 * @var ReadNoticeClearingInterface
 	 */
-	private NotificationClearingService $clearing;
+	private ReadNoticeClearingInterface $clearing;
 
 	/**
 	 * The request, mocked.
@@ -66,9 +66,9 @@ class ObjectReadStateControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->readState = $this->createMock(originalClassName: ReadStateService::class);
-		$this->clearing = $this->createMock(originalClassName: NotificationClearingService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->readState = $this->createMock(ReadStateService::class);
+		$this->clearing = $this->createMock(ReadNoticeClearingInterface::class);
+		$this->request = $this->createMock(IRequest::class);
 
 	}//end setUp()
 
@@ -80,11 +80,12 @@ class ObjectReadStateControllerTest extends TestCase {
 	 * @return ObjectReadStateController
 	 */
 	private function controller(bool $resolves = true): ObjectReadStateController {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(ObjectService::class);
 
 		if ($resolves === true) {
-			$object = $this->createMock(originalClassName: ObjectEntity::class);
-			$object->method('getUuid')->willReturn('uuid-case-1');
+			$object = new ObjectEntity();
+			$object->setUuid('uuid-case-1');
+
 			$objectService->method('getObject')->willReturn($object);
 		} else {
 			// An object the caller cannot READ never resolves, which is how the
@@ -98,7 +99,7 @@ class ObjectReadStateControllerTest extends TestCase {
 				readState: $this->readState,
 				clearing: $this->clearing,
 				objectService: $objectService,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 

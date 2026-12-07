@@ -28,7 +28,7 @@ class RbacRegistrarTest extends TestCase {
 		RbacRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\Rbac\TokenGrantSource',
 				'OCA\OpenRegister\Service\Rbac\TokenGrantNarrower',
 				'OCA\OpenRegister\Service\Rbac\HierarchyDescender',
@@ -37,7 +37,7 @@ class RbacRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Rbac\RevealCollector',
 				'OCA\OpenRegister\Service\Rbac\ExplicitReveal',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -53,16 +53,33 @@ class RbacRegistrarTest extends TestCase {
 		RbacRegistrar::register(context: $context);
 
 		$doubles = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
-				$doubles[$id] ??= $this->createMock(originalClassName: $id);
+				$doubles[$id] ??= $this->createMock($id);
 				return $doubles[$id];
 			}
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
+
+	/**
+	 * register() binds the read-rule contract the read audit entry asks to its resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	public function testBindsTheReadRuleContract(): void {
+		$context = new RecordingRegistrationContext();
+		RbacRegistrar::register(context: $context);
+
+		$this->assertSame(
+			[['alias' => 'OCA\\OpenRegister\\Kernel\\Contracts\\ReadRuleResolverInterface', 'target' => 'OCA\\OpenRegister\\Service\\Audit\\ReadRuleResolver']],
+			$context->aliases
+		);
+	}//end testBindsTheReadRuleContract()
 }//end class

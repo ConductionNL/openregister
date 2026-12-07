@@ -217,7 +217,11 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	 */
 	private function insertRow(array $row, bool $enabled): void {
 		$qb = $this->db->getQueryBuilder();
-		$values = array_map(static fn (string $value): string => $qb->createNamedParameter($value), $row);
+		$values = [];
+		foreach ($row as $column => $value) {
+			$values[$column] = $qb->createNamedParameter($value);
+		}
+
 		$values['enabled'] = $qb->createNamedParameter($enabled, IQueryBuilder::PARAM_BOOL);
 		$qb->insert(self::TABLE)->values($values);
 		$qb->executeStatement();

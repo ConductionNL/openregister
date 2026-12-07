@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -57,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionRun
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class EntryMentionGoldenTest extends TestCase {
 
@@ -89,6 +91,11 @@ class EntryMentionGoldenTest extends TestCase {
 
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $param) {
+			// An optional collaborator keeps its default: the golden pins the required wiring.
+			if ($param->isOptional() === true) {
+				break;
+			}
+
 			$type = $param->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$args[] = $this->build($type->getName());
@@ -122,12 +129,12 @@ class EntryMentionGoldenTest extends TestCase {
 		);
 
 		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action, ?string $userId = null, ?string $objectOwner = null, bool $_rbac = true, ?ObjectEntity $object = null): bool {
 				$this->calls[] = 'read? ' . $userId . ' ' . $action . ' ' . json_encode([$objectOwner, $_rbac, $object?->getUuid()]);
 				return $userId !== 'bob';
 			}
-		);
+		));
 
 		$watchers = $this->createMock(WatcherServiceInterface::class);
 		$watchers->method('subscribeMentioned')->willReturnCallback(

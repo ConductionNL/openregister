@@ -25,7 +25,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -103,7 +103,7 @@ final class ConfigurationSnapshot implements JsonSerializable {
 	 *
 	 * @return self The empty snapshot.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public static function absent(ConfigurationAddress $address): self {
 		return new self(address: $address, value: null, present: false);
@@ -115,7 +115,7 @@ final class ConfigurationSnapshot implements JsonSerializable {
 	 *
 	 * @return boolean True when a deployment owns this value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function hasProvenance(): bool {
 		return $this->deploymentUuid !== null;
@@ -127,7 +127,7 @@ final class ConfigurationSnapshot implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised snapshot.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function jsonSerialize(): array {
 		return [

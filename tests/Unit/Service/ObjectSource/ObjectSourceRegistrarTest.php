@@ -37,7 +37,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 		ObjectSourceRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry',
 				'OCA\OpenRegister\Service\ObjectSource\FederatedObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge',
@@ -45,12 +45,14 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser',
+				'OCA\OpenRegister\Service\ObjectSource\OrganisationPublication',
 				'OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider',
+				'OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider',
 				'OCA\OpenRegister\Service\Dbal\DbalConnectionFactory',
 				'OCA\OpenRegister\Service\Dbal\SqlTypeMapper',
 				'OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService',
@@ -61,11 +63,10 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService',
 				'OCA\OpenRegister\Service\ObjectSource\TablesProviderParts',
 				'OCA\OpenRegister\Service\ObjectSource\TablesObjectSourceProvider',
-				'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider',
 			],
-			actual: $context->services
+			$context->services
 		);
-		$this->assertCount(expectedCount: 0, haystack: $context->listeners);
+		$this->assertCount(0, $context->listeners);
 	}//end testRegistersTheServicesInOrder()
 
 	/**
@@ -81,7 +82,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 		ObjectSourceRegistrar::register(context: $context);
 
 		$doubles   = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles, &$container, $context) {
 				if (isset($doubles[$id]) === false) {
@@ -93,22 +94,22 @@ class ObjectSourceRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
 	/**
-	 * boot() adds every built-in provider to the registry, in order, and skips one that fails to resolve.
+	 * boot() resolves no provider; the loader it installs adds every built-in provider, in order, and skips one that fails to resolve.
 	 *
 	 * @return void
 	 */
 	public function testBootAddsTheProvidersAndSkipsOneThatFails(): void {
-		$registry = $this->createMock(originalClassName: ObjectSourceRegistry::class);
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
-		$provider = $this->createMock(originalClassName: ObjectSourceProvider::class);
+		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$logger   = $this->createMock(LoggerInterface::class);
+		$provider = $this->createMock(ObjectSourceProvider::class);
 
 		$asked = [];
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			function (string $id) use (&$asked, $registry, $logger, $provider) {
 				if ($id === ObjectSourceRegistry::class) {
@@ -130,13 +131,23 @@ class ObjectSourceRegistrarTest extends TestCase {
 
 		$registry->expects($this->exactly(13))->method('addProvider')->with($provider);
 		$logger->expects($this->once())->method('warning')->with(
-			$this->stringContains(string: 'DeckObjectSourceProvider')
+			$this->stringContains('DeckObjectSourceProvider')
+		);
+
+		$loader = null;
+		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
+			function (callable $installed) use (&$loader): void {
+				$loader = $installed;
+			}
 		);
 
 		ObjectSourceRegistrar::boot(server: $server);
+		$this->assertSame([], $asked, 'boot() resolves no provider.');
+
+		$loader($registry);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider',
@@ -146,13 +157,13 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider',
+				'OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\FederatedObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TablesObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\ViewObjectSourceProvider',
-				'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider',
 			],
-			actual: $asked
+			$asked
 		);
 	}//end testBootAddsTheProvidersAndSkipsOneThatFails()
 
@@ -162,10 +173,10 @@ class ObjectSourceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootSkipsAFailingProviderWithoutALogger(): void {
-		$registry = $this->createMock(originalClassName: ObjectSourceRegistry::class);
-		$provider = $this->createMock(originalClassName: ObjectSourceProvider::class);
+		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$provider = $this->createMock(ObjectSourceProvider::class);
 
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			function (string $id) use ($registry, $provider) {
 				if ($id === ObjectSourceRegistry::class) {
@@ -185,6 +196,11 @@ class ObjectSourceRegistrarTest extends TestCase {
 		);
 
 		$registry->expects($this->exactly(13))->method('addProvider')->with($provider);
+		$registry->method('addLoader')->willReturnCallback(
+			function (callable $loader) use ($registry): void {
+				$loader($registry);
+			}
+		);
 
 		ObjectSourceRegistrar::boot(server: $server);
 	}//end testBootSkipsAFailingProviderWithoutALogger()
@@ -195,7 +211,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootStopsWithoutARegistry(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->expects($this->once())->method('get')
 			->with(ObjectSourceRegistry::class)
 			->willThrowException(new RuntimeException(message: 'no registry'));
@@ -218,7 +234,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 	private function serviceFor(string $id, array $factories, IAppContainer $container): object {
 		$class = new ReflectionClass(objectOrClass: $id);
 		if ($class->isFinal() === false) {
-			return $this->createMock(originalClassName: $id);
+			return $this->createMock($id);
 		}
 
 		if (isset($factories[$id]) === true) {
@@ -239,7 +255,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 		$args = [];
 		foreach (($class->getConstructor()?->getParameters() ?? []) as $param) {
 			$type   = new ReflectionClass(objectOrClass: (string) $param->getType()?->getName());
-			$args[] = ($type->isFinal() === true) ? $this->finalWithDoubles(class: $type) : $this->createMock(originalClassName: $type->getName());
+			$args[] = ($type->isFinal() === true) ? $this->finalWithDoubles(class: $type) : $this->createMock($type->getName());
 		}
 
 		return $class->newInstanceArgs($args);

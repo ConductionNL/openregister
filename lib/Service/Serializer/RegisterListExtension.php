@@ -31,13 +31,16 @@ final class RegisterListExtension {
 	/**
 	 * Constructor.
 	 *
-	 * @param array                                       $extend                  Extension keys to apply.
-	 * @param array<int,array<int,array{total:int}>>|null $schemaStatsByRegisterId Pre-computed per-register stats
-	 *                                                                             (registerId → schemaId → ['total' => int]).
+	 * @param array                                       $extend          Extension keys to apply.
+	 * @param array<int,array<int,array{total:int}>>|null $statsByRegister Pre-computed per-register stats
+	 *                                                                     (registerId → schemaId → ['total' => int]).
+	 * @param array<int|string, mixed>                    $schemasById     Schemas the caller already read for this page, by id
+	 *                                                                     (read-only: the serializer starts its warm-up from them).
 	 */
 	public function __construct(
 		public readonly array $extend = [],
-		public readonly ?array $schemaStatsByRegisterId = null,
+		public readonly ?array $statsByRegister = null,
+		public readonly array $schemasById = [],
 	) {
 	}//end __construct()
 }//end class

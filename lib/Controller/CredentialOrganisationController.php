@@ -37,7 +37,7 @@ use OCP\IUserSession;
 /**
  * The organisations a caller may manage organisation credentials for.
  *
- * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
  */
 class CredentialOrganisationController extends Controller {
 	/**
@@ -68,7 +68,7 @@ class CredentialOrganisationController extends Controller {
 	 *
 	 * @return JSONResponse `{results: Array<{uuid, name, active}>}`.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

@@ -26,8 +26,10 @@
 namespace OCA\OpenRegister\Mcp\Service\Chat;
 
 use Exception;
+use OCA\OpenRegister\Contract\ObjectSelection;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Mcp\Db\Agent;
-use OCA\OpenRegister\Mcp\Service\ChatMessageRequest;
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use Psr\Log\LoggerInterface;
@@ -281,12 +283,15 @@ class ContextRetrievalHandler {
 	 */
 	private function searchResults(string $query, array $settings): array {
 		$fetchLimit = max($settings['numSourcesFiles'], $settings['numSourcesObjects']) * 2;
-		$results = $this->searchKeywordOnly(query: $query, _limit: $fetchLimit);
-
 		if ($settings['searchMode'] === 'semantic') {
+			// A semantic search does not use keyword results, so none are fetched.
 			$filters = $this->entityTypeFilter(settings: $settings);
 			$results = $this->vectorService->semanticSearch(request: new SemanticSearchRequest(query: $query, limit: $fetchLimit, filters: $filters));
-		} elseif ($settings['searchMode'] === 'hybrid') {
+			return $this->arrayResults(results: $results, searchMode: $settings['searchMode']);
+		}
+
+		$results = $this->searchKeywordOnly(query: $query, _limit: $fetchLimit);
+		if ($settings['searchMode'] === 'hybrid') {
 			$request = new HybridSearchRequest(query: $query, keywordResults: $results, limit: $fetchLimit);
 			$hybrid  = $this->vectorService->hybridSearch(request: $request);
 			$results = $hybrid['results'] ?? [];
@@ -550,9 +555,11 @@ class ContextRetrievalHandler {
 		try {
 			$found = $this->objectService->searchObjects(
 				query: ['_limit' => count($uuids)],
-				ids: $uuids,
-				views: array_values($views),
-				_viewScopeRequired: true
+				options: new SearchOptions(
+					selection: new ObjectSelection(ids: $uuids),
+					views: array_values($views),
+					viewScopeRequired: true
+				)
 			);
 			if (is_array($found) === false) {
 				$found = [];

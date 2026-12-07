@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskState;
@@ -265,6 +266,12 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	private function import(ExampleSetRow $row, array $fields): Task {
 		$data = $row->data;
 		$actor = $this->actor(app: $row->app, data: $data);
+		// The engine copies the task into its assignee's calendar as it writes it; a demo account a seed has just
+		// created has no calendar yet, so it gets the Personal one Nextcloud would write at its first sign-in.
+		if (ExampleSetExternalTask::isExternal(data: $data) === false) {
+			(new ExampleSetTaskCalendar(container: $this->container))->ensureFor(uid: (string) ($data['assignee'] ?? ''));
+		}
+
 		$task = $this->service()->importTask(
 			import: new TaskImport(data: $fields, actor: $actor, createdAt: ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)))
 		);
@@ -343,6 +350,9 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 		}
 
 		try {
+			// The task's copy in its assignee's calendar goes first: a delete of the row alone leaves that VTODO
+			// behind, and a refresh that writes the task again would put a second copy next to it.
+			$this->projector()->remove(taskUuid: (string) $task->getUuid());
 			$this->mapper()->delete($task);
 		} catch (Throwable) {
 			return 'failed';
@@ -459,6 +469,15 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	private function service(): TaskServiceInterface {
 		return $this->container->get(TaskServiceInterface::class);
 	}//end service()
+
+	/**
+	 * The writer of a task's copy in its assignee's calendar.
+	 *
+	 * @return TaskCalendarCopyRemoverInterface
+	 */
+	private function projector(): TaskCalendarCopyRemoverInterface {
+		return $this->container->get(TaskCalendarCopyRemoverInterface::class);
+	}//end projector()
 
 	/**
 	 * The task mapper.

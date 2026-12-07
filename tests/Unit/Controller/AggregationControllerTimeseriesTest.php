@@ -25,12 +25,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Controller\AggregationController;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
@@ -94,7 +95,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturns400WhenValidatorRejectsInput(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willThrowException(
 			new InvalidArgumentException('`field` is required')
@@ -115,8 +116,8 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturns403WhenRunnerDeniesAccess(): void {
-		$schema = $this->createMock(Schema::class);
-		$query = AggregationQuery::create(metric: 'count', groupBy: ['field' => 'status']);
+		$schema = new Schema();
+		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);
 		$this->runner->method('runAdhocByRef')->willThrowException(
@@ -137,8 +138,8 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testHappyPathReturnsGroups(): void {
-		$schema = $this->createMock(Schema::class);
-		$query = AggregationQuery::create(metric: 'count', groupBy: ['field' => 'status']);
+		$schema = new Schema();
+		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);
 		$this->runner->method('runAdhocByRef')->willReturn(
@@ -164,6 +165,38 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	}//end testHappyPathReturnsGroups()
 
 	/**
+	 * The report contract's period reaches the validator: `dateField`,
+	 * `from` and `to` are read from the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+	 */
+	public function testThePeriodOnANamedDateFieldReachesTheValidator(): void {
+		$params = ['field' => 'district', 'dateField' => 'startDate', 'from' => '2027-03-01', 'to' => '2027-04-01'];
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
+		$this->runner->method('findSchema')->willReturn(new Schema());
+		$this->runner->method('runAdhocByRef')->willReturn(['groups' => [], 'backend' => 'sqlite', 'cached' => false]);
+
+		$seen = null;
+		$this->validator->expects($this->once())->method('validate')->willReturnCallback(
+			static function (array $input) use (&$seen): AggregationQuery {
+				$seen = $input;
+				return AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'district']));
+			}
+		);
+
+		$response = $this->controller->timeseries(register: 'reg', schema: 'sch');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('startDate', $seen['dateField']);
+		$this->assertSame('2027-03-01', $seen['from']);
+		$this->assertSame('2027-04-01', $seen['to']);
+	}//end testThePeriodOnANamedDateFieldReachesTheValidator()
+
+	/**
 	 * Register-not-found from runner → 404 (the runner's
 	 * `runAdhocByRef` resolves both register and schema; either
 	 * missing surfaces as RuntimeException).
@@ -171,8 +204,8 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturns404WhenRegisterCannotBeResolved(): void {
-		$schema = $this->createMock(Schema::class);
-		$query = AggregationQuery::create(metric: 'count', groupBy: ['field' => 'status']);
+		$schema = new Schema();
+		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);
 		$this->runner->method('runAdhocByRef')->willThrowException(

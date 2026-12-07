@@ -2618,6 +2618,27 @@ On update, a changed value of a `readOnly: true` property SHALL be refused, exce
 - **WHEN** the same update runs inside `SystemOperationContext::run()`
 - **THEN** the update is not refused
 
+### Requirement: An engine may stamp the readOnly fields it owns
+
+An OpenRegister engine that is the only author of a `readOnly: true` field (the merge engine's merge status,
+golden record and provenance) SHALL be able to write that field on the object it is processing while the
+write runs as the acting user. Only the named fields of the named object SHALL skip the readOnly comparison;
+RBAC, multitenancy, `immutable` and every other readOnly field of the same write SHALL still be enforced.
+The exemption SHALL be entered from PHP code only, never from request data.
+
+#### Scenario: A merge stamps a readOnly merge status
+- **GIVEN** a case schema whose merge `statusField` `mergeState` is `readOnly: true`
+- **WHEN** a user who may update both cases merges one into the other
+- **THEN** the losing case is stored with the merged status and the survivor with the survivor status, and the merge is not refused
+
+#### Scenario: Another readOnly field in the same write is still refused
+- **WHEN** the same engine write also changes a different `readOnly: true` field
+- **THEN** the write is refused with a validation error naming that field
+
+#### Scenario: A client cannot stamp the field
+- **WHEN** a user updates the case with a new `mergeState` outside a merge
+- **THEN** the update is refused with a validation error naming `mergeState`
+
 ### Requirement: Every write path evaluates the declared rules (REQ-REO-004)
 
 Rule evaluation SHALL happen in the save pipeline, so that object create,
@@ -3411,6 +3432,1096 @@ the stored object.
 - **WHEN** `mallory` saves to its uuid
 - **THEN** the save is checked with action `create` and with action `update` against owner `agent` and the stored object
 - @e2e exclude {covered by `ObjectServiceHiddenRowWriteTest::testASoftDeletedRowIsJudgedAgainstTheStoredObject`}
+
+### Requirement: A transition input MAY name a field inside an object property
+
+A transition's `inputs[].field` SHALL be read as a path: `parent.child` names
+the property `child` inside the object property `parent`.
+
+- The payload MAY carry `parent` holding an object; its keys MUST be declared
+  children, and an undeclared child MUST be refused naming its dotted path.
+  A value under `parent` that is not an object MUST be refused naming `parent`.
+- A literal dotted payload key SHALL be read as the nested shape.
+- A `required` dotted input SHALL be missing when its parent or the child is
+  absent, or the child is an empty string.
+- Accepted children SHALL be written into the stored parent one by one, so the
+  parent's other stored fields are kept in the same write.
+- A parent that is itself declared keeps accepting its whole value.
+
+#### Scenario: The dialog's nested payload is accepted
+- **GIVEN** a transition declaring `inputs: [{"field": "feedback.route", "required": true}, {"field": "feedback.note"}]`
+- **WHEN** it is applied with `{"feedback": {"route": "mas", "note": "n"}}`
+- **THEN** the write MUST carry `feedback.route` and `feedback.note` with the state change
+- **AND** fields already stored under `feedback` MUST be kept
+- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputAcceptsTheNestedPayload`}
+
+#### Scenario: A required child is checked inside its parent
+- **GIVEN** the same transition
+- **WHEN** it is applied with `{"feedback": {}}`
+- **THEN** the call MUST be refused naming `feedback.route` as missing
+- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
+
+#### Scenario: An undeclared child is refused by its path
+- **GIVEN** the same transition
+- **WHEN** it is applied with `{"feedback": {"other": "x"}}`
+- **THEN** the call MUST be refused naming `feedback.other` as undeclared
+- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
+
+### Requirement: Someone who opens a locked record sees who holds the lock
+
+A user MUST be able to lock a record from the records list or the record page. While the lock
+holds, anyone else who opens the record MUST see that it is locked and the name of the user who
+locked it.
+
+#### Scenario: A colleague sees the lock holder
+- **GIVEN** user `jan` has locked the record `melding-1`
+- **WHEN** user `piet` opens `melding-1`
+- **THEN** the record page says the record is locked by `jan`
+
+#### Scenario: An unlocked record shows no lock
+- **GIVEN** `jan` has unlocked `melding-1`
+- **WHEN** `piet` opens `melding-1`
+- **THEN** the record page shows no lock notice
+
+### Requirement: The metadata-column healer answers known-healthy tables from one cache entry
+
+The healer SHALL keep the tables it found complete in one distributed-cache
+entry per metadata column version, each with the expiry of its healthy answer,
+and SHALL read that entry at most once per process. A table with an unexpired
+entry SHALL be treated as complete without reading its own key. A table that
+cannot be healed, or that is forgotten, SHALL be taken out of the entry. A
+table without an unexpired entry SHALL be answered from its own keys as before.
+
+#### Scenario: a request that touches every magic table
+- **GIVEN** 573 magic tables found complete within the healthy lifetime
+- **WHEN** one request uses all of them
+- **THEN** the healer SHALL read the distributed cache once
+- @e2e exclude {cache reads have no screen; covered by MagicMetadataColumnHealerMapTest and the live timing}
+
+#### Scenario: a dropped table
+- **GIVEN** a table in the healthy entry
+- **WHEN** the table is forgotten
+- **THEN** it SHALL be taken out of the entry as stored at that moment, and the next request SHALL inspect it again
+- @e2e exclude {covered by MagicMetadataColumnHealerMapTest}
+
+### Requirement: A transition carries a form whose values save with the move
+
+A static transition, a graph block, a side move or a reopen MAY declare a
+`form` naming schema properties and which are required. The transition
+endpoint SHALL accept those values beside the action id, SHALL validate
+them against the schema, SHALL write them in the same save as the lifecycle
+field, and the transition's audit entry SHALL list them.
+`availableActions()` SHALL return each action's form definition.
+
+#### Scenario: closing with a result is one save and one audit entry
+
+- **GIVEN** a `case` whose graph declares a form with required `result` on the move to the terminal status
+- **WHEN** the handler applies that move with `result: 'granted'`
+- **THEN** the case's status and result change in one save and one audit entry lists both
+- @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
+
+#### Scenario: a required form value missing is refused
+
+- **GIVEN** the same case
+- **WHEN** the handler applies the move without `result`
+- **THEN** the transition is refused with 422 naming `result` and the status is unchanged
+- @e2e exclude {form validation is covered by unit tests on TransitionEngine}
+
+### Requirement: Side moves set a second field and freeze the graph while set
+
+A graph block MAY declare `sideMoves`, each naming a boolean field, the
+value it sets and a label. The engine SHALL offer a side move whose field
+is not yet at its value, SHALL refuse every graph move while any side
+move's field is set, and SHALL offer the reversing side move instead.
+
+#### Scenario: a suspended case offers resume only
+
+- **GIVEN** a case at status `In behandeling` with side moves `suspend` (sets `suspended` true) and `resume` (sets it false)
+- **WHEN** the handler applies `suspend` and lists available actions
+- **THEN** the list holds `resume` and no `move-to` action
+- @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
+
+### Requirement: A declared reopen is the only move out of a terminal state
+
+A graph block MAY declare `reopen` with a target sibling and a required
+action, `manage` by default. The engine SHALL offer `reopen` on an object
+in a terminal state to a user who holds that action, SHALL apply it as a
+named transition through the guard registry, and SHALL audit it as a
+reopen. Without a declared reopen, terminal states SHALL stay locked out as
+before.
+
+#### Scenario: a manager reopens a closed case
+
+- **GIVEN** a closed case whose graph declares `reopen` to the first status and a user with `manage`
+- **WHEN** the user applies `reopen`
+- **THEN** the status becomes the first status and the audit entry is of kind reopen
+- @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
+
+#### Scenario: a handler without manage is not offered reopen
+
+- **GIVEN** the same closed case and a user with `update` only
+- **WHEN** they list available actions
+- **THEN** the list is empty
+- @e2e exclude {the guard is covered by unit tests on TransitionEngine}
+
+### Requirement: A conditionally required field is enforced on every save
+
+A property MAY carry `x-openregister-required-when` with one condition
+`{ field, op, value }` or a list of them, where `op` is one of `eq`, `neq`,
+`gt`, `gte`, `lt`, `lte`, `empty` and `notEmpty`. When all its conditions hold
+on the object as it will be saved and the property is empty, OpenRegister
+SHALL refuse the create or update with 422 naming the property and the
+condition, on every write path that dispatches the object create and update
+events. The schema validator SHALL refuse an unknown operator or a `field` the
+schema does not declare.
+
+#### Scenario: a complaint without a category is refused
+
+- **GIVEN** schema `verzoek` where `complaintCategory` carries `x-openregister-required-when: { "field": "requestType", "op": "eq", "value": "Klacht" }`
+- **WHEN** a client that skips the form calls `POST /api/objects/{register}/verzoek` with `requestType: "Klacht"` and no `complaintCategory`
+- **THEN** the answer is 422 naming `complaintCategory` and the condition on `requestType`
+- **AND** the same payload with a `complaintCategory` is created
+- @e2e exclude {specified only; task 2.2 adds the Newman case}
+
+#### Scenario: the rule does not apply when its condition does not hold
+
+- **GIVEN** the same schema
+- **WHEN** the client creates a `verzoek` with `requestType: "Vraag"` and no `complaintCategory`
+- **THEN** the object is created
+- @e2e exclude {specified only; covered by RequiredWhenListenerTest in task 2.1}
+
+#### Scenario: a condition on an undeclared field is refused at schema save
+
+- **GIVEN** an administrator editing schema `verzoek`
+- **WHEN** the administrator saves a property with `x-openregister-required-when: { "field": "soort", "op": "eq", "value": "x" }` while the schema has no `soort`
+- **THEN** the schema save is refused with 422 naming the property and `soort`
+- @e2e exclude {API contract; covered by PropertyValidatorHandlerTest in task 1.2}
+
+### Requirement: The object list MUST offer a deleted lens shaped like the archive lens
+
+The object list, its count and its facets SHALL read `_deleted`: absent or false lists the working set (soft-deleted rows left out), `true` lists the soft-deleted rows alone, and `any` lists both. `_includeDeleted=true` SHALL keep meaning both. A value that is neither a spelling of true nor `any` SHALL list the working set. The lens SHALL NOT change who may read a row.
+
+#### Scenario: A consumer lists the deleted rows of one schema
+
+- **GIVEN** a schema with 300 live objects and 10 soft-deleted ones
+- **WHEN** `GET /api/objects/{register}/{schema}?_deleted=true` is called by a user who could read them
+- **THEN** the 10 soft-deleted objects are returned, each with its `@self.deleted` marker
+- **AND** the total is 10
+
+#### Scenario: Nobody asks
+
+- **GIVEN** the same schema
+- **WHEN** the list is called without `_deleted`
+- **THEN** the 300 live objects are listed and no soft-deleted one
+
+#### Scenario: A typo
+
+- **WHEN** the list is called with `_deleted=yes please`
+- **THEN** the working set is listed
+
+### Requirement: Every lifecycle action reached leaves an outcome record
+
+A declared lifecycle action MAY carry a `key`. For every declared action the executor reaches on a transition, the system SHALL write one automation record with kind `lifecycle-action`, the key, the action name, the transition, the schema, the object uuid, the time, an outcome `succeeded`, `failed` or `skipped` and a message. A false condition SHALL record `skipped`.
+
+#### Scenario: a set-fields action succeeded
+
+- **GIVEN** a transition `indienen` with an action `set-fields` declared with `key` `aut-91c0`
+- **WHEN** an object makes that transition
+- **THEN** one record with key `aut-91c0`, action `set-fields`, transition `indienen` and outcome `succeeded` exists for the object
+- @e2e exclude {backend; task 3.1 adds a Newman case}
+
+### Requirement: Lifecycle action records are read like notification records
+
+Lifecycle action records SHALL be readable through `GET /api/automation-records` with `kind=lifecycle-action`, under the same filters and access rule as notification records.
+
+#### Scenario: an app reads its lifecycle runs by key
+
+- **GIVEN** a `succeeded` record of a `set-fields` action declared with `key` `aut-91c0`
+- **WHEN** the caller, who may read the object, reads `GET /api/automation-records?kind=lifecycle-action&key=aut-9`
+- **THEN** that record is returned and no notification record is
+- @e2e exclude {backend; covered by the Newman collection of task 3.1}
+
+### Requirement: A failed or rolled-back transition leaves no succeeded action record
+
+A handler that throws SHALL record `failed` with its message, and the executor SHALL still fail the transition. A transition that rolls back SHALL NOT leave a `succeeded` record for any of its actions.
+
+#### Scenario: a failing action is recorded and still fails
+
+- **GIVEN** a transition whose second action throws
+- **WHEN** an object attempts the transition
+- **THEN** the transition is refused as today
+- **AND** the first action's record is not `succeeded`, and the second's is `failed` with the handler's message
+- @e2e exclude {backend; covered by a unit test on LifecycleActionExecutor}
+
+### Requirement: A preservation regime sits between active and transferred (REQ-APS-006)
+
+A nominated object SHALL be able to enter a preservation state distinct
+from the archive state that takes a finished object out of the working
+views. In the preservation state an object SHALL leave the working views,
+SHALL refuse writes to its content, SHALL keep its references resolvable
+and SHALL remain readable. A schema SHALL be able to offer the archive
+state, the preservation state, both or neither, and the two SHALL be
+reported separately wherever a state is shown.
+
+#### Scenario: a closed dossier and a static dossier are not the same thing
+
+- **GIVEN** one object in the archive state and one in the preservation state
+- **WHEN** both are read
+- **THEN** each reports its own state and they are distinguishable
+
+#### Scenario: a preserved object refuses a content write and still resolves
+
+- **GIVEN** an object in the preservation state that another object references
+- **WHEN** a write to its content is attempted and the reference is resolved
+- **THEN** the write is refused naming the preservation state
+- **AND** the reference resolves normally
+
+### Requirement: A lifecycle end may be a referenced row, not only a listed value (REQ-APS-007)
+
+`x-openregister-lifecycle.final` SHALL accept the reference form
+`{ "from": "<schema>", "field": "<property>" }` beside the static list of
+state values it already accepts. `from` SHALL name the schema the
+lifecycle field references, and `field` SHALL name the property on that
+row that says whether the lifecycle ends there. A schema save SHALL
+refuse any other shape, naming the shape rather than the field's enum. A
+reference form SHALL NOT be checked against the field's enum, because a
+lifecycle field that is a `$ref` declares none.
+
+The reference form SHALL be resolved by reading the referenced row and
+taking the named property, resolved once per state per request. A state
+that resolves to no row, to a row outside the declared schema, or to a
+row without the named property SHALL NOT be terminal and SHALL be
+reported in the log.
+
+A lifecycle field that is a `$ref` carries the identifier of a row each
+tenant creates for itself. A static list can only name values written
+into the schema, so it names nothing, nothing is terminal, and an object
+closes with no archival future and no error. That silence is what this
+requirement ends.
+
+#### Scenario: a case closes because its status row says the case is over
+
+- **GIVEN** a schema whose lifecycle field references a status schema, declaring `final` as `{ from: statusType, field: isFinal }`
+- **WHEN** an object reaches a status whose row carries `isFinal: true`
+- **THEN** the state is terminal and the object is nominated
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+#### Scenario: a status row that is not an end leaves the case open
+
+- **GIVEN** the same schema
+- **WHEN** an object reaches a status whose row carries `isFinal: false`
+- **THEN** the state is not terminal and nothing is nominated
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+#### Scenario: a state nobody can resolve is reported, not treated as an end
+
+- **GIVEN** the same schema
+- **WHEN** an object reaches a value that resolves to no row, or to a row in another schema
+- **THEN** the state is not terminal
+- **AND** the reason is written to the log naming the value and the declared schema
+- @e2e exclude {log assertion, covered by unit tests}
+
+#### Scenario: half a reference is refused at schema save
+
+- **GIVEN** a schema declaring `final` as `{ from: statusType }`
+- **WHEN** the schema is saved
+- **THEN** the save is refused with `lifecycle-final-malformed`
+- **AND** the message names the two keys the reference form needs
+- @e2e exclude {schema-save validation, covered by unit tests}
+
+#### Scenario: a graph block already names the end and is read there
+
+- **GIVEN** a schema whose lifecycle declares `graph.schema` and `graph.finalField` and no `final`
+- **WHEN** an object reaches a state whose row carries that property as true
+- **THEN** the state is terminal, without the schema declaring the same thing twice
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+#### Scenario: a static list of states still decides
+
+- **GIVEN** a schema declaring `final` as a list of state values
+- **WHEN** an object reaches one of them
+- **THEN** the state is terminal, and no row is read
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+### Requirement: An administrator adds a validation with its own message (REQ-RCT-004)
+
+A schema MAY declare validations. Each declares a condition in the shared
+expression vocabulary, a severity of `refuse` or `warn`, the properties the
+message concerns, and a message as translatable content. A `refuse`
+validation whose condition holds SHALL refuse the save with HTTP 422
+carrying the administrator's message verbatim and the named properties. A
+`warn` validation SHALL save and return the message. A validation naming a
+property the schema does not declare, or carrying no message, SHALL be
+refused at schema save.
+
+#### Scenario: the handler reads the sentence somebody wrote
+
+- **GIVEN** a validation refusing a save when `bedrag` is above 50000 and `mandaat` is empty, with the message "Boven 50.000 euro is een mandaat verplicht"
+- **WHEN** such an object is saved
+- **THEN** the save fails with HTTP 422
+- **AND** the response carries that message and names `mandaat`
+
+#### Scenario: a warning does not block the work
+
+- **GIVEN** the same condition declared with severity `warn`
+- **WHEN** such an object is saved
+- **THEN** the save succeeds and the response carries the message
+
+#### Scenario: a validation without a message is refused
+
+- **GIVEN** a validation declaring a condition and no message
+- **WHEN** the schema is saved
+- **THEN** the save fails naming the validation
+- @e2e exclude {annotation validator, covered by unit tests}
+
+#### Scenario: the message is translatable content
+
+- **GIVEN** a validation whose message is declared in Dutch and English
+- **WHEN** a save is refused for a caller whose language is English
+- **THEN** the English message is returned
+
+### Requirement: An administered validation is evaluated on every write path (REQ-RCT-005)
+
+Declared validations SHALL be evaluated at the same point in the save
+pipeline as the other declared rules, so that the object API, an import, a
+flow node write and a bulk job write all reach them. The write-path
+enumeration test SHALL cover the validations, so a path added later that
+skips them fails.
+
+#### Scenario: an import meets the same check
+
+- **GIVEN** a schema with a refusing validation
+- **WHEN** an import row would violate it
+- **THEN** the row is refused with the administrator's message and no object is created
+
+#### Scenario: a new write path that skips validations fails the test
+
+- **GIVEN** the enumerated write paths
+- **WHEN** a write path is added that bypasses the save pipeline
+- **THEN** the enumeration test fails and names the path
+- @e2e exclude {test-suite invariant, covered by the enumeration unit test}
+
+### Requirement: A bulk job can move selected records through one lifecycle action
+
+The bulk job framework SHALL offer `openregister:transition` with an `action`
+and its `data`. Each selected object SHALL be moved through the same engine
+call a single move uses, as the job's actor, and its outcome SHALL be
+`applied`, `skipped` when the object is already in the target state, or
+`failed` with the message a single move would answer.
+
+#### Scenario: a case handler starts forty requests at once
+
+- **GIVEN** a case handler with `update` rights on schema `aanvraag`, and forty `aanvraag` records in state `ontvangen`, two of them already `in behandeling`
+- **WHEN** the handler creates a bulk job through `POST /api/bulk-jobs` with action `openregister:transition`, `action: "start"`, over all forty
+- **THEN** thirty-eight records are `in behandeling` with one audit entry each naming the handler
+- **AND** the job lists thirty-eight `applied` and two `skipped`
+- @e2e tests/e2e/ci/bulk-transition.spec.ts — three records selected on the tables page, previewed (two move, one already there) and committed through the Change status dialog
+
+#### Scenario: a move the lifecycle refuses is reported, not forced
+
+- **GIVEN** the same job where one record's lifecycle requires an input `reden` that the job's `data` lacks
+- **WHEN** the job runs
+- **THEN** that record stays where it was and its outcome is `failed` with the missing-input message
+- @e2e exclude {specified only; covered by TransitionActionTest in task 1.2 and Newman in task 2.1}
+
+#### Scenario: the preview shows what would move
+
+- **GIVEN** the same selection
+- **WHEN** the handler previews the job before committing
+- **THEN** each record is listed as available or not for `start`, and nothing changes
+- @e2e exclude {specified only; covered by TransitionActionTest in task 1.2}
+
+### Requirement: A transition guard can judge the stored object
+
+The system SHALL call a transition guard that implements
+`LifecycleTransitionGuardInterface` with a `LifecycleGuardContext` holding the
+incoming data, the entity being saved as it is stored, the transition action
+and the caller's uid. The context's `uuid()` SHALL come from the stored
+entity, never from the incoming data, so a guard never resolves the object
+it judges from client data. A guard that implements only
+`LifecycleGuardInterface` SHALL be called with `check()` and the incoming
+data, as before.
+
+#### Scenario: a guard reads the applicant from the stored object
+
+- **GIVEN** a stored request filed by `alice`, and a guard that refuses when the stored applicant is the caller
+- **WHEN** `alice` moves it to the next state with a payload that names `bob` as the applicant
+- **THEN** the guard sees `alice` as the stored applicant and the transition is refused
+- @e2e exclude {needs an app guard; covered by `LifecycleValidationListenerTest::testAStoredObjectGuardCannotBeFooledByThePayload`}
+
+#### Scenario: a payload id that names another object does not move the guard
+
+- **GIVEN** a stored request `real-request` filed by `alice`
+- **WHEN** a write to it sends `id: someone-elses-request` in its payload
+- **THEN** the guard's context names `real-request` and its stored data says `alice` filed it
+- @e2e exclude {covered by `LifecycleValidationListenerTest::testAPayloadIdNamingAnotherObjectDoesNotMoveTheGuard`}
+
+#### Scenario: a payload guard is unchanged
+
+- **GIVEN** a guard that implements only `check()`
+- **WHEN** the transition runs
+- **THEN** `check()` receives the incoming data, the action and the caller
+- @e2e exclude {covered by `LifecycleValidationListenerTest::testAPayloadGuardStillReceivesThePayload`}
+
+### Requirement: A create starts in the declared initial state
+
+When a schema declares `x-openregister-lifecycle.initial` and a create sets
+the lifecycle field, the system SHALL refuse the create with
+`lifecycle-invalid-initial` unless the value equals the resolved initial
+state or is one of the states listed in `x-openregister-lifecycle.createStates`.
+The comparison SHALL be strict. When a dynamic initial cannot be resolved,
+only a `createStates` value SHALL be accepted. A `createStates` that is not a
+list of strings SHALL allow nothing extra, and the annotation validator SHALL
+report it, as it SHALL report a listed state outside the field's enum. A
+create that leaves the field empty SHALL get the initial state. A write
+inside `SystemOperationContext` SHALL NOT be refused by this check.
+`createStates` SHALL survive a schema save, export and update.
+
+#### Scenario: a client creates an object in a later state
+
+- **GIVEN** a lifecycle with `initial: open`
+- **WHEN** a client creates an object with `status: closed`
+- **THEN** the create is refused with `lifecycle-invalid-initial` and nothing is stored
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testACreateInAnotherStateIsRefused`}
+
+#### Scenario: a seed creates an object in a later state
+
+- **WHEN** the same create runs inside `SystemOperationContext`
+- **THEN** it is stored with `status: closed`
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testTheSystemMayCreateInAnyState`}
+
+#### Scenario: a dynamic initial is compared
+
+- **GIVEN** a lifecycle whose initial comes from the case type, which says `intake`
+- **WHEN** a client creates a case with `status: closed`, and another with `status: intake`
+- **THEN** the first is refused and the second is stored
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testADynamicInitialIsComparedWithTheCallersValue`}
+
+#### Scenario: a schema lets a create start in a later state
+
+- **GIVEN** a lifecycle with `initial: draft` and `createStates: [published]`
+- **WHEN** an app creates a version with `status: published`, and another with `status: archived`
+- **THEN** the first is stored and the second is refused, naming the allowed states
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testADeclaredCreateStateMayBeChosen` and `SchemaLifecycleCreateStatesRoundTripTest`}
+
+### Requirement: An administrator can import historic data in its own states
+
+The system SHALL accept a `historic` flag on the register import
+(`POST /api/registers/{id}/import`). When it is set and the caller is an
+administrator, each row SHALL keep its own lifecycle state: the import runs
+inside `KeepLifecycleStatesScope`, which lifts only the initial-state check on
+creates. The import SHALL NOT be elevated: it runs as the administrator, and
+permissions, guards and validation still apply (ADR-099). When it is set and the caller is not an
+administrator, the import SHALL be refused with 403 before any row is read.
+Without the flag, every row SHALL be checked as an ordinary create.
+
+#### Scenario: an administrator imports closed cases
+
+- **GIVEN** an administrator and a CSV whose rows are in later states
+- **WHEN** the administrator imports it with `historic=true`
+- **THEN** the rows keep their states, and the import does not run inside `SystemOperationContext`
+- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAnAdminsHistoricImportKeepsTheRowsStates` and `LifecycleInitialStateListenerTest::testAHistoricImportKeepsTheState`}
+
+#### Scenario: a register manager asks for a historic import
+
+- **GIVEN** a user who may manage the register but is not an administrator
+- **WHEN** the user imports with `historic=true`
+- **THEN** the answer is 403 and nothing is imported
+- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAHistoricImportIsRefusedForSomebodyWhoIsNotAnAdmin`}
+
+### Requirement: A consuming app asks which moves an object may make
+
+OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId)` as a kernel contract, answered by the engine behind the transitions endpoint, so an app can refuse a move by the schema's declared lifecycle before a side effect it cannot take back, without a copy of the transition table.
+
+#### Scenario: An app reads the moves of a declared lifecycle
+
+- **GIVEN** a schema whose `x-openregister-lifecycle` lets `signed` move only to `sent`
+- **WHEN** an app resolves `LifecycleActionsInterface` and asks for a signed object's actions
+- **THEN** the answer SHALL hold one action whose `to` is `sent`
+- @e2e exclude {asserted in tests/Unit/Kernel/LifecycleActionsBindingTest.php; the answer is TransitionEngine::availableActions, covered with the transitions endpoint}
+
+### Requirement: A refused write rule names its property and rule
+
+An update refused because it changes a `readOnly` or an `immutable` property SHALL be raised as a `WriteRuleRefusedException`, a `ValidationException` that carries, per offending property, the property name, the rule it broke (`readOnly` or `immutable`) and the message, so an app can answer the refusal without parsing text. The object API's answer SHALL be unchanged.
+
+#### Scenario: An app reads which property broke which rule
+
+- **GIVEN** a schema whose `caseNumber` is `immutable` and holds a value
+- **WHEN** an update changes `caseNumber`
+- **THEN** the refusal SHALL be a `WriteRuleRefusedException` whose violations hold `{property: caseNumber, rule: immutable}`
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceReadOnlySystemOperationTest.php::testTheRefusalNamesEachPropertyAndItsRule}
+
+### Requirement: A lifecycle state may refuse delete
+
+`x-openregister-lifecycle.states.<state>` MAY declare `refusesDelete: true` and an optional `refusesDeleteMessage`. Deleting an object whose lifecycle field holds that state SHALL be refused with 409 and code `state-refuses-delete`, for every caller including a system operation, whether the delete is permanent or soft, and a move of the object out of its schema SHALL be refused the same way. Only the retention machinery's destruction at the end of the record's term SHALL go through. A block with `enabled: false` SHALL declare nothing. Schema validation SHALL refuse a `refusesDelete` that is not a boolean and a `refusesDeleteMessage` that is not text.
+
+#### Scenario: A signed decision cannot be deleted
+
+- **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
+- **WHEN** an administrator deletes an object in state `signed`, soft or permanently
+- **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+
+#### Scenario: Another state deletes as before
+
+- **GIVEN** the same schema
+- **WHEN** an object in state `draft` is deleted
+- **THEN** the delete SHALL succeed
+- @e2e exclude {asserted in tests/Unit/Listener/StateDeleteGuardListenerTest.php; live in the change's tasks.md}
+
+### Requirement: An object can be archived and restored (REQ-OAS-001)
+
+A caller with `update` on an object whose schema declares
+`x-openregister-archive` SHALL be able to archive it and to restore it.
+Archiving SHALL write `@self.archived` with the archiving user, the time
+and an optional reason, SHALL NOT change the object's own data, and SHALL
+write one audit entry. Restoring SHALL clear the marker and write a second
+audit entry. A schema that does not declare the annotation SHALL refuse
+both with HTTP 422.
+
+#### Scenario: archiving leaves the data alone
+
+- **GIVEN** an object with four audit entries and two versions
+- **WHEN** a user with `update` archives it with the reason "afgehandeld"
+- **THEN** `@self.archived` names that user, the time and the reason
+- **AND** the object's data and its two versions are unchanged
+- **AND** it has five audit entries
+- @e2e exclude {audit and version assertions, covered by unit tests}
+
+#### Scenario: restoring brings it back into the working set
+
+- **GIVEN** an archived object
+- **WHEN** a user with `update` restores it
+- **THEN** `@self.archived` is absent and the object appears in the default list again
+- **AND** the audit trail holds both the archive and the restore entry
+
+#### Scenario: a schema that does not offer archiving refuses
+
+- **GIVEN** a schema without `x-openregister-archive`
+- **WHEN** the archive endpoint is called on one of its objects
+- **THEN** the response is HTTP 422 and nothing is written
+- @e2e exclude {annotation validator, covered by unit tests}
+
+#### Scenario: a caller with read only cannot archive
+
+- **GIVEN** a user who may read but not update the object
+- **WHEN** they call the archive endpoint
+- **THEN** the response is a refusal and `@self.archived` is absent
+- @e2e exclude {RBAC guard, covered by unit tests}
+
+### Requirement: An archived object refuses writes to its data (REQ-OAS-002)
+
+A write to the data of an archived object SHALL be refused with a message
+naming the archive, the archiving user and the time. A delete of an archived
+object SHALL be refused the same way, on the single and the bulk path and for
+a cascade that reaches it. Restoring SHALL be accepted. The retention machinery SHALL keep working on an archived
+object: setting a destruction date, placing a legal hold and destroying on
+the date SHALL behave exactly as on an open object.
+
+#### Scenario: an edit is refused and says why
+
+- **GIVEN** an object archived by Anna on 12 September
+- **WHEN** a user saves a change to one of its fields
+- **THEN** the write is refused and the message names the archive, Anna and that date
+- **AND** the object is unchanged
+
+#### Scenario: an archived object is not deleted
+
+- **GIVEN** an object archived by Anna on 12 September
+- **WHEN** a user deletes it, alone, in a bulk delete, or through a cascade from its parent
+- **THEN** the delete is refused and the message names the archive, Anna and that date
+- @e2e exclude {guard-internal, covered by ObjectStateDeleteGuardListenerTest}
+
+#### Scenario: a flow writing to an object archived under it is refused the same way
+
+- **GIVEN** a running flow that writes to an object archived after the run started
+- **WHEN** the write step executes
+- **THEN** it is refused with the same message and the run records it
+- @e2e exclude {flow interaction, covered by unit tests}
+
+#### Scenario: retention still reaches an archived object
+
+- **GIVEN** an archived object with an `archiefactiedatum` in the past
+- **WHEN** the destruction job runs
+- **THEN** the object is placed on the destruction list exactly as an open object would be
+- @e2e exclude {retention job, covered by PHPUnit}
+
+### Requirement: Archived objects leave the working views and search (REQ-OAS-003)
+
+The object list, the object query, the aggregation endpoint and every
+search provider SHALL exclude archived objects unless the caller asks for
+them. `_archived=true` SHALL return only archived objects and
+`_archived=any` SHALL return both. Reads by id, relation resolution and
+`$ref` expansion SHALL be unaffected, so an archived object still answers
+when another object points at it.
+
+#### Scenario: the default list hides them
+
+- **GIVEN** ten objects of which three are archived
+- **WHEN** the object list is read without an `_archived` parameter
+- **THEN** seven objects are returned
+
+#### Scenario: the archived lens shows them
+
+- **GIVEN** the same ten objects
+- **WHEN** the list is read with `_archived=true`
+- **THEN** the three archived objects are returned and the other seven are not
+
+#### Scenario: a tile and its list agree
+
+- **GIVEN** the same ten objects
+- **WHEN** the aggregation endpoint counts them without an `_archived` parameter
+- **THEN** the count is seven
+- @e2e exclude {aggregation default, covered by unit tests}
+
+#### Scenario: search does not find an archived object
+
+- **GIVEN** an archived object whose title contains "Bouwvergunning"
+- **WHEN** a user searches for that word
+- **THEN** the archived object is not in the results
+- @e2e exclude {search provider default, covered by unit tests}
+
+#### Scenario: a reference into an archived object still resolves
+
+- **GIVEN** an open object whose `contact` property points at an archived contact
+- **WHEN** the open object is read with its references expanded
+- **THEN** the archived contact's name is returned
+
+### Requirement: An object can be frozen while staying visible and searchable (REQ-OAS-004)
+
+An object MAY be frozen. A frozen object SHALL stay in working views and
+in search results, SHALL refuse every write to its data, and SHALL be
+unfrozen by an authorised principal. Freezing and unfreezing SHALL be
+audit facts. A lifecycle state MAY declare that entering it freezes the
+object.
+
+#### Scenario: a zaak in bezwaar is findable and unchangeable
+
+- **GIVEN** an object that is frozen
+- **WHEN** a user lists and searches the register
+- **THEN** the object appears, and a write to it is refused naming the frozen state
+
+#### Scenario: closing a phase freezes its registration data
+
+- **GIVEN** a lifecycle state declaring that entering it freezes the object
+- **WHEN** the object enters that state
+- **THEN** the object is frozen, with an audit entry naming the state
+
+#### Scenario: frozen is not archived
+
+- **GIVEN** one frozen object and one archived object
+- **WHEN** the working list is read
+- **THEN** the frozen one is present and the archived one is not
+
+### Requirement: A property may be immutable once set (REQ-OAS-005)
+
+A property MAY be declared immutable once set. An update that changes such
+a property SHALL be refused, naming the property, whatever the object's
+state and whoever the actor is. A property that has no value yet SHALL
+still be settable.
+
+#### Scenario: a vastgesteld besluit keeps its date
+
+- **GIVEN** an immutable date property carrying a value
+- **WHEN** an update sends a different value
+- **THEN** the write is refused, naming the property
+
+#### Scenario: an unset immutable property can still be set once
+
+- **GIVEN** the same property with no value
+- **WHEN** a value is written
+- **THEN** it is accepted, and a later change is refused
+
+### Requirement: A record closes to new entries, and an entry can be withdrawn or locked (REQ-OAS-006)
+
+An object MAY be closed to new timeline entries and comments while staying
+readable, with existing entries unchanged. An individual entry MAY be
+withdrawn: it leaves the working timeline, stays in the record, and is
+readable with its withdrawal, actor and reason by an authorised principal.
+A note MAY be locked, after which edits to it are refused. Closing,
+withdrawing and locking SHALL be audit facts.
+
+#### Scenario: a dossier under beroep stops accepting correspondence
+
+- **GIVEN** an object closed to new entries
+- **WHEN** a new entry is written
+- **THEN** it is refused, and the existing entries are unchanged
+
+#### Scenario: a wrongly filed stuk goes without its arrival going
+
+- **GIVEN** an entry that is withdrawn
+- **WHEN** the working timeline is read
+- **THEN** it is absent, and an authorised reader still sees it with the withdrawal and its actor
+
+#### Scenario: a locked note is evidence
+
+- **GIVEN** a locked note
+- **WHEN** an edit is attempted
+- **THEN** it is refused, naming the lock
+
+### Requirement: File writes honour the frozen and archived marker (REQ-OAS-007)
+
+Every write to a file attached to a frozen or archived object SHALL be refused: creating, replacing, updating, renaming, moving out or in, deleting, locking and unlocking, through the OpenRegister file API, through the object-folder endpoints (`POST/PUT/DELETE .../folder`, `POST .../folder/upload`) and through Nextcloud Files or WebDAV in the object's folder. The refusal SHALL use `ObjectStateWriteException` and SHALL name the state, the actor, the moment and the reason from the marker; the API SHALL answer 409 (`423` is not used, so clients keep one code for a state refusal). Reading, downloading and previewing SHALL stay allowed. When the owning object of a node inside the register folder tree cannot be resolved, the write SHALL be refused.
+
+#### Scenario: a withdrawn publication's attachment cannot be replaced
+- **GIVEN** a publication frozen on withdrawal by `functioneel-beheer` with reason "ingetrokken, besluit 2026-114"
+- **WHEN** an officer tries to upload a new version of its attachment in the publication's files tab
+- **THEN** the upload is refused with a message naming the freeze, who froze it, when and the reason
+- **AND** the attachment can still be downloaded
+
+#### Scenario: the object-folder endpoints refuse a frozen object
+<!-- @e2e exclude Covered by PHPUnit ObjectFolderControllerTest::testEveryChangeOnAFrozenOrArchivedObjectIs409. -->
+
+- **GIVEN** a frozen or archived object and a person who may update it
+- **WHEN** they create a folder, upload, rename or delete in its object folder through the folder endpoints
+- **THEN** the answer is 409 with `state`, `by`, `at` and `reason`, and nothing in the folder is touched
+- **AND** a person who may not update it still gets 403, and listing the folder still works
+
+#### Scenario: a WebDAV write into the frozen folder is aborted
+<!-- @e2e exclude WebDAV door; covered by PHPUnit FrozenNodeWriteListenerTest::testAWriteIntoAFrozenObjectFolderIsAborted with the real BeforeNodeWrittenEvent, and by a Newman PUT to remote.php/dav. -->
+
+- **GIVEN** a frozen delivered set whose folder holds `levering-manifest.pdf`
+- **WHEN** a user overwrites that file through WebDAV
+- **THEN** the request fails and the file's bytes are unchanged
+
+#### Scenario: unfreezing lifts the refusal
+<!-- @e2e exclude Covered by PHPUnit FileWriteGuardTest::testAnUnfrozenObjectAcceptsFileWritesAgain. -->
+
+- **GIVEN** a frozen object that is then unfrozen
+- **WHEN** a file is uploaded to it
+- **THEN** the upload succeeds
+
+#### Scenario: an unresolvable owner fails closed
+<!-- @e2e exclude Covered by PHPUnit FrozenNodeWriteListenerTest::testAnUnresolvableOwnerInTheRegisterTreeIsRefused. -->
+
+- **GIVEN** a node inside the register folder tree whose owning object cannot be resolved
+- **WHEN** a write to it is attempted
+- **THEN** the write is refused and the refusal is logged with the node id
+
+### Requirement: Lifecycle edges mode reads the transitions from a definition object
+
+`x-openregister-lifecycle` SHALL support an `edges` block naming a definition
+schema (`schema`), how the object finds its one definition (`match`, optional
+`where`), the property holding the edge list (`list`, an array or a JSON-encoded
+array) and optional edge key names (`keys`). Each edge SHALL become a transition
+of the static `transitions` map's shape, keyed by its id, and SHALL be enforced
+by the same code as a static transition on both the named-action route and the
+ordinary save path.
+
+#### Scenario: Only the declared edges are offered
+- **GIVEN** a `case` schema whose `status` lifecycle declares `edges` over `workflowTemplate`, matching `caseType` to the case's `caseType` where `lifecycleStatus` is `published`
+- **AND** the one published template of the case's case type lists edges `Ontvangen -> In behandeling` and `Ontvangen -> Buiten behandeling`
+- **AND** the case's `status` is `Ontvangen`
+- **WHEN** `availableActions()` is called for the case
+- **THEN** the result MUST hold exactly the two actions named by those edges' ids
+- **AND** no action to `Afgehandeld`
+
+#### Scenario: A direct write outside the edges is refused on the save path
+- **GIVEN** the same case at `Ontvangen`
+- **WHEN** a caller saves the case through `ObjectService::saveObject()` with `status` `Afgehandeld`
+- **THEN** the update MUST be rejected with the code a static map refuses an undeclared move with
+- **AND** the stored `status` MUST stay `Ontvangen`
+
+#### Scenario: An edge's authorization and guard run as a static transition's would
+- **GIVEN** an edge `In behandeling -> Afgehandeld` whose `authorization` is `["behandelaars"]` and whose `requires` names a registered guard that denies
+- **WHEN** a member of `behandelaars` applies that edge
+- **THEN** the move MUST be refused with `lifecycle-guard-denied`
+- **AND** a caller outside `behandelaars` MUST be refused with `lifecycle-transition-unauthorized` before the guard runs
+
+#### Scenario: An edge's actions run on either transition form
+- **GIVEN** an edge declaring `actions` with one registered action
+- **WHEN** the case moves along that edge through `transition()` or through a plain save of the lifecycle field
+- **THEN** the action MUST run once
+
+#### Scenario: A JSON-encoded edge list is read
+- **GIVEN** a definition whose `list` property holds the edges as a JSON-encoded string
+- **WHEN** the edges are resolved
+- **THEN** they MUST be read as if the property held the decoded array
+
+### Requirement: Edges mode fails closed when the definition is missing, ambiguous or empty
+
+With no matching definition, OpenRegister SHALL offer no action and refuse a
+direct write of the lifecycle field (`lifecycle-edges-no-definition`); with more
+than one it SHALL do the same (`lifecycle-edges-ambiguous-definition`) and MUST
+NOT pick one. A malformed edge SHALL be skipped and logged; a list with no usable
+edge SHALL count as no definition.
+
+#### Scenario: Two published templates for one case type
+- **GIVEN** two definitions that both match the case
+- **WHEN** a caller saves a new `status`
+- **THEN** the update MUST be rejected with `lifecycle-edges-ambiguous-definition`
+
+#### Scenario: No published template
+- **GIVEN** no definition matches the case
+- **WHEN** `availableActions()` is called
+- **THEN** the result MUST be empty
+- **AND** a save of a new `status` MUST be rejected with `lifecycle-edges-no-definition`
+
+#### Scenario: A broken edge does not hide the good ones
+- **GIVEN** a list with one edge lacking `to` and one complete edge
+- **WHEN** the edges are resolved
+- **THEN** exactly the complete edge MUST be offered
+- **AND** a warning MUST be logged naming the definition and the skipped position
+
+### Requirement: Schema validation accepts the edges block and refuses a second mode beside it
+
+`LifecycleAnnotationValidator` SHALL accept a well-formed `edges` block and SHALL
+refuse: a missing or empty `schema`, `match` or `list` with
+`lifecycle-edges-missing-key`; a `match` or `where` that is not a map of strings
+or scalars, or `keys` with a non-string value, with `lifecycle-edges-malformed`;
+and `edges` beside a non-empty `transitions`, `graph` or `provider` with
+`lifecycle-edges-mode-conflict`. Whether the definition schema exists SHALL stay
+a runtime concern.
+
+#### Scenario: Edges beside a static map
+- **GIVEN** a lifecycle declaring both `edges` and a non-empty `transitions` map
+- **WHEN** the schema is saved
+- **THEN** validation MUST fail with `lifecycle-edges-mode-conflict`
+
+#### Scenario: Edges without a list property
+- **GIVEN** an `edges` block without `list`
+- **WHEN** the schema is saved
+- **THEN** validation MUST fail with `lifecycle-edges-missing-key` naming `list`
+
+### Requirement: Edges mode reads the definition an object pins
+
+An `edges` block MAY name `pin`, an object property holding a definition id.
+When the object carries a value there, OpenRegister MUST read that definition of
+the edges schema and MUST NOT select by `match` or `where`. A pin that names no
+readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
+
+#### Scenario: a pinned object keeps its version's edges
+
+- GIVEN definitions v3 (inactive, edge a to b) and v4 (active, edge a to c) for the same case type
+- AND an object in state a that pins v3
+- WHEN its available actions are read
+- THEN they are v3's edge a to b only
+
+#### Scenario: an unreadable pin refuses
+
+- GIVEN an object that pins a definition id that does not exist
+- WHEN the object's lifecycle field is written
+- THEN the write is refused with `lifecycle-edges-no-definition`
+
+#### Scenario: an empty pin selects by match
+
+- GIVEN an object whose pin property is empty
+- WHEN its edges are resolved
+- THEN `match` and `where` select the definition as without a pin
+
+### Requirement: Edges mode fills absent edge keys from defaults
+
+An `edges` block MAY name `defaults`, values for `label`, `authorization`,
+`requires`, `actions` and `inputs`. Each edge that does not set one of those keys MUST get
+the default; an edge's own value MUST win. Schema validation MUST report
+`defaults` for any other key, and a `pin` that is not a non-empty string, as
+`lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
+
+#### Scenario: one guard on every edge
+
+- GIVEN `defaults.requires` names an app guard
+- AND a definition whose edges name no guard
+- WHEN an edge is performed
+- THEN the app guard is called for that edge
+
+#### Scenario: an edge's own guard wins
+
+- GIVEN `defaults.requires` names guard g1
+- AND an edge that names guard g2
+- WHEN that edge is performed
+- THEN g2 is called and g1 is not
+
+#### Scenario: defaults for an unknown key are reported
+
+- GIVEN a schema whose `edges.defaults` names `from`
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed` naming the key
+- AND the warning is logged with the schema's slug
+
+### Requirement: A committed move fires the transitioned event, whoever wrote it
+
+When a save changes an object's lifecycle field along exactly one declared
+transition, and the save was not made by `TransitionEngine::transition()`,
+OpenRegister MUST dispatch `ObjectTransitionedEvent` after the save with that
+transition's action, the from and to states and the acting user. A move made by
+`transition()` MUST fire the event exactly once. A listener that throws MUST NOT
+undo the committed save.
+
+#### Scenario: a plain save along an edge fires the event
+
+- GIVEN an object in state a whose lifecycle lists an edge `start` from a to b
+- WHEN a client saves the object with its lifecycle field set to b, without calling `transition()`
+- THEN the save succeeds
+- AND one `ObjectTransitionedEvent` is dispatched with action `start`, from a and to b
+
+#### Scenario: a move through transition() fires the event once
+
+- GIVEN the same object in state a
+- WHEN `transition()` is called with action `start`
+- THEN exactly one `ObjectTransitionedEvent` is dispatched for that move
+
+#### Scenario: a save that does not move the state fires nothing
+
+- GIVEN the same object in state a
+- WHEN a client saves it with another property changed and the lifecycle field still a
+- THEN no `ObjectTransitionedEvent` is dispatched
+
+#### Scenario: a listener that throws does not undo the move
+
+- GIVEN a listener on `ObjectTransitionedEvent` that throws
+- WHEN a client saves the object from a to b along `start`
+- THEN the object is stored in state b
+- AND the failure is logged at ERROR with the object's uuid and the action
+
+### Requirement: An edge may declare the inputs its move accepts
+
+In the `edges` mode `inputs` MUST be an edge key like `label` or `requires`:
+`keys.inputs` MAY rename it inside an edge, an edge that sets it MUST get exactly
+that list, and `edges.defaults.inputs` MUST fill it for every edge that does not
+set it. The resolved inputs MUST be read, published and enforced as a static
+transition's `inputs` are. Schema validation MUST report `edges.defaults.inputs`
+that is not a list as `lifecycle-edges-malformed`, advisory like the other
+`lifecycle-edges-*` codes.
+
+#### Scenario: a default input on every edge
+
+- GIVEN `edges.defaults.inputs` declares an optional `comment`
+- AND a definition whose edges declare no inputs
+- WHEN the available actions are read
+- THEN every edge publishes the `comment` input
+- AND a move along an edge that carries a `comment` is accepted
+
+#### Scenario: an edge's own inputs win
+
+- GIVEN `edges.defaults.inputs` declares `comment`
+- AND an edge that declares a required `reason`
+- WHEN that edge's available action is read
+- THEN it publishes `reason` and not `comment`
+
+#### Scenario: defaults inputs that are not a list are reported
+
+- GIVEN a schema whose `edges.defaults.inputs` is a map
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed` naming `inputs`
+
+### Requirement: Edges mode may name the value an empty match stands for
+
+An `edges` block MAY name `matchIfEmpty`, definition property to constant. When
+an object's value for a `match` pair is empty, the definition MUST be matched on
+that constant; a non-empty value MUST be matched as it is. A `matchIfEmpty` that
+is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
+
+#### Scenario: an object without a route uses the default route's definition
+
+- GIVEN `match` pairs the definition's `variant` with the object's `variant`
+- AND `matchIfEmpty` names `variant: standaard`
+- AND one active definition with `variant: standaard`
+- WHEN an object without a variant asks for its edges
+- THEN it gets the edges of that definition
+
+#### Scenario: a set value is matched as it is
+
+- GIVEN the same block
+- WHEN an object with `variant: spoed` asks for its edges
+- THEN it gets the edges of the `spoed` definition
+
+#### Scenario: a malformed value is reported
+
+- GIVEN a schema whose `edges.matchIfEmpty` is a list
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed`
+
+### Requirement: An app may move an object off its declared transitions, audited
+
+OpenRegister MUST offer `LifecycleOffEdgeMoveInterface::moveOffTheEdges()`,
+which writes only the lifecycle field to a state the lifecycle knows, as the
+system for the calling app, without judging the move against the declared
+transitions. It MUST refuse an unknown state, the current state, an object
+without a lifecycle, and an empty app or reason. No guard, action or
+`ObjectTransitionedEvent` runs. The audit row MUST name the app and the reason.
+
+#### Scenario: a stuck object is moved to a state no edge reaches
+
+- GIVEN an object in the edges mode in state a, and a known state c no edge from a reaches
+- WHEN an app calls `moveOffTheEdges(object, c, app, reason)`
+- THEN the object is in state c
+- AND the audit row says it was moved off the transitions for that app, with the reason
+
+#### Scenario: an unknown state is refused
+
+- GIVEN the same object
+- WHEN an app asks to move it to a state the lifecycle does not know
+- THEN the move is refused with `lifecycle-off-edge-refused`
+- AND the object stays in state a
+
+#### Scenario: an ordinary save of the same move is still refused
+
+- GIVEN the same object
+- WHEN a client saves state c without the contract
+- THEN the save is refused with `lifecycle-invalid-transition`
+
+### Requirement: Edges mode publishes a refused move as blocked
+
+In the `edges` mode the available actions MUST ask each listed edge's `requires`
+guard for the reader. An edge the guard refuses MUST be listed with
+`blocked: true` and, when the guard gives one, its message as `description`. An
+edge whose guard allows, or that names no guard, MUST be listed as before. A
+guard that cannot be resolved or throws MUST leave the edge as listed and be
+logged; taking the move is still checked on the save path.
+
+#### Scenario: a refused edge is listed blocked with the reason
+
+- GIVEN an object in the edges mode whose edge out of its state names a guard
+- AND the guard refuses the reader with "This case is handled elsewhere."
+- WHEN the reader asks for the object's available actions
+- THEN the edge is listed with `blocked: true`
+- AND its `description` is "This case is handled elsewhere."
+
+#### Scenario: an allowed edge is listed as before
+
+- GIVEN the same object and a guard that allows the reader
+- WHEN the reader asks for the available actions
+- THEN the edge is listed without `blocked`
+
+#### Scenario: a broken guard does not hide or block the edge
+
+- GIVEN an edge whose guard cannot be resolved
+- WHEN the reader asks for the available actions
+- THEN the edge is listed as before and a warning is logged
+
+### Requirement: A declared input may be accepted without being offered
+
+An `inputs` entry MAY declare `offer: false`. The move MUST accept that field as
+any declared input; the available actions MUST NOT list it. Without `offer`, or
+with `offer: true`, the input MUST be listed as before.
+
+#### Scenario: an unoffered input is accepted but not listed
+
+- GIVEN a transition declaring `hours` and `note` with `offer: false`
+- WHEN a reader asks for the available actions
+- THEN the transition lists only `hours`
+- AND a move carrying `hours` and `note` stores both
+
+### Requirement: An edge's guard may say what the listed move asks for
+
+In the `edges` mode, when an edge's `requires` guard implements
+`LifecycleInputsInterface`, the available actions MUST publish the inputs it
+answers for that object and edge in place of the declared ones. An answer of
+`null` MUST keep the declared inputs. An answered field the edge does not
+declare MUST be dropped and logged. A guard that throws while answering MUST
+leave the declared inputs.
+
+#### Scenario: a closing edge asks for a result with the object's own options
+
+- GIVEN an object in the edges mode whose edge declares the input `resultType` with `offer: false`
+- AND the edge's guard answers `resultType` required with two options
+- WHEN a reader asks for the available actions
+- THEN the edge lists `resultType` as required with those two options
+
+#### Scenario: a field the edge does not declare is not offered
+
+- GIVEN the guard answers a field `secret` the edge does not declare
+- WHEN a reader asks for the available actions
+- THEN the edge does not list `secret`
 
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage

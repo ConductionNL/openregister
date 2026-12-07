@@ -268,12 +268,25 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 ### Requirement: Circular Dependency Detection
 The system MUST detect circular dependencies between computed fields before evaluation and MUST refuse to evaluate fields involved in cycles. A computed field that depends on itself (directly or transitively) MUST produce a null value and a logged error.
 
+One exception: a MATERIALISED calculation (`materialise: true`) that reads its own name directly reads the value stored before this evaluation, not its own result, so that self-edge MUST NOT count as a cycle. This is how a default (`coalesce(startDate, now)`) and a write-once stamp (`coalesce(breachedAt, now)`, the DSAR register under ADR-031) are written. A virtual calculation has no stored value, so its self-reference stays a cycle, and a materialised calculation that reaches itself through another calculation is still refused.
+
 #### Scenario: Direct self-reference
 - **GIVEN** a computed field `a` with expression `{{ a + 1 }}`
 - **WHEN** ComputedFieldHandler evaluates the field
 - **THEN** the field MUST NOT enter an infinite loop
 - **AND** the value MUST be null
 - **AND** a warning MUST be logged: circular dependency detected
+
+#### Scenario: A materialised calculation may read its own stored value
+- **GIVEN** a materialised calculation `startDate` with expression `{ "coalesce": [ { "prop": "startDate" }, { "now": [] } ] }`
+- **WHEN** the schema's `x-openregister-calculations` annotation is validated on import or save
+- **THEN** no `calculation-cycle` error MUST be reported and nothing MUST be logged as invalid
+- **AND** on save the calculation MUST keep a stored `startDate` and fill in today when there is none
+
+#### Scenario: A stored self-read inside a real cycle is still refused
+- **GIVEN** materialised calculations `a` = `coalesce(a, b)` and `b` = `a`
+- **WHEN** the annotation is validated
+- **THEN** the cycle `a -> b -> a` MUST be reported as `calculation-cycle`
 
 #### Scenario: Indirect circular reference (A depends on B, B depends on A)
 - **GIVEN** computed field `a` with expression `{{ b * 2 }}` and computed field `b` with expression `{{ a + 1 }}`
@@ -563,23 +576,34 @@ When a schema declares an `x-openregister-calculations` configuration block, the
 - This listener consumes the JSON-AST `x-openregister-calculations` annotation (archived change `2026-04-29-calculations-annotation`), which is the declarative sibling of the `computed.expression` form covered by the main spec's "Save-Time Evaluation" requirement. Both materialise derived values at save time.
 
 ### Requirement: JSON-AST calculation expressions MUST be evaluated by a pure-function evaluator
+OpenRegister MUST provide a JSON-AST derivation engine, distinct from the Twig-based
+`ComputedFieldHandler`. `CalculationEvaluator::evaluate(array $object, mixed $expression)` MUST
+accept a bare scalar (resolved through `PlaceholderResolver`) or a single-key `{ "<op>": <args> }`
+array, dispatching on the key. An alias MUST be accepted identically to its symbol form at
+validation and at evaluation. The evaluator MUST be side-effect-free, and a malformed expression
+MUST raise an `EvaluationException`, never return a silent default.
 
-OpenRegister MUST provide a second derivation engine, distinct from the Twig-based
-`ComputedFieldHandler`, that evaluates calculations expressed as a single-key JSON
-expression AST. `CalculationEvaluator::evaluate(array $object, mixed $expression)`
-MUST accept either a bare scalar literal (resolved through the shared
-`PlaceholderResolver`) or a single-key array of the form `{ "<op>": <args> }`, and MUST
-dispatch on the operator key. The recognised v1 vocabulary is: `prop`, `lit`, `concat`,
-`if`, `not`, `and`, `or`, the arithmetic operators `+ - * / %`, the comparison operators
-`eq ne lt lte gt gte`, and the date operators `now`, `diffDays`, `formatDate`, `dateDiff`.
-The evaluator MUST be side-effect-free: no I/O, no database access. Any malformed
-expression, unknown operator, non-numeric arithmetic operand, zero divisor, or unknown
-`dateDiff` unit MUST raise an `EvaluationException` rather than returning a silent default.
+#### Scenario: The recognised v1 vocabulary
+- **GIVEN** an expression whose operator key is one of `prop`, `lit`, `concat`, `if`, `not`, `and`, `or`, `+ - * / %`, the aliases `add` (`+`), `sub` (`-`), `mul` (`*`), `div` (`/`), `eq ne lt lte gt gte`, `now`, `diffDays`, `formatDate` or `dateDiff`
+- **WHEN** it is validated and then evaluated
+- **THEN** both MUST accept it, and the validator and the evaluator MUST NOT disagree on which operator names are valid
+- **AND** any other key, a non-numeric arithmetic operand, a zero divisor or an unknown `dateDiff` unit MUST raise an `EvaluationException`
+- **AND** evaluation MUST perform no I/O and no database access
 
 #### Scenario: Single-key dispatch on a known operator
 - **GIVEN** the expression `{ "+": [{ "prop": "aantal" }, 1] }` and an object `{ "aantal": 4 }`
 - **WHEN** `evaluate()` is called
 - **THEN** the result MUST be `5`
+
+#### Scenario: The mul alias dispatches identically to the * operator
+- **GIVEN** the expression `{ "mul": [{ "prop": "aantal" }, 3] }` and an object `{ "aantal": 4 }`
+- **WHEN** `evaluate()` is called
+- **THEN** the result MUST be `12`, identical to `{ "*": [{ "prop": "aantal" }, 3] }`
+
+#### Scenario: add/sub/div aliases dispatch identically to their symbol forms
+- **GIVEN** the expressions `{ "add": [2, 3] }`, `{ "sub": [5, 2] }`, `{ "div": [10, 2] }`
+- **WHEN** each is evaluated
+- **THEN** the results MUST be `5`, `3`, `5` respectively, identical to `+`/`-`/`/`
 
 #### Scenario: Bare scalar resolves through the placeholder resolver
 - **GIVEN** the expression is the string `"$now"` (a placeholder, not an array)
@@ -601,7 +625,7 @@ expression, unknown operator, non-numeric arithmetic operand, zero divisor, or u
 - **GIVEN** the expression `{ "/": [{ "prop": "a" }, { "prop": "b" }] }`
 - **WHEN** `b` resolves to `0`
 - **THEN** an `EvaluationException` MUST be raised requiring non-zero numeric operands
-- **AND** when any operand of `+ - * %` is non-numeric an `EvaluationException` MUST be raised
+- **AND** when any operand of `+ - * %` (or their aliases) is non-numeric an `EvaluationException` MUST be raised
 
 #### Scenario: Comparison normalises ISO-date operands before ordering
 - **GIVEN** the expression `{ "lt": [{ "prop": "start" }, { "prop": "end" }] }` with ISO-8601 date strings
@@ -627,7 +651,9 @@ Each calculation declaration MUST be an object with a `type` drawn from
 reference inside an expression MUST resolve either to a property declared on the schema,
 to a sibling calculation declared in the same annotation, or to an allowlisted
 `@self.<field>` system field (`id`, `uuid`, `register`, `schema`, `owner`, `created`,
-`updated`). Every operator key MUST be in the v1 vocabulary. The validator MUST detect
+`updated`). A dotted `prop` (`publishedValues.cpvCodes.label`) reads into its first
+segment, as the evaluator walks the path, so that first segment MUST resolve as above
+and is the dependency edge. Every operator key MUST be in the v1 vocabulary. The validator MUST detect
 cycles in the calc-to-calc dependency graph and report them.
 
 #### Scenario: Absent annotation produces no errors
@@ -650,6 +676,12 @@ cycles in the calc-to-calc dependency graph and report them.
 - **WHEN** `validate()` is called
 - **THEN** an error with code `calculation-prop-unknown` MUST be returned
 - **AND** a reference to a sibling calculation name MUST be accepted and recorded as a dependency edge
+
+#### Scenario: A dotted property reference is checked on its first segment
+- **GIVEN** a schema with property `publishedValues` and a calculation reading `{ "prop": "publishedValues.cpvCodes.label" }`
+- **WHEN** `validate()` is called
+- **THEN** no error MUST be returned and the dependency edge MUST be `publishedValues`
+- **AND** `{ "prop": "nope.value" }`, whose first segment is neither a property nor a calculation, MUST return `calculation-prop-unknown`
 
 #### Scenario: Unknown @self field is reported
 - **GIVEN** a calculation referencing `{ "prop": "@self.secret" }`
@@ -777,7 +809,7 @@ The system MUST deduplicate detected cycles by canonical signature so that enter
 - **THEN** the returned signature MUST be the empty string
 
 ### Requirement: Declarative cross-object reference annotation
-A schema MAY declare an `x-openregister-references` annotation: a map of named references, each resolving to at most one OTHER object whose fields the schema's calculations MAY read via `@ref.<name>.<field>`. Each reference SHALL declare a target `schema` and a `mode` of either `relatedObject` (resolve by a local foreign-key `field` holding a uuid/id) or `lookup` (resolve by a `filters` criteria map). A `lookup` reference MAY declare an optional `effectiveDate` selector to pick the most-recent row valid as-of a date. References are resolved by `CalculationOnSaveListener` (and `RematerialiseCalculationsCommand`) BEFORE any calculation is evaluated, and injected into the evaluation payload under `@ref.<name>`; the pure `CalculationEvaluator` SHALL remain free of I/O and resolve `@ref.<name>.<field>` only through its existing dotted-path `prop` mechanism. Reference resolution MUST run under the saving user's existing RBAC and multitenancy scope, MUST NOT recursively re-trigger the resolved object's own calculations, and MUST NOT fail the save when a reference is unresolvable.
+A schema MAY declare an `x-openregister-references` annotation: a map of named references, each resolving to at most one OTHER object whose fields the schema's calculations MAY read via `@ref.<name>.<field>`. Each reference SHALL declare a target `schema` and a `mode` of either `relatedObject` (resolve by a local foreign-key `field` holding a uuid/id) or `lookup` (resolve by a `filters` criteria map). A `lookup` reference MAY declare an optional `effectiveDate` selector to pick the most-recent row valid as-of a date. References are resolved by `CalculationOnSaveListener` (and `RematerialiseCalculationsCommand`) BEFORE any calculation is evaluated, and injected into the evaluation payload under `@ref.<name>`; the pure `CalculationEvaluator` SHALL remain free of I/O and resolve `@ref.<name>.<field>` only through its existing dotted-path `prop` mechanism. Reference resolution MUST NOT depend on who saves: it MUST read with RBAC and multitenancy off, and MUST admit a referenced object only when it is inside the saving object's tenant scope (see the tenant boundary requirement). Resolution MUST NOT recursively re-trigger the resolved object's own calculations, and MUST NOT fail the save when a reference is unresolvable.
 
 #### Scenario: Resolve a reference by foreign key
 - **GIVEN** a schema `DepreciationSchedule` declaring `x-openregister-references.asset` with `mode: relatedObject`, `schema: FixedAsset`, and `field: fixedAssetId`
@@ -787,24 +819,24 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **AND** inject its data under `@ref.asset` so the calculation reads `10000`
 
 #### Scenario: Resolve a reference by effective-dated criteria
-- **GIVEN** a schema `MileageEntry` declaring `x-openregister-references.rate` with `mode: lookup`, `schema: MileageRate`, and `filters` keyed by `@self`-derived values (e.g. `{ "fiscalYear": { "year": "@self.journeyDate" }, "vehicleType": "@self.vehicleType", "country": "@self.country" }`)
+- **GIVEN** a schema `MileageEntry` declaring `x-openregister-references.rate` with `mode: lookup`, `schema: MileageRate`, and `filters` keyed by `@self`-derived values
 - **AND** a `MileageRate` master row matching those criteria with `ratePerKm = 0.21`
 - **WHEN** a `MileageEntry` is saved and a calculation reads `{ "prop": "@ref.rate.ratePerKm" }`
 - **THEN** the listener MUST resolve the row via `ObjectService::findAll(['filters'=>…])` parameterised by the object's values
 - **AND** inject it under `@ref.rate` so the calculation reads `0.21`
 
-#### Scenario: An unresolvable reference injects null and never fails the save
-- **GIVEN** a `lookup` reference whose criteria match no master row, OR a `relatedObject` reference whose `field` is empty or points to a missing object
+#### Scenario: An empty reference injects null and never fails the save
+- **GIVEN** a `lookup` reference whose criteria match no master row, OR a `relatedObject` reference whose `field` is empty
 - **WHEN** the object is saved
 - **THEN** the listener MUST inject `@ref.<name>` as `null`
 - **AND** a calculation reading `{ "prop": "@ref.<name>.<field>" }` MUST yield `null`
-- **AND** the save MUST complete successfully (a warning MAY be logged)
+- **AND** the save MUST complete successfully
 
-#### Scenario: Reference resolution respects RBAC and tenant scope
-- **GIVEN** a saving user without read permission on the target schema, or a referenced object owned by another tenant
-- **WHEN** a reference is resolved during save
-- **THEN** the resolution MUST use `ObjectService` with its default `_rbac: true` and `_multitenancy: true` (never bypassed)
-- **AND** the unreadable/cross-tenant object MUST resolve to `null`, NOT leak its data
+#### Scenario: An anonymous save resolves the same reference an administrator's save does
+- **GIVEN** a dossiq case whose `caseType` points at a case type in the case's own organisation
+- **WHEN** the case is saved by an anonymous web request (a resident on the portal)
+- **THEN** the resolver MUST call `ObjectService` with `_rbac: false` and `_multitenancy: false`
+- **AND** `@ref.caseType` MUST hold the case type, so `deadline` and `statutoryTerm` compute as they do for an administrator
 
 #### Scenario: Resolving a reference does not recursively re-trigger calculations
 - **GIVEN** the resolved object's schema also declares materialised calculations
@@ -815,7 +847,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 #### Scenario: Materialised reference values are save-time snapshots refreshed by rematerialise
 - **GIVEN** a `MileageEntry` whose `ratePerKm` was materialised from a `MileageRate` row at save time
 - **WHEN** that `MileageRate` row is later edited
-- **THEN** the previously saved `MileageEntry.ratePerKm` MUST remain unchanged (a snapshot) until the entry is re-saved
+- **THEN** the previously saved `MileageEntry.ratePerKm` MUST remain unchanged until the entry is re-saved
 - **AND** running `openregister:rematerialise-calculations <register> <schema>` MUST re-resolve the reference and refresh the materialised value
 
 ### Requirement: Declarative aggregate-reference annotation
@@ -1096,6 +1128,378 @@ A materialised aggregate-reference SHALL be resolved as the system, whoever save
 - **WHEN** it is recomputed under occ, where there is no session user
 - **THEN** the count is resolved instead of refused with "You do not have permission to aggregate"
 - @e2e exclude {resolution path; covered by RematerialiseWritesCalculatedValuesTest}
+
+### Requirement: A materialised calculation's declared name MUST also be a declared schema property
+`CalculationAnnotationValidator::validate()` MUST reject a materialised calculation (`materialise: true`) whose name is not a declared
+schema property, with a `calculation-output-not-in-properties` error naming the calculation and the
+property to add. `MagicMapper` writes only declared properties, so without this check the value is
+computed and then silently dropped at save.
+
+#### Scenario: A calculation whose name has no matching property is rejected
+- **GIVEN** a schema declares `x-openregister-calculations: { "total": { "type": "number",
+  "expression": {...} } }` and `properties` does NOT contain a `total` key
+- **WHEN** the schema is saved
+- **THEN** validation MUST fail with a `calculation-output-not-in-properties` error naming `total`
+
+#### Scenario: A calculation whose name matches a declared property validates
+- **GIVEN** the same calculation as above, and `properties` DOES contain a `total` key (type
+  `number`, matching the calculation's declared `type`)
+- **WHEN** the schema is saved
+- **THEN** validation MUST succeed and the calculated value MUST be persisted on save
+
+#### Scenario: A previously-silently-dropped calculation output is now caught at save time
+- **GIVEN** a schema whose calculation `total` was previously validating successfully while its
+  output was silently dropped by `MagicMapper` (no matching property)
+- **WHEN** the schema is re-saved after this fix
+- **THEN** the save MUST surface the `calculation-output-not-in-properties` error instead of
+  succeeding silently, so the author is prompted to add the missing property
+
+### Requirement: Scalar function operators in the calculation evaluator
+The `CalculationEvaluator` JSON-AST interpreter SHALL support seven additional pure per-object scalar operators — `max`, `min`, `coalesce`, `abs`, `round`, `year`, and `monthsElapsed` — dispatched from `evaluate()` alongside the existing operator vocabulary. Each operator SHALL evaluate its operands as sub-expressions through `evaluate()`, SHALL raise `EvaluationException` on malformed arity or wrong-typed (non-null) operands, and SHALL return `null` for unparseable date inputs (matching the existing `diffDays` / `formatDate` convention). These operators MUST be additive: no existing operator's name, arity, or behaviour changes. The operators SHALL NOT perform cross-object folding (summing or looking up values on OTHER objects); cross-object reduction remains the responsibility of `x-openregister-aggregations`.
+
+#### Scenario: max returns the largest numeric operand
+- **WHEN** an expression `{ "max": [ { "prop": "a" }, { "prop": "b" }, 5 ] }` is evaluated against an object where `a = 3` and `b = 9`
+- **THEN** the result MUST be `9`
+
+#### Scenario: max skips null operands and returns null when all operands are null
+- **WHEN** `{ "max": [ { "prop": "missing1" }, { "prop": "missing2" } ] }` is evaluated and both properties are absent
+- **THEN** the result MUST be `null`
+- **AND** when at least one operand is present, only the present operands MUST be considered
+
+#### Scenario: min returns the smallest numeric operand
+- **WHEN** `{ "min": [ 10, { "prop": "a" }, 4 ] }` is evaluated against an object where `a = 7`
+- **THEN** the result MUST be `4`
+
+#### Scenario: non-numeric operand to max raises an evaluation error
+- **WHEN** `{ "max": [ 1, "abc" ] }` is evaluated and `"abc"` is a non-null non-numeric value
+- **THEN** an `EvaluationException` MUST be raised
+
+#### Scenario: coalesce returns the first non-null operand
+- **WHEN** `{ "coalesce": [ { "prop": "missing" }, { "prop": "fallback" } ] }` is evaluated against an object where `missing` is absent and `fallback = "x"`
+- **THEN** the result MUST be `"x"`
+
+#### Scenario: coalesce returns null when every operand is null
+- **WHEN** `{ "coalesce": [ { "prop": "a" }, { "prop": "b" } ] }` is evaluated and both are absent
+- **THEN** the result MUST be `null`
+
+#### Scenario: abs returns the absolute value
+- **WHEN** `{ "abs": [ { "prop": "variance" } ] }` is evaluated against an object where `variance = -12.5`
+- **THEN** the result MUST be `12.5`
+- **AND** a null operand MUST yield `null`
+
+#### Scenario: round honours an optional precision operand
+- **WHEN** `{ "round": [ { "prop": "amount" }, 2 ] }` is evaluated against an object where `amount = 3.14159`
+- **THEN** the result MUST be `3.14`
+- **AND** `{ "round": [ 3.6 ] }` (no precision) MUST return `4`
+- **AND** a non-integer precision operand MUST raise an `EvaluationException`
+
+#### Scenario: year extracts the four-digit year from a date
+- **WHEN** `{ "year": [ { "prop": "@self.created" } ] }` is evaluated and `@self.created` is the ISO date `2026-06-20T10:00:00+00:00`
+- **THEN** the result MUST be the integer `2026`
+- **AND** an unparseable or absent date operand MUST yield `null`
+
+#### Scenario: monthsElapsed returns whole calendar months between two dates
+- **WHEN** `{ "monthsElapsed": [ "2026-06-20", "2026-01-20" ] }` is evaluated
+- **THEN** the result MUST be the integer `5`
+- **AND** a partial trailing month MUST be floored (e.g. `2026-06-19` vs `2026-01-20` MUST yield `4`)
+- **AND** when the later operand precedes the earlier operand the result MUST be negative
+- **AND** an unparseable operand MUST yield `null`
+- **AND** fewer than two operands MUST raise an `EvaluationException`
+
+### Requirement: A sequence may count separately per value of a property
+
+`x-openregister-generated` MAY carry `partitionBy`, the name of one property
+of the object. Schema save SHALL refuse a `partitionBy` that is not a plain
+property name. On create, the system SHALL draw the number from a counter
+keyed by the sequence name, the value of that property and the period, so
+each value numbers from one in each period. An object whose `partitionBy`
+property is empty, or holds a list or an object, SHALL draw from the
+sequence's unpartitioned counter. A supplied value SHALL advance the counter
+of its own partition.
+
+#### Scenario: two units each start at one
+
+- **GIVEN** schema `registration` whose `registrationNumber` declares sequence `post`, format `{year}-{seq:5}`, `resetOn: year`, `partitionBy: unit`
+- **WHEN** a registration of unit `Finance`, one of unit `Housing` and another of unit `Finance` are created in 2026
+- **THEN** they are numbered `2026-00001`, `2026-00001` and `2026-00002`
+- @e2e exclude {pinned by the unit test GeneratedIdentifierPartitionTest; the live check is written with filinq's post register}
+
+#### Scenario: an object without a unit keeps the shared counter
+
+- **GIVEN** the same schema
+- **WHEN** a registration without `unit` is created
+- **THEN** it is numbered from the counter `post` had before `partitionBy` was declared
+- @e2e exclude {pinned by the unit test GeneratedIdentifierPartitionTest}
+
+#### Scenario: a path is refused
+
+- **GIVEN** a schema declaring `partitionBy: unit.name`
+- **WHEN** it is saved
+- **THEN** the save is refused naming `partitionBy`
+- @e2e exclude {schema-save validation, pinned by the unit test GeneratedIdentifierPartitionTest}
+
+### Requirement: Reference reads admit the Default Organisation's shipped configuration
+
+A `relatedObject` or `lookup` reference resolved during a save MUST admit a referenced object owned
+by the configured Default Organisation, whatever organisation the saving object is in, because an
+app's shipped configuration is stamped with the organisation that imported it. Objects owned by any
+other organisation MUST stay refused unless an existing tenant rule (same organisation, parent
+organisation, shared master data) admits them.
+
+#### Scenario: A case in another organisation reads a shipped case type
+- **GIVEN** a case type owned by the Default Organisation
+- **AND** a case saved in organisation `zuiddrecht` whose lifecycle initial state reads `caseType.initialStatus`
+- **WHEN** the reference is resolved
+- **THEN** the case type MUST be admitted and its `initialStatus` read
+
+#### Scenario: Another organisation's row stays refused
+- **GIVEN** a referenced object owned by an organisation that is neither the Default Organisation nor in the saving organisation's scope
+- **WHEN** the reference is resolved
+- **THEN** it MUST resolve to `null` and the refusal MUST be logged
+
+#### Scenario: No Default Organisation configured
+- **GIVEN** no Default Organisation in the app configuration, or a configuration that cannot be read
+- **WHEN** a reference is resolved
+- **THEN** no object MUST be admitted beyond the existing tenant rules
+
+### Requirement: A property declares a generated identifier from a sequence and a format
+
+A string property MAY declare `x-openregister-generated` with a sequence
+name, a format holding `{seq:n}`, `{year}`, `{month}` and literal text, and
+`resetOn` of `never` or `year`. Schema save SHALL refuse an unknown
+placeholder or a non-string property. On create, when the property is
+empty, the system SHALL take the next value of the sequence under a lock
+within the create transaction and render the format. Values SHALL be unique
+per sequence and period and SHALL never be reused after a rollback.
+
+#### Scenario: two creates get consecutive identifiers
+
+- **GIVEN** schema `case` whose `identifier` declares sequence `case`, format `Z-{year}-{seq:5}`, `resetOn: year`
+- **WHEN** two cases are created in 2026 without an identifier
+- **THEN** their identifiers are `Z-2026-00001` and `Z-2026-00002`
+- @e2e tests/e2e/api-direct/generated-identifier.spec.ts
+
+#### Scenario: parallel creates never collide
+
+- **GIVEN** the same schema
+- **WHEN** fifty cases are created concurrently
+- **THEN** fifty distinct identifiers result
+- @e2e exclude {concurrency is exercised by a dedicated unit test on both databases}
+
+### Requirement: A generated identifier is frozen after creation
+
+An update that changes a generated property SHALL be refused with 422. An
+import or create that supplies a value SHALL keep it and SHALL advance the
+sequence to at least the `{seq}` parsed from that value.
+
+#### Scenario: editing the identifier is refused
+
+- **GIVEN** a case with identifier `Z-2026-00001`
+- **WHEN** a user updates the case with identifier `Z-2026-00009`
+- **THEN** the update is refused with 422 and the identifier is unchanged
+- @e2e tests/e2e/api-direct/generated-identifier.spec.ts
+
+#### Scenario: an imported value advances the counter
+
+- **GIVEN** an import creating a case with identifier `Z-2026-00120`
+- **WHEN** the next case is created without an identifier
+- **THEN** it receives `Z-2026-00121`
+- @e2e exclude {import handling is covered by unit tests on the listener}
+
+### Requirement: Two schemas may share one sequence
+
+Two schemas naming the same sequence SHALL draw from one counter.
+
+#### Scenario: cases and complaints number from one counter
+
+- **GIVEN** schemas `case` and `complaint` both naming sequence `register`
+- **WHEN** a case and then a complaint are created
+- **THEN** the complaint's `{seq}` is one higher than the case's
+- @e2e exclude {shared counters are covered by unit tests on the sequence service}
+
+### Requirement: A sequence may be random rather than counted (REQ-GID-004)
+
+A sequence MAY be declared random, with a length and an alphabet, and
+SHALL allocate under the same uniqueness guarantee as a counted sequence.
+A random identifier SHALL NOT be derivable from any other issued
+identifier.
+
+#### Scenario: the case volume is not readable from a case number
+
+- **GIVEN** a property generated from a random sequence of ten characters
+- **WHEN** three objects are created
+- **THEN** each carries a unique identifier and none implies the others
+
+#### Scenario: uniqueness holds under concurrency
+
+- **GIVEN** a random sequence
+- **WHEN** many objects are created at once
+- **THEN** no identifier is issued twice
+- @e2e exclude {concurrency, covered by unit tests}
+
+### Requirement: An object carries foreign identifiers that name their issuer (REQ-GID-005)
+
+An object MAY carry identifiers allocated by another system, each naming
+the issuing system. Foreign identifiers SHALL be indexed and SHALL resolve
+an object exactly, so an inbound message can find its object by the
+sender's own identifier. Two systems MAY issue the same value without
+ambiguity.
+
+#### Scenario: a ZGW message finds its zaak
+
+- **GIVEN** an object carrying a foreign identifier issued by a named system
+- **WHEN** a lookup is made for that system and value
+- **THEN** the object is returned
+
+#### Scenario: the same number from two senders is not ambiguous
+
+- **GIVEN** two objects carrying the same value from two different issuers
+- **WHEN** each is looked up with its issuer
+- **THEN** each lookup returns its own object
+
+### Requirement: A second human identifier, reserved values, and a scheme change as a migration (REQ-GID-006)
+
+A schema MAY declare a second generated identifier beside the first, with
+its own sequence and format. A value or a pattern MAY be reserved so that
+no sequence issues it. Changing the format of an already-issued identifier
+SHALL run as a background job reporting progress, SHALL keep each previous
+value as a foreign identifier issued by this instance, and SHALL be
+refused while another migration of the same sequence is running.
+
+#### Scenario: the number in the letter is not the system's
+
+- **GIVEN** a schema declaring a second identifier with its own prefix
+- **WHEN** an object is created
+- **THEN** it carries both identifiers, each from its own sequence
+
+#### Scenario: a reserved value is never issued
+
+- **GIVEN** a reserved value
+- **WHEN** the sequence would reach it
+- **THEN** it is skipped and the next value is issued
+
+#### Scenario: an old zaaknummer in a brief still finds the case
+
+- **GIVEN** an identifier scheme change that has run
+- **WHEN** the previous value is looked up
+- **THEN** the object is returned through its foreign identifier
+
+#### Scenario: two renumberings do not run at once
+
+- **GIVEN** a scheme migration running on a sequence
+- **WHEN** a second is started on the same sequence
+- **THEN** it is refused, naming the running one
+
+### Requirement: An item is picked out of a list by one of its keys (REQ-PICK-01)
+
+The calculation engine MUST provide a `pick` operator taking `{from, where, equals, take?}`. `from` and `equals` MUST be evaluated as expressions; `where` and `take` MUST be key names. The result MUST be the first item of the list `from` whose key `where` equals the value of `equals`, under the same equality as `eq`, or that item's `take` key when `take` is given (null when the item lacks it). Items that are not objects, or lack the key `where`, MUST be skipped. When `from` resolves to null, or no item matches, the result MUST be null. The list property `from` reads MUST count as a dependency of the calculation.
+
+#### Scenario: A case's answered property is read by name
+- **GIVEN** a case with `properties` `[{name: procedureSoort, value: "Europees openbaar, diensten"}, {name: geraamdeWaarde, value: "€ 1.840.000 over 4 jaar"}]`
+- **WHEN** `{pick: {from: {prop: properties}, where: name, equals: geraamdeWaarde, take: value}}` is evaluated
+- **THEN** the result MUST be "€ 1.840.000 over 4 jaar"
+
+#### Scenario: A live value compares with the published one
+- **GIVEN** the same case with `published` `[{name: geraamdeWaarde, value: "€ 1.500.000 over 4 jaar"}]`
+- **WHEN** `ne` is evaluated over the `pick` of geraamdeWaarde from `properties` and from `published`
+- **THEN** the result MUST be true
+
+#### Scenario: Nothing matches
+- **GIVEN** the same case
+- **WHEN** the `pick` of drempel from `properties` is evaluated
+- **THEN** the result MUST be null
+
+### Requirement: A malformed pick is refused (REQ-PICK-02)
+
+A `pick` operand that is not an object, lacks `from`, `where` or `equals`, carries another key, or names `where` or `take` with anything but a non-empty string MUST raise an evaluation error. A `from` that resolves to anything but a list or null MUST raise an evaluation error. A malformed pick MUST NOT be read as null.
+
+#### Scenario: A list operand is refused
+- **WHEN** `{pick: [{prop: properties}, name, cpv]}` is evaluated
+- **THEN** an evaluation error MUST be raised
+
+### Requirement: A calculation reference stays inside the saving object's tenant
+Because references are read without the session's scope, `ReferenceTenantGuard` SHALL decide which referenced objects may feed a calculation. A referenced object MUST be admitted when it has no organisation, when it is in the saving object's organisation or a parent of it, or when its register or schema is shared master data held by its organisation and shared with the saving organisation. Every other referenced object MUST resolve empty. A saving object with no organisation MUST reach only org-less objects.
+
+#### Scenario: A reference to another tenant's object is refused
+- **GIVEN** a case in organisation A whose `caseType` points at a case type in organisation B
+- **AND** B is neither a parent of A nor a holder of shared master data for A
+- **WHEN** the case is saved
+- **THEN** `@ref.caseType` MUST be `null`
+- **AND** none of the case type's data MUST reach the case
+
+#### Scenario: A parent organisation's object is admitted
+- **GIVEN** a case in organisation A whose case type sits in A's parent organisation
+- **WHEN** the case is saved
+- **THEN** `@ref.caseType` MUST hold the case type
+
+#### Scenario: Shared master data is admitted
+- **GIVEN** a case type in organisation H, on a schema H shares with organisation A
+- **WHEN** a case in A that points at it is saved
+- **THEN** `@ref.caseType` MUST hold the case type
+
+#### Scenario: An org-less object is admitted from any tenant
+- **GIVEN** a referenced object with no organisation
+- **WHEN** an object in any organisation that points at it is saved
+- **THEN** the reference MUST resolve
+
+### Requirement: A calculation never writes null over a stored value because a reference could not be resolved
+A reference is unresolved when it had something to resolve (a filled foreign key, or a lookup that matched rows) and still resolved empty: the target is missing, outside the tenant, or the read failed. A materialised calculation that reads an unresolved reference MUST NOT be evaluated on that save. The stored value MUST stay, and the rule run log MUST record an `error` verdict naming the reference. Calculations that do not read the unresolved reference MUST run as usual. The temporal sweep MUST NOT count such a calculation as changed.
+
+#### Scenario: An unresolved reference keeps the stored value and says why
+- **GIVEN** a case with `statutoryTerm = "P8W"` stored, whose `caseType` points at a case type that cannot be resolved
+- **WHEN** the case is saved
+- **THEN** `statutoryTerm` MUST still be `"P8W"` after the save
+- **AND** the rule run log MUST hold an `error` verdict for `calculation:case:statutoryTerm` whose message names `caseType`
+- **AND** a calculation on the same schema that reads no reference MUST still record a `fired` verdict
+
+#### Scenario: A cleared foreign key is not unresolved
+- **GIVEN** a case whose `result` foreign key is empty
+- **WHEN** the case is saved
+- **THEN** `@ref.result` MUST be `null` and calculations reading it MUST be evaluated as usual
+
+### Requirement: Computed fields are re-derived on demand over a selection (REQ-RRD-001)
+
+`POST /api/objects/{register}/{schema}/recompute` SHALL accept exactly one selection (`ids`, or the object list filter parameters) and `dryRun`, SHALL require update rights on every selected object (objects the caller may not update are counted as `failed` with reason `forbidden`, never written), and SHALL re-derive every `x-openregister-calculations` field. For up to 500 objects it SHALL answer `{touched, unchanged, failed: [{id, reason}]}`; above 500 it SHALL queue a recorded run and answer `{run}`, the run carrying the same counts when it ends. With `dryRun` nothing SHALL be written. `occ openregister:rematerialise-calculations` SHALL produce the same counts through the same service.
+
+#### Scenario: an officer recomputes the deadlines of a filtered set
+- **GIVEN** 40 cases of one case type whose deadline calculation changed, among 300 cases
+- **WHEN** an officer filters the case list on that type and chooses "Calculate" in the actions menu
+- **THEN** the result says 40 touched, 0 unchanged, 0 failed, and the other 260 are untouched
+
+#### Scenario: a dry run writes nothing
+- **GIVEN** a selection whose values would change
+- **WHEN** it is posted with `dryRun`
+- **THEN** the counts are returned and no object's `updated` moves
+
+#### Scenario: the command and the endpoint agree
+<!-- @e2e exclude Covered by PHPUnit CalculationRematerialiserTest::testCommandAndEndpointProduceTheSameCounts. -->
+
+- **GIVEN** a schema with stale calculated values
+- **WHEN** the command runs with `--dry-run` and the endpoint runs with `dryRun` over the whole schema
+- **THEN** both report the same counts
+
+### Requirement: A parent's change re-derives the children that read it (REQ-RRD-002)
+
+On every object update, OpenRegister SHALL determine, from the declared calculations, which schemas read the updated object's schema through a relation, and which of the read properties changed between the old and the new object. When at least one changed, it SHALL re-derive the children whose relation points at the updated object: up to 200 within the save, and for a larger set it SHALL queue one recorded recompute run over all of them, deduplicated per parent while a run for it is pending, listed on the operations console with its counts. When none of the read properties changed, nothing SHALL be queued.
+
+#### Scenario: renaming a case type updates its cases' derived label
+- **GIVEN** cases with a calculation `typeLabel` reading `@ref.caseType.title`
+- **WHEN** an administrator renames the case type
+- **THEN** every case's `typeLabel` holds the new name and is found by searching it: within the save for up to 200 cases, and above that after the recompute run that appears on the operations console ends
+
+#### Scenario: an unrelated change queues nothing
+<!-- @e2e exclude Covered by PHPUnit ReferencedCalculationRefresherTest::testAChangeNoCalculationReadsReSavesNothing and ReferencedCalculationRefresherBranchesTest::testOnlyDependentsReadingAChangedFieldAreReSaved. -->
+
+- **GIVEN** the same case type
+- **WHEN** a property no calculation reads changes
+- **THEN** no run is queued
+
+#### Scenario: ten quick edits make one run
+<!-- @e2e exclude Covered by PHPUnit ReferencedCalculationRefresherBranchesTest::testRunsAreDedupedPerParent. -->
+
+- **GIVEN** ten updates to the same parent before the queued run starts
+- **WHEN** the listener handles them
+- **THEN** one run is pending for that parent
 
 ## Current Implementation Status
 - **Implemented:**

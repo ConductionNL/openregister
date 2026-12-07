@@ -117,7 +117,7 @@ describe('fetchBranches', () => {
 		expect(ctx.error).toBe('Not found')
 		configurationStore.getBranches.mockRejectedValueOnce({})
 		await ctx.fetchBranches()
-		expect(ctx.error).toBe('Failed to fetch branches')
+		expect(ctx.error).toBe('Failed to load branches')
 		expect(ctx.loading).toBe(false)
 	})
 })
@@ -212,7 +212,7 @@ describe('importFromTab', () => {
 		const ctx = modal({ activeTab: 3, selectedUploadFile: upload })
 		await expect(ctx.importFromTab()).resolves.toBe('Configuration imported from file!')
 		const [url, form, options] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/configurations/import')
+		expect(url).toBe('/apps/openregister/api/v1/configurations/import')
 		expect(form.get('force')).toBe('true')
 		expect(form.get('appId')).toBe('uploaded-config')
 		expect(form.get('file')).toBeInstanceOf(Blob)

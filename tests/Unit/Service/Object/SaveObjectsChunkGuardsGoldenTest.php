@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 
@@ -80,7 +81,7 @@ class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -142,12 +143,12 @@ class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 		$permissions = null;
 		if ($scenario['permissions'] === true) {
 			$permissions = $this->createMock(PermissionHandler::class);
-			$permissions->method('hasPermission')->willReturnCallback(
+			$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 				function (Schema $schema, string $action, ?string $userId, ?string $objectOwner, bool $_rbac) use (&$record): bool {
 					$record['asked'][] = [$schema->getId(), $action, $userId, $objectOwner, $_rbac];
 					return $objectOwner !== 'eve' && $schema->getId() !== 2;
 				}
-			);
+			));
 		}
 
 		$validator = null;

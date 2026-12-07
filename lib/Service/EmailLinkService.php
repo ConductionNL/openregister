@@ -65,6 +65,7 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Db\MailMessageKey;
 use OCP\App\IAppManager;
@@ -278,6 +279,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 		$link->setMailAccountId($message->mailAccountId);
 		$link->setMailMessageId($message->messageNumber());
 		$link->setMailMessageUid($message->uidForMatch());
+		$link->setDirection(EmailLink::DIRECTION_INBOUND);
 
 		return $link;
 	}//end buildNewLink()
@@ -295,7 +297,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 			$link->setMailMessageUid($row['uid']);
 		}
 
-		$link->setRfcMessageId(EmailLink::storableMessageId(messageId: ($row['rfcMessageId'] ?? null)));
+		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: ($row['rfcMessageId'] ?? null)));
 		$link->setSubject($row['subject']);
 		$link->setSender($row['sender']);
 

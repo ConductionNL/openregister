@@ -15,14 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Anonymisation\ContentPipelineReport;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -36,7 +36,7 @@ use OCP\IUserSession;
  * Admin-only: the absence of `NoAdminRequired` makes Nextcloud refuse
  * non-admins before the method runs; the body check answers a JSON 403 too.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 class AnonymisationPipelineController extends Controller {
 	/**
@@ -53,7 +53,7 @@ class AnonymisationPipelineController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ContentPipelineReport $report,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -63,7 +63,7 @@ class AnonymisationPipelineController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403, array, array<never, never>>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {

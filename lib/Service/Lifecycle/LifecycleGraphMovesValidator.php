@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One shape check per declared key, each answering its own error.
  *
- * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class LifecycleGraphMovesValidator {
 
@@ -45,7 +45,7 @@ final class LifecycleGraphMovesValidator {
 	 *
 	 * @return list<array{code: string, message: string}> The errors (empty = valid).
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function validate(array $graph, array $schema, string $field): array {
 		$properties = ($schema['properties'] ?? []);

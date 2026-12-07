@@ -4,7 +4,7 @@
  * The old address of a moved object: show() asks where it went on a miss,
  * under the caller's own scope, and reads it again at its new address, once.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -40,7 +41,7 @@ use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\Object\MovedObjectLookupInterface;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\WebhookService;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -68,6 +69,20 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 	 */
 	private array $finds = [];
 
+	/**
+	 * What the first find() answers instead of a miss: the object from whichever table it lives in.
+	 *
+	 * @var ObjectEntity|null
+	 */
+	private ?ObjectEntity $foundElsewhere = null;
+
+	/**
+	 * What the second find() (the read at the new address) answers instead of a miss.
+	 *
+	 * @var ObjectEntity|null
+	 */
+	private ?ObjectEntity $foundAtNewAddress = null;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -76,6 +91,14 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 		$this->objectService->method('find')->willReturnCallback(
 			function (string $id, $options) {
 				$this->finds[] = [$id, $options->register, $options->schema];
+				if ($this->foundElsewhere !== null && count($this->finds) === 1) {
+					return $this->foundElsewhere;
+				}
+
+				if ($this->foundAtNewAddress !== null && count($this->finds) === 2) {
+					return $this->foundAtNewAddress;
+				}
+
 				throw new DoesNotExistException('not here');
 			}
 		);
@@ -121,7 +144,7 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			windowService: $this->createMock(DeletionWindowService::class)
 		);
@@ -146,5 +169,112 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame([['old-slug', 'zaken', 'persoon'], ['the-uuid', '7', '4']], $this->finds);
+	}
+
+	/**
+	 * find() resolves a uuid across tables, so the old address of a moved object
+	 * comes back FOUND, from its new table. That is still the old address, and it
+	 * is read again at the new one rather than rendered here without saying so.
+*
+	 * @return void
+	 */
+	public function testAnObjectFoundInAnotherTableIsReadAgainAtItsNewAddress(): void {
+		$this->foundElsewhere = $this->entityAt(register: 9, schema: 5);
+		$this->lookup->expects($this->once())->method('movedFrom')->with('the-uuid', '7', '4', true)
+			->willReturn(['register' => '9', 'schema' => '5', 'uuid' => 'the-uuid', 'movedAt' => '2026-10-01T09:00:00+00:00']);
+
+		$this->controller->show('the-uuid', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([['the-uuid', 'zaken', 'persoon'], ['the-uuid', '9', '5']], $this->finds);
+	}
+
+	/**
+	 * An object that lives where it was asked for never reaches the move lookup.
+*
+	 * @return void
+	 */
+	public function testAnObjectThatLivesHereIsNotLookedUp(): void {
+		$this->foundElsewhere = $this->entityAt(register: 7, schema: 4);
+		$this->lookup->expects($this->never())->method('movedFrom');
+
+		try {
+			$this->controller->show('the-uuid', 'zaken', 'persoon', $this->objectService);
+		} catch (\Throwable $e) {
+			// Rendering is not under test here; only that no lookup was made.
+		}
+
+		$this->assertSame([['the-uuid', 'zaken', 'persoon']], $this->finds);
+	}
+
+	/**
+	 * An object in another table that did not move from here is not rerouted.
+*
+	 * @return void
+	 */
+	public function testAnObjectElsewhereThatDidNotMoveFromHereIsNotRerouted(): void {
+		$this->foundElsewhere = $this->entityAt(register: 9, schema: 5);
+		$this->lookup->expects($this->once())->method('movedFrom')->willReturn(null);
+
+		try {
+			$this->controller->show('the-uuid', 'zaken', 'persoon', $this->objectService);
+		} catch (\Throwable $e) {
+			// Rendering is not under test here; only that no second read was made.
+		}
+
+		$this->assertSame([['the-uuid', 'zaken', 'persoon']], $this->finds);
+	}
+
+	private function entityAt(int $register, int $schema): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setUuid('the-uuid');
+		$entity->setRegister((string) $register);
+		$entity->setSchema((string) $schema);
+
+		return $entity;
+	}
+
+	/**
+	 * The object read at its new address answers 200 and names that address in `@self.movedTo`.
+	 *
+	 * @return void
+	 */
+	public function testTheOldAddressAnswersWithTheNewAddressNamed(): void {
+		$this->foundAtNewAddress = $this->entityAt(register: 7, schema: 4);
+		$this->objectService->method('renderEntity')->willReturn(['@self' => ['id' => 'the-uuid'], 'naam' => 'Jan']);
+		$this->lookup->method('movedFrom')
+			->willReturn(['register' => '7', 'schema' => '4', 'uuid' => 'the-uuid', 'movedAt' => '2026-10-01T09:00:00+00:00']);
+
+		$response = $this->controller->show('old-slug', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(
+			['register' => '7', 'schema' => '4', 'id' => 'the-uuid', 'movedAt' => '2026-10-01T09:00:00+00:00'],
+			$response->getData()['@self']['movedTo']
+		);
+		$this->assertSame('Jan', $response->getData()['naam']);
+	}
+
+	/**
+	 * A move to a register that no longer resolves is no answer: the miss stays the plain 404 and nothing is read there.
+	 *
+	 * @return void
+	 */
+	public function testAMoveToARegisterThatIsGoneStaysAPlainMiss(): void {
+		$this->lookup->expects($this->once())->method('movedFrom')
+			->willReturn(['register' => 'weg', 'schema' => 'persoon', 'uuid' => 'the-uuid', 'movedAt' => '2026-10-01T09:00:00+00:00']);
+		$this->objectService->method('setRegister')->willReturnCallback(
+			function (mixed $register) {
+				if ($register === 'weg') {
+					throw new DoesNotExistException('register removed');
+				}
+
+				return $this->objectService;
+			}
+		);
+
+		$response = $this->controller->show('old-slug', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([404, ['error' => 'Object with id old-slug not found']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([['old-slug', 'zaken', 'persoon']], $this->finds);
 	}
 }//end class

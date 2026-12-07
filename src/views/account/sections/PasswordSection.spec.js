@@ -41,7 +41,7 @@ jest.mock('@nextcloud/vue', () => {
 	return { __esModule: true, NcButton: button, NcTextField: text }
 })
 
-const ME = '/index.php/apps/openregister/api/user/me'
+const ME = '/index.php/apps/openregister/api/v1/user/me'
 
 /**
  * Mount with the /user/me read answering or failing.

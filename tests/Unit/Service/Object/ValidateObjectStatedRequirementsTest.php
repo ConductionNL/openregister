@@ -16,8 +16,8 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md#REQ-MSR-001
- * @spec openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md#REQ-MSR-002
+ * @spec openspec/specs/objects-crud/spec.md#REQ-MSR-001
+ * @spec openspec/specs/objects-crud/spec.md#REQ-MSR-002
  */
 
 declare(strict_types=1);
@@ -49,6 +49,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
  * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses   \OCA\OpenRegister\Formats\EmailFormat
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
  */
 class ValidateObjectStatedRequirementsTest extends TestCase {
 

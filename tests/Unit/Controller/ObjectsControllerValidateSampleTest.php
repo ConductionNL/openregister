@@ -9,7 +9,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -27,10 +27,12 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -39,6 +41,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ObjectsController
@@ -67,6 +70,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Middleware\Support\ApiPathAliases
  * @uses   \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\Contract\ObjectValidationVerdict
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class ObjectsControllerValidateSampleTest extends TestCase {
 
@@ -138,7 +144,7 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 	}
 
 	public function testAValidSampleIsAnswered200Valid(): void {
-		$this->permissions->method('hasPermission')->willReturnCallback(static fn ($schema, string $action): bool => $action === 'create');
+		$this->permissions->method('hasPermission')->willReturnCallback(static fn (PermissionAsk $ask): bool => $ask->action === 'create');
 		$asked = null;
 
 		$response = $this->controller(['gemeente' => 'Utrecht', '_route' => 'x'])->validateSample('reg', 'sch', $this->service(new ObjectValidationVerdict(), $asked));
@@ -173,7 +179,15 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 		$stored->setUuid('u-1');
 		$stored->setOwner('alice');
 		$this->permissions->expects($this->once())->method('hasPermission')
-			->with($this->schema, 'update', null, 'alice', true, $stored)
+			->with(
+				$this->callback(
+					fn (PermissionAsk $ask): bool => $ask->schema === $this->schema
+						&& $ask->action === 'update'
+						&& $ask->userId === null
+						&& $ask->objectOwner === 'alice'
+						&& $ask->object === $stored
+				)
+			)
 			->willReturn(true);
 		$asked = null;
 
@@ -184,6 +198,24 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 		$this->assertSame(['wijk' => 'Zuid'], $asked['object'], 'the id is the target, not part of the sample');
 	}
 
+	/**
+	 * Without update on the object the update sample is refused with 403 and no verdict is computed,
+	 * even when the caller may create in the schema: a verdict can reveal whether a unique value exists.
+	 */
+	public function testWithoutUpdateOnTheObjectTheUpdateSampleIsRefused(): void {
+		$stored = new ObjectEntity();
+		$stored->setUuid('u-1');
+		$stored->setOwner('alice');
+		$this->permissions->method('hasPermission')->willReturnCallback(static fn (PermissionAsk $ask): bool => $ask->action === 'create');
+		$asked = null;
+
+		$response = $this->controller(['id' => 'u-1', 'wijk' => 'Zuid'], $stored)->validateSample('reg', 'sch', $this->service(new ObjectValidationVerdict(), $asked));
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['message' => 'You may not update this object.'], $response->getData());
+		$this->assertNull($asked, 'no verdict was computed');
+	}
+
 	public function testAnUpdateOfAnObjectTheCallerCannotReadIs404(): void {
 		$asked = null;
 
@@ -191,6 +223,37 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertNull($asked);
+	}
+
+	public function testAnUnresolvableRegisterIs404AndAsksNoPermission(): void {
+		$this->permissions->expects($this->never())->method('hasPermission');
+		$service = $this->createMock(ObjectService::class);
+		$service->method('setRegister')->willThrowException(new DoesNotExistException('register nope'));
+		$service->expects($this->never())->method('validateObject');
+
+		$response = $this->controller(['gemeente' => 'Utrecht'])->validateSample('nope', 'sch', $service);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertArrayHasKey('message', $response->getData());
+	}
+
+	public function testAServiceThatCannotValidateIsAnswered500AfterTheRightsAreChecked(): void {
+		// An object service that is not the validating one: the rights are still
+		// asked (a verdict can reveal a unique value), then the request is told
+		// validation is unavailable rather than failing with a type error.
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$register = new Register();
+		$register->setId(1);
+		$service = $this->createMock(ObjectOperationsInterface::class);
+		$service->method('getRegister')->willReturn(1);
+		$service->method('getSchema')->willReturn(2);
+		$service->method('getCurrentRegisterEntity')->willReturn($register);
+		$service->method('getCurrentSchemaEntity')->willReturn($this->schema);
+
+		$response = $this->controller(['gemeente' => 'Utrecht'])->validateSample('reg', 'sch', $service);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['message' => 'Validation is not available.'], $response->getData());
 	}
 
 	public function testTheRouteIsDeclaredBeforeTheObjectWildcardThatWouldSwallowIt(): void {

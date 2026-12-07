@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder;
 use OCA\OpenRegister\Service\Flow\FlowEngine;
@@ -16,6 +16,9 @@ use OCA\OpenRegister\Service\Flow\FlowRunStart;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
+
+// FlowSubject and RecordingDispatcher live beside FlowEngineTest; load them so this file also runs on its own.
+require_once __DIR__ . '/FlowEngineTest.php';
 
 /**
  * The pre-hop oversight gate, at the engine level.

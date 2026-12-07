@@ -176,7 +176,7 @@ class SchemaDerivedToolProviderCharacterisationTest extends TestCase
 
         $result = $this->provider([$this->schema(1, 'lead', ['enabled' => true])])->invokeTool('app.sub.lead.search', $arguments);
 
-        $this->assertSame(['limit' => $limit, 'offset' => $offset, 'filters' => []], $seen);
+        $this->assertSame(['limit' => $limit, 'offset' => $offset, 'filters' => [], 'extend' => ['calculations']], $seen);
         $this->assertSame($limit, $result['pageSize']);
         $this->assertFalse($result['hasMore']);
     }

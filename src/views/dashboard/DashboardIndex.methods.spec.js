@@ -150,7 +150,7 @@ describe('DashboardIndex — search trail and range', () => {
 		Object.assign(dashboardStore, { setDateRange: jest.fn() })
 	})
 
-	it('loads the statistics for the range, then the popular terms', async () => {
+	it('loads the statistics for the range and the popular terms together', async () => {
 		const ctx = view({ kpiRange: { from: '2026-11-01', till: '2026-11-14', preset: '30d' } })
 
 		await ctx.loadSearchTrailData()
@@ -160,13 +160,52 @@ describe('DashboardIndex — search trail and range', () => {
 		expect(searchTrailStore.setStatistics).not.toHaveBeenCalled()
 	})
 
+	it('sends the popular terms read without waiting for the statistics', async () => {
+		let answerStatistics
+		searchTrailStore.fetchStatistics.mockReturnValue(new Promise((resolve) => { answerStatistics = resolve }))
+
+		const loading = view().loadSearchTrailData()
+
+		expect(searchTrailStore.fetchStatistics).toHaveBeenCalledTimes(1)
+		expect(searchTrailStore.fetchPopularTerms).toHaveBeenCalledTimes(1)
+		answerStatistics()
+		await loading
+		expect(searchTrailStore.setStatistics).not.toHaveBeenCalled()
+	})
+
+	it('falls back to empty search data only after both reads settled', async () => {
+		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+		let answerTerms
+		searchTrailStore.fetchStatistics.mockRejectedValue(new Error('down'))
+		searchTrailStore.fetchPopularTerms.mockReturnValue(new Promise((resolve) => { answerTerms = resolve }))
+
+		const loading = view().loadSearchTrailData()
+		await Promise.resolve()
+		expect(searchTrailStore.setStatistics).not.toHaveBeenCalled()
+		answerTerms()
+		await loading
+
+		expect(searchTrailStore.setStatistics).toHaveBeenCalledWith(expect.objectContaining({ total_searches: 0 }))
+		error.mockRestore()
+	})
+
+	it('falls back to empty search data when the popular terms fail', async () => {
+		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+		searchTrailStore.fetchPopularTerms.mockRejectedValue(new Error('down'))
+
+		await view().loadSearchTrailData()
+
+		expect(searchTrailStore.setPopularTerms).toHaveBeenCalledWith({ results: [] })
+		error.mockRestore()
+	})
+
 	it('falls back to empty search data when the statistics fail', async () => {
 		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
 		searchTrailStore.fetchStatistics.mockRejectedValue(new Error('down'))
 
 		await view().loadSearchTrailData()
 
-		expect(searchTrailStore.fetchPopularTerms).not.toHaveBeenCalled()
+		expect(searchTrailStore.fetchPopularTerms).toHaveBeenCalledTimes(1)
 		expect(searchTrailStore.setStatistics).toHaveBeenCalledWith(expect.objectContaining({ total_searches: 0, success_rate: 0 }))
 		expect(searchTrailStore.setPopularTerms).toHaveBeenCalledWith({ results: [] })
 		expect(searchTrailStore.setActivity).toHaveBeenCalledWith({ daily: { activity: [] } })
@@ -204,10 +243,12 @@ describe('DashboardIndex — search trail and range', () => {
 describe('DashboardIndex — refresh and live refetch', () => {
 	beforeEach(() => {
 		Object.assign(dashboardStore, {
-			preload: jest.fn().mockResolvedValue(),
+			registers: [],
+			fetchTotals: jest.fn().mockResolvedValue(),
 			fetchAllChartData: jest.fn().mockResolvedValue(),
 			fetchRegisters: jest.fn().mockResolvedValue(),
 			fetchAllStatistics: jest.fn().mockResolvedValue(),
+			fetchAllPanels: jest.fn().mockResolvedValue(),
 		})
 		Object.assign(registerStore, { refreshRegisterList: jest.fn().mockResolvedValue() })
 		Object.assign(schemaStore, { refreshSchemaList: jest.fn().mockResolvedValue() })
@@ -225,7 +266,9 @@ describe('DashboardIndex — refresh and live refetch', () => {
 		expect(ctx.refreshing).toBe(true)
 		await done
 
-		expect(dashboardStore.preload).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
@@ -248,14 +291,24 @@ describe('DashboardIndex — refresh and live refetch', () => {
 
 	it('refetches the live widgets, and only warns when that fails', async () => {
 		await view().refetchLiveWidgets()
-		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
-		expect(dashboardStore.fetchAllStatistics).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
 
 		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-		dashboardStore.fetchRegisters.mockRejectedValue(new Error('offline'))
+		dashboardStore.fetchTotals.mockRejectedValue(new Error('offline'))
 		await expect(view().refetchLiveWidgets()).resolves.toBeUndefined()
 		expect(warn).toHaveBeenCalledWith('[DashboardIndex] live refetch failed:', 'offline')
 		warn.mockRestore()
+	})
+
+	it('refreshes the full register list instead when another view loaded it', async () => {
+		dashboardStore.registers = [{ title: 'System Totals', stats: {} }]
+
+		await view().refetchLiveWidgets()
+
+		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).not.toHaveBeenCalled()
 	})
 
 	it('coalesces a burst of live events into one refetch after the debounce', () => {
@@ -293,5 +346,63 @@ describe('DashboardIndex — refresh and live refetch', () => {
 		const unsubscribed = { liveHandle: null, scheduleLiveRefetch: jest.fn() }
 		DashboardIndex.watch.liveLastEventAt.call(unsubscribed)
 		expect(unsubscribed.scheduleLiveRefetch).not.toHaveBeenCalled()
+	})
+})
+
+describe('DashboardIndex — Objects by Schema rows in batches', () => {
+	/**
+	 * A view whose schemaData and shownSchemaRows run against the mocked store.
+	 *
+	 * @param {number} count How many schemas the chart data holds
+	 * @return {object} The context
+	 */
+	function withSchemaRows(count) {
+		Object.assign(dashboardStore, {
+			chartData: { objectsBySchema: { labels: Array.from({ length: count }, (_, i) => `S${i}`), series: Array.from({ length: count }, () => 1) } },
+		})
+		const ctx = view({ schemaRowCount: 0 })
+		Object.defineProperty(ctx, 'schemaData', { get: () => computedCall('schemaData', ctx), configurable: true })
+		Object.defineProperty(ctx, 'shownSchemaRows', { get: () => computedCall('shownSchemaRows', ctx), configurable: true })
+		return ctx
+	}
+
+	beforeEach(() => {
+		window.requestIdleCallback = jest.fn(() => 3)
+		window.cancelIdleCallback = jest.fn()
+	})
+
+	afterEach(() => {
+		delete window.requestIdleCallback
+		delete window.cancelIdleCallback
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
+	it('hands the first 24 rows to the table at once and the rest in idle-time batches', () => {
+		const ctx = withSchemaRows(60)
+
+		DashboardIndex.watch.schemaData.handler.call(ctx)
+		expect(ctx.shownSchemaRows).toHaveLength(24)
+		expect(ctx.shownSchemaRows).toEqual(ctx.schemaData.slice(0, 24))
+
+		window.requestIdleCallback.mock.calls[0][0]()
+		window.requestIdleCallback.mock.calls[1][0]()
+		expect(ctx.shownSchemaRows).toEqual(ctx.schemaData)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
+	it('keeps the rows it showed when the chart data is read again, and stops on unmount', () => {
+		const ctx = withSchemaRows(60)
+		ctx.schemaRowCount = 48
+
+		DashboardIndex.watch.schemaData.handler.call(ctx)
+		expect(ctx.shownSchemaRows).toHaveLength(48)
+
+		DashboardIndex.beforeUnmount.call(ctx)
+		expect(window.cancelIdleCallback).toHaveBeenCalledWith(3)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
+	it('watches the rows from the start, so data already in the store is shown', () => {
+		expect(DashboardIndex.watch.schemaData.immediate).toBe(true)
 	})
 })

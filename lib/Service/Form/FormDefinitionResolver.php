@@ -11,6 +11,8 @@
  *   destination: { register, schema }   or   writes: [ { as, register, schema, mapping? } ]
  *   mapping?: { fields, fixed }
  *   audience?: "public" (default) | "authenticated"
+ *   access?: "anonymous" opens it to visitors without an account; any other
+ *            value closes it to them, whatever the audience says
  *
  * Callers holding their form elsewhere skip this class and call
  * FormSubmitService with the resolved destination (ADR-117 D3).
@@ -27,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -43,7 +45,7 @@ use Throwable;
 /**
  * A published form's writes and audience, or one identical 404 for everything else.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormDefinitionResolver implements FormDefinitionResolverInterface {
 
@@ -72,7 +74,7 @@ class FormDefinitionResolver implements FormDefinitionResolverInterface {
 	 *
 	 * @throws FormSubmitRefusedException 404.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function resolve(string $formId): array {
 		$body = $this->bodyOf(formId: $formId);
@@ -121,13 +123,25 @@ class FormDefinitionResolver implements FormDefinitionResolverInterface {
 	}//end isPublished()
 
 	/**
-	 * A form's audience: as declared, `public` when it declares none.
+	 * A form's audience: `public` for `access: anonymous`, `authenticated` for any
+	 * other declared `access`; without `access`, as declared, `public` when it
+	 * declares none.
 	 *
 	 * @param array<string, mixed> $body The form body.
 	 *
 	 * @return string The audience.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function audienceOf(array $body): string {
+		if (array_key_exists('access', $body) === true) {
+			if ($body['access'] === PublicFormDefinition::ACCESS_ANONYMOUS) {
+				return 'public';
+			}
+
+			return 'authenticated';
+		}
+
 		$audience = (string)($body['audience'] ?? 'public');
 		if ($audience === '') {
 			return 'public';

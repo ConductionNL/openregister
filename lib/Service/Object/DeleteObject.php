@@ -32,12 +32,14 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use DateTime;
 
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Exception;
 use JsonSerializable;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -47,7 +49,7 @@ use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
-use OCA\OpenRegister\Service\FileFolderServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -134,11 +136,12 @@ class DeleteObject {
 	 * @param SettingsServiceInterface $settingsService Settings service for trail settings
 	 * @param DeletionIntegrity $integrity The onDelete analysis, refusal and actions, in one transaction
 	 * @param DeletionAttribution $attribution The deleting user and organisation, and the deleted metadata
-	 * @param FileFolderServiceInterface|null $fileService File service for object folder cleanup
+	 * @param ObjectFolderLookupInterface|null $fileService File service for object folder cleanup
 	 * @param \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry|null $objectSourceRegistry Writable object-source provider registry
 	 * @param \OCA\OpenRegister\Db\RegisterMapperInterface|null $registerMapper Register mapper for register lookups
 	 * @param DeleteRowRules|null $rowRules Checks each `cascade: true` child; without it a root with children is refused
 	 * @param IEventDispatcher|null $eventDispatcher Announces a permanent delete to the object-event listeners
+	 * @param ActingHumanGuardInterface|null $actingHuman Refuses a machine delete that names no human it may act for
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 *
@@ -151,11 +154,12 @@ class DeleteObject {
 		SettingsServiceInterface $settingsService,
 		private readonly DeletionIntegrity $integrity,
 		private readonly DeletionAttribution $attribution,
-		private readonly ?FileFolderServiceInterface $fileService = null,
+		private readonly ?ObjectFolderLookupInterface $fileService = null,
 		private readonly ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry $objectSourceRegistry = null,
 		private readonly ?\OCA\OpenRegister\Db\RegisterMapperInterface $registerMapper = null,
 		private readonly ?DeleteRowRules $rowRules = null,
 		private readonly ?IEventDispatcher $eventDispatcher = null,
+		private readonly ?ActingHumanGuardInterface $actingHuman = null,
 	) {
 		$this->auditTrailMapper = $audit->trail;
 		$this->settingsService = $settingsService;
@@ -350,7 +354,9 @@ class DeleteObject {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function softDelete(DeletionTarget $target, ?array $cascadeContext): void {
 		$objectEntity = $target->object;
@@ -395,11 +401,13 @@ class DeleteObject {
 			}
 
 			// The cascade context is folded into the audit trail's initial INSERT by the mapper.
-			$this->auditTrailMapper->createAuditTrail(
-				old: $objectEntity,
-				new: null,
-				action: $auditAction,
-				cascadeContext: $cascadeContext
+			$this->auditTrailMapper->recordChange(
+				change: new AuditedChange(
+					old: $objectEntity,
+					new: null,
+					action: $auditAction,
+					cascadeContext: $cascadeContext
+				)
 			);
 		}
 
@@ -450,12 +458,12 @@ class DeleteObject {
 	/**
 	 * Delete the object's Nextcloud folder, when it resolves, and log the removal.
 	 *
-	 * @param FileFolderServiceInterface $fileService  The file service.
+	 * @param ObjectFolderLookupInterface $fileService  The file service.
 	 * @param ObjectEntity               $objectEntity The object.
 	 *
 	 * @return void
 	 */
-	private function removeObjectFolder(FileFolderServiceInterface $fileService, ObjectEntity $objectEntity): void {
+	private function removeObjectFolder(ObjectFolderLookupInterface $fileService, ObjectEntity $objectEntity): void {
 		$folder = $fileService->getObjectFolder(objectEntity: $objectEntity);
 		if ($folder === null) {
 			return;
@@ -557,12 +565,16 @@ class DeleteObject {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If `scoped` is set and the UUID is not present
 	 *                                                    in the given (register, schema) magic table.
 	 * @throws HookStoppedException When a delete guard refuses.
+	 * @throws \OCA\OpenRegister\Exception\ActingHumanRefusedException When a machine delete names no human it may act for.
 	 * @throws Exception If there is an error during deletion.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	public function deleteObject(DeletionRequest $request, bool $_rbac=true, bool $_multitenancy=true): bool {
 		// Read-only projection guard: a schema served from an external source
@@ -571,6 +583,15 @@ class DeleteObject {
 		// delegateObjectSourceDelete()). Delete RBAC already ran upstream in
 		// ObjectService::delete before this dispatch.
 		$schema = $request->schema;
+
+		// A machine delete names the human it acts for, when the instance or schema requires it (REQ-SAT-006).
+		$writtenSchema = null;
+		if ($schema instanceof Schema) {
+			$writtenSchema = $schema;
+		}
+
+		$this->actingHuman?->assertMayWrite(schema: $writtenSchema);
+
 		if ($schema instanceof Schema && $schema->getObjectSource() !== null) {
 			return $this->delegateObjectSourceDelete(schema: $schema, request: $request);
 		}
@@ -603,6 +624,8 @@ class DeleteObject {
 	 * @throws HookStoppedException When a delete guard refuses.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function deleteResolved(DeletionRun $run, DeletionOptions $options): bool {
 		// Root deletions: check referential integrity and handle cascade.
@@ -747,6 +770,9 @@ class DeleteObject {
 	 * @throws Exception If a child may not be deleted, or the cascade transaction fails
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeletionAnalysis is a stateless helper over its arguments; there is nothing to inject.
+	 * WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function handleIntegrityDeletion(DeletionRun $run, bool $permanent): ?bool {
 		$object = $run->object();
@@ -777,7 +803,12 @@ class DeleteObject {
 
 		$this->refuseUnreachedDependents(run: $run, analysis: $analysis, children: $children);
 
-		return $this->executeIntegrityTransaction(run: $run, analysis: self::withChildren(analysis: $analysis, children: $children), children: $children, permanent: $permanent);
+		return $this->executeIntegrityTransaction(
+			run: $run,
+			analysis: self::withChildren(analysis: $analysis, children: $children),
+			children: $children,
+			permanent: $permanent
+		);
 	}//end handleIntegrityDeletion()
 
 	/**
@@ -861,7 +892,13 @@ class DeleteObject {
 
 		$integrityResult = $this->integrity->apply(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: $userId, cascadeSource: $run->uuid, triggerSchemaSlug: $run->triggerSlug(), organisationId: $activeOrg)
+			origin: new CascadeDeleteOrigin(
+				userId: $userId,
+				cascadeSource: $run->uuid,
+				triggerSchemaSlug: $run->triggerSlug(),
+				organisationId: $activeOrg,
+				evidenceUntil: $this->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
+			)
 		);
 
 		// A RETAINED RECORD STAYS LIVE EVEN WHEN ITS PARENT GOES, so it is not

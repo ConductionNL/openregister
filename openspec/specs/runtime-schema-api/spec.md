@@ -63,17 +63,72 @@ Engines whose metadata did not change MUST NOT be reloaded.
 
 The system SHALL refuse `DELETE /api/schemas/{id}` with HTTP 409
 `{ "error": "schema-has-objects", "objectCount": N }` when any objects
-exist that reference the schema. Callers MAY override the guard by
-passing `?force=true`, which deletes the schema and detaches its
-objects. A successful delete (with or without force) MUST invalidate
-the schema cache and remove the schema from every engine's registry.
+exist that reference the schema. Callers MAY override the guard in exactly
+two ways, which are **mutually exclusive**:
 
-#### Scenario: Delete a schema with objects, no force flag
+- `?deleteObjects=true` — the **cascade** disposition. The system SHALL
+  hard-delete every object of the schema (each one audited per the
+  `deletion-audit-trail` capability), SHALL drop the schema's now-empty magic
+  table, and SHALL then delete the schema, leaving no orphaned rows and no
+  orphaned table.
+- `?force=true` — the legacy disposition, retained for API back-compat. It
+  deletes the schema and **detaches** its objects, orphaning them. It MUST NOT
+  be exposed in any user interface.
+
+Passing both flags SHALL be refused with HTTP 400. The object count N SHALL
+exclude soft-deleted rows.
+
+A successful delete (by any disposition) MUST invalidate the schema cache and
+remove the schema from every engine's registry.
+
+The guard MUST be enforced at the mapper level (`SchemaMapper::delete()`), not
+only in the controller, because the mapper is the choke point shared by all
+deletion callers — including the AI-facing `SchemasToolProvider` and `SchemaTool`
+surfaces. The mapper's object count MUST be taken from the **magic tables**; a
+count taken from the retired `openregister_objects` blob table is always 0 for
+magic-table objects and therefore guards nothing. `SchemaMapper::delete()` SHALL
+accept an explicit force/bypass parameter, defaulting to refusing, so that only a
+deliberate `?force=true` request can orphan data.
+
+#### Scenario: Delete a schema with objects, no flag
 - **WHEN** a client DELETEs `/api/schemas/{id}` where N > 0 objects
   reference the schema
 - **THEN** the response is HTTP 409 with body
   `{ "error": "schema-has-objects", "objectCount": N }` and the schema
-  remains persisted
+  remains persisted, along with all of its objects
+
+#### Scenario: Cascade — delete a schema and its objects
+- **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` where N > 0
+  objects reference the schema
+- **AND** the caller passes `checkSchemaManagePermission()`
+- **THEN** every object of the schema is hard-deleted, the schema's magic table
+  is dropped, and the schema is removed
+- **AND** the response body reports `deletedCount: N`, the deleted UUIDs, and
+  `tableDropped: true`
+- **AND** no row, no magic table, and no schema record referencing the schema remains
+
+#### Scenario: Cascade on a schema with zero objects
+- **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` where 0 objects
+  reference the schema
+- **THEN** the schema is removed and its empty magic table is dropped
+- **AND** the response reports `deletedCount: 0` and `tableDropped: true`
+
+#### Scenario: Cascade rolls back when object deletion fails
+- **WHEN** a cascade delete is in progress and any audit write or row deletion fails
+- **THEN** the whole transaction is rolled back
+- **AND** the schema and every one of its objects remain exactly as they were
+- **AND** the response is HTTP 500
+
+#### Scenario: Cascade succeeds but the table drop fails
+- **GIVEN** the objects and the schema have been deleted and committed
+- **WHEN** dropping the magic table fails
+- **THEN** the response is still success, reporting `tableDropped: false`
+- **AND** the failure is logged at WARNING level
+- **AND** the leftover table is empty, and no rollback is attempted
+
+#### Scenario: Both dispositions passed at once
+- **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true&force=true`
+- **THEN** the response is HTTP 400 and the schema remains persisted
 
 #### Scenario: Delete a schema with objects and force=true
 - **WHEN** a client DELETEs `/api/schemas/{id}?force=true` where N > 0
@@ -81,11 +136,25 @@ the schema cache and remove the schema from every engine's registry.
 - **THEN** the response is HTTP 204, the schema is removed,
   `SchemaCacheHandler::invalidate({id})` is called, and every engine's
   `reloadForSchema({id})` is invoked to drop its registry entry
+- **AND** the objects are orphaned and the magic table is left in place
+  (unchanged legacy behaviour)
+- **AND** the action is logged at WARNING level with the actor and the orphan count
 
 #### Scenario: Delete an unused schema
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
   reference the schema
 - **THEN** the response is HTTP 204 and the schema is removed
+
+#### Scenario: Mapper guard protects non-controller callers
+- **GIVEN** a schema with N > 0 objects in its magic table
+- **WHEN** `SchemaMapper::delete()` is invoked without the force parameter from any
+  caller (including `SchemasToolProvider` and `SchemaTool`)
+- **THEN** a `ValidationException` is thrown and the schema is not deleted
+
+#### Scenario: Cascade requires manage permission
+- **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` and
+  `checkSchemaManagePermission()` returns false
+- **THEN** the response is HTTP 403 and neither the schema nor any object is deleted
 
 ### Requirement: Same CRUD guarantees apply to /api/registers
 
@@ -215,14 +284,22 @@ An `x-openregister-extends-form` declaration SHALL accept a map role that the
 shipped consumer reads to steer the form rather than to fill a property key.
 Such a form role SHALL NOT count as a forwarded vocabulary key and SHALL NOT
 become a key of a property built from a form submission. The accepted form
-roles SHALL be published on the extending-forms read. Today the one form role
-is `hideOnCreate`.
+roles SHALL be published on the extending-forms read. The form roles are
+`hideOnCreate`, `sort` (where the field sits), `group` (the heading it sits
+under) and `placeholder` (the empty input's example text).
 
 #### Scenario: a declaration that maps hideOnCreate is accepted
 
 - **GIVEN** an app whose form declaration maps `hideOnCreate` to its own field
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved and the declaration reports no errors
+- @e2e exclude {validator, covered by unit tests and the dossiq register import}
+
+#### Scenario: a declaration that maps the layout roles is accepted
+
+- **GIVEN** an app whose form declaration maps `sort`, `group` and `placeholder` to its own fields
+- **WHEN** a schema carrying that declaration is imported
+- **THEN** the schema is saved, the declaration reports no errors and none of the three is a forwarded key
 - @e2e exclude {validator, covered by unit tests and the dossiq register import}
 
 #### Scenario: a form role forwards no key
@@ -445,3 +522,205 @@ satisfy a required-value rule, and SHALL be readable with the object.
 - **GIVEN** one object with an empty property and one marked not supplied
 - **WHEN** both are read
 - **THEN** the two states are distinguishable
+
+### Requirement: A schema can be downloaded as a standard JSON Schema document
+
+The system SHALL serve each schema as a JSON Schema draft 2020-12 document that carries
+its properties, its required list and its constraints, so that tools outside Open
+Register can read it and validate against it. The document MUST be the same definition
+the save path validates records with.
+
+#### Scenario: an outside validator reads the downloaded schema
+
+- **WHEN** an administrator downloads a schema from its detail page
+- **THEN** the file declares `$schema` draft 2020-12, and a record the API refuses for a missing required field also fails a standard JSON Schema validator run with that file
+- @e2e exclude {backend document shape, covered by a unit test in task 1.1}
+
+### Requirement: A property may be declared at a scope narrower than the schema (REQ-FUC-001)
+
+A property MAY declare a `scope` naming an organisational unit or a team.
+Such a property SHALL be a full property of the schema: validated, indexed,
+searchable, facetable, groupable and exportable exactly as an unscoped one.
+It SHALL be returned and writable only for principals inside its scope, and
+SHALL be absent from the read of a principal outside it. Adding, changing
+and removing a scoped property SHALL be a declared action gated by a group,
+so it can be granted without granting the schema.
+
+#### Scenario: a team adds the field it needs
+
+- **GIVEN** a user holding the scoped-property action for their team
+- **WHEN** they add a property scoped to that team
+- **THEN** the property is saved and is visible on the team's records
+
+#### Scenario: the field behaves like every other field
+
+- **GIVEN** objects carrying values for a scoped property
+- **WHEN** the list is filtered, facetted and grouped on it
+- **THEN** it behaves exactly as an unscoped property of the same type
+
+#### Scenario: another team does not see it
+
+- **GIVEN** the same property
+- **WHEN** a user of another team reads one of those objects
+- **THEN** the property is absent from the read and a write to it is refused
+
+#### Scenario: an ordinary user without the action cannot add one
+
+- **GIVEN** a user outside the declared group
+- **WHEN** they try to add a scoped property
+- **THEN** the request is refused
+- @e2e exclude {authorization, covered by unit tests}
+
+### Requirement: Scoped properties are bounded, reviewable and promotable (REQ-FUC-002)
+
+The number of scoped properties per scope SHALL be bounded by an
+administered ceiling, and a property above it SHALL be refused naming the
+ceiling. The system SHALL report scoped properties with no value written for
+a declared period. A scoped property SHALL be promotable to a schema
+property as a recorded act, and promotion SHALL keep the values already
+stored.
+
+#### Scenario: the register does not fill up unnoticed
+
+- **GIVEN** a scope at its administered ceiling
+- **WHEN** another scoped property is added
+- **THEN** it is refused naming the ceiling
+
+#### Scenario: an abandoned field is visible as abandoned
+
+- **GIVEN** a scoped property with no values written for longer than the declared period
+- **WHEN** the report is read
+- **THEN** it is listed as unused
+- @e2e exclude {report, covered by unit tests}
+
+#### Scenario: promotion keeps what people typed
+
+- **GIVEN** a scoped property with values on forty objects
+- **WHEN** it is promoted to a schema property
+- **THEN** the forty values are still readable
+- **AND** the promotion is on the audit trail with its actor
+
+### Requirement: A reference property may narrow its choices with a query over the record (REQ-FUC-003)
+
+A reference property MAY declare a filter over the referenced schema whose
+operands are properties of the record being edited. The options read SHALL
+return only the matching objects, paged and evaluated under the caller's
+access. A write of a reference outside the filter SHALL be refused on the
+server with HTTP 422 naming the filter, whatever client made it. Schema save
+SHALL refuse a filter naming a property that neither the record's schema nor
+the referenced schema declares.
+
+#### Scenario: only the contacts of this organisation
+
+- **GIVEN** a case holding an organisation, and a `contactPerson` reference filtered on the contact's organisation matching it
+- **WHEN** the options are read for that case
+- **THEN** only contacts of that organisation are returned
+
+#### Scenario: a client that ignores the filter is refused
+
+- **GIVEN** the same property
+- **WHEN** a client writes a contact of another organisation directly to the API
+- **THEN** the write is refused with HTTP 422 naming the filter
+
+#### Scenario: an unknown operand is refused at schema save
+
+- **GIVEN** a filter naming a property neither schema declares
+- **WHEN** the schema is saved
+- **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude {annotation validator, covered by unit tests}
+
+### Requirement: An unresolved filter offers nothing and names what it needs (REQ-FUC-004)
+
+When the property a filter depends on holds no value, the options read SHALL
+return no options and SHALL name the property whose value it needs. It SHALL
+NOT return the unfiltered set.
+
+#### Scenario: choose the organisation first
+
+- **GIVEN** a case with no organisation chosen and a `contactPerson` reference filtered on it
+- **WHEN** the options are read
+- **THEN** no options are returned
+- **AND** the response names the organisation property as the one it needs
+
+#### Scenario: no options is not every option
+
+- **GIVEN** the same case
+- **WHEN** the options are read
+- **THEN** the full contact list is not returned
+- @e2e exclude {options read, covered by unit tests}
+
+### Requirement: The schema bulk read reuses the hydrated entity of an unchanged row
+
+When the host has a local memory cache, the bulk schema read SHALL keep each
+schema entity it hydrates, keyed on the schema's id, its `updated` stamp and the
+shape of the Schema entity class. It SHALL answer a later bulk read of the same
+id and stamp with a fresh copy of that entity instead of hydrating the row
+again. A changed stamp, a changed entity class or a mutation through the mapper
+SHALL never be answered from an older entity. The schemas answered SHALL be the
+same as before.
+
+#### Scenario: the dashboard on a fleet install
+- **GIVEN** 529 schemas whose rows have not changed since the last request
+- **WHEN** the dashboard reads them in bulk
+- **THEN** no schema SHALL be hydrated from its row
+- **AND** the answer SHALL equal the answer built from hydrated rows
+- @e2e exclude {hydration has no screen; covered by SchemaRowCacheTest, SchemaMapperScopedRowCacheTest and the live byte comparison}
+
+#### Scenario: a schema is changed
+- **GIVEN** a cached entity of a schema
+- **WHEN** the schema is updated through the mapper
+- **THEN** the next bulk read SHALL hydrate the new row
+- @e2e exclude {covered by SchemaRowCacheTest}
+
+### Requirement: The parameterless schema list is served from a stamp-keyed cache
+
+GET /api/schemas without parameters for a signed-in reader SHALL answer with the same body,
+`ETag` and `Cache-Control` as when it is built, from a host-local cache of the encoded answer
+(and of its gzip variant for a client that accepts gzip) when one is available. The cache key
+SHALL cover every listed row's id and `updated` stamp, a generation every insert, update,
+delete and cache clear through the schema mapper changes, and the installed version; an entry
+SHALL live at most 300 seconds. A row without a stamp, an anonymous reader, any parameter, or
+a host without a local cache SHALL get the answer built as before. A cached answer SHALL NOT
+be compressed again by Nextcloud or the web server.
+
+#### Scenario: the boot schema read on a fleet install
+- **GIVEN** 397 schemas and a signed-in reader
+- **WHEN** an OpenRegister page reads the schema list a second time
+- **THEN** the answer SHALL come from the cache with the same body and ETag
+- **AND** a client that accepts gzip SHALL get the stored gzip body with `Content-Encoding: gzip`
+- @e2e exclude {a server read path with no screen of its own; covered by SchemasControllerTest, SchemaListAnswerCacheTest, PrecompressedJsonTest and the live byte comparison}
+
+#### Scenario: a schema is written
+- **GIVEN** a cached schema list
+- **WHEN** a schema is created, updated or deleted through the mapper
+- **THEN** the next parameterless read SHALL build the list again
+- @e2e exclude {covered by SchemaListAnswerCacheTest and SchemaMapperCompositionGoldenTest}
+
+### Requirement: Schema-wide object deletion is available as a bulk operation
+
+The system SHALL provide a working schema-wide object delete that removes every
+object of a register/schema pair **without** deleting the schema itself, exposed at
+`POST /api/bulk/{register}/{schema}/delete-objects`. The operation SHALL be gated on
+`checkSchemaManagePermission()` and SHALL return the deleted count and the deleted UUIDs.
+
+`ObjectService::deleteObjectsBySchema()` SHALL implement this on top of
+`MagicMapper::deleteObjectsBySchema()`. It MUST collect the object UUIDs and snapshots
+**before** deleting the rows, because the mapper primitive returns only a count.
+
+#### Scenario: Bulk-delete every object of a schema
+- **WHEN** a client POSTs to `/api/bulk/{register}/{schema}/delete-objects`
+- **AND** the caller passes `checkSchemaManagePermission()`
+- **THEN** every object of that register/schema is deleted
+- **AND** the response reports `deleted_count` and `deleted_uuids`
+- **AND** the schema itself remains persisted
+
+#### Scenario: Schema-wide object delete no longer returns HTTP 500
+- **GIVEN** `ObjectService::deleteObjectsBySchema()` previously threw a
+  `RuntimeException` stub ("needs reimplementation using MagicMapper")
+- **WHEN** either `/delete-objects` or the legacy `/delete-schema` bulk route is called
+- **THEN** the request succeeds instead of returning HTTP 500
+
+#### Scenario: Bulk delete on a schema with no objects
+- **WHEN** a client POSTs to `/api/bulk/{register}/{schema}/delete-objects` for a
+  schema with zero objects
+- **THEN** the response is success with `deleted_count: 0` and an empty `deleted_uuids`

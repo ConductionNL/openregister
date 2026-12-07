@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/specs/zoeken-filteren/spec.md#requirement-backend-agnostic-search-architecture
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
  */
 
 namespace OCA\OpenRegister\Service\Settings;
@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Settings;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -49,7 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @link https://www.OpenRegister.nl
  */
-class SearchBackendHandler {
+class SearchBackendHandler implements SearchBackendSettingsInterface {
 
 	/**
 	 * Whether the database can fold accents; built on first use.
@@ -91,7 +92,7 @@ class SearchBackendHandler {
 	 *
 	 * @throws \RuntimeException If backend configuration retrieval fails.
 	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-backend-agnostic-search-architecture
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function getSearchBackendConfig(): array {

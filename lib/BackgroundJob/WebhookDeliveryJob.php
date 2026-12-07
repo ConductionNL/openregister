@@ -167,9 +167,14 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * @param array<string, mixed> $argument Validated job arguments
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function deliverFromArgument(array $argument): void {
-		$webhook = $this->webhookMapper->find($argument['webhook_id']);
+		$webhook = $this->targetOf(argument: $argument, webhook: $this->webhookMapper->find($argument['webhook_id']));
+		if ($webhook === null) {
+			return;
+		}
 
 		$this->logger->info(
 			message: '[WebhookDeliveryJob] Executing webhook delivery job',
@@ -183,6 +188,44 @@ class WebhookDeliveryJob extends QueuedJob {
 			context: $this->deliveryContext(argument: $argument, webhook: $webhook)
 		);
 	}//end deliverFromArgument()
+
+	/**
+	 * The webhook as this job sends it: retargeted to the job's `target_url` for a per-target webhook.
+	 *
+	 * A per-target webhook without a target, or a target on a webhook that no
+	 * longer delivers per target, sends nothing: the row's own URL is never the
+	 * destination of a delivery queued for another one.
+	 *
+	 * @param array<string, mixed> $argument Validated job arguments
+	 * @param Webhook              $webhook  The stored webhook
+	 *
+	 * @return Webhook|null The webhook to deliver with, or null (logged) to drop the job.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
+		$target = $argument['target_url'] ?? null;
+		$hasTarget = is_string($target) === true && $target !== '';
+		if ($hasTarget === false && $webhook->deliversPerTarget() === false) {
+			return $webhook;
+		}
+
+		if ($hasTarget === true && $webhook->deliversPerTarget() === true) {
+			return $webhook->forTarget(url: $target);
+		}
+
+		$this->logger->warning(
+			message: '[WebhookDeliveryJob] Dropped a delivery whose target does not match the webhook',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'webhook_id' => $argument['webhook_id'],
+				'event' => $argument['event_name'],
+				'per_target' => $webhook->deliversPerTarget(),
+			]
+		);
+		return null;
+	}//end targetOf()
 
 	/**
 	 * Build the delivery for the job's event and attempt.

@@ -25,15 +25,15 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
-use OCA\OpenRegister\AppInfo\Application;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\DerivedLineage;
 use OCA\OpenRegister\Controller\Support\ObjectDerivation;
@@ -44,9 +44,9 @@ use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
 use OCA\OpenRegister\Controller\Support\ProseReference;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectRelation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Export\ExportGateInterface;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
 use OCA\OpenRegister\Service\Relation\Derivation;
@@ -80,7 +80,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One action per route of the relation
  * surface (rows, derive, graph, tree, export), each a short method that refuses first.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class ObjectRelationsController extends Controller {
 	/**
@@ -118,9 +118,9 @@ class ObjectRelationsController extends Controller {
 	/**
 	 * The export verb, checked before the graph leaves.
 	 *
-	 * @var ExportGateInterface
+	 * @var ExportGuardInterface
 	 */
-	private readonly ExportGateInterface $exportGate;
+	private readonly ExportGuardInterface $exportGate;
 
 	/**
 	 * Resolves an object under the caller's own RBAC.
@@ -160,7 +160,7 @@ class ObjectRelationsController extends Controller {
 		IRequest $request,
 		ObjectRelationsControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->relations = $services->graph->relations;
 		$this->graphs = $services->graph->graphs;
 		$this->objectService = $services->graph->objectService;
@@ -195,7 +195,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -243,7 +243,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The row or rows, or the refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	public function addLink(string $register, string $schema, string $id): JSONResponse {
@@ -281,7 +281,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The row, or the refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function addExternalLink(ObjectEntity $object): JSONResponse {
 		try {
@@ -329,7 +329,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The rows, or the refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function addProseReference(ObjectEntity $source, ObjectLinkRoute $far): JSONResponse {
 		$anchor = $this->params->stringParam(name: 'anchor');
@@ -420,7 +420,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse How many rows went.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	public function removeReferences(string $register, string $schema, string $id, string $anchor): JSONResponse {
@@ -461,7 +461,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The outcome.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	public function removeLink(string $register, string $schema, string $id, string $relationId): JSONResponse {
@@ -525,7 +525,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The created object and the relation row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	public function derive(string $register, string $schema, string $id): JSONResponse {
@@ -567,7 +567,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The created object and the relation row, or the refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function deriveFrom(ObjectDerivation $derivation, array $data): JSONResponse {
 		$source = $derivation->source;
@@ -690,7 +690,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return ObjectRelation The provenance row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function recordProvenance(DerivedLineage $lineage, array $link): ObjectRelation {
 		$provenance = new ProvenanceLink(entry: $link['entry'], relationType: $link['type']);
@@ -727,7 +727,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The graph.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -764,7 +764,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The affected set.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -801,7 +801,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When `types` is present but empty.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function affectedQuery(): AffectedSetQuery {
 		$query = new AffectedSetQuery(types: $this->params->listParam(name: 'types'), prune: ($this->params->listParam(name: 'prune') ?? []));
@@ -837,7 +837,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return array<string, mixed> The graph.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function graphWithinPurpose(ObjectEntity $object): array {
 		return $this->purposeScope->narrow(
@@ -861,7 +861,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The tree.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -902,7 +902,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return array<string, mixed> The tree.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function treeOf(ObjectEntity $object, string $direction): array {
 		return $this->trees->tree(
@@ -924,7 +924,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The export, or the refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

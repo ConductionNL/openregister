@@ -68,7 +68,7 @@ interface BrpPersonProviderInterface {
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
-	public function lookupFamily(string $bsn, array $relations=['partner', 'child'], bool $sameAddressOnly=false): array;
+	public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array;
 
 	/**
 	 * The relative's BSN behind a reference `lookupFamily()` answered, only

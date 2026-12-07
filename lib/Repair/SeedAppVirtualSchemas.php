@@ -2,9 +2,9 @@
 
 /**
  * SeedAppVirtualSchemas — seeds the app-gated virtual registers (`contacts`,
- * `calendar`, `files`, `deck`, `talk`, `tasks`) and their `nc-contact` /
- * `nc-event` / `nc-file` / `nc-card` / `nc-conversation` / `nc-task` virtual
- * schemas.
+ * `calendar`, `files`, `deck`, `talk`, `tasks`, `notes`) and their `nc-contact` /
+ * `nc-event` / `nc-file` / `nc-card` / `nc-conversation` / `nc-task` / `nc-note`
+ * virtual schemas.
  *
  * Each of these entities is served live (read-only) by a matching
  * ObjectSourceProvider that wraps a Nextcloud app's own API. Unlike the always-
@@ -104,6 +104,15 @@ class SeedAppVirtualSchemas implements IRepairStep {
 			'completed' => ['type' => 'string', 'title' => 'Completed', 'description' => 'The completion timestamp (VTODO COMPLETED), or null.'],
 			'priority' => ['type' => 'integer', 'title' => 'Priority', 'description' => 'The task priority (VTODO PRIORITY), or null.'],
 		],
+		'nc-note' => [
+			'id' => ['type' => 'string', 'title' => 'Note ID', 'description' => 'The Nextcloud comment id.'],
+			'message' => ['type' => 'string', 'title' => 'Note', 'description' => 'The note text.'],
+			'objectId' => ['type' => 'string', 'title' => 'Object ID', 'description' => 'The uuid of the object the note is on.'],
+			'objectTitle' => ['type' => 'string', 'title' => 'Object', 'description' => 'The title of the object the note is on, or empty.'],
+			'registerId' => ['type' => 'integer', 'title' => 'Register ID', 'description' => 'The register of the object the note is on, or null.'],
+			'schemaId' => ['type' => 'integer', 'title' => 'Schema ID', 'description' => 'The schema of the object the note is on, or null.'],
+			'created' => ['type' => 'string', 'title' => 'Created', 'description' => 'When the note was written (ISO-8601).'],
+		],
 	];
 
 	/**
@@ -118,6 +127,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 		'deck' => 'Read-only virtual register projecting the Nextcloud Deck app\'s cards as OpenRegister objects.',
 		'talk' => 'Read-only virtual register projecting the Nextcloud Talk app\'s conversations as OpenRegister objects.',
 		'tasks' => 'Read-only virtual register projecting the acting user\'s CalDAV tasks (VTODOs) as OpenRegister objects.',
+		'notes' => 'Read-only virtual register projecting the acting user\'s own notes on OpenRegister objects as OpenRegister objects.',
 	];
 
 	/**
@@ -155,7 +165,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
 	public function getName(): string {
-		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task)';
+		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task, nc-note)';
 	}//end getName()
 
 	/**

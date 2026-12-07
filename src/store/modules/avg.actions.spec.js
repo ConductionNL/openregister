@@ -17,9 +17,9 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: jest.fn((path) => `/index.php${path}`),
 }))
 
-const AVG = '/index.php/apps/openregister/api/avg'
-const CASES = '/index.php/apps/openregister/api/gdpr/cases'
-const OBJECTS = '/index.php/apps/openregister/api/objects'
+const AVG = '/index.php/apps/openregister/api/v1/avg'
+const CASES = '/index.php/apps/openregister/api/v1/gdpr/cases'
+const OBJECTS = '/index.php/apps/openregister/api/v1/objects'
 const CASE_URL = `${OBJECTS}/data-subject-requests/dataSubjectRequest`
 
 /**

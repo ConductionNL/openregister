@@ -25,6 +25,8 @@ jest.mock('@nextcloud/dialogs', () => ({
 jest.mock('@nextcloud/l10n', () => ({
 	t: (app, text, vars) =>
 		vars ? `t:${text} ${JSON.stringify(vars)}` : `t:${text}`,
+	n: (app, one, many, count, vars) =>
+		vars ? `t:${count === 1 ? one : many} ${JSON.stringify(vars)}` : `t:${count === 1 ? one : many}`,
 	translate: (app, text) => `t:${text}`,
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -254,7 +256,7 @@ const PAGES = {
 }
 
 const RECORDED =
-	/^(refresh(?!Action)|retry|show|view|edit|test|toggle(?!Sidebar|Sort)|delete)/
+	/^(refresh(?!Action)|retry|show|view|edit|test|toggle(?!Sidebar|Sort|Action)|delete)/
 const calls = []
 
 /**
@@ -290,13 +292,29 @@ async function open(page) {
 					$route: { params: {}, query: {} },
 					$router: { push: jest.fn() },
 					t: jest.requireMock('@nextcloud/l10n').t,
+					n: jest.requireMock('@nextcloud/l10n').n,
 				},
 				config: { warnHandler: () => {} },
 			},
 		},
 	)
 	await flushPromises()
+	await wakeRowMenus(wrapper)
 	return { log, vm: wrapper.vm.$.proxy, wrapper }
+}
+
+/**
+ * Point at every row-menu stand-in (ActionMenu mounts row menus on demand),
+ * so the page shows and runs the same menus as before.
+ *
+ * @param {object} wrapper The mounted page
+ * @return {Promise<void>}
+ */
+async function wakeRowMenus(wrapper) {
+	for (const standIn of wrapper.findAll('button.actionMenuStandIn')) {
+		await standIn.trigger('pointerenter')
+	}
+	await flushPromises()
 }
 
 /**
@@ -443,6 +461,7 @@ describe.each(Object.keys(PAGES))('list page %s', (name) => {
 		Object.assign(filled.vm, entry.rows || {})
 		filled.vm.loading = false
 		await flushPromises()
+		await wakeRowMenus(filled.wrapper)
 		shown.filled = body(filled.wrapper)
 		expect(shown.filled).toContain('x-ncactionbutton')
 		expect(shown).toMatchSnapshot()

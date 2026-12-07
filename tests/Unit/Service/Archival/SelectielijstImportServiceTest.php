@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -89,7 +89,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$registerMapper->method('find')->willReturn(
-			$this->getMockBuilder(Register::class)->disableOriginalConstructor()->getMock()
+			new Register()
 		);
 
 		$schemaMapper = $this->getMockBuilder(SchemaMapper::class)
@@ -97,7 +97,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->service = new SelectielijstImportService(storage: new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->objectMapper), writer: $this->saveObject), logger: $this->createMock(LoggerInterface::class));
@@ -129,7 +129,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$registerMapper->method('find')->willReturn(
-			$this->getMockBuilder(Register::class)->disableOriginalConstructor()->getMock()
+			new Register()
 		);
 
 		$schemaMapper = $this->getMockBuilder(SchemaMapper::class)
@@ -137,7 +137,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->service = new SelectielijstImportService(storage: new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $mapper), writer: $this->saveObject), logger: $this->createMock(LoggerInterface::class));

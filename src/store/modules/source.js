@@ -14,8 +14,8 @@ function sourceSaveTarget(sourceItem) {
 	const isNewSource = !sourceItem.id
 	return {
 		endpoint: isNewSource
-			? '/index.php/apps/openregister/api/sources'
-			: `/index.php/apps/openregister/api/sources/${sourceItem.id}`,
+			? '/index.php/apps/openregister/api/v1/sources'
+			: `/index.php/apps/openregister/api/v1/sources/${sourceItem.id}`,
 		method: isNewSource ? 'POST' : 'PUT',
 	}
 }
@@ -54,7 +54,7 @@ export const useSourceStore = defineStore('source', {
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service
 		async refreshSourceList(search = null) {
 			// @todo this might belong in a service?
-			let endpoint = '/index.php/apps/openregister/api/sources'
+			let endpoint = '/index.php/apps/openregister/api/v1/sources'
 			if (search !== null && search !== '') {
 				endpoint = endpoint + '?_search=' + search
 			}
@@ -79,7 +79,7 @@ export const useSourceStore = defineStore('source', {
 		 * @spec exclude API passthrough to GET /api/sources/{id}
 		 */
 		async getSource(id) {
-			const endpoint = `/index.php/apps/openregister/api/sources/${id}`
+			const endpoint = `/index.php/apps/openregister/api/v1/sources/${id}`
 			try {
 				const data = await getJson(endpoint)
 				this.setSourceItem(data)
@@ -101,7 +101,7 @@ export const useSourceStore = defineStore('source', {
 				throw new Error('No source item to delete')
 			}
 
-			const endpoint = `/index.php/apps/openregister/api/sources/${sourceItem.id}`
+			const endpoint = `/index.php/apps/openregister/api/v1/sources/${sourceItem.id}`
 
 			const response = await fetch(endpoint, withRequestToken({
 				method: 'DELETE',

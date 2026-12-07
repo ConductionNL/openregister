@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -85,10 +86,10 @@ class ShareTargetsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider incompletePairs
 	 *
 	 * @param array<string, string> $fields The share's fields.
 	 */
+	#[DataProvider('incompletePairs')]
 	public function testAShareThatNamesNoRegisterOrSchemaHasNoSchema(array $fields): void {
 		$this->resolver->expects($this->never())->method('resolvePair');
 
@@ -154,5 +155,35 @@ class ShareTargetsTest extends TestCase {
 		$this->objects->expects($this->never())->method('find');
 
 		$this->assertFalse($this->targets->callerReadsObject(share: $this->share(fields: ['objectUri' => ''])));
+	}
+
+	public function testARegisterSharesSchemasAreResolvedInsideTheRegister(): void {
+		$register = new Register();
+		$register->setSchemas([3, 'besluit']);
+		$zaak = new Schema();
+		$besluit = new Schema();
+		$this->resolver->method('resolveRegister')->with('zaken')->willReturn($register);
+		$this->resolver->expects($this->exactly(2))->method('resolveSchemaWithin')
+			->willReturnCallback(
+				static fn (Register $within, int|string $ref): Schema => ($within === $register && $ref === 3) ? $zaak : $besluit
+			);
+
+		$this->assertSame([$zaak, $besluit], $this->targets->registerSchemas(share: $this->share(fields: ['scope' => 'register', 'schema' => null])));
+	}
+
+	public function testARegisterWithASchemaThatDoesNotResolveHasNoSchemas(): void {
+		$register = new Register();
+		$register->setSchemas([3, 4]);
+		$this->resolver->method('resolveRegister')->willReturn($register);
+		$this->resolver->method('resolveSchemaWithin')->willReturnOnConsecutiveCalls(new Schema(), $this->throwException(new DoesNotExistException('gone')));
+
+		$this->assertNull($this->targets->registerSchemas(share: $this->share(fields: [])));
+	}
+
+	public function testARegisterThatDoesNotResolveHasNoSchemas(): void {
+		$this->resolver->method('resolveRegister')->willThrowException(new DoesNotExistException('gone'));
+		$this->resolver->expects($this->never())->method('resolveSchemaWithin');
+
+		$this->assertNull($this->targets->registerSchemas(share: $this->share(fields: [])));
 	}
 }

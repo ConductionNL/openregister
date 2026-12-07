@@ -5,7 +5,7 @@ exports[`LLM configuration actions golden loadAvailableBackends database fails 1
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
   ],
   "state": {
@@ -35,11 +35,11 @@ exports[`LLM configuration actions golden loadAvailableBackends missing database
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -71,11 +71,11 @@ exports[`LLM configuration actions golden loadAvailableBackends missing none 1`]
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -107,11 +107,11 @@ exports[`LLM configuration actions golden loadAvailableBackends missing other 1`
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -143,11 +143,11 @@ exports[`LLM configuration actions golden loadAvailableBackends pgvector databas
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -187,11 +187,11 @@ exports[`LLM configuration actions golden loadAvailableBackends pgvector none 1`
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -231,11 +231,11 @@ exports[`LLM configuration actions golden loadAvailableBackends pgvector other 1
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -275,11 +275,11 @@ exports[`LLM configuration actions golden loadAvailableBackends plain database 1
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -319,11 +319,11 @@ exports[`LLM configuration actions golden loadAvailableBackends plain none 1`] =
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -363,11 +363,11 @@ exports[`LLM configuration actions golden loadAvailableBackends plain other 1`] 
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -407,11 +407,11 @@ exports[`LLM configuration actions golden loadAvailableBackends refused database
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -443,11 +443,11 @@ exports[`LLM configuration actions golden loadAvailableBackends refused none 1`]
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -479,11 +479,11 @@ exports[`LLM configuration actions golden loadAvailableBackends refused other 1`
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -515,11 +515,11 @@ exports[`LLM configuration actions golden loadAvailableBackends settings fail 1`
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -549,11 +549,11 @@ exports[`LLM configuration actions golden loadAvailableBackends unknown database
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -585,11 +585,11 @@ exports[`LLM configuration actions golden loadAvailableBackends unknown none 1`]
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -621,11 +621,11 @@ exports[`LLM configuration actions golden loadAvailableBackends unknown other 1`
   "log": [
     [
       "get",
-      "url:/apps/openregister/api/settings/database",
+      "url:/apps/openregister/api/v1/settings/database",
     ],
     [
       "get",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "state": {
@@ -657,7 +657,7 @@ exports[`LLM configuration actions golden saveConfiguration network error 1`] = 
   "log": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "chatProvider": undefined,
         "embeddingProvider": undefined,
@@ -702,7 +702,7 @@ exports[`LLM configuration actions golden saveConfiguration no selections 1`] = 
   "log": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "chatProvider": undefined,
         "embeddingProvider": undefined,
@@ -751,7 +751,7 @@ exports[`LLM configuration actions golden saveConfiguration object 1`] = `
   "log": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "chatProvider": "ollama",
         "embeddingProvider": "openai",
@@ -803,7 +803,7 @@ exports[`LLM configuration actions golden saveConfiguration server error 1`] = `
   "log": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "chatProvider": undefined,
         "embeddingProvider": undefined,
@@ -848,7 +848,7 @@ exports[`LLM configuration actions golden saveConfiguration string 1`] = `
   "log": [
     [
       "patch",
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
       {
         "chatProvider": "ollama",
         "embeddingProvider": "openai",
@@ -900,7 +900,7 @@ exports[`LLM configuration actions golden testChatConnection network error 1`] =
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "apiKey": "ok",
@@ -930,7 +930,7 @@ exports[`LLM configuration actions golden testChatConnection object fireworks 1`
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "apiKey": "fk",
@@ -961,7 +961,7 @@ exports[`LLM configuration actions golden testChatConnection object ollama 1`] =
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "model": "lc",
@@ -991,7 +991,7 @@ exports[`LLM configuration actions golden testChatConnection object openai 1`] =
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "apiKey": "ok",
@@ -1021,7 +1021,7 @@ exports[`LLM configuration actions golden testChatConnection object other 1`] = 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {},
         "provider": "other",
@@ -1048,7 +1048,7 @@ exports[`LLM configuration actions golden testChatConnection object undefined 1`
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {},
         "provider": undefined,
@@ -1075,7 +1075,7 @@ exports[`LLM configuration actions golden testChatConnection server error 1`] = 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "apiKey": "fk",
@@ -1106,7 +1106,7 @@ exports[`LLM configuration actions golden testChatConnection string fireworks 1`
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "apiKey": "fk",
@@ -1137,7 +1137,7 @@ exports[`LLM configuration actions golden testChatConnection string ollama 1`] =
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "model": "lc",
@@ -1167,7 +1167,7 @@ exports[`LLM configuration actions golden testChatConnection string openai 1`] =
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {
           "apiKey": "ok",
@@ -1197,7 +1197,7 @@ exports[`LLM configuration actions golden testChatConnection string other 1`] = 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {},
         "provider": "other",
@@ -1224,7 +1224,7 @@ exports[`LLM configuration actions golden testChatConnection string undefined 1`
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/llm/test-chat",
+      "url:/apps/openregister/api/v1/llm/test-chat",
       {
         "config": {},
         "provider": undefined,
@@ -1269,7 +1269,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection network error 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "model": "le",
@@ -1299,7 +1299,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection object firewor
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "apiKey": "fk",
@@ -1330,7 +1330,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection object ollama 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "model": "le",
@@ -1360,7 +1360,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection object openai 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "apiKey": "ok",
@@ -1390,7 +1390,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection object other 1
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {},
         "provider": "other",
@@ -1417,7 +1417,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection object undefin
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {},
         "provider": undefined,
@@ -1444,7 +1444,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection server error 1
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "apiKey": "ok",
@@ -1474,7 +1474,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection string firewor
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "apiKey": "fk",
@@ -1505,7 +1505,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection string ollama 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "model": "le",
@@ -1535,7 +1535,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection string openai 
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {
           "apiKey": "ok",
@@ -1565,7 +1565,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection string other 1
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {},
         "provider": "other",
@@ -1592,7 +1592,7 @@ exports[`LLM configuration actions golden testEmbeddingConnection string undefin
   "log": [
     [
       "post",
-      "url:/apps/openregister/api/vectors/test-embedding",
+      "url:/apps/openregister/api/v1/vectors/test-embedding",
       {
         "config": {},
         "provider": undefined,

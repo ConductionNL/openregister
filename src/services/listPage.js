@@ -222,8 +222,88 @@ export async function getJson(endpoint) {
 }
 
 /**
+ * Mark the store busy with the job, when the job names a flag for it.
+ *
+ * @param {object} store The store
+ * @param {{flag: string|undefined}} job The job
+ * @return {void}
+ */
+function raiseFlag(store, job) {
+	if (job.flag) {
+		store[job.flag] = true
+	}
+}
+
+/**
+ * Mark the store no longer busy with the job, when the job names a flag.
+ *
+ * @param {object} store The store
+ * @param {{flag: string|undefined}} job The job
+ * @return {void}
+ */
+function lowerFlag(store, job) {
+	if (job.flag) {
+		store[job.flag] = false
+	}
+}
+
+/**
+ * The GETs a store sent that have not answered yet, by URL. A page whose list
+ * view and lazily mounted sidebar each read the same list (or the same
+ * statistics) while the first read still runs shares that read instead of
+ * sending it again; the entry goes when the read settles.
+ *
+ * @type {Map<string, Promise<object>>}
+ */
+const readsInFlight = new Map()
+
+/**
+ * Forget every GET in flight, so the next read of any URL goes to the server.
+ * A write (any other method) does this before it is sent: a read asked for
+ * after a change must not get an answer read before it.
+ *
+ * @return {void}
+ *
+ * @spec openspec/specs/audit-trail-immutable/spec.md
+ */
+export function forgetReadsInFlight() {
+	readsInFlight.clear()
+}
+
+/**
+ * The answer of a GET of `url`: the one already in flight when there is one,
+ * else a new request. Any other method always goes out, and first forgets the
+ * reads in flight.
+ *
+ * @param {string} url The URL
+ * @param {{method: string, body?: object, failure: string}} request The request, as `requestJson` takes it
+ * @return {Promise<object>} The parsed answer
+ *
+ * @spec openspec/specs/audit-trail-immutable/spec.md
+ */
+function sharedRequestJson(url, request) {
+	if (request.method !== 'GET') {
+		forgetReadsInFlight()
+		return requestJson(url, request)
+	}
+	if (readsInFlight.has(url)) {
+		return readsInFlight.get(url)
+	}
+	const read = requestJson(url, request)
+	readsInFlight.set(url, read)
+	const settle = () => {
+		if (readsInFlight.get(url) === read) {
+			readsInFlight.delete(url)
+		}
+	}
+	read.then(settle, settle)
+	return read
+}
+
+/**
  * Send one JSON request for a store: raise the store's loading flag while it
  * runs, hand the answer to `keep`, and log a failure before rethrowing it.
+ * A GET of a URL that is already being read shares that read.
  *
  * @param {object} store The store the request is for.
  * @param {{url: string, request: object, log: function(Error): void, flag?: string, keep?: function(object): void}} job
@@ -235,20 +315,16 @@ export async function getJson(endpoint) {
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 export async function storeRequest(store, job) {
-	if (job.flag) {
-		store[job.flag] = true
-	}
+	raiseFlag(store, job)
 	try {
-		const data = await requestJson(job.url, job.request)
+		const data = await sharedRequestJson(job.url, job.request)
 		job.keep?.(data)
 		return data
 	} catch (error) {
 		job.log(error)
 		throw error
 	} finally {
-		if (job.flag) {
-			store[job.flag] = false
-		}
+		lowerFlag(store, job)
 	}
 }
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Merge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -42,6 +42,10 @@ use RuntimeException;
 #[CoversClass(RelationIndexReferenceFinder::class)]
 #[CoversClass(SavePathReferenceWriter::class)]
 #[UsesClass(ReferenceMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 class ReferenceFinderWriterTest extends TestCase {
 
 	private function object(string $uuid, ?string $register, ?string $schema, ?array $data): ObjectEntity {

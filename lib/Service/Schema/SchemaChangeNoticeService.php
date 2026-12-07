@@ -25,20 +25,19 @@ namespace OCA\OpenRegister\Service\Schema;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
-use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Who builds on a schema: accounts that called its object routes in the last
@@ -85,14 +84,17 @@ class SchemaChangeNoticeService {
 	private const OBJECT_ROUTE = '/apps/openregister/api/objects/';
 
 	/**
+	 * The same object routes reached through the versioned API path.
+	 */
+	private const VERSIONED_OBJECT_ROUTE = '/apps/openregister/api/v1/objects/';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ApiCallRecordMapperInterface   $callers     The caller record.
-	 * @param ApiCallRecorder                $recorder    Whether the caller record is on.
+	 * @param RouteCallersInterface          $callers     The caller record, and whether it is on.
 	 * @param SchemaFollowerMapper           $followers   The followers.
 	 * @param SchemaChangelogMapperInterface $changelog   The changelog.
-	 * @param RegisterMapperInterface        $registers   The registers that hold a schema.
-	 * @param SchemaMapperInterface          $schemas     The schemas.
+	 * @param SchemaNoticeLookup             $lookup      The schemas, and the registers that hold one.
 	 * @param PermissionCheckInterface       $permissions Whether a user may read a schema.
 	 * @param IUserManager                   $users       Whether a user exists.
 	 * @param IManager                       $notifications The notification channel.
@@ -102,12 +104,10 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
 	 */
 	public function __construct(
-		private readonly ApiCallRecordMapperInterface $callers,
-		private readonly ApiCallRecorder $recorder,
+		private readonly RouteCallersInterface $callers,
 		private readonly SchemaFollowerMapper $followers,
 		private readonly SchemaChangelogMapperInterface $changelog,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly SchemaNoticeLookup $lookup,
 		private readonly PermissionCheckInterface $permissions,
 		private readonly IUserManager $users,
 		private readonly IManager $notifications,
@@ -127,7 +127,7 @@ class SchemaChangeNoticeService {
 	 */
 	public function reach(Schema $schema): array {
 		$followers = $this->followers->countFollowers(schemaId: (int)$schema->getId());
-		if ($this->recorder->isEnabled() === false) {
+		if ($this->callers->isRecording() === false) {
 			return [
 				'affectedCallers' => [
 					'recorded' => false,
@@ -137,20 +137,19 @@ class SchemaChangeNoticeService {
 			];
 		}
 
-		$prefixes = $this->routePrefixes(schema: $schema);
-		$from = $this->callerWindowStart();
+		$window = new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart());
 
 		return [
 			'affectedCallers' => [
 				'recorded' => true,
-				'count' => $this->callers->countCallersOfRoutes(prefixes: $prefixes, from: $from),
+				'count' => $this->callers->countCallersOf(window: $window),
 				'top' => array_map(
 					static fn (array $caller): array => [
 						'principal' => $caller['principal'],
 						'calls' => $caller['calls'],
 						'lastSeen' => $caller['lastSeen'],
 					],
-					$this->callers->findCallersOfRoutes(prefixes: $prefixes, from: $from, limit: self::TOP)
+					$this->callers->callersOf(window: $window, limit: self::TOP)
 				),
 			],
 			'followers' => $followers,
@@ -215,7 +214,7 @@ class SchemaChangeNoticeService {
 	 */
 	public function send(int $changelogId, ?string $note): int {
 		$entry = $this->changelog->find($changelogId);
-		$schema = $this->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema = $this->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
 
 		$told = 0;
 		foreach ($this->recipients(schema: $schema) as $uid) {
@@ -241,10 +240,9 @@ class SchemaChangeNoticeService {
 	 */
 	public function recipients(Schema $schema): array {
 		$candidates = [];
-		if ($this->recorder->isEnabled() === true) {
-			$callers = $this->callers->findCallersOfRoutes(
-				prefixes: $this->routePrefixes(schema: $schema),
-				from: $this->callerWindowStart(),
+		if ($this->callers->isRecording() === true) {
+			$callers = $this->callers->callersOf(
+				window: new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart()),
 				limit: self::RECIPIENT_CAP
 			);
 			foreach ($callers as $caller) {
@@ -271,13 +269,15 @@ class SchemaChangeNoticeService {
 	}//end recipients()
 
 	/**
-	 * The route prefixes a call to the schema's objects is recorded under.
+	 * The route prefixes a call to the schema's objects is recorded under, on the
+	 * unversioned and on the `/api/v1/` path (the recorder keeps the path the caller used).
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, string> The prefixes.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function routePrefixes(Schema $schema): array {
 		$schemaSlug = trim((string)$schema->getSlug());
@@ -286,16 +286,23 @@ class SchemaChangeNoticeService {
 		}
 
 		// A register named by id is recorded as `{id}`.
-		$prefixes = [self::OBJECT_ROUTE . '{id}/' . $schemaSlug];
-		foreach ($this->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+		$suffixes = ['{id}/' . $schemaSlug];
+		foreach ($this->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
-				$registerSlug = trim((string)$this->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
+				$registerSlug = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
 			} catch (Throwable $e) {
 				continue;
 			}
 
 			if ($registerSlug !== '') {
-				$prefixes[] = self::OBJECT_ROUTE . $registerSlug . '/' . $schemaSlug;
+				$suffixes[] = $registerSlug . '/' . $schemaSlug;
+			}
+		}
+
+		$prefixes = [];
+		foreach ([self::OBJECT_ROUTE, self::VERSIONED_OBJECT_ROUTE] as $route) {
+			foreach ($suffixes as $suffix) {
+				$prefixes[] = $route . $suffix;
 			}
 		}
 
@@ -316,7 +323,8 @@ class SchemaChangeNoticeService {
 		}
 
 		try {
-			return $this->permissions->hasPermission(schema: $schema, action: 'read', userId: $uid);
+			return $this->permissions->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $uid, objectOwner: null));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] Read check failed; the user is not told',

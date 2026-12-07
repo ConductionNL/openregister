@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
@@ -49,6 +50,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -112,6 +114,15 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  */
 class UnknownMetadataConditionFailsClosedTest extends TestCase {
 
@@ -310,9 +321,8 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 	 * @param array<string, mixed> $match The condition.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider conditionsANullSatisfies
 	 */
+	#[DataProvider('conditionsANullSatisfies')]
 	public function testAnUnknownMetadataConditionIsNeverMet(array $match): void {
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: $this->record()->getMatchEnvelope(), match: $match));
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: ['title' => 'x'], match: $match));
@@ -362,9 +372,9 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 			['update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]], 'deny' => ['update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-z']]]]]
 		);
 
-		$this->assertFalse($this->permissionHandler()->hasPermission(schema: $denied, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
-		$this->assertTrue($this->permissionHandler()->hasPermission(schema: $control, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
-		$this->assertTrue($this->permissionHandler()->hasPermission(schema: $otherDeny, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
+		$this->assertFalse($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $denied, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
+		$this->assertTrue($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $control, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
+		$this->assertTrue($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $otherDeny, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
 	}//end testAConditionalDenyOnUnknownMetadataDenies()
 
 	/**
@@ -376,8 +386,8 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$allow = $this->schemaWith(['update' => [['group' => 'editors', 'match' => ['_published' => ['$exists' => false]]]]]);
 		$control = $this->schemaWith(['update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]]]);
 
-		$this->assertFalse($this->permissionHandler()->hasPermission(schema: $allow, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
-		$this->assertTrue($this->permissionHandler()->hasPermission(schema: $control, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
+		$this->assertFalse($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $allow, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
+		$this->assertTrue($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $control, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
 	}//end testAnAllowOnUnknownMetadataDoesNotGrant()
 
 	/**
@@ -429,25 +439,21 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: $envelope, match: $match));
 		$this->assertFalse(
 			$this->permissionHandler()->hasPermission(
-				schema: $this->schemaWith(['update' => [['group' => 'editors', 'match' => $match]]]),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record()
+				ask: (new PermissionAsk(schema: $this->schemaWith(['update' => [['group' => 'editors', 'match' => $match]]]), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(), register: null)
 			)
 		);
 		$this->assertFalse(
 			$this->permissionHandler()->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					[
 						'update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]],
 						'deny'   => ['update' => [['group' => 'editors', 'match' => ['@self.published' => true]]]],
 					]
-				),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record()
+				), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(), register: null)
 			)
 		);
 	}//end testAnUnknownSelfKeyFailsClosed()
@@ -465,16 +471,14 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$this->assertTrue($this->matcher->objectMatchesConditions(object: $envelope, match: ['@self.uuid' => 'rec-1']));
 		$this->assertFalse(
 			$this->permissionHandler()->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					[
 						'update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]],
 						'deny'   => ['update' => [['group' => 'editors', 'match' => ['@self.owner' => 'bob']]]],
 					]
-				),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record()
+				), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(), register: null)
 			)
 		);
 	}//end testAKnownSelfKeyReadsTheRecord()

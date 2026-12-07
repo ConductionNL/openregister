@@ -19,12 +19,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -101,7 +101,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 		$draftMapper = $this->createMock(ConfigurationDraftMapper::class);
 		$draftMapper->method('findBySet')->willReturn($drafts);
-		$draftMapper->method('findAtAddress')->willReturn(null);
+		$draftMapper->method('findAt')->willReturn(null);
 		$draftMapper->method('createFromArray')->willReturnCallback(
 			static function (array $data): ConfigurationDraft {
 				$created = new ConfigurationDraft();
@@ -132,8 +132,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$store,
 			new ConfigurationKeyRegistry(),
 			$session,
-			$appConfig,
-			'openregister'
+			$appConfig
 		);
 
 		return [$service, $store, $draftMapper];
@@ -168,7 +167,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$sets = $this->createMock(ConfigurationDraftSetMapper::class);
 		$sets->method('findByUuid')->willReturn($this->set());
 
-		$draftMapper->method('findAtAddress')->willReturn($existing);
+		$draftMapper->method('findAt')->willReturn($existing);
 		$draftMapper->method('save')->willReturnArgument(0);
 		$draftMapper->expects($this->never())->method('createFromArray');
 
@@ -188,8 +187,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$store,
 			new ConfigurationKeyRegistry(),
 			$session,
-			$this->createMock(IAppConfig::class),
-			'openregister'
+			$this->createMock(IAppConfig::class)
 		);
 
 		$draft = $service->draftValue(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')), ['enabled' => true]);
@@ -358,6 +356,44 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 		$service->draftValue(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::REGISTER, 'zaken', 'rbac')), ['enabled' => false]);
 	}//end testAnInstanceSettingCannotBeSetAtTheRegisterLayer()
+
+	public function testASetOpensUnderItsTrimmedNameForWhoeverOpenedIt(): void {
+		[$service] = $this->service(null, [], false, 'beheerder');
+
+		$set = $service->openSet('  Release december  ', 'Mail relay and RBAC');
+
+		$this->assertSame('Release december', $set->getName());
+		$this->assertSame('Mail relay and RBAC', $set->getDescription());
+		$this->assertSame(ConfigurationDraftSet::STATE_OPEN, $set->getState());
+		$this->assertSame('beheerder', $set->getCreatedBy());
+	}//end testASetOpensUnderItsTrimmedNameForWhoeverOpenedIt()
+
+	public function testAnOpenSetIsDiscarded(): void {
+		[$service] = $this->service($this->set());
+
+		$set = $service->discardSet('set-1');
+
+		$this->assertSame(ConfigurationDraftSet::STATE_DISCARDED, $set->getState());
+	}//end testAnOpenSetIsDiscarded()
+
+	public function testSetsAreListedByStateAndLimit(): void {
+		$sets = $this->createMock(ConfigurationDraftSetMapper::class);
+		$sets->expects($this->once())
+			->method('findAllSets')
+			->with(ConfigurationDraftSet::STATE_OPEN, 5)
+			->willReturn([$this->set()]);
+
+		$service = new ConfigurationDraftService(
+			$sets,
+			$this->createMock(ConfigurationDraftMapper::class),
+			$this->createMock(ConfigurationValueStore::class),
+			new ConfigurationKeyRegistry(),
+			$this->createMock(IUserSession::class),
+			$this->createMock(IAppConfig::class)
+		);
+
+		$this->assertCount(1, $service->listSets(ConfigurationDraftSet::STATE_OPEN, 5));
+	}//end testSetsAreListedByStateAndLimit()
 
 	public function testASetNeedsAName(): void {
 		[$service] = $this->service($this->set());

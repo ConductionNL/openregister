@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 
 declare(strict_types=1);
@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Audit\ReadEventVisibility
  * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
  */
 class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 

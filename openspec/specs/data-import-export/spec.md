@@ -1450,6 +1450,719 @@ A configuration bundle uploaded to a register by a caller who is not an administ
 - **THEN** the importer MUST get the register's application as the app id
 - @e2e exclude {controller unit test}
 
+### Requirement: An import MUST NOT write its configuration into the log
+
+A stack trace created while a configuration import runs MUST NOT carry the arguments of its frames. Every frame of an import holds the decoded configuration, and Nextcloud writes the arguments of a logged trace into its log, unabridged at the debug level, which `occ upgrade` always uses. The setting that withholds them MUST be in effect for the import only and MUST be put back afterwards, also when the import throws. Measured on an app with 538 schemas before this requirement: 6.8 MB a log entry, four entries a schema, and 895 of 901 seconds of the import spent writing them (#9945).
+
+#### Scenario: A trace logged during an import
+- **GIVEN** PHP running with `zend.exception_ignore_args` off
+- **WHEN** an exception is created while `importFromApp()` or `importFromJson()` runs
+- **THEN** its trace MUST hold the frames and MUST NOT hold their arguments
+- @e2e exclude {process-level setting with no screen of its own; covered by TraceArgumentsTest}
+
+#### Scenario: After the import
+- **GIVEN** PHP running with `zend.exception_ignore_args` off
+- **WHEN** the import has returned or thrown
+- **THEN** the setting MUST be off again
+- @e2e exclude {process-level setting with no screen of its own; covered by TraceArgumentsTest}
+
+### Requirement: The second schema pass MUST write only what resolving references changed
+
+A configuration import creates or updates every schema in a first pass and imports each again in a second, so a reference to a schema declared later in the file resolves. In the second pass a schema MUST NOT be written when the definition about to be written, references resolved, is identical to the definition the first pass of the same import wrote for it: no store write, no shipped baseline write, no changelog entry and no installer run. A schema the first pass did not write, because it was unchanged, MUST still be imported by the second pass as before. What the first pass wrote MUST NOT be remembered beyond the import's second pass, so an import of a single schema outside a run always writes.
+
+#### Scenario: A schema without references
+- **GIVEN** a configuration in which `product` references no other schema
+- **WHEN** the configuration is imported
+- **THEN** `product` MUST be written once
+- @e2e exclude {backend import path with no screen of its own; covered by ImportHandlerSecondPassTest}
+
+#### Scenario: A schema referencing one declared after it
+- **GIVEN** a configuration in which `order` references `customer`, declared after it
+- **WHEN** the configuration is imported
+- **THEN** `order` MUST be written in the first pass and again in the second, and MUST end up holding the id of `customer`
+- @e2e exclude {backend import path with no screen of its own; covered by ImportHandlerSecondPassTest}
+
+### Requirement: A demo import onto installed registers MUST fill their own schemas
+
+A configuration whose `x-openregister.type` is `mock` and whose registers all already exist MUST resolve each schema it ships among those registers' own schemas by slug. It MUST NOT create or update a schema and MUST NOT write the registers. A schema slug the registers do not hold MUST be reported as skipped and its objects MUST NOT be imported. A `mock` configuration naming a register that does not exist MUST import as any other configuration.
+
+#### Scenario: Demo data under the app's demo id
+- **GIVEN** app `filinq` installed register `filinq` with schemas `template` and `document`
+- **WHEN** its mock configuration for register `filinq` is imported under app id `filinq.demo`
+- **THEN** no schema MUST be created, the register's schema list and version MUST be unchanged, and its objects MUST be saved in the app's own `template` and `document` schemas
+- @e2e exclude {backend import path with no screen of its own; covered by ImportHandlerMockImportTargetTest}
+
+#### Scenario: A slug the register does not hold
+- **GIVEN** the same register and a mock configuration that also ships schema `unknownThing`
+- **WHEN** it is imported
+- **THEN** `unknownThing` MUST NOT be created, MUST count as one skipped schema, and its objects MUST NOT be imported
+- @e2e exclude {backend import path with no screen of its own; covered by ImportHandlerMockImportTargetTest}
+
+#### Scenario: Demo data with a register of its own
+- **GIVEN** no register `petstore-demo` exists
+- **WHEN** a mock configuration for register `petstore-demo` is imported
+- **THEN** the register and its schemas MUST be created as for any configuration
+- @e2e exclude {backend import path with no screen of its own; covered by ImportHandlerMockImportTargetTest}
+
+### Requirement: A produced export is recorded as a run
+
+Every export this platform produces SHALL be recorded as an export run
+carrying its profile, its actor, its register and schema, its format, its
+row count, the file it produced, when it was produced and when it expires.
+
+The run SHALL be written by every export path: the API, the scheduled report
+runner and the whole-dataset extract. An export that produces no run is a
+copy of the register nobody can account for, and "who holds an export of
+this register" is a question an administrator is asked rather than one they
+choose to ask.
+
+The data-subject bundle SHALL NOT be recorded here. `SubjectExport` has its
+own lifecycle and its own legal clock, and a data subject's bundle does not
+belong in an administrator's export list.
+
+#### Scenario: A scheduled report writes a run
+
+- **GIVEN** a scheduled report that delivers to the owner's Files
+- **WHEN** the runner executes it
+- **THEN** an export run SHALL be recorded naming the profile, the owner,
+  the row count and the produced file
+
+#### Scenario: An AVG bundle is not an export run
+
+- **GIVEN** a data-subject export bundle is generated
+- **WHEN** an administrator lists export runs
+- **THEN** the bundle SHALL NOT appear
+
+---
+
+### Requirement: An export expires, and the row outlives the file
+
+An export profile SHALL declare a retention for the files it produces. A run
+SHALL carry the expiry it was produced under, so a later edit to the profile
+does not move an existing file's deadline without anybody deciding to.
+
+A background job SHALL delete the file of an expired run and SHALL keep the
+run. The fact that an export happened outlives the copy it made.
+
+A profile that declares no retention SHALL keep its files, and a run
+produced under it SHALL say so on the row rather than showing an empty
+expiry.
+
+#### Scenario: An expired export loses its file and keeps its row
+
+- **GIVEN** an export run whose expiry has passed
+- **WHEN** the sweep runs
+- **THEN** the file SHALL be deleted
+- **AND** the run SHALL still list, naming the actor, the row count and the
+  expiry
+
+#### Scenario: A profile edit does not move an existing deadline
+
+- **GIVEN** an export run produced under a 30 day retention
+- **WHEN** an administrator changes the profile to 7 days
+- **THEN** the existing run SHALL keep its original expiry
+
+#### Scenario: A run whose file is already gone is not a failure
+
+- **GIVEN** an expired run whose file a user already deleted
+- **WHEN** the sweep runs
+- **THEN** the sweep SHALL complete and SHALL NOT record an error
+
+---
+
+### Requirement: Downloads are counted on the run
+
+A download served from the register SHALL increment the run's own download
+count.
+
+The count SHALL be the run's and not only the file's. A file copied or moved
+inside Files is no longer the thing the register handed out, so a count that
+follows the file answers a different question from the one an administrator
+asked.
+
+#### Scenario: Two downloads of one export
+
+- **GIVEN** an export run whose file has been downloaded twice from the
+  register
+- **WHEN** an administrator reads the run
+- **THEN** its download count SHALL be 2
+
+---
+
+### Requirement: An exports area lists the runs
+
+The platform SHALL offer a list of export runs, filterable by register,
+schema, profile, actor and period, showing the row count, the format, the
+expiry and the download count.
+
+The list SHALL be scoped by the export verb: a principal sees the runs they
+made, and an administrator sees every run. The scope SHALL be resolved
+through the authorization layer that already answers who may read what,
+never through a second rule written for this page.
+
+An expired run SHALL be named as expired rather than rendered as a link to
+nothing. A missing file and a file nobody produced look the same on a list,
+and only one of them means the retention did its job.
+
+#### Scenario: A handler sees their own exports
+
+- **GIVEN** two principals who have each produced an export
+- **WHEN** the first opens the exports area
+- **THEN** they SHALL see their own run
+- **AND** SHALL NOT see the second principal's run
+
+#### Scenario: An expired run is named
+
+- **GIVEN** an expired export run
+- **WHEN** it is listed
+- **THEN** it SHALL be shown as expired
+- **AND** SHALL NOT offer a download
+
+### Requirement: A register groups record types and moves as one unit
+
+A register MUST hold a named set of schemas. The register MUST list its schemas, and an export
+of the register MUST carry those schemas and, when asked, their records. Importing that export on
+another instance MUST create the register with the same schemas.
+
+#### Scenario: A register lists its record types
+- **GIVEN** a register `meldingen` holding the schemas `melding` and `melder`
+- **WHEN** a client requests `GET /api/registers/meldingen/schemas`
+- **THEN** the response lists `melding` and `melder` and no other schema
+
+#### Scenario: A register is shared as one file
+- **GIVEN** the register `meldingen` with its two schemas and 40 records
+- **WHEN** an administrator exports it with its records and imports the file on another instance
+- **THEN** that instance has a register `meldingen` with the schemas `melding` and `melder` and 40 records
+
+### Requirement: A configuration package is published to a GitLab repository
+
+An administrator SHALL be able to publish a configuration package to a GitLab repository, as
+they can to a GitHub repository. The package SHALL be written to the chosen project, branch and
+path, and the configuration SHALL remember that GitLab source so a later import finds it.
+
+#### Scenario: An administrator publishes to GitLab
+- **GIVEN** a configuration `afval-meldingen` and a GitLab project the administrator may write to
+- **WHEN** the administrator publishes it to that project on branch `main` at `configurations/afval-meldingen.json`
+- **THEN** the file exists in the project with the exported configuration
+- **AND** the configuration records the GitLab project, branch and path as its source
+
+#### Scenario: A second publish updates the same file
+- **GIVEN** a configuration already published to GitLab
+- **WHEN** the administrator publishes it again after a change
+- **THEN** the file in the project holds the new content and no second file is made
+
+### Requirement: Objects export as tab-separated values
+
+`GET /api/objects/{register}/{schema}/export` SHALL accept `format=tsv` and SHALL return the same rows and columns as `format=csv`, separated by tabs, UTF-8 with a byte order mark, with a value quoted when it contains a tab, a line break or a double quote. The response SHALL be `text/tab-separated-values` with a file name ending in `.tsv`. The export dialog SHALL offer TSV, JSON and XML beside Excel and CSV.
+
+#### Scenario: a data steward downloads TSV
+
+- **GIVEN** schema `meldingen` with 45 records whose `status` is `afgehandeld`, one of them with a description containing a tab
+- **WHEN** a signed-in data steward opens the export dialog on the register page, chooses TSV and exports with that filter
+- **THEN** the browser saves `{register}_meldingen_{datetime}.tsv` with a header row and 45 data rows
+- **AND** the record with the tab reads back as one row with the tab inside its quoted value
+
+### Requirement: The public downloads what a schema grants it for export
+
+The export route SHALL be reachable without a session. An anonymous caller SHALL be allowed to export a schema only when the schema's effective export grant includes the `public` principal: its `export` list when it declares one, otherwise its `read` list. Otherwise the answer SHALL be 401 with rule `not-public`. An anonymous export SHALL contain only the rows and columns the `public` principal may read, SHALL omit administration metadata columns, SHALL accept only `csv`, `tsv`, `json` and `xml`, and SHALL answer 406 for another format. Every anonymous export SHALL write an export audit row with actor `anonymous`.
+
+#### Scenario: a visitor downloads published decisions as XML
+
+- **GIVEN** schema `besluit` in register `publicaties` grants `read` and `export` to `public`, and 300 of its records are readable by the public
+- **WHEN** an anonymous visitor calls `GET /api/objects/publicaties/besluit/export?format=xml&thema=milieu`
+- **THEN** the response is 200 with `application/xml` holding only the public `milieu` decisions
+- **AND** no property restricted to a group appears as an element
+- **AND** the audit trail holds an export row with actor `anonymous`, format `xml` and the row count
+
+#### Scenario: a schema that is readable but not exportable stays in place
+
+- **GIVEN** schema `besluit` grants `read` to `public` and declares `export` as `["redactie"]`
+- **WHEN** an anonymous visitor calls `GET /api/objects/publicaties/besluit/export?format=csv`
+- **THEN** the response is 401 with rule `not-public` and no file
+
+#### Scenario: a rendered document is not an open format
+
+- **GIVEN** the public schema `besluit`
+- **WHEN** an anonymous visitor asks for `format=pdf`
+- **THEN** the response is 406 naming `csv`, `tsv`, `json` and `xml`
+- @e2e exclude {specified only; task 2.2 covers it in tests/integration/openregister-public-export.postman_collection.json}
+
+### Requirement: A public export is paged and rate limited
+
+An anonymous export SHALL return at most 10,000 rows per response, SHALL honour `_page`, and SHALL send `X-Total-Count`, `X-Page`, `X-Pages` and, while more pages exist, a `Link` header with `rel="next"`. The route SHALL limit anonymous callers to 10 exports per minute per address. A signed-in export SHALL keep its current limits.
+
+#### Scenario: a harvester walks a large table
+
+- **GIVEN** 23,500 public records in schema `subsidie`
+- **WHEN** a harvester calls `GET /api/objects/publicaties/subsidie/export?format=csv` without a session
+- **THEN** the response holds 10,000 rows with `X-Total-Count: 23500`, `X-Page: 1`, `X-Pages: 3` and a `Link` to `_page=2`
+- **AND** following the links returns the remaining 13,500 rows over two more responses
+- @e2e exclude {specified only; task 2.2 covers it in tests/Unit/Service/ExportServiceAnonymousPagingTest.php}
+
+### Requirement: An import leaves a durable record with an outcome per row (REQ-RCN-005)
+
+An import SHALL write a run record carrying the file name, a fingerprint of
+the file, the column mapping, the conflict policy, the actor, the moment,
+and the counts of created, updated, skipped and refused rows. Each row SHALL
+have an outcome on the run naming what happened to it and, where it was
+skipped or refused, why, with the object it wrote or matched where there is
+one. The run SHALL be readable after the import has finished, and its rows
+SHALL be paged.
+
+#### Scenario: last month's load is still readable
+
+- **GIVEN** an import run that finished four weeks ago
+- **WHEN** it is read
+- **THEN** the file, the mapping, the policy, the actor and the counts are returned
+- **AND** its rows are readable with their outcomes
+
+#### Scenario: a refused row says why
+
+- **GIVEN** a run holding a row refused by the conflict policy
+- **WHEN** that row is read
+- **THEN** the reason names the policy and the objects it matched
+
+#### Scenario: the written object is reachable from the row
+
+- **GIVEN** a run holding a row that created an object
+- **WHEN** the row is read
+- **THEN** it names the object it created
+- @e2e exclude {run read, covered by unit tests}
+
+### Requirement: The failed rows of an import are exportable and retryable (REQ-RCN-006)
+
+The refused and skipped rows of a run SHALL be exportable in the shape they
+were submitted, so they can be corrected and loaded again. A retry SHALL
+create a new run naming the original as its cause, and SHALL NOT change the
+original. Audit entries produced by a run SHALL name that run as their
+cause.
+
+#### Scenario: the corrections are loaded as their own run
+
+- **GIVEN** a run with twelve refused rows, exported and corrected
+- **WHEN** they are imported again
+- **THEN** a new run is created naming the original as its cause
+- **AND** the original run is unchanged
+
+#### Scenario: the trail points back at the load
+
+- **GIVEN** an object created by an import run
+- **WHEN** its audit trail is read
+- **THEN** the creating entry names the run as its cause
+
+### Requirement: Import detail is pruned while the run survives (REQ-RCN-007)
+
+Per-row detail SHALL be pruned by the retention pass on an administered
+period, and the run header with its counts SHALL survive the prune. A run
+whose detail has been pruned SHALL say so rather than reading as a run with
+no rows.
+
+#### Scenario: an old run keeps its shape
+
+- **GIVEN** a run whose per-row detail has passed the retention period
+- **WHEN** the retention pass runs and the run is read afterwards
+- **THEN** the header and the counts are returned
+- **AND** the run reports that its row detail was pruned
+- @e2e exclude {retention pass, covered by unit tests}
+
+### Requirement: Schema slugs are unique per application, not per organisation
+The system SHALL scope schema and register slug-uniqueness by
+`(organisation, application, slug)` rather than `(organisation, slug)`, so two
+applications sharing one OpenRegister instance MAY each own a schema (or register)
+with the same generic slug. The `Version1Date20260723000000` migration MUST replace
+the `(organisation, slug)` unique indexes on `openregister_schemas` and
+`openregister_registers` with `(organisation, application, slug)` indexes, and MUST
+be idempotent (swap each index only when the old one is present and the new one is
+absent).
+
+#### Scenario: Two apps import a schema with the same slug
+- **GIVEN** application `pipelinq` already owns a schema with slug `conversation`
+- **WHEN** application `hermiq` imports its own schema with slug `conversation`
+- **THEN** the database MUST accept both rows
+- **AND** each schema MUST retain its own `application` (`pipelinq` and `hermiq`)
+- **AND** neither schema's definition is overwritten by the other's import
+
+### Requirement: Schema import binds only to schemas the importing app owns
+When `ImportHandler::importSchema()` runs with an application context, it MUST
+resolve the existing schema by `(slug, application)` — an application only ever
+updates a schema it owns. If a schema with the same slug exists but is owned by a
+different application, the import MUST create the importing application's own schema
+(and SHOULD log the foreign owner) rather than binding to or overwriting the foreign
+schema. Imports without an application context (manual/UI single imports) retain the
+historical global slug behaviour.
+
+#### Scenario: Importing a slug owned by another app creates your own schema
+- **GIVEN** slug `conversation` is owned by application `pipelinq`
+- **WHEN** application `hermiq` imports a schema with slug `conversation`
+- **THEN** a new schema owned by `hermiq` MUST be created
+- **AND** `pipelinq`'s `conversation` schema MUST be left unchanged
+
+### Requirement: A slug resolves within its register context
+When an object operation carries a register context, `ObjectService` MUST resolve a
+schema slug among the schemas that register references, so a generic slug resolves to
+the schema the register owns rather than an arbitrary same-slug row from another
+application. When the register does not reference a schema with that slug, resolution
+MUST fall back to the global lookup so register-less callers are unaffected.
+
+#### Scenario: Saving an object resolves the app's own schema
+- **GIVEN** register `hermiq` references schema `conversation` owned by `hermiq`
+- **AND** another application owns a different schema with slug `conversation`
+- **WHEN** a caller does `saveObject(register: 'hermiq', schema: 'conversation')`
+- **THEN** the object MUST be validated and stored against `hermiq`'s `conversation`
+  schema, not the other application's
+
+### Requirement: Re-import heals a register polluted with a foreign schema
+When `ImportHandler` reconciles an application's auto-created register, it MUST prune
+any referenced schema id that is shadowed by a freshly-imported schema sharing the
+same slug, so a register that had a foreign application's same-slug schema bound into
+it before this change is cleaned up on the next import.
+
+#### Scenario: Re-import drops a foreign shadowed schema id
+- **GIVEN** register `hermiq` still lists `pipelinq`'s `conversation` schema id
+- **WHEN** `hermiq` re-imports and creates its own `conversation` schema
+- **THEN** the register MUST list `hermiq`'s `conversation` schema id
+- **AND** the register MUST NOT list `pipelinq`'s `conversation` schema id
+
+### Requirement: A seed is never written into another app's schema its register does not list
+
+When an import resolves a seed object's `@self.schema` slug, it SHALL skip the
+seed with a warning when the register lists schemas, the resolved schema is not
+among them, the schema names an owning application, and that application is
+neither the importing app nor the register's own application. The same rule SHALL
+apply to `components.objects`, to `@ref:` pre-resolution and to `seedData`.
+
+#### Scenario: A stale seed resolves to another app's schema
+
+- **GIVEN** stackiq is installed with its schema `organization` (application `stackiq`)
+- **AND** opencatalogi's register `publication` lists `catalog` but not `organization`
+- **WHEN** opencatalogi imports a seed `{register: publication, schema: organization, slug: default-org}`
+- **THEN** the seed is skipped and counted in `skipped.objects`
+- **AND** the sibling seed of schema `catalog` is saved
+
+#### Scenario: The app's own schema not yet linked
+
+- **WHEN** opencatalogi imports a seed whose schema has application `opencatalogi` but is not yet in the register's list
+- **THEN** the seed is saved
+
+#### Scenario: A cross-app seed into a register that lists the schema
+
+- **WHEN** an app seeds `{register: stackiq, schema: organization}` and register `stackiq` lists that schema
+- **THEN** the seed is saved
+
+### Requirement: A schema keeps and serves its exportable flag
+
+OpenRegister SHALL keep a schema's `exportable` flag when it arrives as
+`configuration.exportable` or as a top-level `exportable`, on save and on
+import, storing it once as `configuration.exportable`. Every schema read SHALL
+return `configuration.exportable` and a top-level `exportable` with the same
+value, false when unset.
+
+#### Scenario: an administrator flags a schema exportable
+
+- **GIVEN** an administrator editing schema `contract`
+- **WHEN** the administrator saves it through `PUT /api/schemas/{id}` with `configuration: { "exportable": true }`
+- **THEN** `GET /api/schemas/{id}` returns `configuration.exportable` true and top-level `exportable` true
+- **AND** an index page with `allowExport` shows the Export menu for `contract`
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/schema-exportable.spec.ts}
+
+#### Scenario: an app's register import keeps the flag
+
+- **GIVEN** stackiq's register fragment that sets top-level `exportable: true` on schema `catalogContract`
+- **WHEN** the register is imported
+- **THEN** the stored schema has `configuration.exportable` true, and a read returns both places true
+- @e2e exclude {specified only; covered by the import test in task 1.2}
+
+### Requirement: A column mapping is authored, saved and reusable (REQ-IPC-001)
+
+An uploaded file's columns SHALL be mappable onto a schema's properties in
+an authored mapping, with the first rows shown as they would be mapped. A
+mapping SHALL be saveable under a name and reusable against another file
+with the same columns. A mapping naming a property the schema does not
+have SHALL be refused, naming the property.
+
+#### Scenario: a monthly correction reuses last month's mapping
+
+- **GIVEN** a saved mapping and a new file with the same columns
+- **WHEN** the mapping is applied
+- **THEN** the columns are mapped without being reassigned by hand
+
+#### Scenario: an unknown property is refused
+
+- **GIVEN** a mapping naming a property that no longer exists on the schema
+- **WHEN** it is applied
+- **THEN** it is refused, naming the property
+- @e2e exclude {validator behaviour, covered by unit tests}
+
+### Requirement: An import is previewed, and the write applies the preview (REQ-IPC-002)
+
+An import SHALL be previewable. The preview SHALL report how many rows
+would be created, updated, skipped and refused, with a reason for each
+refused row, and SHALL write nothing. The write SHALL apply the decisions
+the preview made. A file that changed since the preview SHALL be refused.
+The preview SHALL run as a background job with progress.
+
+#### Scenario: a migration is inspected before it lands
+
+- **GIVEN** a file of two hundred rows against a register holding fifty of them
+- **WHEN** it is previewed
+- **THEN** the counts of created, updated, skipped and refused are reported and nothing is written
+
+#### Scenario: a changed file is refused
+
+- **GIVEN** a preview taken of one file
+- **WHEN** the write is requested with a different file
+- **THEN** it is refused and nothing is written
+
+### Requirement: A conflict policy is declared and a double match is refused (REQ-IPC-003)
+
+An import SHALL declare a conflict policy of `create-only`,
+`update-only`, `upsert` or `refuse-on-conflict`, and a match key. A row
+that conflicts SHALL be handled by the declared policy. A row matching
+more than one existing object SHALL be refused, naming the candidates,
+whatever the policy. An import declaring no policy SHALL keep the current
+upsert behaviour.
+
+#### Scenario: a first migration refuses an unexpected match
+
+- **GIVEN** policy `create-only` and a row matching an existing object
+- **WHEN** the import runs
+- **THEN** the row is refused with its reason, and the existing object is unchanged
+
+#### Scenario: an ambiguous row is never resolved by guessing
+
+- **GIVEN** a row whose key matches two objects
+- **WHEN** the import runs under `upsert`
+- **THEN** the row is refused, naming both objects
+
+### Requirement: A destruction writes a restorable copy first (REQ-IPC-004)
+
+Before an object or a file is destroyed, the system SHALL write a
+restorable copy to a configured location outside the application, and the
+recorded destruction SHALL name that copy. A destruction whose copy cannot
+be written SHALL NOT run, and the failure SHALL be reported.
+
+#### Scenario: the archivaris has something to sign
+
+- **GIVEN** an object due for destruction and a configured copy location
+- **WHEN** it is destroyed
+- **THEN** a copy exists at that location and the destruction record names it
+
+#### Scenario: no copy, no destruction
+
+- **GIVEN** a copy location that cannot be written to
+- **WHEN** a destruction is attempted
+- **THEN** it does not run and the failure names the location
+- @e2e exclude {filesystem condition, covered by unit tests}
+
+### Requirement: The instance serialises and loads, without secrets (REQ-IPC-005)
+
+The system SHALL serialise registers, schemas, objects, files and
+configuration into a portable set, and SHALL load such a set into another
+instance. Both SHALL run as background jobs with progress and a per-row
+outcome. Secrets SHALL be excluded, and the serialisation SHALL record
+that they were excluded so the absence is not read as their absence.
+
+#### Scenario: an instance moves to another host
+
+- **GIVEN** a serialised instance
+- **WHEN** it is loaded into an empty instance
+- **THEN** the registers, schemas, objects and files are present, with a per-row outcome reported
+- @e2e exclude {long-running job, covered by unit tests with a small fixture}
+
+#### Scenario: the file says the secrets are missing
+
+- **GIVEN** an instance holding configured credentials
+- **WHEN** it is serialised
+- **THEN** no credential value is present and the set records that secrets were excluded
+
+### Requirement: A whole base from another product is imported as one job (REQ-IPC-006)
+
+The system SHALL accept a base from another product (such as Airtable, Baserow or NocoDB) as one set of tables, either uploaded as that product's export archive or handed over by a source adapter, and SHALL import it in one job. From the set the system SHALL propose one register, one schema per table with a property per column and its type, and a relation for every link column between tables. The administrator SHALL confirm or change the proposal before anything is written. The objects SHALL then be imported through the preview and conflict policy of REQ-IPC-002 and REQ-IPC-003, with links resolved after every table is written, and the job SHALL report a per-table and per-row outcome.
+
+#### Scenario: an exported base becomes a register
+
+- **GIVEN** an Airtable base export with the tables `Projecten` and `Taken`, where `Taken.Project` links to `Projecten`
+- **WHEN** a functional administrator uploads it, confirms the proposed schemas and runs the import
+- **THEN** a register holds the schemas `projecten` and `taken`, and `taken.project` is a relation to `projecten`
+- **AND** every imported task points at its imported project
+
+#### Scenario: a link to a row that was not exported
+
+- **GIVEN** a base export where one task links to a project missing from the export
+- **WHEN** the import runs
+- **THEN** that task is imported without the link and the outcome names the task and the missing project
+- @e2e exclude {specified only; covered by the unit test in task 8.2}
+
+### Requirement: An instance set can be encrypted with a passphrase or an export key
+
+When an administrator serialises the instance, they SHALL be able to encrypt the set with a passphrase of at least 12 characters, stretched with Argon2id, or with an export key held in the credential broker. The set SHALL be written as authenticated chunks of XChaCha20-Poly1305 with a cleartext header that carries only the format, the key derivation parameters or the key fingerprint, and no instance name, count or date. A passphrase SHALL NOT be stored anywhere, including a background job's arguments.
+
+#### Scenario: an administrator exports a register encrypted
+
+- **GIVEN** register `zaken` holding a case titled `Kapvergunning Dorpsstraat 12`
+- **WHEN** a functional administrator starts an instance export, chooses "Encrypt with a passphrase", enters and confirms a passphrase, and confirms the lost-key warning
+- **THEN** the export job produces a file that starts with `ORSETENC1`
+- **AND** the text `Kapvergunning Dorpsstraat 12` does not occur anywhere in the file
+- **AND** no job argument, setting, audit row or log line contains the passphrase
+- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/encrypted-instance-export.spec.ts}
+
+### Requirement: A load checks the whole set before writing anything
+
+Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL decrypt and authenticate every chunk up to the final chunk before the load writes a single row, and SHALL refuse a set that was altered, truncated or opened with the wrong key with one message that does not say which of the three it was.
+
+#### Scenario: a wrong passphrase writes nothing
+
+- **GIVEN** an encrypted set and an empty receiving instance
+- **WHEN** an administrator loads it with the wrong passphrase
+- **THEN** the load is refused with "This file was changed or the key is wrong"
+- **AND** the receiving instance holds no register, schema or object from the set
+- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/encrypted-instance-export.spec.ts}
+
+#### Scenario: a truncated file is not read as a smaller set
+
+- **GIVEN** an encrypted set whose last 64 KiB were cut off in transfer
+- **WHEN** an administrator loads it with the right passphrase
+- **THEN** the load is refused and nothing is written
+- @e2e exclude {specified only; task 1.1 covers it in tests/Unit/Service/Exchange/EncryptedSetRoundTripTest.php}
+
+### Requirement: Export keys are kept in the credential broker
+
+An administrator SHALL be able to create, rotate and delete export keys. An export key SHALL be a random 32-byte key stored as an organisation-scoped credential in the credential broker, shown once as a recovery string on creation, and never shown again. Creating, rotating, deleting and using a key SHALL each write an audit row that carries the key's fingerprint and never the key. A key SHALL only be usable by its own organisation.
+
+#### Scenario: an administrator creates an export key
+
+- **GIVEN** a functional administrator in the Open Register admin settings
+- **WHEN** they create an export key in the "Export keys" section
+- **THEN** the recovery string is shown once with the advice to store it elsewhere
+- **AND** after a reload the section lists the key by fingerprint and creation date, without the recovery string
+- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/encrypted-instance-export.spec.ts}
+
+### Requirement: Field-encrypted values leave the instance only inside encryption
+
+In an encrypted set, a property flagged for field-level encryption SHALL be written as its plaintext inside the encrypted stream and SHALL be re-encrypted with the receiving instance's key when loaded. In a plain set, such a property SHALL be omitted, and the set SHALL list each omitted schema and property.
+
+#### Scenario: a protected field moves to a new host
+
+- **GIVEN** schema `persoon` with property `bsn` flagged for field-level encryption, and one person
+- **WHEN** an administrator exports encrypted and loads the set into a second instance with the right passphrase
+- **THEN** reading the person on the second instance returns the `bsn` value
+- **AND** the stored value on the second instance is an envelope of the second instance's key
+- @e2e exclude {specified only; task 3.1 covers it in tests/Integration/EncryptedInstanceMoveTest.php}
+
+#### Scenario: a plain set says what it left out
+
+- **GIVEN** the same schema
+- **WHEN** an administrator exports without encryption
+- **THEN** the set holds no `bsn` value and its manifest lists `persoon.bsn` as omitted because it is encrypted at rest
+- @e2e exclude {specified only; task 3.1 covers it in tests/Unit/Service/Exchange/EncryptedSerialisationTest.php}
+
+### Requirement: The copy before a destruction can be required to be encrypted
+
+The archival setting `destructionCopyEncryption` SHALL accept `off`, `when-key` and `required`, with `off` as the default. With `when-key` or `required` and a usable export key, the copy written before a destruction SHALL be encrypted with it, and the destruction record SHALL name the copy and the key's fingerprint. With `required` and no usable export key, the destruction SHALL NOT run and the report SHALL name the missing key.
+
+#### Scenario: no key, no destruction
+
+- **GIVEN** `destructionCopyEncryption` set to `required` and no export key for the organisation
+- **WHEN** an approved destruction list is carried out
+- **THEN** no record is destroyed and the report says the copy could not be encrypted because no export key exists
+- @e2e exclude {specified only; task 3.2 covers it in tests/Unit/Service/Exchange/DestructionCopyEncryptionTest.php}
+
+### Requirement: The whole-base import screen follows its board (REQ-WBB-001)
+
+The whole-base import screen SHALL offer the source as product tiles, show what each source table becomes in one table with rows and a remark, offer the board's options (saved views, update instead of duplicate, trial import of 100 rows), and show the running job's progress per table, as drawn in `screens-src/zuiddrecht/OrImport.dc.html`.
+
+#### Scenario: an administrator sees what a base becomes before importing
+
+- GIVEN an administrator has read a base with two tables, one linking to the other
+- WHEN step 2 is shown
+- THEN one row per source table names the type it becomes, its row count and that the link field becomes a relation
+- AND no raw policy identifier is shown
+
+#### Scenario: an administrator reads a NocoDB base with its id and a personal token
+
+- GIVEN a NocoDB base with two tables, one linking to the other, and a personal API token that can read it
+- WHEN an administrator chooses the NocoDB tile, fills in the address, the base id and the token, and reads the base
+- THEN step 2 shows the same proposal an export of that base gives
+- AND the token is used for that call only: it is not stored, not written to a file and not logged
+- AND a token NocoDB refuses, or a base id it does not know, is answered with a 400 naming the base, not the token
+
+#### Scenario: an administrator rolls a base import back within seven days
+
+- GIVEN a whole-base import completed less than seven days ago and was not rolled back before
+- WHEN an administrator chooses "Terugdraaien" on its task and confirms
+- THEN the records the import created are deleted through the normal delete path
+- AND records the import updated keep their new values, and the register and its types stay
+- AND the task says how many records were removed and no longer offers the rollback
+
+#### Scenario: a rollback after seven days, or a second one, is refused
+
+- GIVEN a whole-base import that finished more than seven days ago, or was rolled back before
+- WHEN its rollback is asked for
+- THEN the server answers 400 with a reason and deletes nothing
+
+#### Scenario: the base's record views become saved views
+
+- GIVEN an administrator has read a base whose table "Taken" has the views "Alle taken" (grid), "Per status" (kanban) and "Nieuwe taak" (form)
+- WHEN step 2 is shown
+- THEN the option to take over the views from the product as saved views shows the count 2
+- WHEN the administrator imports with the option ticked
+- THEN two private saved views named "Alle taken" and "Per status", owned by the administrator, list the objects of the new type "Taken"
+- AND the task says how many views were saved
+
+#### Scenario: attachments in a base become files on the imported objects
+
+- GIVEN an administrator has read a base whose table "Projectdossiers" holds a 24-byte text file on one row and declares a 200 MB video on another
+- WHEN step 2 is shown
+- THEN the table's remark says its attachments become files, with their total size
+- WHEN the administrator imports the base
+- THEN each attachment of a created record is read from the export archive (or fetched from the product's address), scanned as every upload is scanned, and stored in that record's folder with its scan verdict
+- AND the record's attachment property holds the file names
+- AND an attachment larger than 100 MB, one the scan refuses, or one that cannot be read is skipped and named in the task, while the rest of the table is imported
+- AND the task names per table how many files were stored and how many attachments were too large
+
+#### Scenario: a history table becomes the audit trail of the records it describes
+
+- GIVEN an administrator has read a base whose table "Statushistorie" has exactly one link field, to the table "Meldingen"
+- WHEN step 2 is shown
+- THEN "Statushistorie" is listed with its rows, the type "skipped" and the remark that it becomes the audit trail on "Meldingen"
+- AND no type is proposed for it, and a link field "Meldingen" has back to it is left out
+- WHEN the administrator imports the base
+- THEN every history row becomes one audit trail entry on the imported record it links to, carrying the row's values and its source table
+- AND a history row whose record was not imported is counted as skipped, and the task names per history table how many entries were written
+
+### Requirement: An installation is seeded from an operator's mounted directory without the admin (REQ-SMD-001)
+
+When `config.php` holds `openregister.seed_directory`, OpenRegister SHALL import every `*.json` file directly in that directory, in lexical order, through `ImportHandler::importFromJson()` as the system context with write cause `seed`. It SHALL do so from a repair step on install and upgrade, from a background job every five minutes when the SHA-256 over the directory's file names and contents differs from the last imported digest, and from `occ openregister:seed:import`. Registers, schemas and objects SHALL be matched by slug or uuid and updated or skipped, never duplicated. A file resolving outside the directory or larger than 50 MB SHALL be refused and named; a file that does not parse SHALL be named and the other files SHALL still be imported. When the setting is absent nothing SHALL happen. A path that is not absolute or not readable SHALL be reported as such and nothing imported.
+
+#### Scenario: a fresh container comes up with the organisation's data
+- **GIVEN** a new instance whose `config.php` names `/seed`, and a mounted `/seed` holding `10-registers.json` with a register and two schemas and `20-objects.json` with 25 objects
+- **WHEN** the instance is installed and cron has run once
+- **THEN** the register, both schemas and the 25 objects exist, created by `system` with cause `seed`, and nobody opened the admin
+
+#### Scenario: a restart does not duplicate
+<!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASecondRunUpdatesOrSkips. -->
+
+- **GIVEN** the seeded instance above
+- **WHEN** the job runs again with the directory unchanged, and again after one object's title changed
+- **THEN** the first run imports nothing and the second updates exactly one object
+
+#### Scenario: a symlink out of the directory is refused
+<!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASymlinkOutsideTheDirectoryIsRefused. -->
+
+- **GIVEN** `/seed/99-secrets.json` linking to `/etc/passwd`
+- **WHEN** the seed runs
+- **THEN** that file is refused and named, and the others import
+
+### Requirement: Every seed run reports what it did, and a partial run says it is partial (REQ-SMD-002)
+
+Each seed run SHALL produce a report: the digest, the moment, and per file the counts of created, updated, skipped and failed registers, schemas and objects with each failure named (file, entity, slug, reason). The run status SHALL be `success` only when nothing failed, otherwise `partial`, or `failed` when nothing imported. The last report SHALL be returned by `GET /api/settings/seed` (administrator only), shown on the operations console, logged, and printed by the occ command, whose exit code SHALL be non-zero for `partial` and `failed`.
+
+#### Scenario: a schema without a slug is named, not hidden
+- **GIVEN** a seed file holding a schema with no slug and ten objects of a valid schema
+- **WHEN** the seed runs
+- **THEN** the report says `partial`, names the schema without a slug as failed and counts the ten objects as created, and the occ command exits non-zero
+
+
 ## Current Implementation Status
 - **Implemented:**
   - `ImportService` (`lib/Service/ImportService.php`) with `importFromCsv()` and `importFromExcel()` methods for batch import with ReactPHP optimization

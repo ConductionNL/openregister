@@ -30,6 +30,7 @@ use Exception;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
+use OCA\OpenRegister\Service\Task\ObjectTaskAssignment;
 use OCA\OpenRegister\Service\Task\VtodoReader;
 use Sabre\VObject\Reader;
 
@@ -84,8 +85,9 @@ final class TaskVtodoDocument {
 	/**
 	 * The document of a new standalone task linked to an object.
 	 *
-	 * @param ObjectRef       $ref   The register ID, schema ID and UUID of the object to link.
-	 * @param LinkedTaskDraft $draft The object title for the LINK label, and the task data.
+	 * @param ObjectRef           $ref        The register ID, schema ID and UUID of the object to link.
+	 * @param LinkedTaskDraft     $draft      The object title for the LINK label, and the task data.
+	 * @param ObjectTaskAssignment|null $assignment Who the task is for and who set it; null writes no assignee.
 	 *
 	 * @return array{uri: string, calendarData: string} The object URI and the iCalendar document.
 	 *
@@ -93,13 +95,14 @@ final class TaskVtodoDocument {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function composeFor(ObjectRef $ref, LinkedTaskDraft $draft): array {
+	public function composeFor(ObjectRef $ref, LinkedTaskDraft $draft, ?ObjectTaskAssignment $assignment = null): array {
 		$uid = strtoupper(bin2hex(random_bytes(16)));
 		$link = [$ref->register, $ref->schema, $ref->id];
 		return ['uri' => $uid . '.ics', 'calendarData' => implode("\r\n", [
 			...$this->openingLines(uid: $uid, summary: ($draft->data['summary'] ?? 'Untitled task')),
 			...$this->detailLines(data: $draft->data),
 			...$this->propertyLines(link: $link, fields: ($draft->data['fields'] ?? null)),
+			...($assignment?->lines() ?? []),
 			...$this->closingLines(link: $link, objectTitle: $draft->objectTitle),
 		]) . "\r\n"];
 	}//end composeFor()
@@ -250,10 +253,11 @@ final class TaskVtodoDocument {
 	 * @param string                           $objectTitle The object title for the LINK label.
 	 *
 	 * @return list<string> The iCalendar lines.
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function closingLines(array $link, string $objectTitle): array {
 		return [
-			'LINK;LINKREL="related";LABEL="' . $this->escape(text: $objectTitle) . '";VALUE=URI:/apps/openregister/api/objects/' . implode('/', $link),
+			'LINK;LINKREL="related";LABEL="' . $this->escape(text: $objectTitle) . '";VALUE=URI:/apps/openregister/api/v1/objects/' . implode('/', $link),
 			'END:VTODO',
 			'END:VCALENDAR',
 		];

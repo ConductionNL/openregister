@@ -188,13 +188,16 @@ class AuthorizationService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function bindConsumerGrant(ResolvedConsumer $consumer, string $fallbackId): void {
-		$this->tokenGrantSource?->bindFromConsumer(
+		$grant = $this->tokenGrantSource?->bindFromConsumer(
 			storedAuthorization: $consumer->configuration,
 			tokenId: (string)($consumer->uuid ?? $fallbackId)
 		);
+
+		// Counted against the grant's own rate limit, before acting as the user.
+		$this->tokenGrantSource?->refuseOverGrantLimit(grant: $grant, cacheFactory: $this->cacheFactory, now: time());
 	}//end bindConsumerGrant()
 
 	/**
@@ -276,6 +279,27 @@ class AuthorizationService {
 	public function validatePayload(array $payload): void {
 		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateClaims(payload: $payload);
 	}//end validatePayload()
+
+	/**
+	 * Validate data in the JWT payload of a token presented by a ZGW consumer.
+	 *
+	 * The same checks as validatePayload(), except that the iat may lie up to
+	 * JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS (300 s) ahead instead of 60 s:
+	 * VNG's ZGW API test collections and Open Zaak clients sign with an iat a
+	 * few minutes ahead. Callers serving a ZGW API (dossiq's ZgwJwtValidator)
+	 * call this one; every other consumer keeps validatePayload().
+	 *
+	 * @param array $payload The payload of the JWT token.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException If the token is missing iat, expired, not yet valid, issued too far ahead or replayed.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	public function validateZgwPayload(array $payload): void {
+		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateZgwClaims(payload: $payload);
+	}//end validateZgwPayload()
 
 	/**
 	 * Checks if authorization header contains a valid JWT token.

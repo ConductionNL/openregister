@@ -133,6 +133,8 @@ class GoldenHttpStreamWrapper {
  * @uses \OCA\OpenRegister\Service\SecurityService
  * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
+ * @uses \OCA\OpenRegister\Service\File\UrlFetchRefused
+ * @uses \OCA\OpenRegister\Service\File\UrlFileFetcher
  */
 class FilePropertyHandlerStoreGoldenTest extends TestCase {
 
@@ -472,6 +474,6 @@ class FilePropertyHandlerStoreGoldenTest extends TestCase {
 			}
 		);
 
-		return new FilePropertyHandler($logger, $fileService);
+		return new FilePropertyHandler($logger, $fileService, urlFetcher: new \OCA\OpenRegister\Service\File\UrlFileFetcher(opener: new WrapperStreamOpener()), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 	}//end handler()
 }//end class

@@ -39,7 +39,7 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Three declarations, each normalised defensively
  * because a malformed one must offer nothing rather than fail the read.
  *
- * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class GraphMoveCatalogue {
 
@@ -60,14 +60,17 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array{properties: list<string>, required: list<string>}|null
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function form(mixed $form): ?array {
 		if (is_array($form) === false || is_array($form['properties'] ?? null) === false) {
 			return null;
 		}
 
-		$properties = array_values(array_filter($form['properties'], static fn (mixed $property): bool => is_string($property) === true && $property !== ''));
+		$properties = array_values(array_filter(
+			$form['properties'],
+			static fn (mixed $property): bool => is_string($property) === true && $property !== ''
+		));
 		if ($properties === []) {
 			return null;
 		}
@@ -89,7 +92,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function declaresForms(array $graph): bool {
 		if ($this->form(form: ($graph['form'] ?? null)) !== null) {
@@ -118,7 +121,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array{properties: list<string>, required: list<string>}|null
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function moveForm(array $graph, bool $targetFinal): ?array {
 		$declared = ($graph['form'] ?? null);
@@ -140,7 +143,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function withForm(array $action, ?array $form): array {
 		if ($form === null) {
@@ -172,7 +175,7 @@ final class GraphMoveCatalogue {
 	 * @throws InvalidTransitionInputException When a key is not in the form.
 	 * @throws RuntimeException When a required value is missing.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function acceptedValues(?array $form, array $data, string $action): array {
 		$properties = ($form['properties'] ?? []);
@@ -208,7 +211,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function frozen(array $graph, array $data): bool {
 		foreach ($this->sideMoves(graph: $graph) as $sideMove) {
@@ -233,7 +236,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function sideMoveCandidates(array $graph, array $data, string $current): array {
 		$frozen = $this->frozen(graph: $graph, data: $data);
@@ -277,7 +280,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array{to: mixed, requires: string, label: string, form: array|null}|null
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function reopen(array $graph): ?array {
 		$reopen = ($graph['reopen'] ?? null);
@@ -311,7 +314,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return ObjectEntity|null The target, or null when none matches.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function reopenTarget(mixed $target, array $siblings): ?ObjectEntity {
 		if ($siblings === []) {

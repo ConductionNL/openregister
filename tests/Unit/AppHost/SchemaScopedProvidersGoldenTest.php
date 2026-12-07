@@ -40,6 +40,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,6 +62,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class SchemaScopedProvidersGoldenTest extends TestCase {
 	private const UUID = '550e8400-e29b-41d4-a716-446655440000';
@@ -197,9 +202,8 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 	/**
 	 * The page size is the query's when that is positive and below the cap, else the cap.
-	 *
-	 * @dataProvider limits
 	 */
+	#[DataProvider('limits')]
 	public function testThePageSize(int $asked, int $sent): void {
 		$this->scope();
 
@@ -215,9 +219,8 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 	/**
 	 * A numeric cursor is the offset, never below zero; anything else starts at zero.
-	 *
-	 * @dataProvider cursors
 	 */
+	#[DataProvider('cursors')]
 	public function testTheOffset(int|string|null $cursor, int $offset): void {
 		$this->scope();
 
@@ -336,7 +339,11 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 	 */
 	public function testAnUnresolvableSchemaIsTriedOnce(): void {
 		$this->schemaMapper->expects($this->once())->method('find')->willThrowException(new RuntimeException('no schema'));
-		$this->registerMapper->expects($this->never())->method('find');
+		// The register is read once, to look the schema slug up inside it first
+		// (register-scoped-schema-slug-resolution); the failed schema is still tried once.
+		$register = new Register();
+		$register->setId(3);
+		$this->registerMapper->expects($this->once())->method('find')->willReturn($register);
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->logger->expects($this->once())->method('debug')->with(
 			'[AbstractSchemaSearchProvider] Failed to resolve schema slug "{slug}": {error}',
@@ -347,6 +354,31 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 		$this->assertSame('lead', $result['name']);
 	}//end testAnUnresolvableSchemaIsTriedOnce()
+
+	/**
+	 * A schema slug two registers share resolves to the provider's own register's schema.
+	 */
+	public function testTheSchemaSlugResolvesInsideTheProvidersRegister(): void {
+		$register = new Register();
+		$register->setId(3);
+		$register->setSchemas([36]);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->schemaMapper->expects($this->once())->method('findBySlugInIds')->with('lead', [36])->willReturn($this->schema());
+		$globalIds = [];
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function (string|int $id) use (&$globalIds): Schema {
+				$globalIds[] = $id;
+				return $this->schema();
+			}
+		);
+		$this->objects->expects($this->once())->method('searchObjectsPaginated')->willReturn(['results' => []]);
+
+		$this->search()->search($this->createMock(IUser::class), $this->query());
+
+		// Only the resolved id is read back globally, never the slug.
+		$this->assertNotContains('lead', $globalIds);
+		$this->assertContains(7, $globalIds);
+	}//end testTheSchemaSlugResolvesInsideTheProvidersRegister()
 
 	/**
 	 * Slug lookups skip RBAC and the tenant filter, and the ids are read once per provider.

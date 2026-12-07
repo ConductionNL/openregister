@@ -30,11 +30,13 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\OpenRegister\Service\File\UrlFileFetcher;
 
 /**
  * Stream wrapper standing in for `http://` so the URL-fetch path can be tested
@@ -171,7 +173,9 @@ class FilePropertyHandlerTest extends TestCase {
 
 		$this->handler = new FilePropertyHandler(
 			$this->logger,
-			$this->fileService
+			$this->fileService,
+			urlFetcher: new UrlFileFetcher(opener: new WrapperStreamOpener()),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}
 
@@ -1164,9 +1168,7 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->assertTrue(true, 'a genuine PNG must not be rejected as PHP on the object-save path');
 	}//end testFilePropertyPathAcceptsTheRealPngReproducer()
 
-	/**
-	 * @dataProvider filePropertyBinaryContainerProvider
-	 */
+	#[DataProvider('filePropertyBinaryContainerProvider')]
 	public function testFilePropertyPathSkipsPhpScanForBinaryContainers(string $magic, string $fileName, string $mime): void {
 		$fileData = [
 			'filename' => $fileName,
@@ -1193,9 +1195,7 @@ class FilePropertyHandlerTest extends TestCase {
 
 	// --- MUST-FAIL side: the protection survives on this path too. ---
 
-	/**
-	 * @dataProvider filePropertyStillRejectedProvider
-	 */
+	#[DataProvider('filePropertyStillRejectedProvider')]
 	public function testFilePropertyPathStillRejectsPhpPayloads(string $content, string $fileName, string $mime): void {
 		$fileData = [
 			'filename' => $fileName,
@@ -1893,11 +1893,11 @@ class FilePropertyHandlerTest extends TestCase {
 		$entity = $this->createObjectEntity(1, 'uuid-autoshare-schema');
 		$entity->setObject([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'document' => ['type' => 'file'],
 		]);
-		$schema->method('getConfiguration')->willReturn(['autoShare' => true]);
+		$schema->setConfiguration(['autoShare' => true]);
 
 		$content = 'some content';
 		$dataUri = 'data:text/plain;base64,' . base64_encode($content);
@@ -2568,8 +2568,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaDeclaredFilePropertyIsDetected(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['document' => ['type' => 'file']]);
+		$schema = new Schema();
+		$schema->setProperties(['document' => ['type' => 'file']]);
 
 		$this->assertTrue($this->handler->isFileInSchema($schema, 'document'));
 	}
@@ -2580,8 +2580,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertyAbsentFromSchemaIsNotAFileProperty(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'nosuchproperty'));
 	}
@@ -2595,8 +2595,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaTypeWinsOverAFileLookingValue(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse(
 			$this->handler->isFileInSchema($schema, 'title')
@@ -2614,10 +2614,51 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASchemaWithNoPropertiesIsHandled(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'document'));
+	}
+
+	/**
+	 * The property path fetches through the shared fetcher, not strict and without a size
+	 * ceiling, and reports any refusal other than the address guard as before
+	 * (files-create-from-url 1.1: no behaviour change on that path).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function testTheFetchGoesThroughTheSharedFetcher(): void {
+		$fetcher = $this->createMock(UrlFileFetcher::class);
+		$fetcher->expects($this->exactly(2))
+			->method('fetch')
+			->with('http://93.184.216.34/a.pdf', PHP_INT_MAX, false)
+			->willReturnOnConsecutiveCalls(
+				'%PDF-1.4 bytes',
+				$this->throwException(new \OCA\OpenRegister\Service\File\UrlFetchRefused(reason: 'status', message: 'The URL answered with status 404.'))
+			);
+		$handler = new FilePropertyHandler($this->logger, $this->fileService, urlFetcher: $fetcher, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
+		$method = new ReflectionMethod($handler, 'fetchFileFromUrl');
+
+		$this->assertSame('%PDF-1.4 bytes', $method->invoke($handler, 'http://93.184.216.34/a.pdf'));
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Unable to fetch file from URL: http://93.184.216.34/a.pdf');
+		$method->invoke($handler, 'http://93.184.216.34/a.pdf');
+	}
+
+	/**
+	 * Without an injected shared fetch the handler still runs the SEC-SVC-2 guard first.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASharedFetcherALoopbackAddressIsStillRefused(): void {
+		$handler = new FilePropertyHandler($this->logger, $this->fileService);
+		$method  = new ReflectionMethod($handler, 'fetchFileFromUrl');
+
+		$this->expectException(InvalidArgumentException::class);
+		$method->invoke($handler, 'http://127.0.0.1/a.pdf');
 	}
 
 	/**

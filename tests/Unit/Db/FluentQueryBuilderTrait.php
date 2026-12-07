@@ -67,8 +67,8 @@ trait FluentQueryBuilderTrait {
 	 * @return IDBConnection&MockObject The connection.
 	 */
 	private function connectionWith(int $affectedRows = 1, array $rows = []): IDBConnection&MockObject {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
-		$platform = $this->createMock(originalClassName: MySQLPlatform::class);
+		$db = $this->createMock(IDBConnection::class);
+		$platform = $this->createMock(MySQLPlatform::class);
 		$platform->method('quoteIdentifier')->willReturnCallback(static fn (string $s): string => '`' . $s . '`');
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$db->method('escapeLikeParameter')->willReturnArgument(0);
@@ -88,7 +88,7 @@ trait FluentQueryBuilderTrait {
 	 * @return IQueryBuilder&MockObject The builder.
 	 */
 	private function fluentBuilder(int $affectedRows, array $rows): IQueryBuilder&MockObject {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 
 		$record = function (string $method) use ($qb) {
 			return function (mixed ...$args) use ($qb, $method) {
@@ -97,7 +97,7 @@ trait FluentQueryBuilderTrait {
 				return $qb;
 			};
 		};
-		foreach (['select', 'selectAlias', 'from', 'where', 'andWhere', 'update', 'insert', 'delete', 'set', 'setValue', 'orderBy', 'addOrderBy', 'groupBy', 'setMaxResults', 'setFirstResult'] as $method) {
+		foreach (['select', 'selectAlias', 'from', 'where', 'andWhere', 'update', 'insert', 'delete', 'set', 'setValue', 'orderBy', 'addOrderBy', 'groupBy', 'setMaxResults', 'setFirstResult', 'innerJoin'] as $method) {
 			$qb->method($method)->willReturnCallback($record($method));
 		}
 
@@ -140,7 +140,7 @@ trait FluentQueryBuilderTrait {
 				return '(composite)';
 			}
 		};
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		foreach (['eq', 'neq', 'lt', 'gt', 'gte', 'lte', 'in', 'notIn', 'like', 'isNull', 'isNotNull'] as $method) {
 			$expr->method($method)->willReturnCallback(
 				function (mixed ...$args) use ($method): string {
@@ -156,7 +156,7 @@ trait FluentQueryBuilderTrait {
 		$qb->method('expr')->willReturn($expr);
 
 		$function = self::stringable(IQueryFunction::class, 'fn()');
-		$func = $this->createMock(originalClassName: IFunctionBuilder::class);
+		$func = $this->createMock(IFunctionBuilder::class);
 		$func->method('count')->willReturn($function);
 		$func->method('max')->willReturn($function);
 		$qb->method('func')->willReturn($func);
@@ -164,7 +164,7 @@ trait FluentQueryBuilderTrait {
 		$qb->method('executeStatement')->willReturn($affectedRows);
 		$qb->method('getLastInsertId')->willReturn(77);
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$queue = $rows;
 
 		// BOTH SPELLINGS OF THE ROW READER ARE STUBBED, sharing ONE queue.

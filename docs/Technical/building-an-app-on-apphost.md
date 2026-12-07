@@ -205,6 +205,29 @@ The same pattern applies to the settings service (`AppHostSettingsService::confi
 the action-auth service, the repair steps, the admin settings, and the deep-link
 listener.
 
+## Taking only the settings plane
+
+A leaf that keeps its own action-auth service (and its type hints on it) cannot
+call `Bootstrap::register()` yet: `registerServices()` replaces
+`Service\ActionAuthService` with the generic one. It can still drop its settings
+copies, one plane at a time, after the autoload prelude:
+
+```php
+if (class_exists(\OCA\OpenRegister\AppHost\LeafRegistration::class) === true) {
+    $leaf = new \OCA\OpenRegister\AppHost\LeafRegistration(context: $context, appId: self::APP_ID);
+    $leaf->registerSettingsServices(serviceNs: 'OCA\\PetStore\\Service');
+    $leaf->registerControllers(controllerNs: 'OCA\\PetStore\\Controller');
+}
+```
+
+`registerSettingsServices()` binds the app-scoped `AppHostSettingsService` under
+the generic name and under `Service\SettingsService`. `registerControllers()`
+aliases `PreferencesController` and `SettingsController` (and the dashboard and
+store controllers) unless the leaf ships its own. Delete the leaf's
+`SettingsService`, `SettingsController` and `PreferencesController`; code that
+only asked the settings service whether OpenRegister is there asks
+`IAppManager::isInstalled('openregister')` instead. petstore is the reference.
+
 ## Publishing to a marketplace registry
 
 The store plane can write one object to the registry your app's store reads from.
@@ -215,16 +238,21 @@ refuses redirects, sends the token only as a Bearer header and times out after
 
 A descriptor publishes only when it names two lists. `publishFields` says which
 properties may leave your server; the slug always travels. `publishGroups` says who
-may send them. Pass the groups your own action matrix holds for the publish action,
-so an administrator changes it in one place.
+may send them. Both live on the descriptor's `StoreSharing` part; where the store reads
+from lives on its `StoreListing` part. Pass the groups your own action matrix holds for
+the publish action, so an administrator changes it in one place.
 
 ```php
 $descriptor = new StoreDescriptor(
-    appId: 'petstore',
-    schema: 'shared-pet',
-    defaultRegister: 'petstore',
-    publishFields: ['title', 'description', 'species'],
-    publishGroups: $actionAuth->getAllowedGroups(action: 'pet.share')
+    listing: new StoreListing(
+        appId: 'petstore',
+        schema: 'shared-pet',
+        defaultRegister: 'petstore'
+    ),
+    sharing: new StoreSharing(
+        publishFields: ['title', 'description', 'species'],
+        publishGroups: $actionAuth->getAllowedGroups(action: 'pet.share')
+    )
 );
 
 if ($authorizer->canPublish(descriptor: $descriptor, user: $user) === false) {

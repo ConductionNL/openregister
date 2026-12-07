@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden outcomes of LifecycleConditionEvaluator::refusal(): when a
+ * Golden outcomes of LifecycleConditionEvaluator::refusalOf(): when a
  * transition condition refuses, what the refusal says, and what is logged.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -69,15 +70,12 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 	 * @return array<string, string>|null
 	 */
 	private function refusal(array $spec, array $object = []): ?array {
-		return $this->evaluator()->refusal(
+		return $this->evaluator()->refusalOf(
 			spec: $spec,
-			newData: $object,
-			oldData: [],
-			action: 'decide',
-			from: 'open',
-			to: 'closed',
-			schemaSlug: 'case',
-			field: 'status'
+			attempt: new \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt(
+				write: new \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite(newData: $object, oldData: [], schemaSlug: 'case', field: 'status'),
+				move: new \OCA\OpenRegister\Service\Lifecycle\TransitionMove(action: 'decide', from: 'open', to: 'closed')
+			)
 		);
 	}//end refusal()
 
@@ -101,11 +99,11 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 	}//end admitted()
 
 	/**
-	 * @dataProvider admitted
 	 *
 	 * @param array<string, mixed> $spec
 	 * @param array<string, mixed> $object
 	 */
+	#[DataProvider('admitted')]
 	public function testAdmitted(array $spec, array $object): void {
 		$this->logger->expects($this->never())->method('debug');
 		$this->logger->expects($this->never())->method('warning');
@@ -140,9 +138,7 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 		];
 	}//end malformed()
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedConditionRefusesWithAWarningOnly(mixed $condition): void {
 		$this->logger->expects($this->once())->method('warning');
 		$this->logger->expects($this->never())->method('debug');
@@ -176,9 +172,7 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 		];
 	}//end messages()
 
-	/**
-	 * @dataProvider messages
-	 */
+	#[DataProvider('messages')]
 	public function testTheRefusalMessage(mixed $declared, string $language, string $expected): void {
 		$this->language = $language;
 		if ($expected === 'FALLBACK') {

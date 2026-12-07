@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\EmailLink;
@@ -59,9 +59,9 @@ class EmailLinkTest extends TestCase {
 
 		$json = $link->jsonSerialize();
 
-		$this->assertSame(expected: 'Sanne de Vries', actual: $json['senderName']);
+		$this->assertSame('Sanne de Vries', $json['senderName']);
 		$this->assertSame(
-			expected: [
+			[
 				'direction'       => 'inbound',
 				'recipientName'   => null,
 				'attachmentCount' => 1,
@@ -69,9 +69,9 @@ class EmailLinkTest extends TestCase {
 				'archivedAs'      => 'pdf',
 				'mailboxName'     => 'het Woo-postvak',
 			],
-			actual: $json['details']
+			$json['details']
 		);
-		$this->assertIsString(actual: $json['metadata']);
+		$this->assertIsString($json['metadata']);
 	}
 
 	/**
@@ -84,13 +84,13 @@ class EmailLinkTest extends TestCase {
 
 		$json = $link->jsonSerialize();
 
-		$this->assertNull(actual: $json['objectUuid']);
-		$this->assertNull(actual: $json['mailDate']);
-		$this->assertNull(actual: $json['linkedAt']);
-		$this->assertNull(actual: $json['subject']);
-		$this->assertNull(actual: $json['senderName']);
+		$this->assertNull($json['objectUuid']);
+		$this->assertNull($json['mailDate']);
+		$this->assertNull($json['linkedAt']);
+		$this->assertNull($json['subject']);
+		$this->assertNull($json['senderName']);
 		$this->assertSame(
-			expected: [
+			[
 				'direction'       => null,
 				'recipientName'   => null,
 				'attachmentCount' => null,
@@ -98,7 +98,7 @@ class EmailLinkTest extends TestCase {
 				'archivedAs'      => null,
 				'mailboxName'     => null,
 			],
-			actual: $json['details']
+			$json['details']
 		);
 	}
 
@@ -111,5 +111,33 @@ class EmailLinkTest extends TestCase {
 		$this->assertSame('def-456', $link->getObjectUuid());
 		$this->assertSame(2, $link->getMailAccountId());
 		$this->assertSame(99, $link->getMailMessageId());
+	}
+
+	/**
+	 * The column answers `details.direction` when the metadata names none, and stays off the top level.
+	 *
+	 * @return void
+	 */
+	public function testTheDirectionColumnFillsTheDetailWhenTheMetadataIsSilent(): void {
+		$link = new EmailLink();
+		$link->setDirection(EmailLink::DIRECTION_OUTBOUND);
+
+		$json = $link->jsonSerialize();
+
+		$this->assertSame('outbound', $json['details']['direction']);
+		$this->assertArrayNotHasKey('direction', $json);
+	}
+
+	/**
+	 * A direction the metadata names wins over the column: a mail linked from a Sent folder.
+	 *
+	 * @return void
+	 */
+	public function testTheMetadataDirectionWinsOverTheColumn(): void {
+		$link = new EmailLink();
+		$link->setDirection(EmailLink::DIRECTION_INBOUND);
+		$link->setMetadata(json_encode(['direction' => 'outbound']));
+
+		$this->assertSame('outbound', $link->details()['direction']);
 	}
 }

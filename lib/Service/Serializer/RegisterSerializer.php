@@ -114,11 +114,11 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 		// register-schema pair (~1,200 on the dev instance) on a single page
 		// load. Warm the cache with one batched lookup up front; the per-id path
 		// below then only runs for ids the batch could not resolve.
-		$this->warmSchemaCache(registers: $registers, extend: $extension->extend);
+		$this->warmSchemaCache(registers: $registers, extend: $extension->extend, known: $extension->schemasById);
 
 		$out = [];
 		foreach ($registers as $register) {
-			$stats     = ($extension->schemaStatsByRegisterId[(int)$register->getId()] ?? null);
+			$stats     = ($extension->statsByRegister[(int)$register->getId()] ?? null);
 			$expansion = RegisterExpansion::fromExtend(extend: $extension->extend, schemaStats: $stats);
 			$out[]     = $this->serializeExpanded(register: $register, expansion: $expansion);
 		}
@@ -225,6 +225,8 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 		$key = (string)$schemaId;
 
 		if (isset($this->schemaCache[$key]) === false) {
+			// Stays global: the id IS the register's own entry for the schema, so there is no id set to narrow a
+			// legacy slug entry against.
 			$this->schemaCache[$key] = $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
 		}
 
@@ -247,14 +249,23 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 *
 	 * @param Register[] $registers The registers about to be serialized.
 	 * @param array<string> $extend Extension keys; schemas are only resolved when requested.
+	 * @param array<int|string, mixed> $known Schemas the caller already read for this page, by id.
 	 *
 	 * @return void
 	 *
-	 * @spec exclude batched warm-up of the request-scoped cache; no behaviour change
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	private function warmSchemaCache(array $registers, array $extend): void {
+	private function warmSchemaCache(array $registers, array $extend, array $known = []): void {
 		if (in_array('schemas', $extend, true) === false) {
 			return;
+		}
+
+		// Schemas the caller already read with the same batched lookup (the
+		// statistics of `_extend[]=@self.stats`): read once per request, not twice.
+		foreach ($known as $id => $schema) {
+			if ($schema instanceof Schema && isset($this->schemaCache[(string)$id]) === false) {
+				$this->schemaCache[(string)$id] = $schema;
+			}
 		}
 
 		$ids = $this->uncachedSchemaIds(registers: $registers);

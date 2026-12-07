@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -44,6 +45,8 @@ interface ConfigurationMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function find(int $id, bool $_multitenancy = true): Configuration;
 
@@ -58,8 +61,38 @@ interface ConfigurationMapperInterface {
 	 * @return Configuration[]
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findByApp(string $app, int $limit = 50, int $offset = 0, bool $systemLookup = false): array;
+
+	/**
+	 * A page of an app's configurations within the active organisation.
+	 *
+	 * @param string    $app   App identifier.
+	 * @param ListQuery $query The page: limit and offset.
+	 *
+	 * @return Configuration[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @spec exclude ADR-011 ListQuery variant of findByApp(), no capability of its own
+	 */
+	public function findByAppInOrganisation(string $app, ListQuery $query): array;
+
+	/**
+	 * A page of an app's configurations in every organisation (global platform lookup).
+	 *
+	 * @param string    $app   App identifier.
+	 * @param ListQuery $query The page: limit and offset.
+	 *
+	 * @return Configuration[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @spec exclude ADR-011 ListQuery variant of findByApp(), no capability of its own
+	 */
+	public function findByAppAcrossOrganisations(string $app, ListQuery $query): array;
 
 	/**
 	 * Find a configuration by source URL.
@@ -68,6 +101,8 @@ interface ConfigurationMapperInterface {
 	 * @param boolean $systemLookup When true, bypass the organisation filter.
 	 *
 	 * @return Configuration|null The configuration, or null if not found.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findBySourceUrl(string $sourceUrl, bool $systemLookup = false): ?Configuration;
 
@@ -154,9 +189,27 @@ interface ConfigurationMapperInterface {
 	 * @return Configuration[]
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findAll(
 		?int $limit = null, ?int $offset = null, ?array $filters = [],
 		?array $searchConditions = [], ?array $searchParams = [], bool $_multitenancy = true,
 	): array;
+
+	/**
+	 * The configurations of one listing, newest first.
+	 *
+	 * @param ListQuery $query         The page and the column filters; unbounded for all rows.
+	 * @param boolean   $_multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return Configuration[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @spec exclude ADR-011 ListQuery variant of findAll(), no capability of its own
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
+	 */
+	public function findListing(ListQuery $query, bool $_multitenancy = true): array;
 }//end interface

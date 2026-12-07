@@ -56,6 +56,8 @@ class PropertyRbacHandlerCarryForwardGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 
 		return new PropertyRbacHandler(
 			caller: new PropertyRbacCaller($session, $groupManager),
@@ -74,10 +76,14 @@ class PropertyRbacHandlerCarryForwardGoldenTest extends TestCase {
 			'secret' => ['read' => ['readers'], 'update' => ['readers']],
 			'frozen' => ['update' => ['editors']],
 		];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('hasPropertyAuthorization')->willReturn(true);
-		$schema->method('getPropertiesWithAuthorization')->willReturn($rules);
-		$schema->method('getPropertyAuthorization')->willReturnCallback(fn (string $p) => $rules[$p] ?? null);
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'secret' => ['type' => 'string', 'authorization' => $rules['secret']],
+				'frozen' => ['type' => 'string', 'authorization' => $rules['frozen']],
+				'open' => ['type' => 'string'],
+			]
+		);
 
 		return $schema;
 	}

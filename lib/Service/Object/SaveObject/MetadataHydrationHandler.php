@@ -641,7 +641,13 @@ class MetadataHydrationHandler {
 			return $this->stringOrNull(value: $field->value);
 		}
 
-		return $this->objectName(uuid: $uuid, fieldName: $field->name);
+		$property = ($schemaProperties[$field->name] ?? []);
+		$schemaId = null;
+		if (is_array($property) === true) {
+			$schemaId = (new RelationPropertyShape(property: $property))->targetSchemaId();
+		}
+
+		return $this->objectName(uuid: $uuid, fieldName: $field->name, schemaId: $schemaId);
 	}//end resolveRelationValue()
 
 	/**
@@ -671,14 +677,39 @@ class MetadataHydrationHandler {
 	/**
 	 * The name of the object a UUID refers to, via CacheHandler.
 	 *
-	 * @param string $uuid The UUID.
-	 * @param string $fieldName The relation field, for the log.
+	 * When the relation names its schema, the object is read from that schema's
+	 * tables first. The name lookup without it is one query over every magic
+	 * table: on PostgreSQL that takes a lock per table inside the save's
+	 * transaction, and with the default max_locks_per_transaction the lock table
+	 * runs out ('out of shared memory'), which aborts the save.
+	 *
+	 * @param string   $uuid      The UUID.
+	 * @param string   $fieldName The relation field, for the log.
+	 * @param int|null $schemaId  The schema the relation points to, when it names one.
 	 *
 	 * @return string The name, or the UUID itself when name resolution fails.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function objectName(string $uuid, string $fieldName): string {
+	private function objectName(string $uuid, string $fieldName, ?int $schemaId = null): string {
+		try {
+			$own = [];
+			if ($schemaId !== null) {
+				$own = $this->cacheHandler->preloadObjects(identifiers: [$uuid], registerId: null, schemaIds: [$schemaId]);
+			}
+
+			foreach ($own as $object) {
+				if ($object->getUuid() === $uuid && (string)$object->getName() !== '') {
+					return (string)$object->getName();
+				}
+			}
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MetadataHydrationHandler] Failed to read a related object in its own schema',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'field' => $fieldName, 'uuid' => $uuid, 'schema' => $schemaId, 'error' => $e->getMessage()]
+			);
+		}
+
 		try {
 			$names = $this->cacheHandler->getMultipleObjectNames([$uuid]);
 			if (empty($names[$uuid]) === false) {

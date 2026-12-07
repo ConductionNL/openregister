@@ -15,7 +15,6 @@ import {
 			:title="t('openregister', 'Dashboard')"
 			:widgets="widgetDefs"
 			:layout="dashboardLayout"
-			:loading="isLoading && !hasData"
 			:emptyLabel="t('openregister', 'No data available')"
 			:showRefresh="false"
 			@layoutChange="onLayoutChange">
@@ -35,6 +34,7 @@ import {
 			<!-- Objects KPI -->
 			<template #widget-count-objects>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Objects')"
 					:value="totalObjects"
 					:sub="objectsSub">
@@ -47,6 +47,7 @@ import {
 			<!-- Registers KPI -->
 			<template #widget-count-registers>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Registers')"
 					:value="totalRegisters">
 					<template #icon>
@@ -58,6 +59,7 @@ import {
 			<!-- Schemas KPI -->
 			<template #widget-count-schemas>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Schemas')"
 					:value="totalSchemas">
 					<template #icon>
@@ -69,6 +71,7 @@ import {
 			<!-- Searches KPI (range-driven) -->
 			<template #widget-count-searches>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Searches')"
 					:value="totalSearches"
 					:sub="searchesSub">
@@ -84,6 +87,7 @@ import {
 			<!-- Events KPI (range-driven) -->
 			<template #widget-count-events>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Events')"
 					:value="totalEventsInRange">
 					<template #icon>
@@ -97,8 +101,9 @@ import {
 
 			<!-- Popular Search Terms widget -->
 			<template #widget-popular-terms>
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
 				<div
-					v-if="searchTrailStore.popularTerms.length === 0"
+					v-else-if="searchTrailStore.popularTerms.length === 0"
 					class="widget-empty">
 					{{ t('openregister', 'No search terms data available') }}
 				</div>
@@ -112,7 +117,8 @@ import {
 
 			<!-- Objects by Register widget -->
 			<template #widget-objects-by-register>
-				<div v-if="registerData.length === 0" class="widget-empty">
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="registerData.length === 0" class="widget-empty">
 					{{ t('openregister', 'No register data available') }}
 				</div>
 				<CnDataTable
@@ -125,20 +131,22 @@ import {
 
 			<!-- Objects by Schema widget -->
 			<template #widget-objects-by-schema>
-				<div v-if="schemaData.length === 0" class="widget-empty">
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="schemaData.length === 0" class="widget-empty">
 					{{ t('openregister', 'No schema data available') }}
 				</div>
 				<CnDataTable
 					v-else
 					:columns="objectsByColumns(t('openregister', 'Schema'))"
-					:rows="schemaData"
+					:rows="shownSchemaRows"
 					borderless
 					@rowClick="onSchemaRowClick" />
 			</template>
 
 			<!-- Objects Distribution chart widget -->
 			<template #widget-objects-chart>
-				<div v-if="registerData.length > 0" class="chart-widget-content">
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="registerData.length > 0" class="chart-widget-content">
 					<Apexchart
 						type="pie"
 						height="260"
@@ -169,6 +177,7 @@ import {
 	liveCollectionLifecycle,
 	liveCollectionMethods,
 } from '../../composables/liveCollectionSubscription.js'
+import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
 import {
 	chartRows,
 	dashboardWidgets,
@@ -215,6 +224,9 @@ export default {
 	data() {
 		return {
 			refreshing: false,
+			// How many Objects by Schema rows the table shows so far: a fleet
+			// install has hundreds, handed to the table in batches.
+			schemaRowCount: 0,
 			dashboardLayout: [...DEFAULT_LAYOUT],
 			kpiRange: { from: null, till: null, preset: 'all' },
 			// Live-updates handle for the or-collection-{register}-{schema}
@@ -234,6 +246,19 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the widgets wait for the dashboard's first answer. Each slot
+		 * widget shows its own loading state meanwhile, so the grid (and the
+		 * library widgets in it, such as the tasks inbox, which read on their
+		 * own) mounts at once instead of after the dashboard read.
+		 *
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
+		 * @return {boolean}
+		 */
+		waiting() {
+			return this.isLoading && !this.hasData
+		},
+
 		isLoading() {
 			return dashboardStore.loading || searchTrailStore.statisticsLoading
 		},
@@ -362,6 +387,16 @@ export default {
 		},
 
 		/**
+		 * The Objects by Schema rows the table has so far (handed over in batches).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
+		 * @return {Array<object>}
+		 */
+		shownSchemaRows() {
+			return this.schemaData.slice(0, this.schemaRowCount)
+		},
+
+		/**
 		 * ApexCharts options for the objects-by-register distribution pie.
 		 *
 		 * @spec exclude UI plumbing — chart config derived from register chart data
@@ -379,7 +414,7 @@ export default {
 		 */
 		objectsSub() {
 			if (this.totalRegisters <= 0) return ''
-			return t('openregister', 'across {count} registers', {
+			return n('openregister', 'across {count} register', 'across {count} registers', this.totalRegisters, {
 				count: this.totalRegisters.toLocaleString(),
 			})
 		},
@@ -420,6 +455,28 @@ export default {
 
 	watch: {
 		/**
+		 * Hand the Objects by Schema rows to the table in batches whenever they
+		 * change: the first batch at once, the rest when the browser is idle.
+		 * New rows keep at least the count already shown.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
+		 */
+		schemaData: {
+			handler() {
+				this.stopSchemaRowBatches?.()
+				this.stopSchemaRowBatches = renderInBatches({
+					total: this.schemaData.length,
+					first: Math.max(this.schemaRowCount, FIRST_BATCH),
+					onCount: (count) => {
+						this.schemaRowCount = count
+					},
+				})
+			},
+
+			immediate: true,
+		},
+
+		/**
 		 * A live event arrived on the object store (the plugin stamps
 		 * liveLastEventAt on every event). While the dashboard holds a
 		 * collection subscription, treat it as a refetch HINT for the
@@ -443,7 +500,11 @@ export default {
 	async mounted() {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
-		dashboardStore.preload()
+		// The page and its sidebar show the System Totals, the Orphaned Items
+		// and the charts: a totals-only read, not every register's entry with
+		// its full schemas (megabytes on an install with hundreds of schemas).
+		dashboardStore.preloadRegisters()
+		dashboardStore.fetchAllPanels()
 		dashboardStore.fetchAllChartData()
 		registerStore.refreshRegisterList()
 		schemaStore.refreshSchemaList()
@@ -456,6 +517,16 @@ export default {
 			console.warn('Search trail data not available:', error)
 			this.setEmptySearchTrailData()
 		}
+	},
+
+	/**
+	 * Stop handing rows to the table when the page goes away.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
+	 * @return {void}
+	 */
+	beforeUnmount() {
+		this.stopSchemaRowBatches?.()
 	},
 
 	methods: {
@@ -510,9 +581,8 @@ export default {
 		async refetchLiveWidgets() {
 			try {
 				await Promise.all([
-					dashboardStore.fetchRegisters(),
-					dashboardStore.fetchAllChartData(),
-					dashboardStore.fetchAllStatistics(),
+					this.refreshTotals(),
+					dashboardStore.fetchAllPanels(),
 				])
 			} catch (e) {
 				// Refetch hint failed — the widgets keep their last state and
@@ -522,6 +592,21 @@ export default {
 					e?.message ?? e,
 				)
 			}
+		},
+
+		/**
+		 * Read the System Totals and Orphaned Items again: the totals-only read
+		 * the page loads, or the full register list when another view already
+		 * loaded it (the totals getters read that list first).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {Promise<Array>} The entries.
+		 */
+		refreshTotals() {
+			if (dashboardStore.registers.length > 0) {
+				return dashboardStore.fetchRegisters()
+			}
+			return dashboardStore.fetchTotals()
 		},
 
 		/**
@@ -549,18 +634,25 @@ export default {
 		/**
 		 * Load search-trail statistics and popular terms from the store.
 		 *
+		 * Both reads go out together: neither needs the other, and the popular
+		 * terms used to wait for the statistics, so on a full load they were
+		 * the page's last request. Both are settled before a failure falls
+		 * back to the empty defaults, so a late answer cannot overwrite them.
+		 *
 		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadSearchTrailData() {
-			try {
-				await searchTrailStore.fetchStatistics({
+			const outcomes = await Promise.allSettled([
+				searchTrailStore.fetchStatistics({
 					from: this.kpiRange.from,
 					to: this.kpiRange.till,
-				})
-				await searchTrailStore.fetchPopularTerms()
-			} catch (error) {
-				console.error('Error loading search trail data:', error)
+				}),
+				searchTrailStore.fetchPopularTerms(),
+			])
+			const failed = outcomes.find((outcome) => outcome.status === 'rejected')
+			if (failed) {
+				console.error('Error loading search trail data:', failed.reason)
 				this.setEmptySearchTrailData()
 			}
 		},
@@ -605,7 +697,10 @@ export default {
 		async refreshDashboard() {
 			this.refreshing = true
 			try {
-				await dashboardStore.preload()
+				await Promise.all([
+					this.refreshTotals(),
+					dashboardStore.fetchAllPanels(),
+				])
 				await dashboardStore.fetchAllChartData()
 				await registerStore.refreshRegisterList()
 				await schemaStore.refreshSchemaList()
@@ -640,7 +735,7 @@ export default {
 		},
 
 		/**
-		 * Navigate to the register behind a clicked "Objects by Register" row.
+		 * Navigate to the register behind a clicked "Objects by register" row.
 		 *
 		 * @param {object} row The clicked row ({ label, count }).
 		 * @spec exclude UI plumbing — row-click navigation
@@ -656,7 +751,7 @@ export default {
 		},
 
 		/**
-		 * Navigate to the schema behind a clicked "Objects by Schema" row.
+		 * Navigate to the schema behind a clicked "Objects by schema" row.
 		 *
 		 * @param {object} row The clicked row ({ label, count }).
 		 * @spec exclude UI plumbing — row-click navigation
@@ -705,6 +800,10 @@ export default {
 }
 
 /* Empty state */
+.widget-loading {
+	padding: 24px;
+}
+
 .widget-empty {
 	padding: 24px;
 	text-align: center;

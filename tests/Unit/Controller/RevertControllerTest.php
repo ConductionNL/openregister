@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\RevertController;
@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for RevertController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class RevertControllerTest extends TestCase {
 	private RevertController $controller;
@@ -44,8 +44,7 @@ class RevertControllerTest extends TestCase {
 	}
 
 	public function testRevertWithDatetimeReturnsSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 1, 'uuid' => 'uuid-123']);
+		$object = new ObjectEntity();
 
 		$this->request->method('getParams')->willReturn([
 			'datetime' => '2024-01-01T00:00:00',
@@ -58,8 +57,7 @@ class RevertControllerTest extends TestCase {
 	}
 
 	public function testRevertWithAuditTrailIdReturnsSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 1]);
+		$object = new ObjectEntity();
 
 		$this->request->method('getParams')->willReturn([
 			'auditTrailId' => 42,
@@ -72,8 +70,7 @@ class RevertControllerTest extends TestCase {
 	}
 
 	public function testRevertWithVersionReturnsSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 1]);
+		$object = new ObjectEntity();
 
 		$this->request->method('getParams')->willReturn([
 			'version' => '1.0.0',
@@ -147,7 +144,7 @@ class RevertControllerTest extends TestCase {
 	 * A restored version the current schema refuses answers 422 with the
 	 * validation errors, naming the field.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testRevertReturns422WhenRestoredDataFailsTheSchema(): void {
 		$this->request->method('getParams')->willReturn(['version' => '1.0.1']);
@@ -169,7 +166,7 @@ class RevertControllerTest extends TestCase {
 	/**
 	 * With the object service at hand, the 422 carries the errors in the shape an edit gets them.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testThe422CarriesTheErrorsAsAnEditGetsThem(): void {
 		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
@@ -204,7 +201,7 @@ class RevertControllerTest extends TestCase {
 	 * fixed sentence, and a 500 names a request id the log entry holding the
 	 * exception names too.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testNoAnswerCarriesExceptionText(): void {
 		$frozen = new ObjectEntity();

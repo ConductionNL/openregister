@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
  * A fragment links a mail to an organisation, once, and remove deletes the link.
  */
@@ -70,29 +73,29 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 		$this->organisationWithLinks(rows: [['key' => 'subsidie', 'data' => self::subsidyMail()]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$this->assertSame(expected: [], actual: $this->emailLinks, message: 'the check writes no link');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->emailLinks, 'the check writes no link');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertCount(expectedCount: 1, haystack: $this->emailLinks);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertCount(1, $this->emailLinks);
 		$link = array_values($this->emailLinks)[0]->jsonSerialize();
-		$this->assertSame(expected: 'Subsidieformulier en de lijst met documenten gestuurd.', actual: $link['subject']);
-		$this->assertSame(expected: 'esra.demir@zuiddrecht.nl', actual: $link['sender']);
+		$this->assertSame('Subsidieformulier en de lijst met documenten gestuurd.', $link['subject']);
+		$this->assertSame('esra.demir@zuiddrecht.nl', $link['sender']);
 		$mailDate = (new \DateTime($link['mailDate']))->setTimezone(new \DateTimeZone('UTC'));
-		$this->assertSame(expected: '2026-10-06T14:05:00+00:00', actual: $mailDate->format('c'));
-		$this->assertSame(expected: 'esra.demir', actual: $link['linkedBy']);
-		$this->assertSame(expected: '<subsidie-6-okt@zuiddrecht.nl>', actual: $link['mailMessageUid']);
-		$this->assertSame(expected: [0, 0], actual: [$link['mailAccountId'], $link['mailMessageId']], message: 'a declared mail has no Mail ids');
-		$this->assertNotNull(actual: $link['registerId']);
-		$this->assertSame(expected: 'example-set:alpha/subsidie', actual: json_decode((string) $link['metadata'], true)['source']);
+		$this->assertSame('2026-10-06T14:05:00+00:00', $mailDate->format('c'));
+		$this->assertSame('esra.demir', $link['linkedBy']);
+		$this->assertSame('<subsidie-6-okt@zuiddrecht.nl>', $link['mailMessageUid']);
+		$this->assertSame([0, 0], [$link['mailAccountId'], $link['mailMessageId']], 'a declared mail has no Mail ids');
+		$this->assertNotNull($link['registerId']);
+		$this->assertSame('example-set:alpha/subsidie', json_decode((string) $link['metadata'], true)['source']);
 
-		$this->installer->install(plan: $plan, today: $this->today());
-		$this->assertCount(expectedCount: 1, haystack: $this->emailLinks, message: 'a kept link is written once');
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertCount(1, $this->emailLinks, 'a kept link is written once');
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->emailLinks);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->emailLinks);
 	}//end testALinkIsWrittenOnceAndRemoved()
 
 	/**
@@ -105,11 +108,11 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 		unset($row['messageId'], $row['linkedBy']);
 		$this->organisationWithLinks(rows: [['key' => 'subsidie', 'data' => $row]]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$link = array_values($this->emailLinks)[0]->jsonSerialize();
-		$this->assertSame(expected: [3, 41, 'alpha'], actual: [$link['mailAccountId'], $link['mailMessageId'], $link['linkedBy']]);
+		$this->assertSame([3, 41, 'alpha'], [$link['mailAccountId'], $link['mailMessageId'], $link['linkedBy']]);
 	}//end testARealMailMessageIsLinkedByItsIds()
 
 	/**
@@ -132,13 +135,13 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 		]);
 		$this->organisationWithLinks(rows: [['key' => 'subsidie', 'data' => $row]]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$link = array_values($this->emailLinks)[0]->jsonSerialize();
-		$this->assertSame(expected: 'Esra Demir', actual: $link['senderName']);
+		$this->assertSame('Esra Demir', $link['senderName']);
 		$this->assertSame(
-			expected: [
+			[
 				'direction'       => 'outbound',
 				'recipientName'   => 'Buurtvereniging Oost',
 				'attachmentCount' => 2,
@@ -146,9 +149,9 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 				'archivedAs'      => 'pdf',
 				'mailboxName'     => null,
 			],
-			actual: $link['details']
+			$link['details']
 		);
-		$this->assertSame(expected: 'example-set:alpha/subsidie', actual: json_decode((string) $link['metadata'], true)['source']);
+		$this->assertSame('example-set:alpha/subsidie', json_decode((string) $link['metadata'], true)['source']);
 	}//end testALinkCarriesTheSenderNameAndItsDetails()
 
 	/**
@@ -161,20 +164,20 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 	 */
 	public function testARefreshWritesTheLinkAgainFromTodaysDeclaration(): void {
 		$this->organisationWithLinks(rows: [['key' => 'subsidie', 'data' => self::subsidyMail(extra: ['mailboxName' => 'Woo-postvak'])]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->organisationWithLinks(rows: [['key' => 'subsidie', 'data' => self::subsidyMail(extra: ['mailboxName' => 'het Woo-postvak'])]]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$held = array_values($this->emailLinks)[0]->jsonSerialize();
-		$this->assertSame(expected: 'Woo-postvak', actual: $held['details']['mailboxName'], message: 'a plain install keeps the held link');
+		$this->assertSame('Woo-postvak', $held['details']['mailboxName'], 'a plain install keeps the held link');
 
-		$report = $this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/subsidie' => 'refreshed'], actual: $report['emailLinks']);
-		$this->assertCount(expectedCount: 1, haystack: $this->emailLinks, message: 'the old link is taken away, not doubled');
-		$this->assertSame(expected: 'het Woo-postvak', actual: array_values($this->emailLinks)[0]->jsonSerialize()['details']['mailboxName']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/subsidie' => 'refreshed'], $report['emailLinks']);
+		$this->assertCount(1, $this->emailLinks, 'the old link is taken away, not doubled');
+		$this->assertSame('het Woo-postvak', array_values($this->emailLinks)[0]->jsonSerialize()['details']['mailboxName']);
 	}//end testARefreshWritesTheLinkAgainFromTodaysDeclaration()
 
 	/**
@@ -184,16 +187,15 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedLinks
 	 */
+	#[DataProvider('refusedLinks')]
 	public function testACheckRefusesAFaultyLink(array $data, string $reason): void {
 		$this->organisationWithLinks(rows: [['key' => 'bad', 'data' => $data]]);
 
-		$refusals = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals'];
+		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString($reason, $refusals[0]);
 	}//end testACheckRefusesAFaultyLink()
 
 	/**

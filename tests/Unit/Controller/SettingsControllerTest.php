@@ -21,7 +21,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\SettingsControllerFactory;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use OCA\OpenRegister\Controller\SettingsController;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -372,11 +372,11 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testUpdateSearchBackendRefusesUnavailableFolding(): void {
 		$this->request->method('getParam')->with('accentInsensitive')->willReturn(true);
-		$handler = $this->createMock(SearchBackendHandler::class);
+		$handler = $this->createMock(SearchBackendSettingsInterface::class);
 		$handler->expects($this->once())->method('setAccentInsensitive')->with(true)
 			->willThrowException(new \InvalidArgumentException('Accent-insensitive search is not available: the unaccent extension could not be created.'));
 		$handler->expects($this->never())->method('getSearchBackendConfig');
-		$this->container->method('get')->with(SearchBackendHandler::class)->willReturn($handler);
+		$this->container->method('get')->with(SearchBackendSettingsInterface::class)->willReturn($handler);
 
 		$response = $this->controller->updateSearchBackend();
 
@@ -394,10 +394,10 @@ class SettingsControllerTest extends TestCase {
 	public function testUpdateSearchBackendStoresTheChoice(): void {
 		$this->request->method('getParam')->with('accentInsensitive')->willReturn('false');
 		$config = ['active' => 'database', 'available' => ['database'], 'accentInsensitive' => ['enabled' => false, 'available' => true, 'reason' => '']];
-		$handler = $this->createMock(SearchBackendHandler::class);
+		$handler = $this->createMock(SearchBackendSettingsInterface::class);
 		$handler->expects($this->once())->method('setAccentInsensitive')->with(false)->willReturn($config['accentInsensitive']);
 		$handler->method('getSearchBackendConfig')->willReturn($config);
-		$this->container->method('get')->with(SearchBackendHandler::class)->willReturn($handler);
+		$this->container->method('get')->with(SearchBackendSettingsInterface::class)->willReturn($handler);
 
 		$response = $this->controller->updateSearchBackend();
 
@@ -412,7 +412,7 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testUpdateSearchBackendHidesAStorageFailure(): void {
 		$this->request->method('getParam')->willReturn(true);
-		$handler = $this->createMock(SearchBackendHandler::class);
+		$handler = $this->createMock(SearchBackendSettingsInterface::class);
 		$handler->method('setAccentInsensitive')->willThrowException(new \RuntimeException('database gone'));
 		$this->container->method('get')->willReturn($handler);
 
@@ -1056,7 +1056,7 @@ class SettingsControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 		$data = $response->getData();
-		$this->assertSame('Settings error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
 	}
 
 	/**
@@ -1073,7 +1073,32 @@ class SettingsControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 		$data = $response->getData();
-		$this->assertSame('Update error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
+	}
+
+	/**
+	 * The detail of an untyped update failure is logged, and a typed one keeps its status.
+	 *
+	 * @return void
+	 */
+	public function testUpdateLogsTheDetailAndKeepsATypedStatus(): void {
+		$this->settingsService
+			->method('updateSettings')
+			->willReturnOnConsecutiveCalls(
+				$this->throwException(new \RuntimeException('appconfig row locked')),
+				$this->throwException(new \InvalidArgumentException('retention must be a number'))
+			);
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('Failed to update the settings: appconfig row locked'), $this->anything());
+
+		$untyped = $this->controller->update();
+		$typed = $this->controller->update();
+
+		$this->assertSame([500, ['error' => 'Internal server error']], [$untyped->getStatus(), $untyped->getData()]);
+		$this->assertSame(
+			[400, ['message' => 'retention must be a number', 'error' => 'invalid-argument']],
+			[$typed->getStatus(), $typed->getData()]
+		);
 	}
 
 	/**
@@ -1090,7 +1115,7 @@ class SettingsControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 		$data = $response->getData();
-		$this->assertSame('Load error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
 	}
 
 	/**
@@ -1107,6 +1132,6 @@ class SettingsControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 		$data = $response->getData();
-		$this->assertSame('Rebase error', $data['error']);
+		$this->assertSame('Internal server error', $data['error']);
 	}
 }

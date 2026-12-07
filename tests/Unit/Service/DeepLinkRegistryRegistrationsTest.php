@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md
+ * @spec openspec/specs/deep-link-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -93,6 +93,22 @@ class DeepLinkRegistryRegistrationsTest extends TestCase {
 		$registry->registrations();
 		self::assertSame(1, $dispatched);
 	}//end testAnEmptyRegistryAsksTheAppsOnce()
+
+	/**
+	 * A new registry asks nobody until it is read, and hasRegistrations() is such a read.
+	 *
+	 * @return void
+	 */
+	public function testTheAppsAreAskedOnTheFirstReadOnly(): void {
+		$dispatched = 0;
+		$registry = $this->registry(dispatched: $dispatched);
+		self::assertSame(0, $dispatched);
+
+		self::assertTrue($registry->hasRegistrations());
+		self::assertTrue($registry->hasRegistrations());
+		self::assertSame(['zaken::zaak'], self::claims(registrations: $registry->registrations()));
+		self::assertSame(1, $dispatched);
+	}//end testTheAppsAreAskedOnTheFirstReadOnly()
 
 	/**
 	 * A registry that holds registrations lists them without asking the apps.

@@ -2,6 +2,8 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
+import { hasLoadedPanels } from './dashboardLoaded.js'
+import { joinDashboardSchemas } from './dashboardSchemaJoin.js'
 import { useRegisterStore } from './register.js'
 import { useSchemaStore } from './schema.js'
 
@@ -34,6 +36,9 @@ function each(keys, value) {
 function initialState() {
 	return {
 		registers: [],
+		// The System Totals and Orphaned Items entries of a totals-only read
+		// (preloadRegisters), when the full register list was not loaded.
+		totals: [],
 		loading: false,
 		error: null,
 		isInitialized: false,
@@ -56,6 +61,107 @@ function scopeParams() {
 		registerId: useRegisterStore().registerItem?.id,
 		schemaId: useSchemaStore().schemaItem?.id,
 	}
+}
+
+/**
+ * The register list request in flight, shared by preload() and
+ * preloadRegisters() so a page that calls both sends it once.
+ *
+ * @type {Promise<Array>|null}
+ */
+let registersInFlight = null
+
+/**
+ * The preload() in flight, so a second caller waits for it instead of
+ * returning early or sending everything again.
+ *
+ * @type {Promise<Array>|null}
+ */
+let preloadInFlight = null
+
+/**
+ * The totals-only dashboard read in flight (preloadRegisters).
+ *
+ * @type {Promise<Array>|null}
+ */
+let totalsInFlight = null
+
+/**
+ * Load the System Totals and Orphaned Items entries only, or join the read in flight.
+ *
+ * GET /api/dashboard?_totals=1 builds no register entry: a view that shows the
+ * totals is spared every register's schemas and statistics (megabytes on an
+ * install with hundreds of schemas).
+ *
+ * @param {object} store The dashboard store.
+ * @return {Promise<Array>} The two entries.
+ * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+ */
+function loadTotalsOnce(store) {
+	if (totalsInFlight === null) {
+		totalsInFlight = readTotals(store).finally(() => {
+			totalsInFlight = null
+		})
+	}
+	return totalsInFlight
+}
+
+/**
+ * Read the System Totals and Orphaned Items entries for the current register
+ * and schema scope (GET /api/dashboard?_totals=1) into the store.
+ *
+ * @param {object} store The dashboard store.
+ * @return {Promise<Array>} The two entries.
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+async function readTotals(store) {
+	const scope = registerListScope()
+	store.loading = true
+	store.error = null
+	try {
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/dashboard'),
+			{ params: { ...scope(), _totals: 1 } },
+		)
+		store.totals = response.data.registers || []
+		return store.totals
+	} catch (error) {
+		logFailure('Error fetching dashboard totals:', error)
+		store.error = error.message || 'Failed to fetch dashboard totals'
+		return store.totals
+	} finally {
+		store.loading = false
+	}
+}
+
+/**
+ * The entry titled `title`: from the full register list when it is loaded,
+ * else from a totals-only read.
+ *
+ * @param {object} state The store state.
+ * @param {string} title `System Totals` or `Orphaned Items`.
+ * @return {object|undefined} The entry.
+ * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+ */
+function totalsEntry(state, title) {
+	return state.registers.find((register) => register.title === title)
+		?? state.totals.find((register) => register.title === title)
+}
+
+/**
+ * Fetch the register list, or join the fetch already in flight.
+ *
+ * @param {object} store The dashboard store.
+ * @return {Promise<Array>}
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function loadRegistersOnce(store) {
+	if (registersInFlight === null) {
+		registersInFlight = store.fetchRegisters().finally(() => {
+			registersInFlight = null
+		})
+	}
+	return registersInFlight
 }
 
 /**
@@ -88,15 +194,116 @@ async function fetchPanel(store, panel) {
 async function getPanel(panel) {
 	try {
 		const response = await axios.get(
-			generateUrl(`/apps/openregister/api/dashboard/${panel.path}`),
+			generateUrl(`/apps/openregister/api/v1/dashboard/${panel.path}`),
 			{ params: panel.params() },
 		)
 		return response.data
 	} catch (error) {
-		console.error(panel.log, error)
+		logFailure(panel.log, error)
 		throw error
 	}
 }
+
+/**
+ * Log a failed dashboard read, as the dashboard reads have always logged it.
+ *
+ * @param {string} message What failed.
+ * @param {Error} error Why.
+ * @return {void}
+ * @spec exclude Logging helper of the dashboard API passthroughs.
+ */
+function logFailure(message, error) {
+	console.error(message, error)
+}
+
+/**
+ * What each panel's failure is logged as, as its own read logs it.
+ *
+ * @type {Object<string, string>}
+ */
+const PANEL_LOGS = {
+	auditTrailActions: 'Error fetching audit trail action chart:',
+	objectsByRegister: 'Error fetching objects by register chart:',
+	objectsBySchema: 'Error fetching objects by schema chart:',
+	objectsBySize: 'Error fetching objects by size chart:',
+	auditTrailStats: 'Error fetching audit trail statistics:',
+	actionDistribution: 'Error fetching action distribution:',
+	mostActiveObjects: 'Error fetching most active objects:',
+}
+
+/**
+ * Every chart and statistics panel, with the store group it is kept in.
+ *
+ * @type {Array<{group: string, key: string}>}
+ */
+const PANELS = [
+	...CHARTS.map((key) => ({ group: 'chart', key })),
+	...STATISTICS.map((key) => ({ group: 'statistics', key })),
+]
+
+/**
+ * Keep the panels one GET /api/dashboard/panels answered. A panel that did
+ * not answer 200 is logged like its own read; the others are kept.
+ *
+ * @param {object} store The dashboard store.
+ * @param {object} answers `{panel: {status, data}}`.
+ * @param {Array<{group: string, key: string}>} panels The panels asked for (default: every panel).
+ * @return {Error|null} The first panel failure, or null.
+ * @spec openspec/specs/built-in-dashboards/spec.md
+ */
+function keepPanels(store, answers, panels = PANELS) {
+	let failure = null
+	panels.forEach((panel) => {
+		const answer = answers?.[panel.key]
+		if (answer?.status === 200) {
+			store[`${panel.group}Data`][panel.key] = answer.data
+			return
+		}
+		const error = new Error(answer?.data?.error || `The dashboard did not answer panel ${panel.key}`)
+		logFailure(PANEL_LOGS[panel.key], error)
+		failure = failure || error
+	})
+	return failure
+}
+
+/**
+ * Load every chart and statistics panel into the store with one request
+ * (GET /api/dashboard/panels), each panel answered as its own endpoint would.
+ *
+ * The seven per-panel reads each paid Nextcloud's whole per-request cost and
+ * queued behind each other on a full page load. A failed panel is logged like
+ * its own read and the others are kept; the first failure is rethrown, as the
+ * parallel per-panel reads did.
+ *
+ * @param {object} store The dashboard store.
+ * @param {object} params The panel parameters: from, till, registerId, schemaId, hours, limit.
+ * @param {Array<{group: string, key: string}>} panels The panels to load (default: every panel; fewer go out as `panels=`).
+ * @return {Promise<void>}
+ * @spec openspec/specs/built-in-dashboards/spec.md
+ */
+async function fetchPanelsAtOnce(store, params, panels = PANELS) {
+	panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
+	const failure = await axios.get(
+		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
+		{ params: panels === PANELS ? params : { ...params, panels: panels.map((panel) => panel.key).join(',') } },
+	).then(
+		(response) => keepPanels(store, response.data, panels),
+		(error) => {
+			logFailure('Error fetching dashboard panels:', error)
+			return error
+		},
+	).finally(() => {
+		panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
+	})
+	if (failure) throw failure
+}
+
+/**
+ * The four chart panels.
+ *
+ * @type {Array<{group: string, key: string}>}
+ */
+const CHART_PANELS = PANELS.filter((panel) => panel.group === 'chart')
 
 /**
  * The register list filter of the dashboard: the active register and schema,
@@ -119,17 +326,67 @@ function registerListScope() {
 }
 
 /**
- * Load the dashboard register list into the store.
+ * The schema list to join the dashboard entries with: the schema store's list when it
+ * holds one, otherwise its list read (shared with a read already in flight); null when
+ * that read fails.
+ *
+ * @return {Promise<Array<object>|null>} The schema list items.
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+ */
+async function schemaListForJoin() {
+	try {
+		const schemaStore = useSchemaStore()
+		if (Array.isArray(schemaStore.schemaList) && schemaStore.schemaList.length > 0) {
+			return schemaStore.schemaList
+		}
+		const result = await schemaStore.refreshSchemaList()
+		return Array.isArray(result?.data) ? result.data : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The dashboard entries with schema ids and statistics only, joined with the schema
+ * list; null when either read fails or a schema is not in the list.
+ *
+ * @param {object} params The register and schema filter.
+ * @return {Promise<Array<object>|null>} The entries as the full read sends them, or null.
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+ */
+async function joinedRegisters(params) {
+	const [response, schemas] = await Promise.all([
+		axios.get(
+			generateUrl('/apps/openregister/api/v1/dashboard'),
+			{ params: { ...params, _schemas: 'stats' } },
+		).catch(() => null),
+		schemaListForJoin(),
+	])
+	if (response === null || schemas === null) {
+		return null
+	}
+	return joinDashboardSchemas(response.data?.registers, schemas)
+}
+
+/**
+ * Load the dashboard register list into the store: schema ids and statistics joined
+ * with the schema list, or the full answer when the join cannot place every schema.
  *
  * @param {object} store The dashboard store.
  * @param {function(): object} params The register and schema filter, read on call.
  * @return {Promise<Array<object>>} The registers.
- * @spec exclude API passthrough to GET /api/dashboard (register list)
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 async function loadRegisters(store, params) {
+	const scope = params()
+	const joined = await joinedRegisters(scope)
+	if (joined !== null) {
+		store.registers = joined
+		return store.registers
+	}
 	const response = await axios.get(
-		generateUrl('/apps/openregister/api/dashboard'),
-		{ params: params() },
+		generateUrl('/apps/openregister/api/v1/dashboard'),
+		{ params: scope },
 	)
 	store.registers = response.data.registers
 	return store.registers
@@ -142,10 +399,8 @@ export const useDashboardStore = defineStore('dashboard', {
 		getRegisters: (state) => state.registers,
 		isLoading: (state) => state.loading,
 		getError: (state) => state.error,
-		getSystemTotals: (state) =>
-			state.registers.find((register) => register.title === 'System Totals'),
-		getOrphanedItems: (state) =>
-			state.registers.find((register) => register.title === 'Orphaned Items'),
+		getSystemTotals: (state) => totalsEntry(state, 'System Totals'),
+		getOrphanedItems: (state) => totalsEntry(state, 'Orphaned Items'),
 		getDateRange: (state) => state.dateRange,
 		getChartData: (state) => state.chartData,
 		isChartLoading: (state) => state.chartLoading,
@@ -185,12 +440,13 @@ export const useDashboardStore = defineStore('dashboard', {
 					() => schemaStore.schemaItem?.id,
 				],
 				async () => {
-					// Fetch registers to update sidebar tables
-					await this.fetchRegisters()
-					// Fetch all chart data to update dashboard charts
-					await this.fetchAllChartData()
-					// Fetch all statistics to update audit trail sidebar
-					await this.fetchAllStatistics()
+					// Registers (sidebar tables), charts and statistics only read
+					// the active register/schema ids, not each other: load them
+					// side by side instead of one wave after another.
+					await Promise.all([
+						this.fetchRegisters(),
+						this.fetchAllPanels(),
+					])
 				},
 			)
 		},
@@ -264,12 +520,27 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
-		 * Fetch all chart data in parallel
+		 * Fetch the four charts: in one request (GET /api/dashboard/panels with
+		 * `panels=` the chart keys) when none of them is loading, else the
+		 * per-chart reads, which leave a chart already in flight to its own read.
+		 *
+		 * Each chart read paid Nextcloud's whole per-request cost, and on the
+		 * register and schema details they shared the page's cores with every
+		 * other read. A failed chart is logged like its own read and the others
+		 * are kept; the first failure is rethrown, as the per-chart reads did.
 		 *
 		 * @return {Promise<void>}
-		 * @spec exclude parallel fan-out wrapper over chart-fetch passthroughs
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
 		async fetchAllChartData() {
+			if (!CHART_PANELS.some((panel) => this.chartLoading[panel.key])) {
+				await fetchPanelsAtOnce(this, {
+					from: this.dateRange.from,
+					till: this.dateRange.till,
+					...scopeParams(),
+				}, CHART_PANELS)
+				return
+			}
 			await Promise.all([
 				this.fetchAuditTrailActionChart(),
 				this.fetchObjectsByRegisterChart(),
@@ -347,19 +618,90 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
-		 * Preload dashboard data
+		 * Fetch every chart and statistics panel: in one request when none of
+		 * them is loading, else the per-panel reads (which leave a panel that is
+		 * already in flight to its own read).
+		 *
+		 * @param {number|null} hours - Number of hours to look back (default: 24)
+		 * @param {number|null} limit - Number of results for most active objects (default: 10)
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 */
+		async fetchAllPanels(hours = 24, limit = 10) {
+			const busy = PANELS.some((panel) => this[`${panel.group}Loading`][panel.key])
+			if (busy) {
+				await Promise.all([
+					this.fetchAllChartData(),
+					this.fetchAllStatistics(hours, limit),
+				])
+				return
+			}
+			await fetchPanelsAtOnce(this, {
+				from: this.dateRange.from,
+				till: this.dateRange.till,
+				...scopeParams(),
+				hours,
+				limit,
+			})
+		},
+
+		/**
+		 * Preload dashboard data: registers, charts and statistics, side by side
+		 * (none of them reads another's answer).
 		 *
 		 * @return {Promise<Array>}
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
 		 */
 		async preload() {
-			if (!this.isInitialized && !this.loading) {
-				await this.fetchRegisters()
-				await this.fetchAllChartData()
-				await this.fetchAllStatistics()
+			if (!this.isInitialized && preloadInFlight === null) {
+				preloadInFlight = Promise.all([
+					loadRegistersOnce(this),
+					this.fetchAllPanels(),
+				]).finally(() => {
+					preloadInFlight = null
+				})
+				await preloadInFlight
 				this.isInitialized = true
+			} else if (preloadInFlight !== null) {
+				await preloadInFlight
 			}
 			return this.registers
+		},
+
+		/**
+		 * Load the totals once, for views that show only the System Totals and
+		 * Orphaned Items (the Registers sidebar): a totals-only read, without
+		 * every register's entry, the charts and statistics `preload()` adds.
+		 * Nothing is read when the full register list is already loaded, or
+		 * while it is loading (preload() in flight).
+		 *
+		 * @return {Promise<Array>} The entries the totals getters read.
+		 * @spec openspec/specs/frontend-store-client-state/spec.md
+		 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+		 */
+		async preloadRegisters() {
+			if (this.isInitialized || this.registers.length > 0) {
+				return this.registers
+			}
+			if (preloadInFlight !== null || registersInFlight !== null) {
+				await (preloadInFlight ?? registersInFlight)
+				return this.registers
+			}
+			if (this.totals.length === 0) {
+				await loadTotalsOnce(this)
+			}
+			return this.totals
+		},
+
+		/**
+		 * Read the totals-only entries again for the current register and
+		 * schema scope (a view that shows only the totals changed its scope).
+		 *
+		 * @return {Promise<Array>} The entries the totals getters read.
+		 * @spec openspec/specs/frontend-store-client-state/spec.md
+		 */
+		async fetchTotals() {
+			return readTotals(this)
 		},
 
 		/**
@@ -394,7 +736,7 @@ export const useDashboardStore = defineStore('dashboard', {
 			try {
 				await axios.post(
 					generateUrl(
-						`/apps/openregister/api/dashboard/calculate/${registerId}`,
+						`/apps/openregister/api/v1/dashboard/calculate/${registerId}`,
 					),
 				)
 				// Refresh the registers after calculation
@@ -430,16 +772,29 @@ export function setupDashboardStoreWatchers() {
 	const registerStore = useRegisterStore()
 	const schemaStore = useSchemaStore()
 
-	// Watch for changes in the active register or schema and refresh dashboard data
+	// Watch for changes in the active register or schema and refresh the
+	// dashboard data a view has loaded. Only what is loaded: this watcher runs
+	// on every OpenRegister page, and a page that shows no dashboard data (an
+	// object, a register or schema list) read the dashboard and its panels on
+	// each register or schema it selected, while a view that loads its own
+	// data on mount (register or schema details) read it a second time.
 	watch(
 		[() => registerStore.registerItem?.id, () => schemaStore.schemaItem?.id],
 		() => {
-			// Fetch registers to update sidebar tables, using current store state
-			dashboardStore.fetchRegisters()
-			// Fetch all chart data to update dashboard charts
-			dashboardStore.fetchAllChartData()
-			// Fetch all statistics to update audit trail sidebar
-			dashboardStore.fetchAllStatistics()
+			// The register list (sidebar tables), using current store state;
+			// a view that loaded only the totals (Registers sidebar) reads
+			// the scoped totals again, without the full list
+			if (dashboardStore.registers.length > 0) {
+				dashboardStore.fetchRegisters()
+			} else if (dashboardStore.totals.length > 0) {
+				dashboardStore.fetchTotals()
+			}
+			// Every chart (dashboard charts) and statistics panel (audit
+			// trail sidebar), in one request
+			if (hasLoadedPanels(dashboardStore)) {
+				dashboardStore.fetchAllPanels()
+			}
 		},
 	)
 }
+

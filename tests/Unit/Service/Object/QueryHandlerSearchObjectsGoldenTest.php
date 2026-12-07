@@ -19,11 +19,11 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
 use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\GetObject;
-use OCA\OpenRegister\Service\Object\ObjectSelection;
+use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\RenderObject;
-use OCA\OpenRegister\Service\Object\SearchOptions;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
 use OCP\AppFramework\IAppContainer;
@@ -52,21 +52,23 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  * @uses \OCA\OpenRegister\Service\Object\SearchRenderNeed
  * @uses \OCA\OpenRegister\Service\Object\SearchReferenceKey
  * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSelection
+ * @uses   \OCA\OpenRegister\Contract\ObjectSelection
  * @uses   \OCA\OpenRegister\Service\Object\QueryHandlers
  * @uses   \OCA\OpenRegister\Service\Object\QueryPlatform
  * @uses   \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses   \OCA\OpenRegister\Service\Object\SearchOptions
+ * @uses   \OCA\OpenRegister\Contract\SearchOptions
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
  * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
  * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Service\Object\SearchOptions
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  */
 class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 
@@ -134,7 +136,7 @@ class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -226,8 +228,11 @@ class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 					throw new Exception('no schema ' . (string) $id);
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('hasPropertyAuthorization')->willReturn($this->setup['schemas'][(string) $id]);
+				$schema = new Schema();
+				if ($this->setup['schemas'][(string) $id] === true) {
+					$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['g1']]]]);
+				}
+
 				return $schema;
 			}
 		);

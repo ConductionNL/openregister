@@ -12,12 +12,12 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/computed-fields/spec.md#requirement-a-materialised-calculations-declared-name-must-also-be-a-declared-schema-property
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-materialised-calculations-declared-name-must-also-be-a-declared-schema-property
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  * Without the property the value would evaluate and then be dropped at save time.
  *
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationWalk
+ * @uses \OCA\OpenRegister\Service\Calculation\DependencyCycleFinder
  */
 class MaterialisedOutputPropertyTest extends TestCase {
 

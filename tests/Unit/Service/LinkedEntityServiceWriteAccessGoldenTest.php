@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -141,6 +141,22 @@ class LinkedEntityServiceWriteAccessGoldenTest extends TestCase {
 		$this->assertSame(['n-1', 'n-2'], $this->service->addLink('o-1', new EntityLink('notes', 'n-2')));
 		$this->assertSame(['n-1', 'n-2'], $object->getNotes());
 	}//end testAddLinkAllowedWritesAfterTheCheck()
+
+	/**
+	 * The schema is read for the permission check only, without the organisation filter: a member of another
+	 * organisation than the schema's (a Zuiddrecht employee linking a mail to a dossiq case) is still checked, not refused.
+	 *
+	 * @return void
+	 */
+	public function testAddLinkReadsTheSchemaAcrossOrganisations(): void {
+		$object = $this->object(notes: []);
+		$this->schemaMapper->expects($this->once())->method('find')
+			->with($object->getSchema(), [], false, false)
+			->willReturn($this->schema);
+		$this->expectUpdateCheck(object: $object, allow: true);
+
+		$this->assertSame(['n-1'], $this->service->addLink('o-1', new EntityLink('notes', 'n-1')));
+	}//end testAddLinkReadsTheSchemaAcrossOrganisations()
 
 	public function testAddLinkRefusedNeverWrites(): void {
 		$object = $this->object(notes: ['n-1']);

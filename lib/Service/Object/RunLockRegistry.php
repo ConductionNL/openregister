@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RunObjectLock;
 use OCA\OpenRegister\Db\RunObjectLockMapperInterface;
@@ -81,7 +82,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function record(ObjectEntity $object, LockRunStep $step): void {
 		$runUuid = trim((string)$step->runUuid);
@@ -90,7 +91,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 		}
 
 		try {
-			$this->registry->record(lock: $this->lockRowFor(object: $object, step: new LockRunStep($runUuid, $step->nodeId)));
+			$this->registry->record(lock: $this->lockRowFor(object: $object, step: new LockRunStep(runUuid: $runUuid, nodeId: $step->nodeId)));
 		} catch (Throwable $e) {
 			$this->recording->logger->warning(
 				message: '[RunLockRegistry] Could not record a run lock; the lock itself stands',
@@ -107,7 +108,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return RunObjectLock The row
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function lockRowFor(ObjectEntity $object, LockRunStep $step): RunObjectLock {
 		$payload = ($object->getLocked() ?? []);
@@ -136,7 +137,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function forget(string $runUuid, string $objectUuid): void {
 		try {
@@ -167,7 +168,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return int How many locks were released.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function releaseRunLocks(string $runUuid): int {
 		if (trim($runUuid) === '') {
@@ -199,7 +200,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return int How many locks were released.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function sweepOrphaned(DateTime $now, int $limit = 100): int {
 		$released = 0;
@@ -268,10 +269,11 @@ class RunLockRegistry implements RunLockReleaseInterface {
 				entity: $objectBefore,
 				register: $context['register'],
 				schema: $context['schema'],
+				runUuid: null,
 				break: true
 			);
 
-			$this->recording->auditTrail->createAuditTrail(old: $objectBefore, new: $objectAfter, action: 'unlock');
+			$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $objectBefore, new: $objectAfter, action: 'unlock'));
 
 			$this->recording->logger->info(
 				message: '[RunLockRegistry] Released a run lock',

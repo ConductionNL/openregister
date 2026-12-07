@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\FileReadScopeRules;
 use OCA\OpenRegister\Files\Service\File\FileReadScopeTree;
+use OCA\OpenRegister\Files\Service\File\FileScopeReader;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Controller\DuplicateController;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
@@ -71,6 +72,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
+ * @uses   \OCA\OpenRegister\Files\Service\File\FileScopeReader
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroups
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
@@ -79,9 +81,19 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
  * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
+ * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
  * @uses   \OCA\OpenRegister\Db\TextSignature
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  */
 final class NearDuplicateEndpointTest extends TestCase {
 
@@ -174,8 +186,10 @@ final class NearDuplicateEndpointTest extends TestCase {
 		);
 
 		$scope = new NearDuplicateScope(
-			$files,
-			new FileReadScope(new FileReadScopeTree($rootFolder, $userSession), new FileReadScopeRules(), new NullLogger())
+			new FileScopeReader(
+				$files,
+				new FileReadScope(new FileReadScopeTree($rootFolder, $userSession), new FileReadScopeRules(), new NullLogger())
+			)
 		);
 
 		$mapper = $this->createMock(TextSignatureMapper::class);
@@ -330,4 +344,21 @@ final class NearDuplicateEndpointTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $guest->getStatus());
 		$this->assertSame([], $this->asked);
 	}//end testAFolderScopeTakesItsFilesAndAGuestIsRefused()
+
+	/**
+	 * A scope that is not a list is refused; blank and non-scalar entries of a list are skipped.
+	 *
+	 * @return void
+	 */
+	public function testAScopeThatIsNotAListIsRefusedAndBlankEntriesAreSkipped(): void {
+		$this->readable = [10];
+		$response = $this->controller(params: ['fileIds' => 10])->nearDuplicates();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'fileIds must be a list'], $response->getData());
+		$this->assertSame([], $this->asked);
+
+		$response = $this->controller(params: ['fileIds' => ['10', '', ' ', ['11'], null]])->nearDuplicates();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([[10]], $this->asked);
+	}//end testAScopeThatIsNotAListIsRefusedAndBlankEntriesAreSkipped()
 }//end class

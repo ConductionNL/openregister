@@ -16,14 +16,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ContactSearchControllerServices;
 use OCA\OpenRegister\Search\Service\Integration\ContactSearch;
 use OCP\AppFramework\Controller;
@@ -36,7 +36,7 @@ use OCP\IRequest;
 /**
  * Name search for the contacts leaf.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 class ContactSearchController extends Controller {
 
@@ -50,7 +50,7 @@ class ContactSearchController extends Controller {
 		IRequest $request,
 		private readonly ContactSearchControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -64,7 +64,7 @@ class ContactSearchController extends Controller {
 	 * @no-admin-idor-exempt No caller-supplied id reaches a lookup: the query is free text, and
 	 *     the contacts manager searches only the signed-in user's own address books.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

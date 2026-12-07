@@ -69,6 +69,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetStoreBehaviourTest extends TestCase {
 	/**
@@ -130,13 +131,26 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The serialised row.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('jsonSerialize')->willReturn($data);
+	private function entity(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serialized What the store reads back.
+			 */
+			public function __construct(private readonly array $serialized) {
+				parent::__construct();
+			}
 
-		return $entity;
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serialized;
+			}
+		};
 	}
 
 	public function testWithoutAnObjectServiceEveryCallAnswersSafely(): void {
@@ -346,8 +360,8 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testOwnerOfReadsTheStoredOwnerOrNull(): void {
-		$owned = $this->createMock(ObjectEntity::class);
-		$owned->method('getOwner')->willReturn('esra');
+		$owned = new ObjectEntity();
+		$owned->setOwner('esra');
 		$this->objects->method('find')->willReturnCallback(static fn (string|int $id): ?ObjectEntity => match ($id) {
 			'owned' => $owned,
 			'gone' => null,
@@ -379,6 +393,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$schema->setProperties([
 			'title'    => ['type' => 'string'],
 			'note'     => ['type' => ['string', 'null']],
+			'name'     => ['type' => 'string', 'translatable' => true],
 			'count'    => ['type' => 'integer'],
 			'mixed'    => ['type' => ['string', 'integer']],
 			'onlyNull' => ['type' => ['null']],
@@ -413,7 +428,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('find')->willReturnCallback(fn (string|int $id): ?ObjectEntity => match ($id) {
 			'gone' => throw new DoesNotExistException('gone'),
 			'null' => null,
-			default => $this->createMock(ObjectEntity::class),
+			default => new ObjectEntity(),
 		});
 		$this->objects->expects($this->once())->method('deleteObject')->willReturn(false);
 		$store = $this->store();
@@ -426,7 +441,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	public function testAFailedReadOrDeleteIsLogged(): void {
 		$this->objects->method('find')->willReturnCallback(fn (string|int $id): ?ObjectEntity => match ($id) {
 			'unreadable' => throw new RuntimeException('db down'),
-			default => $this->createMock(ObjectEntity::class),
+			default => new ObjectEntity(),
 		});
 		$this->objects->method('deleteObject')->willThrowException(new RuntimeException('relation'));
 		$logged = [];
@@ -522,10 +537,10 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testAHeldRowStaysAndAnotherIsDeletedThroughTheRetentionPath(): void {
-		$held = $this->createMock(ObjectEntity::class);
-		$held->method('hasActiveLegalHold')->willReturn(true);
-		$free = $this->createMock(ObjectEntity::class);
-		$free->method('hasActiveLegalHold')->willReturn(false);
+		$held = new ObjectEntity();
+		$held->setRetention(['legalHold' => ['active' => true]]);
+		$free = new ObjectEntity();
+		$free->setRetention(['legalHold' => ['active' => false]]);
 		$this->objects->method('find')->willReturnCallback(static fn (string|int $id): ObjectEntity => ($id === 'held' ? $held : $free));
 		$this->objects->expects($this->once())->method('deleteObject')->with(
 			$this->callback(static fn (ObjectDeletion $deletion): bool => $deletion->uuid === 'free' && $deletion->target->register === 'r' && $deletion->target->schema === 's'),
@@ -549,6 +564,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	public function testAFailedLookupIsAnErrorOrNullNeverAnAbsentRow(): void {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('setRegister')->willThrowException(new RuntimeException('no such register'));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willThrowException(new RuntimeException('db down'));
 		$objects->expects($this->never())->method('saveObject');
 		$store = $this->store(services: [ObjectOperationsInterface::class => $objects]);

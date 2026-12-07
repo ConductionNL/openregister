@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IDBConnection;
  *
  * @psalm-suppress PossiblyUnusedMethod
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntryMapper extends QBMapper {
 	use NotificationQueryTrait;
@@ -79,7 +79,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return TimelineEntry|null The row, or null when there is none.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findByUuid(string $uuid): ?TimelineEntry {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['uuid' => $uuid]));
@@ -97,7 +97,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return TimelineEntry|null The row, or null when the comment has none.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findByComment(int $commentId): ?TimelineEntry {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['comment_id' => $commentId]));
@@ -118,24 +118,35 @@ class TimelineEntryMapper extends QBMapper {
 	 * @param string|null $visibility Keep only entries carrying this flag; null returns every entry.
 	 * @param integer     $limit      Page size.
 	 * @param integer     $offset     Page offset.
+	 * @param boolean     $includeWithdrawn Also the withdrawn entries; the working timeline leaves them out.
+	 * @param array<int, string> $readerGroups The reader's groups: an entry that names groups is kept only for a member; none keeps none of them.
 	 *
 	 * @return array<int, TimelineEntry> The rows.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The working timeline is the default; the record read is opt-in.
 	 */
 	public function findForObject(
 		string $objectUuid,
 		?string $visibility = null,
 		int $limit = 50,
 		int $offset = 0,
+		bool $includeWithdrawn = false,
+		array $readerGroups = [],
 	): array {
 		$qb = $this->selectWhereEquals(columns: ['object_uuid' => $objectUuid]);
+		$this->whereAudienceAllows(qb: $qb, readerGroups: $readerGroups);
 		$qb->orderBy('pinned', 'DESC')
 			->addOrderBy('created', 'DESC')
 			->setMaxResults($limit)
 			->setFirstResult($offset);
 
 		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => $visibility]);
+		if ($includeWithdrawn === false) {
+			$this->whereNotWithdrawn(qb: $qb);
+		}
 
 		return $this->findEntities(query: $qb);
 	}//end findForObject()
@@ -150,13 +161,14 @@ class TimelineEntryMapper extends QBMapper {
 	 * The scope's object list has three states, see {@see TimelineEntryScope}:
 	 * null does not narrow, an EMPTY list returns nothing.
 	 *
-	 * @param TimelineSearch $search The term, the scope and the visibility the caller is entitled to.
+	 * @param TimelineSearch     $search       The term, the scope and the visibility the caller is entitled to.
+	 * @param array<int, string> $readerGroups The reader's groups, see findForObject().
 	 *
 	 * @return array<int, TimelineEntry> The matching rows, newest first.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
-	public function searchEntries(TimelineSearch $search): array {
+	public function searchEntries(TimelineSearch $search, array $readerGroups = []): array {
 		if ($search->scope->narrowsToNothing() === true) {
 			return [];
 		}
@@ -170,6 +182,8 @@ class TimelineEntryMapper extends QBMapper {
 
 		$this->whereObjectIn(qb: $qb, objectUuids: $search->scope->objectUuids);
 		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => $search->visibility]);
+		$this->whereNotWithdrawn(qb: $qb);
+		$this->whereAudienceAllows(qb: $qb, readerGroups: $readerGroups);
 
 		return $this->findOfKind(qb: $qb, kind: $search->scope->kind);
 	}//end searchEntries()
@@ -180,13 +194,14 @@ class TimelineEntryMapper extends QBMapper {
 	 * A callback nobody made is a property of the request, not of the case
 	 * (D-3), so the list that answers "what is still open" spans cases.
 	 *
-	 * @param TimelineEntryScope $scope The objects (null does not narrow, [] narrows to nothing), kind and page size.
+	 * @param TimelineEntryScope $scope        The objects (null does not narrow, [] narrows to nothing), kind and page size.
+	 * @param array<int, string> $readerGroups The reader's groups, see findForObject().
 	 *
 	 * @return array<int, TimelineEntry> The open rows, oldest first.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function findOpenFollowUps(TimelineEntryScope $scope): array {
+	public function findOpenFollowUps(TimelineEntryScope $scope, array $readerGroups = []): array {
 		if ($scope->narrowsToNothing() === true) {
 			return [];
 		}
@@ -196,9 +211,53 @@ class TimelineEntryMapper extends QBMapper {
 			->setMaxResults($scope->limit);
 
 		$this->whereObjectIn(qb: $qb, objectUuids: $scope->objectUuids);
+		$this->whereNotWithdrawn(qb: $qb);
+		$this->whereAudienceAllows(qb: $qb, readerGroups: $readerGroups);
 
 		return $this->findOfKind(qb: $qb, kind: $scope->kind);
 	}//end findOpenFollowUps()
+
+	/**
+	 * Keep an entry that names groups only for a reader in one of them.
+	 *
+	 * Part of the STATEMENT, as the visibility predicate is (D-1), so a page
+	 * and its count never include an entry the reader may not read. An entry
+	 * stores its groups as `,a,b,`; a reader's group matches `%,group,%`.
+	 *
+	 * @param IQueryBuilder      $qb           The query.
+	 * @param array<int, string> $readerGroups The reader's group ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function whereAudienceAllows(IQueryBuilder $qb, array $readerGroups): void {
+		$allowed = [
+			$qb->expr()->isNull('audience_groups'),
+			$qb->expr()->eq('audience_groups', $qb->createNamedParameter('')),
+		];
+		foreach ($readerGroups as $group) {
+			$allowed[] = $qb->expr()->like(
+				'audience_groups',
+				$qb->createNamedParameter('%,'.$this->db->escapeLikeParameter((string)$group).',%')
+			);
+		}
+
+		$qb->andWhere($qb->expr()->orX(...$allowed));
+	}//end whereAudienceAllows()
+
+	/**
+	 * Leave withdrawn entries out: they are in the record, not in the working views.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function whereNotWithdrawn(IQueryBuilder $qb): void {
+		$qb->andWhere($qb->expr()->isNull('withdrawn_at'));
+	}//end whereNotWithdrawn()
 
 	/**
 	 * Run the query, narrowed to one kind when one is given.
@@ -221,7 +280,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return integer The number of rows removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function deleteForObject(string $objectUuid): int {
 		return (int)$this->deleteWhereEquals(columns: ['object_uuid' => $objectUuid])->executeStatement();
@@ -234,7 +293,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return integer The number of rows removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function deleteForComment(int $commentId): int {
 		return (int)$this->deleteWhereEquals(columns: ['comment_id' => $commentId])->executeStatement();

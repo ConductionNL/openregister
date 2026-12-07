@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -108,4 +108,24 @@ class FormDefinitionResolverTest extends TestCase {
 
 		$this->assertCount(1, array_unique(array_map('serialize', $messages)));
 	}//end testEverythingElseIsTheSame404()
+
+	/**
+	 * `access: anonymous` opens a form to visitors; any other `access` closes it, whatever the audience says.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
+	 */
+	public function testAccessDecidesTheAudience(): void {
+		$destination = ['register' => 'meldingen', 'schema' => 'melding'];
+
+		$open = $this->resolver(body: ['status' => 'published', 'access' => 'anonymous', 'audience' => 'authenticated', 'destination' => $destination]);
+		$this->assertSame('public', $open->resolve(formId: 'form-1')['audience']);
+
+		$closed = $this->resolver(body: ['status' => 'published', 'access' => 'authenticated', 'audience' => 'public', 'destination' => $destination]);
+		$this->assertSame('authenticated', $closed->resolve(formId: 'form-1')['audience']);
+
+		$empty = $this->resolver(body: ['status' => 'published', 'access' => '', 'destination' => $destination]);
+		$this->assertSame('authenticated', $empty->resolve(formId: 'form-1')['audience']);
+	}//end testAccessDecidesTheAudience()
 }//end class

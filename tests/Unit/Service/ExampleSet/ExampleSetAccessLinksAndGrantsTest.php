@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapper;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
@@ -48,6 +49,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
+use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
 use OCP\Files\Folder;
 use OCP\IGroupManager;
@@ -173,25 +175,25 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->caseWith(links: [$this->sanneLink()]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$this->assertSame(expected: [], actual: $this->links, message: 'the check mints nothing');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->links, 'the check mints nothing');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertCount(expectedCount: 1, haystack: $this->links);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertCount(1, $this->links);
 		$link = array_values($this->links)[0];
-		$this->assertSame(expected: 'esra.demir', actual: $link->getCreatedBy());
-		$this->assertSame(expected: 'Sanne de Vries', actual: $link->getLabel());
-		$this->assertSame(expected: 'read', actual: $link->getCapabilities());
-		$this->assertSame(expected: $this->daysAhead(days: 3650).' 23:59', actual: $this->local(moment: $link->getExpiresAt()));
-		$this->assertSame(expected: $this->caseId(), actual: $link->getSubjectId());
-		$this->assertSame(expected: ['esra.demir'], actual: $this->guardSaw, message: 'the mint guard decided for Esra');
-		$this->assertNull(actual: $this->activeUser, message: 'nobody is left signed in');
+		$this->assertSame('esra.demir', $link->getCreatedBy());
+		$this->assertSame('Sanne de Vries', $link->getLabel());
+		$this->assertSame('read', $link->getCapabilities());
+		$this->assertSame($this->daysAhead(days: 3650).' 23:59', $this->local(moment: $link->getExpiresAt()));
+		$this->assertSame($this->caseId(), $link->getSubjectId());
+		$this->assertSame(['esra.demir'], $this->guardSaw, 'the mint guard decided for Esra');
+		$this->assertNull($this->activeUser, 'nobody is left signed in');
 
 		$entry = $this->record->read(set: 'demo')['accessLinks']['alpha/link-sanne'];
-		$this->assertSame(expected: ['id' => $link->getId(), 'uuid' => $link->getUuid(), 'object' => $this->caseId()], actual: $entry);
-		$this->assertStringNotContainsString(needle: (string) $link->getAnchor(), haystack: (string) json_encode($this->config));
-		$this->assertStringNotContainsString(needle: (string) $link->getAnchor(), haystack: (string) json_encode($report));
+		$this->assertSame(['id' => $link->getId(), 'uuid' => $link->getUuid(), 'object' => $this->caseId()], $entry);
+		$this->assertStringNotContainsString((string) $link->getAnchor(), (string) json_encode($this->config));
+		$this->assertStringNotContainsString((string) $link->getAnchor(), (string) json_encode($report));
 	}//end testALinkIsMintedAsItsAccountAndRecordedWithoutItsAnchor()
 
 	/**
@@ -204,17 +206,17 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testASecondInstallMintsNothingAndARevokedLinkIsMissing(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$again = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $again['ok'], message: (string) json_encode($again));
-		$this->assertSame(expected: ['alpha/link-sanne' => 'kept'], actual: $again['accessLinks']);
-		$this->assertCount(expectedCount: 1, haystack: $this->links);
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($again['ok'], (string) json_encode($again));
+		$this->assertSame(['alpha/link-sanne' => 'kept'], $again['accessLinks']);
+		$this->assertCount(1, $this->links);
 
 		array_values($this->links)[0]->setRevokedAt(new DateTime());
-		$revoked = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertContains(needle: 'access link alpha/link-sanne', haystack: $revoked['missing']);
-		$this->assertCount(expectedCount: 1, haystack: $this->links, message: 'without --refresh nothing is minted again');
+		$revoked = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertContains('access link alpha/link-sanne', $revoked['missing']);
+		$this->assertCount(1, $this->links, 'without --refresh nothing is minted again');
 	}//end testASecondInstallMintsNothingAndARevokedLinkIsMissing()
 
 	/**
@@ -227,19 +229,19 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testARefreshMintsTheLinkAgainFromTheRefreshDay(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$old = array_values($this->links)[0];
 		$old->setRevokedAt(new DateTime());
 
-		$report = $this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today()->modify('+5 days'));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/link-sanne' => 'refreshed'], actual: $report['accessLinks']);
-		$this->assertCount(expectedCount: 1, haystack: $this->links, message: 'the old row is deleted, one live link stands');
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()->modify('+5 days')));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/link-sanne' => 'refreshed'], $report['accessLinks']);
+		$this->assertCount(1, $this->links, 'the old row is deleted, one live link stands');
 		$new = array_values($this->links)[0];
-		$this->assertNotSame(expected: $old->getId(), actual: $new->getId());
-		$this->assertNull(actual: $new->getRevokedAt());
-		$this->assertSame(expected: $this->daysAhead(days: 3655).' 23:59', actual: $this->local(moment: $new->getExpiresAt()));
-		$this->assertSame(expected: $new->getId(), actual: $this->record->read(set: 'demo')['accessLinks']['alpha/link-sanne']['id']);
+		$this->assertNotSame($old->getId(), $new->getId());
+		$this->assertNull($new->getRevokedAt());
+		$this->assertSame($this->daysAhead(days: 3655).' 23:59', $this->local(moment: $new->getExpiresAt()));
+		$this->assertSame($new->getId(), $this->record->read(set: 'demo')['accessLinks']['alpha/link-sanne']['id']);
 	}//end testARefreshMintsTheLinkAgainFromTheRefreshDay()
 
 	/**
@@ -251,7 +253,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 */
 	public function testRemoveDeletesExactlyTheHeldLinks(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$outside = $this->services[AccessLinkService::class]->mint(
 			new LinkMintRequest(
 				minter: 'esra.demir',
@@ -264,9 +266,31 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: 1, actual: $removed['removed']['accessLinks'], message: (string) json_encode($removed));
-		$this->assertSame(expected: [(int) $outside['id']], actual: array_keys($this->links));
+		$this->assertSame(1, $removed['removed']['accessLinks'], (string) json_encode($removed));
+		$this->assertSame([(int) $outside['id']], array_keys($this->links));
 	}//end testRemoveDeletesExactlyTheHeldLinks()
+
+	/**
+	 * A held link already deleted counts as removed; a different link now under its id is never deleted for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	public function testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId(): void {
+		$this->caseWith(links: [$this->sanneLink()]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$held = array_values($this->links)[0];
+		$stranger = new AccessLink();
+		$stranger->setId($held->getId());
+		$stranger->setUuid('00000000-0000-4000-8000-00000000beef');
+		$this->links = [$held->getId() => $stranger];
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(1, $removed['removed']['accessLinks'], (string) json_encode($removed));
+		$this->assertSame([$stranger], array_values($this->links), 'the other link under that id stays');
+	}//end testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId()
 
 	/**
 	 * A change names the minted link on the share record; the record keeps the address only as a fingerprint, the
@@ -279,25 +303,25 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testAChangeQuotesTheMintedLink(): void {
 		$this->caseWith(links: [$this->sanneLink()], share: true);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$link  = array_values($this->links)[0];
 		$share = $this->shareRow();
-		$this->assertSame(expected: $link->getId(), actual: $share['accessLinkId']);
-		$this->assertSame(expected: $link->getUuid(), actual: $share['accessLinkUuid']);
-		$this->assertSame(expected: 'https://cloud.example.test/index.php/apps/openregister/api/access-links/'.$link->getAnchor(), actual: $share['accessLinkUrl']);
-		$this->assertStringNotContainsString(needle: (string) $link->getAnchor(), haystack: (string) json_encode($this->config));
+		$this->assertSame($link->getId(), $share['accessLinkId']);
+		$this->assertSame($link->getUuid(), $share['accessLinkUuid']);
+		$this->assertSame('https://cloud.example.test/index.php/apps/openregister/api/access-links/'.$link->getAnchor(), $share['accessLinkUrl']);
+		$this->assertStringNotContainsString((string) $link->getAnchor(), (string) json_encode($this->config));
 
-		$again = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $again['ok'], message: 'the proof reads the fingerprinted address: '.json_encode($again));
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($again['ok'], 'the proof reads the fingerprinted address: '.json_encode($again));
 
-		$this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 		$fresh = array_values($this->links)[0];
-		$this->assertNotSame(expected: $link->getId(), actual: $fresh->getId());
-		$this->assertSame(expected: $fresh->getId(), actual: $this->shareRow()['accessLinkId']);
-		$this->assertStringEndsWith(suffix: (string) $fresh->getAnchor(), string: $this->shareRow()['accessLinkUrl']);
+		$this->assertNotSame($link->getId(), $fresh->getId());
+		$this->assertSame($fresh->getId(), $this->shareRow()['accessLinkId']);
+		$this->assertStringEndsWith((string) $fresh->getAnchor(), $this->shareRow()['accessLinkUrl']);
 	}//end testAChangeQuotesTheMintedLink()
 
 	/**
@@ -309,10 +333,10 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 */
 	public function testACheckRefusesAnUndeclaredLink(): void {
 		$this->caseWith(links: [], share: true);
-		$refusals = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals'];
+		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertNotSame(expected: [], actual: $refusals);
-		$this->assertStringContainsString(needle: 'accessLink:link-sanne.id', haystack: implode("\n", $refusals));
+		$this->assertNotSame([], $refusals);
+		$this->assertStringContainsString('accessLink:link-sanne.id', implode("\n", $refusals));
 	}//end testACheckRefusesAnUndeclaredLink()
 
 	/**
@@ -345,7 +369,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			]
 		);
 
-		$refusals = implode("\n", $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals']);
+		$refusals = implode("\n", $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals']);
 		foreach ([
 			'access link "extra-field": field "password"',
 			'access link "no-expiry": an access link needs an expiry',
@@ -360,10 +384,10 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			'grant "stranger-shares": sharedBy',
 			'grant "grant-not-ours": object',
 		] as $expected) {
-			$this->assertStringContainsString(needle: 'demo.json: '.$expected, haystack: $refusals);
+			$this->assertStringContainsString('demo.json: '.$expected, $refusals);
 		}
 
-		$this->assertStringNotContainsString(needle: 'ends-early-on-the-day', haystack: $refusals, message: 'the install day is a local day');
+		$this->assertStringNotContainsString('ends-early-on-the-day', $refusals, 'the install day is a local day');
 	}//end testTheCheckRefusesEveryBadRow()
 
 	/**
@@ -378,41 +402,41 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testAGrantIsMadeAsItsAccountAndKeptRefreshedAndRemoved(): void {
 		$this->caseWith(grants: [$this->staffGrant()]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertCount(expectedCount: 1, haystack: $this->shares);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertCount(1, $this->shares);
 		$share = array_values($this->shares)[0];
-		$this->assertSame(expected: 'esra.demir', actual: $share['sharedBy']);
-		$this->assertSame(expected: IShare::TYPE_GROUP, actual: $share['shareType']);
-		$this->assertSame(expected: 'demo-staff', actual: $share['sharedWith']);
-		$this->assertSame(expected: $this->daysAhead(days: 14), actual: $share['expiration']->format('Y-m-d'));
-		$this->assertSame(expected: $this->daysAhead(days: -26).' 10:00', actual: $this->local(moment: $share['shareTime']));
-		$this->assertSame(expected: ['esra.demir'], actual: $this->sharedAs);
-		$this->assertNull(actual: $this->activeUser);
+		$this->assertSame('esra.demir', $share['sharedBy']);
+		$this->assertSame(IShare::TYPE_GROUP, $share['shareType']);
+		$this->assertSame('demo-staff', $share['sharedWith']);
+		$this->assertSame($this->daysAhead(days: 14), $share['expiration']->format('Y-m-d'));
+		$this->assertSame($this->daysAhead(days: -26).' 10:00', $this->local(moment: $share['shareTime']));
+		$this->assertSame(['esra.demir'], $this->sharedAs);
+		$this->assertNull($this->activeUser);
 		$first = array_keys($this->shares)[0];
 		$this->assertSame(
-			expected: ['id' => $first, 'object' => $this->caseId(), 'node' => 55, 'sharedBy' => 'esra.demir', 'sharedWith' => 'demo-staff', 'shareType' => IShare::TYPE_GROUP],
-			actual: $this->record->read(set: 'demo')['grants']['alpha/grant-staff']
+			['id' => $first, 'object' => $this->caseId(), 'node' => 55, 'sharedBy' => 'esra.demir', 'sharedWith' => 'demo-staff', 'shareType' => IShare::TYPE_GROUP],
+			$this->record->read(set: 'demo')['grants']['alpha/grant-staff']
 		);
 
-		$again = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertSame(expected: ['alpha/grant-staff' => 'kept'], actual: $again['grants']);
-		$this->assertCount(expectedCount: 1, haystack: $this->shares);
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame(['alpha/grant-staff' => 'kept'], $again['grants']);
+		$this->assertCount(1, $this->shares);
 
 		unset($this->shares[$first]);
-		$this->assertContains(needle: 'grant alpha/grant-staff', haystack: $this->installer->install(plan: $plan, today: $this->today())['missing']);
+		$this->assertContains('grant alpha/grant-staff', $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['missing']);
 
-		$refreshed = $this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today());
-		$this->assertSame(expected: ['alpha/grant-staff' => 'refreshed'], actual: $refreshed['grants']);
-		$this->assertCount(expectedCount: 1, haystack: $this->shares);
-		$this->assertNotSame(expected: $first, actual: array_keys($this->shares)[0]);
+		$refreshed = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
+		$this->assertSame(['alpha/grant-staff' => 'refreshed'], $refreshed['grants']);
+		$this->assertCount(1, $this->shares);
+		$this->assertNotSame($first, array_keys($this->shares)[0]);
 
 		$this->shares['ocinternal:999'] = new ArrayObject(['id' => 999, 'sharedWith' => 'someone']);
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: 1, actual: $removed['removed']['grants']);
-		$this->assertSame(expected: ['ocinternal:999'], actual: array_keys($this->shares), message: 'only the held share goes');
+		$this->assertSame(1, $removed['removed']['grants']);
+		$this->assertSame(['ocinternal:999'], array_keys($this->shares), 'only the held share goes');
 	}//end testAGrantIsMadeAsItsAccountAndKeptRefreshedAndRemoved()
 
 	/**
@@ -426,17 +450,17 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testAGrantTheGuardRefusesIsReportedAndTheSetGoesOn(): void {
 		$this->caseWith(links: [$this->sanneLink()], grants: [['key' => 'grant-staff', 'data' => ['sharedBy' => '{{cast:sanne.uid}}'] + $this->staffGrant()['data']]]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
-		$this->assertSame(expected: 'failed', actual: $report['grants']['alpha/grant-staff']);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->assertSame('failed', $report['grants']['alpha/grant-staff']);
 		$this->assertStringContainsString(
-			needle: 'grant "grant-staff": Only the owner or an administrator may change sharing on this object',
-			haystack: implode("\n", $report['dropped'])
+			'grant "grant-staff": Only the owner or an administrator may change sharing on this object',
+			implode("\n", $report['dropped'])
 		);
-		$this->assertSame(expected: [], actual: $this->shares);
-		$this->assertCount(expectedCount: 1, haystack: $this->links, message: 'the link of the same fragment is minted');
-		$this->assertSame(expected: [], actual: $this->sharedAs, message: 'nothing reached the share manager');
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->groupsAskedFor, message: 'the guard decided for Sanne');
-		$this->assertNull(actual: $this->activeUser);
+		$this->assertSame([], $this->shares);
+		$this->assertCount(1, $this->links, 'the link of the same fragment is minted');
+		$this->assertSame([], $this->sharedAs, 'nothing reached the share manager');
+		$this->assertSame(['sanne.devries'], $this->groupsAskedFor, 'the guard decided for Sanne');
+		$this->assertNull($this->activeUser);
 	}//end testAGrantTheGuardRefusesIsReportedAndTheSetGoesOn()
 
 	/**
@@ -450,10 +474,10 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->readers = [];
 		$this->caseWith(links: [$this->sanneLink()]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
-		$this->assertSame(expected: 'failed', actual: $report['accessLinks']['alpha/link-sanne']);
-		$this->assertStringContainsString(needle: 'may not publish it at a link', haystack: implode("\n", $report['dropped']));
-		$this->assertSame(expected: [], actual: $this->links);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->assertSame('failed', $report['accessLinks']['alpha/link-sanne']);
+		$this->assertStringContainsString('may not publish it at a link', implode("\n", $report['dropped']));
+		$this->assertSame([], $this->links);
 	}//end testALinkTheMintGuardRefusesIsReported()
 
 	/**
@@ -473,14 +497,14 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$refused = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertStringContainsString(needle: 'only from occ or the background job', haystack: implode("\n", $refused['dropped']));
-		$this->assertSame(expected: [], actual: $this->shares, message: 'outside occ and the job nothing is shared');
+		$refused = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertStringContainsString('only from occ or the background job', implode("\n", $refused['dropped']));
+		$this->assertSame([], $this->shares, 'outside occ and the job nothing is shared');
 
-		$report = ExampleSetActingAs::inBackgroundJob(run: fn (): array => $this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today()));
-		$this->assertSame(expected: ['alpha/grant-staff' => 'created', 'alpha/grant-sanne' => 'created'], actual: $report['grants'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['esra.demir', 'sanne.devries'], actual: $this->sharedAs);
-		$this->assertNull(actual: $this->activeUser, message: 'no session is left behind');
+		$report = ExampleSetActingAs::inBackgroundJob(run: fn (): array => $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today())));
+		$this->assertSame(['alpha/grant-staff' => 'created', 'alpha/grant-sanne' => 'created'], $report['grants'], (string) json_encode($report));
+		$this->assertSame(['esra.demir', 'sanne.devries'], $this->sharedAs);
+		$this->assertNull($this->activeUser, 'no session is left behind');
 	}//end testTwoGrantsByTwoAccountsInOneBackgroundRunLeaveNoSession()
 
 	/**
@@ -494,19 +518,19 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testOutsideTheCommandLineNothingIsDeleted(): void {
 		$this->caseWith(links: [$this->sanneLink()], grants: [$this->staffGrant()]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$link  = array_keys($this->links);
 		$share = array_keys($this->shares);
 
 		$this->services[ExampleSetActingAs::class] = new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: false);
-		$report = $this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today());
-		$this->assertStringContainsString(needle: 'access link "link-sanne": not refreshed', haystack: implode("\n", $report['dropped']));
-		$this->assertStringContainsString(needle: 'grant "grant-staff": not refreshed', haystack: implode("\n", $report['dropped']));
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
+		$this->assertStringContainsString('access link "link-sanne": not refreshed', implode("\n", $report['dropped']));
+		$this->assertStringContainsString('grant "grant-staff": not refreshed', implode("\n", $report['dropped']));
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertContains(needle: 'access link alpha/link-sanne', haystack: $removed['failed']);
-		$this->assertContains(needle: 'grant alpha/grant-staff', haystack: $removed['failed']);
-		$this->assertSame(expected: [$link, $share], actual: [array_keys($this->links), array_keys($this->shares)]);
+		$this->assertContains('access link alpha/link-sanne', $removed['failed']);
+		$this->assertContains('grant alpha/grant-staff', $removed['failed']);
+		$this->assertSame([$link, $share], [array_keys($this->links), array_keys($this->shares)]);
 	}//end testOutsideTheCommandLineNothingIsDeleted()
 
 	/**
@@ -532,29 +556,29 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			$scope->run(uid: 'esra.demir', operation: static fn (): bool => true);
 			$this->fail('a signed-in request must not act as another account');
 		} catch (\OCA\OpenRegister\Service\ExampleSet\ExampleSetException $e) {
-			$this->assertStringContainsString(needle: '"clicker" is signed in', haystack: $e->getMessage());
+			$this->assertStringContainsString('"clicker" is signed in', $e->getMessage());
 		}
 
-		$this->assertSame(expected: 'clicker', actual: $this->activeUser->getUID());
+		$this->assertSame('clicker', $this->activeUser->getUID());
 
 		$this->activeUser = null;
 		try {
 			$scope->run(uid: 'nobody', operation: static fn (): bool => true);
 			$this->fail('an unknown account is refused');
 		} catch (\OCA\OpenRegister\Service\ExampleSet\ExampleSetException $e) {
-			$this->assertStringContainsString(needle: 'no account "nobody"', haystack: $e->getMessage());
+			$this->assertStringContainsString('no account "nobody"', $e->getMessage());
 		}
 
 		try {
 			$scope->run(uid: 'esra.demir', operation: function (): void {
-				$this->assertSame(expected: 'esra.demir', actual: $this->activeUser?->getUID());
+				$this->assertSame('esra.demir', $this->activeUser?->getUID());
 				throw new \RuntimeException('boom');
 			});
 		} catch (\RuntimeException) {
-			$this->assertNull(actual: $this->activeUser, message: 'restored after a throw');
+			$this->assertNull($this->activeUser, 'restored after a throw');
 		}
 
-		$this->assertNull(actual: $this->activeUser);
+		$this->assertNull($this->activeUser);
 		$web = new ExampleSetActingAs(userSession: $session, userManager: $users, cli: false);
 		$this->expectExceptionMessage('only from occ or the background job');
 		$web->run(uid: 'esra.demir', operation: static fn (): bool => true);
@@ -571,23 +595,23 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testAnotherShareUnderTheRecordedIdIsNeverTakenForTheSets(): void {
 		$this->caseWith(grants: [$this->staffGrant()]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$id    = array_keys($this->shares)[0];
 		$entry = $this->record->read(set: 'demo')['grants']['alpha/grant-staff'];
-		$this->assertSame(expected: [55, 'esra.demir', 'demo-staff', IShare::TYPE_GROUP], actual: [$entry['node'], $entry['sharedBy'], $entry['sharedWith'], $entry['shareType']]);
+		$this->assertSame([55, 'esra.demir', 'demo-staff', IShare::TYPE_GROUP], [$entry['node'], $entry['sharedBy'], $entry['sharedWith'], $entry['shareType']]);
 
 		foreach (['nodeId' => 77, 'sharedBy' => 'tvisser', 'sharedWith' => 'tvisser', 'shareType' => IShare::TYPE_USER] as $field => $value) {
 			$foreign = new ArrayObject(['id' => (int) substr($id, 11), 'node' => null, 'nodeId' => 55, 'sharedBy' => 'esra.demir', 'sharedWith' => 'demo-staff', 'shareType' => IShare::TYPE_GROUP]);
 			$foreign[$field]   = $value;
 			$this->shares[$id] = $foreign;
-			$this->assertContains(needle: 'grant alpha/grant-staff', haystack: $this->installer->install(plan: $plan, today: $this->today())['missing'], message: $field);
+			$this->assertContains('grant alpha/grant-staff', $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['missing'], $field);
 		}
 
 		$this->shares[$id]['nodeId'] = 77;
-		$this->installer->install(plan: ($plan + ['refresh' => true]), today: $this->today());
-		$this->assertSame(expected: 77, actual: $this->shares[$id]['nodeId'], message: 'a refresh leaves the other share');
+		$this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
+		$this->assertSame(77, $this->shares[$id]['nodeId'], 'a refresh leaves the other share');
 		$this->remover->remove(set: 'demo');
-		$this->assertArrayHasKey(key: $id, array: $this->shares, message: 'remove leaves the other share');
+		$this->assertArrayHasKey($id, $this->shares, 'remove leaves the other share');
 	}//end testAnotherShareUnderTheRecordedIdIsNeverTakenForTheSets()
 
 	/**
@@ -609,13 +633,13 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		];
 		foreach ($cases as $case => $extra) {
 			$this->caseWith(links: [$this->sanneLink()], share: true, extra: $extra);
-			$refusals = implode("\n", $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals']);
-			$this->assertStringContainsString(needle: 'quotes an access link address', haystack: $refusals, message: $case);
+			$refusals = implode("\n", $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals']);
+			$this->assertStringContainsString('quotes an access link address', $refusals, $case);
 		}
 
 		$this->caseWith(links: [$this->sanneLink()], share: true, extra: ['changes' => [$this->namingChange(set: ['accessLinkUrl' => 'Open: '.$url])]]);
-		$refusals = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals'];
-		$this->assertSame(expected: [], actual: $refusals, message: 'text around the address in a set field is fine');
+		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
+		$this->assertSame([], $refusals, 'text around the address in a set field is fine');
 	}//end testALinkAddressIsQuotedOnlyAsTheTextOfASetField()
 
 	/**
@@ -630,9 +654,9 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->caseWith(grants: [$this->staffGrant()]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$refusals = implode("\n", $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$this->assertStringContainsString(needle: 'grant "grant-staff": shareWith "demo-staff" is no group of the set', haystack: $refusals);
-		$this->assertSame(expected: [], actual: $this->shares);
+		$refusals = implode("\n", $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertStringContainsString('grant "grant-staff": shareWith "demo-staff" is no group of the set', $refusals);
+		$this->assertSame([], $this->shares);
 	}//end testAGroupGrantGoesOnlyToAGroupTheSetCreated()
 
 	/**
@@ -647,14 +671,14 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->accounts->unseenGroups = ['demo-staff'];
 		$this->caseWith(grants: [$this->staffGrant()]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $this->accounts->groupExists(gid: 'demo-staff'), message: 'the group is on the instance now');
-		$this->assertNotContains(needle: 'demo-staff', haystack: $this->record->read(set: 'demo')['groups']);
-		$this->assertSame(expected: 'failed', actual: $report['grants']['alpha/grant-staff']);
-		$this->assertStringContainsString(needle: 'grant "grant-staff": shareWith "demo-staff" is no group of the set', haystack: implode("\n", $report['dropped']));
-		$this->assertSame(expected: [], actual: $this->shares);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($this->accounts->groupExists(gid: 'demo-staff'), 'the group is on the instance now');
+		$this->assertNotContains('demo-staff', $this->record->read(set: 'demo')['groups']);
+		$this->assertSame('failed', $report['grants']['alpha/grant-staff']);
+		$this->assertStringContainsString('grant "grant-staff": shareWith "demo-staff" is no group of the set', implode("\n", $report['dropped']));
+		$this->assertSame([], $this->shares);
 	}//end testAGroupThatAppearsAfterTheCheckGetsNoGrant()
 
 	/**
@@ -668,17 +692,17 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testAGrantKeepsTheIdentityOfTheShareItMade(): void {
 		$this->unreadable = true;
 		$this->caseWith(grants: [$this->staffGrant()]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$entry = $this->record->read(set: 'demo')['grants']['alpha/grant-staff'];
-		$this->assertSame(expected: [55, 'esra.demir', 'demo-staff', IShare::TYPE_GROUP], actual: [$entry['node'], $entry['sharedBy'], $entry['sharedWith'], $entry['shareType']]);
+		$this->assertSame([55, 'esra.demir', 'demo-staff', IShare::TYPE_GROUP], [$entry['node'], $entry['sharedBy'], $entry['sharedWith'], $entry['shareType']]);
 		$this->unreadable = false;
 
 		$id    = array_keys($this->shares)[0];
 		$grants = new \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants(container: $this->container());
 		$bare  = ['id' => $id, 'object' => $entry['object']];
-		$this->assertTrue(condition: $grants->lost(entry: $bare));
-		$this->assertSame(expected: 'failed', actual: $grants->revert(entry: $bare));
-		$this->assertArrayHasKey(key: $id, array: $this->shares, message: 'the share an entry without identity names stays');
+		$this->assertTrue($grants->lost(entry: $bare));
+		$this->assertSame('failed', $grants->revert(entry: $bare));
+		$this->assertArrayHasKey($id, $this->shares, 'the share an entry without identity names stays');
 	}//end testAGrantKeepsTheIdentityOfTheShareItMade()
 
 	/**
@@ -843,7 +867,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 
 		return new AccessLinkService(
 			mapper: $mapper,
-			useLog: new AccessLinkUseLog(auditTrail: $this->createMock(AuditTrailMapper::class), logger: new NullLogger()),
+			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger()),
 			secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)),
 			urlGenerator: $urls
 		);

@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -27,7 +27,9 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\GeneratedIdentifierListener;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
+use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCA\OpenRegister\Service\SequenceScope;
+use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -76,14 +78,14 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sequences = $this->createMock(originalClassName: SequenceService::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->sequences = $this->createMock(SequenceService::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->listener = new GeneratedIdentifierListener(
 			$this->schemaMapper,
-			$this->sequences,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			new RunningNumbers($this->sequences),
+			$this->createMock(LoggerInterface::class),
 			// The real gate: it decides what a draft is held from, here as after a write.
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
 		);
 
 	}//end setUp()
@@ -96,8 +98,9 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	 * @return void
 	 */
 	private function schemaWith(array $properties): void {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 	}//end schemaWith()
@@ -159,16 +162,46 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/^Z-\d{4}-00001$/',
-			string: (string)($object->getObject()['identifier'] ?? '')
+			'/^Z-\d{4}-00001$/',
+			(string)($object->getObject()['identifier'] ?? '')
 		);
 		$this->assertSame(
-			expected: 'A case',
-			actual: ($object->getObject()['title'] ?? null),
-			message: 'filling the identifier must not drop the rest of the body'
+			'A case',
+			($object->getObject()['title'] ?? null),
+			'filling the identifier must not drop the rest of the body'
 		);
 
 	}//end testAnEmptyIdentifierIsFilled()
+
+	/**
+	 * An object without a schema, or whose schema cannot be read, takes no number; the unreadable schema is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReadableSchemaNoNumberIsTaken(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('[GeneratedIdentifierListener] schema 777 not readable: schema gone');
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema gone'));
+		$this->sequences->expects($this->never())->method('reserveNext');
+		$listener = new GeneratedIdentifierListener(
+			$this->schemaMapper,
+			new RunningNumbers($this->sequences),
+			$logger,
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
+		);
+
+		$unreadable = $this->objectWith(body: ['title' => 'A case']);
+		$listener->handle(new ObjectCreatingEvent($unreadable));
+
+		$schemaless = new ObjectEntity();
+		$schemaless->setObject(['title' => 'No schema']);
+		$listener->handle(new ObjectCreatingEvent($schemaless));
+
+		$this->assertArrayNotHasKey('identifier', $unreadable->getObject());
+		$this->assertSame('A case', $unreadable->getObject()['title']);
+		$this->assertSame('No schema', $schemaless->getObject()['title']);
+	}//end testWithoutAReadableSchemaNoNumberIsTaken()
 
 	/**
 	 * A named counter is drawn at register 0 and schema 0, keyed by its name.
@@ -196,9 +229,9 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectCreatingEvent($this->objectWith(body: [])));
 
-		$this->assertSame(expected: 0, actual: $seenScope[0]);
-		$this->assertSame(expected: 0, actual: $seenScope[1]);
-		$this->assertStringContainsString(needle: 'register', haystack: $seenScope[2]);
+		$this->assertSame(0, $seenScope[0]);
+		$this->assertSame(0, $seenScope[1]);
+		$this->assertStringContainsString('register', $seenScope[2]);
 
 	}//end testANamedCounterIsGlobalAndKeyedByItsName()
 
@@ -217,7 +250,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 				'publicNumber' => $this->declaredProperty(sequence: 'public', format: 'P-{year}-{seq:3}'),
 			]
 		);
-		$this->sequences->expects($this->exactly(count: 2))
+		$this->sequences->expects($this->exactly(2))
 			->method('reserveNext')
 			->willReturn(4);
 
@@ -226,12 +259,12 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/^Z-\d{4}-00004$/',
-			string: (string)($object->getObject()['identifier'] ?? '')
+			'/^Z-\d{4}-00004$/',
+			(string)($object->getObject()['identifier'] ?? '')
 		);
 		$this->assertMatchesRegularExpression(
-			pattern: '/^P-\d{4}-004$/',
-			string: (string)($object->getObject()['publicNumber'] ?? '')
+			'/^P-\d{4}-004$/',
+			(string)($object->getObject()['publicNumber'] ?? '')
 		);
 
 	}//end testASecondDeclaredIdentifierIsAlsoFilled()
@@ -257,9 +290,9 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertSame(
-			expected: 'Z-2026-00120',
-			actual: ($object->getObject()['identifier'] ?? null),
-			message: 'a supplied identifier must be kept, not overwritten'
+			'Z-2026-00120',
+			($object->getObject()['identifier'] ?? null),
+			'a supplied identifier must be kept, not overwritten'
 		);
 
 	}//end testASuppliedValueIsKeptAndAdvancesTheCounter()
@@ -299,14 +332,14 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertSame(
-			expected: 'A case',
-			actual: ($object->getObject()['title'] ?? null),
-			message: 'a schema declaring nothing must leave the body as it was'
+			'A case',
+			($object->getObject()['title'] ?? null),
+			'a schema declaring nothing must leave the body as it was'
 		);
 		$this->assertArrayNotHasKey(
-			key: 'identifier',
-			array: $object->getObject(),
-			message: 'nothing may be written where no identifier was declared'
+			'identifier',
+			$object->getObject(),
+			'nothing may be written where no identifier was declared'
 		);
 
 	}//end testASchemaWithoutADeclarationIsUntouched()
@@ -326,8 +359,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$event = new ObjectCreatingEvent($this->objectWith(body: []));
 		$this->listener->handle($event);
 
-		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertNotEmpty(actual: $event->getErrors());
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertNotEmpty($event->getErrors());
 
 	}//end testAnUnavailableCounterRefusesTheCreate()
 
@@ -346,13 +379,36 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame(
-			expected: GeneratedIdentifierListener::ERROR_CODE,
-			actual: ($event->getErrors()['code'] ?? null)
+			GeneratedIdentifierListener::ERROR_CODE,
+			($event->getErrors()['code'] ?? null)
 		);
 
 	}//end testAnUpdateThatChangesTheIdentifierIsRefused()
+
+	/**
+	 * The audited scheme migration may rewrite an issued identifier.
+	 *
+	 * Only inside the rewrite scope; the same change outside it is refused
+	 * by the test above.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemeMigrationMayRewriteTheIdentifier(): void {
+		$this->schemaWith(properties: ['identifier' => $this->declaredProperty()]);
+
+		$event = new ObjectUpdatingEvent(
+			$this->objectWith(body: ['identifier' => 'Z-2026-00009']),
+			$this->objectWith(body: ['identifier' => '2026-0009'])
+		);
+
+		IdentityRewriteScope::run(fn () => $this->listener->handle($event));
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+
+	}//end testTheSchemeMigrationMayRewriteTheIdentifier()
 
 	/**
 	 * An update that leaves the identifier alone is allowed.
@@ -373,7 +429,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertFalse($event->isPropagationStopped());
 
 	}//end testAnUpdateThatKeepsTheIdentifierIsAllowed()
 
@@ -395,7 +451,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertFalse($event->isPropagationStopped());
 
 	}//end testAPartialUpdateOmittingTheIdentifierIsAllowed()
 
@@ -446,12 +502,12 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$draft = $this->objectIn(status: 'draft', body: ['title' => 'Half typed']);
 		$this->listener->handle(new ObjectCreatingEvent($draft));
 
-		$this->assertArrayNotHasKey(key: 'identifier', array: $draft->getObject());
+		$this->assertArrayNotHasKey('identifier', $draft->getObject());
 
 		$later = $this->objectIn(status: 'draft', body: ['title' => 'Typed a little more']);
 		$this->listener->handle(new ObjectUpdatingEvent($later, $draft));
 
-		$this->assertArrayNotHasKey(key: 'identifier', array: $later->getObject());
+		$this->assertArrayNotHasKey('identifier', $later->getObject());
 
 	}//end testADraftTakesNoNumber()
 
@@ -470,12 +526,12 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertFalse($event->isPropagationStopped());
 		$this->assertMatchesRegularExpression(
-			pattern: '/^Z-\d{4}-00007$/',
-			string: (string)($active->getObject()['identifier'] ?? '')
+			'/^Z-\d{4}-00007$/',
+			(string)($active->getObject()['identifier'] ?? '')
 		);
-		$this->assertSame(expected: 'A case', actual: ($active->getObject()['title'] ?? null));
+		$this->assertSame('A case', ($active->getObject()['title'] ?? null));
 
 		// Control: from here on it is an ordinary object. Its next save takes
 		// no number, and its number is frozen.
@@ -484,8 +540,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$refused = new ObjectUpdatingEvent($next, $active);
 		$this->listener->handle($refused);
 
-		$this->assertTrue(condition: $refused->isPropagationStopped());
-		$this->assertSame(expected: $issued, actual: ($refused->getErrors()['issued'] ?? null));
+		$this->assertTrue($refused->isPropagationStopped());
+		$this->assertSame($issued, ($refused->getErrors()['issued'] ?? null));
 
 	}//end testLeavingDraftIssuesTheNumber()
 
@@ -505,7 +561,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectUpdatingEvent($active, $draft));
 
-		$this->assertSame(expected: 'Z-' . $year . '-00042', actual: $active->getObject()['identifier']);
+		$this->assertSame('Z-' . $year . '-00042', $active->getObject()['identifier']);
 
 	}//end testLeavingDraftKeepsASuppliedNumber()
 
@@ -524,8 +580,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		);
 		$this->listener->handle($event);
 
-		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertSame(expected: 'generated-identifier-unavailable', actual: ($event->getErrors()['code'] ?? null));
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('generated-identifier-unavailable', ($event->getErrors()['code'] ?? null));
 
 	}//end testAnUnavailableCounterRefusesLeavingDraft()
 

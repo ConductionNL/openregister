@@ -23,6 +23,8 @@ use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceRegistrar;
+use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
 use OCA\OpenRegister\Search\SearchRegistrar;
@@ -44,10 +46,13 @@ use PHPUnit\Framework\TestCase;
  * that type-hints the class get the same object.
  *
  * @covers \OCA\OpenRegister\Service\ContractBindings
+ * @covers \OCA\OpenRegister\Service\ProcessesServiceRegistrar
+ * @covers \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses   \OCA\OpenRegister\Notifications\NotificationsRegistrar
  * @uses   \OCA\OpenRegister\Search\SearchRegistrar
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses \OCA\OpenRegister\Search\SearchWiring
+ * @uses \OCA\OpenRegister\Db\DbRegistrar
  */
 class HubInterfaceBindingsTest extends TestCase {
 
@@ -83,10 +88,12 @@ class HubInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceResolvesToItsImplementation(string $interface, string $implementation): void {
 		$context = new RecordingRegistrationContext();
 		ContractBindings::register(context: $context);
+		ProcessesServiceRegistrar::register(context: $context);
+		ServiceRegistrar::register(context: $context);
 		NotificationsRegistrar::register(context: $context);
 		SearchRegistrar::register(context: $context);
 
-		$this->assertContains(needle: ['alias' => $interface, 'target' => $implementation], haystack: $context->aliases);
+		$this->assertContains(['alias' => $interface, 'target' => $implementation], $context->aliases);
 		$this->assertTrue(is_subclass_of($implementation, $interface));
 	}//end testTheInterfaceResolvesToItsImplementation()
 
@@ -96,8 +103,8 @@ class HubInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVocabularySlugsStayOnTheClass(): void {
-		$this->assertSame(expected: 'vocabulary', actual: VocabularyImportService::REGISTER);
-		$this->assertSame(expected: 'conceptScheme', actual: VocabularyImporterInterface::SCHEMA_SCHEME);
-		$this->assertSame(expected: 'concept', actual: VocabularyImportService::SCHEMA_CONCEPT);
+		$this->assertSame('vocabulary', VocabularyImportService::REGISTER);
+		$this->assertSame('conceptScheme', VocabularyImporterInterface::SCHEMA_SCHEME);
+		$this->assertSame('concept', VocabularyImportService::SCHEMA_CONCEPT);
 	}//end testTheVocabularySlugsStayOnTheClass()
 }//end class

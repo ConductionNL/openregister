@@ -19,9 +19,6 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
-use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
-use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 
 /**
  * The `x-openregister-*` keys a schema configuration keeps.
@@ -68,6 +65,9 @@ final class AnnotationVocabulary {
 		// having declared nothing — the same or#460/#462-class silent drop the
 		// entries around this one record.
 		'x-openregister-card',
+		// The property naming the team that owns an object, which puts the
+		// schema's objects on that team's Nextcloud page (platform-team-resources).
+		'x-openregister-team-resources',
 		// What a unified-search result of this schema's objects shows: its
 		// title property, subline property and ordering date property
 		// (platform-search-provider). Absent from this list setConfiguration()
@@ -96,6 +96,12 @@ final class AnnotationVocabulary {
 		// close, wearing the appearance of a saved setting. The comments around
 		// this list record that same loss six times over.
 		'x-openregister-purpose-required',
+		// Whether a machine write to this schema must name the human it acts
+		// for (`required`), read by ActingHumanGuard (REQ-SAT-006). Absent from
+		// this list setConfiguration() would drop it, and a schema whose author
+		// had just required an acting human would keep storing anonymous
+		// machine writes behind a saved-looking setting.
+		'x-openregister-acting-human',
 		// Read by ProcessingLogService::ANNOTATION_KEY (the AVG `logReads`
 		// dialect). Was absent from this list, so setConfiguration() silently
 		// DROPPED it and per-schema read-logging could never be enabled —
@@ -174,6 +180,18 @@ final class AnnotationVocabulary {
 		// key earlier. The two comments above record the same bug twice.
 		'x-openregister-action',
 		'x-openregister-approval-chains',
+		// Which of the object's own properties names the organisation its rights
+		// are scoped to: `{"fromProperty": "organization"}`. Read by
+		// OrganisationFromProperty on every save, and refused at save by
+		// AccessDeclarationChecks::checkOrganisation().
+		//
+		// ⚠️ Absent from this list setConfiguration() DROPS it, and the loss is
+		// the quiet, security-shaped one: every object would keep taking the
+		// caller's active organisation, so a record naming unit A would still have
+		// its rights follow unit B while the schema's author reads a 200 and
+		// believes the two were tied together. The comments above this list record
+		// the same shape of loss six times over.
+		'x-openregister-organisation',
 		// What makes an object unread again, and which sub-resources badge a
 		// tab (`object-read-state`). Read by SubstantiveChangeEvaluator. Absent
 		// from this list the key would be silently dropped, every schema would
@@ -194,6 +212,13 @@ final class AnnotationVocabulary {
 		// Absent from this list the key is dropped on save and the quota never
 		// fires, the same or#460/#462-class trap as the entries above.
 		'x-openregister-quota',
+		// The schema-level `x-openregister` block. Today it carries `expiry`
+		// (expired-object-sweep): what an object's passed `expires` means,
+		// delete or anonymise. Absent from this list setConfiguration() would
+		// drop the block, the schema would read as not opted in, and the daily
+		// sweep would never touch its objects. SchemaMapper refuses an invalid
+		// expiry block on save (RecordAnnotationRefusals::checkExpiry()).
+		'x-openregister',
 		// Nested write-only dot-paths. Unlike every other entry in this list
 		// this key is NOT a plain pass-through: validateConfigurationEntry has
 		// a dedicated branch above that validates its shape, and
@@ -239,6 +264,11 @@ final class AnnotationVocabulary {
 		// The columns a list surface shows and the fields it searches on, so an
 		// object type is as usable as a case list with no page of its own.
 		Schema::LIST_ANNOTATION,
+		// Lists of properties the magic table indexes together, such as
+		// postcode with house number. Read by MagicTableIndexer. Absent from
+		// this list it would be dropped on save and the index never made, so
+		// the lookup it backs would scan the whole table without a word.
+		Schema::INDEXES_ANNOTATION,
 		// The reference properties a record collects map features from, each
 		// feature naming the relation it arrived through.
 		Schema::GEO_INHERITANCE_ANNOTATION,
@@ -282,7 +312,7 @@ final class AnnotationVocabulary {
 		// stopped at the root while its author read a 201. Measured on a live
 		// instance 2026-09-19 — POST with the annotation returned 201 and the
 		// configuration column was empty.
-		AccessDeclarationValidators::HIERARCHY_ANNOTATION,
+		Schema::HIERARCHY_ANNOTATION,
 		// Whether this schema's objects may invite an external
 		// (non-Nextcloud-user) participant into a linked Talk room by email,
 		// via TalkLinkService::invite() — default OFF.
@@ -291,19 +321,46 @@ final class AnnotationVocabulary {
 		// every subsequent invite would answer 403 "does not allow", the
 		// same silent no-op class every entry above records.
 		'x-openregister-talk-participants',
+		// The profile fields an app manifest may copy into runtime.user,
+		// read by ManifestService beside the materialised calculations.
+		// Absent from this list setConfiguration() would drop it and only
+		// the default fields and materialised calculations would surface,
+		// the same silent no-op every entry above records.
+		'x-openregister-manifest-user-fields',
 		// An ordered classification vocabulary, the property carrying the
 		// label, group clearances, scope ceilings and a floor. Read by
 		// ClassificationScale, refused at save by
 		// ClassificationDeclarationValidator. Absent from this list
 		// setConfiguration() would drop it and every classified object would
 		// read as unclassified, the same silent no-op every entry above records.
-		ClassificationScale::ANNOTATION,
+		Schema::CLASSIFICATION_ANNOTATION,
 		// A per-object confidentiality tier, legal ground and timed release
 		// (confidentiality-classification-primitive). Read by
 		// ConfidentialityRule; a faulty block is logged at error level and
 		// fails closed. Absent from this list setConfiguration() would drop it
 		// and every confidential object would read as unclassified.
-		ConfidentialityAnnotationValidator::ANNOTATION,
+		Schema::CONFIDENTIALITY_ANNOTATION,
+		// Whether emergency self-granted access is offered, which verbs it
+		// grants, for how long and who is told (REQ-GSR-004). Read by
+		// BreakGlassDeclaration, refused at save by
+		// AccessDeclarationChecks::checkBreakGlass(). Absent from this list
+		// setConfiguration() would drop it and every take would be refused as
+		// undeclared while its author read a 200.
+		Schema::BREAK_GLASS_ANNOTATION,
+		// The verbs a party relationship type grants on the records of the
+		// party at the other end, and where the relationship record keeps its
+		// ends, type and period (REQ-GSR-002). Read by
+		// RelationshipGrantDeclaration, refused at save by
+		// AccessDeclarationChecks::checkRelationshipGrants(). Absent from this
+		// list setConfiguration() would drop it and no relationship would ever
+		// grant anything while its author read a 200.
+		Schema::RELATIONSHIP_GRANTS_ANNOTATION,
+		// Whether reading this schema's objects requires a verified second
+		// factor (REQ-IHC-003). Read by SecondFactorReadGate on the find and
+		// list paths. Absent from this list setConfiguration() would drop it
+		// and the schema would read with a single factor while its author
+		// read a 200.
+		Schema::SECOND_FACTOR_ANNOTATION,
 	];
 
 

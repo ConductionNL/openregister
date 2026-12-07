@@ -6,10 +6,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'exportRegister'"
-		name="export-register-dialog"
-		:title="t('openregister', 'Export Objects')"
+		:name="t('openregister', 'Export objects')"
 		size="small"
 		noClose>
 		<NcNoteCard v-if="error" type="error">
@@ -28,10 +27,10 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			</p>
 
 			<div class="formGroup">
-				<label>{{ t('openregister', 'Export Format:') }}</label>
+				<label>{{ t('openregister', 'Export format:') }}</label>
 				<NcSelect
 					v-model="exportFormat"
-					inputLabel="Export Format"
+					:inputLabel="t('openregister', 'Export format:')"
 					:options="exportFormats"
 					optionLabel="label"
 					optionValue="value"
@@ -52,12 +51,12 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				{{ t('openregister', 'Export') }}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -92,7 +91,7 @@ function exportSlugs(register, schema) {
  * server file name gets (export-open-formats-and-public-download, task 3.1).
  * Format names are product and file-type names, the same in every language.
  *
- * @spec openspec/changes/export-open-formats-and-public-download/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  */
 const EXPORT_FORMATS = [
 	{ label: 'Excel', value: 'excel', extension: 'xlsx' },
@@ -108,7 +107,7 @@ const EXPORT_FORMATS = [
  *
  * @param {string} format The export format
  * @return {string} The extension
- * @spec openspec/changes/export-open-formats-and-public-download/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  */
 export function exportExtension(format) {
 	return (EXPORT_FORMATS.find((entry) => entry.value === format) || EXPORT_FORMATS[0]).extension
@@ -123,7 +122,7 @@ export function exportExtension(format) {
  */
 function requestExport(slugs, format) {
 	const url = generateUrl(
-		`/apps/openregister/api/objects/${slugs[0]}/${slugs[1]}/export`,
+		`/apps/openregister/api/v1/objects/${slugs[0]}/${slugs[1]}/export`,
 	)
 	const params = {
 		type: format,
@@ -155,7 +154,7 @@ function exportFailureMessage(error) {
 export default {
 	name: 'ExportRegister',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		// Icons
@@ -179,7 +178,7 @@ export default {
 		 */
 		registerTitle() {
 			const item = registerStore.registerItem
-			return item?.title || 'Unknown'
+			return item?.title || t('openregister', 'Unknown')
 		},
 
 		/**
@@ -187,7 +186,7 @@ export default {
 		 */
 		schemaTitle() {
 			const item = schemaStore.schemaItem
-			return item?.title || 'Unknown'
+			return item?.title || t('openregister', 'Unknown')
 		},
 	},
 

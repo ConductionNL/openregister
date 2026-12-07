@@ -22,18 +22,24 @@ namespace OCA\OpenRegister\AppHost;
 
 use OCA\OpenRegister\AppHost\Controller\GenericHealthController;
 use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
+use OCA\OpenRegister\AppHost\Controller\GenericReadinessController;
 use OCA\OpenRegister\AppHost\Observability\AppProviderResolver;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\LocalHealthChecks;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCA\OpenRegister\AppHost\Observability\MetricSources;
+use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
+use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
+use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
+use OCA\OpenRegister\Service\Observability\DatabaseQueryTimer;
+use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
 use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -88,6 +94,18 @@ final class ObservabilityWiring {
 			}
 		);
 
+		// OpenRegister's own IHealthCheckProvider, under the alias the health
+		// executor looks up for this app id: the search index, webhook
+		// delivery and database latency checks, all of degraded severity.
+		$context->registerService(
+			\OCA\OpenRegister\AppHost\IHealthCheckProvider::class . '::' . $appId,
+			function (ContainerInterface $container) {
+				return $container->get(OpenRegisterHealthChecks::class);
+			}
+		);
+
+		// The object mapper (Core) times its queries through the Kernel contract.
+		$context->registerServiceAlias(QueryTimerInterface::class, DatabaseQueryTimer::class);
 		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
 
 		self::registerControllers(context: $context, appId: $appId);
@@ -100,6 +118,7 @@ final class ObservabilityWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) registerService() passes the container to the renderer factory, which needs nothing from it.
 	 */
 	private static function registerEngineServices(IRegistrationContext $context): void {
 		$context->registerService(ManifestLoader::class, self::manifestLoader(...));
@@ -120,7 +139,7 @@ final class ObservabilityWiring {
 	 * Self-dogfood the GET /api/health and /api/metrics routes at the
 	 * generic AppHost controllers.
 	 *
-	 * appinfo/routes.php aliases these URLs
+	 * The appinfo/routes.php file aliases these URLs
 	 * to route names 'AppHost\Controller\GenericMetrics#index' /
 	 * 'AppHost\Controller\GenericHealth#index' — NC's RouteParser turns
 	 * that into the literal DI lookup key
@@ -137,8 +156,8 @@ final class ObservabilityWiring {
 	 * (dashboard/preferences/settings) is bound this same way, per
 	 * controller, by \OCA\OpenRegister\AppHost\Bootstrap for LEAF apps
 	 * that call Bootstrap::register(); OpenRegister's own self-adoption
-	 * never calls Bootstrap::register() and must bind these two
-	 * controllers directly.
+	 * never calls Bootstrap::register() and must bind these three
+	 * controllers (health, metrics, readiness) directly.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 * @param string               $appId   The id of the hosting app.
@@ -157,6 +176,15 @@ final class ObservabilityWiring {
 			'AppHost\\Controller\\GenericMetricsController',
 			function (ContainerInterface $container) use ($appId) {
 				return self::metricsController(container: $container, appId: $appId);
+			}
+		);
+
+		// GET /api/ready ('AppHost\Controller\GenericReadiness#index') needs the
+		// same literal key, or it answers the 503 described above.
+		$context->registerService(
+			'AppHost\\Controller\\GenericReadinessController',
+			function (ContainerInterface $container) use ($appId) {
+				return self::readinessController(container: $container, appId: $appId);
 			}
 		);
 	}//end registerControllers()
@@ -210,11 +238,14 @@ final class ObservabilityWiring {
 	 * @param ContainerInterface $container The DI container.
 	 *
 	 * @return TableMetricSource
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
 	 */
 	private static function tableMetricSource(ContainerInterface $container): TableMetricSource {
 		return new TableMetricSource(
 			db: $container->get('OCP\IDBConnection'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			cacheFactory: $container->get('OCP\ICacheFactory')
 		);
 	}//end tableMetricSource()
 
@@ -266,7 +297,8 @@ final class ObservabilityWiring {
 				cacheFactory: $container->get('OCP\ICacheFactory'),
 				config: $container->get('OCP\IConfig')
 			),
-			logger: $container->get('Psr\Log\LoggerInterface')
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			health: $container->get(HealthCheckExecutor::class)
 		);
 	}//end metricsEngine()
 
@@ -300,7 +332,25 @@ final class ObservabilityWiring {
 			appName: $appId,
 			request: $container->get('OCP\IRequest'),
 			manifestLoader: $container->get(ManifestLoader::class),
-			engine: $container->get(MetricsEngine::class)
+			engine: $container->get(MetricsEngine::class),
+			accessGuard: $container->get(MetricsAccessGuard::class)
 		);
 	}//end metricsController()
+
+	/**
+	 * Build the generic readiness controller for the hosting app.
+	 *
+	 * @param ContainerInterface $container The DI container.
+	 * @param string             $appId     The id of the hosting app.
+	 *
+	 * @return GenericReadinessController
+	 */
+	private static function readinessController(ContainerInterface $container, string $appId): GenericReadinessController {
+		return new GenericReadinessController(
+			appName: $appId,
+			request: $container->get('OCP\IRequest'),
+			appManager: $container->get('OCP\App\IAppManager'),
+			storage: $container->get(StorageHealthChecks::class)
+		);
+	}//end readinessController()
 }//end class

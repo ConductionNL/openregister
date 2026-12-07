@@ -21,16 +21,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Rbac\GrantRowsQuery;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -48,7 +49,7 @@ use OCA\OpenRegister\Controller\Support\ObjectGrantsControllerServices;
 /**
  * The grants list of one object.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 class ObjectGrantsController extends Controller {
 
@@ -74,23 +75,27 @@ class ObjectGrantsController extends Controller {
 	private readonly ObjectGrantsReportInterface $report;
 
 	/**
+	 * Records why the rows could not be assembled.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string             $appName       Application identifier.
-	 * @param IRequest           $request       Active HTTP request.
-	 * @param ObjectGrantsControllerServices $services The services, bundled.
-	 * @param LoggerInterface    $logger        Records why the rows could not be assembled.
+	 * @param IRequest                       $request  Active HTTP request.
+	 * @param ObjectGrantsControllerServices $services The services and the logger, bundled.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		ObjectGrantsControllerServices $services,
-		private readonly LoggerInterface $logger,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objectService = $services->objectService;
 		$this->gate = $services->gate;
 		$this->report = $services->report;
+		$this->logger = $services->logger;
 	}//end __construct()
 
 	/**
@@ -105,7 +110,7 @@ class ObjectGrantsController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) `id` is the route parameter's name.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -124,7 +129,7 @@ class ObjectGrantsController extends Controller {
 	private function indexForObject(ObjectRef $ref, ?string $principalTypes = null): JSONResponse {
 		$object = $this->gate->resolve(ref: $ref);
 		if ($object === null) {
-			return ObjectSharingEndpoint::notFound();
+			return HiddenObjectAnswer::notFound();
 		}
 
 		if ($this->gate->mayReadGrants(object: $object) === false) {

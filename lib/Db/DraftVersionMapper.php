@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -36,7 +37,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<DraftVersion>
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class DraftVersionMapper extends QBMapper {
 
@@ -63,7 +64,7 @@ class DraftVersionMapper extends QBMapper {
 	 *
 	 * @return array<int, DraftVersion> The drafts.
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public function findForObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -83,7 +84,7 @@ class DraftVersionMapper extends QBMapper {
 	 *
 	 * @return DraftVersion|null The draft.
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public function findByKey(string $objectUuid, string $key): ?DraftVersion {
 		$qb = $this->db->getQueryBuilder();
@@ -98,4 +99,50 @@ class DraftVersionMapper extends QBMapper {
 			return null;
 		}
 	}//end findByKey()
+
+	/**
+	 * One draft by its own uuid, or null.
+	 *
+	 * @param string $uuid The draft's uuid.
+	 *
+	 * @return DraftVersion|null The draft.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	public function findByUuid(string $uuid): ?DraftVersion {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from(self::TABLE)
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+
+		try {
+			return $this->findEntity(query: $qb);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end findByUuid()
+
+	/**
+	 * Every draft of the given objects, oldest first, in one read per chunk.
+	 *
+	 * @param array<int, string> $objectUuids The objects' uuids.
+	 *
+	 * @return array<int, DraftVersion> The drafts.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 */
+	public function findForObjects(array $objectUuids): array {
+		$objectUuids = array_values(array_unique(array_filter($objectUuids, static fn (mixed $uuid): bool => is_string($uuid) === true && $uuid !== '')));
+		$drafts      = [];
+		foreach (array_chunk($objectUuids, 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')
+				->from(self::TABLE)
+				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+				->orderBy('id', 'ASC');
+			array_push($drafts, ...$this->findEntities(query: $qb));
+		}
+
+		return $drafts;
+	}//end findForObjects()
 }//end class

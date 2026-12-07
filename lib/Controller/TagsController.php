@@ -34,6 +34,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -342,7 +343,7 @@ class TagsController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 response, or null when the caller may update the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
 	 */
 	private function refuseWithoutUpdateRight(ObjectEntity $object): ?JSONResponse {
 		if ($this->mayUpdate(object: $object) === true) {
@@ -369,10 +370,9 @@ class TagsController extends Controller {
 		}
 
 		return $this->objectService->getPermissionHandler()->hasPermission(
-			schema: $schema,
-			action: 'update',
-			objectOwner: $object->getOwner(),
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
 		);
 	}//end mayUpdate()
 }//end class

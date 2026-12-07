@@ -39,6 +39,18 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\WebhookMapper
  * @covers \OCA\OpenRegister\Db\Webhook
  * @covers \OCA\OpenRegister\Migration\Version1Date20261113120200
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
+ * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Search\Db\ViewMapper
+ * @uses \OCA\OpenRegister\Db\MappingMapper
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
 class WebhookMapperOwnedByTest extends TestCase {
 
@@ -92,5 +104,30 @@ class WebhookMapperOwnedByTest extends TestCase {
 		$fresh->hydrate(['name' => 'x', 'url' => 'https://receiver.example/x', 'owner' => 'eve']);
 		$this->assertNull($fresh->getOwner());
 		$this->assertNull($fresh->jsonSerialize()['owner']);
+	}
+
+	public function testDisablingAnOwnersWebhooksKeepsThemAndLeavesOthersAlone(): void {
+		$this->assertSame(2, $this->mapper->disableOwnedBy('sanne'));
+
+		$enabled = [];
+		foreach ($this->mapper->findAll(\OCA\OpenRegister\Kernel\Contracts\ListQuery::unbounded()) as $hook) {
+			$enabled[$hook->getName()] = $hook->getEnabled();
+		}
+
+		ksort($enabled);
+		$this->assertSame(['admin-hook' => true, 'mark-1' => true, 'sanne-1' => false, 'sanne-2' => false], $enabled);
+		$this->assertSame(0, $this->mapper->disableOwnedBy('sanne'), 'already disabled ones are not counted again');
+		$this->assertSame(0, $this->mapper->disableOwnedBy(''));
+	}
+
+	public function testAnOwnedWebhookIsCreatedWithTheGivenOwnerNotTheBodys(): void {
+		$created = $this->mapper->createOwnedFromArray(
+			['name' => 'mine', 'url' => 'https://receiver.example/mine', 'events' => ['OCA\OpenRegister\Event\ObjectCreatedEvent'], 'owner' => 'eve'],
+			'mark'
+		);
+
+		$this->assertSame('mark', $created->getOwner());
+		$this->assertSame(['mark-1', 'mine'], array_map(static fn (Webhook $hook): string => $hook->getName(), $this->mapper->findOwnedBy('mark')));
+		$this->assertSame([], $this->mapper->findOwnedBy('eve'));
 	}
 }

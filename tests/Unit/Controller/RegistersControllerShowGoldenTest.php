@@ -68,6 +68,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
+ * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
  */
 class RegistersControllerShowGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-show-golden.json';
@@ -188,7 +192,6 @@ class RegistersControllerShowGoldenTest extends TestCase {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 
 		return RegistersControllerFactory::create(
-			'openregister',
 			$request,
 			$this->registerService(case: $case),
 			$objects,

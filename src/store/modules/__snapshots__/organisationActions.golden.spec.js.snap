@@ -62,7 +62,7 @@ exports[`organisation.clearCache on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/clear-cache",
+      "/index.php/apps/openregister/api/v1/organisations/clear-cache",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -91,7 +91,7 @@ exports[`organisation.clearCache on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/clear-cache",
+      "/index.php/apps/openregister/api/v1/organisations/clear-cache",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -137,7 +137,7 @@ exports[`organisation.clearCache on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/clear-cache",
+      "/index.php/apps/openregister/api/v1/organisations/clear-cache",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -171,7 +171,7 @@ exports[`organisation.clearCache on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/clear-cache",
+      "/index.php/apps/openregister/api/v1/organisations/clear-cache",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -203,7 +203,7 @@ exports[`organisation.clearCache on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/clear-cache",
+      "/index.php/apps/openregister/api/v1/organisations/clear-cache",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -237,7 +237,7 @@ exports[`organisation.createOrganisation on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations",
+      "/index.php/apps/openregister/api/v1/organisations",
       {
         "body": "{"name":"New","slug":"new"}",
         "headers": {
@@ -268,7 +268,7 @@ exports[`organisation.createOrganisation on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations",
+      "/index.php/apps/openregister/api/v1/organisations",
       {
         "body": "{"name":"New","slug":"new"}",
         "headers": {
@@ -307,7 +307,7 @@ exports[`organisation.createOrganisation on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations",
+      "/index.php/apps/openregister/api/v1/organisations",
       {
         "body": "{"name":"New","slug":"new"}",
         "headers": {
@@ -345,7 +345,7 @@ exports[`organisation.createOrganisation on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations",
+      "/index.php/apps/openregister/api/v1/organisations",
       {
         "body": "{"name":"New","slug":"new"}",
         "headers": {
@@ -376,7 +376,7 @@ exports[`organisation.createOrganisation on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations",
+      "/index.php/apps/openregister/api/v1/organisations",
       {
         "body": "{"name":"New","slug":"new"}",
         "headers": {
@@ -407,7 +407,7 @@ exports[`organisation.getActiveOrganisation on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/active",
+      "/index.php/apps/openregister/api/v1/organisations/active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -515,7 +515,7 @@ exports[`organisation.getActiveOrganisation on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/active",
+      "/index.php/apps/openregister/api/v1/organisations/active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -541,7 +541,7 @@ exports[`organisation.getActiveOrganisation on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/active",
+      "/index.php/apps/openregister/api/v1/organisations/active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -564,7 +564,7 @@ exports[`organisation.getActiveOrganisation on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/active",
+      "/index.php/apps/openregister/api/v1/organisations/active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -587,7 +587,7 @@ exports[`organisation.getActiveOrganisation on an refusedWithMessage answer 1`] 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/active",
+      "/index.php/apps/openregister/api/v1/organisations/active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -610,7 +610,7 @@ exports[`organisation.getOrganisation on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -639,7 +639,7 @@ exports[`organisation.getOrganisation on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -665,7 +665,7 @@ exports[`organisation.getOrganisation on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -690,7 +690,7 @@ exports[`organisation.getOrganisation on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -713,7 +713,7 @@ exports[`organisation.getOrganisation on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -738,7 +738,7 @@ exports[`organisation.getOrganisationAsItem on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -767,7 +767,7 @@ exports[`organisation.getOrganisationAsItem on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -795,7 +795,7 @@ exports[`organisation.getOrganisationAsItem on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -820,7 +820,7 @@ exports[`organisation.getOrganisationAsItem on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -843,7 +843,7 @@ exports[`organisation.getOrganisationAsItem on an refusedWithMessage answer 1`] 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -868,7 +868,7 @@ exports[`organisation.joinOrganisation on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{}",
         "headers": {
@@ -899,7 +899,7 @@ exports[`organisation.joinOrganisation on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{}",
         "headers": {
@@ -947,7 +947,7 @@ exports[`organisation.joinOrganisation on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{}",
         "headers": {
@@ -983,7 +983,7 @@ exports[`organisation.joinOrganisation on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{}",
         "headers": {
@@ -1014,7 +1014,7 @@ exports[`organisation.joinOrganisation on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{}",
         "headers": {
@@ -1045,7 +1045,7 @@ exports[`organisation.joinOrganisationForUser on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{"userId":"alice"}",
         "headers": {
@@ -1076,7 +1076,7 @@ exports[`organisation.joinOrganisationForUser on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{"userId":"alice"}",
         "headers": {
@@ -1124,7 +1124,7 @@ exports[`organisation.joinOrganisationForUser on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{"userId":"alice"}",
         "headers": {
@@ -1160,7 +1160,7 @@ exports[`organisation.joinOrganisationForUser on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{"userId":"alice"}",
         "headers": {
@@ -1191,7 +1191,7 @@ exports[`organisation.joinOrganisationForUser on an refusedWithMessage answer 1`
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/join",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/join",
       {
         "body": "{"userId":"alice"}",
         "headers": {
@@ -1222,7 +1222,7 @@ exports[`organisation.leaveOrganisation on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/leave",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1251,7 +1251,7 @@ exports[`organisation.leaveOrganisation on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/leave",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1300,7 +1300,7 @@ exports[`organisation.leaveOrganisation on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/leave",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1337,7 +1337,7 @@ exports[`organisation.leaveOrganisation on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/leave",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1366,7 +1366,7 @@ exports[`organisation.leaveOrganisation on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/leave",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1395,7 +1395,7 @@ exports[`organisation.searchAllOrganisations on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?_limit=50&_offset=0",
+      "/index.php/apps/openregister/api/v1/organisations/search?_limit=50&_offset=0",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1424,7 +1424,7 @@ exports[`organisation.searchAllOrganisations on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?_limit=50&_offset=0",
+      "/index.php/apps/openregister/api/v1/organisations/search?_limit=50&_offset=0",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1451,7 +1451,7 @@ exports[`organisation.searchAllOrganisations on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?_limit=50&_offset=0",
+      "/index.php/apps/openregister/api/v1/organisations/search?_limit=50&_offset=0",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1474,7 +1474,7 @@ exports[`organisation.searchAllOrganisations on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?_limit=50&_offset=0",
+      "/index.php/apps/openregister/api/v1/organisations/search?_limit=50&_offset=0",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1503,7 +1503,7 @@ exports[`organisation.searchAllOrganisations on an refusedWithMessage answer 1`]
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?_limit=50&_offset=0",
+      "/index.php/apps/openregister/api/v1/organisations/search?_limit=50&_offset=0",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1532,7 +1532,7 @@ exports[`organisation.searchOrganisations on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?query=acme&_limit=10&_offset=20",
+      "/index.php/apps/openregister/api/v1/organisations/search?query=acme&_limit=10&_offset=20",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1561,7 +1561,7 @@ exports[`organisation.searchOrganisations on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?query=acme&_limit=10&_offset=20",
+      "/index.php/apps/openregister/api/v1/organisations/search?query=acme&_limit=10&_offset=20",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1588,7 +1588,7 @@ exports[`organisation.searchOrganisations on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?query=acme&_limit=10&_offset=20",
+      "/index.php/apps/openregister/api/v1/organisations/search?query=acme&_limit=10&_offset=20",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1611,7 +1611,7 @@ exports[`organisation.searchOrganisations on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?query=acme&_limit=10&_offset=20",
+      "/index.php/apps/openregister/api/v1/organisations/search?query=acme&_limit=10&_offset=20",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1640,7 +1640,7 @@ exports[`organisation.searchOrganisations on an refusedWithMessage answer 1`] = 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/search?query=acme&_limit=10&_offset=20",
+      "/index.php/apps/openregister/api/v1/organisations/search?query=acme&_limit=10&_offset=20",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1669,7 +1669,7 @@ exports[`organisation.setActiveOrganisationById on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/set-active",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/set-active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1777,7 +1777,7 @@ exports[`organisation.setActiveOrganisationById on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/set-active",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/set-active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1823,7 +1823,7 @@ exports[`organisation.setActiveOrganisationById on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/set-active",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/set-active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1857,7 +1857,7 @@ exports[`organisation.setActiveOrganisationById on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/set-active",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/set-active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1886,7 +1886,7 @@ exports[`organisation.setActiveOrganisationById on an refusedWithMessage answer 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1/set-active",
+      "/index.php/apps/openregister/api/v1/organisations/org-1/set-active",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1915,7 +1915,7 @@ exports[`organisation.updateById on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/7",
+      "/index.php/apps/openregister/api/v1/organisations/7",
       {
         "body": "{"name":"By id"}",
         "headers": {
@@ -1946,7 +1946,7 @@ exports[`organisation.updateById on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/7",
+      "/index.php/apps/openregister/api/v1/organisations/7",
       {
         "body": "{"name":"By id"}",
         "headers": {
@@ -1983,7 +1983,7 @@ exports[`organisation.updateById on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/7",
+      "/index.php/apps/openregister/api/v1/organisations/7",
       {
         "body": "{"name":"By id"}",
         "headers": {
@@ -2019,7 +2019,7 @@ exports[`organisation.updateById on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/7",
+      "/index.php/apps/openregister/api/v1/organisations/7",
       {
         "body": "{"name":"By id"}",
         "headers": {
@@ -2050,7 +2050,7 @@ exports[`organisation.updateById on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/7",
+      "/index.php/apps/openregister/api/v1/organisations/7",
       {
         "body": "{"name":"By id"}",
         "headers": {
@@ -2081,7 +2081,7 @@ exports[`organisation.updateOrganisation on a network failure 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "body": "{"name":"Renamed","active":true}",
         "headers": {
@@ -2112,7 +2112,7 @@ exports[`organisation.updateOrganisation on an allowed answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "body": "{"name":"Renamed","active":true}",
         "headers": {
@@ -2149,7 +2149,7 @@ exports[`organisation.updateOrganisation on an allowedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "body": "{"name":"Renamed","active":true}",
         "headers": {
@@ -2185,7 +2185,7 @@ exports[`organisation.updateOrganisation on an refusedBare answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "body": "{"name":"Renamed","active":true}",
         "headers": {
@@ -2216,7 +2216,7 @@ exports[`organisation.updateOrganisation on an refusedWithMessage answer 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/org-1",
+      "/index.php/apps/openregister/api/v1/organisations/org-1",
       {
         "body": "{"name":"Renamed","active":true}",
         "headers": {

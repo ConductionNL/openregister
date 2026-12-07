@@ -5,8 +5,9 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -21,6 +22,14 @@ use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
+use OCA\OpenRegister\Service\Object\CascadingHandler;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
+use OCA\OpenRegister\Service\Object\MergeHandler;
+use OCA\OpenRegister\Service\Object\MigrationHandler;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -28,6 +37,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IUserManager;
 
 /**
  * Golden test for ObjectService::deleteObjects().
@@ -40,6 +51,8 @@ use ReflectionClass;
  * An empty key is keyed `(empty)`. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  */
 class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 	private const FIXTURE = __DIR__ . '/fixtures/object-service-delete-objects-golden.json';
 
 	private const ARCHIVAL = ['x-openregister-archival' => ['retention' => ['default' => 'P10Y']]];
@@ -309,6 +322,7 @@ class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturnCallback(
 			static fn (IUser $given): array => $given->getUID() === 'root' ? ['admin'] : ['users']
 		);
@@ -321,11 +335,19 @@ class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
 		$inject('objectMapper', $objectMapper);
 		$inject('schemaMapper', $schemaMapper);
 		$inject('registerMapper', $registerMapper);
-		$inject('deleteHandler', $deleteHandler);
-		$inject('cacheHandler', $cache);
+		$inject('removal', new ObjectRemovalServices(
+			deleteHandler: $deleteHandler,
+			cascadingHandler: $this->createMock(originalClassName: CascadingHandler::class),
+			mergeHandler: $this->createMock(originalClassName: MergeHandler::class),
+			migrationHandler: $this->createMock(originalClassName: MigrationHandler::class)
+		));
+		$inject('storage', new ObjectStorageServices(
+			fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
+			cacheHandler: $cache,
+			objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+		));
 		$inject('logger', $logger);
-		$inject('userSession', $session);
-		$inject('groupManager', $groups);
+		$inject('caller', new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $groups));
 		if (($case['current'] ?? false) === true) {
 			$currentRegister = new Register();
 			$currentRegister->setId(1001);

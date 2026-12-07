@@ -17,12 +17,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -34,8 +34,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Service\LanguageService;
@@ -79,6 +84,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationAccess
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationCaller
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationSources
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class AggregationRunnerExplicitRevealTest extends TestCase {
 
@@ -132,44 +142,52 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return AggregationRunner The runner.
 	 */
 	private function runner(): AggregationRunner {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$permissions = $this->createMock(PermissionHandler::class);
 		$permissions->method('hasPermission')->willReturn(true);
 
-		$propertyRbac = $this->createMock(originalClassName: PropertyRbacHandler::class);
+		$propertyRbac = $this->createMock(PropertyRbacHandler::class);
 		$propertyRbac->method('canReadProperty')->willReturn(true);
 
-		$magicMapper = $this->createMock(originalClassName: MagicMapper::class);
+		$magicMapper = $this->createMock(MagicMapper::class);
 		$magicMapper->method('callerQualifiesForAction')->willReturn(true);
 		$magicMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			function (RegisterSchema $table, ListQuery $listing): array {
-				$this->fail(message: 'the refused aggregation reached the data');
+				$this->fail('the refused aggregation reached the data');
 			}
 		);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($this->register());
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($this->schema());
 		$schemaMapper->method('findInIds')->willReturn($this->schema());
 
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
-			placeholders: new PlaceholderResolver($session),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			cache: $this->createMock(originalClassName: AggregationCache::class),
-			permissionHandler: $permissions,
-			userSession: $session,
-			organisationService: $this->createMock(originalClassName: OrganisationService::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
-			translationHandler: $this->createMock(originalClassName: TranslationHandler::class),
-			languageService: $this->createMock(originalClassName: LanguageService::class),
-			propertyRbac: $propertyRbac,
-			explicitReveal: new ExplicitReveal(),
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
+				db: $this->createMock(IDBConnection::class)
+			),
+			cache: $this->createMock(AggregationCache::class),
+			access: new AggregationAccess(
+				permissionHandler: $permissions,
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				propertyRbac: $propertyRbac,
+				explicitReveal: new ExplicitReveal()
+			),
+			caller: new AggregationCaller(
+				userSession: $session,
+				organisationService: $this->createMock(OrganisationService::class),
+				placeholders: new PlaceholderResolver($session)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 	}//end runner()
 
@@ -179,13 +197,13 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocGroupByOnItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->runAdhoc(
 			register: $this->register(),
 			schema: $this->schema(),
-			query: AggregationQuery::create(metric: 'count', groupBy: ['field' => 'citizenServiceNumber'])
+			query: AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'citizenServiceNumber']))
 		);
 	}//end testAnAdhocGroupByOnItIsRefused()
 
@@ -195,8 +213,8 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocMaxOverItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->runAdhoc(
 			register: $this->register(),
@@ -211,13 +229,17 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocFilterOnItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->runAdhoc(
 			register: $this->register(),
 			schema: $this->schema(),
-			query: AggregationQuery::create(metric: 'count', filter: ['citizenServiceNumber' => '123457609'], groupBy: ['field' => 'municipality'])
+			query: AggregationQuery::create(
+				metric: 'count',
+				filter: ['citizenServiceNumber' => '123457609'],
+				layout: new AggregationLayout(groupBy: ['field' => 'municipality'])
+			)
 		);
 	}//end testAnAdhocFilterOnItIsRefused()
 
@@ -227,8 +249,8 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeclaredGroupByOnItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->run(ref: new NamedAggregationRef(register: 'brp', schema: 'brp-person', name: 'byBsn'));
 	}//end testADeclaredGroupByOnItIsRefused()
@@ -239,8 +261,8 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testANarrowingFilterOnItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->run(
 			ref: new NamedAggregationRef(register: 'brp', schema: 'brp-person', name: 'perMunicipality'),
@@ -258,8 +280,8 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testABypassingAdhocMaxOverItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->runAdhocByRef(
 			registerRef: 'brp',
@@ -275,8 +297,8 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testABypassingDeclaredGroupByOnItIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'shown only on request');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('shown only on request');
 
 		$this->runner()->run(ref: new NamedAggregationRef(register: 'brp', schema: 'brp-person', name: 'byBsn'), options: new NamedAggregationOptions(bypassRbac: true));
 	}//end testABypassingDeclaredGroupByOnItIsRefused()
@@ -292,12 +314,12 @@ class AggregationRunnerExplicitRevealTest extends TestCase {
 		$visibility = new AggregateVisibility(rbac: null, logger: null, reveal: $reveal);
 		$schema     = $this->schema();
 
-		$this->assertTrue(condition: $visibility->isMaskedExplicit(schema: $schema, property: 'citizenServiceNumber'));
+		$this->assertTrue($visibility->isMaskedExplicit(schema: $schema, property: 'citizenServiceNumber'));
 		$this->assertFalse(
-			condition: $reveal->trustedDuring(
+			$reveal->trustedDuring(
 				operation: fn (): bool => $visibility->isMaskedExplicit(schema: $schema, property: 'citizenServiceNumber')
 			)
 		);
-		$this->assertFalse(condition: $visibility->isMaskedExplicit(schema: $schema, property: 'municipality'));
+		$this->assertFalse($visibility->isMaskedExplicit(schema: $schema, property: 'municipality'));
 	}//end testTrustedCodeAndOrdinaryPropertiesAreNotWithheld()
 }//end class

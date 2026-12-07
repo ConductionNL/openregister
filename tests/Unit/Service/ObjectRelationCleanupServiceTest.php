@@ -108,14 +108,14 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->noteService = $this->createMock(originalClassName: NoteService::class);
-		$this->taskService = $this->createMock(originalClassName: TaskService::class);
-		$this->emailService = $this->createMock(originalClassName: EmailService::class);
-		$this->calendarEventService = $this->createMock(originalClassName: CalendarEventService::class);
-		$this->contactService = $this->createMock(originalClassName: ContactService::class);
-		$this->deckCardService = $this->createMock(originalClassName: DeckCardService::class);
+		$this->noteService = $this->createMock(NoteService::class);
+		$this->taskService = $this->createMock(TaskService::class);
+		$this->emailService = $this->createMock(EmailService::class);
+		$this->calendarEventService = $this->createMock(CalendarEventService::class);
+		$this->contactService = $this->createMock(ContactService::class);
+		$this->deckCardService = $this->createMock(DeckCardService::class);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ObjectRelationCleanupService(
 			noteService: $this->noteService,
@@ -149,6 +149,20 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 	}//end testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid()
 
 	/**
+	 * The service is the timeline-links port a declared destruction counts and destroys through.
+	 *
+	 * @return void
+	 */
+	public function testTheServiceAnswersTheTimelineLinksPort(): void {
+		$this->emailService->expects($this->once())->method('deleteLinksForObject')->with('obj-1')->willReturn(0);
+		$this->noteService->expects($this->never())->method('deleteNotesForObject');
+
+		$port = $this->service;
+		$this->assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface::class, $port);
+		$port->destroyTimelineLinks(objectUuid: 'obj-1');
+	}//end testTheServiceAnswersTheTimelineLinksPort()
+
+	/**
 	 * POSITIVE CONTROL — every listed task is deleted on its own calendar.
 	 *
 	 * @return void
@@ -162,7 +176,7 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 		);
 
 		$deleted = [];
-		$this->taskService->expects($this->exactly(count: 2))->method('deleteTask')
+		$this->taskService->expects($this->exactly(2))->method('deleteTask')
 			->willReturnCallback(
 				static function (string $calendarId, string $taskUri) use (&$deleted): void {
 					$deleted[] = [$calendarId, $taskUri];
@@ -172,8 +186,8 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 		$this->service->cleanup(objectUuid: 'obj-1');
 
 		$this->assertSame(
-			expected: [['cal-a', 'task-1'], ['cal-b', 'task-2']],
-			actual: $deleted
+			[['cal-a', 'task-1'], ['cal-b', 'task-2']],
+			$deleted
 		);
 
 	}//end testEveryListedTaskIsDeletedOnItsOwnCalendar()
@@ -231,7 +245,7 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 		);
 
 		$deleted = [];
-		$this->taskService->expects($this->exactly(count: 2))->method('deleteTask')
+		$this->taskService->expects($this->exactly(2))->method('deleteTask')
 			->willReturnCallback(
 				static function (string $calendarId, string $taskUri) use (&$deleted): void {
 					if ($taskUri === 'task-1') {
@@ -245,7 +259,7 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 
 		$this->service->cleanup(objectUuid: 'obj-1');
 
-		$this->assertSame(expected: [['cal-b', 'task-2']], actual: $deleted);
+		$this->assertSame([['cal-b', 'task-2']], $deleted);
 
 	}//end testFailingTaskDeletionDoesNotStrandTheRemainingTasks()
 
@@ -278,12 +292,12 @@ class ObjectRelationCleanupServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRepeatDeliveryRepeatsTheSameCleanupCalls(): void {
-		$this->noteService->expects($this->exactly(count: 2))->method('deleteNotesForObject')->with('obj-1');
-		$this->taskService->expects($this->exactly(count: 2))->method('getTasksForObject')->with('obj-1')->willReturn([]);
-		$this->emailService->expects($this->exactly(count: 2))->method('deleteLinksForObject')->with('obj-1')->willReturn(0);
-		$this->calendarEventService->expects($this->exactly(count: 2))->method('unlinkEventsForObject')->with('obj-1');
-		$this->contactService->expects($this->exactly(count: 2))->method('deleteLinksForObject')->with('obj-1');
-		$this->deckCardService->expects($this->exactly(count: 2))->method('deleteLinksForObject')->with('obj-1')->willReturn(0);
+		$this->noteService->expects($this->exactly(2))->method('deleteNotesForObject')->with('obj-1');
+		$this->taskService->expects($this->exactly(2))->method('getTasksForObject')->with('obj-1')->willReturn([]);
+		$this->emailService->expects($this->exactly(2))->method('deleteLinksForObject')->with('obj-1')->willReturn(0);
+		$this->calendarEventService->expects($this->exactly(2))->method('unlinkEventsForObject')->with('obj-1');
+		$this->contactService->expects($this->exactly(2))->method('deleteLinksForObject')->with('obj-1');
+		$this->deckCardService->expects($this->exactly(2))->method('deleteLinksForObject')->with('obj-1')->willReturn(0);
 
 		$this->service->cleanup(objectUuid: 'obj-1');
 		$this->service->cleanup(objectUuid: 'obj-1');

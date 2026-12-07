@@ -17,31 +17,31 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The audit trail every use is written to, and the log a failed write lands in.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
  */
 final readonly class AccessLinkUseLog {
 
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrail The audit trail, where every use is written.
+	 * @param AccessLinkUseRecorderInterface $recorder The audit trail's recorder, where every use is written.
 	 * @param LoggerInterface $logger PSR logger, for an audit write that fails.
 	 */
 	public function __construct(
-		public AuditTrailMapperInterface $auditTrail,
+		public AccessLinkUseRecorderInterface $recorder,
 		public LoggerInterface $logger,
 	) {
 	}//end __construct()

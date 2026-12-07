@@ -165,7 +165,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview[] The runs.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
 	 */
 	public function findUnprunedBefore(DateTime $before, int $limit): array {
 		$qb = $this->db->getQueryBuilder();

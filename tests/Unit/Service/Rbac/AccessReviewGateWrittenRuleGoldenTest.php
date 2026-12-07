@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -61,6 +62,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class AccessReviewGateWrittenRuleGoldenTest extends TestCase {
 
@@ -110,12 +112,12 @@ final class AccessReviewGateWrittenRuleGoldenTest extends TestCase {
 					&& in_array($request->groupId, ($request->authorization[$request->action] ?? []), true);
 			}
 		);
-		$handler->method('hasPermission')->willReturnCallback(
+		$handler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static function (Schema $schema, string $action) use (&$decisions, $decision): bool {
 				$decisions[] = $action;
 				return $decision;
 			}
-		);
+		));
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('getPermissionHandler')->willReturn($handler);

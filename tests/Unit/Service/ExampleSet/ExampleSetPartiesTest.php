@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
@@ -125,6 +128,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
  * @uses \OCA\OpenRegister\Service\Party\PartyHolding
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetPartiesTest extends ExampleSetTestCase {
 	/**
@@ -168,28 +174,28 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$this->assertSame(expected: [], actual: $this->partyLinks, message: 'the check links no party');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->partyLinks, 'the check links no party');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/gemachtigde' => 'created'], actual: $report['parties']);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/gemachtigde' => 'created'], $report['parties']);
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
 		$link   = ($this->partyLinks[$caseId.' party-vanwijk gemachtigde'] ?? null);
-		$this->assertNotNull(actual: $link);
-		$this->assertSame(expected: 'alpha', actual: $link['linkedBy']);
-		$this->assertSame(expected: '2026-12-31', actual: $link['payload']['validUntil']);
-		$this->assertSame(expected: 7, actual: $link['registerId']);
-		$this->assertArrayNotHasKey(key: 'objectUuid', array: $link['payload']);
+		$this->assertNotNull($link);
+		$this->assertSame('alpha', $link['linkedBy']);
+		$this->assertSame('2026-12-31', $link['payload']['validUntil']);
+		$this->assertSame(7, $link['registerId']);
+		$this->assertArrayNotHasKey('objectUuid', $link['payload']);
 
-		$again = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertSame(expected: ['alpha/gemachtigde' => 'kept'], actual: $again['parties']);
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame(['alpha/gemachtigde' => 'kept'], $again['parties']);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: 1, actual: $removed['removed']['parties']);
-		$this->assertSame(expected: [], actual: $this->partyLinks);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(1, $removed['removed']['parties']);
+		$this->assertSame([], $this->partyLinks);
 	}//end testARepresentativeIsLinkedOnceAndUnlinkedOnRemove()
 
 	/**
@@ -203,10 +209,10 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 	public function testARefreshWritesTheLinkAgainWhereItIs(): void {
 		$row = ['objectUuid' => '{{object:case-1.id}}', 'partyUuid' => 'party-vanwijk', 'role' => 'gemachtigde', 'note' => 'Awb 2:1'];
 		$this->caseWithParties(parties: [['key' => 'gemachtigde', 'data' => $row]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->caseWithParties(parties: [['key' => 'gemachtigde', 'data' => ['note' => 'Machtiging tot 31 december'] + $row]]);
-		$report = $this->installer->install(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame('refreshed', $report['parties']['alpha/gemachtigde']);
@@ -224,10 +230,10 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 		$this->caseWithParties(
 			parties: [['key' => 'p', 'data' => ['objectUuid' => '{{object:case-1.id}}', 'partyUuid' => 'not-a-party', 'role' => 'melder']]]
 		);
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $this->partyLinks);
-		$this->assertStringContainsString(needle: 'is not a party', haystack: implode("\n", $report['dropped']));
+		$this->assertSame([], $this->partyLinks);
+		$this->assertStringContainsString('is not a party', implode("\n", $report['dropped']));
 	}//end testALinkThePartyModelRefusesIsDropped()
 
 	/**
@@ -237,18 +243,17 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedParties
 	 */
+	#[DataProvider('refusedParties')]
 	public function testACheckRefusesAFaultyLinkAndLinksNothing(array $data, string $reason): void {
 		$this->caseWithParties(parties: [['key' => 'bad', 'data' => $data]]);
 
-		$refusals = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals'];
+		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'party "bad"', haystack: $refusals[0]);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->partyLinks);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('party "bad"', $refusals[0]);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->partyLinks);
 	}//end testACheckRefusesAFaultyLinkAndLinksNothing()
 
 	/**

@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCP\IUserManager;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\DeletedLens;
@@ -49,6 +50,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -68,8 +70,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\TenancyCollaborators
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class MagicOrganizationHandlerGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	private const SAAS = '{"saasMode":true}';
 
@@ -100,6 +105,8 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$groups = $this->createMock(IGroupManager::class);
+
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn($caller['user'] === 'admin' ? ['admin', 'users'] : ['users']);
 
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -240,7 +247,6 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	/**
 	 * Every caller gets exactly its scope, no wider and no narrower.
 	 *
-	 * @dataProvider scopeCases
 	 *
 	 * @param array<string, mixed> $caller   The caller.
 	 * @param array<string, mixed> $call     The call.
@@ -248,6 +254,7 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scopeCases')]
 	public function testTheScopeIsPinned(array $caller, array $call, array $expected): void {
 		$handler = $this->handler(caller: $caller);
 		$scope = $this->inContexts(
@@ -356,7 +363,6 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	/**
 	 * The SQL each scope renders is pinned.
 	 *
-	 * @dataProvider conditionCases
 	 *
 	 * @param array<string, mixed> $scope    The scope.
 	 * @param mixed                $orAlso   The extra branch.
@@ -364,6 +370,7 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('conditionCases')]
 	public function testTheConditionIsPinned(array $scope, mixed $orAlso, array $expected): void {
 		$where = [];
 		(new OrganisationScopeCondition())->apply($this->queryBuilder($where), $scope, $orAlso);
@@ -495,7 +502,6 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	/**
 	 * The in-memory membership answer is pinned.
 	 *
-	 * @dataProvider membershipCases
 	 *
 	 * @param array<string, mixed> $scope        The scope.
 	 * @param string|null          $organisation The row's organisation.
@@ -503,6 +509,7 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('membershipCases')]
 	public function testMembershipIsPinned(array $scope, ?string $organisation, bool $expected): void {
 		$this->assertSame($expected, OrganisationScopeMembership::holds($scope, $organisation));
 	}//end testMembershipIsPinned()
@@ -538,13 +545,13 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	/**
 	 * The deleted lens a query asks for is pinned, and an unknown value never widens.
 	 *
-	 * @dataProvider lensCases
 	 *
 	 * @param array<string, mixed> $query    The query.
 	 * @param string               $expected The lens.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('lensCases')]
 	public function testTheLensIsPinned(array $query, string $expected): void {
 		$this->assertSame($expected, (new DeletedLens())->mode($query));
 	}//end testTheLensIsPinned()

@@ -270,7 +270,7 @@
         "Bookmarks": "Záložky",
         "Branch": "Vetva",
         "Breaking change": "Rozbíjajúca zmena",
-        "Browser Web Push (VAPID)": "Browser Web Push (VAPID)",
+        "Browser Web Push (VAPID)": "Web Push v prehliadači (VAPID)",
         "Browser notification client is still loading — please try again in a moment.": "Klient oznámení prehliadača sa ešte načítava — skúste to o chvíľu znova.",
         "Browser notifications": "Oznámenia prehliadača",
         "Browser web push is configured": "Web push v prehliadači je nakonfigurovaný",
@@ -1151,7 +1151,7 @@
         "Key": "Kľúč",
         "Keyword GIN index": "Index GIN pre kľúčové slová",
         "Kill switch — stop all flow execution now": "Núdzové vypnutie — okamžite zastaviť všetko vykonávanie tokov",
-        "KvK Company Register": "Obchodný register KvK",
+        "KvK company register": "Obchodný register KvK",
         "LLM Configuration": "Konfigurácia LLM",
         "LLM actions menu": "Ponuka akcií LLM",
         "LLM configuration saved successfully": "Konfigurácia LLM bola úspešne uložená",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Register #{id}",
         "Register / Schema": "Register / Schéma",
         "Register ID": "ID registra",
-        "Register Objects": "Objekty registra",
         "Register Overview": "Prehľad registra",
         "Register Statistics": "Štatistiky registra",
         "Register Totals": "Súčty registra",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Jedinečné výrazy",
         "Unknown": "Neznáme",
         "Unknown Object": "Neznámy objekt",
-        "Unknown Register": "Neznámy register",
-        "Unknown Schema": "Neznáma schéma",
+        "Unknown register": "Neznámy register",
+        "Unknown schema": "Neznáma schéma",
         "Unknown error": "Neznáma chyba",
         "Unknown widget type: {type}": "Neznámy typ widgetu: {type}",
         "Unlink email": "Zrušiť prepojenie e-mailu",
@@ -2585,12 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Číslo portu Zookeeper (voliteľné, predvolene 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F UPOZORNENIE NA TRVALÉ ODSTRÁNENIE \\u26A0\\uFE0F\n\nChystáte sa NATRVALO odstrániť VŠETKY objekty pre schému \"{schema}\":\n\n\\u2022 Aktívne objekty: {active}\n\\u2022 Mäkko odstránené objekty: {deleted}\n\\u2022 Celkom: {total}\n\nTieto objekty budú úplne odstránené z databázy a NEBUDE ich možné obnoviť.\n\nNaozaj ste si úplne istí?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F UPOZORNENIE NA TRVALÉ ODSTRÁNENIE \\u26A0\\uFE0F\n\nChystáte sa NATRVALO odstrániť {count} mäkko odstránených objektov pre schému \"{schema}\".\n\nTieto objekty budú úplne odstránené z databázy a NEBUDE ich možné obnoviť.\n\nNaozaj ste si úplne istí?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n záznam zatiaľ nemá odtlačok",
-            "%n záznamy zatiaľ nemajú odtlačok",
-            "%n záznamu zatiaľ nemá odtlačok",
-            "%n záznamov zatiaľ nemá odtlačok"
-        ],
         "across {count} registers": "naprieč {count} registrami",
         "and accessible to all users in selected groups (or all users if no groups selected).": "a prístupné všetkým používateľom vo vybraných skupinách (alebo všetkým používateľom, ak nie sú vybrané žiadne skupiny).",
         "and add the files there.": "a pridajte tam súbory.",
@@ -2758,96 +2751,6 @@
         "Open Flows in the menu": "Otvorte Toky v ponuke",
         "Copied": "Skopírované",
         "Creating…": "Vytvára sa…",
-        "_object_::_objects_": [
-            "objekt",
-            "objekty",
-            "objektu",
-            "objektov"
-        ],
-        "_log_::_logs_": [
-            "protokol",
-            "protokoly",
-            "protokolu",
-            "protokolov"
-        ],
-        "_file_::_files_": [
-            "súbor",
-            "súbory",
-            "súboru",
-            "súborov"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registre",
-            "registra",
-            "registrov"
-        ],
-        "_schema_::_schemas_": [
-            "schéma",
-            "schémy",
-            "schémy",
-            "schém"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schéma",
-            "{count} schémy",
-            "{count} schémy",
-            "{count} schém"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "chýba %n register",
-            "chýbajú %n registre",
-            "chýba %n registra",
-            "chýba %n registrov"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n je zastaraný",
-            "%n sú zastarané",
-            "%n je zastaraných",
-            "%n je zastaraných"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n deklarovaný celkovo",
-            "%n deklarované celkovo",
-            "%n deklarovaných celkovo",
-            "%n deklarovaných celkovo"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-maily",
-            "{count} e-mailu",
-            "{count} e-mailov"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Odstrániť {count} objekt",
-            "Odstrániť {count} objekty",
-            "Odstrániť {count} objektu",
-            "Odstrániť {count} objektov"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekt bol úspešne odstránený",
-            "Objekty boli úspešne odstránené",
-            "Objekty boli úspešne odstránené",
-            "Objekty boli úspešne odstránené"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Vymazať {count} objekt z databázy",
-            "Vymazať {count} objekty z databázy",
-            "Vymazať {count} objektu z databázy",
-            "Vymazať {count} objektov z databázy"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Obnoviť {count} objekt",
-            "Obnoviť {count} objekty",
-            "Obnoviť {count} objektu",
-            "Obnoviť {count} objektov"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Úspešne obnovený {count} objekt",
-            "Úspešne obnovené {count} objekty",
-            "Úspešne obnovených {count} objektu",
-            "Úspešne obnovených {count} objektov"
-        ],
         "A message identity the notification subsystem resolves.": "Identita správy, ktorú rozlíši systém upozornení.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Vypočítané pravidlá nepracovných dní. Druh fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Druh easter: {offset, name}, odstup v dňoch od Veľkonočnej nedele. Druh observedShift: pevný dátum s povinným presunom.",
         "Date": "Dátum",
@@ -2936,12 +2839,6 @@
         "Open settings": "Otvoriť nastavenia",
         "Add integration": "Pridať integráciu",
         "Last checked": "Naposledy skontrolované",
-        "_%n day left_::_%n days left_": [
-            "Zostáva %n deň",
-            "Zostávajú %n dni",
-            "Zostáva %n dní",
-            "Zostáva %n dňa"
-        ],
         "A date every year": "Dátum každý rok",
         "Accept only the most specific value": "Prijať iba najkonkrétnejšiu hodnotu",
         "Add a calendar": "Pridať kalendár",
@@ -3294,30 +3191,6 @@
         "Whether this survey is being sent.": "Či sa tento dotazník práve rozosiela.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Kto odpovedal. Pri anonymnom dotazníku úplne chýba, nie je prázdne.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Prečo nebolo nikdy odoslané, slovami. Stav zablokované bez dôvodu je medzera, ktorú nikto nevie vysvetliť.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n úloha na pozadí nezaznamenáva výsledok, takže tento zoznam nemôže ukázať, ako dopadla.",
-            "%n úlohy na pozadí nezaznamenávajú výsledok, takže tento zoznam nemôže ukázať, ako dopadli.",
-            "%n úlohy na pozadí nezaznamenáva výsledok, takže tento zoznam nemôže ukázať, ako dopadla.",
-            "%n úloh na pozadí nezaznamenáva výsledok, takže tento zoznam nemôže ukázať, ako dopadli."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n vyžaduje pozornosť.",
-            "%n vyžadujú pozornosť.",
-            "%n vyžaduje pozornosť.",
-            "%n vyžaduje pozornosť."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n udalosť platformy nemá text. Spustí sa bez toho, aby mala čo povedať.",
-            "%n udalosti platformy nemajú text. Spustia sa bez toho, aby mali čo povedať.",
-            "%n udalosti platformy nemá text. Spustí sa bez toho, aby mala čo povedať.",
-            "%n udalostí platformy nemá text. Spustia sa bez toho, aby mali čo povedať."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Počítané za poslednú hodinu.",
-            "Počítané za posledné %n hodiny.",
-            "Počítané za posledných %n hodiny.",
-            "Počítané za posledných %n hodín."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Odkaz umožní prístup k tomuto objektu aj niekomu bez účtu. Platnosť vyprší vo zvolený dátum a každé použitie sa zaznamenáva.",
         "Access links": "Prístupové odkazy",
         "Comment": "Komentár",
@@ -3354,7 +3227,60 @@
         "Object \"%1$s\" assigned to you": "Objekt \"%1$s\" vám bol priradený",
         "Audit trail export ready": "Export auditnej stopy je pripravený",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Váš export auditnej stopy s %1$s záznamami bol uložený do %2$s%3$s.",
-        "Open Files": "Otvoriť Súbory"
+        "Open files": "Otvoriť Súbory",
+        "Its ancestor %1$s has appraisal %2$s": "Jeho predok %1$s má hodnotenie %2$s",
+        "Its ancestor %s could not be read": "Jeho predka %s nemožno prečítať",
+        "OpenRegister operations": "Prevádzka OpenRegistra",
+        "Only administrators see the OpenRegister operations figures.": "Prevádzkové údaje OpenRegistra vidia len správcovia.",
+        "Server errors in the last %s minutes": "Chyby servera za posledných %s minút",
+        "no requests": "žiadne požiadavky",
+        "Average response time in the last %s minutes": "Priemerný čas odozvy za posledných %s minút",
+        "No OpenRegister figures are available yet.": "Zatiaľ nie sú k dispozícii žiadne údaje OpenRegistra.",
+        "OpenRegister error rate is over its alert threshold": "Chybovosť OpenRegistra je nad prahom upozornenia",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s %% požiadaviek za posledných %2$s minút skončilo chybou servera; prah je %3$s %%.",
+        "OpenRegister response time is over its alert threshold": "Čas odozvy OpenRegistra je nad prahom upozornenia",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Čas odozvy na 95. percentile za posledných %1$s minút bol %2$s ms; prah je %3$s ms.",
+        "This file changed after it was published and is not served": "Tento súbor sa po zverejnení zmenil a neposkytuje sa",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Schéma „%1$s“ sa zmenila spôsobom, ktorý môže narušiť vaše používanie (verzia %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Nekompatibilná zmena schémy „%1$s“ bola použitá ako verzia %2$s. Pred ďalším volaním si pozrite zoznam zmien.",
+        "Note from the administrator: %s": "Poznámka od správcu: %s",
+        "Open changelog": "Otvoriť zoznam zmien",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vaše uložené zobrazenia a objekty, ktoré sledujete. Samotné objekty zostávajú vo vašej organizácii.",
+        "Scheduled report \"%s\"": "Plánovaný prehľad „%s“",
+        "all schemas": "všetky schémy",
+        "Source: %1$s / %2$s.": "Zdroj: %1$s / %2$s.",
+        "Schedule: %s.": "Plán: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Export (%1$s) prekračuje limit %2$s MB pre prílohy e-mailu a nebol priložený. Namiesto toho bol uložený do vašich súborov v Nextcloude do %3$s%4$s.",
+        "LICENSE_PLATE": "EVČ",
+        "New note on \"%1$s\"": "Nová poznámka k „%1$s“",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nová poznámka k „%1$s“ v registri „%2$s“",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Váš plánovaný prehľad „%s“ prebehol a vrátil %n riadok.",
+            "Váš plánovaný prehľad „%s“ prebehol a vrátil %n riadky.",
+            "Váš plánovaný prehľad „%s“ prebehol a vrátil %n riadka.",
+            "Váš plánovaný prehľad „%s“ prebehol a vrátil %n riadkov."
+        ],
+        "_%n record_::_%n records_": [
+            "%n záznam",
+            "%n záznamy",
+            "%n záznamu",
+            "%n záznamov"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategória",
+            "%n kategórie",
+            "%n kategórie",
+            "%n kategórií"
+        ],
+        "Awaiting approval": "Čaká na schválenie",
+        "Awaiting second approval": "Čaká na druhé schválenie",
+        "Destroyed": "Zničené",
+        "Transferring": "Odovzdáva sa",
+        "Transferred": "Odovzdané",
+        "Partly failed": "Čiastočne zlyhalo",
+        "Stored": "Uložené",
+        "Destruction list": "Vyraďovací zoznam",
+        "Destruction list of %s": "Vyraďovací zoznam z %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

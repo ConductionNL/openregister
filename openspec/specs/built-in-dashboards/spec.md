@@ -7,7 +7,9 @@ status: redirect
 
 @e2e exclude redirect stub — no scenarios
 This spec is a redirect stub. The canonical specification for built-in dashboards lives in the root openspec (cross-app pattern). This stub exists to preserve the spec slug locally and MUST NOT be treated as authoritative.
+
 ## Requirements
+
 ### Requirement: Consult the canonical built-in-dashboards spec
 Implementers MUST consult the canonical `built-in-dashboards` specification owned by the root openspec instead of treating this stub as authoritative.
 
@@ -55,3 +57,254 @@ points which MUST surface a wrapped exception to the caller.
 - **THEN** the mapper-produced `{labels, series}` envelope MUST be returned
 - **AND** on an underlying error an empty `{labels: [], series: []}` envelope MUST be returned after logging
 
+### Requirement: The dashboard answer reads its audit totals in one grouped query
+
+`GET /api/dashboard` SHALL read the audit trail totals of every stored
+register/schema pair in one grouped query and answer from it the instance
+totals, each register's and each pair's totals, and the orphaned totals. A row
+SHALL count as orphaned unless both its stored register and schema equal the ids
+of a register/schema combination that exists. When that read fails the answer
+SHALL fall back to counting per register and per scope. The answer SHALL be the
+same as before.
+
+#### Scenario: a fleet install with orphaned audit rows
+- **GIVEN** audit rows for valid pairs, for a schema outside its register, for an unknown register and without a register or schema
+- **WHEN** an administrator reads `GET /api/dashboard`
+- **THEN** the audit trail SHALL be read with one grouped query and no per-scope count
+- **AND** the totals, register, pair and orphaned audit figures SHALL equal those of the per-scope counts
+- @e2e exclude {query count has no screen of its own; covered by DashboardServiceAuditPairTotalsTest and the live byte comparison}
+
+#### Scenario: the grouped read is not available
+- **GIVEN** the every-pair read fails
+- **WHEN** an administrator reads `GET /api/dashboard`
+- **THEN** each register's totals SHALL come from the grouped read per register, and the instance totals and orphans from their own counts
+- @e2e exclude {covered by DashboardServiceAuditPairTotalsTest}
+
+### Requirement: The object charts read their schemas in one query and count each table once per panels read
+
+The objects-by-register and objects-by-schema charts SHALL load the schemas of
+all register/schema pairs they walk in one query. Within one
+`GET /api/dashboard/panels` request each pair's table SHALL be counted at most
+once for both charts. A pair whose count fails SHALL stay out of both charts.
+The chart answers SHALL be the same as before.
+
+#### Scenario: both object charts in one panels read
+- **GIVEN** 32 register/schema tables
+- **WHEN** an administrator reads `GET /api/dashboard/panels`
+- **THEN** each table SHALL be counted once, not twice
+- **AND** the objects-by-register and objects-by-schema panels SHALL equal their own endpoints' answers
+- @e2e exclude {count statements have no screen of their own; covered by MagicStatisticsHandlerPairWalkTest and the live comparison}
+
+#### Scenario: a table that cannot be counted
+- **GIVEN** a pair whose count fails
+- **WHEN** both object charts are read in one window
+- **THEN** that pair SHALL be in neither chart
+- @e2e exclude {covered by MagicStatisticsHandlerPairWalkTest}
+
+### Requirement: The dashboard walks count their tables in a few statements
+
+The totals walk and the object chart walk SHALL count the register/schema tables
+they walk with one statement per 100 tables, each table's count being the same
+query as its own count (filters, RBAC and multi-tenancy included). A table whose
+count cannot be combined, or whose statement fails, SHALL be counted on its own
+with the failure handling of before. The answers SHALL be the same as before.
+
+#### Scenario: a fleet install
+- **GIVEN** 573 register/schema tables
+- **WHEN** an administrator reads `GET /api/dashboard` or `GET /api/dashboard/panels`
+- **THEN** the tables SHALL be counted in 6 statements, not 573
+- **AND** every total, register, schema and chart figure SHALL equal the per-table counts
+- @e2e exclude {statement count has no screen; covered by UnionCountsTest, MagicStatisticsHandlerBatchedCountsTest and the live byte comparison}
+
+#### Scenario: a statement that fails
+- **GIVEN** a chunk whose combined statement fails
+- **WHEN** the walk counts it
+- **THEN** each table of that chunk SHALL be counted on its own
+- @e2e exclude {covered by UnionCountsTest and MagicStatisticsHandlerBatchedCountsTest}
+
+### Requirement: The dashboard reads its chart and statistics panels in one request
+
+`GET /api/dashboard/panels` SHALL answer the audit-trail action chart, the
+objects-by-register, objects-by-schema and objects-by-size charts, the audit
+trail statistics, the action distribution and the most active objects in one
+response, keyed by panel, each with the HTTP status and body that panel's own
+endpoint answers for the same parameters. A failing panel SHALL answer its own
+error status and SHALL NOT fail the other panels. A non-admin caller SHALL be
+refused with 403 and nothing SHALL be computed. On load, the OR Dashboard SHALL
+read its panels through this one request.
+
+#### Scenario: an administrator opens the OR Dashboard
+- **GIVEN** an administrator opens the OR Dashboard
+- **WHEN** the page loads its charts and statistics
+- **THEN** it SHALL send one `GET /api/dashboard/panels` and no per-panel chart or statistics read
+- **AND** every chart and statistics widget SHALL show the same data as from its own endpoint
+- @e2e exclude {request count has no screen of its own; covered by dashboard.preload.spec.js, dashboard.watchers.spec.js and the live request timeline}
+
+#### Scenario: one panel fails
+- **GIVEN** the objects-by-schema chart fails on the server
+- **WHEN** the dashboard reads its panels
+- **THEN** that panel SHALL answer 500 with its error
+- **AND** the other six panels SHALL answer 200 with their data
+- @e2e exclude {covered by DashboardControllerTest::testGetPanelsKeepsAFailingPanelToItself}
+
+#### Scenario: a non-admin asks for the panels
+- **GIVEN** a signed-in user who is not an administrator
+- **WHEN** they request `GET /api/dashboard/panels`
+- **THEN** the answer SHALL be 403 and no panel SHALL be computed
+- @e2e exclude {covered by DashboardControllerTest::testAnalyticsEndpointsRejectNonAdmin}
+
+### Requirement: The dashboard's search-trail reads go out together
+
+The OR Dashboard SHALL request the search-trail statistics and the popular search
+terms at the same time, not one after the other. When either read fails, the
+search-trail widgets SHALL show the empty defaults, set only after both reads have
+settled.
+
+#### Scenario: a full load of the OR Dashboard
+- **GIVEN** a user opens the OR Dashboard
+- **WHEN** the page loads its search-trail widgets
+- **THEN** `GET /api/search-trails/popular-terms` SHALL be sent before `GET /api/search-trails/statistics` has answered
+- @e2e exclude {request order has no screen of its own; covered by DashboardIndex.methods.spec.js and the live request timeline}
+
+#### Scenario: the statistics read fails
+- **GIVEN** the statistics read fails and the popular-terms read is still running
+- **WHEN** the popular-terms read answers
+- **THEN** the widgets SHALL show the empty search-trail defaults
+- @e2e exclude {covered by DashboardIndex.methods.spec.js}
+
+### Requirement: A view that shows only the dashboard totals reads only the totals
+
+`GET /api/dashboard` SHALL accept `_totals=1` and then answer only the System
+Totals and the Orphaned Items entries, with the same statistics as the full
+answer, building no register entry. A view that shows only those totals (the
+Registers sidebar) SHALL read that answer instead of the full one, and SHALL
+take register and schema counts from the register list it already holds.
+
+#### Scenario: The Registers sidebar reads the totals only
+
+- **GIVEN** an install with many registers and schemas
+- **WHEN** a user opens the Registers page
+- **THEN** the page reads `GET /api/dashboard?_totals=1`
+- **AND** the answer holds exactly the System Totals and Orphaned Items entries
+- **AND** the sidebar shows the same totals, register count and schema count as before
+
+#### Scenario: Without the parameter the answer is unchanged
+
+- **GIVEN** the OpenRegister dashboard page
+- **WHEN** it reads `GET /api/dashboard`
+- **THEN** the answer holds the System Totals, every register entry and the Orphaned Items
+
+### Requirement: The app opens on a dashboard of registers, counts and activity (REQ-ADS-002)
+
+Opening OpenRegister SHALL show a dashboard at the app's root route. It SHALL show the number of objects with the number of registers they span, the number of registers, the number of schemas and the number of searches with their success rate, and a chart of object events (create, update, delete) over a date range the user can change. The counts SHALL cover only what the user may read. A refresh action SHALL reload the figures, and a failed figure SHALL show as unavailable without blanking the rest.
+
+#### Scenario: A user opens the app
+- **GIVEN** a user who may read two registers holding 120 objects
+- **WHEN** the user opens `/apps/openregister/`
+- **THEN** the dashboard shows 120 objects across 2 registers, the register and schema counts and the activity chart
+- @e2e exclude {task 2.2 adds tests/e2e/ci/dashboard.spec.ts}
+
+#### Scenario: The user changes the date range
+- **GIVEN** the dashboard open
+- **WHEN** the user picks the last 30 days
+- **THEN** the activity chart shows events of the last 30 days
+- @e2e exclude {task 2.2}
+
+### Requirement: The orphaned-items walk reads the registers' schemas in one query
+
+Before the Orphaned Items walk finds each register's linked schemas, the
+dashboard SHALL load all of them (each numeric id once) in one query, whatever
+register or schema the answer is scoped to. When that read fails each schema
+SHALL be read on its own, as before. The answers SHALL be the same as before.
+
+#### Scenario: a register-scoped totals read on a fleet install
+- **GIVEN** 31 registers linking 386 schemas
+- **WHEN** an administrator reads `GET /api/dashboard?_totals=1&registerId=28`
+- **THEN** the linked schemas SHALL be read in one query, not one per schema
+- @e2e exclude {query count has no screen; covered by DashboardServiceOrphanWalkPreloadTest and the live comparison}
+
+<!-- Added by change dashboard-counts-skip-empty-tables (archived 2026-12-05). -->
+
+### Requirement: A dashboard table without rows is counted without its filters
+
+Before counting the tables of a totals or chart walk with their filters, the
+dashboard SHALL count the rows of the tables the database catalogue estimates at
+no rows (all of them when there is no estimate) without filters, in one statement
+per 100 tables. A table without any row SHALL count 0 without a filtered count. Every other table SHALL be counted
+as before. When that statement fails, every table SHALL be counted as before.
+The answers SHALL be the same as before.
+
+#### Scenario: a fleet install with many empty tables
+- **GIVEN** 383 register/schema tables of which 310 hold no row
+- **WHEN** an administrator reads `GET /api/dashboard?_totals=1` or `GET /api/dashboard/panels`
+- **THEN** filtered count queries SHALL be built only for the 73 tables with rows
+- **AND** every total and chart figure SHALL equal the per-table filtered counts
+- @e2e exclude {query building has no screen; covered by MagicStatisticsHandlerEmptyTablesTest and the live byte comparison}
+
+#### Scenario: the probe fails
+- **GIVEN** the unfiltered count statement fails
+- **WHEN** the walk counts its tables
+- **THEN** every table SHALL be counted with its filters, as before
+- @e2e exclude {covered by EmptyTablesTest and MagicStatisticsHandlerEmptyTablesTest}
+
+<!-- Added by change dashboard-read-schema-stats-only (archived 2026-12-06). -->
+
+### Requirement: The dashboard read can carry schema ids with their statistics only
+
+`GET /api/dashboard` with `_schemas=stats` SHALL answer the same entries as without
+it, except that each schema in a register entry's `schemas` SHALL be only its `id`
+and its `stats`, in the same order. Without the parameter the answer SHALL be
+unchanged. The dashboard store SHALL read `_schemas=stats` and put back each schema
+from the schema list with its `stats`; when a register lists a schema the list does
+not hold, or a read fails, it SHALL read the full answer.
+
+#### Scenario: a fleet install
+- **GIVEN** 32 registers listing 405 schema entries
+- **WHEN** the dashboard store loads its registers
+- **THEN** the answer SHALL carry each schema as `{ id, stats }`
+- **AND** the store SHALL hold the same registers and schemas as the full answer gave
+- @e2e exclude {the store state has no screen of its own; covered by dashboardSchemaJoin.spec.js and the live comparison}
+
+#### Scenario: a schema the reader's list does not show
+- **GIVEN** a register lists a schema id that the schema list does not hold
+- **WHEN** the dashboard store loads its registers
+- **THEN** it SHALL read the full answer and hold it as before
+- @e2e exclude {covered by dashboardSchemaJoin.spec.js}
+
+<!-- Added by change or-dashboard-schema-rows-in-batches (archived 2026-12-06). -->
+
+### Requirement: The dashboard's Objects by Schema table gets its rows in batches
+
+The OpenRegister dashboard SHALL give its Objects by Schema table the first 24 rows when
+the chart data arrives and the remaining rows in batches of 24 when the browser is idle,
+until the table holds every row in the chart data's order. When the chart data changes,
+the table SHALL keep at least the rows it showed. Leaving the page SHALL stop the batches.
+
+#### Scenario: a fleet install with 378 schemas in the chart
+- **GIVEN** the objects-by-schema chart data holds 378 entries
+- **WHEN** an administrator opens the dashboard
+- **THEN** the table SHALL show 24 rows with the answer
+- **AND** it SHALL hold all 378 rows after the idle-time batches
+- @e2e exclude {batching is a timing property; covered by DashboardIndex.methods.spec.js and the live long-task measurement}
+
+<!-- Added by change register-detail-schema-cards-in-batches (archived 2026-12-06). -->
+
+### Requirement: The register page mounts its schema cards in batches
+
+The register detail page SHALL mount the first 24 schema cards at once and the remaining
+cards in batches of 24 when the browser is idle, until every card is mounted. When the
+schema list changes, the page SHALL keep at least the cards it showed. Leaving the page
+SHALL stop the batches.
+
+#### Scenario: a register with 198 schemas
+- **GIVEN** a register that lists 198 schemas
+- **WHEN** an administrator opens its page
+- **THEN** 24 cards SHALL mount with the page
+- **AND** the other cards SHALL mount in idle-time batches of 24 until all 198 show
+- @e2e exclude {batching is a timing property; covered by renderInBatches.spec.js, RegisterDetail.logic.spec.js and the live long-task measurement}
+
+#### Scenario: the schema list refreshes
+- **GIVEN** the page shows 60 cards
+- **WHEN** the schema list is read again
+- **THEN** the page SHALL keep showing at least those 60 cards
+- @e2e exclude {covered by RegisterDetail.logic.spec.js}

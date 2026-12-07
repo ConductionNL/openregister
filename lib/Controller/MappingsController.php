@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\MappingsControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -61,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class MappingsController extends Controller {
+	use AnswersResourceWrites;
 	use HandlesExceptionsTrait;
 
 	/**
@@ -231,6 +233,11 @@ class MappingsController extends Controller {
 			unset($data['id']);
 		}
 
+		$missing = $this->missingField(data: $data, fields: ['name']);
+		if ($missing !== null) {
+			return $missing;
+		}
+
 		try {
 			// Create a new mapping from the data.
 			$mapping = $this->mappingMapper->createFromArray(data: $data);
@@ -385,7 +392,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with test results
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-schema-authoring-sub-resources-and-meta-entity-operational-endpoints
 	 */

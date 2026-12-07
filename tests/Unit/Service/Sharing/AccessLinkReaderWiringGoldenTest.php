@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
@@ -68,11 +69,13 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 		parent::setUp();
 
 		$this->objects = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
 		$this->timeline = $this->createMock(PublicTimeline::class);
 
 		$schemas = $this->createMock(SchemaMapper::class);
-		$schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$schemas->method('find')->willReturn(new Schema());
 
 		$restrictions = $this->createMock(FileRestrictionStore::class);
 		$restrictions->method('find')->willReturnCallback(
@@ -196,7 +199,7 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 		$this->objects->method('runAs')->willReturnCallback(static fn ($user, callable $operation) => $operation());
 		$this->objects->expects($this->once())
 			->method('searchObjects')
-			->with(['_limit' => 200], true, true, null, null, ['view-uuid'], true)
+			->with(['_limit' => 200], true, true, $this->equalTo(new SearchOptions(views: ['view-uuid'], viewScopeRequired: true)))
 			->willReturn([$this->object()]);
 
 		$body = $this->reader->read(link: $this->link(AccessLink::SUBJECT_VIEW, 'view-uuid'));

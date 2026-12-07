@@ -239,6 +239,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -256,7 +264,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRegisterAuthorizationChange",
@@ -345,6 +353,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -367,7 +383,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRegisterAuthorizationChange",
@@ -410,6 +426,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -427,7 +451,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
         "status": 200,
@@ -454,6 +478,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -471,7 +503,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRegisterAuthorizationChange",
@@ -514,41 +546,16 @@
                 "root"
             ],
             [
-                "updateFromArray",
-                7,
-                {
-                    "authorization": []
-                }
-            ],
-            [
-                "invalidate",
-                7
-            ],
-            [
-                "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
-            ],
-            [
-                "logRegisterAuthorizationChange",
-                7,
-                "Saved",
-                {
-                    "manage": [
-                        "editors"
-                    ]
-                },
-                {
-                    "manage": [
-                        "editors",
-                        "owners"
-                    ]
-                }
+                "isAdmin",
+                "root"
             ]
         ],
-        "status": 200,
+        "status": 409,
         "data": {
-            "register": 7,
-            "title": "Saved"
+            "error": "Removing the last administrator of register 'Old' is refused: it would be left without one.",
+            "reason": "last_administrator",
+            "kind": "register",
+            "name": "Old"
         }
     },
     "update both": {
@@ -567,6 +574,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -591,7 +606,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRegisterAuthorizationChange",
@@ -645,6 +660,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -667,7 +690,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRegisterAuthorizationChange",
@@ -725,6 +748,14 @@
                 "member"
             ],
             [
+                "isAdmin",
+                "member"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -737,7 +768,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
         "status": 200,
@@ -791,6 +822,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -821,6 +860,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -847,6 +894,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -877,6 +932,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -889,7 +952,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
         "status": 200,
@@ -916,6 +979,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -929,7 +1000,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
         "status": 200,
@@ -956,6 +1027,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -972,7 +1051,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRoleDefinitionChange",
@@ -1008,25 +1087,16 @@
                 "root"
             ],
             [
-                "updateFromArray",
-                7,
-                {
-                    "authorization": null
-                }
-            ],
-            [
-                "invalidate",
-                7
-            ],
-            [
-                "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "isAdmin",
+                "root"
             ]
         ],
-        "status": 200,
+        "status": 409,
         "data": {
-            "register": 7,
-            "title": "Saved"
+            "error": "Removing the last administrator of register 'Old' is refused: it would be left without one.",
+            "reason": "last_administrator",
+            "kind": "register",
+            "name": "Old"
         }
     },
     "update other configuration": {
@@ -1047,6 +1117,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -1061,7 +1139,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
         "status": 200,
@@ -1088,6 +1166,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -1112,6 +1198,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1142,6 +1236,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -1158,7 +1260,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRoleDefinitionChange",
@@ -1196,6 +1298,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -1218,7 +1328,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRegisterAuthorizationChange",
@@ -1306,6 +1416,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -1316,7 +1434,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
         "status": 200,
@@ -1343,6 +1461,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -1359,7 +1485,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\AuthorizationAuditService"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ],
             [
                 "logRoleDefinitionChange",

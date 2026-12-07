@@ -39,13 +39,13 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Service\CospendProjectDraft;
 use Closure;
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\CospendLinksControllerServices;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\CospendLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -86,7 +86,7 @@ class CospendLinksController extends Controller {
 		IRequest $request,
 		CospendLinksControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->cospendLinkService = $services->cospendLinkService;
 		$this->objectService = $services->objectService;
 	}//end __construct()
@@ -286,7 +286,9 @@ class CospendLinksController extends Controller {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $this->routeOf(ref: $ref),
-				action: LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->cospendLinkService->unlink($uuid, (int)$entryId))
+				action: (new LinkedSourceActions(request: $this->request))->unlink(
+					unlink: fn (string $uuid) => $this->cospendLinkService->unlink($uuid, (int)$entryId)
+				)
 			)
 		);
 	}//end destroyFor()
@@ -307,7 +309,7 @@ class CospendLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->cospendLinkService->getAvailableProjects(LinkedSourceActions::search(request: $this->request))
+				items: $this->cospendLinkService->getAvailableProjects((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()

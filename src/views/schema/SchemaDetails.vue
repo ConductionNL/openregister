@@ -1,6 +1,7 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
+import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import { dashboardStore, navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
@@ -9,15 +10,15 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 		<!-- Loading and error states -->
 		<div v-if="dashboardStore.loading" class="error">
 			<NcEmptyContent
-				name="Loading"
-				description="Loading schema statistics...">
+				:name="t('openregister', 'Loading…')"
+				:description="t('openregister', 'Loading schema statistics…')">
 				<template #icon>
 					<NcLoadingIcon :size="64" />
 				</template>
 			</NcEmptyContent>
 		</div>
 		<div v-else-if="dashboardStore.error" class="error">
-			<NcEmptyContent name="Error" :description="dashboardStore.error">
+			<NcEmptyContent :name="t('openregister', 'Error')" :description="dashboardStore.error">
 				<template #icon>
 					<AlertCircle :size="64" />
 				</template>
@@ -37,7 +38,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -60,7 +61,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<PlusCircleOutline />
 							</template>
-							Add Property
+							{{ t('openregister', 'Add property') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -68,7 +69,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Upload
+							{{ t('openregister', 'Upload') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -78,7 +79,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							Download
+							{{ t('openregister', 'Download') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -86,7 +87,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -134,6 +135,29 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 					<ShieldAccount :size="16" />
 					{{ t('openregister', 'Rights') }}
 				</button>
+				<button
+					v-if="isAdmin"
+					class="tabButton"
+					:class="[{ active: activeTab === 'changes' }]"
+					@click="activeTab = 'changes'">
+					<History :size="16" />
+					{{ t('openregister', 'Changes') }}
+				</button>
+				<button
+					class="tabButton"
+					:class="[{ active: activeTab === 'indexes' }]"
+					@click="activeTab = 'indexes'">
+					<TableKey :size="16" />
+					{{ t('openregister', 'Indexes') }}
+				</button>
+				<button
+					class="tabButton"
+					:class="[{ active: activeTab === 'migrations' }]"
+					data-test="schema-tab-migrations"
+					@click="activeTab = 'migrations'">
+					<RenameOutline :size="16" />
+					{{ t('openregister', 'Migrations') }}
+				</button>
 			</div>
 
 			<!-- Calendar Provider Tab -->
@@ -156,13 +180,48 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 				v-if="activeTab === 'rights'"
 				:schema="schemaStore.schemaItem" />
 
+			<!-- Changes Tab: who edited the schema, when and what (administrators only) -->
+			<EntityChangesList
+				v-if="activeTab === 'changes' && isAdmin"
+				kind="schemas"
+				:entityId="schemaStore.schemaItem.id" />
+
+			<!-- Indexes Tab: the database indexes on the schema's tables and the field setting behind each -->
+			<SchemaIndexesTab
+				v-if="activeTab === 'indexes'"
+				:schema="schemaStore.schemaItem" />
+
+			<!-- Migrations Tab: rename a field or the record type, preview, run and roll back -->
+			<SchemaMigrationsTab
+				v-if="activeTab === 'migrations'"
+				:schema="schemaStore.schemaItem"
+				@renamed="schemaStore.getSchema(schemaStore.schemaItem.id, { setItem: true })" />
+
 			<!-- Dashboard Tab (original content) -->
 			<div v-show="activeTab === 'dashboard'" class="dashboardContent">
 				<span>{{ schemaStore.schemaItem.description }}</span>
 
+				<!-- Catalogue description (OrSchema board: the Catalogue card) -->
+				<section class="catalogueCard" data-testid="schema-catalogue-card">
+					<div class="catalogueCardHead">
+						<h3>{{ t('openregister', 'Catalogue') }}</h3>
+						<NcButton variant="tertiary" data-testid="schema-catalogue-edit" @click="openEditor(false)">
+							{{ t('openregister', 'Edit') }}
+						</NcButton>
+					</div>
+					<dl class="catalogueCardList">
+						<template v-for="row in catalogueRowsOf(schemaStore.schemaItem)" :key="row.key">
+							<dt>{{ row.label }}</dt>
+							<dd :data-testid="`schema-catalogue-${row.key}`">
+								{{ row.value || '-' }}
+							</dd>
+						</template>
+					</dl>
+				</section>
+
 				<!-- Schema Statistics -->
 				<div v-if="schemaStats" class="statsContainer">
-					<h3>{{ t('openregister', 'Schema Statistics') }}</h3>
+					<h3>{{ t('openregister', 'Schema statistics') }}</h3>
 					<table class="statisticsTable schemaStats">
 						<thead>
 							<tr>
@@ -225,7 +284,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 				<DetailChartGrid
 					:chartData="dashboardStore.chartData"
 					distributionKey="objectsByRegister"
-					distributionTitle="Objects by Register"
+					distributionTitle="Objects by register"
 					:auditOptions="auditTrailChartOptions"
 					:distributionOptions="registerChartOptions"
 					:sizeOptions="sizeChartOptions" />
@@ -235,10 +294,12 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 </template>
 
 <script>
+import { getCurrentUser } from '@nextcloud/auth'
 import {
 	NcActionButton,
 	NcActions,
 	NcAppContent,
+	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
@@ -250,21 +311,28 @@ import DotsHorizontal from 'vue-material-design-icons/DotsHorizontal.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditOutline.vue'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
+import History from 'vue-material-design-icons/History.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import PlusCircleOutline from 'vue-material-design-icons/PlusCircleOutline.vue'
+import RenameOutline from 'vue-material-design-icons/RenameOutline.vue'
 import ShieldAccount from 'vue-material-design-icons/ShieldAccount.vue'
+import TableKey from 'vue-material-design-icons/TableKey.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
+import EntityChangesList from '../../components/audit/EntityChangesList.vue'
 import SchemaDraftBar from '../../components/schema/SchemaDraftBar.vue'
 import DetailChartGrid from '../register/DetailChartGrid.vue'
 import SchemaWorkflowTab from '../schemas/SchemaWorkflowTab.vue'
 import CalendarProviderTab from './CalendarProviderTab.vue'
+import SchemaIndexesTab from './SchemaIndexesTab.vue'
+import SchemaMigrationsTab from './SchemaMigrationsTab.vue'
 import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
+import { catalogueRows } from '../../services/schemaCatalogue.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from '../register/detailChartOptions.js'
 
 export default {
@@ -273,6 +341,7 @@ export default {
 		NcActions,
 		NcActionButton,
 		NcAppContent,
+		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		DetailChartGrid,
@@ -288,12 +357,18 @@ export default {
 		ChartBox,
 		Cog,
 		Gavel,
+		History,
 		ShieldAccount,
+		TableKey,
+		RenameOutline,
 		CalendarProviderTab,
 		SchemaWorkflowTab,
 		SchemaRulesTab,
 		SchemaRightsTab,
+		SchemaIndexesTab,
+		SchemaMigrationsTab,
 		SchemaDraftBar,
+		EntityChangesList,
 	},
 
 	data() {
@@ -307,13 +382,23 @@ export default {
 
 	computed: {
 		/**
+		 * Whether the signed-in user is an administrator: the edit history is theirs only.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @return {boolean}
+		 */
+		isAdmin() {
+			return getCurrentUser()?.isAdmin === true
+		},
+
+		/**
 		 * Chart options for the Audit Trail Actions chart
 		 *
 		 * @spec exclude UI plumbing — static chart configuration for display
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData?.auditTrailActions?.labels || [],
 				'light',
 			)
@@ -338,34 +423,76 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData?.objectsBySize?.labels || [],
 			)
 		},
 	},
 
 	/**
-	 * Lifecycle hook: load chart data and schema stats on mount.
+	 * Lifecycle hook: load the schema the URL names, then chart data and schema stats.
 	 *
 	 * @spec exclude UI plumbing — view-mount data fetch for display only
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
-		// Fetch dashboard data if not already loaded
-		if (
-			!dashboardStore.chartData
-			|| Object.keys(dashboardStore.chartData).length === 0
-		) {
-			await dashboardStore.fetchAllChartData()
-		}
+		await this.loadRouteSchema()
 
-		// Fetch schema stats if schema is available
-		if (schemaStore.schemaItem?.id) {
-			await this.loadSchemaStats()
-		}
+		// The charts (unless one is loaded already: the store starts with
+		// every chart key present and null, so a key count cannot tell, and
+		// the app's dashboard watcher refreshes only charts that are loaded)
+		// and the schema stats read only the schema, not each other: they go
+		// out together instead of one wave after the other.
+		await Promise.all([
+			hasLoadedCharts(dashboardStore) ? null : dashboardStore.fetchAllChartData(),
+			schemaStore.schemaItem?.id ? this.loadSchemaStats() : null,
+		])
 	},
 
 	methods: {
+		/**
+		 * The schema's catalogue description as label and value rows (OrSchema board).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+		 */
+		catalogueRowsOf: catalogueRows,
+
+		/**
+		 * Load the schema the `:id` route names when the store holds another one or none.
+		 *
+		 * The schema list hands the active schema to the store before it
+		 * navigates here. A deep link, a reload or a bookmark has no such
+		 * hand-off, and every tab reads its schema from the store, so the page
+		 * rendered empty: no title, a property form on a schema that was not
+		 * there, and a Rights tab offering to declare a matrix the schema already
+		 * has. The route id may be the schema's id, uuid or slug; a store already
+		 * holding that schema is left as it is. A schema that cannot be read
+		 * leaves the page as it was and says why where the statistics would be.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-admin-edits-the-matrix-as-a-grid-with-a-per-user-preview
+		 * @return {Promise<void>}
+		 */
+		async loadRouteSchema() {
+			const routeId = this.$route?.params?.id
+			if (!routeId) {
+				return
+			}
+			const current = schemaStore.schemaItem
+			const held = [current?.id, current?.uuid, current?.slug]
+				.filter((value) => value !== undefined && value !== null)
+				.map(String)
+			if (held.includes(String(routeId))) {
+				return
+			}
+			try {
+				await schemaStore.getSchema(routeId, { setItem: true })
+			} catch (error) {
+				// Without the schema its statistics cannot load either; say why there.
+				this.statsError = error.message
+			}
+		},
+
 		/**
 		 * Open the schema editor, publishing directly or saving to the draft.
 		 *
@@ -407,7 +534,7 @@ export default {
 		 * Set the active property for editing
 		 *
 		 * @param {string|null} key - The key to process
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 * @return {void}
 		 */
 		setActiveProperty(key) {
@@ -448,6 +575,37 @@ export default {
 }
 
 @include media-screen-and-max-width-1024px;
+
+.catalogueCard {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.catalogueCardHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.catalogueCardList {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.catalogueCardList dt {
+	color: var(--color-text-maxcontrast);
+	text-align: start;
+	padding: 0;
+}
+
+.catalogueCardList dd {
+	margin: 0;
+	padding: 0;
+}
 
 .statsContainer {
 	margin-bottom: 30px;

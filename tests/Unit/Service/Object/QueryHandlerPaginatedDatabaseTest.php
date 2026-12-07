@@ -19,10 +19,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\FacetHandler;
@@ -163,9 +164,7 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 			query: $case['query'] ?? [],
 			_rbac: $case['rbac'] ?? true,
 			_multitenancy: $case['multitenancy'] ?? false,
-			deleted: $case['deleted'] ?? false,
-			ids: $case['ids'] ?? null,
-			uses: $case['uses'] ?? null
+			selection: new ObjectSelection(ids: $case['ids'] ?? null, uses: $case['uses'] ?? null)
 		);
 
 		$response['@self']['metrics'] = array_keys($response['@self']['metrics']);
@@ -184,8 +183,8 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 	private function handlerFor(array $case, \ArrayObject $calls): QueryHandler {
 		$answer = ($case['answer'] ?? []) + ['results' => [], 'total' => 0];
 		if (in_array('entity-authz', $answer['schemas'] ?? [], true) === true) {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('hasPropertyAuthorization')->willReturn(true);
+			$schema = new Schema();
+			$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['g1']]]]);
 			$answer['schemas'] = [1 => $schema];
 		}
 

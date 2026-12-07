@@ -94,7 +94,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such run.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function lockByUuid(string $uuid): FlowRun;
 
@@ -200,7 +200,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return FlowRun[] The suspended runs for that subject, oldest first.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findSuspendedBySubject(string $subjectUuid, int $limit = 25): array;
 
@@ -217,7 +217,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return FlowRun|null The run, or null when it does not exist or is not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findByUuidVisibleTo(string $uuid, FlowRunViewer $viewer): ?FlowRun;
 
@@ -662,4 +662,32 @@ interface FlowRunMapperInterface {
 	 * @return FlowRun The stored entity.
 	 */
 	public function insertOrUpdate(Entity $entity): Entity;
+
+	/**
+	 * Per flow, how many of its runs created in the window ended in each status.
+	 *
+	 * @param array<int, string> $flowIds      The flows to count.
+	 * @param string             $organisation Count only this organisation's runs.
+	 * @param DateTime           $from         Runs created from this moment.
+	 * @param DateTime           $to           Runs created up to this moment.
+	 *
+	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 */
+	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array;
+
+	/**
+	 * When each completed run of the window was created, by run uuid.
+	 *
+	 * @param string   $flowId       The flow.
+	 * @param string   $organisation Count only this organisation's runs.
+	 * @param DateTime $from         Runs created from this moment.
+	 * @param DateTime $to           Runs created up to this moment.
+	 *
+	 * @return array<string, DateTime> Creation moment keyed by run uuid.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 */
+	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
 }//end interface

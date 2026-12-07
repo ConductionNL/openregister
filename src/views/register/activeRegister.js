@@ -1,3 +1,4 @@
+import { findRegisterByIdentifier } from '../../services/matchRegister.js'
 import { dashboardStore, registerStore } from '../../store/store.js'
 
 /**
@@ -12,8 +13,21 @@ export function findActiveRegister(route) {
 	if (!registerId) {
 		return undefined
 	}
-	// Route params are strings, the API returns numeric ids — compare as strings.
-	return dashboardStore.registers.find(
-		(r) => String(r.id) === String(registerId),
-	)
+	// By id, uuid or slug, as RegisterMapper::find() resolves it: a link from
+	// another app can only name the slug.
+	return findRegisterByIdentifier(dashboardStore.registers, registerId)
+}
+
+/**
+ * Whether a register identifier is the numeric database id, as opposed to a
+ * slug or uuid that a cross-app link may carry. Reads keyed on the register
+ * id (stats, charts) can go out with a numeric seed before the register
+ * itself has been read.
+ *
+ * @spec openspec/specs/built-in-dashboards/spec.md
+ * @param {string|number|null|undefined} identifier The id, uuid or slug
+ * @return {boolean} True for a positive integer id
+ */
+export function isNumericId(identifier) {
+	return /^[1-9]\d*$/.test(String(identifier ?? ''))
 }

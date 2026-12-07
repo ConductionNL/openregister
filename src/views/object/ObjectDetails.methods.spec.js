@@ -13,11 +13,12 @@ import { objectStore } from '../../store/store.js'
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('../../components/tabs/AppTab.vue', () => mockModule('AppTab'))
 jest.mock('../../components/tabs/AppTabs.vue', () => mockModule('AppTabs'))
 jest.mock('../../components/access-links/ObjectAccessLinks.vue', () => mockModule('ObjectAccessLinks'))
@@ -334,7 +335,7 @@ describe('ObjectDetails — page size and task count', () => {
 
 		await methodCall('countOpenTasks', ctx)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/flow-tasks', {
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/flow-tasks', {
 			params: { objectUuid: '42', scope: 'all', isTerminal: 'false', limit: 1 },
 		})
 		expect(ctx.openTaskCount).toBe(4)
@@ -358,5 +359,66 @@ describe('ObjectDetails — page size and task count', () => {
 		expect(ctx.openTaskCount).toBe(7)
 		methodCall('onTaskCount', ctx, undefined)
 		expect(ctx.openTaskCount).toBe(0)
+	})
+})
+
+describe('ObjectDetails handoff actions (semantic-object-handoff-engine 6.2)', () => {
+	const ctx = { register: 'r', schema: 's', id: 'o1' }
+	const m = ObjectDetails.methods
+
+	beforeEach(() => {
+		axios.get.mockReset()
+		axios.post.mockReset()
+	})
+
+	it('reads the record\'s handoffs and keeps them for that record only', async () => {
+		axios.get.mockResolvedValue({ data: { handoffs: [{ id: 'to-case', state: 'available', provider: { title: 'Zaak' }, targetSemanticType: 'ns#Case' }] } })
+		const self = { relationContext: ctx, handoffKey: 'r-s-o1', handoffs: { key: '', items: [] } }
+		await m.loadHandoffs.call(self)
+
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/r/s/o1/handoffs')
+		expect(self.handoffs.key).toBe('r-s-o1')
+		expect(ObjectDetails.computed.offeredHandoffs.call(self)).toEqual([{ id: 'to-case', state: 'available', kind: 'Case', provider: 'Zaak', disabled: false }])
+		expect(ObjectDetails.computed.offeredHandoffs.call({ ...self, handoffKey: 'r-s-o2' })).toEqual([])
+	})
+
+	it('offers nothing when the read fails', async () => {
+		axios.get.mockRejectedValue(new Error('403'))
+		const self = { relationContext: ctx, handoffKey: 'r-s-o1', handoffs: { key: 'old', items: [{}] } }
+		await m.loadHandoffs.call(self)
+
+		expect(self.handoffs).toEqual({ key: '', items: [] })
+	})
+
+	it('runs a handoff and reloads the record', async () => {
+		axios.post.mockResolvedValue({ data: { status: 'executed' } })
+		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn(), loadHandoffs: jest.fn() }
+		await m.executeHandoff.call(self, { id: 'to-case', state: 'available', kind: 'Case', provider: 'Zaak', disabled: false })
+
+		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/r/s/o1/handoffs/to-case')
+		expect(self.reloadAfterHandoff).toHaveBeenCalled()
+		expect(self.handoffBusy).toBe(false)
+	})
+
+	it('runs nothing for a parked entry', async () => {
+		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn() }
+		await m.executeHandoff.call(self, { id: 'p', state: 'queued', kind: 'Order', provider: '', disabled: true })
+
+		expect(axios.post).not.toHaveBeenCalled()
+	})
+
+	it('explains a refused handoff and reads the list again', async () => {
+		axios.post.mockRejectedValue({ response: { data: { error: 'handoff-provider-unavailable' } } })
+		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn(), loadHandoffs: jest.fn() }
+		await m.executeHandoff.call(self, { id: 'to-case', state: 'available', kind: 'Case', provider: 'Zaak', disabled: false })
+
+		expect(self.reloadAfterHandoff).not.toHaveBeenCalled()
+		expect(self.loadHandoffs).toHaveBeenCalled()
+	})
+
+	it('labels each state', () => {
+		expect(m.handoffLabel({ state: 'available', provider: 'Zaak', kind: 'Case' })).toBe('Hand over to {provider}')
+		expect(m.handoffLabel({ state: 'queued', kind: 'Order' })).toBe('Waiting for an app that can receive {kind}')
+		expect(m.handoffLabel({ state: 'unavailable', kind: 'Order' })).toBe('Queue for an app that can receive {kind}')
 	})
 })

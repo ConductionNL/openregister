@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
  * The translations-sidecar queries that callers outside lib/Db use.
  *
- * Bound to TranslationMapper in DbRegistrar.
+ * Bound to TranslationMapper in ConfigurationMapperRegistrar.
  */
-interface TranslationMapperInterface {
+interface TranslationMapperInterface extends TranslationRowStatusInterface {
 
 	/**
 	 * Delete one translation row (QBMapper).
@@ -94,6 +95,20 @@ interface TranslationMapperInterface {
 	public function getCompletenessByObject(string $objectUuid): array;
 
 	/**
+	 * Per-language completeness counts for many objects, in one grouped query per 1000 uuids.
+	 *
+	 * Returns `[objectUuid => [language => count]]`; an object without a
+	 * translated slot is absent.
+	 *
+	 * @param list<string> $objectUuids UUIDs of the objects to count rows for.
+	 *
+	 * @return array<string, array<string, int>>
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function getCompletenessByObjects(array $objectUuids): array;
+
+	/**
 	 * Find the most common source_language across an object's translatable
 	 * properties. Used to drive the `X-Source-Language` response header.
 	 *
@@ -148,7 +163,7 @@ interface TranslationMapperInterface {
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
-	public function search(TranslationFilter $filter, ?string $query = null, int $limit = 100, bool $isOutOfDate = false): array;
+	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array;
 
 	/**
 	 * UPSERT a translation slot. Returns the persisted entity.

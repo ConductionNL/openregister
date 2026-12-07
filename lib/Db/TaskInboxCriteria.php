@@ -35,6 +35,11 @@ use DateTime;
  * Built from its two parts — audience and selection — and flattened onto one
  * property per filter the spec names, so every predicate reads one field.
  *
+ * @SuppressWarnings(PHPMD.TooManyFields) One readonly field per filter the
+ * spec names, by design (D-9): grouping them into sub-objects would make every
+ * predicate in TaskMapper read through a second hop, and a filter missing from
+ * one of findInbox/countInbox is exactly what this object exists to prevent.
+ *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
  */
 final class TaskInboxCriteria {
@@ -189,6 +194,20 @@ final class TaskInboxCriteria {
 	public readonly bool $includeBlocked;
 
 	/**
+	 * Restrict to the tasks the runs of this flow raised.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $flowId;
+
+	/**
+	 * Restrict to the tasks of this flow node.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $nodeId;
+
+	/**
 	 * Whether open tasks sort before finished ones.
 	 *
 	 * @var bool
@@ -202,7 +221,9 @@ final class TaskInboxCriteria {
 	 * @param TaskInboxSelection|null $selection The filters, due window, anchor and sort; the defaults when null.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function __construct(
 		TaskInboxAudience $audience,
@@ -227,6 +248,8 @@ final class TaskInboxCriteria {
 		$this->kind = $selection->filter->kind;
 		$this->term = $selection->filter->term;
 		$this->includeBlocked = $selection->anchor->includeBlocked;
+		$this->flowId = $selection->anchor->flowId;
+		$this->nodeId = $selection->anchor->nodeId;
 		$this->openFirst = $order->openFirst;
 
 	}//end __construct()

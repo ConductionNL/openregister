@@ -33,7 +33,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\DenialQuestion;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\ExportRightInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -47,29 +51,25 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service\Export
  *
+ * ACTION (`export`) and FALLBACK_ACTION (`read`) are inherited from
+ * ExportRightInterface.
+ *
  * @spec openspec/specs/authorization-rbac/spec.md
  */
-class ExportRightService {
-	/**
-	 * The right an export requires.
-	 *
-	 * @var string
-	 */
-	public const ACTION = 'export';
-
-	/**
-	 * The right an export falls back to while no administrator has narrowed it.
-	 *
-	 * @var string
-	 */
-	public const FALLBACK_ACTION = 'read';
-
+class ExportRightService implements ExportRightInterface {
 	/**
 	 * The principal an anonymous caller acts as.
 	 *
 	 * @var string
 	 */
 	public const PUBLIC_PRINCIPAL = 'public';
+
+	/**
+	 * The principal every signed-in caller is.
+	 *
+	 * @var string
+	 */
+	public const AUTHENTICATED_PRINCIPAL = 'authenticated';
 
 	/**
 	 * Wire the RBAC collaborators.
@@ -92,13 +92,14 @@ class ExportRightService {
 	/**
 	 * The refusal for the session's caller, or null when they may export.
 	 *
-	 * @param Schema|null $schema The schema being exported, when it resolves.
+	 * @param Schema|null       $schema The schema being exported, when it resolves.
+	 * @param ObjectEntity|null $object The one object the export is about, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	public function refusalFor(?Schema $schema): ?ExportRefusedException {
+	public function refusalFor(?Schema $schema, ?ObjectEntity $object = null): ?ExportRefusedException {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new ExportRefusedException(
@@ -108,8 +109,121 @@ class ExportRightService {
 			);
 		}
 
-		return $this->refusalForUid(schema: $schema, userId: $user->getUID());
+		return $this->refusalForUid(schema: $schema, userId: $user->getUID(), object: $object);
 	}//end refusalFor()
+
+	/**
+	 * The refusal for the session's caller exporting a list, or null when they may.
+	 *
+	 * For an export that names no object AND reads its rows as the session
+	 * caller with RBAC applied (the list export endpoint), so the row filter
+	 * the list page uses decides which rows go in the file. On the `read`
+	 * fallback (the schema declares no `export` key) a caller whose only
+	 * matching read grant is a row grant (a rule with a `match` condition)
+	 * is held: under the fallback `export` IS `read`, so the rows they may
+	 * read are the rows they may export (REQ-EXP-003, design D-1). A declared
+	 * `export` key keeps refusing such a caller, because the rows are filtered
+	 * by `read`, not by `export` (design D-2). An enforced deny on `read`
+	 * still refuses (design D-3).
+	 *
+	 * A path that reads its rows any other way (a scheduled run, a job acting
+	 * as an owner without their session) asks {@see refusalForUid()} instead
+	 * and keeps refusing row-grant holders.
+	 *
+	 * @param Schema|null $schema The schema being exported, when it resolves.
+	 *
+	 * @return ExportRefusedException|null The refusal, or null when allowed.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	public function refusalForFilteredList(?Schema $schema): ?ExportRefusedException {
+		$refusal = $this->refusalFor(schema: $schema);
+		$userId  = $this->userSession->getUser()?->getUID();
+		if ($refusal === null
+			|| $schema === null
+			|| $userId === null
+			|| $refusal->getRule() !== 'export-right-missing'
+			|| $this->declaresExport(schema: $schema) === true
+		) {
+			return $refusal;
+		}
+
+		if ($this->holdsReadRowGrant(schema: $schema, userId: $userId) === true) {
+			return null;
+		}
+
+		return $refusal;
+	}//end refusalForFilteredList()
+
+	/**
+	 * Whether the principal holds a row grant on `read` that no enforced deny removes.
+	 *
+	 * A row grant is a `read` entry with a non-empty `match` whose principal
+	 * the caller is: `public`, `authenticated`, a group they are in, or a
+	 * user override naming them. Which rows it selects is not decided here;
+	 * the export's RBAC-filtered row read decides that. An unreadable rule
+	 * or a deny check that throws holds nothing.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $userId The principal.
+	 *
+	 * @return bool True when such a grant is held.
+	 */
+	private function holdsReadRowGrant(Schema $schema, string $userId): bool {
+		try {
+			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema);
+			$denial        = $this->permissionHandler->enforcedDenialFor(
+				question: (new DenialQuestion(authorization: $authorization, action: self::FALLBACK_ACTION))->about(principals: [], object: null),
+				userId: $userId,
+				context: ['schemaId' => $schema->getId(), 'path' => 'export']
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[ExportRight] Row grant unreadable, refusing the list export',
+				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		if ($denial !== null) {
+			return false;
+		}
+
+		$entries = $this->permissionHandler->getAuthorizedGroups(authorization: $authorization, action: self::FALLBACK_ACTION);
+		foreach ($entries as $entry) {
+			if (is_array($entry) === true
+				&& empty($entry['match']) === false
+				&& $this->isPrincipalOf(entry: $entry, userId: $userId) === true
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end holdsReadRowGrant()
+
+	/**
+	 * Whether a rule entry names the principal: by group (public, authenticated or a membership) or by user.
+	 *
+	 * @param array<string, mixed> $entry  The rule entry.
+	 * @param string               $userId The principal.
+	 *
+	 * @return bool True when the entry is about them.
+	 */
+	private function isPrincipalOf(array $entry, string $userId): bool {
+		if (($entry['user'] ?? null) === $userId) {
+			return true;
+		}
+
+		$group = ($entry['group'] ?? null);
+		if (is_string($group) === false || $group === '') {
+			return false;
+		}
+
+		return $group === self::PUBLIC_PRINCIPAL
+			|| $group === self::AUTHENTICATED_PRINCIPAL
+			|| $this->groupManager->isInGroup($userId, $group) === true;
+	}//end isPrincipalOf()
 
 	/**
 	 * The refusal for a caller without a session, or null when the public may export.
@@ -125,7 +239,7 @@ class ExportRightService {
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when the public may export.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function refusalForAnonymous(Schema $schema): ?ExportRefusedException {
 		$authorization = null;
@@ -186,7 +300,7 @@ class ExportRightService {
 	 *
 	 * @return bool True when every run is in scope.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function seesEveryExportRun(string $userId): bool {
 		// The same bypass refusalForUid() grants: an administrator may export
@@ -203,14 +317,21 @@ class ExportRightService {
 	 * that only held on the interactive path would be the hidden-button control
 	 * this change exists to replace.
 	 *
-	 * @param Schema|null $schema The schema being exported, when it resolves.
-	 * @param string      $userId The principal the export runs as.
+	 * A named object is what a row grant (a rule with a `match` condition) is
+	 * evaluated against. Without one, such a grant cannot be decided and
+	 * refuses: a schema-level export of every row stays with the holders of an
+	 * unconditional grant.
+	 *
+	 * @param Schema|null       $schema The schema being exported, when it resolves.
+	 * @param string            $userId The principal the export runs as.
+	 * @param ObjectEntity|null $object The one object the export is about, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
 	 */
-	public function refusalForUid(?Schema $schema, string $userId): ?ExportRefusedException {
+	public function refusalForUid(?Schema $schema, string $userId, ?ObjectEntity $object = null): ?ExportRefusedException {
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return null;
 		}
@@ -227,7 +348,7 @@ class ExportRightService {
 			);
 		}
 
-		return $this->refusalUnlessHeld(schema: $schema, userId: $userId);
+		return $this->refusalUnlessHeld(schema: $schema, userId: $userId, object: $object);
 	}//end refusalForUid()
 
 	/**
@@ -265,12 +386,13 @@ class ExportRightService {
 	 *
 	 * A check that throws refuses: an unreadable verdict is not a grant.
 	 *
-	 * @param Schema $schema The schema.
-	 * @param string $userId The principal the export runs as.
+	 * @param Schema            $schema The schema.
+	 * @param string            $userId The principal the export runs as.
+	 * @param ObjectEntity|null $object The object a row grant is evaluated against, when there is one.
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when they hold it.
 	 */
-	private function refusalUnlessHeld(Schema $schema, string $userId): ?ExportRefusedException {
+	private function refusalUnlessHeld(Schema $schema, string $userId, ?ObjectEntity $object): ?ExportRefusedException {
 		$action = self::ACTION;
 		if ($this->declaresExport(schema: $schema) === false) {
 			// Nobody has narrowed the verb on this schema yet, so it is held
@@ -280,12 +402,10 @@ class ExportRightService {
 
 		try {
 			$held = $this->permissionHandler->hasPermission(
-				schema: $schema,
-				action: $action,
-				userId: $userId,
-				objectOwner: null,
-				_rbac: true,
-				object: null
+				ask: (new PermissionAsk(schema: $schema, action: $action))
+					->askedBy(userId: $userId, objectOwner: $object?->getOwner())
+					->about(object: $object, register: null),
+				_rbac: true
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

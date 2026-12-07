@@ -155,6 +155,10 @@ use JsonSerializable;
  * @method void setUpdated(?DateTime $updated)
  * @method string|null getCreatedBy()
  * @method void setCreatedBy(?string $createdBy)
+ * @method string|null getRequiredMandate()
+ * @method void setRequiredMandate(?string $requiredMandate)
+ * @method array|null getMandateEvidence()
+ * @method void setMandateEvidence(?array $mandateEvidence)
  */
 interface TaskInterface extends JsonSerializable {
 
@@ -181,7 +185,7 @@ interface TaskInterface extends JsonSerializable {
 	 * never a Nextcloud uid, group or role; it is never pooled, claimed or
 	 * delegated, and only the matched portal subject may complete it.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public const PERFORMER_EXTERNAL = 'external';
 
@@ -193,6 +197,13 @@ interface TaskInterface extends JsonSerializable {
 	 * @var string
 	 */
 	public const EXTERNAL_PARTY_PREFIX = 'party:';
+
+	/**
+	 * Outcomes that reject or return the work, matched trimmed and lowercased.
+	 *
+	 * @var array<int, string>
+	 */
+	public const REJECTING_OUTCOMES = ['rejected', 'returned', 'declined', 'denied'];
 
 	/**
 	 * The performer types known to this release.
@@ -243,7 +254,7 @@ interface TaskInterface extends JsonSerializable {
 	 * @return array<string, mixed> The task as plain data.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function jsonSerialize(): array;
 }//end interface

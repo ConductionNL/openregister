@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Turns a change of who may reach a record into audit-trail entries.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 class GrantChangeAuditor implements GrantChangeAuditorInterface {
 
@@ -72,6 +72,13 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 * @var string
 	 */
 	public const ACTION_OWNER_GROUP = 'owner_group_changed';
+
+	/**
+	 * The typed action a change of a record's own deny list writes.
+	 *
+	 * @var string
+	 */
+	public const ACTION_DENY = 'deny_changed';
 
 	/**
 	 * The trail, which owns the chain.
@@ -110,7 +117,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordGrant(ObjectEntity $object, array $grant, ?string $admittedAs): void {
 		$changed = $this->describe(grant: $grant, admittedAs: $admittedAs);
@@ -126,7 +133,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordRevoke(ObjectEntity $object, array $grant, ?string $admittedAs): void {
 		$changed = $this->describe(grant: $grant, admittedAs: $admittedAs);
@@ -142,7 +149,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordOwnerGroup(ObjectEntity $object, ?string $before, ?string $after): void {
 		if ($before === $after) {
@@ -156,6 +163,25 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	}//end recordOwnerGroup()
 
 	/**
+	 * Record a change of a record's own deny list.
+	 *
+	 * @param ObjectEntity                       $object The record.
+	 * @param array<string, array<int, string>> $before The deny list before.
+	 * @param array<string, array<int, string>> $after  The deny list after.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-rule-may-deny-a-verb-and-a-deny-is-not-overridden-req-ppd-002
+	 */
+	public function recordDeny(ObjectEntity $object, array $before, array $after): void {
+		if ($before === $after) {
+			return;
+		}
+
+		$this->write(object: $object, entry: new GrantAuditEntry(action: self::ACTION_DENY, changed: ['deny' => ['old' => $before, 'new' => $after]]));
+	}//end recordDeny()
+
+	/**
 	 * Record a change of the groups that hold the special right on an organisation's records.
 	 *
 	 * @param string             $organisationUuid The organisation.
@@ -163,7 +189,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordSpecialRight(string $organisationUuid, SpecialRightChange $change): void {
 		$key = 'organisation ' . $organisationUuid . ': ' . OrganisationSpecialRights::GRANT_MANAGE;

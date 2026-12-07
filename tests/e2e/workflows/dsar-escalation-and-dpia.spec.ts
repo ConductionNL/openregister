@@ -27,12 +27,42 @@
  * cleanly when the shared auth storageState or the required fixtures are
  * absent. All ids are safe placeholders — never real subject data.
  */
-import { expect, test } from '@playwright/test'
+import { expect, request as playwrightRequest, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API_BASE = '/index.php/apps/openregister/api'
+const NOTIFICATIONS = '/ocs/v2.php/apps/notifications/api/v2/notifications'
+
+/**
+ * The notification subjects one user has, read with that user's basic auth
+ * (`user:password`, from the seed script's OR_DSAR_*_AUTH exports).
+ *
+ * @param baseURL The instance under test.
+ * @param auth    `user:password`.
+ * @return The subjects, newest first.
+ */
+async function subjectsOf(baseURL: string | undefined, auth: string): Promise<string[]> {
+	// A context of its own without the admin session: its cookie would win over basic auth.
+	const context = await playwrightRequest.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {
+			Authorization: `Basic ${Buffer.from(auth).toString('base64')}`,
+			'OCS-APIRequest': 'true',
+			Accept: 'application/json',
+		},
+	})
+	try {
+		const response = await context.get(NOTIFICATIONS)
+		expect(response.status()).toBe(200)
+		const body = await response.json()
+		return body.ocs.data.map((n: { subject: string }) => n.subject)
+	} finally {
+		await context.dispose()
+	}
+}
 
 test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 	test.use({ storageState: STORAGE_STATE })
@@ -55,6 +85,7 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 	 */
 	test('sweep re-materialises the reminder tier for an untouched case', async ({
 		request,
+		baseURL,
 	}) => {
 		const fixture = process.env.OR_DSAR_REMINDER_FIXTURE
 		test.skip(
@@ -76,6 +107,12 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		)
 		const body = await after.json()
 		expect(['reminder', 'escalation', 'breached']).toContain(body.escalationTier)
+
+		const handler = process.env.OR_DSAR_HANDLER_AUTH
+		if (handler) {
+			const subjects = await subjectsOf(baseURL, handler)
+			expect(subjects.filter((s) => s.includes(body.subjectId) && /Herinnering|Reminder/.test(s))).toHaveLength(1)
+		}
 	})
 
 	/**
@@ -86,6 +123,7 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 	 */
 	test('breach stamps breachedAt and notifies handler + officer', async ({
 		request,
+		baseURL,
 	}) => {
 		const fixture = process.env.OR_DSAR_BREACH_FIXTURE
 		test.skip(
@@ -100,6 +138,14 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		const body = await after.json()
 		expect(body.escalationTier).toBe('breached')
 		expect(body.breachedAt).toBeTruthy()
+
+		for (const auth of [process.env.OR_DSAR_HANDLER_AUTH, process.env.OR_DSAR_OFFICER_AUTH]) {
+			if (!auth) {
+				continue
+			}
+			const subjects = await subjectsOf(baseURL, auth)
+			expect(subjects.filter((s) => s.includes(body.subjectId) && /Overschreden|Breached/.test(s))).toHaveLength(1)
+		}
 	})
 
 	/**
@@ -111,6 +157,7 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 	 */
 	test('DPIA detection flags a similar-request group and notifies the officer', async ({
 		request,
+		baseURL,
 	}) => {
 		const fixture = process.env.OR_DSAR_DPIA_FIXTURE
 		test.skip(
@@ -124,5 +171,12 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		)
 		const body = await after.json()
 		expect(body.dpiaRequired).toBe(true)
+
+		// The seed runs detection twice: one notification per case, not two.
+		const officer = process.env.OR_DSAR_OFFICER_AUTH
+		if (officer) {
+			const subjects = await subjectsOf(baseURL, officer)
+			expect(subjects.filter((s) => s.endsWith(` ${body.subjectId}`) && /DPIA/.test(s))).toHaveLength(1)
+		}
 	})
 })

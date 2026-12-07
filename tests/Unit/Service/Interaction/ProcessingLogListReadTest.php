@@ -29,7 +29,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
+use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -82,13 +85,13 @@ class ProcessingLogListReadTest extends TestCase {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
 			function ($id): Schema {
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn(($this->schemaConfig[(string)$id] ?? []));
+				$schema = new Schema();
+				$schema->setConfiguration(($this->schemaConfig[(string)$id] ?? []));
 				return $schema;
 			}
 		);
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 
@@ -136,7 +139,7 @@ class ProcessingLogListReadTest extends TestCase {
 		);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
-				ReadHistoryService::class => $history,
+				ProcessingReadsInterface::class => $history,
 				ProcessingLogService::class => $processingLog,
 			}
 		);
@@ -150,10 +153,10 @@ class ProcessingLogListReadTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
-		(function () use ($container, $queryHandler, $searchQueryHandler, $logger): void {
+		$facets = $this->createMock(originalClassName: FacetHandler::class);
+		(function () use ($container, $queryHandler, $searchQueryHandler, $facets, $logger): void {
 			$this->container = $container;
-			$this->queryHandler = $queryHandler;
-			$this->searchQueryHandler = $searchQueryHandler;
+			$this->search = new ObjectSearchServices(searchQueryHandler: $searchQueryHandler, queryHandler: $queryHandler, facetHandler: $facets);
 			$this->logger = $logger;
 		})->call($service);
 

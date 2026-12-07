@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -35,9 +35,9 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * release every term on the always list. The exception reaches the caller,
  * and PolicyIndexCache keeps no index, so the next use reads again.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
-class ObjectTermRuleSource implements TermRuleSourceInterface {
+class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface, RedactionProfileSourceInterface {
 
 	/**
 	 * Slug of the redaction-policy register.
@@ -52,6 +52,20 @@ class ObjectTermRuleSource implements TermRuleSourceInterface {
 	 * @var string
 	 */
 	public const SCHEMA = 'termRule';
+
+	/**
+	 * Slug of the detectionPattern schema.
+	 *
+	 * @var string
+	 */
+	public const PATTERN_SCHEMA = 'detectionPattern';
+
+	/**
+	 * Slug of the redactionProfile schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public const PROFILE_SCHEMA = 'redactionProfile';
 
 	/**
 	 * The objects read per page.
@@ -73,15 +87,48 @@ class ObjectTermRuleSource implements TermRuleSourceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The objects.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function termRuleObjects(): array {
+		return $this->objectsOf(schema: self::SCHEMA);
+	}//end termRuleObjects()
+
+	/**
+	 * Every detectionPattern object of the register, read the same way as the term rules.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 */
+	public function detectionPatternObjects(): array {
+		return $this->objectsOf(schema: self::PATTERN_SCHEMA);
+	}//end detectionPatternObjects()
+
+	/**
+	 * Every redactionProfile object, read with the caller's rights.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public function redactionProfileObjects(): array {
+		return $this->objectsOf(schema: self::PROFILE_SCHEMA);
+	}//end redactionProfileObjects()
+
+	/**
+	 * Every object of one schema of the register, page by page.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function objectsOf(string $schema): array {
 		$objects = [];
 		$offset  = 0;
 		do {
 			$page = $this->objectService->findAll(
 				[
-					'filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA],
+					'filters' => ['register' => self::REGISTER, 'schema' => $schema],
 					'limit'   => self::PAGE,
 					'offset'  => $offset,
 				]
@@ -98,7 +145,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface {
 		} while ($fullPage === true);
 
 		return $objects;
-	}//end termRuleObjects()
+	}//end objectsOf()
 
 	/**
 	 * An object as the array the index reads, or null for anything else.

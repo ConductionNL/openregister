@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
@@ -119,8 +120,17 @@ class ExampleSetInstanceGoldenTest extends TestCase {
 				self::organisation(uuid: 'u3', slug: '', name: 'No slug'),
 			]
 		);
+		$service = $this->createMock(DefaultOrganisationInterface::class);
+		$service->method('ensureDefaultOrganisation')->willReturn(
+			self::organisation(uuid: 'default-1', slug: 'default', name: 'Default Organisation', members: ['alice'])
+		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($mapper);
+		$container->method('get')->willReturnMap(
+			[
+				[DefaultOrganisationInterface::class, $service],
+				[OrganisationMapperInterface::class, $mapper],
+			]
+		);
 		return new ExampleSetInstance(container: $container, config: $this->createMock(IConfig::class));
 	}//end instance()
 
@@ -176,21 +186,22 @@ class ExampleSetInstanceGoldenTest extends TestCase {
 			'quota'        => ['storage' => 5, 'objects' => 9, 'objectsSchema' => 'case'],
 			'members'      => ['alice', 'bob'],
 		];
-		$this->assertSame(['uuid' => 'new-1', 'created' => true, 'error' => ''], $this->instance()->ensure(declared: $declared));
+		$this->assertSame(['uuid' => 'new-1', 'created' => true, 'error' => ''], $this->instance()->ensure(declared: $declared, made: [], active: false));
 		$plain = ['slug' => 'plain', 'name' => 'Plain', 'description' => '', 'type' => '', 'contactEmail' => ''];
-		$this->assertSame(['uuid' => 'new-1', 'created' => true, 'error' => ''], $this->instance()->ensure(declared: $plain));
+		$this->assertSame(['uuid' => 'new-1', 'created' => true, 'error' => ''], $this->instance()->ensure(declared: $plain, made: [], active: false));
 		$this->assertSame(
 			['uuid' => '', 'created' => false, 'error' => 'insert failed'],
-			$this->instance(failing: ['insert' => true])->ensure(declared: $plain)
+			$this->instance(failing: ['insert' => true])->ensure(declared: $plain, made: [], active: false)
 		);
 		$this->assertSame(
 			['uuid' => '', 'created' => false, 'error' => 'database down'],
-			$this->instance(bySlug: ['plain' => new RuntimeException('database down')])->ensure(declared: $plain)
+			$this->instance(bySlug: ['plain' => new RuntimeException('database down')])->ensure(declared: $plain, made: [], active: false)
 		);
 		$this->assertSame(
 			[
 				'findBySlug partner',
 				'insert ["Partner","partner","A partner","partner","info@partner.example",["alice","bob"],[5,null,null,null,9,"case"]]',
+				'update ["Default Organisation","default",null,"organisation",null,["alice","bob"],[null,null,null,null,null,null]]',
 				'findBySlug plain',
 				'insert ["Plain","plain","","organisation",null,[],[null,null,null,null,null,null]]',
 				'findBySlug plain',
@@ -210,14 +221,14 @@ class ExampleSetInstanceGoldenTest extends TestCase {
 	public function testEnsureFillsOnlyMissingQuotaOfAnOrganisationTheSetMade(): void {
 		$found    = self::organisation(uuid: 'org-7', slug: 'mine', name: 'Mine', quota: ['setStorageQuota' => 1]);
 		$declared = ['slug' => 'mine', 'quota' => ['storage' => 50, 'users' => 3]];
-		$this->assertSame(['uuid' => 'org-7', 'created' => false, 'error' => ''], $this->instance(bySlug: ['mine' => $found])->ensure(declared: $declared, made: ['org-7']));
-		$this->assertSame(['uuid' => 'org-7', 'created' => false, 'error' => ''], $this->instance(bySlug: ['mine' => $found])->ensure(declared: $declared, made: []));
+		$this->assertSame(['uuid' => 'org-7', 'created' => false, 'error' => ''], $this->instance(bySlug: ['mine' => $found])->ensure(declared: $declared, made: ['org-7'], active: false));
+		$this->assertSame(['uuid' => 'org-7', 'created' => false, 'error' => ''], $this->instance(bySlug: ['mine' => $found])->ensure(declared: $declared, made: [], active: false));
 		$full = self::organisation(uuid: 'org-8', slug: 'full', name: 'Full', quota: ['setStorageQuota' => 1, 'setUserQuota' => 2]);
-		$this->assertSame(['uuid' => 'org-8', 'created' => false, 'error' => ''], $this->instance(bySlug: ['full' => $full])->ensure(declared: ['slug' => 'full', 'quota' => ['users' => 9]], made: ['org-8']));
+		$this->assertSame(['uuid' => 'org-8', 'created' => false, 'error' => ''], $this->instance(bySlug: ['full' => $full])->ensure(declared: ['slug' => 'full', 'quota' => ['users' => 9]], made: ['org-8'], active: false));
 		$again = self::organisation(uuid: 'org-9', slug: 'again', name: 'Again');
 		$this->assertSame(
 			['uuid' => 'org-9', 'created' => false, 'error' => 'its quota could not be written: update failed'],
-			$this->instance(bySlug: ['again' => $again], failing: ['update' => true])->ensure(declared: ['slug' => 'again', 'quota' => ['requests' => 4]], made: ['org-9'])
+			$this->instance(bySlug: ['again' => $again], failing: ['update' => true])->ensure(declared: ['slug' => 'again', 'quota' => ['requests' => 4]], made: ['org-9'], active: false)
 		);
 		$this->assertSame(
 			[

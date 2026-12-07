@@ -11,7 +11,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterDetail from './RegisterDetail.vue'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, s) => s,
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnDetailPage: {
 		name: 'CnDetailPage',
@@ -27,9 +30,14 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 				'data-stats-title': this.statsTitle,
 				'data-stats-columns': this.statsColumns.map((column) => column.key).join(','),
 			}, [
+				slots.actions ? h('x-actions', slots.actions()) : null,
 				h('x-error-actions', slots['error-actions']()),
 				slots['stats-rows'] ? h('table', h('tbody', slots['stats-rows']())) : null,
-				h('x-body', slots.default()),
+				// As CnDetailPage does: the default slot only without a statistics
+				// table, the footer always. A stub that rendered every slot hid a page
+				// whose whole body was default-slot content beside its statistics.
+				!slots['stats-rows'] && slots.default ? h('x-body', slots.default()) : null,
+				slots.footer ? h('x-footer', slots.footer()) : null,
 			])
 		},
 	},
@@ -80,7 +88,9 @@ jest.mock('./RegisterModelDiagram.vue', () => ({
 		},
 	},
 }))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn() }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
+jest.mock('../../components/audit/EntityChangesList.vue', () => ({ __esModule: true, default: { name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null } }))
+jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => null) }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../services/formatBytes.js', () => ({ __esModule: true, default: (bytes) => `${bytes}B` }))
 jest.mock('../../store/store.js', () => ({
@@ -188,6 +198,26 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks())
 
+describe('RegisterDetail changes (history-schema-and-settings-edits-audited)', () => {
+	const { getCurrentUser } = jest.requireMock('@nextcloud/auth')
+
+	it('shows an administrator the register\'s edit history', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true })
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(wrapper.find('section.registerChanges h3').text()).toBe('Changes')
+		expect(wrapper.findComponent({ name: 'EntityChangesList' }).props()).toEqual({ kind: 'registers', entityId: 4 })
+	})
+
+	it('shows nothing of it to a user who is no administrator', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'anna', isAdmin: false })
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(wrapper.find('section.registerChanges').exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'EntityChangesList' }).exists()).toBe(false)
+	})
+})
+
 describe('RegisterDetail mounted', () => {
 	it('reports a missing register and offers the way back to the list', async () => {
 		const wrapper = await mounted(null)
@@ -207,6 +237,30 @@ describe('RegisterDetail mounted', () => {
 		expect(router.push).toHaveBeenCalledWith('/registers')
 	})
 
+	it('hands the charts their option objects, not the helpers that build them', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		const grid = wrapper.findComponent({ name: 'DetailChartGrid' })
+		const options = (key) => grid.vm.$attrs[key] ?? grid.props(key)
+		expect(typeof options('auditOptions')).toBe('object')
+		expect(typeof options('sizeOptions')).toBe('object')
+	})
+
+	it('opens the register\'s API page from the header', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+		router.push.mockClear()
+
+		await wrapper.find('x-actions [data-testid="register-api-action"]').trigger('click')
+
+		expect(router.push).toHaveBeenCalledWith({ name: 'registerApi', params: { id: 4 } })
+	})
+
+	it('offers no API action while the register is missing', async () => {
+		const wrapper = await mounted(null)
+
+		expect(wrapper.find('x-actions').exists()).toBe(false)
+	})
+
 	it('shows the dashboard\'s own error while it is loading', async () => {
 		dashboardStore.loading = true
 		dashboardStore.error = 'Server unreachable'
@@ -219,19 +273,22 @@ describe('RegisterDetail mounted', () => {
 		})
 	})
 
-	it('renders the statistics rows of the register', async () => {
-		registerStore.getRegisterStats.mockResolvedValue({
-			objects: { total: 9, size: 100, invalid: 2, deleted: 1 },
-			files: { total: 3, size: 50 },
-			logs: {},
-			schemas: 2,
+	it('renders the statistics rows of the register from its dashboard entry', async () => {
+		const wrapper = await mounted({
+			id: 4,
+			title: 'Zaken',
+			schemas: [{ id: 11 }, { id: 12 }],
+			stats: {
+				objects: { total: 9, size: 100, invalid: 2, deleted: 1 },
+				files: { total: 3, size: 50 },
+				logs: {},
+			},
 		})
-		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
 
 		expect(detail(wrapper)).toMatchObject({
 			'data-title': 'Zaken',
 			'data-error': 'false',
-			'data-stats-title': 'Register Statistics',
+			'data-stats-title': 'Register statistics',
 			'data-stats-columns': 'type,total,size',
 		})
 		const rows = wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))
@@ -243,6 +300,15 @@ describe('RegisterDetail mounted', () => {
 			['Logs', '0', '0B'],
 			['Schemas', '2', '-'],
 		])
+		// The numbers come with the register: no statistics read of its own.
+		expect(registerStore.getRegisterStats).not.toHaveBeenCalled()
+	})
+
+	it('shows no statistics table while the register carries no stats', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(detail(wrapper)['data-stats-title']).toBe('')
+		expect(wrapper.find('tbody tr').exists()).toBe(false)
 	})
 
 	it('offers to add a schema to a register without any, and opens the edit dialog', async () => {
@@ -319,5 +385,87 @@ describe('RegisterDetail mounted', () => {
 		await cards.trigger('click')
 		expect(wrapper.find('x-RegisterModelDiagram').exists()).toBe(false)
 		expect(wrapper.findAll('.card')).toHaveLength(2)
+	})
+
+	it('renders its schemas and the view switch beside the statistics table', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: SCHEMAS, stats: { objects: { total: 1 }, files: {}, logs: {} } })
+
+		expect(wrapper.find('tbody tr').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="schema-view-diagram"]').exists()).toBe(true)
+		expect(wrapper.findAll('.card')).toHaveLength(2)
+	})
+})
+
+describe('RegisterDetail chart data on mount', () => {
+	afterEach(() => {
+		dashboardStore.chartData = {}
+		delete dashboardStore.statisticsData
+	})
+
+	it('loads the charts when the register is known but no chart is loaded yet', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsBySchema: null }
+		await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
+	})
+
+	it('loads the charts when only a statistics panel is loaded', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsBySchema: null }
+		dashboardStore.statisticsData = { auditTrailStats: { total: 3 } }
+		await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+	})
+
+	it('sends the chart reads beside the register read on a numeric route id', async () => {
+		let answer
+		dashboardStore.fetchRegisters.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		registerStore.getRegisterItem = { id: 7 }
+		findActiveRegister.mockReturnValue(undefined)
+		mount(withRealSetup(RegisterDetail), {
+			global: { mocks: { $route: { params: { id: '7' } }, $router: router } },
+		})
+		await flushPromises()
+
+		// The register read has not answered, and the chart reads keyed on its id are out.
+		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+
+		findActiveRegister.mockReturnValue({ id: 7, title: 'Zaken', schemas: [] })
+		answer([])
+		await flushPromises()
+
+		// Not read a second time once the register is in.
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+	})
+
+	it('waits for the register read when the route names a slug', async () => {
+		let answer
+		dashboardStore.fetchRegisters.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		registerStore.getRegisterItem = { id: 'zaken' }
+		registerStore.setRegisterItem.mockImplementation((item) => { registerStore.getRegisterItem = item })
+		findActiveRegister.mockReturnValue(undefined)
+		mount(withRealSetup(RegisterDetail), {
+			global: { mocks: { $route: { params: { id: 'zaken' } }, $router: router } },
+		})
+		await flushPromises()
+
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+
+		findActiveRegister.mockReturnValue({ id: 7, title: 'Zaken', schemas: [] })
+		answer([])
+		await flushPromises()
+
+		// Out only once the register read has answered.
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		registerStore.setRegisterItem.mockReset()
+	})
+
+	it('leaves loaded charts to the app\'s dashboard watcher', async () => {
+		dashboardStore.chartData = { auditTrailActions: { labels: [] }, objectsBySchema: null }
+		await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
 	})
 })

@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 
 declare(strict_types=1);
@@ -42,14 +42,13 @@ use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Create the presence table.
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
-class Version1Date20260918154500 extends SimpleMigrationStep {
+class Version1Date20260918154500 extends TargetedMigrationStep {
 
 	/**
 	 * The table this migration creates.
@@ -67,9 +66,9 @@ class Version1Date20260918154500 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper The changed schema.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
+	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
@@ -100,5 +99,5 @@ class Version1Date20260918154500 extends SimpleMigrationStep {
 		}//end if
 
 		return $schema;
-	}//end changeSchema()
+	}//end changeTargetedSchema()
 }//end class

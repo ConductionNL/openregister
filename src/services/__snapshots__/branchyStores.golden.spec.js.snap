@@ -8,7 +8,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -17,7 +17,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -46,7 +46,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -55,7 +55,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -113,7 +113,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -122,7 +122,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -131,7 +131,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -140,7 +140,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -149,7 +149,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -158,7 +158,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -224,7 +224,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -233,7 +233,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -242,7 +242,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -251,7 +251,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -260,7 +260,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -269,7 +269,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -352,7 +352,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -361,7 +361,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -370,7 +370,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -379,7 +379,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -388,7 +388,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -397,7 +397,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -463,7 +463,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -472,7 +472,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -481,7 +481,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -490,7 +490,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -499,7 +499,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -508,7 +508,7 @@ exports[`branchy stores golden beats the import heartbeat and reports health cha
         "object",
       ],
       [
-        "/index.php/apps/openregister/api/heartbeat",
+        "/index.php/apps/openregister/api/v1/heartbeat",
         "GET",
         {
           "Cache-Control": "no-cache",
@@ -917,23 +917,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 9,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-    ],
-  ],
-  [
-    {
-      "returned": 5,
-    },
-    [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-    ],
-  ],
-  [
-    {
-      "returned": 0,
-    },
-    [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -941,8 +925,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 3,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -950,8 +933,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 2,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -959,8 +941,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -968,8 +949,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -977,17 +957,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
-    ],
-  ],
-  [
-    {
-      "returned": 6,
-    },
-    [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -995,16 +965,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-    ],
-  ],
-  [
-    {
-      "returned": 8,
-    },
-    [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -1012,8 +973,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -1021,8 +981,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/objects/count?schema=7",
-      "/index.php/apps/openregister/api/schemas/7/stats",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -1049,7 +1008,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -1130,7 +1089,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -1175,7 +1134,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -1226,7 +1185,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -1274,7 +1233,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -1325,7 +1284,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -1376,7 +1335,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -1449,7 +1408,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -1486,7 +1445,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -1527,7 +1486,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -1560,7 +1519,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -1595,7 +1554,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -1631,7 +1590,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -1704,7 +1663,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -1741,7 +1700,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -1782,7 +1741,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -1820,7 +1779,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -1860,7 +1819,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -1901,7 +1860,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -1962,7 +1921,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -1987,7 +1946,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -2016,7 +1975,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -2043,7 +2002,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -2072,7 +2031,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -2107,7 +2066,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -2174,7 +2133,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -2203,7 +2162,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -2238,7 +2197,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -2270,7 +2229,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -2305,7 +2264,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -2340,7 +2299,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -2407,7 +2366,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -2436,7 +2395,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -2471,7 +2430,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -2503,7 +2462,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -2538,7 +2497,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -2573,7 +2532,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "limit": 3,
@@ -2640,7 +2599,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 2,
@@ -2669,7 +2628,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+        "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
         {
           "params": {
             "_limit": 20,
@@ -2704,7 +2663,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 7,
@@ -2736,7 +2695,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/quality/r/s",
+        "/index.php/apps/openregister/api/v1/objects/quality/r/s",
         {
           "params": {
             "limit": 20,
@@ -2771,7 +2730,7 @@ exports[`branchy stores golden reads quality listings 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/duplicates/r/s",
+        "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
         {
           "params": {
             "limit": 20,
@@ -2800,7 +2759,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard",
         {
           "params": {
             "_limit": 200,
@@ -2837,7 +2796,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "_limit": 200,
@@ -2873,7 +2832,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard/dash-1",
       ],
     ],
     "result": {
@@ -2911,7 +2870,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/r/s/dash-1",
       ],
     ],
     "result": {
@@ -2956,7 +2915,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard",
         {
           "params": {
             "_limit": 200,
@@ -2993,7 +2952,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "_limit": 200,
@@ -3029,7 +2988,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard/dash-1",
       ],
     ],
     "result": {
@@ -3061,7 +3020,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/r/s/dash-1",
       ],
     ],
     "result": {
@@ -3100,7 +3059,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard",
         {
           "params": {
             "_limit": 200,
@@ -3128,7 +3087,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "_limit": 200,
@@ -3155,7 +3114,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard/dash-1",
       ],
     ],
     "result": {
@@ -3178,7 +3137,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     "logged": [],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/r/s/dash-1",
       ],
     ],
     "result": {
@@ -3213,7 +3172,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard",
         {
           "params": {
             "_limit": 200,
@@ -3247,7 +3206,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "_limit": 200,
@@ -3280,7 +3239,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard/dash-1",
       ],
     ],
     "result": {
@@ -3309,7 +3268,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/r/s/dash-1",
       ],
     ],
     "result": {
@@ -3345,7 +3304,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard",
         {
           "params": {
             "_limit": 200,
@@ -3379,7 +3338,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s",
+        "/index.php/apps/openregister/api/v1/objects/r/s",
         {
           "params": {
             "_limit": 200,
@@ -3412,7 +3371,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/reports/dashboard/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/reports/dashboard/dash-1",
       ],
     ],
     "result": {
@@ -3441,7 +3400,7 @@ exports[`branchy stores golden reads report dashboards and widgets 1`] = `
     ],
     "requests": [
       [
-        "/index.php/apps/openregister/api/objects/r/s/dash-1",
+        "/index.php/apps/openregister/api/v1/objects/r/s/dash-1",
       ],
     ],
     "result": {

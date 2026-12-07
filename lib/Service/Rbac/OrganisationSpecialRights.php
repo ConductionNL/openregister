@@ -60,7 +60,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -88,7 +88,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Same reason: the record, register, schema and
  *                                                   organisation lookups plus the group manager.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 
@@ -133,7 +133,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @return bool True when one of the caller's groups holds the right on this record.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function holdsOn(string $right, array $userGroups, ObjectEntity $object): bool {
 		if ($userGroups === []) {
@@ -210,7 +210,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @return bool True when the caller may.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
 		if ($userId === '' || in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === false) {
@@ -305,7 +305,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @throws InvalidArgumentException When the right may not be given to everybody.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function openToEveryoneInEveryOrganisation(string $right): array {
 		if (in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === false) {
@@ -359,7 +359,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such organisation.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function give(string $organisationUuid, SpecialRightGrant $grant): bool {
 		$organisation = $this->organisations->findByUuid($organisationUuid);
@@ -414,7 +414,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @return array{organisations: int, changed: int} How many organisations were seen and written.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function giveInEveryOrganisation(SpecialRightGrant $grant): array {
 		$answer = ['organisations' => 0, 'changed' => 0];

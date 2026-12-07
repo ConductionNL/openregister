@@ -485,3 +485,389 @@ OpenRegister SHALL ship a `destruction-lists` register with a `destructionList` 
 #### Scenario: The register is there after an upgrade
 - **WHEN** OpenRegister's repair steps run
 - **THEN** the `destruction-lists` register with the `destructionList` schema SHALL exist
+
+### Requirement: Anonymising is an archival action a result type can choose (REQ-AAO-001)
+
+`anonymiseren` SHALL be an archival action beside keeping, keeping
+permanently and destroying. A nomination SHALL be able to derive it, a
+destruction list SHALL be able to carry an entry nominated for it, and a
+reviewer SHALL be able to answer an entry with it, recorded in the same
+decision history as destroy, retain and transfer. A declared outcome, such
+as a result type, SHALL be able to name it, so the choice is made in
+configuration once rather than by a person per record.
+
+#### Scenario: a result type says anonymise, and the pass does it
+
+- **GIVEN** a result type naming `anonymiseren` and records reaching their archiefactiedatum under it
+- **WHEN** the retention pass runs
+- **THEN** those records are nominated for anonymising, not for destruction
+
+#### Scenario: a reviewer may answer with it
+
+- **GIVEN** a destruction list entry
+- **WHEN** the reviewer answers anonymise with a reason
+- **THEN** the decision history records the answer, the reviewer and the reason
+
+#### Scenario: an unknown action is still refused
+
+- **GIVEN** a declaration naming an action outside the vocabulary
+- **WHEN** it is saved
+- **THEN** the save fails naming the action
+- @e2e exclude {validator, covered by unit tests}
+
+### Requirement: A schema declares how it is anonymised (REQ-AAO-002)
+
+A schema MAY declare an anonymisation profile naming, per property, one
+treatment: remove the value, replace it with a fixed value, replace it with
+a stable pseudonym, or generalise it to a declared coarser form. A stable
+pseudonym SHALL be reproducible for the same source value within the
+instance, so anonymised rows stay joinable without identifying anybody. A
+profile naming a property the schema does not declare SHALL be refused at
+schema save, and anonymising a record whose schema declares no profile SHALL
+be refused naming the schema.
+
+#### Scenario: a schema that archives through the archive block declares its profile there
+
+- **GIVEN** pipelinq's schema `client`, which archives through its `archive` block and declares `archive.anonymisation` removing the name and the emails
+- **WHEN** a client whose destruction list entry is answered with anonymise is processed
+- **THEN** the name and the emails are removed and the client record remains
+- **AND** a schema declaring a profile in both `archive` and `x-openregister-archival` is refused at save naming both
+- @e2e exclude {specified only; covered by AnonymisationPlannerTest in task 2.2a}
+
+#### Scenario: the statistics survive the person leaving
+
+- **GIVEN** a profile generalising `birthDate` to a year and `postcode` to its district, and removing the name
+- **WHEN** a record is anonymised
+- **THEN** the year and the district remain
+- **AND** the name is gone
+
+#### Scenario: two records of one person stay joinable
+
+- **GIVEN** a profile replacing an identifier with a stable pseudonym, and two records holding the same identifier
+- **WHEN** both are anonymised
+- **THEN** both hold the same pseudonym
+- **AND** the original identifier is absent from both
+
+#### Scenario: a schema without a profile is not guessed at
+
+- **GIVEN** a record whose schema declares no anonymisation profile
+- **WHEN** anonymising is attempted
+- **THEN** it is refused naming the schema
+- @e2e exclude {validator, covered by unit tests}
+
+### Requirement: Anonymising reaches every derived copy, or does nothing (REQ-AAO-003)
+
+Anonymising SHALL update the record, the search index, the history
+projection and every derived copy of the affected values in one act. If any
+of them cannot be reached, the act SHALL fail as a whole and the record
+SHALL be left unchanged. A record under a legal hold SHALL NOT be
+anonymised, and the refusal SHALL name the hold.
+
+#### Scenario: the name is not findable afterwards
+
+- **GIVEN** an anonymised record whose name property was removed
+- **WHEN** the search index is queried for that name
+- **THEN** the record is not returned
+
+#### Scenario: the history does not keep what the record dropped
+
+- **GIVEN** the same record, which formerly held the name in a projected property
+- **WHEN** the history projection is read
+- **THEN** the former value is absent
+
+#### Scenario: a legal hold stops it
+
+- **GIVEN** a record nominated for anonymising and under a legal hold
+- **WHEN** the pass runs
+- **THEN** the record is skipped and the reason names the hold
+
+#### Scenario: nothing is half done
+
+- **GIVEN** a derived copy that cannot be reached
+- **WHEN** anonymising is attempted
+- **THEN** the act fails and the record is unchanged
+- @e2e exclude {failure path, covered by unit tests}
+
+### Requirement: An anonymisation reports what it removed and what it kept (REQ-AAO-004)
+
+Every anonymisation SHALL produce a record naming the properties it changed,
+the treatment applied to each, and the properties it deliberately kept, with
+the actor or the pass that ran it and the decision that authorised it. The
+record SHALL be readable from the object and from the run afterwards.
+
+#### Scenario: an auditor can see what is still in there
+
+- **GIVEN** an anonymised record
+- **WHEN** its anonymisation record is read
+- **THEN** it lists the changed properties with their treatments and the properties that were kept
+
+#### Scenario: the run collects its records
+
+- **GIVEN** a retention pass that anonymised forty records
+- **WHEN** the run is read
+- **THEN** each record's anonymisation is reachable from it
+- @e2e exclude {run read, covered by unit tests}
+
+### Requirement: A frozen record cannot be deleted
+
+OpenRegister SHALL refuse to delete an object that carries the `@self.frozen`
+marker, on every delete path that dispatches the object deleting event,
+including bulk and cascade deletes, with a message naming who froze it and
+when. Unfreezing it SHALL make it deletable again.
+
+#### Scenario: an account manager's locked client stays
+
+- **GIVEN** an account manager who froze client "Bakkerij Jansen" through `POST /api/objects/pipelinq/client/{id}/freeze`
+- **WHEN** a colleague calls `DELETE /api/objects/pipelinq/client/{id}`
+- **THEN** the delete is refused with a message naming the account manager and the date
+- **AND** after `DELETE .../{id}/freeze`, the same delete succeeds
+- @e2e exclude {specified only; task 3.1 adds the Newman case}
+
+### Requirement: A schema teardown refuses kept rows unless forced on the command line
+
+`SchemaDeletionService::cascadeDeleteSchema()`, reached by
+`DELETE /api/schemas/{id}?deleteObjects=true` and
+`occ openregister:schemas:prune-retired`, SHALL read every row of the schema's
+magic tables first and SHALL refuse before any row is touched when a row is
+frozen, archived or locked, whoever holds the lock. A magic table that outlives
+its register and still holds rows SHALL refuse too, because nothing can say its
+rows are not frozen. The HTTP route SHALL answer 409 for a frozen or archived
+row and for such a table, and 423 for a locked row, and SHALL offer no override.
+
+An admin SHALL lift the refusal only with
+`occ openregister:schemas:prune-retired --force-kept-rows`, which also needs
+`--force` and `--apply`. `--force` and `--force-archival` SHALL NOT lift it. The
+command SHALL report kept rows before it unlinks the schema from a register.
+
+A forced teardown that removes kept rows, or the objects of an archival schema,
+SHALL write one `schema.teardown_forced` audit entry inside the teardown's
+transaction, naming the schema, the number of kept rows and whether the schema
+is archival, with `occ` as the actor. The per-object `schema.cascade_delete`
+entries SHALL stay as they are.
+
+#### Scenario: a frozen row stops the HTTP teardown
+
+- **GIVEN** schema `client` with three rows, one of them frozen by an account manager
+- **WHEN** an admin calls `DELETE /api/schemas/{id}?deleteObjects=true`
+- **THEN** the response is 409 naming the account manager and the date
+- **AND** no row, table or audit entry changes, and the schema stays
+- @e2e exclude {needs a schema teardown on a live instance; covered by SchemaTeardownKeptRowsTest and SchemasDestroySafetyTest}
+
+#### Scenario: the prune command skips a schema holding kept rows
+
+- **GIVEN** retired schema `document` of app `filinq` with a locked row
+- **WHEN** an admin runs `occ openregister:schemas:prune-retired --app filinq --slug document --apply --force`
+- **THEN** the command skips it and names `--force-kept-rows`
+- **AND** every register still lists the schema
+- @e2e exclude {occ command; covered by PruneRetiredSchemasArchivalTest}
+
+#### Scenario: a forced prune leaves an audit entry
+
+- **WHEN** the admin runs the same command with `--force-kept-rows`
+- **THEN** the schema and its rows are removed
+- **AND** the audit trail holds one `schema.teardown_forced` entry with `keptRows: 1` and actor `occ`
+- @e2e exclude {occ command; covered by SchemaTeardownKeptRowsTest}
+
+### Requirement: The destruction date follows its source date under every method
+
+On every save, OpenRegister SHALL recalculate the destruction date of an
+object whose schema archives it when the source of the date changed: the
+`sourceDateProperty` under `ander_datumkenmerk`, the related record under the
+relation methods, and the existing sources under the other methods. A date
+that appears after creation SHALL set the destruction date, and a date that is
+cleared SHALL clear it. When a record's date that other records read through a
+relation changes, those records SHALL be recalculated.
+
+#### Scenario: a client becomes inactive after it was created
+
+- **GIVEN** schema `client` with an `archive` block using `afleidingswijze: ander_datumkenmerk`, `sourceDateProperty: relationshipEndedAt` and `defaultBewaartermijn: P2Y`, and a client created without `relationshipEndedAt`
+- **WHEN** an account manager sets `relationshipEndedAt` to 2026-10-01
+- **THEN** the client's destruction date is 2028-10-01
+- **AND** when the date is cleared again, the destruction date is removed and the audit trail says so
+- @e2e exclude {specified only; task 3.2 adds the Newman case}
+
+#### Scenario: a contact person follows its client
+
+- **GIVEN** schema `contact` using a relation method with `sourceRelation: client` and `sourceRelationProperty: relationshipEndedAt`, and two contacts of the client above
+- **WHEN** the account manager sets the client's `relationshipEndedAt`
+- **THEN** both contacts get the same destruction date after the background job runs
+- @e2e exclude {specified only; covered by RelatedRetentionRecalculationJobTest in task 2.2}
+
+### Requirement: The hourly log cleanup job deletes audit trail entries past the configured retention
+
+The log cleanup background job SHALL delete audit trail entries whose expiry has
+passed, where the expiry is the entry's creation time plus the retention an
+administrator set for that kind of action. It SHALL never delete an entry younger than
+the register's configured minimum audit retention, and SHALL record how many entries a
+run removed.
+
+#### Scenario: old change history is removed
+
+- **WHEN** an administrator sets the update log retention to one year and the cleanup job runs
+- **THEN** update entries older than one year are deleted, newer ones remain, and the run records how many it removed
+- @e2e exclude {background job, covered by unit tests in task 1.1}
+
+#### Scenario: the register minimum wins over a shorter setting
+
+- **WHEN** a register requires ten years of audit retention and the update log retention is set to one year
+- **THEN** the cleanup job leaves that register's update entries younger than ten years in place
+- @e2e exclude {background job, covered by unit tests in task 1.2}
+
+### Requirement: An object is nominated for archiving when its business use ends (REQ-APS-001)
+
+When an object reaches a terminal lifecycle state the system SHALL derive
+its archival nomination and its archiefactiedatum from the applicable
+selectielijst and SHALL write both onto the object together with the
+selectielijst row and the rule that produced each value. An object for
+which no rule applies SHALL be reported with the reason and SHALL NOT be
+left silently unnominated. Recomputing a written nomination SHALL be an
+explicit act, recorded with its actor and its reason.
+
+#### Scenario: closing an object writes its archival future
+
+- **GIVEN** a schema whose selectielijst row gives `vernietigen` after seven years
+- **WHEN** an object reaches its terminal state on 1 March 2026
+- **THEN** the object carries the nomination `vernietigen`, an archiefactiedatum of 1 March 2033
+- **AND** both name the selectielijst row they came from
+
+#### Scenario: an object nobody can nominate is reported
+
+- **GIVEN** an object whose resultaat matches no selectielijst row
+- **WHEN** it reaches its terminal state
+- **THEN** it is reported as unnominatable with the reason
+- @e2e exclude {derivation, covered by unit tests}
+
+### Requirement: Every item on a destruction list has an accountable reviewer (REQ-APS-002)
+
+An entry on a destruction list SHALL carry the person accountable for
+deciding it. A list containing entries with no reviewer SHALL name those
+entries. A reviewer SHALL be able to read their own pending entries across
+lists. While entries wait, the system SHALL remind their reviewer on a
+declared frequency.
+
+#### Scenario: a reviewer sees what is waiting on them
+
+- **GIVEN** two destruction lists with entries assigned to one reviewer
+- **WHEN** that reviewer reads their pending items
+- **THEN** the entries from both lists are returned
+
+#### Scenario: an unassigned entry is named
+
+- **GIVEN** a destruction list of 15 entries, 3 of them with no reviewer
+- **WHEN** the list is read
+- **THEN** the response names those 3 entries as unassigned
+
+#### Scenario: waiting items produce a reminder
+
+- **GIVEN** entries pending beyond the declared reminder frequency
+- **WHEN** the reminder pass runs
+- **THEN** each reviewer receives one notification naming their pending count
+- @e2e exclude {background pass, covered by unit tests}
+
+### Requirement: A review answer is destroy, retain or transfer (REQ-APS-003)
+
+A reviewer SHALL be able to answer an entry with destroy, retain with a
+new archiefactiedatum and a reason, or transfer to an e-depot. All three
+SHALL be recorded in the same decision history, naming the reviewer, the
+moment and the reason. A transfer answer SHALL hand the item to the
+e-depot transfer path while the record of the decision stays with the
+object.
+
+#### Scenario: transfer is a decision, not a separate errand
+
+- **GIVEN** a destruction list entry for a permanently preserved dossier
+- **WHEN** the reviewer answers transfer
+- **THEN** the decision history records transfer with the reviewer and the reason
+- **AND** the item is handed to the transfer path
+
+#### Scenario: retaining moves the date and says why
+
+- **GIVEN** an entry a reviewer wants to keep for two more years
+- **WHEN** the reviewer answers retain with a new date and a reason
+- **THEN** the object's archiefactiedatum moves and the reason is recorded
+
+### Requirement: The archival facts are readable on the object (REQ-APS-004)
+
+An object read SHALL carry its archival nomination, its archiefactiedatum,
+the selectielijst row and statutory basis behind them, any legal hold in
+force, and the destruction or transfer record once one exists.
+
+#### Scenario: a handler answering a Woo request sees the basis
+
+- **GIVEN** a nominated object with a legal hold in force
+- **WHEN** it is read
+- **THEN** the response carries the nomination, the date, the selectielijst row, the statutory basis and the hold
+
+### Requirement: The element mapping and the classification plan are administered (REQ-APS-005)
+
+Which object property fills which MDTO or TMLO element SHALL be
+configuration with a validator rather than a shipped default. A transfer
+of objects whose mandatory elements are unmapped SHALL be refused, naming
+the element. A selectielijst or classification plan SHALL be importable
+from a file, versioned, and a new version SHALL be diffable against the
+version in use.
+
+#### Scenario: an unmapped mandatory element stops the transfer here
+
+- **GIVEN** a mapping with no source for a mandatory MDTO element
+- **WHEN** a transfer of objects of that schema is requested
+- **THEN** the transfer is refused naming the element
+- **AND** nothing was sent to the e-depot
+
+#### Scenario: a new selectielijst is compared before it is used
+
+- **GIVEN** a selectielijst in use and a newer version imported from a file
+- **WHEN** the two versions are compared
+- **THEN** the changed rows are listed with what they would change
+- @e2e exclude {import path, covered by unit tests}
+
+### Requirement: Archiving is read from both places a schema can declare it (REQ-APS-008)
+
+Nomination SHALL read the schema's `archive` block and, when that block
+is absent or not enabled, the `x-openregister-archival` annotation in the
+schema's configuration. The annotation's `retention` block SHALL decide
+the retention period for the record being nominated, matched rules
+included, and the nomination SHALL name `archival_annotation` as the rule
+that produced it. A filled-in `archive` block SHALL still win, because it
+is the more specific statement.
+
+The appraisal SHALL be destruction unless the annotation names another
+one, because a retention block says rows leave when their term runs out
+and the retention sweep is what removes them. A record that ought to be
+transferred instead is not lost by that: the nomination is a proposal,
+and transfer is one of the three answers a reviewer may give it.
+
+A record that cannot be nominated SHALL name both places a declaration
+could have lived. A schema that declares neither SHALL answer
+`not_applicable` with that reason written out, because "not applicable"
+and "we looked in one of the two places" read identically from the
+outside, and the second is the bug.
+
+#### Scenario: a schema declaring retention the vocabulary way is nominated
+
+- **GIVEN** a schema with no `archive` block that declares `x-openregister-archival.retention.default`
+- **WHEN** an object of that schema reaches a terminal state
+- **THEN** the object is nominated, with the annotation's retention as its period
+- **AND** the nomination names `archival_annotation` as its rule
+- @e2e exclude {derivation, covered by unit tests}
+
+#### Scenario: a matched retention rule gives this record its own period
+
+- **GIVEN** the same schema, declaring a rule whose condition this record matches
+- **WHEN** the record is nominated
+- **THEN** the rule's retention is the period, not the default
+- @e2e exclude {derivation, covered by unit tests}
+
+#### Scenario: a filled-in archive block still wins
+
+- **GIVEN** a schema declaring both an enabled `archive` block and `x-openregister-archival`
+- **WHEN** an object of that schema is nominated
+- **THEN** the `archive` block decides the appraisal and the period
+- @e2e exclude {derivation, covered by unit tests}
+
+#### Scenario: a schema that asks for no archiving says so in full
+
+- **GIVEN** a schema with neither declaration
+- **WHEN** an object of that schema reaches a terminal state
+- **THEN** the answer is `not_applicable` with a reason naming both places
+- @e2e exclude {derivation, covered by unit tests}

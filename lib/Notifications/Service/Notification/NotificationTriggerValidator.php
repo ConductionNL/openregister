@@ -32,7 +32,7 @@ final class NotificationTriggerValidator {
 	 *
 	 * @var array<int, string>
 	 */
-	private const VALID_TRIGGERS = ['created', 'updated', 'transition', 'scheduled', 'threshold', 'calculatedChange'];
+	private const VALID_TRIGGERS = ['created', 'updated', 'transition', 'scheduled', 'threshold', 'calculatedChange', 'noteAdded'];
 
 	/**
 	 * Comparison operators a `threshold` trigger may use.
@@ -51,7 +51,7 @@ final class NotificationTriggerValidator {
 	/**
 	 * The app-event name shape: lowercase start, namespaced with at least one dot.
 	 */
-	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/';
+	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/D';
 
 	/**
 	 * Diagnostics reported as code and message: fault => [error code, sprintf format].
@@ -191,6 +191,7 @@ final class NotificationTriggerValidator {
 			'scheduled' => $this->validateScheduledTrigger(name: $name, trigger: $trigger->spec),
 			'threshold' => $this->validateThresholdTrigger(name: $name, trigger: $trigger->spec),
 			'calculatedChange' => $this->validateCalculatedChangeTrigger(name: $name, trigger: $trigger->spec),
+			'noteAdded' => (new NoteAddedTriggerValidator())->validate(name: $name, trigger: $trigger->spec),
 			default => [],
 		};
 	}//end validateTriggerType()

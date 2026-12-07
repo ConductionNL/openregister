@@ -47,7 +47,7 @@ use OCP\Migration\SimpleMigrationStep;
  *
  * @package OCA\OpenRegister\Migration
  *
- * @spec openspec/changes/searchable-property-index/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-05-searchable-property-index/tasks.md#1.1
  */
 class Version1Date20260901000000 extends SimpleMigrationStep {
 	/**
@@ -69,7 +69,7 @@ class Version1Date20260901000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/searchable-property-index/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-05-searchable-property-index/tasks.md#1.1
 	 */
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$platform = $this->connection->getDatabasePlatform();

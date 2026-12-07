@@ -220,8 +220,10 @@ class TranslationControllerA24GoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowByObject(): void {
-		$row = $this->createMock(Translation::class);
-		$row->method('jsonSerialize')->willReturn(['property' => 'title']);
+		$row = new Translation();
+		$row->setProperty('title');
+		$serialised = $row->jsonSerialize();
+		$this->assertSame('title', $serialised['property']);
 		$this->translations->method('findByObject')->with('u-1')->willReturn([$row]);
 		$schema = new Schema();
 		$this->schemas->method('find')->willReturnCallback(
@@ -240,11 +242,11 @@ class TranslationControllerA24GoldenTest extends TestCase {
 		);
 		$this->status->method('completenessForObject')->with('u-1', $schema)->willReturn(['nl' => 1.0]);
 		$c = $this->controller();
-		$this->assertSame(['translations' => [['property' => 'title']], 'completeness' => []], $c->showByObject('u-1')->getData());
-		$this->assertSame(['translations' => [['property' => 'title']], 'completeness' => []], $c->showByObject('u-1', '')->getData());
-		$this->assertSame(['translations' => [['property' => 'title']], 'completeness' => []], $c->showByObject('u-1', 'gone')->getData());
-		$this->assertSame(['translations' => [['property' => 'title']], 'completeness' => []], $c->showByObject('u-1', 'boom')->getData());
-		$this->assertSame(['translations' => [['property' => 'title']], 'completeness' => ['nl' => 1.0]], $c->showByObject('u-1', 'zaak')->getData());
+		$this->assertSame(['translations' => [$serialised], 'completeness' => []], $c->showByObject('u-1')->getData());
+		$this->assertSame(['translations' => [$serialised], 'completeness' => []], $c->showByObject('u-1', '')->getData());
+		$this->assertSame(['translations' => [$serialised], 'completeness' => []], $c->showByObject('u-1', 'gone')->getData());
+		$this->assertSame(['translations' => [$serialised], 'completeness' => []], $c->showByObject('u-1', 'boom')->getData());
+		$this->assertSame(['translations' => [$serialised], 'completeness' => ['nl' => 1.0]], $c->showByObject('u-1', 'zaak')->getData());
 	}
 
 	/**
@@ -253,8 +255,8 @@ class TranslationControllerA24GoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetStatus(): void {
-		$row = $this->createMock(Translation::class);
-		$row->method('jsonSerialize')->willReturn(['status' => 'human_reviewed']);
+		$row = new Translation();
+		$row->setStatus('human_reviewed');
 		$this->status->method('setStatus')->willReturnCallback(
 			function (TranslationSlot $slot, string $status) use ($row): Translation {
 				if ($status === 'bogus') {
@@ -272,7 +274,7 @@ class TranslationControllerA24GoldenTest extends TestCase {
 		$r = $c->setStatus('u', 'p', 'nl', 'bogus');
 		$this->assertSame([400, ['error' => 'bad status']], [$r->getStatus(), $r->getData()]);
 		$r = $c->setStatus('u', 'p', 'nl', 'human_reviewed');
-		$this->assertSame([200, ['status' => 'human_reviewed']], [$r->getStatus(), $r->getData()]);
+		$this->assertSame([200, $row->jsonSerialize(), 'human_reviewed'], [$r->getStatus(), $r->getData(), $r->getData()['status']]);
 	}
 
 	/**

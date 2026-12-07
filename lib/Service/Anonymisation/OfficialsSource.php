@@ -19,12 +19,14 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Anonymisation;
+
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 
 /**
  * The `anonymisation.officialsSource` setting, normalised.
@@ -35,7 +37,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
  * (`{"type": "groups", "groups": {"<gid>": "<capacity>"}}`). Anything else
  * reads as no source, so capacity comes from role words only.
  *
- * @spec openspec/changes/detection-knows-the-person/specs/detection-knows-the-person/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 final class OfficialsSource {
 
@@ -50,7 +52,7 @@ final class OfficialsSource {
 	 *
 	 * @return array<string, mixed>|null The normalised source, or null when it names none.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/specs/detection-knows-the-person/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 */
 	public static function normalise(mixed $value): ?array {
 		if (is_array($value) === false) {

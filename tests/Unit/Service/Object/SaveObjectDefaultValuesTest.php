@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\ObjectExistsException;
-use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicyInterface;
+use OCA\OpenRegister\Kernel\Contracts\CreateGuardInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Search\Service\Quality\CreateCandidate;
+use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
 
 /**
  * SaveObject::setDefaultValues(): which defaults apply, how templated ones
@@ -179,8 +179,8 @@ final class SaveObjectDefaultValuesTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -221,7 +221,7 @@ final class SaveObjectDefaultValuesTest extends TestCase {
 				throw new RuntimeException('stop');
 			}
 		);
-		$this->services[DedupCreatePolicyInterface::class] = $policy;
+		$this->services[CreateGuardInterface::class] = $policy;
 	}
 
 	public function testDefaultsApplyByBehaviourRenderAgainstStoredDataAndYieldToConstants(): void {
@@ -263,5 +263,17 @@ final class SaveObjectDefaultValuesTest extends TestCase {
 			$handler->applyPropertyDefaults($this->schema, ['d' => '', 'e' => 'mine'])
 		);
 		$this->assertSame(['e' => 'E', 'f' => 'E'], $handler->applyAlwaysDefaults($this->schema, ['e' => 'mine']));
+	}
+
+	/**
+	 * The slug handler SaveObject builds is the one it hands out, every time, so a caller computes the slug the save will store.
+	 */
+	public function testGetSlugHandlerHandsOutTheHandlerTheSaveUses(): void {
+		$handler = $this->saveObject();
+		$slugs   = $handler->getSlugHandler();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class, $slugs);
+		$this->assertSame($slugs, $handler->getSlugHandler());
+		$this->assertNotSame($slugs, $this->saveObject()->getSlugHandler(), 'each SaveObject builds its own');
 	}
 }

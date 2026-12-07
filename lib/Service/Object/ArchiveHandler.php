@@ -20,18 +20,20 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\FreezeTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ArchiveNotOfferedException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 
@@ -53,6 +55,10 @@ use OCP\IUserSession;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Object
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four verbs write marker, audit entry and event in one place.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class ArchiveHandler implements ArchiveHandlerInterface {
 
@@ -64,7 +70,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @param ObjectChangeRecording          $recording         Object lookup and persistence, and the audit
 	 *                                                          trail and the log each transition is recorded in.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly PermissionEnforcementInterface $permissionHandler,
@@ -84,7 +90,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: array|null} The uuid and the archive marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function archiveWith(ObjectStateRequest $request): array {
 		$context = $this->resolveAndAuthorize(request: $request);
@@ -123,7 +129,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unarchiveWith(ObjectStateRequest $request): array {
 		// A read by identifier is deliberately unaffected by the archive: the
@@ -170,7 +176,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: array|null} The uuid and the freeze marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freeze(ObjectStateRequest $request, ?string $state = null): array {
 		$context = $this->resolveAndAuthorize(request: $request);
@@ -205,7 +211,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unfreezeWith(ObjectStateRequest $request): array {
 		// A frozen object never left the working views, so the ordinary lookup
@@ -245,10 +251,13 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *                                    object in another one is not reachable from this address.
 	 *
 	 * @throws ArchiveNotOfferedException When the schema does not declare archiving.
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller lacks `update`.
+	 * @throws NotAuthorizedException When the caller lacks `update`, or reads the object only as
+	 *                                 the Default Organisation's shipped configuration.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists or it is out of scope.
 	 *
 	 * @return array{object: ObjectEntity, register: Register, schema: Schema} The resolved context.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function resolveAndAuthorize(ObjectStateRequest $request): array {
 		$result = $this->recording->objects->findAcrossAllSources(
@@ -292,6 +301,12 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 			_rbac: true
 		);
 
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; archiving or freezing it stays with that organisation.
+		if ($this->recording->objects->readsOnlyAsShippedConfiguration(row: $object) === true) {
+			throw new NotAuthorizedException(message: 'You do not have permission to change the state of this object');
+		}
+
 		return [
 			'object' => $object,
 			'register' => $registerEntity,
@@ -309,7 +324,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When either is missing.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private function assertResolved(mixed $register, mixed $schema): void {
 		if ($schema instanceof Schema === false || $register instanceof Register === false) {
@@ -328,7 +343,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When the schema offers no archive.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private function assertArchivingOffered(Schema $schema): void {
 		if ($schema->isArchivingEnabled() === false) {
@@ -406,7 +421,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 		// flip (openregister ADR-003). Both directions are recorded: an object
 		// that shows no archive marker today is a different thing from one that
 		// was never archived, and only the trail can tell them apart.
-		$this->recording->auditTrail->createAuditTrail(old: $before, new: $saved, action: $transition->action);
+		$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $before, new: $saved, action: $transition->action));
 
 		$this->recording->logger->info(
 			message: '[ArchiveHandler] ' . $transition->action,

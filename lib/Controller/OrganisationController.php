@@ -29,8 +29,8 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Organisation\OrganisationEdit as AuditedOrganisationEdit;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use DateTime;
 use Exception;
@@ -38,12 +38,15 @@ use OCA\OpenRegister\Controller\Support\MembershipChangeRun;
 use OCA\OpenRegister\Controller\Support\ParentAssignmentRun;
 use OCA\OpenRegister\Controller\Support\OrganisationControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationEdit;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\TenantUsage\UsageRange;
 use OCA\OpenRegister\Db\TenantUsageMapperInterface;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
+use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
+use OCA\OpenRegister\Service\Organisation\PromotionServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
@@ -80,6 +83,24 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.LongVariable)
  */
 class OrganisationController extends Controller {
+	use HandlesExceptionsTrait;
+
+	/**
+	 * The identity facet an update may set (ADR-022 §3), as entity properties.
+	 *
+	 * @var array<int, string>
+	 */
+	private const IDENTITY_FIELDS = [
+		'summary',
+		'oin',
+		'tooi',
+		'rsin',
+		'kvk',
+		'legalName',
+		'pki',
+		'image',
+		'contactEmail',
+	];
 
 	/**
 	 * The refusal of a join or leave for another user, by operation.
@@ -192,6 +213,13 @@ class OrganisationController extends Controller {
 	private readonly ?OrganisationEditAuditorInterface $lifecycleAuditor;
 
 	/**
+	 * Promotes configuration to the next OTAP environment. Null only in legacy fixtures.
+	 *
+	 * @var ?PromotionServiceInterface
+	 */
+	private readonly ?PromotionServiceInterface $promotion;
+
+	/**
 	 * OrganisationController constructor
 	 *
 	 * @param IRequest $request HTTP request
@@ -201,10 +229,11 @@ class OrganisationController extends Controller {
 		IRequest $request,
 		OrganisationControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->usageService = $services->domain->usageService;
 		$this->lifecycleAuditor = $services->auditing->lifecycleAuditor;
 		$this->grantAuditor = $services->domain->grantAuditor;
+		$this->promotion = $services->domain->promotion;
 		$this->organisationService = $services->domain->organisationService;
 		$this->organisationMapper = $services->mappers->organisationMapper;
 		$this->logger = $services->session->logger;
@@ -696,7 +725,7 @@ class OrganisationController extends Controller {
 			]
 		);
 
-		return self::errorResponse(error: $error);
+		return self::badRequestResponse(error: $error);
 	}//end membershipFailure()
 
 	/**
@@ -706,14 +735,14 @@ class OrganisationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 */
-	private static function errorResponse(Exception $error): JSONResponse {
+	private static function badRequestResponse(Exception $error): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'error' => $error->getMessage(),
 			],
 			statusCode: Http::STATUS_BAD_REQUEST
 		);
-	}//end errorResponse()
+	}//end badRequestResponse()
 
 	/**
 	 * Get organisation details by UUID
@@ -837,6 +866,7 @@ class OrganisationController extends Controller {
 			$this->handleSlugUpdate(organisation: $organisation, data: $data);
 			$this->handleActiveFieldUpdate(organisation: $organisation, data: $data);
 			$this->applySimpleFieldUpdates(organisation: $organisation, data: $data);
+			$this->applyIdentityFieldUpdates(organisation: $organisation, data: $data);
 			$this->applyArrayFieldUpdates(organisation: $organisation, data: $data);
 
 			// Handle parent update with validation (may return early on error).
@@ -894,7 +924,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return array<int|string, mixed> The stored list, empty when there is none.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function grantManageOf(object $organisation): array {
 		$list = ($organisation->getAuthorization()[OrganisationSpecialRightsInterface::GRANT_MANAGE] ?? []);
@@ -958,15 +988,7 @@ class OrganisationController extends Controller {
 			// Between 1 and 100.
 			$offset = max(0, $offset);
 
-			// Initialize before conditional assignment.
-			$organisations = [];
-
-			// If query is empty, return all organisations.
-			// Otherwise search by name.
-			$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset);
-			if (empty(trim($query)) === false) {
-				$organisations = $this->organisationMapper->findListByName(name: trim($query), query: new ListQuery(limit: $limit, offset: $offset));
-			}
+			$organisations = $this->searchedPage(query: trim($query), limit: $limit, offset: $offset);
 
 			// Remove user information for privacy.
 			$publicData = array_map(
@@ -1009,6 +1031,23 @@ class OrganisationController extends Controller {
 			);
 		}//end try
 	}//end search()
+
+	/**
+	 * One page of organisations: all of them for an empty query, else those matching by name.
+	 *
+	 * @param string $query  The trimmed search text.
+	 * @param int    $limit  The page size.
+	 * @param int    $offset The offset.
+	 *
+	 * @return array<int, Organisation> The page.
+	 */
+	private function searchedPage(string $query, int $limit, int $offset): array {
+		if ($query === '') {
+			return $this->organisationMapper->findAll(limit: $limit, offset: $offset);
+		}
+
+		return $this->organisationMapper->findListByName(name: $query, query: new ListQuery(limit: $limit, offset: $offset));
+	}//end searchedPage()
 
 	/**
 	 * Clear organisation cache for current user
@@ -1233,6 +1272,45 @@ class OrganisationController extends Controller {
 	}//end applySimpleFieldUpdates()
 
 	/**
+	 * Apply identity facet updates: the statutory identifiers and contact details.
+	 *
+	 * The same facet the organisation object projection writes (ADR-022 §3), so
+	 * an administrator can set them through this endpoint too: DiWoo publishing
+	 * needs the organisation's TOOI URI, and before this the update ignored it
+	 * (b-opencatalogi, 28 November 2026). A key that is present is written, null
+	 * clears it, a non-scalar value is skipped.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         Request data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 */
+	private function applyIdentityFieldUpdates(object $organisation, array $data): void {
+		foreach (self::IDENTITY_FIELDS as $field) {
+			if (array_key_exists($field, $data) === false) {
+				continue;
+			}
+
+			$value = $data[$field];
+			if ($value !== null && is_scalar($value) === false) {
+				continue;
+			}
+
+			if ($value !== null) {
+				$value = trim((string)$value);
+			}
+
+			if ($value === '') {
+				$value = null;
+			}
+
+			$organisation->{'set'.ucfirst($field)}($value);
+		}
+	}//end applyIdentityFieldUpdates()
+
+	/**
 	 * Apply array field updates
 	 *
 	 * Updates array fields (groups, authorization) if provided and valid.
@@ -1319,7 +1397,7 @@ class OrganisationController extends Controller {
 			return null;
 		} catch (Exception $e) {
 			$this->logParentRefusal(run: $run, error: $e);
-			return self::errorResponse(error: $e);
+			return self::badRequestResponse(error: $e);
 		}//end try
 	}//end assignParent()
 
@@ -1426,15 +1504,18 @@ class OrganisationController extends Controller {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	public function suspend(string $uuid): JSONResponse {
+		$organisation = null;
 		try {
 			$organisation = $this->organisationMapper->findByUuid($uuid);
 			$result = $this->tenantLifecycleService->suspend($organisation);
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
-			$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-			if ($e->getCode() >= 400) {
-				$statusCode = $e->getCode();
+			// An unknown uuid has no status to list transitions from.
+			if ($organisation === null) {
+				return $this->lifecycleFailure(error: $e);
 			}
+
+			$statusCode = $this->lifecycleStatus(error: $e);
 
 			return new JSONResponse(
 				data: [
@@ -1472,15 +1553,7 @@ class OrganisationController extends Controller {
 			$result = $this->tenantLifecycleService->reactivate($organisation);
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
-			$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-			if ($e->getCode() >= 400) {
-				$statusCode = $e->getCode();
-			}
-
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: $statusCode
-			);
+			return $this->lifecycleFailure(error: $e);
 		}//end try
 	}//end activate()
 
@@ -1500,15 +1573,7 @@ class OrganisationController extends Controller {
 			$result = $this->tenantLifecycleService->deprovision($organisation);
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
-			$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-			if ($e->getCode() >= 400) {
-				$statusCode = $e->getCode();
-			}
-
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: $statusCode
-			);
+			return $this->lifecycleFailure(error: $e);
 		}
 	}//end deprovision()
 
@@ -1527,17 +1592,75 @@ class OrganisationController extends Controller {
 			$result = $this->tenantLifecycleService->retain($organisation);
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
-			$statusCode = Http::STATUS_INTERNAL_SERVER_ERROR;
-			if ($e->getCode() >= 400) {
-				$statusCode = $e->getCode();
-			}
-
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: $statusCode
-			);
+			return $this->lifecycleFailure(error: $e);
 		}
 	}//end retain()
+
+	/**
+	 * The answer to a lifecycle action that failed: the error, under its status.
+	 *
+	 * @param Exception $error The failure.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function lifecycleFailure(Exception $error): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => $error->getMessage()],
+			statusCode: $this->lifecycleStatus(error: $error)
+		);
+	}//end lifecycleFailure()
+
+	/**
+	 * The status a failed lifecycle action answers: the exception code when it is an HTTP error, else 500.
+	 *
+	 * @param Exception $error The failure.
+	 *
+	 * @return int The HTTP status.
+	 */
+	private function lifecycleStatus(Exception $error): int {
+		if ($error->getCode() >= 400) {
+			return (int)$error->getCode();
+		}
+
+		return Http::STATUS_INTERNAL_SERVER_ERROR;
+	}//end lifecycleStatus()
+
+	/**
+	 * Promote this organisation's configuration to a later OTAP environment.
+	 *
+	 * Admin only: the administrator check runs before either organisation is
+	 * looked up, so a refused caller learns nothing about them. The package
+	 * lands in the target as a draft set; nothing goes live until that set is
+	 * approved and deployed.
+	 *
+	 * @param string      $uuid               The organisation promoted from.
+	 * @param string|null $targetOrganisation The organisation promoted to.
+	 *
+	 * @return JSONResponse 201 with the landed set, 400 against the OTAP order or without a target, 403, 404 or 409.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 */
+	public function promote(string $uuid, ?string $targetOrganisation = null): JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators can promote configuration'], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		if ($this->promotion === null) {
+			return new JSONResponse(data: ['error' => 'Configuration promotion is not available'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		if ($targetOrganisation === null || trim($targetOrganisation) === '') {
+			return new JSONResponse(data: ['error' => 'targetOrganisation is required'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			$result = $this->promotion->promote(sourceUuid: $uuid, targetUuid: trim($targetOrganisation));
+		} catch (PromotionRefusedException $exception) {
+			return new JSONResponse(data: $exception->toResponseBody(), statusCode: $exception->statusCode);
+		}
+
+		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
+	}//end promote()
 
 	/**
 	 * Get usage data for an organisation.
@@ -1557,10 +1680,7 @@ class OrganisationController extends Controller {
 				statusCode: Http::STATUS_OK
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->handleApiException(e: $e, context: 'Organisation usage report failed');
 		}//end try
 	}//end usage()
 
@@ -1729,10 +1849,7 @@ class OrganisationController extends Controller {
 
 			return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->handleApiException(e: $e, context: 'Tenant isolation verification failed');
 		}//end try
 	}//end isolationVerify()
 
@@ -1775,10 +1892,7 @@ class OrganisationController extends Controller {
 				statusCode: Http::STATUS_OK
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->handleApiException(e: $e, context: 'Tenant isolation metrics failed');
 		}//end try
 	}//end isolationMetrics()
 }//end class

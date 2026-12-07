@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\CorrectionService;
-use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActionRightCheckInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IUser;
@@ -82,7 +82,7 @@ class CorrectionServiceGoldenTest extends TestCase {
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$auth = $this->createMock(OpenRegisterActionAuthService::class);
+		$auth = $this->createMock(ActionRightCheckInterface::class);
 		$auth->method('requireAction')->willReturnCallback(
 			function ($user, string $action) use ($o): void {
 				$this->trace[] = ['requireAction', $action];
@@ -221,6 +221,6 @@ class CorrectionServiceGoldenTest extends TestCase {
 			file_put_contents(self::FIXTURE, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 		}
 
-		$this->assertSame(expected: json_decode((string) file_get_contents(self::FIXTURE), true), actual: $actual);
+		$this->assertSame(json_decode((string) file_get_contents(self::FIXTURE), true), $actual);
 	}//end testEveryPathMatchesTheGolden()
 }//end class

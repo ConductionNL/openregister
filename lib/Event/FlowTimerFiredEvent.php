@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
-use OCA\OpenRegister\Db\FlowTimer;
+use OCA\OpenRegister\Kernel\Contracts\FlowTimerInterface;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use OCP\EventDispatcher\Event;
@@ -58,12 +58,12 @@ class FlowTimerFiredEvent extends Event {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowTimer             $timer  The timer that fired.
+	 * @param FlowTimerInterface    $timer  The timer that fired.
 	 * @param TimerFiring           $firing The kind, the named transition raised and the rung key.
 	 * @param EscalationNotice|null $notice Recipients, priority, message and consequence; null for none.
 	 */
 	public function __construct(
-		private readonly FlowTimer $timer,
+		private readonly FlowTimerInterface $timer,
 		private readonly TimerFiring $firing,
 		?EscalationNotice $notice = null,
 	) {
@@ -74,11 +74,11 @@ class FlowTimerFiredEvent extends Event {
 	/**
 	 * The timer that fired.
 	 *
-	 * @return FlowTimer The timer.
+	 * @return FlowTimerInterface The timer.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
-	public function getTimer(): FlowTimer {
+	public function getTimer(): FlowTimerInterface {
 		return $this->timer;
 	}//end getTimer()
 
@@ -114,6 +114,18 @@ class FlowTimerFiredEvent extends Event {
 	public function getRungKey(): ?string {
 		return $this->firing->rungKey;
 	}//end getRungKey()
+
+	/**
+	 * The rung's trigger, for a rung fire: a rung's key may be author-chosen,
+	 * so the key alone cannot say whether the rung warns before the deadline.
+	 *
+	 * @return string|null `preBreach`, `slaBreached` or `postBreach`; null for an expiry or when unknown.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	public function getRungTrigger(): ?string {
+		return $this->firing->rungTrigger;
+	}//end getRungTrigger()
 
 	/**
 	 * The resolved addressees.
@@ -153,7 +165,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null The consequence line, or null when the rung carries none.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	public function getConsequence(): ?string {
 		return $this->notice->consequence;

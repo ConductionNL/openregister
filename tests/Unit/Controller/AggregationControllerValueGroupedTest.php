@@ -19,9 +19,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Search\Controller\AggregationController;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
@@ -113,8 +114,8 @@ class AggregationControllerValueGroupedTest extends TestCase {
 	}//end testGroupedSurfacesCacheHeader()
 
 	public function testTimeseriesSurfacesCacheHeader(): void {
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$query = AggregationQuery::create(metric: 'count', groupBy: ['field' => 'status']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);
 		$this->runner->method('runAdhocByRef')->willReturn(['groups' => [], 'backend' => 'postgres', 'cached' => true]);
@@ -272,4 +273,79 @@ class AggregationControllerValueGroupedTest extends TestCase {
 		$this->assertTrue($captured->isMultiMetric());
 
 	}//end testGroupedParsesMetricsListIntoQuery()
+	// -----------------------------------------------------------------------
+	// Comma-list metric shorthand (rapportage-bi-export).
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Capture the query the runner receives.
+	 *
+	 * @param AggregationQuery|null $captured Set to the query on the call.
+	 *
+	 * @return void
+	 */
+	private function captureQuery(?AggregationQuery &$captured): void {
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function ($reg, $sch, AggregationQuery $query) use (&$captured) {
+				$captured = $query;
+				return ['groups' => [], 'backend' => 'postgres', 'cached' => false];
+			}
+		);
+
+	}//end captureQuery()
+
+	public function testGroupedCommaMetricListSharesTheFieldExceptForCount(): void {
+		$this->stubParams(['metric' => 'count, sum,avg', 'field' => 'bedrag', 'groupBy' => 'status']);
+		$captured = null;
+		$this->captureQuery($captured);
+
+		$response = $this->makeController()->grouped('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertTrue($captured->isMultiMetric());
+		$this->assertSame(
+			[
+				['metric' => 'count', 'field' => null],
+				['metric' => 'sum', 'field' => 'bedrag'],
+				['metric' => 'avg', 'field' => 'bedrag'],
+			],
+			$captured->getMetrics()
+		);
+		$this->assertSame('count', $captured->metric);
+		$this->assertNull($captured->field);
+
+	}//end testGroupedCommaMetricListSharesTheFieldExceptForCount()
+
+	public function testCommaMetricListWithoutAFieldIsRefused(): void {
+		$this->stubParams(['metric' => 'count,sum', 'groupBy' => 'status']);
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->grouped('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('sum', $response->getData()['error']);
+
+	}//end testCommaMetricListWithoutAFieldIsRefused()
+
+	public function testCommaMetricListWithAnUnknownMetricIsRefused(): void {
+		$this->stubParams(['metric' => 'count,median', 'field' => 'bedrag']);
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->value('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('median', $response->getData()['error']);
+
+	}//end testCommaMetricListWithAnUnknownMetricIsRefused()
+
+	public function testAnExplicitMetricsListWinsOverACommaMetric(): void {
+		$this->stubParams(['metric' => 'count,sum', 'field' => 'bedrag', 'metrics' => [['metric' => 'max', 'field' => 'price']]]);
+		$captured = null;
+		$this->captureQuery($captured);
+
+		$this->makeController()->value('reg', 'sch');
+
+		$this->assertSame([['metric' => 'max', 'field' => 'price']], $captured->getMetrics());
+
+	}//end testAnExplicitMetricsListWinsOverACommaMetric()
 }//end class

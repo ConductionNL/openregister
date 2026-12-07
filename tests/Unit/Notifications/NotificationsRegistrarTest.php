@@ -17,7 +17,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications;
 
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
+use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadNoticeClearingInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingService;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingServiceInterface;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -45,7 +49,7 @@ final class NotificationsRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		NotificationsRegistrar::register(context: $context);
 
-		$this->assertSame(expected: [HexIconService::class, RuleReachRecorder::class], actual: $context->services);
+		$this->assertSame([HexIconService::class, RuleReachRecorder::class], $context->services);
 
 		$appData = $this->createMock(IAppData::class);
 		$factory = $this->createMock(IAppDataFactory::class);
@@ -60,8 +64,8 @@ final class NotificationsRegistrarTest extends TestCase {
 
 		$service = $context->factories[HexIconService::class]($container);
 
-		$this->assertInstanceOf(expected: HexIconService::class, actual: $service);
-		$this->assertSame(expected: $appData, actual: (new \ReflectionProperty($service, 'appData'))->getValue($service));
+		$this->assertInstanceOf(HexIconService::class, $service);
+		$this->assertSame($appData, (new \ReflectionProperty($service, 'appData'))->getValue($service));
 	}//end testTheHexIconServiceGetsTheAppsOwnAppData()
 
 	/**
@@ -79,9 +83,28 @@ final class NotificationsRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(27, $expected);
-		$this->assertSame(expected: $expected, actual: $context->aliases);
+		$this->assertCount(26, $expected);
+		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
+		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
+
+	/**
+	 * The Core read-notice port and the Notifications clearing contract resolve to
+	 * the same clearing service, so the read-state API clears exactly what it did.
+	 *
+	 * @return void
+	 */
+	public function testTheReadNoticePortIsTheClearingService(): void {
+		$this->assertSame(
+			NotificationClearingService::class,
+			NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
+		);
+		$this->assertSame(
+			NotificationsRegistrar::BINDINGS[NotificationClearingServiceInterface::class],
+			NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
+		);
+		$this->assertTrue(is_subclass_of(NotificationClearingServiceInterface::class, ReadNoticeClearingInterface::class));
+	}//end testTheReadNoticePortIsTheClearingService()
 
 	/**
 	 * The rule reach recorder is one shared service built on the container's
@@ -106,13 +129,25 @@ final class NotificationsRegistrarTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(RuleReachRecorder::MARKER);
+		$written = [];
+		$ledger = $this->createMock(RuleReachLedger::class);
+		$ledger->method('record')->willReturnCallback(
+			static function (array $counts) use (&$written): void {
+				$written[] = $counts;
+			}
+		);
 		$container = $this->createMock(IAppContainer::class);
-		$container->method('get')->with(LoggerInterface::class)->willReturn($logger);
+		$container->method('get')->willReturnMap([
+			[LoggerInterface::class, $logger],
+			[RuleReachLedger::class, $ledger],
+		]);
 
 		$recorder = $registered[RuleReachRecorder::class]['factory']($container);
 		$recorder->reachedNobody('rule-1', 'obj-1');
 		$recorder->reachedNobody('rule-1', 'obj-2');
 
 		$this->assertSame(2, $recorder->report()['occurrences']);
+		// The shared recorder writes to the persisted ledger, so another request can read it.
+		$this->assertSame([['rule-1' => 1], ['rule-1' => 2]], $written);
 	}//end testTheRuleReachRecorderIsOneSharedService()
 }//end class

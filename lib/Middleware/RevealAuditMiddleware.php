@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
 /**
  * Writes the reveals collected during one request.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class RevealAuditMiddleware extends Middleware {
 
@@ -80,7 +80,7 @@ class RevealAuditMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is the
 	 * Middleware contract; the flush is about the request, not the verb.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function afterController($controller, $methodName, Response $response): Response {
 		$this->flushQuietly();
@@ -105,7 +105,7 @@ class RevealAuditMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is the
 	 * Middleware contract; the flush is about the request, not the verb.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		$this->flushQuietly();

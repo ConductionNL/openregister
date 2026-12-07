@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 /**
  * The mappers that find the records whose retention follows a changed source record.
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 final class RelatedRetentionLookup {
 	/**
@@ -59,7 +59,7 @@ final class RelatedRetentionLookup {
 	 *
 	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(SchemaCatalogInterface $catalog) {
 		$this->objectMapper = $catalog->tables();

@@ -1,6 +1,7 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
+import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import {
 	configurationStore,
 	dashboardStore,
@@ -24,7 +25,7 @@ import {
 				dashboardStore.error || t('openregister', 'Register not found')
 			"
 			:statsTitle="
-				registerStats ? t('openregister', 'Register Statistics') : ''
+				registerStats ? t('openregister', 'Register statistics') : ''
 			"
 			:statsColumns="
 				registerStats
@@ -35,10 +36,24 @@ import {
 						]
 					: []
 			">
+			<!-- Header actions: the register's API page -->
+			<template v-if="register" #actions>
+				<NcButton
+					data-testid="register-api-action"
+					@click="
+						$router.push({
+							name: 'registerApi',
+							params: { id: register.id },
+						})
+					">
+					{{ t('openregister', 'API page') }}
+				</NcButton>
+			</template>
+
 			<!-- Error actions -->
 			<template #error-actions>
 				<NcButton @click="$router.push('/registers')">
-					{{ t('openregister', 'Back to Registers') }}
+					{{ t('openregister', 'Back to registers') }}
 				</NcButton>
 			</template>
 
@@ -80,129 +95,139 @@ import {
 				</tr>
 			</template>
 
-			<!-- Charts -->
-			<DetailChartGrid
-				:chartData="dashboardStore.chartData"
-				distributionKey="objectsBySchema"
-				distributionTitle="Objects by Schema"
-				:auditOptions="auditTrailChartOptions"
-				:distributionOptions="schemaChartOptions"
-				:sizeOptions="sizeChartOptions" />
+			<!-- The register's own body: charts, then its schemas as cards or as a
+			     diagram. In the footer slot because CnDetailPage renders its default
+			     slot only when there is NO statistics table, and this page has one:
+			     as default-slot content all of it was silently dropped. -->
+			<template #footer>
+				<!-- Charts -->
+				<DetailChartGrid
+					:chartData="dashboardStore.chartData"
+					distributionKey="objectsBySchema"
+					distributionTitle="Objects by schema"
+					:auditOptions="auditTrailChartOptions"
+					:distributionOptions="schemaChartOptions"
+					:sizeOptions="sizeChartOptions" />
 
-			<!-- Schemas: as cards, or the register's model as a diagram -->
-			<div
-				v-if="register"
-				class="schemaViewSwitch"
-				role="group"
-				:aria-label="t('openregister', 'Schemas')">
-				<NcButton
-					:variant="schemaView === 'cards' ? 'primary' : 'secondary'"
-					:aria-pressed="schemaView === 'cards' ? 'true' : 'false'"
-					data-testid="schema-view-cards"
-					@click="schemaView = 'cards'">
-					{{ t('openregister', 'Cards') }}
-				</NcButton>
-				<NcButton
-					:variant="schemaView === 'diagram' ? 'primary' : 'secondary'"
-					:aria-pressed="schemaView === 'diagram' ? 'true' : 'false'"
-					data-testid="schema-view-diagram"
-					@click="schemaView = 'diagram'">
-					{{ t('openregister', 'Diagram') }}
-				</NcButton>
-			</div>
-			<RegisterModelDiagram
-				v-if="register && schemaView === 'diagram'"
-				:registerId="register.id" />
-			<div v-else-if="loadingSchemas" class="loadingContainer">
-				<NcLoadingIcon :size="32" />
-				<span>Loading schemas...</span>
-			</div>
-			<div v-else-if="!loadedSchemas?.length" class="emptyContainer">
-				<NcEmptyContent :name="t('openregister', 'No schemas found')">
-					<template #icon>
-						<FolderOutline :size="48" />
-					</template>
-					<template #action>
-						<NcButton
-							v-if="!managingConfiguration"
-							@click="showEditDialog = true">
-							{{ t('openregister', 'Add Schema') }}
-						</NcButton>
-					</template>
-				</NcEmptyContent>
-			</div>
-			<div v-else class="cardGrid">
-				<div v-for="schema in loadedSchemas" :key="schema.id" class="card">
-					<div class="cardHeader">
-						<h3>
-							<FileCodeOutline :size="20" />
-							{{ schema.title }}
-							<span
-								v-if="managingConfiguration"
-								:title="
-									'Managed by configuration: '
-									+ managingConfiguration.title
-								"
-								class="managedBadge">
-								<Database :size="16" />
-								Managed
-							</span>
-						</h3>
-						<NcActions :primary="true" menuName="Schema Actions">
-							<template #icon>
-								<DotsHorizontal :size="20" />
-							</template>
-							<NcActionButton
-								closeAfterClick
-								@click="viewObjects(schema)">
-								<template #icon>
-									<TableEye :size="20" />
-								</template>
-								{{ t('openregister', 'View objects') }}
-							</NcActionButton>
-							<NcActionButton
+				<!-- Schemas: as cards, or the register's model as a diagram -->
+				<div
+					v-if="register"
+					class="schemaViewSwitch"
+					role="group"
+					:aria-label="t('openregister', 'Schemas')">
+					<NcButton
+						:variant="schemaView === 'cards' ? 'primary' : 'secondary'"
+						:aria-pressed="schemaView === 'cards' ? 'true' : 'false'"
+						data-testid="schema-view-cards"
+						@click="schemaView = 'cards'">
+						{{ t('openregister', 'Cards') }}
+					</NcButton>
+					<NcButton
+						:variant="schemaView === 'diagram' ? 'primary' : 'secondary'"
+						:aria-pressed="schemaView === 'diagram' ? 'true' : 'false'"
+						data-testid="schema-view-diagram"
+						@click="schemaView = 'diagram'">
+						{{ t('openregister', 'Diagram') }}
+					</NcButton>
+				</div>
+				<RegisterModelDiagram
+					v-if="register && schemaView === 'diagram'"
+					:registerId="register.id" />
+				<div v-else-if="loadingSchemas" class="loadingContainer">
+					<NcLoadingIcon :size="32" />
+					<span>{{ t('openregister', 'Loading schemas…') }}</span>
+				</div>
+				<div v-else-if="!loadedSchemas?.length" class="emptyContainer">
+					<NcEmptyContent :name="t('openregister', 'No schemas found')">
+						<template #icon>
+							<FolderOutline :size="48" />
+						</template>
+						<template #action>
+							<NcButton
 								v-if="!managingConfiguration"
-								closeAfterClick
-								@click="editSchema(schema)">
+								@click="showEditDialog = true">
+								{{ t('openregister', 'Add schema') }}
+							</NcButton>
+						</template>
+					</NcEmptyContent>
+				</div>
+				<div v-else class="cardGrid">
+					<div v-for="schema in renderedSchemas" :key="schema.id" class="card">
+						<div class="cardHeader">
+							<h3>
+								<FileCodeOutline :size="20" />
+								{{ schema.title }}
+								<span
+									v-if="managingConfiguration"
+									:title="
+										t('openregister', 'Managed by configuration: {name}', {
+											name: managingConfiguration.title,
+										})
+									"
+									class="managedBadge">
+									<Database :size="16" />
+									{{ t('openregister', 'Managed') }}
+								</span>
+							</h3>
+							<NcActions :primary="true" menuName="Schema Actions">
 								<template #icon>
-									<Pencil :size="20" />
+									<DotsHorizontal :size="20" />
 								</template>
-								{{ t('openregister', 'Edit Schema') }}
-							</NcActionButton>
-						</NcActions>
-					</div>
-					<div class="statGrid">
-						<div class="statItem">
-							<span class="statLabel">{{
-								t('openregister', 'Total Objects')
-							}}</span>
-							<span class="statValue">{{
-								schema.stats?.objects?.total || 0
-							}}</span>
+								<NcActionButton
+									closeAfterClick
+									@click="viewObjects(schema)">
+									<template #icon>
+										<TableEye :size="20" />
+									</template>
+									{{ t('openregister', 'View objects') }}
+								</NcActionButton>
+								<NcActionButton
+									v-if="!managingConfiguration"
+									closeAfterClick
+									@click="editSchema(schema)">
+									<template #icon>
+										<Pencil :size="20" />
+									</template>
+									{{ t('openregister', 'Edit schema') }}
+								</NcActionButton>
+							</NcActions>
 						</div>
-						<div class="statItem">
-							<span class="statLabel">{{
-								t('openregister', 'Total Size')
-							}}</span>
-							<span class="statValue">{{
-								formatBytes(schema.stats?.objects?.size || 0)
-							}}</span>
+						<div class="statGrid">
+							<div class="statItem">
+								<span class="statLabel">{{
+									t('openregister', 'Total objects')
+								}}</span>
+								<span class="statValue">{{
+									schema.stats?.objects?.total || 0
+								}}</span>
+							</div>
+							<div class="statItem">
+								<span class="statLabel">{{
+									t('openregister', 'Total size')
+								}}</span>
+								<span class="statValue">{{
+									formatBytes(schema.stats?.objects?.size || 0)
+								}}</span>
+							</div>
 						</div>
-					</div>
-					<div class="schemaChart">
-						<Apexchart
-							type="pie"
-							height="200"
-							:options="getSchemaChartOptions(schema)"
-							:series="[
-								schema.stats?.objects?.valid || 0,
-								schema.stats?.objects?.invalid || 0,
-								schema.stats?.objects?.deleted || 0,
-								schema.stats?.objects?.locked || 0,
-							]" />
+						<!-- The cards sit below the charts, mostly under the fold: each
+						     pie is drawn when its card comes near the viewport. -->
+						<WhenNearViewport class="schemaChart" height="200px">
+							<Apexchart
+								type="pie"
+								height="200"
+								:options="schemaPieOptions"
+								:series="schemaPieSeries(schema)" />
+						</WhenNearViewport>
 					</div>
 				</div>
-			</div>
+
+				<!-- Changes: who edited the register, when and what (administrators only) -->
+				<section v-if="isAdmin && register?.id" class="registerChanges">
+					<h3>{{ t('openregister', 'Changes') }}</h3>
+					<EntityChangesList kind="registers" :entityId="register.id" />
+				</section>
+			</template>
 		</CnDetailPage>
 
 		<EditRegisterFormDialog
@@ -215,6 +240,7 @@ import {
 
 <script>
 import { CnDetailPage } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import {
 	NcActionButton,
 	NcActions,
@@ -230,20 +256,24 @@ import FileCodeOutline from 'vue-material-design-icons/FileCodeOutline.vue'
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import TableEye from 'vue-material-design-icons/TableEye.vue'
+import EntityChangesList from '../../components/audit/EntityChangesList.vue'
+import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
 import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
-import { findActiveRegister } from './activeRegister.js'
+import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
+import { findActiveRegister, isNumericId } from './activeRegister.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from './detailChartOptions.js'
 import { getTheme } from '@/services/getTheme.js'
 
 export default {
 	name: 'RegisterDetail',
 	components: {
+		EntityChangesList,
 		EditRegisterFormDialog,
 		NcAppContent,
 		NcEmptyContent,
@@ -253,6 +283,7 @@ export default {
 		NcButton,
 		CnDetailPage,
 		DetailChartGrid,
+		WhenNearViewport,
 		RegisterModelDiagram,
 		Apexchart: VueApexCharts,
 		FileCodeOutline,
@@ -265,10 +296,9 @@ export default {
 
 	data() {
 		return {
-			registerStats: null,
-			statsLoading: false,
-			statsError: null,
 			loadedSchemas: [],
+			// How many of loadedSchemas have a card mounted: they mount in batches.
+			renderedSchemaCount: 0,
 			loadingSchemas: false,
 			managingConfiguration: null,
 			showEditDialog: false,
@@ -282,6 +312,37 @@ export default {
 
 	computed: {
 		/**
+		 * The schemas whose card is mounted so far (the cards mount in batches).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
+		 * @return {Array<object>} The first renderedSchemaCount schemas.
+		 */
+		renderedSchemas() {
+			return this.loadedSchemas.slice(0, this.renderedSchemaCount)
+		},
+
+		/**
+		 * The options every schema's validity pie chart shares: built once
+		 * (no reactive input), so the charts are never handed a new object.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {object} The chart options
+		 */
+		schemaPieOptions() {
+			return this.getSchemaChartOptions()
+		},
+
+		/**
+		 * Whether the signed-in user is an administrator: the edit history is theirs only.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @return {boolean}
+		 */
+		isAdmin() {
+			return getCurrentUser()?.isAdmin === true
+		},
+
+		/**
 		 * Resolve the active register from the dashboard store.
 		 *
 		 * @spec exclude UI plumbing — store lookup; register dashboard contract owned by built-in-dashboards.
@@ -292,13 +353,34 @@ export default {
 		},
 
 		/**
+		 * The register's statistics table: the counts and sizes its dashboard
+		 * entry carries (the same read that resolves the register), and its
+		 * number of schemas. Null until the register is known.
+		 *
+		 * GET /api/registers/{id}/stats answers no numbers (the register and a
+		 * "not yet implemented" message), so the table read from it showed zeros.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {object|null} `{objects, files, logs, schemas}`
+		 */
+		registerStats() {
+			if (!this.register?.stats) {
+				return null
+			}
+			return {
+				...this.register.stats,
+				schemas: (this.register.schemas || []).length,
+			}
+		},
+
+		/**
 		 * ApexCharts options for the audit-trail line chart.
 		 *
 		 * @spec exclude UI plumbing — chart config computed; dashboard contract owned by built-in-dashboards.
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData.auditTrailActions?.labels || [],
 				getTheme(),
 			)
@@ -323,13 +405,32 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData.objectsBySize?.labels || [],
 			)
 		},
 	},
 
 	watch: {
+		/**
+		 * Mount the schema cards in batches whenever the schema list changes. A
+		 * list that changes keeps at least the cards it had, so a refresh never
+		 * takes cards away and puts them back.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
+		 * @return {void}
+		 */
+		loadedSchemas() {
+			this.stopSchemaBatches?.()
+			this.stopSchemaBatches = renderInBatches({
+				total: this.loadedSchemas.length,
+				first: Math.max(this.renderedSchemaCount, FIRST_BATCH),
+				onCount: (count) => {
+					this.renderedSchemaCount = count
+				},
+			})
+		},
+
 		register: {
 			/**
 			 * Reload schemas + managing configuration when the register changes.
@@ -345,6 +446,16 @@ export default {
 
 			deep: true,
 		},
+	},
+
+	/**
+	 * Stop mounting schema cards when the page goes away.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
+	 * @return {void}
+	 */
+	beforeUnmount() {
+		this.stopSchemaBatches?.()
 	},
 
 	/**
@@ -373,58 +484,94 @@ export default {
 			return
 		}
 
-		// If we have a register ID but no data, fetch dashboard data
+		// If we have a register ID but no data, fetch the register first: the
+		// charts, stats and schemas below need its real id.
+		let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
+		// A numeric seed already IS the id the chart reads send, so they go
+		// out beside the register read instead of after it. A slug or uuid
+		// seed still waits for the register to resolve to its id.
+		let early = null
+		if (!this.register && isNumericId(registerStore.getRegisterItem?.id) && chartsWanted) {
+			early = dashboardStore.fetchAllChartData()
+			chartsWanted = false
+		}
 		if (!this.register) {
 			try {
 				await dashboardStore.fetchRegisters()
-				await dashboardStore.fetchAllChartData()
 			} catch (error) {
 				// Stay on the page: CnDetailPage surfaces dashboardStore.error with a
-				// "Back to Registers" action, which beats a silent redirect.
+				// "Back to registers" action, which beats a silent redirect.
 				console.error('Failed to fetch register details:', error)
+				chartsWanted = false
 			}
 		}
-		this.hydrating = false
-
-		// Load register stats if register is available
-		if (registerStore.getRegisterItem?.id) {
-			await this.loadRegisterStats()
+		// PROMOTE THE SEED TO THE REAL REGISTER once one resolves. The seed above
+		// holds whatever the route said, and a cross-app link says the SLUG,
+		// because the numeric id differs per instance. Everything below this line
+		// reads `getRegisterItem.id` and hands it on: the chart reads to the
+		// dashboard endpoints, `viewObjects()` into `/tables?register=`. Leaving the
+		// slug in the store makes each of those a separate question about whether
+		// that particular consumer resolves one, and `/tables` does not.
+		if (
+			this.register?.id
+			&& String(registerStore.getRegisterItem?.id) !== String(this.register.id)
+		) {
+			registerStore.setRegisterItem(this.register)
 		}
 
-		// Load schemas and check for managing configuration
-		await this.loadSchemas()
-		await this.checkManagingConfiguration()
+		this.hydrating = false
+
+		// The charts (when not loaded yet; each chart read logs its own
+		// failure) and the schemas read only the resolved register, not each
+		// other: they go out together instead of one wave after another. The
+		// statistics table needs no read of its own: the register's dashboard
+		// entry carries its numbers.
+		await Promise.all([
+			early,
+			chartsWanted ? dashboardStore.fetchAllChartData() : null,
+			(async () => {
+				await this.loadSchemas()
+				await this.checkManagingConfiguration()
+			})(),
+		])
 	},
 
 	methods: {
 		/**
-		 * Load register statistics from the dedicated stats endpoint
+		 * The values of a schema's validity pie chart: valid, invalid, deleted
+		 * and locked objects. The same array while the values stay the same:
+		 * the chart redraws its whole SVG whenever it is handed a new array
+		 * (its watcher is deep), and the template asks for the series on every
+		 * render of this page, so a fresh array each time redrew every schema's
+		 * chart on every unrelated re-render.
 		 *
-		 * @spec exclude UI plumbing — store delegation hydrating local stats; dashboard contract owned by built-in-dashboards.
-		 * @return {Promise<void>}
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {object} schema - schema row
+		 * @return {Array<number>} The series
 		 */
-		async loadRegisterStats() {
-			if (!registerStore.getRegisterItem?.id) {
-				return
+		schemaPieSeries(schema) {
+			const objects = schema.stats?.objects || {}
+			const series = [
+				objects.valid || 0,
+				objects.invalid || 0,
+				objects.deleted || 0,
+				objects.locked || 0,
+			]
+			this.pieSeriesCache = this.pieSeriesCache || new Map()
+			const key = schema.id ?? schema.uuid
+			const kept = this.pieSeriesCache.get(key)
+			if (kept && kept.every((value, index) => value === series[index])) {
+				return kept
 			}
-
-			this.statsLoading = true
-			this.statsError = null
-
-			try {
-				this.registerStats = await registerStore.getRegisterStats(
-					registerStore.getRegisterItem.id,
-				)
-			} catch (error) {
-				console.error('Error loading register stats:', error)
-				this.statsError = error.message
-			} finally {
-				this.statsLoading = false
-			}
+			this.pieSeriesCache.set(key, series)
+			return series
 		},
 
 		/**
-		 * ApexCharts options for a per-schema validity pie chart.
+		 * ApexCharts options for a per-schema validity pie chart. Built once
+		 * per page as the `schemaPieOptions` computed, so every chart keeps
+		 * one options object: a new one each render made the charts redraw.
+		 * Not animated: an animated chart redraws on every animation frame.
 		 *
 		 * @spec exclude UI plumbing — chart config builder; dashboard contract owned by built-in-dashboards.
 		 * @return {object}
@@ -433,6 +580,7 @@ export default {
 			return {
 				chart: {
 					type: 'pie',
+					animations: { enabled: false },
 				},
 
 				labels: ['Valid', 'Invalid', 'Deleted', 'Locked'],
@@ -525,6 +673,15 @@ export default {
 				return
 			}
 
+			// When the register already carries every schema as an object there is
+			// nothing to fetch: take them as they are, without the loading state.
+			// Showing it for that one tick swapped the card grid for the spinner
+			// and back, so every schema card (and its chart) was built anew.
+			if (schemas.every((schema) => schema !== null && typeof schema === 'object')) {
+				this.loadedSchemas = schemas.map((schema) => this.normalizeSchema(schema))
+				return
+			}
+
 			this.loadingSchemas = true
 			try {
 				// The dashboard endpoint replaces register.schemas with full schema
@@ -538,7 +695,7 @@ export default {
 					}
 					try {
 						const response = await fetch(
-							`/index.php/apps/openregister/api/schemas/${schema}`,
+							`/index.php/apps/openregister/api/v1/schemas/${schema}`,
 						)
 						if (response.ok) {
 							return this.normalizeSchema(await response.json())

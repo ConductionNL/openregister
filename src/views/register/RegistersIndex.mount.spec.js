@@ -233,7 +233,7 @@ describe('RegistersIndex mounted', () => {
 		expect(zaken.find('x-cell-schemas').text()).toBe('2 schemas')
 		expect(zaken.find('x-cell-created').text()).toBe('at:2026-01-01')
 		expect(zaken.find('x-cell-updated').text()).toBe('at:2026-02-01')
-		expect(zaken.find('x-actions x-ActionMenu').text()).toContain('View Details')
+		expect(zaken.find('x-actions x-ActionMenu').text()).toContain('View details')
 		expect(zaken.find('x-card x-RegisterSchemaCard').exists()).toBe(true)
 
 		expect(wrapper.find('x-row[data-id="5"] x-cell-schemas').text()).toBe('1 schema')
@@ -257,7 +257,7 @@ describe('RegistersIndex mounted', () => {
 		await wrapper.findAll('x-action-items button')[1].trigger('click')
 
 		expect(open).toHaveBeenCalledWith(
-			`https://redocly.github.io/redoc/?url=${encodeURIComponent(`${window.location.origin}/apps/openregister/api/registers/oas`)}`,
+			`https://redocly.github.io/redoc/?url=${encodeURIComponent(`${window.location.origin}/apps/openregister/api/v1/registers/oas`)}`,
 			'_blank',
 		)
 		open.mockRestore()
@@ -271,7 +271,7 @@ describe('RegistersIndex mounted', () => {
 		await flushPromises()
 
 		expect(axios.post).toHaveBeenCalledWith(
-			`${window.location.origin}/index.php/apps/openregister/api/settings/cache/warmup-names`,
+			`${window.location.origin}/index.php/apps/openregister/api/v1/settings/cache/warmup-names`,
 			{},
 			expect.any(Object),
 		)

@@ -20,20 +20,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Confidentiality;
 
+use OCA\OpenRegister\Db\Schema;
+
 /**
  * Finds the faults in an `x-openregister-confidentiality` block.
  *
  * A block with faults is not ignored: ConfidentialityRule treats it as fail
  * closed, so every object carrying a tier is hidden until the block is fixed.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
  */
 final class ConfidentialityAnnotationValidator {
 
 	/**
 	 * The schema configuration key holding the block.
 	 */
-	public const ANNOTATION = 'x-openregister-confidentiality';
+	public const ANNOTATION = Schema::CONFIDENTIALITY_ANNOTATION;
 
 	/**
 	 * The faults in a block, empty when it can be honoured.
@@ -43,7 +45,7 @@ final class ConfidentialityAnnotationValidator {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
 	public function validate(mixed $block, array $properties): array {
 		if (is_array($block) === false) {
@@ -145,18 +147,37 @@ final class ConfidentialityAnnotationValidator {
 
 		$errors = [];
 		foreach ($clearance as $tier => $group) {
-			if (in_array((string)$tier, $tiers, true) === false) {
-				$errors[] = 'clearance names tier "' . $tier . '", which is not one of tiers';
-				continue;
-			}
-
-			if (is_string($group) === false || trim($group) === '') {
-				$errors[] = 'clearance for tier "' . $tier . '" must be a group name';
+			$error = $this->clearanceEntryError(tier: (string)$tier, group: $group, tiers: $tiers);
+			if ($error !== null) {
+				$errors[] = $error;
 			}
 		}
 
 		return $errors;
 	}//end clearanceErrors()
+
+	/**
+	 * The error of one clearance entry: a known tier mapped to a group name.
+	 *
+	 * @param string        $tier  The tier the entry names.
+	 * @param mixed         $group The group as written.
+	 * @param array<string> $tiers The schema's declared tiers.
+	 *
+	 * @return string|null Null when the entry is valid.
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 */
+	private function clearanceEntryError(string $tier, mixed $group, array $tiers): ?string {
+		if (in_array($tier, $tiers, true) === false) {
+			return 'clearance names tier "' . $tier . '", which is not one of tiers';
+		}
+
+		if (is_string($group) === false || trim($group) === '') {
+			return 'clearance for tier "' . $tier . '" must be a group name';
+		}
+
+		return null;
+	}//end clearanceEntryError()
 
 	/**
 	 * A release property the schema declares with format date-time.

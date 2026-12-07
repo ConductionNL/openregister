@@ -29,7 +29,7 @@ use InvalidArgumentException;
  *
  * Answered with 400 naming the code, so an administrator sees which entry to fix.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class UnknownPatternSetException extends InvalidArgumentException {
 }//end class

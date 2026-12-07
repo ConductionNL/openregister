@@ -10,10 +10,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Db\PlatformMapperRegistrar;
+use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
+use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
+use OCA\OpenRegister\Db\FilesMapperRegistrar;
+use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
+use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Mcp\McpRegistrar;
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
 use OCA\OpenRegister\Search\SearchRegistrar;
+use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
+use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +48,18 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\DbRegistrar
  * @uses \OCA\OpenRegister\Db\MapperRegistrar
  * @uses \OCA\OpenRegister\Db\MapperWiring
+ * @uses \OCA\OpenRegister\Db\PlatformMapperBindings
+ * @uses \OCA\OpenRegister\Db\PlatformMapperRegistrar
+ * @uses \OCA\OpenRegister\Db\ConfigurationMapperBindings
+ * @uses \OCA\OpenRegister\Db\ConfigurationMapperRegistrar
+ * @uses \OCA\OpenRegister\Db\ComplianceMapperBindings
+ * @uses \OCA\OpenRegister\Db\ComplianceMapperRegistrar
+ * @uses \OCA\OpenRegister\Db\FilesMapperBindings
+ * @uses \OCA\OpenRegister\Db\FilesMapperRegistrar
+ * @uses \OCA\OpenRegister\Db\IntegrationsMapperBindings
+ * @uses \OCA\OpenRegister\Db\IntegrationsMapperRegistrar
+ * @uses \OCA\OpenRegister\Db\ProcessesMapperBindings
+ * @uses \OCA\OpenRegister\Db\ProcessesMapperRegistrar
  * @uses \OCA\OpenRegister\Files\FilesRegistrar
  * @uses \OCA\OpenRegister\Listener\ListenerBootstrap
  * @uses \OCA\OpenRegister\Listener\ListenerRegistrar
@@ -70,12 +91,26 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationWiring
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring
+ * @uses \OCA\OpenRegister\Service\NotificationsServiceBindings
+ * @uses \OCA\OpenRegister\Service\NotificationsServiceRegistrar
+ * @uses \OCA\OpenRegister\Service\PlatformServiceBindings
+ * @uses \OCA\OpenRegister\Service\PlatformServiceRegistrar
+ * @uses \OCA\OpenRegister\Service\ComplianceServiceRegistrar
+ * @uses \OCA\OpenRegister\Service\ComplianceServiceBindings
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRegistrar
  * @uses \OCA\OpenRegister\Service\Rbac\RbacWiring
  * @uses \OCA\OpenRegister\Service\ServiceBootstrap
  * @uses \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
+ * @uses \OCA\OpenRegister\AppHost\Bootstrap
+ * @uses \OCA\OpenRegister\AppHost\LeafAdoption
+ * @uses \OCA\OpenRegister\AppHost\LeafRegistration
+ * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
+ * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  */
 class ComponentRegistrarWiringTest extends TestCase
 {
@@ -88,6 +123,15 @@ class ComponentRegistrarWiringTest extends TestCase
             'files'         => [FilesRegistrar::BINDINGS],
             'mcp'           => [McpRegistrar::BINDINGS],
             'notifications' => [NotificationsRegistrar::BINDINGS],
+            'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
+            'platform mappers' => [PlatformMapperRegistrar::BINDINGS],
+            'platform services' => [PlatformServiceRegistrar::BINDINGS],
+            'compliance services' => [ComplianceServiceRegistrar::BINDINGS],
+            'configuration mappers' => [ConfigurationMapperRegistrar::BINDINGS],
+            'compliance mappers' => [ComplianceMapperRegistrar::BINDINGS],
+            'files mappers' => [FilesMapperRegistrar::BINDINGS],
+            'integrations mappers' => [IntegrationsMapperRegistrar::BINDINGS],
+            'processes mappers' => [ProcessesMapperRegistrar::BINDINGS],
             'search'        => [SearchRegistrar::BINDINGS],
         ];
     }//end components()
@@ -101,9 +145,9 @@ class ComponentRegistrarWiringTest extends TestCase
         $context = new RecordingRegistrationContext();
         (new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
 
-        $this->assertNotSame(expected: [], actual: $bindings);
+        $this->assertNotSame([], $bindings);
         foreach ($bindings as $contract => $service) {
-            $this->assertContains(needle: ['alias' => $contract, 'target' => $service], haystack: $context->aliases);
+            $this->assertContains(['alias' => $contract, 'target' => $service], $context->aliases);
         }
     }//end testApplicationBindsTheComponentsInterfaces()
 }//end class

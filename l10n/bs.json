@@ -6,7 +6,7 @@
         "Connect account": "Poveži nalog",
         "Connected accounts": "Povezani nalozi",
         "Could not disconnect this account.": "Ovaj nalog nije bilo moguće odspojiti.",
-        "Could not load your connected accounts.": "Nije bilo moguće učitati tvoje povezane naloge.",
+        "Could not load your connected accounts.": "Nije bilo moguće učitati vaše povezane naloge.",
         "Could not start the connection. Check the provider and try again.": "Nije bilo moguće pokrenuti povezivanje. Provjeri pružaoca i pokušaj ponovo.",
         "Disconnect": "Odspoji",
         "Expired": "Isteklo",
@@ -270,7 +270,7 @@
         "Bookmarks": "Knjižne oznake",
         "Branch": "Grana",
         "Breaking change": "Nekompatibilna promjena",
-        "Browser Web Push (VAPID)": "Browser Web Push (VAPID)",
+        "Browser Web Push (VAPID)": "Web Push u pregledniku (VAPID)",
         "Browser notification client is still loading — please try again in a moment.": "Klijent obavijesti preglednika se još učitava — pokušajte ponovo za trenutak.",
         "Browser notifications": "Obavijesti preglednika",
         "Browser web push is configured": "Web push u pregledniku je konfigurisan",
@@ -592,7 +592,7 @@
         "Deleted By": "Izbrisao",
         "Deleted Date": "Datum brisanja",
         "Deleted Items Management": "Upravljanje izbrisanim stavkama",
-        "Deleted This Week": "Izbrisano ovaj tjedan",
+        "Deleted This Week": "Izbrisano ove sedmice",
         "Deleted Today": "Izbrisano danas",
         "Deleted:": "Izbrisano:",
         "Deleting SOLR Collection...": "Brisanje SOLR zbirke...",
@@ -853,7 +853,7 @@
         "Failed to download API specification": "Preuzimanje API specifikacije nije uspjelo",
         "Failed to export data": "Izvoz podataka nije uspio",
         "Failed to export objects": "Izvoz objekata nije uspio",
-        "Failed to fetch conversation history": "Dohvaćanje povijesti razgovora nije uspjelo",
+        "Failed to fetch conversation history": "Dohvaćanje historije razgovora nije uspjelo",
         "Failed to fix mismatched SOLR fields: {error}": "Ispravljanje neusklađenih SOLR polja nije uspjelo: {error}",
         "Failed to get SOLR field configuration": "Dohvaćanje konfiguracije SOLR polja nije uspjelo",
         "Failed to get chat statistics": "Dohvaćanje statistike razgovora nije uspjelo",
@@ -1068,7 +1068,7 @@
         "Ground": "Osnov",
         "Group Quota": "Kvota grupe",
         "Groups": "Grupe",
-        "HNSW index": "HNSW index",
+        "HNSW index": "HNSW indeks",
         "HTML preview": "HTML pretpregled",
         "HTTP Method": "HTTP metoda",
         "HTTP method used to send webhook requests": "HTTP metoda koja se koristi za slanje zahtjeva webhooka",
@@ -1151,7 +1151,7 @@
         "Key": "Ključ",
         "Keyword GIN index": "GIN indeks ključnih riječi",
         "Kill switch — stop all flow execution now": "Hitno isključenje — odmah zaustavi svako izvršavanje tokova",
-        "KvK Company Register": "Registar privrednih subjekata KvK",
+        "KvK company register": "Registar privrednih subjekata KvK",
         "LLM Configuration": "LLM konfiguracija",
         "LLM actions menu": "Izbornik LLM radnji",
         "LLM configuration saved successfully": "LLM konfiguracija uspješno spremljena",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Registar #{id}",
         "Register / Schema": "Registar / Shema",
         "Register ID": "ID registra",
-        "Register Objects": "Objekti registra",
         "Register Overview": "Pregled registra",
         "Register Statistics": "Statistika registra",
         "Register Totals": "Ukupni iznosi registra",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Jedinstveni pojmovi",
         "Unknown": "Nepoznato",
         "Unknown Object": "Nepoznati objekt",
-        "Unknown Register": "Nepoznati registar",
-        "Unknown Schema": "Nepoznata shema",
+        "Unknown register": "Nepoznati registar",
+        "Unknown schema": "Nepoznata shema",
         "Unknown error": "Nepoznata pogreška",
         "Unknown widget type: {type}": "Nepoznata vrsta widgeta: {type}",
         "Unlink email": "Odveži e-poštu",
@@ -2543,7 +2542,7 @@
         "Webhook updated": "Webhook ažuriran",
         "Webhook updated successfully": "Webhook je uspješno ažuriran",
         "Webhooks": "Webhookovi",
-        "Weekly": "Tjedno",
+        "Weekly": "Sedmično",
         "When agent runs without a user session (e.g., scheduled tasks), this user's context will be used": "Kada se agent izvodi bez korisničke sesije (npr. zakazani zadaci), koristit će se kontekst ovog korisnika",
         "When agent runs without a user session (e.g., scheduled tasks), this user's context will be used.": "Kada se agent izvodi bez korisničke sesije (npr. zakazani zadaci), koristit će se kontekst ovog korisnika.",
         "When disabled, this facet will only show values from this schema and will include a schema filter when selected.": "Kada je onemogućeno, ova će faseta prikazivati samo vrijednosti iz ove sheme i uključivat će filtar sheme kada je odabrana.",
@@ -2585,11 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Broj Zookeeper priključka (neobavezno, zadano 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F UPOZORENJE O TRAJNOM BRISANJU \\u26A0\\uFE0F\n\nUpravo ćete TRAJNO izbrisati SVE objekte za shemu \"{schema}\":\n\n\\u2022 Aktivni objekti: {active}\n\\u2022 Meko izbrisani objekti: {deleted}\n\\u2022 Ukupno: {total}\n\nTi će objekti biti potpuno uklonjeni iz baze podataka i NE MOGU se obnoviti.\n\nJeste li potpuno sigurni?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F UPOZORENJE O TRAJNOM BRISANJU \\u26A0\\uFE0F\n\nUpravo ćete TRAJNO izbrisati {count} meko izbrisanih objekata za shemu \"{schema}\".\n\nTi će objekti biti potpuno uklonjeni iz baze podataka i NE MOGU se obnoviti.\n\nJeste li potpuno sigurni?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n unos još nema heš",
-            "%n unosa još nemaju heš",
-            "%n unosa još nemaju heš"
-        ],
         "across {count} registers": "kroz {count} registara",
         "and accessible to all users in selected groups (or all users if no groups selected).": "i dostupno svim korisnicima u odabranim grupama (ili svim korisnicima ako nije odabrana nijedna grupa).",
         "and add the files there.": "i ondje dodajte datoteke.",
@@ -2757,81 +2751,6 @@
         "Open Flows in the menu": "Otvorite Tokove u meniju",
         "Copied": "Kopirano",
         "Creating…": "Stvaranje…",
-        "_object_::_objects_": [
-            "objekt",
-            "objekta",
-            "objekata"
-        ],
-        "_log_::_logs_": [
-            "zapisnik",
-            "zapisnika",
-            "zapisnika"
-        ],
-        "_file_::_files_": [
-            "datoteka",
-            "datoteke",
-            "datoteka"
-        ],
-        "_register_::_registers_": [
-            "registar",
-            "registra",
-            "registara"
-        ],
-        "_schema_::_schemas_": [
-            "shema",
-            "sheme",
-            "shema"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} shema",
-            "{count} sheme",
-            "{count} shema"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "nedostaje %n registar",
-            "nedostaju %n registra",
-            "nedostaje %n registara"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n je zastario",
-            "%n su zastarjela",
-            "%n je zastarjelo"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n ukupno deklarisan",
-            "%n ukupno deklarisana",
-            "%n ukupno deklarisano"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-pošta",
-            "{count} e-pošte",
-            "{count} e-pošta"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Izbriši {count} objekt",
-            "Izbriši {count} objekta",
-            "Izbriši {count} objekata"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekt je uspješno izbrisan",
-            "Objekti su uspješno izbrisani",
-            "Objekti su uspješno izbrisani"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Trajno ukloni {count} objekt iz baze podataka",
-            "Trajno ukloni {count} objekta iz baze podataka",
-            "Trajno ukloni {count} objekata iz baze podataka"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Vrati {count} objekt",
-            "Vrati {count} objekta",
-            "Vrati {count} objekata"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Uspješno vraćen {count} objekt",
-            "Uspješno vraćena {count} objekta",
-            "Uspješno vraćeno {count} objekata"
-        ],
         "A message identity the notification subsystem resolves.": "Identitet poruke koji razrješava sustav obavijesti.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Izračunata pravila neradnih dana. Vrsta fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Vrsta easter: {offset, name}, odmak u danima od Uskršnje nedjelje. Vrsta observedShift: nepomičan datum s obaveznim pomjeranjem.",
         "Date": "Datum",
@@ -2920,11 +2839,6 @@
         "Open settings": "Otvori postavke",
         "Add integration": "Dodaj integraciju",
         "Last checked": "Posljednja provjera",
-        "_%n day left_::_%n days left_": [
-            "Preostao %n dan",
-            "Preostala %n dana",
-            "Preostalo %n dana"
-        ],
         "A date every year": "Datum svake godine",
         "Accept only the most specific value": "Prihvati samo najspecifičniju vrijednost",
         "Add a calendar": "Dodaj kalendar",
@@ -3277,26 +3191,6 @@
         "Whether this survey is being sent.": "Da li se ova anketa šalje.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Ko je odgovorio. Kod anonimne ankete potpuno izostaje, nije prazno.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Zašto nikada nije poslano, riječima. Stanje blokirano bez razloga rupa je koju niko ne može objasniti.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n posao u pozadini ne bilježi ishod, pa ovaj popis ne može pokazati kako je prošao.",
-            "%n posla u pozadini ne bilježe ishod, pa ovaj popis ne može pokazati kako su prošla.",
-            "%n poslova u pozadini ne bilježi ishod, pa ovaj popis ne može pokazati kako su prošli."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n zahtijeva pregled.",
-            "%n zahtijevaju pregled.",
-            "%n zahtijeva pregled."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n događaj platforme nema tekst. Okida se bez ičega za reći.",
-            "%n događaja platforme nemaju tekst. Okidaju se bez ičega za reći.",
-            "%n događaja platforme nema tekst. Okidaju se bez ičega za reći."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Brojano u posljednjem satu.",
-            "Brojano u posljednja %n sata.",
-            "Brojano u posljednjih %n sati."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Link nekome bez računa daje pristup ovom objektu. Ističe na odabrani datum, a svaka upotreba se bilježi.",
         "Access links": "Linkovi za pristup",
         "Comment": "Komentar",
@@ -3333,7 +3227,57 @@
         "Object \"%1$s\" assigned to you": "Objekat \"%1$s\" je dodijeljen vama",
         "Audit trail export ready": "Izvoz revizijskog traga je spreman",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Vaš izvoz revizijskog traga sa %1$s unosa sačuvan je u %2$s%3$s.",
-        "Open Files": "Otvori Datoteke"
+        "Open files": "Otvori Datoteke",
+        "Its ancestor %1$s has appraisal %2$s": "Njegov predak %1$s ima procjenu %2$s",
+        "Its ancestor %s could not be read": "Njegov predak %s nije se mogao pročitati",
+        "OpenRegister operations": "Rad OpenRegistera",
+        "Only administrators see the OpenRegister operations figures.": "Pokazatelje rada OpenRegistera vide samo administratori.",
+        "Server errors in the last %s minutes": "Greške servera u posljednjih %s minuta",
+        "no requests": "nema zahtjeva",
+        "Average response time in the last %s minutes": "Prosječno vrijeme odziva u posljednjih %s minuta",
+        "No OpenRegister figures are available yet.": "Još nema dostupnih pokazatelja OpenRegistera.",
+        "OpenRegister error rate is over its alert threshold": "Stopa grešaka OpenRegistera je iznad praga upozorenja",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% zahtjeva u posljednjih %2$s minuta nije uspjelo zbog greške servera; prag je %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Vrijeme odziva OpenRegistera je iznad praga upozorenja",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Vrijeme odziva na 95. percentilu u posljednjih %1$s minuta bilo je %2$s ms; prag je %3$s ms.",
+        "This file changed after it was published and is not served": "Ova datoteka je promijenjena nakon objave i ne isporučuje se",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Šema \"%1$s\" je promijenjena na način koji može narušiti vaše korištenje (verzija %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Nekompatibilna promjena šeme \"%1$s\" primijenjena je kao verzija %2$s. Provjerite zapis promjena prije sljedećeg poziva.",
+        "Note from the administrator: %s": "Napomena administratora: %s",
+        "Open changelog": "Otvori zapis promjena",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vaši sačuvani prikazi i objekti koje pratite. Sami objekti ostaju u vašoj organizaciji.",
+        "Scheduled report \"%s\"": "Zakazani izvještaj \"%s\"",
+        "all schemas": "sve šeme",
+        "Source: %1$s / %2$s.": "Izvor: %1$s / %2$s.",
+        "Schedule: %s.": "Raspored: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Izvoz (%1$s) premašuje ograničenje od %2$s MB za priloge e-pošte i nije priložen. Umjesto toga sačuvan je u vašim Nextcloud datotekama na %3$s%4$s.",
+        "LICENSE_PLATE": "REGISTARSKA OZNAKA",
+        "New note on \"%1$s\"": "Nova bilješka za \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nova bilješka za \"%1$s\" u registru \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Vaš zakazani izvještaj \"%s\" je pokrenut i isporučio je %n red.",
+            "Vaš zakazani izvještaj \"%s\" je pokrenut i isporučio je %n reda.",
+            "Vaš zakazani izvještaj \"%s\" je pokrenut i isporučio je %n redova."
+        ],
+        "_%n record_::_%n records_": [
+            "%n zapis",
+            "%n zapisa",
+            "%n zapisa"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategorija",
+            "%n kategorije",
+            "%n kategorija"
+        ],
+        "Awaiting approval": "Čeka odobrenje",
+        "Awaiting second approval": "Čeka drugo odobrenje",
+        "Destroyed": "Uništeno",
+        "Transferring": "Prenošenje",
+        "Transferred": "Preneseno",
+        "Partly failed": "Djelimično neuspjelo",
+        "Stored": "Pohranjeno",
+        "Destruction list": "Popis za uništavanje",
+        "Destruction list of %s": "Popis za uništavanje od %s"
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

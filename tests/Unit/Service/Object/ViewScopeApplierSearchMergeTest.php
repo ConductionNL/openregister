@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -48,7 +48,7 @@ class ViewScopeApplierSearchMergeTest extends TestCase {
 		$viewMapper->method('find')->willReturn($view);
 
 		return new ViewScopeApplier(
-			$viewMapper,
+			new \OCA\OpenRegister\Search\Service\StoredViewQueries($viewMapper, $this->createMock(\OCA\OpenRegister\Search\Service\ViewService::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 

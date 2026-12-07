@@ -212,11 +212,12 @@ WITHOUT hydrating all rows and aggregating in PHP. The entry point SHALL be
 `AggregationRunner::runAdhocByRef(string $registerRef, string $schemaRef,
 AggregationQuery $query)`.
 
-`AggregationQuery::create(string $metric, ?string $field, array $filter, ?array
-$groupBy, ?array $dateBucket)` SHALL build the request: `metric` one of
+`AggregationQuery::create(string $metric, ?string $field, array $filter,
+?AggregationLayout $layout)` SHALL build the request: `metric` one of
 `count|sum|avg|min|max`; `field` required for non-`count` metrics; `filter` a
-per-field map of scalar-equality or operator sub-maps; `groupBy` an optional
-`{field: <name>}`.
+per-field map of scalar-equality or operator sub-maps; `layout` an optional
+`AggregationLayout(groupBy, dateBucket, metrics, cumulative)` whose `groupBy` is
+an optional `{field: <name>}`.
 
 `runAdhocByRef()` SHALL apply the SAME authorization and tenancy gate as
 `findAll()`: the schema's `list` RBAC verdict for the active user and the
@@ -226,7 +227,7 @@ permission and `RuntimeException` when the register/schema ref cannot be
 resolved.
 
 The return SHALL be an array. Ungrouped: `{ value, backend, cached }` where
-`value` is an `int` for `count`, a `float` for `sum`/`avg`/`min`/`max`, and
+`value` is an `int` for `count`, a `float` for `sum`/`avg`/`min`/`max` (the stored date string for `min`/`max` over a date property), and
 `null` for an empty matching set. Grouped: `{ groups: [{ key, value }], backend,
 cached }` with one bucket per distinct group value. `backend` SHALL report the
 engine that served the request (`postgres` / `mysql` / `sqlite` / `php-fallback`).
@@ -236,7 +237,7 @@ engine that served the request (`postgres` / `mysql` / `sqlite` / `php-fallback`
 - **GIVEN** a register+schema with objects carrying a numeric `priority` and a
   categorical `taskStatus`, and an authenticated caller with `list` permission
 - **WHEN** the consumer builds `AggregationQuery::create(metric: 'sum', field:
-  'priority', groupBy: ['field' => 'taskStatus'])` and calls
+  'priority', layout: new AggregationLayout(groupBy: ['field' => 'taskStatus']))` and calls
   `runAdhocByRef(registerRef, schemaRef, query)`
 - **THEN** the result SHALL contain `groups`, one bucket per distinct
   `taskStatus`, each `value` equal to the SUM of `priority` over the rows in that
@@ -493,3 +494,173 @@ reader's row-level access rules SHALL apply as for any other filter.
 #### Scenario: the filled form
 - WHEN the count runs with `assignee=IS NOT NULL` (or `assignee[isnull]=false`)
 - THEN it counts the three assigned cases
+
+### Requirement: A boolean filter counts what the list endpoint counts
+
+An aggregation filter on a property the schema types as `boolean` SHALL read
+the values `true`, `false`, `1` and `0` (as the query string carries them) as
+booleans, on the native path and on the PHP path alike, so that a figure equals
+the `total` the list endpoint answers for the same filter. On MySQL and SQLite
+a boolean SHALL bind as `1`/`0`; on Postgres as `true`/`false`. Values of other
+properties, other text and the null checks SHALL be left as they came.
+
+#### Scenario: A stat tile filtered on a boolean shows the list's count
+
+- **GIVEN** a schema with a boolean property `isFinalStatus` and 12 objects with `isFinalStatus` false assigned to the user
+- **WHEN** a client asks `GET /api/objects/aggregations/{register}/{schema}/value?metric=count&filter[assignee]=admin&filter[isFinalStatus]=false`
+- **THEN** the value is 12
+- **AND** `GET /api/objects/{register}/{schema}?assignee=admin&isFinalStatus=false` answers a total of 12
+
+#### Scenario: true does not match the false rows on MySQL
+
+- **GIVEN** a MySQL install where 4 of 19 objects have `isFinalStatus` true
+- **WHEN** a client asks the count with `filter[isFinalStatus]=true`
+- **THEN** the value is 4
+
+### Requirement: An ungrouped figure runs as SQL on every supported database
+
+An ungrouped figure (one `value`, or a `values` map of several metrics) SHALL
+run as one SQL statement per metric on Postgres, MySQL and SQLite, as the
+grouped and time-bucket shapes do. The PHP path SHALL remain the answer for an
+unknown platform and for a filter or metric the native SQL cannot express.
+
+#### Scenario: A count on MariaDB is a COUNT statement
+
+- **GIVEN** a MariaDB install with 4,864 objects in a schema
+- **WHEN** a client asks `GET /api/objects/aggregations/{register}/{schema}/value?metric=count`
+- **THEN** the answer carries `backend: mysql` and the value 4864
+- **AND** no object is read into PHP to compute it
+
+### Requirement: The named-annotation aggregation surface MUST validate filter/groupBy fields against the schema that owns them
+`AggregationAnnotationValidator::validate()` MUST resolve each `filter`/`where`/`groupBy.field`
+reference against the schema that declares the field: the related schema when the aggregation
+addresses one (an explicit `from`, or a field reached through the declaring schema's relations),
+otherwise the declaring schema. A field on a related schema MUST NOT be rejected as unknown.
+
+#### Scenario: A filter field on a related schema is accepted
+- **GIVEN** schema `meeting` declares an aggregation referencing a filter field that lives on a
+  schema `meeting` has a relation to (not a property of `meeting` itself)
+- **WHEN** the schema is saved
+- **THEN** the aggregation MUST be accepted with no `aggregation-filter-field-unknown` error
+
+#### Scenario: A genuinely unknown field is still rejected
+- **GIVEN** schema `meeting` declares an aggregation whose filter references a field that is neither
+  a property of `meeting` nor of any schema `meeting` relates to (a typo)
+- **WHEN** the schema is saved
+- **THEN** the aggregation MUST be rejected with an `aggregation-filter-field-unknown` error
+
+#### Scenario: An explicit cross-schema `from` spec continues to validate as before
+- **GIVEN** an aggregation spec carrying a top-level `from` key naming a foreign schema slug
+- **WHEN** the schema is saved
+- **THEN** field-existence checks MUST continue to be skipped for that spec's filter/groupBy fields,
+  unchanged from current behavior
+
+#### Scenario: A previously-silently-discarded aggregation now runs
+- **GIVEN** schema `meeting` declares `quorumPercentage`/`actionItemCount` aggregations referencing
+  fields on a related schema, previously discarded with an `annotation on schema "meeting" is
+  invalid` warning
+- **WHEN** the schema is saved after this fix
+- **THEN** the aggregation MUST validate successfully and MUST be resolvable via
+  `/api/objects/aggregations/{register}/meeting/{name}`
+
+### Requirement: Min and max over a date property SHALL answer a date
+
+`min` and `max` over a property whose values are ISO-8601 dates or date-times
+(`format: date` / `date-time`) SHALL compare the values as points in time and
+answer the earliest or latest value as stored, not null. A column holding any
+numeric value keeps the numeric comparison. Because the native SQL casts the
+aggregated column to a number, min/max over a property declared `type: string`
+SHALL run on the PHP path.
+
+#### Scenario: A supplier's last delivery
+- **GIVEN** deliveries with `deliveredAt` `2026-11-03T09:00:00+01:00`, `2026-11-27T10:00:00+01:00` and `2026-02-14`
+- **WHEN** an aggregation asks `max` of `deliveredAt`
+- **THEN** the value MUST be `2026-11-27T10:00:00+01:00`
+- **AND** `min` MUST be `2026-02-14`
+
+#### Scenario: Offsets count, text order does not
+- **GIVEN** values `2026-11-27T23:30:00-02:00` and `2026-11-28T00:30:00Z`
+- **WHEN** `max` is asked
+- **THEN** the value MUST be `2026-11-27T23:30:00-02:00` (01:30Z on the 28th)
+
+### Requirement: Aggregation reads can be asked in one request
+
+OpenRegister SHALL serve `POST /api/objects/aggregations/batch` with a body
+`{reads: [{kind, register, schema, query}]}`, `kind` one of `value`,
+`grouped`, `timeseries` and `query` the query string of the read's GET. It
+SHALL answer `{results: [{status, data, cache}]}` with one result per read in
+the order asked, where `status` is the status that read's GET answers for the
+same caller (the same validation, filter spellings, RBAC, multitenancy and
+cache), `data` is the body its GET answers on success and the action's own
+`{error}` body on a refusal (the problem-details envelope of the API wraps an
+HTTP response, not an item of the batch), and `cache` is its `X-OR-Cache`
+verdict. Identical
+reads SHALL run once. A batch that is not a list, carries more than 50 reads,
+or has a read without a known kind, a scalar register and schema or a string
+query SHALL be refused whole with 400 and run nothing. A read that fails
+SHALL answer its own status while the other reads still answer; a read that
+throws SHALL answer 500 without the exception's message. The route SHALL be
+sheddable under database pressure, like the reads it carries.
+
+#### Scenario: a dashboard asks its tiles together
+- **GIVEN** a register `crm` with schemas `lead` and `deal`
+- **WHEN** a caller posts reads `value` of `crm/lead` with `metric=count` and `value` of `crm/deal` with `metric=sum&field=amount`
+- **THEN** the reply SHALL carry two results in that order, each the body its GET returns
+- @e2e exclude {no screen of its own; covered by AggregationControllerBatchTest and the live comparison against the GETs}
+
+#### Scenario: one read is refused
+- **GIVEN** a caller who may not aggregate schema `secret`
+- **WHEN** the batch carries a read of `secret` and a read of `lead`
+- **THEN** the first result SHALL be 403 and the second SHALL answer its value
+- @e2e exclude {covered by AggregationControllerBatchTest::testAReadThatIsRefusedAnswersItsGetsRefusalAndTheOthersStillAnswer}
+
+### Requirement: A client can tell whether the batch is served
+
+The platform capability (`openregister.platform`) SHALL carry
+`aggregationBatch: true` on every OpenRegister that serves the batch route, so
+a client never posts it to one that does not.
+
+#### Scenario: the capability names the batch
+- **WHEN** a client reads the capabilities
+- **THEN** `openregister.platform.aggregationBatch` SHALL be true
+- @e2e exclude {covered by PlatformCapabilityTest::testTheAggregationBatchIsAdvertised}
+
+### Requirement: A shipped report SHALL be able to rely on a stable count-by aggregation
+
+OpenRegister SHALL keep a stable report contract on the ad-hoc aggregation primitive: metric `count`, an optional
+`groupBy` on one field, a `filter` in the `findAll()` vocabulary, and optional `from`/`to` bounds on a named date
+field. Objects with no value for the group field SHALL be one group with key `null`.
+
+#### Scenario: open cases per handler
+- **GIVEN** register `dossiq`, schema `case`, with 3 open cases for `anna`, 1 for `bart` and 2 without an assignee
+- **WHEN** a consuming app runs `count` grouped by `assignee` with filter `{ isFinalStatus: false }`
+- **THEN** the groups SHALL be `anna: 3` and `bart: 1`
+- **AND** the 2 cases without an assignee SHALL be one group with key `null`, not dropped
+
+#### Scenario: cases per area in a period
+- **GIVEN** register `dossiq`, schema `case`, with `district` and `startDate`
+- **WHEN** a consuming app runs `count` grouped by `district` with `from` and `to` on `startDate`
+- **THEN** only cases whose `startDate` falls in `[from, to)` SHALL be counted
+- **AND** cases without a `district` SHALL be one group with key `null`
+
+### Requirement: The report contract SHALL keep its shape across releases
+
+The report contract SHALL be reachable in-process through `AggregationRunner::runAdhocByRef()` and over REST through
+`GET /api/objects/aggregations/{register}/{schema}/timeseries`, both answering `{ groups: [{ key, value }], backend,
+cached }`. A change to its request or response shape SHALL follow openregister's deprecation rule for a breaking change.
+
+#### Scenario: a renamed response key
+- **GIVEN** a release that would rename `groups[].value`
+- **WHEN** the change is proposed
+- **THEN** it SHALL be marked breaking and keep the old key through the deprecation period
+
+### Requirement: The report contract SHALL apply the caller's access before counting
+
+A count under the report contract SHALL apply the schema's `list` RBAC verdict for the active user and the active
+organisation's tenancy predicate before any SQL runs, exactly as `findAll()`, so a report never counts an object the
+caller could not list.
+
+#### Scenario: a handler without access to a case type
+- **GIVEN** a user who may list only the cases of their own organisation
+- **WHEN** a report counts cases grouped by `assignee`
+- **THEN** the counts SHALL include only that organisation's cases

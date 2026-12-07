@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\GitLabProjectRef
  * @uses \OCA\OpenRegister\Service\Configuration\RepositoryApiCall
  *
- * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class GitLabHandlerPublishTest extends TestCase {
 

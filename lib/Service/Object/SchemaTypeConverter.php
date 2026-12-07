@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
+
 /**
  * Stateless converter that maps a database column value onto the runtime PHP
  * type declared by the JSON Schema for the corresponding property.
@@ -47,7 +49,7 @@ namespace OCA\OpenRegister\Service\Object;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Match expression unavoidable for typed dispatch
  */
-class SchemaTypeConverter implements SchemaTypeConverterInterface {
+class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedValuesRestorerInterface {
 	/**
 	 * The declared types whose stored form is not a string: `convertValue()`
 	 * gives each its own arm instead of the string path.
@@ -198,20 +200,20 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 * which is the failure direction this method must preserve: loud, not
 	 * silent.
 	 *
-	 * @param array $data         The object data about to be saved.
-	 * @param array $properties   The schema's property definitions, keyed by property name.
-	 * @param array $suppliedKeys Keys the caller actually sent; these are left exactly as merged.
+	 * A key without a property definition is left exactly as it is: a PATCH passes the definitions without
+	 * the keys the caller sent, so those stay exactly as merged.
+	 *
+	 * @param array $data       The object data about to be saved.
+	 * @param array $properties The property definitions to restore by, keyed by property name.
 	 *
 	 * @return array The data with untouched string-typed JSON values restored to their stored form.
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-patch-leaves-an-untouched-translatable-property-as-it-is
 	 */
-	public function restoreStringTypedValues(array $data, array $properties, array $suppliedKeys=[]): array {
+	public function restoreStringTypedValues(array $data, array $properties): array {
 		foreach ($data as $key => $value) {
-			if (in_array($key, $suppliedKeys, true) === false) {
-				$data[$key] = $this->restoredValue(value: $value, property: ($properties[$key] ?? null));
-			}
+			$data[$key] = $this->restoredValue(value: $value, property: ($properties[$key] ?? null));
 		}
 
 		return $data;
@@ -370,7 +372,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed The object form, or the value as it is.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function convertImageUrl(mixed $value): mixed {
 		$value = $this->convertArrayOrObject(value: $value);

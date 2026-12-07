@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -74,13 +74,8 @@ class SipPackageBuilderTest extends TestCase {
 		$this->tempManager->method('getTemporaryFile')
 			->willReturn($tempFile);
 
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('obj-uuid-1');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'obj-uuid-1']);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid-1');
 
 		$objectsWithFiles = [
 			[
@@ -106,13 +101,8 @@ class SipPackageBuilderTest extends TestCase {
 		$this->tempManager->method('getTemporaryFile')
 			->willReturn($tempFile);
 
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('obj-uuid-1');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'obj-uuid-1']);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid-1');
 
 		$objectsWithFiles = [
 			[
@@ -157,13 +147,8 @@ class SipPackageBuilderTest extends TestCase {
 		$this->mdtoGenerator->method('assertTransferPreconditions')
 			->willThrowException(new \InvalidArgumentException('it has no retention period'));
 
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('obj-uuid-1');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'obj-uuid-1']);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid-1');
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/no retention period/');
@@ -183,13 +168,8 @@ class SipPackageBuilderTest extends TestCase {
 		$payload = tempnam(sys_get_temp_dir(), 'payload');
 		file_put_contents($payload, 'hello archive');
 
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('obj-uuid-1');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'obj-uuid-1']);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid-1');
 
 		$objectsWithFiles = [
 			[
@@ -266,13 +246,8 @@ class SipPackageBuilderTest extends TestCase {
 		$tempFile = tempnam(sys_get_temp_dir(), 'bag') . '.zip';
 		$this->tempManager->method('getTemporaryFile')->willReturn($tempFile);
 
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('obj-uuid-1');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'obj-uuid-1']);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid-1');
 
 		// A file that passes the entry-collection file_exists() check but is
 		// deleted before bag write, so hash_file() fails.
@@ -325,13 +300,8 @@ class SipPackageBuilderTest extends TestCase {
 	 * An unknown output format is rejected.
 	 */
 	public function testBuildRejectsUnknownFormat(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('obj-uuid-1');
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'obj-uuid-1']);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid-1');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->builder->package(new TransferPackageRequest('transfer-1', [['object' => $object, 'files' => []]], 0, 'tar'));
@@ -350,13 +320,8 @@ class SipPackageBuilderTest extends TestCase {
 
 		$objects = [];
 		for ($i = 0; $i < 3; $i++) {
-			$obj = $this->getMockBuilder(ObjectEntity::class)
-				->disableOriginalConstructor()
-				->onlyMethods(['jsonSerialize'])
-				->onlyMethods(['getUuid'])
-				->getMock();
-			$obj->method('getUuid')->willReturn("obj-uuid-{$i}");
-			$obj->method('jsonSerialize')->willReturn(['uuid' => "obj-uuid-{$i}"]);
+			$obj = new ObjectEntity();
+			$obj->setUuid("obj-uuid-{$i}");
 
 			$objects[] = [
 				'object' => $obj,

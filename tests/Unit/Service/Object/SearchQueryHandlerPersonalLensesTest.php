@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -55,28 +55,28 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(?string $uid = 'alice', ?ReadHistoryService $readHistory = null): SearchQueryHandler {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
 		return new SearchQueryHandler(
-			$this->createMock(originalClassName: ViewScopeApplier::class),
+			$this->createMock(ViewScopeApplier::class),
 			$schemaMapper,
-			$this->createMock(originalClassName: SettingsService::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$this->createMock(originalClassName: SearchTrailService::class),
+			$this->createMock(SettingsService::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(SearchTrailService::class),
 			$session,
 			null,
 			null,
@@ -97,8 +97,8 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	public function testFavouriteLensResolvesTheCaller(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['_favourite' => 'true'], 1, 777);
 
-		$this->assertSame(expected: 'alice', actual: ($query['_watchingFor'] ?? null));
-		$this->assertArrayNotHasKey(key: '_favourite', array: $query);
+		$this->assertSame('alice', ($query['_watchingFor'] ?? null));
+		$this->assertArrayNotHasKey('_favourite', $query);
 
 	}//end testFavouriteLensResolvesTheCaller()
 
@@ -111,7 +111,7 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	 * @return ReadHistoryService
 	 */
 	private function historyAnswering(?string $uid, array $lens): ReadHistoryService {
-		$history = $this->createMock(originalClassName: ReadHistoryService::class);
+		$history = $this->createMock(ReadHistoryService::class);
 		$history->expects($this->once())
 			->method('resolveRecentLens')
 			->with($uid)
@@ -136,11 +136,11 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 
 		$query = $this->makeHandler(readHistory: $history)->buildSearchQuery(['_recent' => 'true'], 1, 777);
 
-		$this->assertSame(expected: ['uuid-b', 'uuid-a'], actual: $query['_ids']);
-		$this->assertSame(expected: $views, actual: $query['_recentViews']);
-		$this->assertSame(expected: ['available' => true, 'reason' => null], actual: $query['_recentLens']);
-		$this->assertArrayNotHasKey(key: '_recent', array: $query);
-		$this->assertArrayNotHasKey(key: '_recentFor', array: $query);
+		$this->assertSame(['uuid-b', 'uuid-a'], $query['_ids']);
+		$this->assertSame($views, $query['_recentViews']);
+		$this->assertSame(['available' => true, 'reason' => null], $query['_recentLens']);
+		$this->assertArrayNotHasKey('_recent', $query);
+		$this->assertArrayNotHasKey('_recentFor', $query);
 
 	}//end testRecentLensReadsTheCallersHistory()
 
@@ -157,12 +157,12 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 
 		$query = $this->makeHandler(readHistory: $history)->buildSearchQuery(['_recent' => 'true'], 1, 777);
 
-		$this->assertCount(expectedCount: 1, haystack: $query['_ids']);
-		$this->assertStringStartsWith(prefix: '__', string: $query['_ids'][0]);
-		$this->assertArrayNotHasKey(key: '_recentViews', array: $query);
+		$this->assertCount(1, $query['_ids']);
+		$this->assertStringStartsWith('__', $query['_ids'][0]);
+		$this->assertArrayNotHasKey('_recentViews', $query);
 		$this->assertSame(
-			expected: ['available' => false, 'reason' => 'audit-trail-disabled'],
-			actual: $query['_recentLens']
+			['available' => false, 'reason' => 'audit-trail-disabled'],
+			$query['_recentLens']
 		);
 
 	}//end testRecentLensWithAuditOffIsEmptyAndSaysWhy()
@@ -182,8 +182,8 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 			777
 		);
 
-		$this->assertSame(expected: ['uuid-b'], actual: $query['_ids']);
-		$this->assertSame(expected: ['uuid-b' => '2026-10-09T10:00:00+00:00'], actual: $query['_recentViews']);
+		$this->assertSame(['uuid-b'], $query['_ids']);
+		$this->assertSame(['uuid-b' => '2026-10-09T10:00:00+00:00'], $query['_recentViews']);
 
 	}//end testRecentLensIntersectsAnExplicitIdSet()
 
@@ -202,9 +202,9 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 			777
 		);
 
-		$this->assertArrayNotHasKey(key: '_recentViews', array: $query);
-		$this->assertArrayNotHasKey(key: '_recentFor', array: $query);
-		$this->assertArrayNotHasKey(key: '_recentLens', array: $query);
+		$this->assertArrayNotHasKey('_recentViews', $query);
+		$this->assertArrayNotHasKey('_recentFor', $query);
+		$this->assertArrayNotHasKey('_recentLens', $query);
 
 	}//end testAForgedHistoryIsStripped()
 
@@ -224,8 +224,8 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 			777
 		);
 
-		$this->assertSame(expected: 'alice', actual: ($query['_watchingFor'] ?? null));
-		$this->assertSame(expected: ['uuid-a'], actual: ($query['_ids'] ?? null));
+		$this->assertSame('alice', ($query['_watchingFor'] ?? null));
+		$this->assertSame(['uuid-a'], ($query['_ids'] ?? null));
 
 	}//end testBothLensesResolveTogether()
 
@@ -244,8 +244,8 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 			777
 		);
 
-		$this->assertSame(expected: 'alice', actual: ($query['_watchingFor'] ?? null));
-		$this->assertSame(expected: 'open', actual: ($query['status'] ?? null));
+		$this->assertSame('alice', ($query['_watchingFor'] ?? null));
+		$this->assertSame('open', ($query['status'] ?? null));
 
 	}//end testTheLensLeavesOtherFiltersAlone()
 
@@ -262,9 +262,9 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	public function testAnonymousGetsAnEmptyPage(): void {
 		$query = $this->makeHandler(uid: null)->buildSearchQuery(['_favourite' => 'true'], 1, 777);
 
-		$this->assertArrayHasKey(key: '_ids', array: $query);
-		$this->assertNotEmpty(actual: $query['_ids']);
-		$this->assertArrayNotHasKey(key: '_watchingFor', array: $query);
+		$this->assertArrayHasKey('_ids', $query);
+		$this->assertNotEmpty($query['_ids']);
+		$this->assertArrayNotHasKey('_watchingFor', $query);
 
 	}//end testAnonymousGetsAnEmptyPage()
 
@@ -280,10 +280,10 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 		);
 		$query = $this->makeHandler(uid: null, readHistory: $history)->buildSearchQuery(['_recent' => 'true'], 1, 777);
 
-		$this->assertArrayHasKey(key: '_ids', array: $query);
-		$this->assertNotEmpty(actual: $query['_ids']);
-		$this->assertArrayNotHasKey(key: '_recentViews', array: $query);
-		$this->assertSame(expected: 'anonymous', actual: $query['_recentLens']['reason']);
+		$this->assertArrayHasKey('_ids', $query);
+		$this->assertNotEmpty($query['_ids']);
+		$this->assertArrayNotHasKey('_recentViews', $query);
+		$this->assertSame('anonymous', $query['_recentLens']['reason']);
 
 	}//end testAnonymousRecentGetsAnEmptyPage()
 
@@ -299,8 +299,8 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	public function testFalseTurnsTheLensOff(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['_favourite' => 'false'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_watchingFor', array: $query);
-		$this->assertArrayNotHasKey(key: '_favourite', array: $query);
+		$this->assertArrayNotHasKey('_watchingFor', $query);
+		$this->assertArrayNotHasKey('_favourite', $query);
 
 	}//end testFalseTurnsTheLensOff()
 
@@ -312,9 +312,9 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	public function testFalseTurnsTheRecentLensOff(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['_recent' => 'false'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_recentViews', array: $query);
-		$this->assertArrayNotHasKey(key: '_recentLens', array: $query);
-		$this->assertArrayNotHasKey(key: '_recent', array: $query);
+		$this->assertArrayNotHasKey('_recentViews', $query);
+		$this->assertArrayNotHasKey('_recentLens', $query);
+		$this->assertArrayNotHasKey('_recent', $query);
 
 	}//end testFalseTurnsTheRecentLensOff()
 
@@ -330,9 +330,9 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	public function testAQueryWithoutALensIsUntouched(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['status' => 'open'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_watchingFor', array: $query);
-		$this->assertArrayNotHasKey(key: '_recentViews', array: $query);
-		$this->assertArrayNotHasKey(key: '_recentLens', array: $query);
+		$this->assertArrayNotHasKey('_watchingFor', $query);
+		$this->assertArrayNotHasKey('_recentViews', $query);
+		$this->assertArrayNotHasKey('_recentLens', $query);
 
 	}//end testAQueryWithoutALensIsUntouched()
 }//end class

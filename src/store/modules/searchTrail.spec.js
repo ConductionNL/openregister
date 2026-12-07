@@ -195,7 +195,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchSearchTrails()
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails?',
+					'/index.php/apps/openregister/api/v1/search-trails?',
 					{
 						method: 'GET',
 						headers: {
@@ -248,7 +248,7 @@ describe('SearchTrail Store', () => {
 				await store.fetchSearchTrails(options)
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails?limit=20&page=2&search=test+search&success=true&sort=created&order=DESC',
+					'/index.php/apps/openregister/api/v1/search-trails?limit=20&page=2&search=test+search&success=true&sort=created&order=DESC',
 					{
 						method: 'GET',
 						headers: {
@@ -286,7 +286,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchStatistics()
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/statistics',
+					'/index.php/apps/openregister/api/v1/search-trails/statistics',
 					{
 						method: 'GET',
 						headers: {
@@ -314,6 +314,56 @@ describe('SearchTrail Store', () => {
 			})
 		})
 
+		describe('fetchSidebarPanels', () => {
+			it('reads the five sidebar panels in one request and keeps each as its own read would', async () => {
+				fetch.mockResolvedValueOnce({
+					ok: true,
+					json: async () => ({
+						statistics: { status: 200, data: { total_searches: 7 } },
+						popularTerms: { status: 200, data: { results: [{ term: 'park', count: 3 }] } },
+						registerSchemaStats: { status: 200, data: { results: [{ register: 1, schema: 2, count: 3 }] } },
+						userAgentStats: { status: 200, data: { results: [{ user_agent: 'curl/8', count: 1 }] } },
+						activity: { status: 200, data: { activity: [{ period: '2026-12-01', count: 4 }] } },
+					}),
+				})
+
+				const failed = await store.fetchSidebarPanels('weekly')
+
+				expect(fetch).toHaveBeenCalledTimes(1)
+				expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/v1/search-trails/panels?interval=weekly')
+				expect(failed).toEqual([])
+				expect(store.statistics.total).toBe(7)
+				expect(store.popularTerms).toEqual([{ term: 'park', count: 3 }])
+				expect(store.registerSchemaStats).toEqual([{ register: 1, schema: 2, count: 3 }])
+				expect(store.userAgentStats).toEqual([{ user_agent: 'curl/8', count: 1 }])
+				expect(store.activity.weekly).toEqual([{ period: '2026-12-01', searches: 4, avgResults: 0, avgResponseTime: 0 }])
+			})
+
+			it('names the panels that did not answer and leaves them as they were', async () => {
+				fetch.mockResolvedValueOnce({
+					ok: true,
+					json: async () => ({
+						statistics: { status: 200, data: { total_searches: 7 } },
+						popularTerms: { status: 500, data: { error: 'down' } },
+						activity: { status: 200, data: { activity: [] } },
+					}),
+				})
+
+				const failed = await store.fetchSidebarPanels()
+
+				expect(failed).toEqual(['popularTerms', 'registerSchemaStats', 'userAgentStats'])
+				expect(store.popularTerms).toEqual([])
+				expect(store.activity.daily).toEqual([])
+			})
+
+			it('rethrows when the request itself fails', async () => {
+				fetch.mockResolvedValueOnce({ ok: false, status: 500, statusText: 'Server Error', json: async () => ({}) })
+				jest.spyOn(console, 'error').mockImplementation(() => {})
+
+				await expect(store.fetchSidebarPanels()).rejects.toThrow()
+			})
+		})
+
 		describe('fetchPopularTerms', () => {
 			it('should fetch popular terms successfully', async () => {
 				const mockTerms = [
@@ -330,7 +380,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchPopularTerms(10)
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/popular-terms?limit=10',
+					'/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=10',
 					{
 						method: 'GET',
 						headers: {
@@ -374,7 +424,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchActivity('daily')
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/activity?interval=daily',
+					'/index.php/apps/openregister/api/v1/search-trails/activity?interval=daily',
 					{
 						method: 'GET',
 						headers: {
@@ -411,7 +461,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.cleanupSearchTrails(30)
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/cleanup',
+					'/index.php/apps/openregister/api/v1/search-trails/cleanup',
 					{
 						method: 'POST',
 						headers: {
@@ -444,7 +494,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.refreshSearchTrailList()
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails?limit=50&page=1',
+					'/index.php/apps/openregister/api/v1/search-trails?limit=50&page=1',
 					{
 						method: 'GET',
 						headers: {

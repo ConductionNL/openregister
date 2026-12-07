@@ -8,7 +8,7 @@
  * previous holder and the actor, AFTER the commit, and a listener that
  * throws cannot fail the verb. A rolled-back verb announces nothing.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 
 declare(strict_types=1);

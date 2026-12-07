@@ -116,7 +116,7 @@ class MagicMapperCountInTableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testACountWithARefusedConditionTreeFailsLoud(): void {
 		[$register, $schema] = $this->table();

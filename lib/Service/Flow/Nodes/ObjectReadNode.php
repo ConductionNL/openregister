@@ -194,8 +194,9 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		return [
@@ -205,7 +206,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 				'type' => 'select',
 				'help' => $this->presentation->l10n->t('The register the objects are read from.'),
 				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/registers',
+				'optionsFrom' => '/apps/openregister/api/v1/registers',
 			],
 			[
 				'key' => 'schema',
@@ -216,7 +217,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 						. 'placeholders such as {{uuid}} are filled in from each item, and one that comes out empty fails the step.'
 				),
 				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/schemas',
+				'optionsFrom' => '/apps/openregister/api/v1/schemas',
 			],
 			[
 				'key' => 'fanOut',
@@ -332,6 +333,8 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @param int|string    $index The item's key in the input items.
 	 *
 	 * @return array<int, array> The output items for this input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function itemsFor(ObjectReadRun $run, int|string $index): array {
 		$item    = $run->step->items[$index];
@@ -436,6 +439,8 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @throws RuntimeException When a filter placeholder renders empty.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderFilters(array $config, array $json): array {
 		$rendered = FlowValueTemplate::renderTracked(

@@ -57,8 +57,8 @@ use OCA\OpenRegister\Service\Object\MigrationHandler;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
-use OCA\OpenRegister\Service\Object\ObjectSelection;
-use OCA\OpenRegister\Service\Object\SearchOptions;
+use OCA\OpenRegister\Contract\ObjectSelection;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Object\RenderObject;
@@ -70,10 +70,12 @@ use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\IAppContainer;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -268,6 +270,11 @@ class ObjectServiceTest extends TestCase {
 	 * Get a private/protected property via reflection.
 	 */
 	private function getProperty(string $name): mixed {
+		if ($this->reflection->hasProperty($name) === false) {
+			$bundle = property_exists(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class, $name) === true ? 'removal' : 'read';
+			return $this->getProperty(name: $bundle)->$name;
+		}
+
 		$property = $this->reflection->getProperty($name);
 		$property->setAccessible(true);
 		return $property->getValue($this->service);
@@ -1147,6 +1154,82 @@ class ObjectServiceTest extends TestCase {
 		$this->assertSame($mockLogs, $result);
 	}
 
+	/**
+	 * getLogs() named register and schema scope the object find to their table.
+	 */
+	public function testGetLogsFindsInTheTableTheFiltersName(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(7);
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+
+		$this->registerMapper->expects($this->once())->method('find')->with('3')->willReturn($register);
+		$this->schemaMapper->expects($this->once())->method('find')->with('7')->willReturn($schema);
+		$this->objectEntityMapper
+			->expects($this->once())
+			->method('find')
+			->with('test-uuid', $register, $schema)
+			->willReturn($entity);
+		$this->getHandler->expects($this->once())->method('findLogs')->with($entity)->willReturn([]);
+
+		$this->service->getLogs(uuid: 'test-uuid', filters: ['register' => 3, 'schema' => 7]);
+	}
+
+	/**
+	 * getLogs() without filters uses the register and schema set on the service.
+	 */
+	public function testGetLogsFindsInTheTableSetOnTheService(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(7);
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+		$this->reflection->getProperty('currentRegister')->setValue($this->service, $register);
+		$this->reflection->getProperty('currentSchema')->setValue($this->service, $schema);
+
+		$this->registerMapper->expects($this->never())->method('find');
+		$this->objectEntityMapper
+			->expects($this->once())
+			->method('find')
+			->with('test-uuid', $register, $schema)
+			->willReturn($entity);
+		$this->getHandler->expects($this->once())->method('findLogs')->with($entity)->willReturn([]);
+
+		$this->service->getLogs(uuid: 'test-uuid');
+	}
+
+	/**
+	 * A miss in the named table falls back to the scan: a moved object keeps its uuid.
+	 */
+	public function testGetLogsFallsBackToTheScanWhenTheNamedTableMisses(): void {
+		$register = new Register();
+		$schema = new Schema();
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+		$this->reflection->getProperty('currentRegister')->setValue($this->service, $register);
+		$this->reflection->getProperty('currentSchema')->setValue($this->service, $schema);
+
+		$calls = [];
+		$this->objectEntityMapper
+			->expects($this->exactly(2))
+			->method('find')
+			->willReturnCallback(function (...$args) use (&$calls, $entity) {
+				$calls[] = $args;
+				if (count($calls) === 1) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('not here');
+				}
+				return $entity;
+			});
+		$this->getHandler->expects($this->once())->method('findLogs')->with($entity)->willReturn([]);
+
+		$this->service->getLogs(uuid: 'test-uuid');
+
+		$this->assertSame(['test-uuid', null, null], array_slice($calls[1], 0, 3));
+	}
+
 	// ── 15. Private: extractUuidAndNormalizeObject() tests ──────────────
 
 	/**
@@ -1440,7 +1523,7 @@ class ObjectServiceTest extends TestCase {
 		$this->objectEntityMapper
 			->expects($this->once())
 			->method('findByRelation')
-			->with(search: 'some-uuid', partialMatch: true)
+			->with('some-uuid')
 			->willReturn([$entity]);
 
 		$result = $this->service->findByRelations(search: 'some-uuid');
@@ -1465,8 +1548,7 @@ class ObjectServiceTest extends TestCase {
 			query: ['@self' => ['schema' => 'a-slug']],
 			_rbac: false,
 			_multitenancy: false,
-			ids: ['a'],
-			uses: 'u-1'
+			selection: new ObjectSelection(ids: ['a'], uses: 'u-1')
 		);
 
 		$this->assertSame(15, $result);
@@ -1888,7 +1970,7 @@ class ObjectServiceTest extends TestCase {
 
 		$result = $this->service->searchObjectsPaginated(
 			query: [],
-			ids: ['uuid-1', 'uuid-2']
+			options: new SearchOptions(selection: new ObjectSelection(ids: ['uuid-1', 'uuid-2']))
 		);
 
 		$this->assertSame('database', $result['@self']['source']);
@@ -1943,22 +2025,6 @@ class ObjectServiceTest extends TestCase {
 			// Expected — deep mocking of saveObject pipeline would require
 			// integration test. We verified delegation started.
 		}
-	}
-
-	// ── 39. vectorization methods — disabled ────────────────────────────
-
-	public function testVectorizeBatchObjectsThrowsDisabledException(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->vectorizeBatchObjects();
-	}
-
-	public function testGetVectorizationStatisticsThrowsDisabledException(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->getVectorizationStatistics();
 	}
 
 	// ── 41. mergeObjects delegation ─────────────────────────────────────
@@ -2024,10 +2090,10 @@ class ObjectServiceTest extends TestCase {
 				);
 			}
 		);
-		$this->permissionHandler->method('hasPermission')->willReturnCallback(
+		$this->permissionHandler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn (Schema $schema, string $action, ?string $userId = null, ?string $objectOwner = null, bool $_rbac = true, ?ObjectEntity $object = null): bool =>
 				$action === 'update' && $schema === $sourceSchema && in_array($object?->getUuid(), $updatable, true)
-		);
+		));
 	}
 
 	public function testMigrateObjectsRefusesATargetSchemaTheCallerMayNotCreateIn(): void {
@@ -2393,8 +2459,6 @@ class ObjectServiceTest extends TestCase {
 				$this->anything(),
 				$this->anything(),
 				false, // effectiveMt should be false for public schema
-				$this->anything(),
-				$this->anything(),
 				$this->anything()
 			)
 			->willReturn(['results' => [], 'total' => 0, '@self' => []]);
@@ -2434,7 +2498,7 @@ class ObjectServiceTest extends TestCase {
 
 		$result = $this->service->searchObjectsPaginated(
 			query: [],
-			uses: 'uuid-123'
+			options: new SearchOptions(selection: new ObjectSelection(uses: 'uuid-123'))
 		);
 
 		$this->assertSame('database', $result['@self']['source']);

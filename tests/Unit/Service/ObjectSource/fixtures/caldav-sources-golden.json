@@ -426,12 +426,12 @@
         ]
     },
     "vtodo count unscoped": {
-        "result": 3,
+        "result": 6,
         "observed": [
             [
                 "getAllUserTasks",
                 null,
-                3,
+                200,
                 0
             ]
         ]
@@ -698,11 +698,11 @@
         ]
     },
     "vevent count": {
-        "result": 3,
+        "result": 4,
         "observed": [
             [
                 "getAllUserEvents",
-                3,
+                200,
                 0
             ]
         ]

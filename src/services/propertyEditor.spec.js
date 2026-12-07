@@ -10,7 +10,7 @@ import {
 } from './propertyEditor.js'
 
 describe('editorFor per field type (capability-rows-verified-a)', () => {
-	// @spec openspec/changes/capability-rows-verified-a/specs/objects-crud/spec.md
+	// @spec openspec/specs/objects-crud/spec.md
 	it('gives a date, a time and a date-time string a date picker', () => {
 		expect(editorFor({ type: 'string', format: 'date' })).toBe('date')
 		expect(editorFor({ type: 'string', format: 'time' })).toBe('date')
@@ -124,5 +124,23 @@ describe('readFileAsDataUri', () => {
 		await expect(readFileAsDataUri(file)).resolves.toBe(
 			'data:text/plain;base64,aGVsbG8=',
 		)
+	})
+})
+
+describe('editorFor — geometry properties (geometry-on-a-map 3.2)', () => {
+	it.each(['geo:point', 'geo:linestring', 'geo:polygon', 'geo:multipolygon', 'geo:geometry'])(
+		'gives a %s property the geometry editor',
+		(format) => {
+			expect(editorFor({ type: 'object', format })).toBe('geometry')
+		},
+	)
+
+	it('gives a property typed geo:polygon the geometry editor too', () => {
+		expect(editorFor({ type: 'geo:polygon' })).toBe('geometry')
+	})
+
+	it('keeps a plain object property on the text editor and out of the list cells', () => {
+		expect(editorFor({ type: 'object' })).toBe('text')
+		expect(isInlineEditable({ type: 'object', format: 'geo:point' })).toBe(false)
 	})
 })

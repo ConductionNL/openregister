@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use Exception;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,9 +64,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 		$this->assertTrue($result);
 	}
 
-	/**
-	 * @dataProvider validTypesProvider
-	 */
+	#[DataProvider('validTypesProvider')]
 	public function testValidatePropertyAcceptsValidTypes(string $type): void {
 		$result = $this->validator->validateProperty(['type' => $type]);
 
@@ -649,6 +648,55 @@ class PropertyValidatorHandlerTest extends TestCase {
 	}
 
 	/**
+	 * Scenario "a wrong value is refused at save": `portal: write` is refused
+	 * naming the property and the accepted values.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-a-wrong-value-is-refused-at-save
+	 */
+	public function testAnUnknownPortalLevelIsRefusedNamingThePropertyAndTheValues(): void {
+		$handler = new PropertyValidatorHandler();
+
+		try {
+			$handler->validateProperty(['type' => 'string', 'portal' => 'write'], '/subject');
+		} catch (Exception $exception) {
+			$this->assertStringContainsString('portal', $exception->getMessage());
+			$this->assertStringContainsString('/subject', $exception->getMessage());
+			$this->assertStringContainsString('none, read, edit', $exception->getMessage());
+			return;
+		}
+
+		$this->fail('An unknown portal level was accepted.');
+	}
+
+	/**
+	 * Each declared portal level is accepted, so the refusal above refuses the value rather than the key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 */
+	public function testEveryPortalLevelIsAccepted(): void {
+		$handler = new PropertyValidatorHandler();
+
+		foreach (['none', 'read', 'edit'] as $level) {
+			$this->assertTrue($handler->validateProperty(['type' => 'string', 'portal' => $level], '/subject'), $level);
+		}
+	}
+
+	/**
+	 * The closed modifier values are the Search profile's own vocabulary, read
+	 * through the Kernel contract.
+	 *
+	 * @return void
+	 */
+	public function testTheClosedModifierValuesAreTheSearchProfileVocabulary(): void {
+		$this->assertSame(PropertySearchProfile::MATCH_TYPES, PropertyValidatorHandler::CLOSED_MODIFIER_VALUES['matchType']);
+		$this->assertSame(PropertySearchProfile::INPUT_CONTROLS, PropertyValidatorHandler::CLOSED_MODIFIER_VALUES['inputControl']);
+	}
+
+	/**
 	 * Every value the vocabulary does hold is accepted, so the refusals above
 	 * refuse the wrong value rather than the key itself.
 	 *
@@ -674,7 +722,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testARequiredWhenConditionMustBeUsableAtSchemaSave(): void {
 		$handler = new PropertyValidatorHandler();
@@ -707,7 +755,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testARequiredWhenConditionInANestedObjectNamesARootField(): void {
 		$handler = new PropertyValidatorHandler();

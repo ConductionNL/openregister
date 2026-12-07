@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ class ExportRunsController extends Controller {
 	 *
 	 * @var array<int, string>
 	 */
-	private const FILTER_KEYS = ['register', 'schema', 'profile', 'source', 'status', 'actor', 'from', 'until'];
+	private const FILTER_KEYS = ['register', 'schema', 'profile', 'source', 'status', 'format', 'actor', 'from', 'until'];
 
 	/**
 	 * The filters that bound the period the export was produced in; they must parse as dates.
@@ -99,7 +99,7 @@ class ExportRunsController extends Controller {
 	 * @no-admin-idor-exempt Guarded in-body: the listing is scoped to the SESSION's user, and takes no
 	 *     actor from the request that could name somebody else's runs.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function index(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -248,7 +248,7 @@ class ExportRunsController extends Controller {
 	 * @no-admin-idor-exempt Guarded in-body: ExportRunRecorder::openForDownload() serves only the
 	 *     run's maker or a caller who sees every run, and answers 404 to anybody else.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function download(string $uuid): Response {
 		$user = $this->userSession->getUser();

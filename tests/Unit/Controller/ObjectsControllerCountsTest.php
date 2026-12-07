@@ -26,8 +26,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -37,7 +38,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\WebhookService;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -54,9 +55,11 @@ use ReflectionMethod;
 /**
  * Unit tests for ObjectsController::counts().
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerCountsTest extends TestCase {
+	use AdminFollowsGroups;
+
 	private ObjectsController $controller;
 	private IRequest&MockObject $request;
 	private IAppConfig&MockObject $config;
@@ -71,7 +74,12 @@ class ObjectsControllerCountsTest extends TestCase {
 	private IGroupManager&MockObject $groupManager;
 	private ExportService&MockObject $exportService;
 	private ImportService&MockObject $importService;
-	private WebhookService&MockObject $webhookService;
+	/**
+	 * The dispatcher of the write-request event.
+	 *
+	 * @var IEventDispatcher&MockObject
+	 */
+	private IEventDispatcher&MockObject $writeRequestDispatcher;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
@@ -88,9 +96,10 @@ class ObjectsControllerCountsTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->exportService = $this->createMock(ExportService::class);
 		$this->importService = $this->createMock(ImportService::class);
-		$this->webhookService = $this->createMock(WebhookService::class);
+		$this->writeRequestDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// resolveRegisterSchemaRef() reuses the entities resolved by
@@ -113,7 +122,7 @@ class ObjectsControllerCountsTest extends TestCase {
 			$this->groupManager,
 			$this->exportService,
 			$this->importService,
-			$this->webhookService,
+			$this->writeRequestDispatcher,
 			$this->logger
 		);
 	}//end setUp()
@@ -391,8 +400,8 @@ class ObjectsControllerCountsTest extends TestCase {
 	 */
 	private function stubMagicPair(array $configuration, array &$queries): void {
 		$this->stubResolution();
-		$register = $this->createPartialMock(\OCA\OpenRegister\Db\Register::class, ['isMagicMappingEnabledForSchema']);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(true);
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->enableMagicMappingForSchema(2);
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setId(2);
 		$schema->setSlug('a');

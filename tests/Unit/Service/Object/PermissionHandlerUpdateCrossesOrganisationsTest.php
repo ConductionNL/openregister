@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Pins that only an update rule explicitly marked `crossOrganisation: true`
@@ -72,6 +73,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class PermissionHandlerUpdateCrossesOrganisationsTest extends TestCase {
 
@@ -178,7 +183,7 @@ final class PermissionHandlerUpdateCrossesOrganisationsTest extends TestCase {
 		$schema  = $this->schemaWith(['update' => ['behandelaars']]);
 		$handler = $this->handlerFor('ana', ['behandelaars']);
 
-		$this->assertTrue($handler->hasPermission($schema, 'update', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'ana', objectOwner: null)));
 		$this->assertFalse($handler->updateCrossesOrganisations(schema: $schema, row: $this->foreignRow()));
 	}//end testAnUnmarkedUpdateRuleDoesNotCrossOrganisations()
 

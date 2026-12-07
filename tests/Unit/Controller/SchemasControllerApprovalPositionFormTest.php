@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\SchemaService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCA\OpenRegister\Service\Task\TaskFormSources;
@@ -50,7 +51,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Asserted from the caller: create() reaches the guard and answers 422.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 class SchemasControllerApprovalPositionFormTest extends TestCase {
 
@@ -86,7 +87,7 @@ class SchemasControllerApprovalPositionFormTest extends TestCase {
 		$groupManager->method('getUserGroupIds')->willReturn(['admin']);
 		$groupManager->method('isAdmin')->willReturn(true);
 		$services = [
-			ApprovalPositionFormGuard::class => $guard,
+			ApprovalPositionFormCheckInterface::class => $guard,
 			\OCP\IUserSession::class => $userSession,
 			\OCP\IGroupManager::class => $groupManager,
 		];
@@ -101,7 +102,6 @@ class SchemasControllerApprovalPositionFormTest extends TestCase {
 
 		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->controller = SchemasControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,
@@ -170,7 +170,7 @@ class SchemasControllerApprovalPositionFormTest extends TestCase {
 		$this->schemaMapper->expects($this->once())->method('createFromArray')->willReturn($schema);
 
 		$this->assertSame(201, $this->controller->create()->getStatus());
-		$this->assertContains(ApprovalPositionFormGuard::class, $this->resolved);
+		$this->assertContains(ApprovalPositionFormCheckInterface::class, $this->resolved);
 	}//end testARenderableFieldIsSaved()
 
 	public function testABodyWithoutPositionFormsNeverReachesTheGuard(): void {
@@ -182,6 +182,6 @@ class SchemasControllerApprovalPositionFormTest extends TestCase {
 		$this->schemaMapper->method('createFromArray')->willReturn($schema);
 
 		$this->assertSame(201, $this->controller->create()->getStatus());
-		$this->assertNotContains(ApprovalPositionFormGuard::class, $this->resolved);
+		$this->assertNotContains(ApprovalPositionFormCheckInterface::class, $this->resolved);
 	}//end testABodyWithoutPositionFormsNeverReachesTheGuard()
 }//end class

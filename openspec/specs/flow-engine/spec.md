@@ -52,30 +52,6 @@ Where several edges converge on a node, the lowering MUST give that node ONE sha
 - **THEN** the node MUST NOT fire
 - **AND** it MUST fire once a token has arrived on both
 
-### Requirement: SUSPENDING is a run-level act, so an EMPTY firing MUST NOT suspend @e2e exclude engine-internal suspend rule — covered by WaitNodeTest
-
-`FlowSuspension` stops the WHOLE run and stores its marking; it is not scoped to the branch that threw it. A transition MAY fire with no items — a routing node sent every item down another branch, or that branch had no work this pass — and a node that waits MUST return those items unchanged rather than suspend.
-
-This matters wherever branches are PRIORITIES rather than alternatives. Such a flow evaluates a preferred branch first and falls through when it is empty, so an empty branch reaching a wait is the normal case, not an error. Suspending on it stops the branch that DID carry an item, and when the run resumes the marking has moved on: every remaining transition fires empty and the item is gone, while the log records only `completed` steps with zero items in and zero out.
-
-Nothing is deferred by returning early. With no items there is nothing to delay, and a later pass that DOES carry items reaches the node and suspends then.
-
-#### Scenario: An empty branch does not pause the run
-- **GIVEN** a flow whose routing node sends its only item to a collect branch, leaving a dispatch branch that also contains a wait
-- **WHEN** the wait on the empty dispatch branch fires with no items
-- **THEN** the run MUST NOT suspend
-- **AND** the collect branch MUST advance in the same pass
-
-#### Scenario: A wait carrying work still suspends
-- **GIVEN** the same wait node and configuration
-- **WHEN** it fires with one or more items on its first pass
-- **THEN** it MUST suspend the run with the resolved `resumeAt`
-
-#### Scenario: A resumed wait passes its items through
-- **GIVEN** a run woken by the worker because `resumeAt` has passed
-- **WHEN** the wait node runs a second time with `resuming` set
-- **THEN** it MUST return its items unchanged rather than suspend again
-
 ### Requirement: A path MUST end deliberately, and a dead end MUST be reported @e2e exclude engine-internal connectivity check — covered by FlowDeadEndTest
 
 A node with no outgoing edge is a dead end unless it ends the path deliberately. It ends deliberately if EITHER its type is registered as an end (the type implements `IFlowEndNode`, resolved through `FlowNodeRegistry::isEnd()`) OR the node itself declares `exit: true`. The two MUST be OR-ed, never AND-ed, so a migrated flow whose sink carries an ordinary action type is not refused, and a contributed end type needs no OpenRegister change.
@@ -522,7 +498,7 @@ would come to deadlock a flow.
 ### Requirement: A node type declares its own form, and its own run-log actions
 
 A node's behaviour is contributed by an app; so is everything an operator needs
-in order to configure it and to understand what it did. The engine MUST let a
+in order to configure it and to understand what it did. The engine SHALL let a
 node type declare both, through optional interfaces alongside `IFlowNode`:
 
 - **A config form.** A declarative field list — key, label, type, help, and
@@ -533,27 +509,46 @@ node type declare both, through optional interfaces alongside `IFlowNode`:
   openconnector call node, the contract or the source it used; for an agent
   node, the session it created. Each is a label, an href and an icon.
 
-The engine MUST NOT hard-code any app's fields or links. The reason is the one
+The engine SHALL NOT hard-code any app's fields or links. The reason is the one
 the catalogue already proves: `RegisterFlowNodesEvent` exists so an app can add
 a node without OpenRegister knowing about it, and a form registry that only
 OpenRegister could extend would put the form of every contributed node back
 into the engine.
 
-A form declaration MUST be data, not markup. A node that shipped a component
+A form declaration SHALL be data, not markup. A node that shipped a component
 would tie the engine's rendering to that app's build, and a canvas rendered in
 one app would be asked to mount a component from another.
 
-Actions MUST be derived from a log entry rather than stored on it. An href
+Actions SHALL be derived from a log entry rather than stored on it. An href
 frozen into a log at write time is a link that rots when the target moves, and
 a run log is kept for months.
 
+**Every built-in node type SHALL implement `IFlowNodeConfigForm`.** The
+optional interface stays optional for CONTRIBUTED types — an app may ship a
+node before its form, and the raw pane covers the gap — but the engine's own
+nineteen types set the floor. A built-in node on the raw pane is not a
+fallback, it is the engine declining to describe keys it defined itself.
+
+Every declared field SHALL name a key the node actually reads — one declared
+through `IFlowNodeConfigKeys` — because a field over an ignored key looks like
+it works and changes nothing. A node whose configuration is deliberately empty
+(`openregister.trigger-manual`) SHALL declare an EMPTY form, so the editor can
+say "this node takes no configuration" instead of offering an empty JSON
+object to puzzle over.
+
+A field whose value set is a live catalogue — the event list, registers,
+schemas, flows — SHALL use `optionsFrom` with a reference the engine resolves
+at render time, never an inline snapshot of today's list.
+
 #### Scenario: A node type with no form declaration still configures
-- **GIVEN** a node type that declares no config form
+
+- **GIVEN** a CONTRIBUTED node type that declares no config form
 - **WHEN** an operator edits a node of that type
 - **THEN** the raw-JSON configuration pane MUST be offered
 - @e2e exclude covered by the node editor's component tests
 
 #### Scenario: A contributed node's form comes from its own app
+
 - **GIVEN** an app contributing a node type that declares a form
 - **WHEN** the editor renders that node's configuration
 - **THEN** the fields MUST come from the declaration, and the engine MUST NOT
@@ -561,12 +556,39 @@ a run log is kept for months.
 - @e2e exclude covered by the registry tests
 
 #### Scenario: A log entry offers the links its node earns
+
 - **GIVEN** a run log entry written by an openconnector call node
 - **WHEN** the entry is displayed
 - **THEN** the actions that node type declares MUST be offered against it
 - **AND** each action's href MUST be resolved at display time, not read from
   the stored entry
 - @e2e exclude covered by the run-log component tests
+
+#### Scenario: Every built-in type declares a form
+
+- **GIVEN** the palette built from the engine's own registrations
+- **WHEN** each entry whose type id starts with `openregister.` is inspected
+- **THEN** every one MUST carry a form declaration
+- **AND** the assertion enumerates the registry, not a hand-kept list, so a
+  node added later without a form turns this red rather than silently joining
+  the raw-pane set
+- @e2e exclude engine-internal registry sweep — covered by `FlowNodeRegistryTest`
+
+#### Scenario: A form field maps to a key the node reads
+
+- **GIVEN** any built-in node's form declaration
+- **WHEN** its fields are compared against that node's `configKeys()`
+- **THEN** every field's `key` MUST appear in `configKeys()`
+- @e2e exclude engine-internal — covered by a per-node unit test
+
+#### Scenario: An event select is fed by the live catalogue
+
+- **GIVEN** the form for `openregister.trigger-object`
+- **WHEN** its `event` field is rendered
+- **THEN** the options MUST come from the event catalogue via `optionsFrom`
+- **AND** an event added to `EventCatalogService` MUST appear without the
+  node's declaration changing
+- @e2e exclude covered by the editor's component tests with a stubbed catalogue
 
 ### Requirement: A run records what each node received, returned and logged
 
@@ -1037,6 +1059,17 @@ writing anything.
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
 
+#### Scenario: A disabled flow's schedule trigger may wait for its runAs
+- **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
+  cron expression and an empty or absent `runAs` (a published app's schedule
+  flow, which cannot know a user of the instance it is installed on)
+- **WHEN** the flow is saved
+- **THEN** the save MUST succeed, and the flow MUST NOT fire while disabled
+- **AND** a malformed cron or timezone, or a `runAs` naming a user that does not
+  resolve, MUST still be refused
+- **AND** saving the same flow with `enabled` true MUST be refused, naming the
+  missing `runAs`, until an administrator names the account
+
 #### Scenario: Save-time validation is not the only control
 - **GIVEN** a stored schedule trigger whose `runAs` resolved when it was saved
 - **WHEN** the schedule fires after that user has been disabled or removed
@@ -1254,6 +1287,14 @@ last run and the last error after the detail rows are pruned.
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
 
+#### Scenario: a calculation over an absent operand says which one
+
+- **GIVEN** a calculation `dateAdd` over `{"prop": "ontvangstdatum"}` and an object without `ontvangstdatum`
+- **WHEN** the object is saved, or the rule is tried against it
+- **THEN** the verdict is `no_match` naming `ontvangstdatum`, and nothing is written: the stored value is kept rather than overwritten with null
+- **AND** the trial reports the same verdict and promises no write
+- `@e2e tests/e2e/ci/rules-engine-admin-ui.spec.ts` and AbsentOperandTest
+
 #### Scenario: a rule that has not fired for ninety days is visible
 
 - **GIVEN** a rule whose last run is older than the configured window
@@ -1300,3 +1341,819 @@ job with a preview and a per-object outcome, under the same ceiling.
 - **WHEN** the replay job runs
 - **THEN** each object has an outcome of applied, skipped with a reason, or failed with an error
 - @e2e exclude {background job, covered by the bulk-action-jobs e2e and unit tests}
+
+### Requirement: An administrator builds a flow on a canvas, and it runs when a record changes
+
+OpenRegister SHALL offer a flow page where an administrator places a trigger node and step nodes
+on a canvas, connects them and saves the flow, without writing JSON. A saved and enabled flow
+whose trigger names an object event SHALL run when a record of that register and schema
+undergoes that event.
+
+#### Scenario: A flow built on the canvas runs on a new record
+- **GIVEN** an administrator on the flow page of a new flow
+- **WHEN** they place an object trigger on `object.created` for schema `melding`, connect it to a send-email step, save and enable the flow
+- **AND** a user creates a `melding` record
+- **THEN** the flow's run list shows one run with that record as its subject
+
+#### Scenario: A disabled flow does not run
+- **GIVEN** the same flow, saved but disabled
+- **WHEN** a user creates a `melding` record
+- **THEN** no run is queued for the flow
+
+### Requirement: The dispatcher establishes and unconditionally clears the run context around every step @e2e exclude engine-internal execution context; asserted by dispatcher unit tests including the leak-direction test
+
+Before dispatching a step, the engine SHALL establish an ambient context naming the executing run, the node being dispatched, and the step's sequence number. After the step ends the engine SHALL clear that context, and SHALL do so whether the step completed, stopped, suspended, or threw.
+
+A context left in place after a step attributes later, unrelated writes to a run that is no longer executing. This failure is silent — the resulting rows are well-formed and look correct — so the clear SHALL be structurally unconditional rather than placed on the success path.
+
+Nested dispatch SHALL restore the enclosing context rather than clearing it: a sub-flow's steps are attributed to the sub-flow's run, and the parent run's remaining steps are attributed to the parent.
+
+#### Scenario: The context names the step being dispatched
+- **WHEN** the engine dispatches a node
+- **THEN** the ambient context names that run, that node id, and that step's sequence
+
+#### Scenario: A throwing step still clears the context
+- **WHEN** a dispatched node throws
+- **THEN** the context is cleared before control leaves the dispatcher
+- **AND** a write performed afterwards outside any run is unattributed
+
+#### Scenario: A suspended step clears the context
+- **WHEN** a node suspends the run to await a signal or a time
+- **THEN** the context is cleared
+- **AND** the run's later resumption establishes a fresh context for the step it resumes into
+
+#### Scenario: A sub-flow does not leak into its parent
+- **WHEN** a node dispatches a sub-flow run and that sub-flow completes
+- **THEN** writes during the sub-flow are attributed to the sub-flow's run and nodes
+- **AND** the parent run's subsequent steps are attributed to the parent run
+
+### Requirement: A run's history names what each step touched @e2e exclude read model asserted by controller and store tests
+
+The objects a run touched SHALL be readable alongside the run's step history, so that a reader following a run can see, per node, both what the node did and what it did it to. The step history SHALL remain the record of execution; the attribution SHALL be joined to it by run, node and step rather than duplicated into it.
+
+#### Scenario: A step's entry can be expanded to the objects it touched
+- **WHEN** a reader views a run's step history
+- **THEN** each step can be related to the objects attributed to that run and node
+- **AND** a step that touched nothing is shown as such rather than omitted
+
+#### Scenario: The step history remains authoritative for execution
+- **WHEN** attribution for a step is absent because no write occurred
+- **THEN** the step is still present in the history with its own status and timing
+
+### Requirement: A flow step can add or remove a tag on an object
+
+The flow engine SHALL offer a built-in step `openregister.tag-object` that adds
+or removes a named Nextcloud system tag on the object of each item, or on an
+object named by a template. It SHALL act as the run's identity and SHALL fail,
+naming the object, when that identity may not update the object. Items SHALL
+pass through unchanged.
+
+#### Scenario: a large lead is labelled by a rule
+
+- **GIVEN** a sales manager's flow triggered on lead created, filtered on `value` above 10000, with a tag step adding "Large deal" in colour `d94c3d`
+- **WHEN** a lead with value 25000 and a lead with value 4000 are created
+- **THEN** `GET /api/objects/{register}/{schema}/{id}/tags` lists "Large deal" for the first lead and nothing for the second
+- **AND** the tag "Large deal" carries colour `d94c3d`
+- @e2e tests/e2e/ci/flow-tag-object.spec.ts
+
+#### Scenario: a run identity without update is refused
+
+- **GIVEN** a flow running as a user who can read but not update leads
+- **WHEN** its tag step reaches a lead
+- **THEN** the step fails naming the lead's uuid and the lead's tags are unchanged
+- @e2e exclude {specified only; task 2.1 adds TagObjectNodeTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
+
+### Requirement: The tag step changes nothing that is already so
+
+Adding a tag an object already has, or removing a tag it does not have, SHALL
+do nothing and SHALL NOT raise a tag assigned or unassigned event. A colour
+given on the step SHALL be applied when the tag is created, and to an existing
+tag only when that tag has no colour.
+
+#### Scenario: a tag-triggered flow does not loop on its own step
+
+- **GIVEN** a flow triggered on `tag.assigned` for "Large deal" whose step adds "Large deal"
+- **WHEN** a user tags a lead "Large deal"
+- **THEN** the flow runs once and its step assigns nothing
+- @e2e exclude {specified only; task 2.1 adds TagObjectNodeTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
+
+#### Scenario: an administrator's colour is kept
+
+- **GIVEN** a tag "Large deal" an administrator coloured `2d7b3f`
+- **WHEN** a flow's step adds "Large deal" with colour `d94c3d`
+- **THEN** the tag keeps colour `2d7b3f`
+- @e2e exclude {specified only; task 1.1 adds TaggingHandlerTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
+
+### Requirement: An object trigger can start a flow on a state change
+
+The `openregister.trigger-object` node SHALL accept `object.transitioned` as its
+`event`, with an optional `transition` filter of `actions`, `from` and `to`
+lists. A flow SHALL start for a transition only when every list present in the
+filter contains the matching value from the transition. A filter SHALL be
+refused on any other event.
+
+#### Scenario: a maker's flow starts when an application is closed
+
+- **GIVEN** a published flow whose object trigger names `event: object.transitioned`, schema `aanvraag` and `transition: { "to": ["closed"] }`
+- **WHEN** a case handler moves an `aanvraag` record from `open` to `closed` through `POST /api/objects/{id}/transition`
+- **THEN** exactly one run of that flow is queued with the record as its subject
+- **AND** the run context holds `action`, `from` `open` and `to` `closed`
+- @e2e tests/e2e/ci/flow-trigger-transition.spec.ts
+
+#### Scenario: a transition outside the filter starts nothing
+
+- **GIVEN** the same flow
+- **WHEN** the case handler moves the record from `closed` back to `open`
+- **THEN** no run of that flow is queued
+- @e2e tests/e2e/ci/flow-trigger-transition.spec.ts
+
+#### Scenario: a filter on the wrong event is refused
+
+- **GIVEN** a maker saving an object trigger with `event: object.created` and a `transition` filter
+- **WHEN** the flow is saved through `PUT /api/flows/{id}`
+- **THEN** the node's config is refused with a message naming `transition` and `object.transitioned`
+- @e2e exclude {API contract; covered by the TriggerObjectNode unit test in task 1.1}
+
+### Requirement: An update trigger can watch named fields
+
+The `openregister.trigger-object` node SHALL accept an optional
+`changedFields` list with `event: object.updated`. A flow SHALL start for an
+update only when at least one named top-level property has a different value
+after the save than before it. The run context SHALL carry the changed
+property names as `changedFields`.
+
+#### Scenario: an AI field is filled only when the description changes
+
+- **GIVEN** a published flow on `object.updated` for schema `melding` with `changedFields: ["omschrijving"]`, whose last step writes `categorie` back onto the record
+- **WHEN** a user edits the `omschrijving` of a melding
+- **THEN** one run is queued and its context lists `omschrijving` under `changedFields`
+- **AND** the flow's own write of `categorie` queues no second run
+- @e2e exclude {API contract; covered by the Newman collection tests/integration/openregister-flow-trigger-watched-fields.postman_collection.json}
+
+#### Scenario: an update without the old version does not start a watching flow
+
+- **GIVEN** the same flow
+- **WHEN** an update event arrives without the previous version of the object
+- **THEN** no run is queued, because nothing proves a watched field changed
+- @e2e exclude {engine-internal; covered by the listener unit test in task 2.1}
+
+### Requirement: A flow step type can require a named right
+
+A node type SHALL be able to declare, per step configuration, a right from
+Open Register's action matrix that an author needs to use it, and an
+administrator SHALL be able to mark any node type as requiring a right or lift
+a node's own declaration. The administrator's choice SHALL take precedence.
+The built-in steps that send e-mail, notifications or Talk messages, and the
+object-write step when it deletes, SHALL declare rights.
+
+#### Scenario: an administrator restricts another app's step
+
+- **GIVEN** an administrator on the action rights settings screen
+- **WHEN** they mark node type `openconnector.source-call` as requiring `flow.node.source-call` and grant it to group `integration-builders`
+- **THEN** `GET /api/flow/node-catalog` for a planner outside that group lists the source-call step with `locked: true` and `requiresRight: "flow.node.source-call"`
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+### Requirement: A flow with a restricted step is saved only by someone who holds its right
+
+Creating, importing, updating, drafting, publishing or adopting a flow SHALL be
+refused with 403 when the new definition, or the stored definition of the flow
+being changed, contains a step whose right the caller does not hold. The
+refusal SHALL name the step type and the right. Administrators SHALL pass.
+Running a stored flow SHALL NOT be affected.
+
+#### Scenario: a planner cannot save an e-mail step without the right
+
+- **GIVEN** a planner who holds `flow.create` but not `flow.node.send-email`
+- **WHEN** they call `POST /api/flows` with a flow containing an `openregister.send-email` step
+- **THEN** the response is 403 and its message names `openregister.send-email` and `flow.node.send-email`, and no flow is stored
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+#### Scenario: editing a powerful flow is refused too
+
+- **GIVEN** a stored flow with an e-mail step, built by an administrator
+- **WHEN** the same planner calls `PUT /api/flows/{id}` changing only its name
+- **THEN** the response is 403 naming `flow.node.send-email`, and the flow is unchanged
+- @e2e exclude {specified only; task 2.1 adds FlowControllerTest, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+### Requirement: The action rights are administered and published
+
+An administrator SHALL be able to read and change which groups hold each of
+Open Register's action rights, including node rights, through
+`/api/settings/action-rights` and a settings screen. A right a node declares
+SHALL be added to the matrix, granted to administrators, when absent, without
+changing any existing entry. `GET /api/permissions` SHALL list every action
+right with its app, its description and the node types that require it.
+
+#### Scenario: an upgrade keeps an administrator's choices
+
+- **GIVEN** an instance where an administrator narrowed `flow.create` to group `flow-authors`
+- **WHEN** Open Register is upgraded to the release with node rights
+- **THEN** `GET /api/settings/action-rights` shows `flow.create` still granted to `flow-authors`, and `flow.node.send-email` granted to administrators
+- @e2e exclude {specified only; task 3.1 adds the repair test, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+#### Scenario: the catalogue shows a node right
+
+- **GIVEN** any signed-in user
+- **WHEN** they call `GET /api/permissions`
+- **THEN** `actions` contains `flow.node.send-email` with app `openregister` and node type `openregister.send-email`
+- @e2e exclude {specified only; task 3.3 adds PermissionsControllerTest, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+### Requirement: A calendar trigger starts a flow at a date held on a record
+
+The engine SHALL offer the trigger node type `openregister.trigger-calendar`. Its config names a register, a schema, a `date` or `date-time` property of that schema, an `offset` as an ISO 8601 duration (negative for before the date), and optionally a `workingCalendar`. For every record of the schema with a value in that property, the trigger SHALL queue one run at the date plus the offset, with the record as the run's subject.
+
+When a `workingCalendar` is named, the offset SHALL be counted in that calendar's working time, and a moment that lands outside working hours SHALL move to the next opening. A changed date SHALL move the moment, a cleared date or a deleted record SHALL remove it, and one date value SHALL start at most one run. Moments that passed before the trigger was enabled SHALL NOT fire.
+
+The run SHALL execute as the `runAs` declared on the node, as a schedule trigger does. A calendar trigger without a resolvable `runAs` SHALL be refused on save.
+
+#### Scenario: A reminder a month before the contract ends
+- **GIVEN** a calendar trigger on schema `contracten` with date property `einddatum` and offset `-P30D`
+- **AND** a contract whose `einddatum` is 31 March 2027
+- **WHEN** the clock reaches 1 March 2027
+- **THEN** one run is queued with that contract as its subject
+- **AND** no second run is queued for the same `einddatum`
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: A moved end date moves the reminder
+- **GIVEN** the trigger above and a contract whose reminder is due on 1 March 2027
+- **WHEN** a user changes `einddatum` to 30 June 2027 before 1 March
+- **THEN** no run is queued on 1 March 2027
+- **AND** one run is queued on 31 May 2027
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: A cleared date or a deleted record cancels the run
+- **GIVEN** two contracts with a reminder due next week
+- **WHEN** a user clears `einddatum` on the first and deletes the second
+- **THEN** neither contract gets a run
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: An offset counted in working days skips the weekend and a holiday
+- **GIVEN** a calendar trigger with offset `-P5D` and the working calendar `gemeente-standaard`, on which Monday 5 April 2027 is a holiday
+- **AND** a record whose date is Friday 9 April 2027
+- **WHEN** the moment is computed
+- **THEN** it is Thursday 1 April 2027 at the calendar's opening time, five working days before the date
+- @e2e exclude date arithmetic, covered by unit tests on the working-time calculator
+
+#### Scenario: Enabling a trigger does not fire for dates already past
+- **GIVEN** a schema with three records whose moment lies in the past and one whose moment lies next week
+- **WHEN** an author enables a calendar trigger on it
+- **THEN** no run is queued for the three past moments
+- **AND** the flow reports that 3 moments before enabling were skipped
+- **AND** the fourth record gets its run next week
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: A calendar trigger on a property that is not a date is refused
+- **GIVEN** a calendar trigger whose `dateProperty` names the text property `omschrijving`
+- **WHEN** the flow is saved
+- **THEN** the save is refused with a message naming `omschrijving` and the date types it accepts
+- @e2e exclude engine-internal config validation, covered by the node's unit tests
+
+### Requirement: An incoming-webhook trigger starts a flow from a signed call by another system
+
+The engine SHALL offer the trigger node type `openregister.trigger-webhook`. Saving the node SHALL give it an address `POST /api/flows/hooks/{token}`, where the token is random and names nothing about the flow, and a signing secret that is shown once and stored encrypted.
+
+A call SHALL be accepted only when the header `X-OpenRegister-Signature` holds the HMAC-SHA256 of the raw body under the trigger's secret. The check SHALL run before anything is read from the body or queued. An accepted call SHALL queue one run with the parsed JSON body as its input, executing as the `runAs` declared on the node, and SHALL answer `202 Accepted` with the run's id. The body is data: no part of it is evaluated as an expression or a node config.
+
+A call with a bad or missing signature, an unknown token, or a disabled flow SHALL be answered with the same `404 Not Found` and SHALL leave no run. A body over 1 MB SHALL be answered with `413`. A call repeating an `X-Delivery-Id` seen in the last 24 hours SHALL return the first call's run id and queue nothing. The route SHALL carry Nextcloud's rate limiter.
+
+#### Scenario: A signed call starts a run
+- **GIVEN** a flow with an incoming-webhook trigger whose `runAs` is the account `betalingen`
+- **WHEN** the payment provider posts `{"order": "A-1042", "status": "paid"}` to the trigger's address with a valid signature
+- **THEN** the answer is `202 Accepted` with the id of a new run
+- **AND** the run's input is that body and the run executes as `betalingen`
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: A call with a wrong signature leaves no trace in the flow
+- **GIVEN** the same flow
+- **WHEN** a caller posts a body with a signature made under another secret
+- **THEN** the answer is `404 Not Found`, the same as for an address that does not exist
+- **AND** no run is queued
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: A repeated delivery returns the first run
+- **GIVEN** a call with `X-Delivery-Id: 7f3a` that started run `R1` ten minutes ago
+- **WHEN** the provider retries the same call with the same delivery id
+- **THEN** the answer is `202 Accepted` naming `R1`
+- **AND** no second run is queued
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: A disabled flow refuses calls
+- **GIVEN** a flow with an incoming-webhook trigger that an author has disabled
+- **WHEN** a correctly signed call arrives
+- **THEN** the answer is `404 Not Found` and no run is queued
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: The secret is shown once and can be rotated
+- **GIVEN** an author saving a new incoming-webhook trigger
+- **WHEN** the save completes
+- **THEN** the editor shows the address and the secret once
+- **AND** a later read of the flow returns the address but not the secret
+- **AND** after the author rotates the secret, a call signed with the old one is refused
+
+### Requirement: SUSPENDING is a STREAM-level act, and an EMPTY firing MUST NOT suspend @e2e exclude engine-internal suspend rule — covered by WaitNodeTest
+
+`FlowSuspension` parks the STREAM that raised it and stores the run's marking;
+it does not park the branches that did not raise it. The run parks when every
+stream has parked. A transition MAY fire with no items — a routing node sent
+every item down another branch, or that branch had no work this pass — and a
+node that waits MUST return those items unchanged rather than suspend.
+
+The empty-firing rule survives the change of scope, for a sharper reason. An
+empty branch that parks no longer stops the branch that DID carry an item, but
+it still parks a stream that will never be woken by anything, and a stream in
+that state holds open every join downstream of it: the join waits for a token
+that a parked-forever branch will never deliver, and the run cannot reach a
+terminal state. Where branches are PRIORITIES rather than alternatives — a
+preferred branch evaluated first, falling through when it is empty — an empty
+branch reaching a wait is the normal case, not an error.
+
+Nothing is deferred by returning early. With no items there is nothing to
+delay, and a later pass that DOES carry items reaches the node and suspends the
+stream then.
+
+#### Scenario: An empty branch does not pause the run
+- **GIVEN** a flow whose routing node sends its only item to a collect branch, leaving a dispatch branch that also contains a wait
+- **WHEN** the wait on the empty dispatch branch fires with no items
+- **THEN** the run MUST NOT suspend
+- **AND** the collect branch MUST advance in the same pass
+
+#### Scenario: A wait carrying work still suspends
+- **GIVEN** the same wait node and configuration
+- **WHEN** it fires with one or more items on its first pass
+- **THEN** it MUST suspend its own stream with the resolved `resumeAt`
+- **AND** a sibling stream with work MUST keep advancing
+
+#### Scenario: A resumed wait passes its items through
+- **GIVEN** a run woken by the worker because `resumeAt` has passed
+- **WHEN** the wait node runs a second time with `resuming` set
+- **THEN** it MUST return its items unchanged rather than suspend again
+
+#### Scenario: A one-branch flow is unchanged
+- **GIVEN** a flow whose marking never holds more than one token
+- **WHEN** any node suspends
+- **THEN** the run MUST park exactly as it does today, with the same stored
+  marking and the same `resumeAt`
+
+### Requirement: The execution core is a Petri net (REQ-FE-002)
+
+The engine SHALL execute flows via `symfony/workflow`. `FlowDefinitionBuilder`
+SHALL **lower** a stored flow document into a `Definition`.
+
+A flow document is authored as **actions and sequence**: a node is an action and
+carries the step's `type` and `config`; an edge is sequence and carries only
+which action runs next, plus an optional display `title`/`note`. The Petri net
+is the engine's internal representation, not the authoring format.
+
+The lowering SHALL be:
+
+- each node `N` yields a transition `T_N` carrying `N`'s `type` and `config`;
+- each node `N` yields an input place `in(N)`;
+- each edge `A → B` adds `in(B)` to `T_A`'s target places;
+- a node with no outgoing edges yields a terminal place `end(N)` as its target;
+- a node with no incoming edges contributes `in(N)` to the initial places.
+
+A Petri net is still required — not merely convenient — because it remains a
+superset of both models the fleet has: a single-token marking is a state machine
+(procest's `case.status`), and a multi-token marking expresses parallel splits
+and synchronising joins.
+
+#### Scenario: A node carries the step, and the engine dispatches it
+
+- **GIVEN** a flow with node `{ id: 'fetch', type: 'openconnector.source-call', config: { … } }`
+- **WHEN** the run reaches `fetch`
+- **THEN** the dispatcher is called with that NODE's `type` and `config`
+- **AND** the transition is named for the node
+
+#### Scenario: A node with several outgoing edges is a parallel split
+
+- **GIVEN** a node `start` with edges to `a` and to `b`
+- **WHEN** `start` fires
+- **THEN** both `a` and `b` hold a token, and both branches run
+
+#### Scenario: Converging edges are a merge, not a join
+
+- **GIVEN** node `done` with incoming edges from `idle`, `at-capacity` and `failed`
+- **WHEN** exactly one of those three fires
+- **THEN** `done` runs
+- **AND** it does NOT wait for the other two
+
+#### Scenario: A declared join synchronises
+
+- **GIVEN** node `{ id: 'done', join: true }` with incoming edges from `a` and `b`
+- **WHEN** only `a` has fired
+- **THEN** `done` is not enabled
+- **AND** when `b` has also fired, `done` is enabled
+
+### Requirement: A flow document is validated before it runs (REQ-FE-003)
+
+The builder SHALL reject: a document with no nodes; a node with no id; a
+duplicate node id (which would silently merge two nodes into one place, running
+a flow the author did not draw); a node with no `type`; a node whose `type` is
+unknown to the live node registry; an edge missing `from` or `to`; an edge whose
+endpoint does not resolve to a declared node; and an `initial` naming an unknown
+node.
+
+Every rejection SHALL name the offending node or edge. The engine SHALL NOT
+infer, repair or skip a malformed element: a skipped step produces a run that
+reports success without doing the work.
+
+#### Scenario: A dangling edge is rejected by name
+
+- **GIVEN** a flow with an edge `{ id: 'ghost', from: 'a', to: 'nowhere' }`
+  where no node `nowhere` is declared
+- **WHEN** the definition is built
+- **THEN** it fails with a message naming edge `ghost` and node `nowhere`
+
+#### Scenario: A node with no step type is refused
+
+- **GIVEN** a flow with node `{ id: 'gap' }` and no `type`
+- **WHEN** the definition is built
+- **THEN** it fails naming `gap`
+- **AND** the run does not start
+
+### Requirement: Initial places are explicit or inferred (REQ-FE-005)
+
+The run SHALL start on the nodes named in `initial` when present. Otherwise the
+engine SHALL infer the start as the flow's sources — the nodes no edge points
+at. A flow whose edges form a complete cycle has no source and SHALL start on
+the first declared node.
+
+`initial` SHALL name NODES. It named places under the previous model; the two
+coincided then and do not now.
+
+#### Scenario: A cyclic flow still starts
+
+- **GIVEN** a flow whose every node has an incoming edge
+- **WHEN** the definition is built
+- **THEN** the run starts on the first declared node
+
+### Requirement: There is exactly one authoring model (REQ-FE-009)
+
+The engine SHALL accept exactly one flow authoring shape: behaviour on nodes,
+sequence on edges. A document carrying behaviour on an edge — any edge with a
+non-empty `type` — SHALL be refused, naming the edge and directing the author to
+the migration.
+
+The engine SHALL NOT accept both shapes, and SHALL NOT infer which was intended.
+A document with behaviour on both nodes and edges matches the refusal predicate
+and is refused.
+
+This is deliberate and its cost is accepted. A half-migrated document under dual
+support would run, skip the step nobody claimed, and report COMPLETED — the
+exact silent failure that the previous model's hard refusal existed to prevent,
+reintroduced as a data-dependent bug instead of a loud one.
+
+#### Scenario: A pre-inversion document is refused, not reinterpreted
+
+- **GIVEN** a stored flow whose edges carry `type` and `config`
+- **WHEN** it is built or run
+- **THEN** it fails naming the first such edge
+- **AND** the message identifies the document as pre-inversion and names the migration
+- **AND** no run is created
+
+#### Scenario: A migrated document builds
+
+- **GIVEN** the same flow after migration — types on nodes, edges carrying only `from`/`to`
+- **WHEN** it is built
+- **THEN** the definition builds
+- **AND** the transitions carry the same step types, in the same order, as before migration
+
+### Requirement: A failed step can retry itself before it counts as failed
+
+A step MAY declare `retry` with `attempts` (at most 10), `delaySeconds` (at
+most 3,600) and `backoff` (`fixed` or `exponential`). The engine SHALL run a
+failed step again after the delay, up to `attempts` extra times, by suspending
+the run until the wake time rather than holding a worker. Only the failure of
+the last try SHALL reach the step's `onError` policy.
+
+#### Scenario: a flaky service answers on the third try
+
+- **GIVEN** a published flow whose HTTP step declares `retry: { attempts: 3, delaySeconds: 60, backoff: "fixed" }`
+- **WHEN** the called service fails twice and answers the third time
+- **THEN** the run completes normally
+- **AND** the run trace for the step shows three attempts, two failed and one succeeded
+- @e2e exclude {specified only; covered by FlowEngineRetryTest in task 1.2}
+
+#### Scenario: limits above the cap are refused
+
+- **GIVEN** a maker saving a step with `retry: { attempts: 50 }`
+- **WHEN** the flow is saved through `PUT /api/flows/{id}`
+- **THEN** the save is refused naming `retry.attempts` and the cap of 10
+- @e2e exclude {API contract; covered by the preflight unit test}
+
+### Requirement: A failed step can send its items down an error branch
+
+A step MAY declare `onError: "branch"`, which SHALL route the items that
+failed, each carrying `json.error` with the message, the step and the attempt,
+to the edge leaving the node's `error` output, while the items that succeeded
+continue on the normal edge. Publishing a flow with `branch` and no `error`
+edge SHALL be refused, naming the node.
+
+#### Scenario: a functional administrator is told about a failed record
+
+- **GIVEN** a published flow for integriq where a mapping step has `onError: "branch"` and its `error` edge leads to a notification node
+- **WHEN** the flow runs on three items and the mapping fails for one
+- **THEN** two items continue on the normal edge and one reaches the notification node with `json.error.message` set
+- **AND** the run ends `completed`, and the trace marks the step `branched` with one item
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/flow-error-branch.spec.ts}
+
+#### Scenario: a branch to nowhere is refused
+
+- **GIVEN** a flow with a step set to `onError: "branch"` and no edge from its `error` output
+- **WHEN** a maker publishes it through `POST /api/flows/{id}/publish`
+- **THEN** the publish is refused with a message naming the step and the missing `error` edge
+- @e2e exclude {API contract; covered by FlowEngineErrorBranchTest in task 1.3}
+
+### Requirement: A condition is named once and used inside other rules (REQ-RCT-001)
+
+A condition MAY be saved under a name with a description, expressed in the
+shared expression vocabulary, and referenced by that name from any rule,
+transition guard or field rule. Changing the named condition SHALL change
+every rule that references it. Schema save SHALL refuse a reference to a
+name that does not exist and a cycle among named conditions, naming the
+name. References SHALL be resolvable within an administered depth, and a
+reference that cannot be resolved at evaluation time SHALL be a refusal
+recorded in the run log, never a pass. The rule inventory SHALL report which
+rules use each named condition.
+
+#### Scenario: one correction reaches twenty rules
+
+- **GIVEN** a named condition `spoedeisend` referenced by twenty rules
+- **WHEN** the named condition is corrected
+- **THEN** all twenty evaluate with the corrected expression
+
+#### Scenario: a cycle is refused at save
+
+- **GIVEN** two named conditions that reference each other
+- **WHEN** the schema is saved
+- **THEN** the save fails naming both conditions
+- @e2e exclude {validator, covered by unit tests}
+
+#### Scenario: an unresolvable reference refuses rather than passes
+
+- **GIVEN** a rule whose named condition cannot be resolved at evaluation time
+- **WHEN** the rule is evaluated
+- **THEN** the verdict is a refusal
+- **AND** the run log names the condition that could not be resolved
+
+#### Scenario: the inventory says who uses it
+
+- **GIVEN** a named condition used by three rules
+- **WHEN** the inventory for the schema is read
+- **THEN** the three rules are listed against that condition
+- @e2e exclude {inventory read, covered by unit tests}
+
+### Requirement: A condition may read the value before the write and the value after it (REQ-RCT-002)
+
+A condition MAY address a property's value before the write as well as its
+value after, so that entering a state is distinguishable from being in it. A
+rule whose condition requires a prior value SHALL declare that it does, and
+attaching such a rule to a trigger that has no prior value SHALL be refused
+at schema save naming the rule. The run log SHALL record which of the two
+operands decided the verdict.
+
+#### Scenario: entering a status fires once
+
+- **GIVEN** a rule whose condition is that `status` moved from anything to `afgehandeld`
+- **WHEN** the object is saved into `afgehandeld` and then saved twice more while in it
+- **THEN** the rule fires on the first save only
+
+#### Scenario: being in a status fires every time
+
+- **GIVEN** a rule whose condition reads only the value after the write
+- **WHEN** the same three saves happen
+- **THEN** the rule fires on all three
+
+#### Scenario: a rule that needs a before value cannot be attached to a create
+
+- **GIVEN** a rule declaring that it requires a prior value, attached to a create trigger
+- **WHEN** the schema is saved
+- **THEN** the save fails naming the rule
+- @e2e exclude {annotation validator, covered by unit tests}
+
+### Requirement: A condition compares a date to now, in calendar or business units (REQ-RCT-003)
+
+A condition MAY compare a date property to the present moment with an
+offset expressed in hours, working hours, calendar days or business days.
+Business units SHALL resolve against the working calendar that the record
+type, unit and instance resolution already selects, and an unresolvable
+calendar SHALL be refused at schema save rather than downgraded at
+evaluation. The comparison SHALL be compiled into an indexed query over the
+objects rather than evaluated per object.
+
+#### Scenario: escalate after three working hours
+
+- **GIVEN** a rule whose condition is that `createdAt` is more than 3 working hours ago, against a calendar working 09:00 to 17:00
+- **WHEN** an object created on Friday at 16:30 is evaluated on Monday at 09:30
+- **THEN** the condition holds
+
+#### Scenario: the weekend does not count
+
+- **GIVEN** the same rule and object
+- **WHEN** it is evaluated on Saturday at 09:30
+- **THEN** the condition does not hold
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+#### Scenario: a missing calendar is refused at save
+
+- **GIVEN** a rule in business units whose calendar cannot be resolved
+- **WHEN** the schema is saved
+- **THEN** the save fails naming the calendar
+- @e2e exclude {validator, covered by unit tests}
+
+#### Scenario: the sweep is a query, not a loop
+
+- **GIVEN** a relative-time rule over a schema holding a hundred thousand objects
+- **WHEN** the rule is evaluated over the schema
+- **THEN** the due objects are selected by an indexed comparison
+- @e2e exclude {query plan, covered by a performance unit test}
+
+### Requirement: An organisation's work in one app can be halted without halting anyone else
+
+Open Register SHALL keep per-organisation halts, each naming the organisation, the app, a node-type prefix (default `<app>.`), a reason, the actor who engaged it and when. Engaging and releasing SHALL require a signed-in actor and SHALL be recorded on the audit trail. While a halt is engaged, a flow step whose node type starts with its prefix SHALL be refused for runs of that organisation, and SHALL run for every other organisation; a step whose run's organisation cannot be established SHALL be refused while a halt matches its node type. Open Register SHALL offer a read that answers, for an organisation, an app and optionally a node type, the halt that applies or none, so an app can stop work that does not run as a flow step.
+
+#### Scenario: one organisation's agent work stops, another's continues
+
+- **GIVEN** an administrator engaged a halt for organisation A and app `hermiq` with reason "Incident 42"
+- **WHEN** a flow step of type `hermiq.agent-tick` is about to run for a run of organisation A, and one for a run of organisation B
+- **THEN** the step of organisation A is refused with a reason naming "Incident 42"
+- **AND** the step of organisation B runs
+- **AND** a step of type `openregister.http` of organisation A runs
+- @e2e exclude {flow oversight, no page; covered by OrganisationHaltTest}
+
+#### Scenario: an app asks before work outside a flow
+
+- **GIVEN** the same halt
+- **WHEN** hermiq asks whether organisation A's `hermiq` work is halted
+- **THEN** it gets the halt with its reason, actor and time
+- **AND** after the halt is released it gets none, and the audit trail holds an engaged and a released row naming the actor
+- @e2e exclude {service read, no page; covered by OrganisationHaltTest}
+
+#### Scenario: a halt that could not be recorded properly is refused
+
+- **GIVEN** no signed-in actor, or no reason, or no app, or an organisation that does not exist, or the same halt already engaged
+- **WHEN** a halt is engaged
+- **THEN** it is refused with a reason and nothing is stored
+- @e2e exclude {refusal path; covered by OrganisationHaltTest and OrganisationHaltControllerTest}
+
+### Requirement: A person draws parallel paths and waits in the flow editor, and the flow runs as drawn
+
+The flow editor SHALL let a person draw two or more edges out of one node to start parallel paths, mark the node where they meet as waiting for all of them (`join: true`), and place an await-signal node where the process waits for something outside it. The saved flow SHALL run exactly as drawn. A process imported from BPMN SHALL open on the same canvas as nodes and edges, and SHALL be edited and saved like a drawn flow.
+
+#### Scenario: Two checks run side by side and the decision waits for both
+- **GIVEN** a flow in the editor with a start node and a node `Beslissen`
+- **WHEN** an author draws edges from the start node to `Budget toetsen` and to `Vergunning toetsen`, draws both into `Beslissen`, and turns on "Wait for all paths" on `Beslissen`
+- **AND** saves the flow
+- **THEN** the stored flow has two edges out of the start node and `join: true` on `Beslissen`
+- **AND** a run reaches `Beslissen` once, after both checks have finished
+- @e2e exclude {specified only; task 2.1 adds the e2e}
+
+#### Scenario: A process waits for an answer from outside
+- **GIVEN** the flow above with an await-signal node `Wachten op advies` placed before `Beslissen`
+- **WHEN** a run reaches `Wachten op advies`
+- **THEN** the run page shows the run waiting at that node
+- **AND** when the signal arrives the run continues to `Beslissen`
+- @e2e exclude {specified only; task 2.1 adds the e2e}
+
+#### Scenario: A process modelled in another tool is edited here
+- **GIVEN** a BPMN file with a parallel gateway that splits into two tasks and joins them again
+- **WHEN** an administrator imports it and opens the flow
+- **THEN** the canvas shows the two paths and the joined node with "Wait for all paths" on
+- **AND** after the administrator moves a node and saves, the flow runs as before
+- @e2e exclude {specified only; task 1.3 adds the import e2e}
+
+### Requirement: The form pane and the JSON pane are two views of one config
+
+The editor SHALL keep the raw-JSON pane available for every node, including
+nodes with a complete form, and the two panes SHALL round-trip losslessly:
+
+- a value written through the form SHALL appear in the JSON pane exactly as
+  the node will read it;
+- a key present in the config but not covered by a form field SHALL survive a
+  form edit unchanged — a partial form edits what it names and touches nothing
+  else;
+- a value written through the JSON pane SHALL populate the corresponding form
+  field on switching back.
+
+This is what makes a partial form safe to ship and the JSON pane an honest
+fallback rather than a divergent second editor. A form that drops unknown keys
+on save would make "improve one node's form" a data-destroying change for
+every flow already using that node's other keys.
+
+The JSON pane SHALL validate that its content is a JSON object before it is
+applied, and refuse otherwise, naming the parse error — a malformed config
+saved raw would surface later as a preflight failure attributed to the node,
+not to the edit that caused it.
+
+#### Scenario: A key outside the form survives a form edit
+
+- **GIVEN** a node whose config carries `{"page": 3}` while its form declares
+  no `page` field
+- **WHEN** the operator changes a form field and saves
+- **THEN** the stored config MUST still carry `"page": 3` unchanged
+- @e2e exclude covered by the node editor's component tests
+
+#### Scenario: The two panes agree
+
+- **GIVEN** an operator who sets a field through the form
+- **WHEN** they switch to the JSON pane
+- **THEN** it MUST show the value the form wrote
+- **AND** editing it there and switching back MUST show the new value in the
+  form field
+- @e2e exclude covered by the node editor's component tests
+
+#### Scenario: Malformed JSON is refused at the pane, not at preflight
+
+- **GIVEN** the JSON pane containing text that does not parse as an object
+- **WHEN** the operator applies it
+- **THEN** the pane MUST refuse, naming the parse error
+- **AND** the node's stored config MUST be unchanged
+- @e2e exclude covered by the node editor's component tests
+
+### Requirement: Running a flow is decided per flow, in one place (REQ-FRH-001)
+
+Every path that runs a flow SHALL consult one resolver before the run is
+queued or executed. The resolver SHALL permit an administrator, the flow's
+owner, and a principal the flow is shared with to run (an invitation, directly
+or through a group), and SHALL refuse everyone else. Holding the `flow.update`
+right SHALL NOT admit a caller to run somebody else's flow. A flow with no
+owner SHALL be refused to every caller, agreeing with the engine's own refusal
+to dispatch one. The resolver SHALL fail closed when there is no session and
+when it cannot reach what it needs to decide.
+
+#### Scenario: a colleague cannot run a flow that is not theirs
+
+- **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
+- **WHEN** they call any endpoint that runs it
+- **THEN** the run is refused and no run row is created
+
+#### Scenario: the owner may run their own flow
+
+- **GIVEN** the flow's owner, holding only the seeded `flow.run` right
+- **WHEN** they run it
+- **THEN** it runs
+
+#### Scenario: the editing right alone does not run somebody else's flow
+
+- **GIVEN** a colleague who holds `flow.update` but does not own the flow and is not invited
+- **WHEN** they run it
+- **THEN** the run is refused
+- @e2e exclude {covered by FlowRunAuthorizationTest; the HTTP refusal is the same path as the uninvited colleague}
+
+#### Scenario: an unowned flow is refused to everyone
+
+- **GIVEN** an imported flow that nobody has adopted
+- **WHEN** an administrator runs it
+- **THEN** the run is refused, naming the missing owner
+- @e2e exclude {door-level refusal, covered by unit tests}
+
+### Requirement: A declaration says which store it governs (REQ-FRH-002)
+
+An authorization block declared on a schema whose store a subsystem does not
+read SHALL state, where it is declared, what it governs and what it does not.
+
+#### Scenario: a reader is not told something untrue by a file
+
+- **GIVEN** `flow_register.json`, whose `flow` schema declares `scope: private`
+- **WHEN** a reader looks for what protects a flow RUN
+- **THEN** the declaration says that the run path reads the native table and names the resolver that governs it
+- @e2e exclude {descriptor content, covered by a unit test reading the shipped file}
+
+### Requirement: A flow's owner may invite a principal to run it
+
+An owner or an administrator SHALL be able to invite a user or a group to run one flow, and to take that invitation back. An invitation SHALL be a `run` entry in the flow's share list, written through `PUT /api/flows/{id}/shares`; withdrawing it SHALL be a `PUT` without that entry. An invited principal SHALL be admitted by the same decision that admits the owner, and the engine's dispatch check SHALL agree with it: an invitation SHALL NOT change whether the flow can be dispatched at all.
+
+#### Scenario: An invited colleague runs a private flow
+- **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
+- **WHEN** the owner invites the second colleague and the second colleague runs the flow
+- **THEN** the run SHALL start
+
+#### Scenario: An invitation to a group admits its members
+- **GIVEN** a flow owned by one colleague and a group the second colleague is in
+- **WHEN** the owner invites the group and the second colleague runs the flow
+- **THEN** the run SHALL start
+
+#### Scenario: A withdrawn invitation refuses again
+- **GIVEN** the second colleague's invitation is taken back
+- **WHEN** the second colleague runs the flow
+- **THEN** the run SHALL be refused and no run row SHALL be created
+- **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
+
+#### Scenario: Only the owner or an administrator invites
+- **GIVEN** a flow and a colleague who does not own it
+- **WHEN** that colleague tries to invite somebody to run it
+- **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
+
+### Requirement: A manual trigger declares where the person goes next
+
+A node of type `openregister.trigger-manual` MAY declare `next` as `stay`,
+`next` or `list`, defaulting to `stay`; an end node MAY override it for the
+run. The run result SHALL carry the effective `next`. The engine SHALL NOT
+navigate.
+
+#### Scenario: the hint reaches the caller
+
+- **GIVEN** a manual trigger with `next: "next"`
+- **WHEN** the flow runs to an end node without an override
+- **THEN** the run result carries `next: "next"`
+- @e2e exclude {run result, covered by engine unit tests}

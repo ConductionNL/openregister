@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowRunAttribution;
@@ -63,7 +63,7 @@ class FlowRunAttributionOutcomesGoldenTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($flow, $activeOrg, $member): object {
-				if ($id === 'OCA\OpenRegister\Db\FlowMapper') {
+				if ($id === 'OCA\OpenRegister\Db\FlowMapper' || $id === \OCA\OpenRegister\Db\FlowMapperInterface::class) {
 					return new class($flow) {
 						public function __construct(private readonly ?Flow $flow) {
 						}

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
@@ -65,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetStoreTest extends TestCase {
 	/**
@@ -140,8 +142,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testARecordedRowIsDeletedThroughTheSystemPath(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(false);
+		$row = new ObjectEntity();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->once())
@@ -156,8 +157,8 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testAHeldRowIsNeverDeleted(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(true);
+		$row = new ObjectEntity();
+		$row->setRetention(['legalHold' => ['active' => true]]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->never())->method('deleteObject');
@@ -169,7 +170,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testARefusalIsReturnedAsTheReasonAndAGoneRowIsGone(): void {
-		$row = $this->createMock(ObjectEntity::class);
+		$row = new ObjectEntity();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(static function (mixed $id) use ($row): ObjectEntity {
 			if ($id === 'gone') {
@@ -208,6 +209,7 @@ class ExampleSetStoreTest extends TestCase {
 	 */
 	public function testReadTellsAbsentFromFailed(): void {
 		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willReturnCallback(static function (mixed $id): ?ObjectEntity {
 			return match ($id) {
 				'absent' => throw new DoesNotExistException('not found'),
@@ -224,6 +226,51 @@ class ExampleSetStoreTest extends TestCase {
 	}
 
 	/**
+	 * A lookup and a read-back run as the system: a set looks rows up by a
+	 * property shown only on request (a BSN), which OpenRegister refuses to
+	 * filter on and masks for any other caller, and the scope ends with the read.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-every-placeholder-resolves-or-the-set-is-refused-req-exs-002
+	 */
+	public function testALookupAndAReadBackRunAsTheSystem(): void {
+		$seen = [];
+		$row  = RealObjectEntity::fromSerialised(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$seen, $row): array {
+				$seen[] = ['findAll', SystemOperationContext::isActive(), $config['filters']];
+				return [$row];
+			}
+		);
+		$objects->method('find')->willReturnCallback(
+			static function (mixed $id) use (&$seen, $row): ObjectEntity {
+				$seen[] = ['find', SystemOperationContext::isActive(), $id];
+				return $row;
+			}
+		);
+		$store = $this->storeOver(objects: $objects);
+
+		$found = $store->rowsMatching(
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 'brpPerson'),
+			where: ['citizenServiceNumber' => '999994001']
+		);
+		$read  = $store->readRow(ref: new ObjectRef(register: 'dossiq', schema: 'brpPerson', id: 'p-1'));
+
+		$this->assertCount(1, $found);
+		$this->assertSame('999994001', $found[0]['citizenServiceNumber']);
+		$this->assertSame('999994001', $read['row']['citizenServiceNumber'] ?? null);
+		$this->assertSame(
+			[
+				['findAll', true, ['citizenServiceNumber' => '999994001']],
+				['find', true, 'p-1'],
+			],
+			$seen
+		);
+		$this->assertFalse(SystemOperationContext::isActive(), 'the scope ends with the read');
+	}
+
+	/**
 	 * A write runs as the system, so a read inside the save path (a relation, a
 	 * listener) is never refused as an anonymous caller, and an update is
 	 * marked as a write of declared state while it runs, and only then.
@@ -233,8 +280,7 @@ class ExampleSetStoreTest extends TestCase {
 	public function testAWriteRunsAsTheSystemAndAnUpdateWritesDeclaredState(): void {
 		$actions = new LifecycleActionContext();
 		$seen    = [];
-		$saved   = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'case-1']]);
+		$saved   = RealObjectEntity::fromSerialised(['@self' => ['id' => 'case-1']]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->method('saveObject')->willReturnCallback(
@@ -291,8 +337,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function testTheOwnerGoesToTheSaveAndAHandOverRunsAsTheSystem(): void {
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'besluit-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'besluit-1']]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->expects($this->once())->method('saveObject')->with(
@@ -325,7 +370,7 @@ class ExampleSetStoreTest extends TestCase {
 	/**
 	 * A draft declaration is written in status draft for its scoped owner and is not part of the validated data.
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function testADraftIsWrittenInStatusDraftForItsScopedOwner(): void {
 		$objects = $this->createMock(ObjectService::class);
@@ -333,8 +378,7 @@ class ExampleSetStoreTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'draft-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'draft-1']]);
 		$sent = [];
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			static function (array|ObjectEntity $object, ObjectSaveOptions $options) use (&$sent, $saved): ObjectEntity {
@@ -366,7 +410,7 @@ class ExampleSetStoreTest extends TestCase {
 	/**
 	 * A faulty draft declaration, or a draft that also names a cast owner, is refused and nothing is written.
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function testAFaultyDraftDeclarationIsRefusedAndNothingIsWritten(): void {
 		$objects = $this->createMock(ObjectService::class);

@@ -88,6 +88,26 @@ interface EndpointLogMapperInterface {
 	public function findPage(array $endpointIds, ListQuery $query): array;
 
 	/**
+	 * The number of rows findAll() lists unbounded, counted in the database.
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countAll(): int;
+
+	/**
+	 * The number of logs of any of the given endpoints, counted in the database.
+	 *
+	 * @param int[] $endpointIds Endpoint IDs; an empty list matches nothing
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countByEndpoints(array $endpointIds): int;
+
+	/**
 	 * Get statistics for endpoint logs
 	 *
 	 * @param int|null $endpointId Optional endpoint ID to filter statistics

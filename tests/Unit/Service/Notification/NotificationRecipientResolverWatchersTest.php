@@ -17,11 +17,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Interaction\WatcherService;
-use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -53,9 +52,9 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 	/**
 	 * The watcher primitive, mocked.
 	 *
-	 * @var WatcherService
+	 * @var ObjectWatchersInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WatcherService $watchers;
+	private ObjectWatchersInterface $watchers;
 
 	/**
 	 * The RBAC evaluator, mocked.
@@ -70,11 +69,11 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->object = $this->createMock(originalClassName: ObjectEntity::class);
-		$this->object->method('getUuid')->willReturn('uuid-case-1');
+		$this->object = new ObjectEntity();
+		$this->object->setUuid('uuid-case-1');
 
-		$this->watchers = $this->createMock(originalClassName: WatcherService::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandlerInterface::class);
+		$this->watchers = $this->createMock(ObjectWatchersInterface::class);
+		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
 	}//end setUp()
 
 	/**
@@ -83,10 +82,10 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 	 * @return NotificationRecipientResolver
 	 */
 	private function makeResolver(): NotificationRecipientResolver {
-		$container = $this->createMock(originalClassName: IServerContainer::class);
+		$container = $this->createMock(IServerContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
-				if ($id === WatcherServiceInterface::class) {
+				if ($id === ObjectWatchersInterface::class) {
 					return $this->watchers;
 				}
 
@@ -98,13 +97,13 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 			}
 		);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('userExists')->willReturn(true);
 
 		return new NotificationRecipientResolver(
 			$userManager,
-			$this->createMock(originalClassName: IGroupManager::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(IGroupManager::class),
+			$this->createMock(LoggerInterface::class),
 			$container
 		);
 	}//end makeResolver()
@@ -120,7 +119,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertEqualsCanonicalizing(expected: ['teamlead', 'clerk'], actual: $uids);
+		$this->assertEqualsCanonicalizing(['teamlead', 'clerk'], $uids);
 	}//end testWatchersAreResolvedToUids()
 
 	/**
@@ -140,7 +139,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 			new RecipientSource([], $this->object, [], [])
 		);
 
-		$this->assertSame(expected: ['teamlead'], actual: $uids);
+		$this->assertSame(['teamlead'], $uids);
 	}//end testAWatcherWhoIsAlsoTheAssigneeIsToldOnce()
 
 	/**
@@ -158,7 +157,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertSame(expected: ['teamlead'], actual: $uids);
+		$this->assertSame(['teamlead'], $uids);
 	}//end testAWatcherWhoLostReadIsSkippedAndDropped()
 
 	/**
@@ -175,7 +174,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertEqualsCanonicalizing(expected: ['teamlead', 'clerk'], actual: $uids);
+		$this->assertEqualsCanonicalizing(['teamlead', 'clerk'], $uids);
 	}//end testAnOpenReadRuleDropsNobody()
 
 	/**
@@ -188,7 +187,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertSame(expected: [], actual: $uids);
+		$this->assertSame([], $uids);
 	}//end testAnUnwatchedObjectAddressesNobody()
 
 	/**
@@ -202,7 +201,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], null, [], []));
 
-		$this->assertSame(expected: [], actual: $uids);
+		$this->assertSame([], $uids);
 	}//end testNoObjectMeansNoRecipients()
 
 	/**
@@ -215,6 +214,6 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertSame(expected: [], actual: $uids);
+		$this->assertSame([], $uids);
 	}//end testAFailingLookupFailsClosed()
 }//end class
