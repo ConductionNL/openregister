@@ -1,0 +1,4 @@
+# live-thematiq-1, 7 Dec 2026 02:37-04:05Z. Sandbox: NC 34.0.6 + PostgreSQL 16 (system), php -S :8095 (pcov off, opcache), php8.3-imagick with the SVG coder, OpenRegister main c3ff86a6, thematiq development d9c33fd1 (#3092 kvk checklist tokens since the green pass on ab9c12a9). Full suite, workers 1, retries 1, --global-timeout=0.
+# Result: 662 passed, 0 failed, 0 flaky, 16 skipped (54.4 min), performance budget included. Newman: 85 requests, 181/181 assertions.
+# thematiq development has no e2e red on d9c33fd1. Open thematiq tasks (28 changes, 1-2 tasks each) all carry #3091 blocker lines: restricted sets / demo hosts.
+# Env notes: /opt/nextcloud-34 absent (setup script did not run); Imagick SVG needs libmagickcore-6.q16-7-extra; Playwright 1.65 needs `npx playwright install chromium` (headless shell 1255); Newman needs --working-dir tests/integration and noAuthBase on 127.0.0.1:<port> (trusted domain).
