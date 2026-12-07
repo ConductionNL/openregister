@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
@@ -89,6 +91,7 @@ use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
+use OCA\OpenRegister\Service\Flow\FlowDefinitions;
 use OCA\OpenRegister\Service\Flow\FlowDryRunService;
 use OCA\OpenRegister\Service\Flow\FlowDryRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
@@ -110,6 +113,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
@@ -502,5 +506,7 @@ final class ProcessesServiceBindings {
 		AutoTransitionPassInterface::class               => AutoTransitionPass::class,
 		FlowRunContextInterface::class                   => FlowRunContext::class,
 		\OCA\OpenRegister\Kernel\Contracts\FileExtractionQueueInterface::class => \OCA\OpenRegister\BackgroundJob\FileExtractionQueue::class,
+		FlowDefinitionsInterface::class                  => FlowDefinitions::class,
+		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
 	];
 }//end class

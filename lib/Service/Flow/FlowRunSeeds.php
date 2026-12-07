@@ -1,0 +1,185 @@
+<?php
+/**
+ * FlowRunSeeds: the flow engine's seed port for runs.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Flow
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Flow;
+
+use DateTime;
+use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use Symfony\Component\Uid\Uuid;
+use Throwable;
+
+/**
+ * Writes seeded runs, parks a run on a step, and fills the slot a parked run holds for its task.
+ *
+ * Keeps the run's resume state (FlowResumeState::CONTEXT_KEY) and the task slot
+ * (FlowTaskBridge::SLOT_*) inside Processes.
+ *
+ * @spec openspec/specs/example-sets/spec.md
+ */
+class FlowRunSeeds implements FlowRunSeedInterface {
+
+	/**
+	 * How long a filled slot waits before the scheduler looks at the run again.
+	 */
+	private const HEARTBEAT_MINUTES = 15;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param FlowRunMapperInterface $runs  Stores and reads the runs.
+	 * @param FlowMapperInterface    $flows Reads the flow a run belongs to.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly FlowRunMapperInterface $runs,
+		private readonly FlowMapperInterface $flows,
+	) {
+	}//end __construct()
+
+	/**
+	 * Store a finished or parked run.
+	 *
+	 * @param array<string, mixed> $run The run fields.
+	 *
+	 * @return string The run uuid.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function seed(array $run): string {
+		$flow   = $this->flows->findByUuid((string) ($run['flow'] ?? ''));
+		$entity = new FlowRun();
+		$entity->setUuid(Uuid::v4()->toRfc4122());
+		$entity->setFlowId((string) $flow->getUuid());
+		$entity->setFlowVersion(self::version(value: ($run['flowVersion'] ?? null)));
+		$entity->setStatus((string) ($run['status'] ?? ''));
+		$entity->setSubjectUuid((string) ($run['subject'] ?? ''));
+		$entity->setSubjectRegister(($run['subjectRegister'] ?? null));
+		$entity->setSubjectSchema(($run['subjectSchema'] ?? null));
+		$entity->setTrigger((string) ($run['trigger'] ?? $flow->getTrigger() ?? 'manual'));
+		$entity->setTriggeredBy(($run['triggeredBy'] ?? null));
+		$entity->setError(($run['error'] ?? null));
+		$entity->setOrganisation($flow->getOrganisation());
+		$created = new DateTime((string) ($run['created'] ?? 'now'));
+		$entity->setCreated($created);
+		$entity->setUpdated(new DateTime((string) ($run['updated'] ?? $created->format('c'))));
+		if ($entity->getStatus() === FlowRun::STATUS_SUSPENDED) {
+			$this->park(run: $entity, node: (string) ($run['node'] ?? ''));
+		}
+
+		$this->runs->insert($entity);
+
+		return (string) $entity->getUuid();
+	}//end seed()
+
+	/**
+	 * Whether the run exists and waits on a step.
+	 *
+	 * @param string $runUuid The run uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function isParked(string $runUuid): bool {
+		try {
+			return $this->runs->findByUuid(uuid: $runUuid)->getStatus() === FlowRun::STATUS_SUSPENDED;
+		} catch (Throwable) {
+			return false;
+		}
+	}//end isParked()
+
+	/**
+	 * Put a task in the slot of the run that waits on it; nothing when no run is named.
+	 *
+	 * @param array{run: string, node: string, task: string} $slot The run uuid, the step it waits on and the task uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function holdTask(array $slot): void {
+		if (trim($slot['run']) === '') {
+			return;
+		}
+
+		$run     = $this->runs->findByUuid(uuid: $slot['run']);
+		$context = (array) $run->getContext();
+		$slots   = (array) ($context[FlowResumeState::CONTEXT_KEY] ?? []);
+
+		$slots[$slot['node']] = [
+			FlowTaskBridge::SLOT_TASK_UUID => $slot['task'],
+			FlowTaskBridge::SLOT_ASKED_AT  => (new DateTime())->format('c'),
+		] + (array) ($slots[$slot['node']] ?? []);
+		$context[FlowResumeState::CONTEXT_KEY] = $slots;
+
+		$run->setContext($context);
+		$run->setResumeAt((new DateTime())->modify('+'.self::HEARTBEAT_MINUTES.' minutes'));
+		$run->setUpdated(new DateTime());
+		$this->runs->update($run);
+	}//end holdTask()
+
+	/**
+	 * Park a run on a step, as the engine leaves one that waits on a user task.
+	 *
+	 * @param FlowRun $run  The run.
+	 * @param string  $node The step it waits on.
+	 *
+	 * @return void
+	 */
+	private function park(FlowRun $run, string $node): void {
+		$item  = ['json' => [], 'binary' => [], 'pairedItem' => ['item' => 0]];
+		$actor = $run->getTriggeredBy();
+
+		$run->setMarking([$node => 1]);
+		$run->setPlaceItems([$node => [$item]]);
+		$run->setItems([$item]);
+		$run->setRunAs($actor);
+		$run->setResumeAt(null);
+		$run->setContext(
+			[
+				'runUuid'                    => $run->getUuid(),
+				'flowId'                     => $run->getFlowId(),
+				'triggeredBy'                => $actor,
+				'runAs'                      => $actor,
+				FlowResumeState::CONTEXT_KEY => [$node => []],
+			]
+		);
+	}//end park()
+
+	/**
+	 * A flow version as an int, or null.
+	 *
+	 * @param mixed $value The declared version.
+	 *
+	 * @return int|null
+	 */
+	private static function version(mixed $value): ?int {
+		if ($value === null) {
+			return null;
+		}
+
+		return (int) $value;
+	}//end version()
+}//end class
