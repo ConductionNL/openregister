@@ -2912,6 +2912,7 @@ components:
       - ".*/lib/Files/Service/ExtractionSource[.]php"
       - ".*/lib/Files/Service/FileExtractionOptions[.]php"
       - ".*/lib/Files/Service/FileReferenceSearch[.]php"
+      - ".*/lib/Files/Service/FileSettingRules[.]php"
       - ".*/lib/Files/Service/FileSidebarEntityStore[.]php"
       - ".*/lib/Files/Service/FileSidebarSchemaLookup[.]php"
       - ".*/lib/Files/Service/FileSidebarService[.]php"

@@ -5502,3 +5502,5 @@ BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
 Service/Search/TextSearchSql.php,,Service,,,,,Core
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Files/Service/File/ManagedFiles.php,,Files,,,,,Files
+Files/Service/FileSettingRules.php,,Files,,,,,Files
