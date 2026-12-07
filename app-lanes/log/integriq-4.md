@@ -129,3 +129,5 @@ DONE
 - 2026-12-07T00:04:16Z OVERFLOW run start (session-20261207T000416-fdbbb8fa)
 - 2026-12-07T00:15:04Z PR OVERFLOW nextcloud-vue#3154 (archive default-look-nav-blur, all tasks ticked; docs only; MERGE PLEASE queued per nc-vue merge queue)
 - 2026-12-07T00:17:09Z START OVERFLOW planninq/count-nouns-word-forms (PortfolioTimeline 'Left out because you cannot read them: {count} projects' reads '1 projects') branch app-lane/integriq-4/count-nouns-word-forms-planninq (lease overflow-planninq-count-nouns-word-forms)
+- 2026-12-07T00:19:45Z PR OVERFLOW planninq#1481 (count-nouns pass 4, PortfolioTimeline hidden-projects label; local l10n gates green; merge refused, MERGE PLEASE queued). planninq#1480 closed (own PR, opened against the stale #1473 branch name).
+- 2026-12-07T00:19:45Z START OVERFLOW buildiq/count-nouns-activity-summary (ApplicationDetailDashboard '{count} buckets, {sum} total events' reads '1 buckets, 1 total events') branch app-lane/integriq-4/count-nouns-activity-summary-buildiq (lease overflow-buildiq-count-nouns-activity-summary)
