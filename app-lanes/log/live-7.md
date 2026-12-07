@@ -59,3 +59,4 @@
 - 2026-12-06T23:20:32Z START live-7 run 8 (session-20261206T232013-fd58ddab): rescan own scope (opencatalogi keepiq hermiq integriq), archive fully ticked, live tasks, then overflow
 - 2026-12-07T00:20:39Z TAKEOVER stale lease app-live-7 from session-20261206T232013-fd58ddab (silent since 23:20Z)
 - 2026-12-07T00:20:39Z START live-7 run 9 (session-20261207T002027-2909dd4d): rescan own scope (opencatalogi keepiq hermiq integriq), archive fully ticked, live tasks, then overflow
+- 2026-12-07T00:21:58Z START OVERFLOW portaliq dependabot #2595 (pinia 2 -> 4, waits a live pass since 20 Nov; no lane holds it) branch app-lane/live-7/pinia-4-portaliq
