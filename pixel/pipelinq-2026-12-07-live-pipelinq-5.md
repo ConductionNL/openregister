@@ -45,3 +45,9 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq devel
 
 ## Noted for live-pipelinq-K
 - pipelinq development vitest was red after #4792 (queue NOTE 09:06Z); green again by 10:00Z (5932/5932).
+
+## Regression after the run
+- pipelinq development 2358e510 (all of the above + nc-vue dev.66), full menu, admin in English, 1 worker, retries 0: request-management, my-work, my-work-quick-actions, client-management, client-retention, contacts, contactmomenten, both client/contact cascades, visual-coverage-spa-pages: 51 passed, 1 skipped; admin-tab-components + admin-tab-in-fragment: 3 passed; admin-settings, marketing (5 files), mail-block-editor, visual-coverage-spa-pages: 61 passed. vitest 5936/5936.
+
+## Still open from this lane
+- openregister#13831 (notification preferences across organisations): MERGE PLEASE queued for the integrator (base main); until it lands the KCC agent's Meldingen pane is empty on example-set stacks.
