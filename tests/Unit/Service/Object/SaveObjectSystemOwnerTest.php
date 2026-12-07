@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -258,4 +260,63 @@ class SaveObjectSystemOwnerTest extends TestCase {
 
 		$this->assertSame('portal:subject-1', $entity->getOwner());
 	}//end testAnExplicitOwnerWinsOverTheSession()
+
+	/**
+	 * Prepare a new object as a sessionless (federation token) create does.
+	 *
+	 * @param array<string, mixed> $selfData The `@self` the payload carries.
+	 * @param ObjectSaveFlags      $flags    The save flags.
+	 *
+	 * @return ObjectEntity The prepared object.
+	 */
+	private function prepareSessionlessCreate(array $selfData, ObjectSaveFlags $flags): ObjectEntity {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->organisationService->method('getSystemUserId')->willReturn('__system__');
+
+		$entity = new ObjectEntity();
+		$entity->setRegister('1');
+		$entity->setSchema('2');
+		$method = new ReflectionMethod(SaveObject::class, 'prepareObjectForCreation');
+		$method->setAccessible(true);
+
+		return $method->invoke(
+			$this->handler,
+			$entity,
+			new Schema(),
+			new ObjectPayload(data: ['title' => 'Federated addition'], selfData: $selfData),
+			$flags
+		);
+	}//end prepareSessionlessCreate()
+
+	/**
+	 * A trusted organisation lands a sessionless create in that organisation.
+	 *
+	 * A federation token request has no user, so the payload's
+	 * `@self.organisation` cannot be verified and is dropped; the default
+	 * organisation is not consulted when trusted server code names one.
+	 *
+	 * @return void
+	 */
+	public function testATrustedOrganisationIsStampedOnASessionlessCreate(): void {
+		$this->organisationService->expects($this->never())->method('getOrganisationForNewEntity');
+		$flags = new ObjectSaveFlags();
+		$flags->organisation = 'org-share';
+
+		$entity = $this->prepareSessionlessCreate(selfData: ['organisation' => 'org-attacker'], flags: $flags);
+
+		$this->assertSame('org-share', $entity->getOrganisation());
+	}//end testATrustedOrganisationIsStampedOnASessionlessCreate()
+
+	/**
+	 * Without a trusted organisation a sessionless create still gets the default one.
+	 *
+	 * @return void
+	 */
+	public function testASessionlessCreateWithoutATrustedOrganisationGetsTheDefault(): void {
+		$this->organisationService->method('getOrganisationForNewEntity')->willReturn('org-default');
+
+		$entity = $this->prepareSessionlessCreate(selfData: ['organisation' => 'org-share'], flags: new ObjectSaveFlags());
+
+		$this->assertSame('org-default', $entity->getOrganisation());
+	}//end testASessionlessCreateWithoutATrustedOrganisationGetsTheDefault()
 }//end class
