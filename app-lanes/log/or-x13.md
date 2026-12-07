@@ -101,3 +101,4 @@
 - 2026-12-07T04:54:22Z openregister#13723: main merged in after #13717 landed (conflict only in this lane's tasks.md line, kept the extended side); 13 changed test files green. MERGE PLEASE stands. [skip ci]
 - 2026-12-07T05:16:30Z run start (or-x13 run 10, or-x13-run10-20261207T051613). No DONE line, no open START; #13723 open (main merged in, 196/196 green, own merge refused -> MERGE PLEASE). Leases app-or-x13 + overflow-openregister-unit-test-coverage-search-kernel-or-x13 (mcp held by or-x11). PHASE 1 BUILD
 - 2026-12-07T05:16:30Z START OVERFLOW openregister/unit-test-coverage (statement gaps lib/Search remainder + lib/Kernel) branch app-lane/or-x13/utc-run10 [skip ci]
+- 2026-12-07T05:23:41Z MERGED openregister#13723 (coordinator). Both or-x13 run 9 PRs merged (#13717 #13723). or-x13 has no open PRs, no leases. [skip ci]
