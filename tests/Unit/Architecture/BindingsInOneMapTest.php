@@ -139,4 +139,22 @@ final class BindingsInOneMapTest extends TestCase {
 			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
 		}
 	}//end testTheLinkServicesAreBoundByIntegrations()
+
+	/**
+	 * The credential services are bound by Integrations, the area whose work they do.
+	 *
+	 * @return void
+	 */
+	public function testTheCredentialServicesAreBoundByIntegrations(): void {
+		$moved = [
+			\OCA\OpenRegister\Service\Credential\DoriathCredentialKeys::class              => \OCA\OpenRegister\Service\Credential\DoriathCredentialStore::class,
+			\OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface::class     => \OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class,
+			\OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface::class => \OCA\OpenRegister\Service\Credential\CredentialAppTokenService::class,
+			\OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface::class         => \OCA\OpenRegister\Service\Credential\ProviderCatalogue::class,
+		];
+		foreach ($moved as $contract => $service) {
+			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+		}
+	}//end testTheCredentialServicesAreBoundByIntegrations()
 }//end class
