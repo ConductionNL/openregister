@@ -235,6 +235,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       (the five sanitisation/redaction report value objects carry a reasoned class suppression: their promoted properties are the
       stored audit result's JSON keys, passed by name). Left outside the baseline: the class-size and coupling rules, StaticAccess,
       and TooManyFields on SaveObject (21) and ObjectService (33).
+      Then (or-x14, 7 Dec run 7): ObjectService keeps `ObjectCallerServices` whole instead of unpacking it into four fields
+      (user session, user and group managers, token grant source; the user manager was never read): TooManyFields 33 -> 30
+      and the `ObjectService::$userManager` phpstan baseline entry is gone. Eight tests that set those fields by reflection
+      now set the bundle. ObjectService (30) and SaveObject (21) stay over the limit of 15: each further bundle moves the
+      reflection-based setup of dozens of tests.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

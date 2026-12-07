@@ -10,7 +10,7 @@ import {
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'viewSource'"
-		:name="`View Source: ${sourceStore.sourceItem?.title || 'Unknown'}`"
+		:name="t('openregister', 'View source: {title}', { title: sourceStore.sourceItem?.title || t('openregister', 'Unknown') })"
 		size="large"
 		noClose>
 		<div class="formContainer viewSourceDialog">

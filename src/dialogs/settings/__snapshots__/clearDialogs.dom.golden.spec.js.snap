@@ -25,7 +25,7 @@ exports[`clear dialog audit renders with clearing false 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Clear All</slot-default>
+          <slot-default> t:Clear all</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -60,7 +60,7 @@ exports[`clear dialog audit renders with clearing true 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Clearing...</slot-default>
+          <slot-default> t:Clearing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>
@@ -96,7 +96,7 @@ exports[`clear dialog blob renders with clearing false 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Clear All</slot-default>
+          <slot-default> t:Clear all</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -132,7 +132,7 @@ exports[`clear dialog blob renders with clearing true 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Clearing...</slot-default>
+          <slot-default> t:Clearing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>
@@ -167,7 +167,7 @@ exports[`clear dialog search renders with clearing false 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Clear All</slot-default>
+          <slot-default> t:Clear all</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -202,7 +202,7 @@ exports[`clear dialog search renders with clearing true 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Clearing...</slot-default>
+          <slot-default> t:Clearing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>

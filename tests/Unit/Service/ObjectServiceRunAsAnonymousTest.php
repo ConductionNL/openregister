@@ -26,6 +26,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 
 /**
  * runAsAnonymous() clears the session subject AND opens the anonymous scope for
@@ -55,9 +58,9 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($this->service, $session);
+		$property->setValue($this->service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 	}//end setUp()
 
 
@@ -161,7 +164,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 			}
 		);
 
-		foreach (['userSession' => $session, 'tokenGrantSource' => $source] as $name => $value) {
+		foreach (['caller' => new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class), tokenGrantSource: $source)] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setAccessible(true);
 			$property->setValue($service, $value);
@@ -318,9 +321,9 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($service, $session);
+		$property->setValue($service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 
 		$seen = 'unset';
 		$service->runAsAnonymous(

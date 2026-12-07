@@ -5,8 +5,8 @@
 		size="small"
 		:error="error"
 		:loading="loading"
-		closeLabel="Cancel"
-		confirmLabel="Delete"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		showConfirm
 		@cancel="closeModal"
 		@confirm="deleteConfiguration">
