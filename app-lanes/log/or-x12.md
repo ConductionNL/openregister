@@ -89,3 +89,4 @@
 - 2026-12-07T00:25:08Z MERGED openregister#13583 (coordinator). main merged up the chain #13585 -> #13586 -> #13587 -> #13589 -> #13591 without conflicts; top of chain: parity + test:l10n OK. Still MERGE PLEASE in that order, #13590 independent. [skip ci]
 - 2026-12-07T00:27:00Z MERGED openregister#13585 #13586 #13587 #13590 (coordinator). main merged into #13589 and #13591 (all 37 bundles conflicted with another lane's keys; resolved with bin/l10n-merge.js, both sides' values kept); parity, test:l10n, selfcheck all 36, full jest green. MERGE PLEASE #13589 then #13591 stands. [skip ci]
 - 2026-12-07T00:48:44Z RUN START or-x12 run 10. Open: openregister#13589 #13591 (MERGE PLEASE chain). Checking mergeability, then survey.
+- 2026-12-07T00:49:11Z MERGED openregister#13589 (coordinator). Open: #13591 (MERGE PLEASE). [skip ci]
