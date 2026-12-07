@@ -175,16 +175,25 @@ class SchemaManageGate implements SchemaManageGateInterface {
 	/**
 	 * The first schema a mixed-schema batch's rows name that the caller may not manage, or that cannot be resolved.
 	 *
-	 * A row that names no schema is left to the save, which records it as invalid.
+	 * A row that names no schema in `@self.schema` is refused as well, under
+	 * {@see SchemaManageGateInterface::NO_SCHEMA}, before any schema is looked
+	 * up: the save also accepts a flat row whose top-level `schema` names one
+	 * (SaveObjects reads `@self.schema ?? schema`), so a row the gate cannot
+	 * attribute to a schema must not slip past the manage check (fail closed).
 	 *
 	 * @param array<mixed> $objects The rows.
 	 *
-	 * @return string|null The first schema refused, or null when every named schema passes.
+	 * @return string|null The first schema refused, NO_SCHEMA, or null when every row names a schema that passes.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
 	 */
 	public function firstUnmanageableRowSchema(array $objects): ?string {
-		foreach (self::rowSchemaNames(objects: $objects) as $named) {
+		$names = self::rowSchemaNames(objects: $objects);
+		if ($names === null) {
+			return self::NO_SCHEMA;
+		}
+
+		foreach ($names as $named) {
 			if ($this->mayManageNamed(schemaId: $named) === false) {
 				return $named;
 			}
@@ -197,18 +206,18 @@ class SchemaManageGate implements SchemaManageGateInterface {
 	 * The distinct schemas the rows name, in first-named order.
 	 *
 	 * A row that names no schema (or names one that is not a non-empty scalar)
-	 * is left to the save, which records it as invalid.
+	 * makes the whole answer null: the batch cannot be attributed row by row.
 	 *
 	 * @param array<mixed> $objects The rows.
 	 *
-	 * @return list<string> The schema ids.
+	 * @return list<string>|null The schema ids, or null when a row names none.
 	 */
-	private static function rowSchemaNames(array $objects): array {
+	private static function rowSchemaNames(array $objects): ?array {
 		$names = [];
 		foreach ($objects as $object) {
 			$named = self::rowSchemaOf(object: $object);
 			if (is_scalar($named) === false || (string)$named === '') {
-				continue;
+				return null;
 			}
 
 			$names[(string)$named] = (string)$named;
