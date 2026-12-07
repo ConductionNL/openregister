@@ -24,8 +24,10 @@ From or-flow-engine 4.4 (Ruben, 7 Dec 2026: BUILD the DMN/CMMN interchange).
 
 ## 3. CMMN export
 
-- [ ] 3.1 A case type's plan (stages, tasks, milestones) to CMMN 1.1 XML, `GET /api/case-types/{id}/cmmn`
-- [ ] 3.2 Unit tests: the output validates against the OMG CMMN 1.1 XSD
+- [x] 3.1 A case type's plan (stages, tasks, milestones) to CMMN 1.1 XML, `GET /api/case-types/{id}/cmmn`
+  > 7 Dec 2026 (integriq-p1): `GET /api/cases/{objectUuid}/cmmn` (`CaseCmmnController`, `lib/Service/Case/Interchange/CmmnExport.php`). OpenRegister has no case-type entity; a plan is anchored to an object, so the route is keyed by it and reads the plan as `GET /api/cases/{objectUuid}` does. Spec amended to that (REQ-DMNX-003) and the flow-cases requirement that forbade any CMMN serialisation MODIFIED to allow this one export, per Ruben's BUILD decision; `CaseControllerTest::testCmmnIsExportOnly` replaces `testNoCmmnEndpointExists`. DECISION (lane) in COORDINATOR-QUEUE.
+- [x] 3.2 Unit tests: the output validates against the OMG CMMN 1.1 XSD
+  > `CmmnExportTest` (6): a stage with two tasks and a milestone plus a discretionary and a repeatable item, and an empty plan, validate against the OMG CMMN 1.1 set vendored in `tests/Unit/Service/Case/Interchange/schema/` (camunda-cmmn-model 7.22.0, sums pinned); structure, planning table, rules, every definitionRef resolves, criteria in extensionElements. `CaseCmmnControllerTest` (4).
 
 ## 4. Prove it
 

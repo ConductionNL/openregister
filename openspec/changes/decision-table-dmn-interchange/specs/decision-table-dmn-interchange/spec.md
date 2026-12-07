@@ -35,11 +35,20 @@ SHALL NOT fetch over the network or resolve external entities.
 
 ### Requirement: A case type's plan exports to CMMN 1.1 XML (REQ-DMNX-003)
 
-`GET /api/case-types/{id}/cmmn` SHALL return the case type's plan (stages,
-tasks, milestones) as CMMN 1.1 XML validating against the OMG CMMN 1.1 XSD.
-CMMN is interchange only; CMMN import is out of scope.
+`GET /api/cases/{objectUuid}/cmmn` SHALL return the case plan on an object
+(the plan an app's case type created there: its stages, human and process
+tasks and milestones) as CMMN 1.1 XML validating against the OMG CMMN 1.1 XSD.
+OpenRegister has no case-type entity of its own; a plan is anchored to an
+object, so the export is keyed by that object, read exactly as
+`GET /api/cases/{objectUuid}` reads it (404 out of reach, 403 not readable).
+A discretionary item SHALL be a `discretionaryItem` in its stage's planning
+table, a required item SHALL carry a `requiredRule`, a repeatable one a
+`repetitionRule`. Entry and exit criteria, which are in the system's own
+vocabulary, SHALL ride in `extensionElements`, never dropped. CMMN is
+interchange only; CMMN import is out of scope.
 
 #### Scenario: A plan with one stage exports
-- **GIVEN** a case type with one stage holding two tasks and a milestone
-- **WHEN** its CMMN export is requested
+- **GIVEN** an object whose case plan has one stage holding two tasks and a milestone
+- **WHEN** its CMMN export is requested by a user who may read the plan
 - **THEN** the document MUST hold one `casePlanModel` with one `stage`, two task plan items and one milestone
+- **AND** it MUST validate against the CMMN 1.1 XSD
