@@ -18,3 +18,4 @@
 - 2026-12-07T09:18Z design-system #1416 merged as ff4e37901fc44caa7137eb5ffe1972263f3a43ce (SCRIPT.md staging section). Step 4 merged; waiting only on Image run 47788523140. Lease released.
 - RUNNING 2026-12-07T09:52Z
 - 2026-12-07T09:53Z Image run 47788523140 red: base/snapshot.sh deleted from oc_openregister_tenant_keys, absent in Northwind. Fixed: workspace-demo #214 merged as 202664a683ee61c7ff8148821c66114fcd991739 (to_regclass guard, neutral for other demos). MEASURING northwind run 47794571771. Starting step 5 movies/op-connect.
+- 2026-12-07T09:55Z progress: step 5 writing movies/op-connect (record.js gets optional movie.json size: stage boards are fixed 1440x900, so the film records at 1440x900 and cut.js frames it; no seam between login and stage).
