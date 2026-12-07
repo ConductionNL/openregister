@@ -7474,3 +7474,4 @@ live-pipelinq-1 idle
 2026-12-07T02:13:29Z perf-K1 merged opencatalogi#3608: Search 523 -> 458 ms, requests 10 -> 9, JS unchanged [skip ci]
 2026-12-07T02:13:29Z perf-K1 merged opencatalogi#3612: Dashboard 685 -> 596 ms, every page -1 request, JS unchanged [skip ci]
 2026-12-07T02:13:29Z perf-K1 merged openregister#13558: OR pages within noise, OR js -1.38 MB [skip ci]
+2026-12-07T02:16:14Z b-integriq helped dossiq: check:types-e2e red fixed -> dossiq#8699 (MERGE PLEASE queued). dossiq check:debt-ratchet still red (22 new suppressions/skips), left for a lane with composer. Run end. [skip ci]
