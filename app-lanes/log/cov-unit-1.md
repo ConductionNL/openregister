@@ -180,3 +180,5 @@
 - 2026-12-07T14:57:00Z START phpunit-stackiq-view-draft-edges branch app-lane/cov-unit-1/phpunit-stackiq-view-draft-edges
 - 2026-12-07T14:57:44Z MERGED stackiq#2549 phpunit-stackiq-view-draft-edges: ArchitectureViewDraftService 100%, .coverage-baseline 98.49
 - 2026-12-07T14:58:03Z START phpunit-stackiq-federation-edges branch app-lane/cov-unit-1/phpunit-stackiq-federation-edges
+- 2026-12-07T15:00:07Z MERGED stackiq#2550 phpunit-stackiq-federation-edges: pull without OpenCatalogi, peer without host
+- 2026-12-07T15:00:07Z MERGED stackiq#2551 phpunit-stackiq-federation-withdrawn-stale: withdrawn mirror stays stale, .coverage-baseline 98.51
