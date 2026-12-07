@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use stdClass;
+
 /**
  * `x-openregister-property-source` binds ONE PROPERTY's values to a provider.
  *
@@ -196,6 +198,12 @@ final class PropertySourceDeclaration {
 	 */
 	private static function validConfig(array $raw, string $path): array {
 		$config = ($raw['config'] ?? []);
+		// A schema read back from Schema::jsonSerialize() carries an empty
+		// config as `{}` (PropertySourceConfigShape), which is still an object.
+		if ($config instanceof stdClass) {
+			$config = (array)$config;
+		}
+
 		if (is_array($config) === false) {
 			throw self::refusal(format: self::MSG_BAD_CONFIG, values: [$path]);
 		}

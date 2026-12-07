@@ -18,11 +18,11 @@ Each modal in this capability presents an admin form or run-results view, hits a
 
 ### Requirement: Settings modals SHALL load configuration from the settings API on open and persist edits via the matching settings endpoint
 
-Settings modals (`LLMConfigModal.vue`, `CollectionManagementModal.vue`, `ConfigSetManagementModal.vue`, `ConnectionConfigModal.vue`, `ObjectManagementModal.vue`, `ObjectVectorizationModal.vue`, `FacetConfigModal.vue`, `FileManagementModal.vue`, `CreateConfigSetDialog.vue`, `DeleteConfigSetDialog.vue`, `DeleteCollectionModal.vue`, `RebaseConfirmationModal.vue`) MUST:
+Settings modals (`LLMConfigModal.vue`, `ObjectManagementModal.vue`, `ObjectVectorizationModal.vue`, `FileManagementModal.vue`, `FileVectorizationModal.vue`, `RebaseConfirmationModal.vue`) MUST:
 1. On open, invoke a `loadConfiguration()` (or domain-specific `loadCollections()` / `loadConfigSets()` / `loadAvailableFields()`) method that GETs the current platform configuration from `/apps/openregister/api/settings/{area}`.
 2. Maintain edits in modal-local state until the user confirms.
 3. On confirm, persist via PUT/POST to the same `/api/settings/{area}` endpoint and update local state only after the server returns success.
-4. Show a loading indicator during both load and save, and surface server-side errors in an error region with a Retry button rather than closing the modal silently.
+4. Show a loading indicator during both load and save, and surface server-side errors (an error toast naming the server's reason) while the modal stays open with its Save action available to retry, rather than closing the modal silently.
 
 #### Scenario: LLM modal loads existing settings on open
 - **GIVEN** the administrator opens `LLMConfigModal.vue` with `show=true`
@@ -31,14 +31,14 @@ Settings modals (`LLMConfigModal.vue`, `CollectionManagementModal.vue`, `ConfigS
 - **AND** populate `llmEnabled`, `selectedEmbeddingProvider`, `selectedChatProvider`, `openaiConfig`, and `ollamaConfig` from the response
 
 #### Scenario: Settings save preserves modal on backend failure
-- **GIVEN** the administrator clicks Save on `CollectionManagementModal.vue` and the settings endpoint returns 500
+- **GIVEN** the administrator edits a field and clicks Save on `LLMConfigModal.vue` and the settings endpoint returns 500
 - **WHEN** the save promise rejects
-- **THEN** the modal MUST remain open, render the error message, and offer a Retry action
-- **AND** the modal MUST NOT optimistically apply the failed change to local state
+- **THEN** the modal MUST remain open with the edit still in its form, render the server's error message, and keep Save enabled so a second Save retries with the same settings
+- **AND** nothing MUST report the change as saved until a save succeeds, after which the modal closes
 
 ### Requirement: Operational-task modals SHALL run long-lived jobs against operations endpoints and stream per-step results back to the dialog
 
-Operational-task modals (`ClearCacheModal.vue`, `ClearIndexModal.vue`, `SolrWarmupModal.vue`, `SolrSetupResultsModal.vue`, `SolrTestResultsModal.vue`, `InspectIndexModal.vue`, `MassValidateModal.vue`, `ValidateSchema.vue`) MUST:
+Operational-task modals (`ClearCacheDialog.vue` (the admin page's cache section; `ClearCacheModal.vue` is its standalone counterpart), `MassValidateModal.vue`, `ValidateSchema.vue`) MUST:
 1. Disable the close button while the job is running (`:can-close="!warmingUp"`).
 2. Invoke a job-start method (`confirmClear()`, `startWarmup()`, `startMassValidate()`, etc.) that POSTs to the matching operations endpoint and tracks the resulting run state in `loading` / `running` / `completed` flags.
 3. On completion, display per-step status (`getStepStatus()` for setup, `formatComponentName()` for tests) with explicit success / error visual indicators.
@@ -58,10 +58,11 @@ Operational-task modals (`ClearCacheModal.vue`, `ClearIndexModal.vue`, `SolrWarm
 - **AND** the failure step MUST display its error detail rather than a generic message
 
 #### Scenario: Clear cache returns to idle on success
-- **GIVEN** the administrator confirms `ClearCacheModal.vue`
-- **WHEN** `confirmClear()` resolves successfully
-- **THEN** the modal MUST display a success message, re-enable the close button, and emit the close event
-- **AND** subsequent reopen of the modal MUST start in idle state (no stale results)
+- **GIVEN** the administrator picks a cache type and confirms `ClearCacheDialog.vue`
+- **WHEN** the clear request (DELETE `/api/settings/cache` with that type) resolves successfully
+- **THEN** a success message MUST be shown and the dialog MUST close
+- **AND** subsequent reopen of the dialog MUST start in idle state (confirm button enabled, no in-progress label)
+- **AND** a clear the server refuses (`success: false`) MUST show the server's reason as an error and MUST NOT report success
 
 ## Cross-References
 - **faceting-configuration** — `FacetConfigModal.vue` writes facet definitions consumed by the faceting capability

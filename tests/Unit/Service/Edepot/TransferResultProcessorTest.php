@@ -155,7 +155,7 @@ class TransferResultProcessorTest extends TestCase {
 		$this->assertSame(TransferListService::STATUS_FAILED, $list['status']);
 		$this->assertSame(['a' => ['accepted' => false, 'reference' => null, 'error' => 'down']], $list['transferResult']['objectResults']);
 		$this->assertSame([], $this->proofs);
-		$this->assertSame('down', TransferResultProcessor::firstError(results: $results));
-		$this->assertNull(TransferResultProcessor::firstError(results: [new TransportResult()]));
+		$this->assertSame('down', $this->processor()->firstError(results: $results));
+		$this->assertNull($this->processor()->firstError(results: [new TransportResult()]));
 	}
 }//end class

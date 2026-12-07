@@ -366,6 +366,43 @@ class SchemaAttributionTest extends TestCase {
 	}//end testGlobalKeepDoesNotOverrideASettledAttribution()
 
 	/**
+	 * A bare `--keep` settles a schema the configuration could not attribute, but
+	 * only when it names a register that references the schema.
+	 *
+	 * @return void
+	 */
+	public function testGlobalKeepSettlesAnUnattributedSchemaItReferences(): void {
+		foreach ([SchemaAttribution::STATUS_NO_MATCH, SchemaAttribution::STATUS_MULTI_MATCH] as $status) {
+			$owner = $this->attribution->resolveOwner(
+				verdict: ['status' => $status, 'owner' => null, 'matches' => []],
+				candidates: new OwnerCandidates(schemaId: 161, registerIds: [16, 19], keep: ['perSchema' => [74 => 16], 'global' => 19])
+			);
+
+			$this->assertSame(expected: ['owner' => 19, 'source' => 'keep-global'], actual: $owner, message: $status);
+		}
+
+		$unrelated = $this->attribution->resolveOwner(
+			verdict: ['status' => SchemaAttribution::STATUS_NO_MATCH, 'owner' => null, 'matches' => []],
+			candidates: new OwnerCandidates(schemaId: 161, registerIds: [16, 19], keep: ['perSchema' => [], 'global' => 4242])
+		);
+		$this->assertSame(expected: ['owner' => null, 'source' => 'unattributed'], actual: $unrelated);
+
+	}//end testGlobalKeepSettlesAnUnattributedSchemaItReferences()
+
+	/**
+	 * Blank `--keep` values are skipped; they neither set nor clear an override.
+	 *
+	 * @return void
+	 */
+	public function testBlankKeepValuesAreSkipped(): void {
+		$keep = $this->attribution->parseKeep(raw: ['', '  ', '19', null, '161:16', "\t"]);
+
+		$this->assertSame(expected: ['perSchema' => [161 => 16], 'global' => 19], actual: $keep);
+		$this->assertSame(expected: ['perSchema' => [], 'global' => null], actual: $this->attribution->parseKeep(raw: ['', ' ']));
+
+	}//end testBlankKeepValuesAreSkipped()
+
+	/**
 	 * A malformed `--keep` is refused rather than silently ignored.
 	 *
 	 * @return void
