@@ -36,6 +36,9 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
  * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
  * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
 class TaskFormReaderTest extends TestCase {
 
@@ -133,6 +136,32 @@ class TaskFormReaderTest extends TestCase {
 			$form->fields
 		);
 	}//end testAnInlineListKeepsOrderAndRequired()
+
+	/**
+	 * A field marked `answer` keeps the mark, so the completion keeps its value on the task.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFieldKeepsItsMark(): void {
+		$form = $this->reader->fromConfig(
+			config: [
+				'formKind' => 'fields',
+				'formSchema' => 'case',
+				'formFields' => [
+					['field' => 'note', 'required' => false, 'answer' => false],
+					['field' => 'returnToStep', 'required' => false, 'answer' => 'true'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['field' => 'note', 'required' => false],
+				['field' => 'returnToStep', 'required' => false, 'answer' => true],
+			],
+			actual: $form->fields
+		);
+	}//end testAnAnswerFieldKeepsItsMark()
 
 	/**
 	 * The name spelling a multi-select editor yields: `name*` is required.
@@ -400,7 +429,7 @@ class TaskFormReaderTest extends TestCase {
 	/**
 	 * Spec scenario: a flow task form uses the same service; the refusal comes from FormDestinationValidator.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function testTheStepSaveRefusalComesFromTheFormDestinationValidator(): void {
 		$validator = $this->createMock(FormDestinationValidator::class);

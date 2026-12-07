@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 
 declare(strict_types=1);
@@ -294,7 +294,7 @@ class TaskServiceSubstitutionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function testAnUntouchedTaskReturns(): void {
 		$this->openTask(assignee: 'chris', onBehalfOf: 'anna');
@@ -317,7 +317,7 @@ class TaskServiceSubstitutionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function testATouchedTaskStays(): void {
 		$this->openTask(assignee: 'chris', onBehalfOf: 'anna');
@@ -335,7 +335,7 @@ class TaskServiceSubstitutionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function testATaskMovedSinceStays(): void {
 		$this->openTask(assignee: 'chris', onBehalfOf: 'anna');

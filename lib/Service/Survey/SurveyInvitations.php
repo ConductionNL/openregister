@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
@@ -47,8 +47,8 @@ use Throwable;
  * to answer on a respondent's behalf. The anchor is handed back once, to the caller
  * who sends it.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Survey records, the object write path and the link
  *                                                service are the three things an invitation is.
@@ -114,7 +114,7 @@ class SurveyInvitations {
 	 *
 	 * @throws InvalidArgumentException When the request cannot be sent at all.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function invite(SurveyInvitationRequest $request): array {
 		$respondent = trim($request->respondent);
@@ -174,7 +174,7 @@ class SurveyInvitations {
 	 *
 	 * @return FatigueLimit The limit.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function fatigueLimit(): FatigueLimit {
 		$period = $this->appConfig->getValueInt('openregister', self::FATIGUE_PERIOD_KEY, self::DEFAULT_FATIGUE_PERIOD_DAYS);
@@ -198,7 +198,7 @@ class SurveyInvitations {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function recentInvitations(ObjectEntity $within, string $respondent, int $periodDays, DateTimeImmutable $now): int {
 		$since = $now->sub(new DateInterval('P'.max(1, $periodDays).'D'))->getTimestamp();

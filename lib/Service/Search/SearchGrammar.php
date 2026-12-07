@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Search;
  * Keeps the parser, compiler, node and predicate classes inside lib/Service:
  * callers outside it get them typed as their interfaces from here.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  *
  * @SuppressWarnings(PHPMD.StaticAccess) Delegates to the pure static SearchTermNode::likeEscape() and HistoryPredicate::parse().
  */
@@ -40,7 +40,7 @@ final class SearchGrammar {
 	 *
 	 * @return SearchTermParserInterface The parser.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function termParser(): SearchTermParserInterface {
 		return new SearchTermParser();
@@ -51,7 +51,7 @@ final class SearchGrammar {
 	 *
 	 * @return SearchTermSqlCompilerInterface The compiler.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function termCompiler(): SearchTermSqlCompilerInterface {
 		return new SearchTermSqlCompiler();
@@ -66,7 +66,7 @@ final class SearchGrammar {
 	 *
 	 * @see SearchTermNode::likeEscape()
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function likeEscape(string $value): string {
 		return SearchTermNode::likeEscape(value: $value);

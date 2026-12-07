@@ -1244,6 +1244,144 @@ collection it was filed under.
 - **WHEN** they read comments through that app's collection
 - **THEN** they see none
 
+### Requirement: The record page shows one Follow control
+
+OpenRegister's record page SHALL show, beside the record's title, one Follow control bound to `@self.watching`, with a notifications switch bound to `@self.watchNotify`, the follower count from `@self.watcherCount`, and no star. It SHALL call `PUT .../watch` (with `{"notify": bool}`) or `DELETE .../watch` for the current user, and SHALL revert the control with the server's message when the call fails.
+
+#### Scenario: a user follows a record quietly from its page
+
+- **GIVEN** a record the user may read and does not follow
+- **WHEN** the user clicks Follow and then turns notifications off
+- **THEN** `PUT .../watch` is sent with `{"notify": false}`, the control shows following without notifications, and a reload of the page still shows that
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/record-star-follow-and-unread.spec.ts}
+
+#### Scenario: a failed follow does not pretend
+
+- **GIVEN** a record the user may read
+- **WHEN** the user clicks Follow and the watch route answers with an error
+- **THEN** the toggle returns to not following and the page shows the server's message
+- @e2e exclude {specified only; covered by the component test of the toggle with a failing request}
+
+#### Scenario: following a record whose schema notifies nobody says so
+
+- **GIVEN** a record whose schema has no notification rule that targets watchers
+- **WHEN** the user hovers the Follow toggle
+- **THEN** the toggle says that following adds the record to the Following list and sends no change notifications
+- @e2e exclude {covered by `recordFollow.spec.js` and `ObjectDetails.follow.spec.js` (task 2.1, D-4)}
+
+### Requirement: The Tables page filters on following and recent
+
+The Tables page SHALL offer quick filters Following and Recent that add `_watching=true` and `_recent=true` to the list query, combined with every other filter on the page, and SHALL show a follow column the user can toggle per row. It SHALL NOT offer a separate Favourites filter. While Recent is on, the list SHALL keep the order the lens returns.
+
+#### Scenario: the open requests I follow
+
+- **GIVEN** a user who follows three records of a schema, two of them with status `open` and one of those quietly
+- **WHEN** the user filters the Tables page on that schema with status `open` and turns on Following
+- **THEN** the list shows exactly those two records and the total says 2
+- @e2e exclude {specified only; task 3.1 covers it}
+
+### Requirement: The record read says whether the reader may change who follows it
+
+When a read or list asks for `_extend=@self.can`, `@self.can` SHALL carry `manage` next to `update`: true exactly when the caller may change another user's following (the owner or an administrator, decided by the same `ObjectScopeResolver::admitsUnconditionally` call `WatcherService::requireManage` makes), never derived from the schema's RBAC rules (ADR-010 Rule 4), and false when the decision cannot be taken.
+
+#### Scenario: the owner may add a colleague
+
+- **GIVEN** a record owned by `annemarie`
+- **WHEN** `annemarie` reads it with `_extend=@self.can`
+- **THEN** `@self.can` is `{"update": true, "manage": true}`
+- @e2e exclude {backend marker; covered by a unit test on RenderObject and the Newman request in task 1.3}
+
+#### Scenario: an editor who does not own the record may not
+
+- **GIVEN** a record owned by `annemarie` that `jan` may update through the schema's RBAC rules
+- **WHEN** `jan` reads it with `_extend=@self.can`
+- **THEN** `@self.can.update` is true and `@self.can.manage` is false
+- **AND** `PUT .../watchers/piet` by `jan` answers 403
+- @e2e exclude {backend marker; covered by a unit test that runs the marker and the endpoint against one fixture}
+
+#### Scenario: no extend, no marker
+
+- **GIVEN** any record
+- **WHEN** it is read without `_extend=@self.can`
+- **THEN** the response carries no `@self.can`
+- @e2e exclude {backend marker; covered by a unit test on RenderObject}
+
+### Requirement: A note carries a visibility, internal by default
+
+A note SHALL accept `visibility` of `internal` or `public` on create and
+update, defaulting to `internal` and reading as `internal` when absent. Only
+a user with `update` on the object SHALL set or change it, and a change SHALL
+write an audit entry on the object naming the note and both values.
+
+#### Scenario: a note written without the flag is internal
+
+- **GIVEN** a note created with only a message
+- **WHEN** it is read
+- **THEN** `visibility` is `internal`
+- @e2e exclude {default, covered by NoteService unit tests}
+
+#### Scenario: making a note public is audited
+
+- **GIVEN** an internal note and a user with `update`
+- **WHEN** the user sets `visibility` to `public`
+- **THEN** the object's audit trail gains an entry naming the note, `internal` and `public`
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/timeline-visibility.spec.ts when the toggle ships}
+
+#### Scenario: a reader cannot flip the flag
+
+- **GIVEN** a user with `read` but not `update` on the object
+- **WHEN** the user tries to set `visibility`
+- **THEN** the response is 403 and the note is unchanged
+- @e2e exclude {RBAC guard, covered by unit tests}
+
+### Requirement: Notes accept a bounded Markdown subset rendered sanitised
+
+A note SHALL accept a Markdown subset (headings, emphasis, lists, links),
+SHALL be stored as Markdown, and SHALL be rendered through a sanitiser so
+that raw HTML is escaped. When the Nextcloud Text app is present the leaf
+SHALL offer its editor; otherwise a Markdown textarea.
+
+#### Scenario: a heading renders and a script tag does not
+
+- **GIVEN** a note whose body is `# Contact\n<script>x()</script>`
+- **WHEN** the note is rendered on the object
+- **THEN** the heading "Contact" renders as a heading and the script tag appears as escaped text
+- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/notes-leaf-lock.spec.ts when the leaf ships}
+
+### Requirement: A note can be locked and a locked note is immutable
+
+The author of a note, or a user with `manage` on the object, SHALL be able
+to lock it. A locked note SHALL refuse edit and delete for every user with
+status 423, SHALL display who locked it and when, and SHALL NOT be
+unlockable. Locking SHALL write an audit entry on the object.
+
+#### Scenario: an edit on a locked note is refused
+
+- **GIVEN** a note locked by its author
+- **WHEN** an admin tries to edit its body
+- **THEN** the request is refused with 423 and the body is unchanged
+- @e2e exclude {the guard is covered by unit tests on NoteService}
+
+#### Scenario: a reader cannot lock
+
+- **GIVEN** a user with read scope on the object who did not write the note
+- **WHEN** they try to lock it
+- **THEN** the request is refused with 403
+- @e2e exclude {authorization is covered by unit tests on NoteService}
+
+### Requirement: An object's notes export as a journal sheet
+
+The system SHALL export every note of one object, in chronological order,
+with author, time and lock state, as a PDF through the existing PDF export
+format and as Markdown.
+
+#### Scenario: the sheet lists notes in order with their lock state
+
+- **GIVEN** an object with three notes of which the second is locked
+- **WHEN** the journal sheet is exported as Markdown
+- **THEN** the document lists the three notes in chronological order and marks the second as locked with the locker's name
+- @e2e exclude {export contents are covered by unit tests on the exporter}
+
 ## Non-Functional Requirements
 
 - **Performance**: Task listing MUST complete within 2 seconds for objects with up to 50 tasks. Note listing MUST complete within 1 second for objects with up to 200 notes. File listing MUST complete within 1 second.

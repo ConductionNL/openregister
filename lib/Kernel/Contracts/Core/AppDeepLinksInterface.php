@@ -52,7 +52,7 @@ interface AppDeepLinksInterface extends DeepLinkResolverInterface {
 	 *
 	 * @return string|null The URL, or null when no app registered a file route for the pair.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string;
 }//end interface

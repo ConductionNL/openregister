@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use Exception;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,9 +64,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 		$this->assertTrue($result);
 	}
 
-	/**
-	 * @dataProvider validTypesProvider
-	 */
+	#[DataProvider('validTypesProvider')]
 	public function testValidatePropertyAcceptsValidTypes(string $type): void {
 		$result = $this->validator->validateProperty(['type' => $type]);
 

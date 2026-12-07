@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -29,14 +29,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ContactService;
 use Throwable;
 
 /**
  * Reads the cases panel of one contact.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 class ContactCasesReader {
 	/**
@@ -52,15 +52,15 @@ class ContactCasesReader {
 	 * @param ContactService             $contacts The contact's links, scoped to the caller's address books.
 	 * @param ContactCasesResolver       $resolver Groups, counts and bounds the rows.
 	 * @param MagicObjectFinderInterface $objects  Reads a linked object with the caller's rights.
-	 * @param SchemaMapper               $schemas  Names a group by its schema's title.
+	 * @param SchemaMapperInterface      $schemas  Names a group by its schema's title.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function __construct(
 		private readonly ContactService $contacts,
 		private readonly ContactCasesResolver $resolver,
 		private readonly MagicObjectFinderInterface $objects,
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 	) {
 	}//end __construct()
 
@@ -71,7 +71,7 @@ class ContactCasesReader {
 	 *
 	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int,truncated:bool}
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function forContact(string $contactUid): array {
 		$links = array_map(

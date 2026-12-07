@@ -23,6 +23,10 @@ tools OpenRegister derives centrally rather than tools each app hand-writes:
   served over the JSON-RPC MCP surface" below; ADR-063 chain 3/3 — the chain
   is now COMPLETE). Serves `#[McpTool]`-annotated `{appId}.{toolName}` service
   tools, invoked in-process in the owning app (ADR-041, no cross-app RPC).
+- `or-mcp-registration-event` — **shipped** (see "Apps announce MCP providers
+  with a listener" below). Apps announce tool providers on
+  `RegisterMcpToolProvidersEvent`; the `IMcpToolProvider::{appId}` alias scan
+  and its cache are removed.
 
 ## Requirements
 
@@ -432,6 +436,75 @@ JSON-RPC envelope or method contracts is required.
 - **THEN** the call MUST resolve and invoke pipelinq's own service method in-process
 - **AND** the invocation MUST be audited
 
+### Requirement: Apps announce MCP providers with a listener (REQ-MCP-D-001)
+
+An app SHALL contribute MCP tool providers by listening for
+`RegisterMcpToolProvidersEvent`, the same pattern used for flow nodes and by
+core's workflow engine for operations.
+
+The event SHALL be dispatched once, when the tool catalogue is built.
+
+#### Scenario: An announced provider reaches the catalogue
+
+- **GIVEN** an app listening for the event and registering a provider
+- **WHEN** the MCP tool service is built
+- **THEN** that provider's tools are in the catalogue
+
+### Requirement: AppHost leaves announce their provider too (REQ-MCP-D-002)
+
+A provider class a leaf app names through AppHost's `Bootstrap::register()`
+(`mcpProvider`) SHALL be announced on the same event, by a listener that
+Bootstrap registers in that leaf's own container.
+
+A provider whose `appId` is already present SHALL be skipped, so an app is never
+collected twice.
+
+OpenRegister SHALL NOT scan installed apps for a container alias
+(`IMcpToolProvider::<appId>`): the alias scan and its cache are removed.
+
+#### Scenario: An app is collected once
+
+- **GIVEN** an AppHost leaf that names a provider in Bootstrap and also announces it with its own listener
+- **WHEN** discovery runs
+- **THEN** exactly one provider for that app is in the catalogue
+
+#### Scenario: An alias alone is not discovered
+
+- **GIVEN** an app that only registers `OCA\OpenRegister\Mcp\IMcpToolProvider::<appId>` in its container
+- **WHEN** discovery runs
+- **THEN** no provider for that app is in the catalogue
+
+### Requirement: Discovery never takes the container down (REQ-MCP-D-003)
+
+A failure while collecting announced providers SHALL be logged and swallowed.
+
+An app with a broken listener SHALL cost its own tools and nothing else — the
+alternative is one bad app removing MCP from the instance.
+
+#### Scenario: A throwing listener does not break discovery
+
+- **GIVEN** a listener that throws
+- **WHEN** discovery runs
+- **THEN** the built-in providers are still in the catalogue
+
+@e2e exclude discovery is backend-only — covered by PHPUnit
+
+### Requirement: A definition tool holds the caller to the rights of the REST routes
+
+The `openregister.schemas` and `openregister.registers` tools MUST apply the rights of the REST routes for the signed-in user, with or without an agent on the session. Creating needs an administrator. Updating or deleting needs an administrator or a member of a group the definition's `manage` rule names. An update MUST NOT change `id`, `organisation`, `owner` or `created`. A schema write MUST meet the cross-organisation and external-grant refusals of the REST routes.
+
+#### Scenario: A plain user calls a definition tool
+- **GIVEN** a signed-in user who is no administrator and in no group of the `manage` rule
+- **WHEN** the user calls the tool with create, update or delete
+- **THEN** the call MUST answer with a tool error and nothing MUST be written
+- @e2e exclude {provider unit tests, the MCP envelope has its own tests}
+
+#### Scenario: A manager adds a cross-organisation marker
+- **GIVEN** a member of a group the `manage` rule names, who is no administrator
+- **WHEN** the user sends an authorization with a new `crossOrganisation: true` rule, as an array or as JSON text
+- **THEN** the call MUST answer with a tool error and nothing MUST be written
+- @e2e exclude {provider unit tests}
+
 ## Current Implementation Status
 - **Fully implemented -- Discovery API**: `McpDiscoveryService` (`lib/Service/McpDiscoveryService.php`) provides Tier 1 public catalog via `getCatalog()` and Tier 2 authenticated detail via `getCapabilityDetail()`. Routes registered at `/api/mcp/v1/discover` and `/api/mcp/v1/discover/{capability}` in `appinfo/routes.php`.
 - **Fully implemented -- MCP Standard Protocol**: `McpServerController` (`lib/Controller/McpServerController.php`) handles JSON-RPC 2.0 dispatch. `McpProtocolService` (`lib/Service/Mcp/McpProtocolService.php`) manages sessions via APCu cache with 1-hour TTL. `McpToolsService` (`lib/Service/Mcp/McpToolsService.php`) provides three tools (registers, schemas, objects) with full CRUD. `McpResourcesService` (`lib/Service/Mcp/McpResourcesService.php`) provides resource listing, reading, and URI templates using the `openregister://` scheme.
@@ -474,19 +547,3 @@ MCP Standard Protocol (JSON-RPC 2.0):
         ├── "resources/read"          → McpResourcesService::readResource()
         └── "resources/templates/list"→ McpResourcesService::listTemplates()
 ```
-
-### Requirement: A definition tool holds the caller to the rights of the REST routes
-
-The `openregister.schemas` and `openregister.registers` tools MUST apply the rights of the REST routes for the signed-in user, with or without an agent on the session. Creating needs an administrator. Updating or deleting needs an administrator or a member of a group the definition's `manage` rule names. An update MUST NOT change `id`, `organisation`, `owner` or `created`. A schema write MUST meet the cross-organisation and external-grant refusals of the REST routes.
-
-#### Scenario: A plain user calls a definition tool
-- **GIVEN** a signed-in user who is no administrator and in no group of the `manage` rule
-- **WHEN** the user calls the tool with create, update or delete
-- **THEN** the call MUST answer with a tool error and nothing MUST be written
-- @e2e exclude {provider unit tests, the MCP envelope has its own tests}
-
-#### Scenario: A manager adds a cross-organisation marker
-- **GIVEN** a member of a group the `manage` rule names, who is no administrator
-- **WHEN** the user sends an authorization with a new `crossOrganisation: true` rule, as an array or as JSON text
-- **THEN** the call MUST answer with a tool error and nothing MUST be written
-- @e2e exclude {provider unit tests}

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IAppConfig;
  * Read rights are not checked here: the caller hands in only files it has
  * already resolved as readable, before anything is compared.
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 class TextGroupFinder {
 
@@ -79,7 +79,7 @@ class TextGroupFinder {
 	 *
 	 * @throws InvalidArgumentException When the threshold lies outside 0.5 to 1.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function find(array $fileIds, ?float $threshold=null): array {
 		$threshold = $this->groups->checkedThreshold(threshold: ($threshold ?? $this->configuredThreshold()));

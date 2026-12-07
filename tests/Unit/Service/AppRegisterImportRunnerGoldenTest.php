@@ -31,6 +31,7 @@ use OCA\OpenRegister\AppHost\AppContainerLocator;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -113,12 +114,12 @@ class AppRegisterImportRunnerGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<string, mixed> $options Scenario options.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testRunnerMatchesGolden(array $options): void {
 		$this->log = [];
 		$options = array_merge(

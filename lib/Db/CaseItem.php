@@ -536,7 +536,10 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 */
 	public function jsonSerialize(): array {
 		return array_merge(
-			(new TypedFieldsJson())->renamed(json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)), names: ['itemKey' => 'key', 'planItemType' => 'type', 'authorizationRules' => 'authorization']),
+			(new TypedFieldsJson())->renamed(
+				json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)),
+				names: ['itemKey' => 'key', 'planItemType' => 'type', 'authorizationRules' => 'authorization']
+			),
 			[
 				'entryCriteria' => ($this->entryCriteria ?? []),
 				'exitCriteria' => ($this->exitCriteria ?? []),

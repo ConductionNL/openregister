@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findBySource(string $sourceUuid, ?string $kind = null): array {
 		$qb = $this->db->getQueryBuilder();
@@ -87,7 +87,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findByTarget(string $targetUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -110,7 +110,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findTouching(array $uuids): array {
 		if ($uuids === []) {
@@ -152,7 +152,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no row has that uuid.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When more than one does.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findByUuid(string $uuid): ObjectRelation {
 		$qb = $this->db->getQueryBuilder();
@@ -171,7 +171,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findByAnchor(string $sourceUuid, string $anchor): array {
 		$qb = $this->db->getQueryBuilder();
@@ -191,7 +191,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return ObjectRelation The persisted row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function createFromArray(array $data): ObjectRelation {
 		$relation = new ObjectRelation();
@@ -231,7 +231,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return ObjectRelation The updated row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function save(ObjectRelation $relation): ObjectRelation {
 		$relation->setUpdated(new DateTime());
@@ -251,7 +251,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return int The number of deleted rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function deleteByAnchor(string $sourceUuid, string $anchor): int {
 		$qb = $this->db->getQueryBuilder();
@@ -270,7 +270,7 @@ class ObjectRelationMapper extends QBMapper implements ObjectRelationMapperInter
 	 *
 	 * @return int The number of deleted rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function deleteByObject(string $uuid): int {
 		$qb = $this->db->getQueryBuilder();

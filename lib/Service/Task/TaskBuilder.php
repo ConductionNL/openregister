@@ -128,7 +128,7 @@ class TaskBuilder {
 	 *                                            nobody can check is not one
 	 *                                            to store.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	public function __construct(
 		private readonly ?MandateEvidenceInterface $catalogue = null,
@@ -286,7 +286,7 @@ class TaskBuilder {
 	 *
 	 * @throws TaskValidationException When the verb is not grantable here.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	private function validRequiredMandate(mixed $value): ?string {
 		$verb = $this->stringOrNull(value: $value);

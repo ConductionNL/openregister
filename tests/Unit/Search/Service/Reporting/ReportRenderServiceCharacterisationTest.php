@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Service\Reporting\SheetHeading
  * @uses \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
 class ReportRenderServiceCharacterisationTest extends TestCase {
 
@@ -177,4 +178,67 @@ class ReportRenderServiceCharacterisationTest extends TestCase {
 		$rendered = $this->service()->render(['widgets' => []], 'csv');
 		$this->assertMatchesRegularExpression('/^dashboard_\d{4}-\d{2}-\d{2}_\d{6}\.csv$/', $rendered['filename']);
 	}//end testUntitledDashboardIsNamedDashboard()
+
+	public function testPreResolvedContentRendersWithoutResolvingAnything(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('run');
+		$graphql = $this->createMock(GraphQLService::class);
+		$graphql->expects($this->never())->method('execute');
+		$pdf = $this->createMock(PdfReportWriter::class);
+		$pdf->expects($this->once())->method('write')->with(['titel' => 'Woo 2025', 'widgets' => []], [['widget' => ['title' => 'T'], 'data' => ['value' => 3]]])->willReturn('%PDF woo');
+		$service = new ReportRenderService($runner, $graphql, new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf), $this->createMock(LoggerInterface::class));
+		$content = new \OCA\OpenRegister\Search\Service\Reporting\ReportContent(['titel' => 'Woo 2025', 'widgets' => []], [['widget' => ['title' => 'T'], 'data' => ['value' => 3]]]);
+
+		$rendered = $service->renderContent($content, 'pdf');
+		$this->assertSame('application/pdf', $rendered['mime']);
+		$this->assertMatchesRegularExpression('/^woo-2025_\d{4}-\d{2}-\d{2}_\d{6}\.pdf$/', $rendered['filename']);
+		$this->assertSame('%PDF woo', $rendered['bytes']);
+	}//end testPreResolvedContentRendersWithoutResolvingAnything()
+
+	public function testPreResolvedContentRendersToHtmlAndSpreadsheets(): void {
+		$content = new \OCA\OpenRegister\Search\Service\Reporting\ReportContent(
+			['titel' => 'Woo 2025', 'widgets' => [['title' => 'Tijdigheid']]],
+			[['widget' => ['title' => 'Tijdigheid'], 'data' => ['groups' => [['key' => 'op tijd', 'value' => 4]]]]]
+		);
+		$service = $this->service();
+
+		$html = $service->renderContent($content, 'html');
+		$this->assertSame('text/html; charset=utf-8', $html['mime']);
+		$this->assertStringContainsString('Tijdigheid', $html['bytes']);
+		$csv = $service->renderContent($content, 'csv');
+		$this->assertStringEndsWith('.csv', $csv['filename']);
+		$this->assertStringContainsString('op tijd', $csv['bytes']);
+	}//end testPreResolvedContentRendersToHtmlAndSpreadsheets()
+
+	public function testPreResolvedContentInAnUnsupportedFormatIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Unsupported render format "docx"');
+		$this->service()->renderContent(new \OCA\OpenRegister\Search\Service\Reporting\ReportContent(['titel' => 'x', 'widgets' => []], []), 'docx');
+	}//end testPreResolvedContentInAnUnsupportedFormatIsRefused()
+
+	public function testAStoredDashboardObjectRendersItsPayload(): void {
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['titel' => 'Opgeslagen', 'widgets' => []]);
+
+		$rendered = $this->service()->render($stored, 'csv');
+
+		$this->assertMatchesRegularExpression('/^opgeslagen_\d{4}-\d{2}-\d{2}_\d{6}\.csv$/', $rendered['filename']);
+	}//end testAStoredDashboardObjectRendersItsPayload()
+
+	public function testAStoredObjectWithoutAPayloadOrAValueThatIsNoDashboardIsRefused(): void {
+		foreach ([new \OCA\OpenRegister\Db\ObjectEntity(), 'not a dashboard'] as $dashboard) {
+			try {
+				$this->service()->render($dashboard, 'csv');
+				$this->fail('expected a refusal');
+			} catch (\InvalidArgumentException $e) {
+				$this->addToAssertionCount(1);
+			}
+		}
+	}//end testAStoredObjectWithoutAPayloadOrAValueThatIsNoDashboardIsRefused()
+
+	public function testATitleOfOnlyPunctuationIsNamedDashboard(): void {
+		$rendered = $this->service()->render(['titel' => '!!! ???', 'widgets' => []], 'csv');
+
+		$this->assertMatchesRegularExpression('/^dashboard_\d{4}-\d{2}-\d{2}_\d{6}\.csv$/', $rendered['filename']);
+	}//end testATitleOfOnlyPunctuationIsNamedDashboard()
 }//end class

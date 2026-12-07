@@ -48,7 +48,11 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 		public readonly string $key,
 		private readonly int $retryAfter,
 	) {
-		parent::__construct(message: sprintf('The %s dependency is not answering. Try again in %d seconds.', self::classOf(key: $key), $this->retryAfter()));
+		parent::__construct(message: sprintf(
+			'The %s dependency is not answering. Try again in %d seconds.',
+			self::classOf(key: $key),
+			$this->retryAfter()
+		));
 	}//end __construct()
 
 	/**
@@ -61,7 +65,7 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function classOf(string $key): string {
-		return explode(':', $key, 2)[0];
+		return BreakerKeys::classOf(key: $key);
 	}//end classOf()
 
 	/**

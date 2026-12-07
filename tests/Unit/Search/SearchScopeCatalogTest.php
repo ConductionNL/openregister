@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentity
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
@@ -224,7 +225,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testProvidersAreTheIdentitiesOwningTheGivenRows(): void {
 		$catalog = $this->claiming(
@@ -262,7 +263,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testNoRowsOrNoTranslatorOffersNoIdentity(): void {
 		$claim = new DeepLinkRegistration(appId: 'procest', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c');

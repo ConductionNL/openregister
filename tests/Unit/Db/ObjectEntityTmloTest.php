@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class ObjectEntityTmloTest extends TestCase {
 

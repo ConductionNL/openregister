@@ -38,6 +38,8 @@ final class PreservedListing {
 	 * @param Schema|null $schema        The schema listed; the lens applies only where it offers the regime.
 	 * @param string      $platform      The platform short name: postgres, mysql or sqlite.
 	 * @param bool        $columnMissing Whether the table lacks the `_tmlo` column.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $mode,

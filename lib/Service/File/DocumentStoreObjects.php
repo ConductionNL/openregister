@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 /**
  * Object folder and file property rewrite for one register.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStoreObjects {
 
@@ -64,7 +64,7 @@ class DocumentStoreObjects {
 	 * @param AuditTrailMapperInterface  $auditTrails Records the rewrite.
 	 * @param DocumentReferenceMap  $map          The shapes a file property takes.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -83,7 +83,7 @@ class DocumentStoreObjects {
 	 *
 	 * @return int The number of objects changed.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rewrite(Register $register, array $moved, array $withoutVersions = []): int {
 		$changed = 0;

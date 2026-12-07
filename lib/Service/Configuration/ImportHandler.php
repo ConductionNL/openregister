@@ -620,7 +620,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function setGroupReconciler(?DeclaredGroupsReconcileInterface $groupReconciler): void {
 		$this->groupReconciler = $groupReconciler;
@@ -635,7 +635,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function setDeclaredGroupRights(?DeclaredGroupRightsInterface $declaredGroupRights): void {
 		$this->declaredGroupRights = $declaredGroupRights;
@@ -771,7 +771,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	private function recordDeclaredGroups(array $declared, ?string $appId, array $data): void {
 		if ($appId === null) {
@@ -1988,7 +1988,7 @@ class ImportHandler {
 	 * @return array The configuration.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveConfigurationSchema(array $config, string $where, ?Register $register = null): array {
 		$schemaSlug = (string)$config['schema'];
@@ -2567,7 +2567,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	private function reconcileGroups(): void {
 		$this->groupReconciler?->reconcile();
@@ -3344,8 +3344,8 @@ class ImportHandler {
 	 * An object may name another that comes later in the list, and a listener
 	 * may judge it by a row a sibling writes, so a failure is retried once
 	 * after every other object has been written. Only a second failure is
-	 * recorded, in `failed.objects`, with the reason. Objects without a
-	 * `@self.slug` are not imported here.
+	 * recorded, in `failed.objects`, with the reason. An object without a
+	 * `@self.slug` is not imported: it counts in `skipped.objects`, with a warning.
 	 *
 	 * The acting user is resolved once: on the occ, installer and cron paths
 	 * there is no session, and saveObject()'s folder checks would default-deny.
@@ -3361,6 +3361,11 @@ class ImportHandler {
 		$retry = [];
 		foreach ($this->listedSeedObjects(data: $run->data) as $objectData) {
 			if (empty($objectData['@self']['slug'] ?? null) === true) {
+				$run->result['skipped']['objects']++;
+				$this->logger->warning(
+					message: '[ImportHandler] Listed object skipped: it has no @self.slug to find it by',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $run->appId, 'uuid' => ($objectData['@self']['id'] ?? null)]
+				);
 				continue;
 			}
 
@@ -6339,7 +6344,8 @@ class ImportHandler {
 	private function newSeedEntity(SeedDataObject $object): ObjectEntity {
 		$objectEntity = new ObjectEntity();
 		$objectEntity->setUuid($object->data['uuid'] ?? \Symfony\Component\Uid\Uuid::v4()->toRfc4122());
-		$objectEntity->setSchema($object->schema->getId());
+		// The object's schema column holds the id as a string.
+		$objectEntity->setSchema((string) $object->schema->getId());
 		$objectEntity->setRegister($object->registerId);
 		$seedData = $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema);
 		$objectEntity->setObject($this->withSeedReferencesResolved(object: $object, data: $seedData));
@@ -6466,7 +6472,7 @@ class ImportHandler {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema matches.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(int|string $schemaRef, ?Register $register, bool $_rbac): Schema {
 		return (new SchemaRefInRegister(schemas: $this->schemaMapper))

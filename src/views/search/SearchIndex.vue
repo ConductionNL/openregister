@@ -9,17 +9,22 @@ import {
 /**
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-across-registers-global-search
  */
+import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcActionButton, NcActions, NcAppContent, NcButton } from '@nextcloud/vue'
 import { toRaw } from 'vue'
+import Calculator from 'vue-material-design-icons/Calculator.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import DatabaseExport from 'vue-material-design-icons/DatabaseExport.vue'
 import FileDocumentPlusOutline from 'vue-material-design-icons/FileDocumentPlusOutline.vue'
 import Merge from 'vue-material-design-icons/Merge.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import EditableCell from '../../components/tables/EditableCell.vue'
+import BulkRecomputeDialog from '../../modals/object/BulkRecomputeDialog.vue'
+import BulkTransitionDialog from '../../modals/object/BulkTransitionDialog.vue'
 import MapView from '../object/MapView.vue'
 import RecordsTreeView from './RecordsTreeView.vue'
 import ViewPresentationSwitch from './ViewPresentationSwitch.vue'
@@ -41,6 +46,8 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
+import { bulkEditConfig, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
+import { exportErrorMessage, exportFileName, exportSelection, startExportJob } from './exportJob.js'
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
@@ -51,7 +58,7 @@ import { headerSortOf, orderParams } from './searchSort.js'
  *
  * @param {object} vm The page
  * @return {object|null}
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 function shownPresentation(vm) {
 	return vm.sessionPresentation || vm.activeView?.presentation || null
@@ -125,8 +132,12 @@ export default {
 		FileDocumentPlusOutline,
 		Merge,
 		Pencil,
+		SwapHorizontal,
+		Calculator,
 		TrashCanOutline,
 		EditableCell,
+		BulkRecomputeDialog,
+		BulkTransitionDialog,
 		MapView,
 		NcButton,
 		RecordsTreeView,
@@ -137,6 +148,12 @@ export default {
 			objectStore,
 			navigationStore,
 			viewsStore,
+			// The selection the bulk transition dialog is open for (records-bulk-transition).
+			bulkTransition: null,
+			// The selection the recompute dialog is open for (recompute-and-reindex-on-demand).
+			bulkRecompute: null,
+			// The export job writes CSV only.
+			exportJobFormats: [{ id: 'csv', label: 'CSV (.csv)' }],
 			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
 			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
@@ -173,7 +190,7 @@ export default {
 		 * The column header state, read back from the search's `_order`.
 		 *
 		 * @return {{sortKey: string|null, sortOrder: string}} The header state.
-		 * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 		 */
 		headerSort() {
 			return headerSortOf(objectStore.searchParams)
@@ -301,6 +318,32 @@ export default {
 		},
 
 		/**
+		 * "Change a field" on the selection strip: the listed schema's settable
+		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {{fields: Array<string>}|null}
+		 */
+		bulkEdit() {
+			return bulkEditConfig(this.normalizedSchema, this.hasSelectedRegisters && this.hasSelectedSchemas)
+		},
+
+		/**
+		 * The page's own search, for a bulk job over every matching row.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {object|null}
+		 */
+		bulkQuery() {
+			return bulkListQuery(objectStore.searchParams)
+		},
+
+		/** @return {string} The Operations page, where a bulk job left running is followed. */
+		jobsHref() {
+			return bulkJobsHref(this.$router)
+		},
+
+		/**
 		 * The currently active saved view, if any.
 		 *
 		 * @spec exclude UI plumbing — proxies the active view from the views store
@@ -329,7 +372,7 @@ export default {
 		 * The presentation the page shows: a reader's switch for this page,
 		 * else the open view's own.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
 		 * @return {object|null}
 		 */
 		effectivePresentation() {
@@ -709,7 +752,7 @@ export default {
 		 * filters and re-run the search from the first page.
 		 *
 		 * @param {number} index The quick-filter tab CnIndexPage reports
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		handleLensChange(index) {
@@ -723,7 +766,7 @@ export default {
 		 * the new presentation is fetched again.
 		 *
 		 * @param {object|null} presentation The session presentation, or null
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {void}
 		 */
 		handleSessionPresentation(presentation) {
@@ -741,7 +784,7 @@ export default {
 		 * `@self.matchedFile`, which the table shows as "Found in {file}".
 		 *
 		 * @param {boolean} on Whether the "Also search inside files" switch is on
-		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/tasks.md#2.4
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/tasks.md#2.4
 		 * @return {void}
 		 */
 		handleContentSearch(on) {
@@ -906,6 +949,40 @@ export default {
 		},
 
 		/**
+		 * Export the selection, or every row the filter matches, as a bulk
+		 * job that fills one CSV under Exports in the user's Files.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @return {Promise<void>}
+		 */
+		async handleMassExport() {
+			const indexPage = this.$refs.indexPage
+			const selection = exportSelection({
+				ids: this.selectedIdsForPage,
+				query: this.bulkQuery,
+				allMatching: Boolean(indexPage?.allMatchingSelected),
+			})
+			if (selection === null) {
+				indexPage?.setExportResult({ error: t('openregister', 'Select a register and schema') })
+				return
+			}
+			try {
+				const { path } = await startExportJob({
+					selection,
+					register: this.searchRegisterId,
+					schema: this.normalizedSchema?.id ?? objectStore.searchParams?.schema,
+					fileName: exportFileName(this.normalizedSchema),
+				})
+				showSuccess(t('openregister', 'The export runs in the background and fills {path} in your Files.', { path }))
+				indexPage?.setExportResult({ success: true })
+			} catch (error) {
+				indexPage?.setExportResult({
+					error: t('openregister', 'Export failed: {error}', { error: exportErrorMessage(error) }),
+				})
+			}
+		},
+
+		/**
 		 * Open the mass-validate dialog for the selected ids.
 		 *
 		 * @param {Array} ids The selected row ids.
@@ -915,6 +992,59 @@ export default {
 		handleMassValidate(ids) {
 			this.stageSelection(ids)
 			navigationStore.setDialog('massValidateObjects')
+		},
+
+		/**
+		 * Open the bulk transition dialog for the selected rows. The selection
+		 * holds one schema (the job's homogeneity guard), so the first row's
+		 * register and schema address it.
+		 *
+		 * @param {Array} ids The selected row ids.
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @return {void}
+		 */
+		handleMassTransition(ids) {
+			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const self = rows[0]?.['@self'] || {}
+			if (rows.length === 0 || !self.register || !self.schema) {
+				return
+			}
+			this.bulkTransition = {
+				register: self.register,
+				schema: self.schema,
+				ids: rows.map((r) => String(r['@self']?.id ?? r.id)),
+			}
+		},
+
+		/**
+		 * Open the recompute dialog for the selected rows, addressed like the
+		 * bulk transition: the first row's register and schema.
+		 *
+		 * @param {Array} ids The selected row ids.
+		 * @spec openspec/specs/computed-fields/spec.md
+		 * @return {void}
+		 */
+		handleMassRecompute(ids) {
+			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const self = rows[0]?.['@self'] || {}
+			if (rows.length === 0 || !self.register || !self.schema) {
+				return
+			}
+			this.bulkRecompute = {
+				register: self.register,
+				schema: self.schema,
+				ids: rows.map((r) => String(r['@self']?.id ?? r.id)),
+			}
+		},
+
+		/**
+		 * The bulk transition finished: reload the rows.
+		 *
+		 * @spec exclude UI plumbing — refetches the search after a bulk job
+		 * @return {void}
+		 */
+		handleMassTransitionDone() {
+			objectStore.refetchSearchCollection()
 		},
 
 		/**
@@ -1113,7 +1243,8 @@ export default {
 			:sortOrder="headerSort.sortOrder"
 			:showTitle="false"
 			:showMassImport="false"
-			:showMassExport="false"
+			:showMassExport="hasSelectedRegisters && hasSelectedSchemas"
+			:exportFormats="exportJobFormats"
 			useAdvancedFormDialog
 			:showEditAction="false"
 			:showCopyAction="false"
@@ -1123,14 +1254,20 @@ export default {
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
 			:personalLenses="personalLenses"
+			showFollowColumn
 			showUnreadRows
 			searchInFiles
+			:bulkEdit="bulkEdit"
+			:bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"
+			:listQuery="bulkQuery"
+			:jobsHref="jobsHref"
 			@add="handleAddObject"
 			@contentSearch="handleContentSearch"
 			@quickFilterChange="handleLensChange"
 			@refresh="handleRefresh"
 			@massDelete="handleMassDelete"
 			@massCopy="handleMassCopy"
+			@massExport="handleMassExport"
 			@rowClick="handleRowClick"
 			@sort="handleSort"
 			@pageChanged="handlePageChanged"
@@ -1162,6 +1299,26 @@ export default {
 						<DatabaseExport :size="20" />
 					</template>
 					{{ t('openregister', 'Migrate') }}
+				</NcActionButton>
+				<NcActionButton
+					:disabled="count === 0"
+					closeAfterClick
+					data-testid="mass-change-status"
+					@click="handleMassTransition(selectedIds)">
+					<template #icon>
+						<SwapHorizontal :size="20" />
+					</template>
+					{{ t('openregister', 'Change status') }}
+				</NcActionButton>
+				<NcActionButton
+					:disabled="count === 0"
+					closeAfterClick
+					data-testid="mass-recompute"
+					@click="handleMassRecompute(selectedIds)">
+					<template #icon>
+						<Calculator :size="20" />
+					</template>
+					{{ t('openregister', 'Calculate') }}
 				</NcActionButton>
 				<NcActionButton
 					:disabled="count === 0"
@@ -1324,6 +1481,20 @@ export default {
 				@pageChanged="handlePageChanged"
 				@pageSizeChanged="handlePageSizeChanged" />
 		</div>
+		<BulkTransitionDialog
+			v-if="bulkTransition !== null"
+			:register="bulkTransition.register"
+			:schema="bulkTransition.schema"
+			:ids="bulkTransition.ids"
+			@done="handleMassTransitionDone"
+			@close="bulkTransition = null" />
+		<BulkRecomputeDialog
+			v-if="bulkRecompute !== null"
+			:register="bulkRecompute.register"
+			:schema="bulkRecompute.schema"
+			:ids="bulkRecompute.ids"
+			@done="handleMassTransitionDone"
+			@close="bulkRecompute = null" />
 	</NcAppContent>
 </template>
 

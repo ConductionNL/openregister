@@ -160,6 +160,8 @@ class SchemaImportController extends Controller {
 	 * @return JSONResponse The created schema, or a structured error.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function import(string $dialect): JSONResponse {
 		$reference = $this->request->getParam('reference');

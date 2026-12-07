@@ -480,8 +480,8 @@ return array (
     ),
     'log' => 
     array (
-      0 => 'debug: [DateTimeNormalizer] Unparseable datetime string {"value":"not a date","error":"Failed to parse time string (not a date) at position 0 (n): The timezone could not be found in the database"}',
-      1 => 'debug: [DateTimeNormalizer] Unparseable datetime string {"value":"nope","error":"Failed to parse time string (nope) at position 0 (n): The timezone could not be found in the database"}',
+      0 => 'debug: [DateTimeNormalizer] Unparseable datetime string {"valueLength":10,"errorType":"DateMalformedStringException"}',
+      1 => 'debug: [DateTimeNormalizer] Unparseable datetime string {"valueLength":4,"errorType":"DateMalformedStringException"}',
       2 => 'warning: [MagicMapper] A schema property is named like a metadata column; its value is not written {"propertyName":"_owner","schema":7}',
     ),
   ),
@@ -1070,7 +1070,7 @@ return array (
     ),
     'log' => 
     array (
-      0 => 'debug: [DateTimeNormalizer] Unparseable datetime string {"value":"garbage","error":"Failed to parse time string (garbage) at position 0 (g): The timezone could not be found in the database"}',
+      0 => 'debug: [DateTimeNormalizer] Unparseable datetime string {"valueLength":7,"errorType":"DateMalformedStringException"}',
       1 => 'warning: [MagicMapper] A schema property is named like a metadata column; its value is not written {"propertyName":"_owner","schema":7}',
     ),
   ),

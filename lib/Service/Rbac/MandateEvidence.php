@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
+use RuntimeException;
 
 /**
  * The permission side of the task mandate check (design D-2).
@@ -41,7 +42,7 @@ use OCA\OpenRegister\Service\Object\ProvenanceRequest;
  * collaborator answers null (not held); a check that breaks throws, and the
  * caller refuses.
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 class MandateEvidence implements MandateEvidenceInterface {
 
@@ -60,7 +61,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * @param SchemaCatalogInterface|null       $catalog     Loads the subject's schema.
 	 * @param PermissionCatalogueInterface|null $catalogue   The grantable verbs, and who declared each.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function __construct(
 		private readonly ?PermissionHandlerInterface $permissions = null,
@@ -77,7 +78,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @return bool True when grantable; false without a catalogue.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	public function isGrantable(string $verb): bool {
 		return $this->catalogue?->isGrantable(verb: $verb) === true;
@@ -94,7 +95,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array {
 		if ($this->permissions === null || $this->catalog === null || $this->catalogue === null) {
@@ -153,7 +154,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 			_multitenancy: false
 		);
 		if ($object === null) {
-			throw new \RuntimeException(sprintf('The subject %s could not be loaded.', $uuid));
+			throw new RuntimeException(sprintf('The subject %s could not be loaded.', $uuid));
 		}
 
 		return $object;

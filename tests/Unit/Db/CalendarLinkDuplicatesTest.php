@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
  */
 
 declare(strict_types=1);

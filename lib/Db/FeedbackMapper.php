@@ -64,7 +64,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	/**
 	 * Override insert to generate UUID and timestamps
 	 *
-	 * @param Entity $entity Entity to insert
+	 * @param Feedback $entity Entity to insert
 	 *
 	 * @return Feedback Inserted entity
 	 * @psalm-return Feedback
@@ -89,7 +89,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	/**
 	 * Override update to set updated timestamp
 	 *
-	 * @param Entity $entity Entity to update
+	 * @param Feedback $entity Entity to update
 	 *
 	 * @return Feedback Updated entity
 	 * @psalm-return Feedback

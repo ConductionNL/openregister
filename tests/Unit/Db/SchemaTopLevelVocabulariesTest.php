@@ -23,6 +23,11 @@ use PHPUnit\Framework\TestCase;
  * parties documentation shows it, used to be dropped in silence on save.
  *
  * @covers \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  */
 final class SchemaTopLevelVocabulariesTest extends TestCase {
 

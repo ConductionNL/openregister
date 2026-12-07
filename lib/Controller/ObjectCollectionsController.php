@@ -162,11 +162,10 @@ class ObjectCollectionsController extends Controller {
 			return new JSONResponse(['message' => 'A collectionId is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($adding === true) {
-			$outcome = $this->membership->add(object: $object, collectionId: $collectionId, actor: $actor);
-		} else {
-			$outcome = $this->membership->remove(object: $object, collectionId: $collectionId, actor: $actor);
-		}
+		$outcome = match ($adding === true) {
+			true => $this->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
+			false => $this->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
+		};
 
 		return match ($outcome) {
 			ObjectMembership::NOT_JOINABLE => new JSONResponse(['message' => 'Objects of this schema do not join collections'], Http::STATUS_BAD_REQUEST),

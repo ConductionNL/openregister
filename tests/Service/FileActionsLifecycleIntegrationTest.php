@@ -285,7 +285,7 @@ class FileActionsLifecycleIntegrationTest extends TestCase {
 			$source,
 			$this->testRegister,
 			$this->testSchema,
-			false
+			false, false
 		);
 
 		// Target object — copy lands here.
@@ -298,7 +298,7 @@ class FileActionsLifecycleIntegrationTest extends TestCase {
 			$target,
 			$this->testRegister,
 			$this->testSchema,
-			false
+			false, false
 		);
 	}//end createTestFixture()
 }//end class

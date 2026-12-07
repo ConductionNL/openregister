@@ -124,7 +124,7 @@ class ApiCallerMiddleware extends Middleware {
 		}
 
 		$this->refuseOutOfBounds(principal: $this->services->recorder->principal());
-		$this->servedVersion = $this->services->negotiator->negotiate(request: $this->request)->version?->id;
+		$this->servedVersion = $this->services->negotiator->negotiate(request: $this->request)->answeringVersion()?->identifier();
 
 	}//end beforeController()
 

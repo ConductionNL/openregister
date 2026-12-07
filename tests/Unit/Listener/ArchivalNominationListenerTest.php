@@ -63,7 +63,7 @@ class ArchivalNominationListenerTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->listener = new ArchivalNominationListener(
@@ -92,6 +92,33 @@ class ArchivalNominationListenerTest extends TestCase {
 			scope: new RegisterSchemaRef(register: 'zaken', schema: 'zaak'),
 			actor: new TransitionActor(userId: 'els'),
 		);
+	}
+
+	public function testATransitionWhoseSchemaCannotBeReadNominatesNothing(): void {
+		$schemaMapper = $this->getMockBuilder(SchemaMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['find'])
+			->getMock();
+		$schemaMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema zaak'));
+		$listener = new ArchivalNominationListener(
+			$this->nominations,
+			new EventSchemaLookup(
+				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $schemaMapper, $this->objectMapper),
+				$this->logger
+			)
+		);
+		$this->nominations->expects($this->never())->method('isTerminalState');
+		$this->nominations->expects($this->never())->method('nominate');
+		$this->objectMapper->expects($this->never())->method('update');
+
+		$listener->handle($this->event('afgehandeld'));
+	}
+
+	public function testAnEventThatIsNotATransitionIsIgnored(): void {
+		$this->nominations->expects($this->never())->method('isTerminalState');
+		$this->nominations->expects($this->never())->method('nominate');
+
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
 	}
 
 	public function testReachingAFinalStateNominatesAndPersists(): void {

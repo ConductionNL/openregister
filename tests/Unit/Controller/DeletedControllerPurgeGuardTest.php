@@ -25,7 +25,7 @@ declare(strict_types=1);
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
@@ -114,16 +114,16 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
 			$this->schemaMapper,
 			new CallerContext($this->userSession, $this->groupManager),
-			$this->createMock(originalClassName: PermissionHandler::class),
+			$this->createMock(PermissionHandler::class),
 		);
 
 		$this->controller = DeletedControllerFactory::create(
@@ -131,7 +131,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),
 			$this->userSession,
-			$this->createMock(originalClassName: AuditTrailMapper::class),
+			$this->createMock(AuditTrailMapper::class),
 			$deletion,
 			$authorizer,
 			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class)

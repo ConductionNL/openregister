@@ -70,6 +70,14 @@ class DeletedControllerSyncFilterTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
 			function (...$args): array {
 				$this->calls['list'][] = $args;
@@ -218,6 +226,17 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['count']);
 	}
 
+	public function testADateThatDoesNotExistIsRefusedNotRolledOver(): void {
+		// 31 February parses, with a warning, as 3 March; a sync from it would silently skip three days.
+		$this->params = ['deletedSince' => '2026-02-31'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('deletedSince', $response->getData()['parameter']);
+		$this->assertSame([], $this->calls['list']);
+	}
+
 	public function testAnUnknownSchemaOrRegisterIsNotFound(): void {
 		foreach ([['schema' => 'does-not-exist'], ['register' => 'nowhere']] as $params) {
 			$this->params = $params;
@@ -226,6 +245,27 @@ class DeletedControllerSyncFilterTest extends TestCase {
 
 			$this->assertSame(404, $response->getStatus());
 			$this->assertSame(array_key_first($params), $response->getData()['parameter']);
+		}
+
+		$this->assertSame([], $this->calls['list']);
+	}
+
+	/**
+	 * A filter sent as a list (`?register[]=school`) names no register: 404 naming it, nothing looked up or listed.
+	 */
+	public function testAFilterSentAsAListIsNotFound(): void {
+		$this->registers = $this->createMock(RegisterMapper::class);
+		$this->registers->expects($this->never())->method('find');
+		$this->schemas = $this->createMock(SchemaMapper::class);
+		$this->schemas->expects($this->never())->method('find');
+
+		foreach ([['register' => ['school']], ['schema' => ['lesson', 'course']]] as $params) {
+			$this->params = $params;
+
+			$response = $this->controller()->index();
+
+			$this->assertSame(404, $response->getStatus());
+			$this->assertSame(['error' => 'Unknown ' . array_key_first($params), 'parameter' => array_key_first($params)], $response->getData());
 		}
 
 		$this->assertSame([], $this->calls['list']);
@@ -253,6 +293,14 @@ class DeletedControllerSyncFilterTest extends TestCase {
 	public function testTheWatermarkIsNotLaterThanAWriteDuringTheRead(): void {
 		$written = null;
 		$this->objects = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
 			static function () use (&$written): array {
 				$written = new DateTimeImmutable('now');

@@ -219,6 +219,8 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 * @param array<string, mixed>|null $record     The mapped record.
 	 *
 	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the outcome row's fields, not behaviour switches.
 	 */
 	private static function flags(
 		string $key,

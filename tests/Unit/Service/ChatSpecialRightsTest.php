@@ -69,6 +69,16 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Notifications\Db\Message
  *
  * @spec openspec/specs/organisation-special-rights/spec.md
+ * @uses   \OCA\OpenRegister\Controller\Support\ChatControllerServices
+ * @uses   \OCA\OpenRegister\Controller\Support\ChatDomain
+ * @uses   \OCA\OpenRegister\Controller\Support\ChatMappers
+ * @uses   \OCA\OpenRegister\Controller\Support\ChatPlatform
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
+ * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
+ * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers
+ * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores
+ * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
  */
 class ChatSpecialRightsTest extends TestCase {
 

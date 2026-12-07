@@ -72,6 +72,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
 #[UsesClass(StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class AccessLinkReaderEdgeTest extends TestCase {
 
 	/** @var ObjectService&MockObject */
@@ -91,12 +94,14 @@ class AccessLinkReaderEdgeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects    = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->schemas    = $this->createMock(SchemaMapper::class);
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
 		$this->users      = $this->createMock(IUserManager::class);
 		$timeline         = $this->createMock(PublicTimeline::class);
 		$timeline->method('forObject')->willReturn([]);
-		$this->schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$this->schemas->method('find')->willReturn(new Schema());
 		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
 
 		$this->reader = new AccessLinkReader(

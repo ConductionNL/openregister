@@ -73,6 +73,22 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionPresentation
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRunPolicy
  * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
  */
 class MapperRegistrarSchemaActionsTest extends TestCase {
 
@@ -105,13 +121,13 @@ class MapperRegistrarSchemaActionsTest extends TestCase {
 	 * @return SchemaMapper
 	 */
 	private function registeredMapper(): SchemaMapper {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
-		$macros = $this->createMock(originalClassName: MacroActionValidator::class);
+		$macros = $this->createMock(MacroActionValidator::class);
 		$macros->method('refusals')->willReturn([]);
 
 		$services = [
@@ -121,10 +137,10 @@ class MapperRegistrarSchemaActionsTest extends TestCase {
 		];
 		$dispatcher = new ProcessDeclarationChecksDispatcher(objectActions: $services[ObjectActionValidatorInterface::class]);
 		$services['OCP\EventDispatcher\IEventDispatcher'] = $dispatcher;
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$services) {
-				$services[$id] ??= $this->createMock(originalClassName: $id);
+				$services[$id] ??= $this->createMock($id);
 				return $services[$id];
 			}
 		);

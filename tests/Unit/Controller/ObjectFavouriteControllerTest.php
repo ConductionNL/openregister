@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectFavouriteControllerTest extends TestCase {
 
@@ -87,7 +88,7 @@ class ObjectFavouriteControllerTest extends TestCase {
 	 */
 	private function controller(bool $found = true): ObjectFavouriteController {
 		if ($found === true) {
-			$this->objects->method('getObject')->willReturn($this->createMock(ObjectEntity::class));
+			$this->objects->method('getObject')->willReturn(new ObjectEntity());
 		} else {
 			$this->objects->method('getObject')->willThrowException(new RuntimeException('gone'));
 		}

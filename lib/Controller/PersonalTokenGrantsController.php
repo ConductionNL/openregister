@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -38,10 +38,11 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenActor;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\AppFramework\Controller;
+use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,7 +54,7 @@ use OCP\IUserSession;
  * POST /api/tokens/grants/resolve and POST /api/tokens/grants/preview for the
  * grant editor on the account page.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class PersonalTokenGrantsController extends Controller {
 
@@ -63,11 +64,13 @@ class PersonalTokenGrantsController extends Controller {
 	 * @param IRequest                    $request     The request.
 	 * @param IUserSession                $userSession The calling user.
 	 * @param PersonalTokenGrantsServices $services    Store, binder, grant source, validator and catalogue.
+	 * @param TokenGrantCeiling|null      $ceiling     Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly PersonalTokenGrantsServices $services,
+		private readonly ?TokenGrantCeiling $ceiling=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -79,7 +82,9 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{tokenId, actorVia, grant, issuedBy, issuedAt, renewals}`; 404 when the token has none.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @no-admin-idor-exempt the grant is read from the caller's own user namespace (uid from the session), so another account's token id finds nothing.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $tokenId): JSONResponse {
@@ -106,7 +111,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse The stored record; 401, 403 or 422 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	#[NoAdminRequired]
 	public function update(string $tokenId): JSONResponse {
@@ -132,6 +137,11 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
 		}
 
+		$ceilingRefusal = $this->grantCeilingRefusal(grant: $grant);
+		if ($ceilingRefusal !== null) {
+			return $ceilingRefusal;
+		}
+
 		$label  = $this->request->getParam('label');
 		$record = $this->services->store->write(
 			uid: $uid,
@@ -146,13 +156,31 @@ class PersonalTokenGrantsController extends Controller {
 	}//end update()
 
 	/**
+	 * Refuse a token grant that names a verb on a schema the issuer does not hold there.
+	 *
+	 * @param array<string, mixed> $grant The grant as sent.
+	 *
+	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may be stored.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function grantCeilingRefusal(array $grant): ?JSONResponse {
+		$body = ($this->ceiling ?? new TokenGrantCeiling())->refusal(issuer: $this->userSession->getUser(), grant: $grant);
+		if ($body === null) {
+			return null;
+		}
+
+		return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
+	}//end grantCeilingRefusal()
+
+	/**
 	 * Take the grant off one of the caller's tokens.
 	 *
 	 * @param string $tokenId The token id.
 	 *
 	 * @return JSONResponse `{tokenId, grant: null}`; 401 or 403 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $tokenId): JSONResponse {
@@ -175,7 +203,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [{tokenId, label, actorVia, grant, readable, issuedBy, issuedAt, renewals}]}`; 401 without a user.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -210,7 +238,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{tokenId, name, grant}`; 401, 403, 404 or 422 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	#[NoAdminRequired]
 	public function resolve(): JSONResponse {
@@ -264,7 +292,10 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{verbs: [{verb, holder, token}], expired, empty}`; 401, 404 or 422 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @no-admin-idor-exempt the object is read through the object access gate with the caller's own rights;
+	 *   an unreadable one answers 404.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	#[NoAdminRequired]
 	public function preview(): JSONResponse {
@@ -385,7 +416,7 @@ class PersonalTokenGrantsController extends Controller {
 		return [
 			'tokenId'  => $tokenId,
 			'label'    => self::labelOf(label: ($record['label'] ?? null)),
-			'actorVia' => PersonalTokenGrantStore::actorId(tokenId: $tokenId),
+			'actorVia' => PersonalTokenActor::idOf(tokenId: $tokenId),
 			'grant'    => $grant,
 			'readable' => ($grant !== null),
 			'issuedBy' => ($record['issuedBy'] ?? null),

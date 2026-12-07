@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 
 /**
  * Which values of a stored relations index belong to explicit-reveal properties.
@@ -44,7 +44,7 @@ final class RevealRelations {
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
-		return ExplicitReveal::explicitProperties(schema: $schema);
+		return ExplicitRevealRules::explicitProperties(schema: $schema);
 	}//end explicitProperties()
 
 	/**
@@ -63,15 +63,14 @@ final class RevealRelations {
 			return null;
 		}
 
-		if (array_is_list($relations) === true) {
-			$kept = array_values(array_filter($relations, static fn (mixed $value): bool => in_array($value, $values, true) === false));
-		} else {
-			$kept = array_filter(
+		$kept = match (array_is_list($relations)) {
+			true => array_values(array_filter($relations, static fn (mixed $value): bool => in_array($value, $values, true) === false)),
+			false => array_filter(
 				$relations,
 				static fn (int|string $path): bool => in_array(explode('.', (string)$path, 2)[0], $properties, true) === false,
 				ARRAY_FILTER_USE_KEY
-			);
-		}
+			),
+		};
 
 		if (count($kept) === count($relations)) {
 			return null;

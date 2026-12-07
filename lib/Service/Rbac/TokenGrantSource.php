@@ -29,7 +29,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\ICacheFactory;
 /**
  * The grant in force for the current request.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrantSource implements CurrentTokenGrantInterface {
 
@@ -68,7 +68,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function bind(?TokenGrant $grant): void {
 		$this->grant = $grant;
@@ -83,7 +83,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @return TokenGrant|null The grant that was bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function bindFromConsumer(?array $storedAuthorization, string $tokenId): ?TokenGrant {
 		$stored = null;
@@ -102,7 +102,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @return TokenGrant|null The grant.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function current(): ?TokenGrant {
 		return $this->grant;
@@ -114,7 +114,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @return string|null The token id, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
 	public function currentTokenId(): ?string {
 		if ($this->grant === null || $this->grant->tokenId === '') {
@@ -140,7 +140,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @throws TokenRateLimitExceededException When the call is over the grant's limit.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
 	public function refuseOverGrantLimit(?TokenGrant $grant, ?ICacheFactory $cacheFactory, int $now): void {
 		if ($grant === null || $grant->rateLimit === null || $cacheFactory === null) {
@@ -164,7 +164,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @return bool True when one was.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isBound(): bool {
 		return $this->bound;
@@ -198,7 +198,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @return mixed Whatever the callable returns.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function runWithoutGrant(callable $operation) {

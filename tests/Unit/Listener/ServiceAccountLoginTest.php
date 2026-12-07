@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
  */
 
 declare(strict_types=1);
@@ -89,7 +89,7 @@ class ServiceAccountLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testInteractiveLoginIsRefused(): void {
 		$this->session->expects(self::once())->method('logout');
@@ -104,7 +104,7 @@ class ServiceAccountLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testATokenLoginIsLetThrough(): void {
 		$this->session->expects(self::never())->method('logout');
@@ -117,7 +117,7 @@ class ServiceAccountLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testAnOrdinaryUserSignsInAsBefore(): void {
 		$this->session->expects(self::never())->method('logout');
@@ -131,7 +131,7 @@ class ServiceAccountLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testOtherEventsAreIgnored(): void {
 		$this->session->expects(self::never())->method('logout');

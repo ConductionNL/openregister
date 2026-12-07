@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
  */
 class AnnotationNotificationListenerGoldenTest extends TestCase {
 

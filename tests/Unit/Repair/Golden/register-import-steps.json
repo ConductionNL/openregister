@@ -113,13 +113,13 @@
         "good": [
             "name Import OpenRegister e-Depot transfer register (transfer lists + proof-of-transfer records)",
             "appPath openregister",
-            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
+            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.1 false",
             "out.info e-Depot transfer register imported (edepotTransfer + edepotTransferProof)"
         ],
         "failing": [
             "name Import OpenRegister e-Depot transfer register (transfer lists + proof-of-transfer records)",
             "appPath openregister",
-            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
+            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.1 false",
             "log.warning [ImportEdepotTransferRegister] import failed: importer down",
             "out.warning e-Depot transfer register import skipped: importer down"
         ]

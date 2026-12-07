@@ -1,0 +1,177 @@
+<?php
+
+/**
+ * ContentSnippetFinder — the passage a content hit quotes, from a published anonymised copy only.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Search
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Search;
+
+use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Finds the content snippet of a row the content search found through a file.
+ *
+ * Only a row with `@self.matchedFileId` was found through a file. The text
+ * is never taken from that file as such: it comes from an anonymised copy
+ * (`_anonymized` in its name) of the same object, and only when the copy's
+ * stored verdict is `clean`, it is published and the caller may read it
+ * ({@see SnippetBuilder::forContent()} holds those rules). The matched file
+ * is tried first when it is a copy itself. So a search that matches only an
+ * original's redacted text finds the term in no copy and gets no snippet.
+ *
+ * Any failure to read a fact answers no snippet (fail closed).
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ */
+final class ContentSnippetFinder {
+
+	/**
+	 * The marker the anonymiser puts in the name of the copy it writes.
+	 *
+	 * @var string
+	 */
+	public const COPY_MARKER = '_anonymized';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ChunkMapperInterface             $chunks       The extracted text of a file, chunk by chunk.
+	 * @param ObjectFileRecordsInterface       $files        The files in an object's folder.
+	 * @param RedactionVerdictReaderInterface  $verdicts     The verdict stored on a copy.
+	 * @param FileReadRestrictionInterface     $restrictions Whether the caller may read a file.
+	 * @param LoggerInterface                  $logger       Where an unreadable fact is noted.
+	 * @param SnippetBuilder                   $snippets     Builds the passage under the safety rules.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly ChunkMapperInterface $chunks,
+		private readonly ObjectFileRecordsInterface $files,
+		private readonly RedactionVerdictReaderInterface $verdicts,
+		private readonly FileReadRestrictionInterface $restrictions,
+		private readonly LoggerInterface $logger,
+		private readonly SnippetBuilder $snippets = new SnippetBuilder(),
+	) {
+	}//end __construct()
+
+	/**
+	 * The content snippet for a serialised row, or null when it has no content hit or none may be quoted.
+	 *
+	 * @param string               $search The search term.
+	 * @param array<string, mixed> $row    The row as the response shows it.
+	 *
+	 * @return array{source: string, fileId: int, text: string}|null The snippet, or null.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 */
+	public function find(string $search, array $row): ?array {
+		$self    = (array) ($row['@self'] ?? []);
+		$matched = (int) ($self['matchedFileId'] ?? 0);
+		$uuid    = ($self['id'] ?? ($row['id'] ?? null));
+		if ($matched <= 0 || is_string($uuid) === false || $uuid === '') {
+			return null;
+		}
+
+		try {
+			foreach ($this->copiesOf(uuid: $uuid, matched: $matched) as $fileId => $file) {
+				$snippet = $this->fromCopy(search: $search, fileId: $fileId, file: $file);
+				if ($snippet !== null) {
+					return $snippet;
+				}
+			}
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				message: '[ContentSnippetFinder] Could not read the facts of a content hit; no snippet',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $uuid, 'error' => $e->getMessage()]
+			);
+		}
+
+		return null;
+	}//end find()
+
+	/**
+	 * The anonymised copies in the object's folder, the matched file first when it is one.
+	 *
+	 * @param string $uuid    The object's uuid.
+	 * @param int    $matched The file the content search matched.
+	 *
+	 * @return array<int, array<string, mixed>> File id => file record.
+	 */
+	private function copiesOf(string $uuid, int $matched): array {
+		$ids = array_map('intval', ($this->files->getFileIdsForObjects(uuids: [$uuid])[$uuid] ?? []));
+		if ($ids === []) {
+			return [];
+		}
+
+		usort($ids, static fn (int $left, int $right): int => (int) ($right === $matched) <=> (int) ($left === $matched));
+
+		$records = $this->files->getFilesByIds(fileIds: $ids);
+		$copies  = [];
+		foreach ($ids as $id) {
+			$record = ($records[$id] ?? ($records[(string) $id] ?? null));
+			if (is_array($record) === true && str_contains((string) ($record['name'] ?? ''), self::COPY_MARKER) === true) {
+				$copies[$id] = $record;
+			}
+		}
+
+		return $copies;
+	}//end copiesOf()
+
+	/**
+	 * The snippet from one copy's chunks, or null when the copy may not be quoted or holds no match.
+	 *
+	 * @param string               $search The search term.
+	 * @param int                  $fileId The copy.
+	 * @param array<string, mixed> $file   Its file record.
+	 *
+	 * @return array{source: string, fileId: int, text: string}|null The snippet, or null.
+	 */
+	private function fromCopy(string $search, int $fileId, array $file): ?array {
+		$published = (($file['published'] ?? null) !== null);
+		$verdict   = $this->verdicts->verdictOf(fileId: $fileId);
+		if ($published === false || $verdict !== SnippetBuilder::CLEAN_VERDICT) {
+			return null;
+		}
+
+		$readable = (($this->restrictions->readable(fileIds: [$fileId])[$fileId] ?? false) === true);
+		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
+			$snippet = $this->snippets->forContent(
+				search: $search,
+				source: new ContentSnippetSource(
+					fileId: $fileId,
+					text: (string) $chunk->getTextContent(),
+					anonymisedCopy: true,
+					verdict: $verdict,
+					published: $published,
+					readableByCaller: $readable,
+				)
+			);
+			if ($snippet !== null) {
+				return $snippet;
+			}
+		}
+
+		return null;
+	}//end fromCopy()
+}//end class

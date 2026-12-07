@@ -195,7 +195,8 @@ class MigrationHandler {
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
-					'mappedData' => $mappedData,
+					'objectUuid' => $sourceObject->getUuid(),
+					'mappedProperties' => array_keys($mappedData),
 				]
 			);
 

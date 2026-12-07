@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -73,6 +73,8 @@ use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateMove
  * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
  * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
+ * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionForm
+ * @uses \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
  */
 class ApprovalChainGateListenerTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ class EntityRecognitionCapacityTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->createMock(SettingsService::class),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
 			fileSettings: $settings,
@@ -133,10 +133,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 	 * @return array The storage result.
 	 */
 	private function store(EntityRecognitionHandler $handler, array $detected, string $method='hybrid'): array {
-		$chunk = $this->getMockBuilder(Chunk::class)->addMethods(['getId', 'getSourceType', 'getSourceId'])->getMock();
-		$chunk->method('getId')->willReturn(3);
-		$chunk->method('getSourceType')->willReturn('file');
-		$chunk->method('getSourceId')->willReturn(42);
+		$chunk = new Chunk();
+		$chunk->setId(3);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(42);
 
 		return (new ReflectionMethod(EntityRecognitionHandler::class, 'storeDetectedEntities'))->invoke(
 			$handler,
@@ -195,10 +195,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 	}//end testRoleWordsSuggestACapacityWithoutARegister()
 
 	public function testAPersonWithoutEvidenceIsUnknown(): void {
-		$chunk = $this->getMockBuilder(Chunk::class)->addMethods(['getId', 'getSourceType', 'getSourceId'])->getMock();
-		$chunk->method('getId')->willReturn(3);
-		$chunk->method('getSourceType')->willReturn('file');
-		$chunk->method('getSourceId')->willReturn(42);
+		$chunk = new Chunk();
+		$chunk->setId(3);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(42);
 		(new ReflectionMethod(EntityRecognitionHandler::class, 'storeDetectedEntities'))->invoke(
 			$this->handler(settings: null, officials: $this->directory(officials: [])),
 			[['type' => 'PERSON', 'value' => 'Maria Jansen', 'position_start' => 0, 'position_end' => 12, 'confidence' => 0.8]],

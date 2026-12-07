@@ -58,7 +58,7 @@ class ExampleSetTaskCalendarTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				[CalDavBackend::class, $this->caldav],
-				[VtodoCalendarLocator::class, new VtodoCalendarLocator($this->caldav)],
+				[\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class, new VtodoCalendarLocator($this->caldav)],
 			]
 		);
 		$this->calendar = new ExampleSetTaskCalendar($container);

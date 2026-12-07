@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
@@ -65,7 +65,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return array<int, mixed> The entries.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function mask(array $entries): array {
 		foreach ($entries as $key => $entry) {
@@ -205,11 +205,11 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 			return self::maskEveryChange(changed: $changed);
 		}
 
-		if (ExplicitReveal::explicitProperties(schema: $schema) === []) {
+		if (ExplicitRevealRules::explicitProperties(schema: $schema) === []) {
 			return null;
 		}
 
-		return ExplicitReveal::maskChanges(schema: $schema, changed: $changed);
+		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 	}//end maskChanged()
 
 	/**
@@ -219,7 +219,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return array<string, mixed> The change set, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function maskEveryChange(array $changed): array {
 		foreach ($changed as $name => $change) {

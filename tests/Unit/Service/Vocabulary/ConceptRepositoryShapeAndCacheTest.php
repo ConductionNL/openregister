@@ -71,14 +71,14 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 			$schemaIds[] = $schema;
 		}
 
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->willReturnCallback(
 			function () use ($register): Register {
 				$this->registerLookups++;
 				return $register;
 			}
 		);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$calls   = 0;
 		$schemas->method('find')->willReturnCallback(
 			static function () use (&$calls, $schemaIds): Schema {
@@ -86,7 +86,7 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('searchObjects')->willReturnCallback(
 			function (array $query) use (&$results) {
 				$this->queries[] = $query;
@@ -99,7 +99,7 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 			}
 		);
 
-		$catalog = new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(originalClassName: MagicMapperInterface::class));
+		$catalog = new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class));
 
 		return new ConceptRepository(catalog: $catalog, objects: $objects);
 	}//end repository()
@@ -128,7 +128,7 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 		$shape      = ['required' => ['notation'], 'properties' => ['notation' => ['type' => 'string']]];
 		$repository = $this->repository(results: [[self::scheme(data: ['conceptShape' => $shape])]]);
 
-		$this->assertSame(expected: $shape, actual: $repository->conceptShape(schemeUri: 'https://x/s'));
+		$this->assertSame($shape, $repository->conceptShape(schemeUri: 'https://x/s'));
 	}//end testTheStoredShapeIsAnswered()
 
 	/**
@@ -138,10 +138,10 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 	 */
 	public function testAMissingOrMalformedShapeIsEmpty(): void {
 		$malformed = $this->repository(results: [[self::scheme(data: ['conceptShape' => 'strict'])]]);
-		$this->assertSame(expected: [], actual: $malformed->conceptShape(schemeUri: 'https://x/s'));
+		$this->assertSame([], $malformed->conceptShape(schemeUri: 'https://x/s'));
 		$without = $this->repository(results: [[self::scheme(data: [])]]);
-		$this->assertSame(expected: [], actual: $without->conceptShape(schemeUri: 'https://x/s'));
-		$this->assertSame(expected: [], actual: $this->repository(results: [[]])->conceptShape(schemeUri: 'https://x/none'));
+		$this->assertSame([], $without->conceptShape(schemeUri: 'https://x/s'));
+		$this->assertSame([], $this->repository(results: [[]])->conceptShape(schemeUri: 'https://x/none'));
 	}//end testAMissingOrMalformedShapeIsEmpty()
 
 	/**
@@ -152,9 +152,9 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 	public function testAFailingReadAnswersNothing(): void {
 		$repository = $this->repository(results: [new RuntimeException('table gone')]);
 
-		$this->assertNull(actual: $repository->scheme(schemeUri: 'https://x/s'));
-		$this->assertSame(expected: [], actual: $repository->conceptsOf(schemeUri: 'https://x/s'));
-		$this->assertCount(expectedCount: 2, haystack: $this->queries, message: 'The uri read, its slug fallback, and the cached miss is not read again');
+		$this->assertNull($repository->scheme(schemeUri: 'https://x/s'));
+		$this->assertSame([], $repository->conceptsOf(schemeUri: 'https://x/s'));
+		$this->assertCount(2, $this->queries, 'The uri read, its slug fallback, and the cached miss is not read again');
 	}//end testAFailingReadAnswersNothing()
 
 	/**
@@ -165,13 +165,13 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 	public function testConceptsOfAnUnknownSchemeAreEmpty(): void {
 		$repository = $this->repository(results: [[]]);
 
-		$this->assertSame(expected: [], actual: $repository->conceptsOf(schemeUri: 'https://x/none'));
+		$this->assertSame([], $repository->conceptsOf(schemeUri: 'https://x/none'));
 		$this->assertSame(
-			expected: [
+			[
 				['uri' => 'https://x/none', '@self' => ['register' => 7, 'schema' => 8], '_limit' => 1],
 				['@self' => ['slug' => 'https://x/none', 'register' => 7, 'schema' => 8], '_limit' => 1],
 			],
-			actual: $this->queries
+			$this->queries
 		);
 	}//end testConceptsOfAnUnknownSchemeAreEmpty()
 
@@ -183,12 +183,12 @@ final class ConceptRepositoryShapeAndCacheTest extends TestCase {
 	public function testClearCacheReadsAgain(): void {
 		$repository = $this->repository(results: [[self::scheme(data: ['title' => 'Old'])], [self::scheme(data: ['title' => 'New'])]]);
 
-		$this->assertSame(expected: 'Old', actual: $repository->scheme(schemeUri: 'https://x/s')['title']);
-		$this->assertSame(expected: 'Old', actual: $repository->scheme(schemeUri: 'https://x/s')['title']);
+		$this->assertSame('Old', $repository->scheme(schemeUri: 'https://x/s')['title']);
+		$this->assertSame('Old', $repository->scheme(schemeUri: 'https://x/s')['title']);
 		$repository->clearCache();
 
-		$this->assertSame(expected: 'New', actual: $repository->scheme(schemeUri: 'https://x/s')['title']);
-		$this->assertCount(expectedCount: 2, haystack: $this->queries);
-		$this->assertSame(expected: 2, actual: $this->registerLookups);
+		$this->assertSame('New', $repository->scheme(schemeUri: 'https://x/s')['title']);
+		$this->assertCount(2, $this->queries);
+		$this->assertSame(2, $this->registerLookups);
 	}//end testClearCacheReadsAgain()
 }//end class

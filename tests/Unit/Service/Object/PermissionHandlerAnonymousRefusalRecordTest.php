@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -26,7 +26,7 @@ use Psr\Log\LoggerInterface;
 /**
  * An anonymous refusal on the object plane names its plane, schema, verb and cause, once per request.
  *
- * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
+ * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
  */
 class PermissionHandlerAnonymousRefusalRecordTest extends TestCase {
 	private PermissionHandler $handler;

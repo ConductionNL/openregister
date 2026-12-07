@@ -46,6 +46,7 @@
                 "outcomes",
                 "outcomeKey",
                 "failOnReject",
+                "failOnWithdraw",
                 "heartbeatMinutes",
                 "advance",
                 "sla",
@@ -192,6 +193,12 @@
                     "label": "Treat a rejection as a failure",
                     "type": "boolean",
                     "help": "Off by default: being told \"no\" is usually the flow working, not breaking. Route on the outcome instead."
+                },
+                {
+                    "key": "failOnWithdraw",
+                    "label": "Treat a withdrawn task as a failure",
+                    "type": "boolean",
+                    "help": "Off by default: a task that is cancelled without an answer continues the flow with \"decided\" false. On, the step fails instead."
                 },
                 {
                     "key": "advance",

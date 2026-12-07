@@ -40,7 +40,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ProcessingLogMapper
+ * @covers \OCA\OpenRegister\Db\SearchTrailMapper
+ * @uses   \OCA\OpenRegister\Db\ProcessingLogReadScope
+ * @uses   \OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject
+ * @uses   \OCA\OpenRegister\Db\SearchTrailCriteria
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailPage
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class ProcessingAndSearchTrailReadsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

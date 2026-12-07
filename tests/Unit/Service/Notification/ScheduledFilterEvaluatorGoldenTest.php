@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -132,9 +133,8 @@ final class ScheduledFilterEvaluatorGoldenTest extends TestCase {
 	 * @param string $name The filter name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testFilterMatchesGolden(string $name): void {
 		$logger = new class extends AbstractLogger {
 			/**

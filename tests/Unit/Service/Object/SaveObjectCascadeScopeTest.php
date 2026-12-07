@@ -148,6 +148,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
  */
 class SaveObjectCascadeScopeTest extends TestCase {
 
@@ -210,8 +213,8 @@ class SaveObjectCascadeScopeTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -246,37 +249,37 @@ class SaveObjectCascadeScopeTest extends TestCase {
 			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), _rbac: $rbac);
 			$this->fail('The refused nested create was saved.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertSame(expected: 'no create in note', actual: $e->getMessage());
+			$this->assertSame('no create in note', $e->getMessage());
 		}
 
-		return $reflection->getProperty('cascadeScopes')->getValue($handler);
+		return $reflection->getMethod('cascade')->invoke($handler)->cascadeScopes;
 	}//end saveIncident()
 
 	public function testASaveWithRbacOnChecksItsNestedCreates(): void {
 		$open = $this->saveIncident(rbac: true);
 
-		$this->assertSame(expected: [true], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([true], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testAnUpdateWithRbacOnChecksItsNestedCreates(): void {
 		$open = $this->saveIncident(rbac: true, uuid: '11111111-1111-1111-1111-111111111111');
 
-		$this->assertSame(expected: [true], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([true], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testAnUpdateWithRbacOffAsksWithRbacOff(): void {
 		$open = $this->saveIncident(rbac: false, uuid: '11111111-1111-1111-1111-111111111111');
 
-		$this->assertSame(expected: [false], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([false], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testASaveWithRbacOffAsksWithRbacOff(): void {
 		$open = $this->saveIncident(rbac: false);
 
-		$this->assertSame(expected: [false], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([false], $this->checks);
+		$this->assertSame([], $open);
 	}
 }//end class

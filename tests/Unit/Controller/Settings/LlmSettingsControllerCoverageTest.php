@@ -45,7 +45,7 @@ class LlmSettingsControllerCoverageTest extends TestCase {
 			$this->settingsService,
 			$this->vectorizationService,
 			$this->logger,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+			$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
 		);
 	}
 

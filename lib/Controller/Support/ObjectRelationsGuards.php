@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Relation\ObjectTreeServiceInterface;
 /**
  * The domain services of the object relations API.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsGuards {
 	/**
@@ -39,7 +39,7 @@ final class ObjectRelationsGuards {
 	 * @param ObjectTreeServiceInterface $trees        The bounded walk along a schema's parent property.
 	 * @param ReadPurposeGuardInterface      $purposeGuard The doelbinding guard the object read runs, asked before a tree or a graph is answered.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectReadAccessInterface $access,

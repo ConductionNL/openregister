@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use Closure;
 /**
  * A batch of timers to re-project against one calendar version.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class CalendarBatch {
 	/**
@@ -39,7 +39,7 @@ final class CalendarBatch {
 	 * @param iterable $timers    The candidate timers.
 	 * @param Closure  $supersede What to do with a timer whose moment moved: (FlowTimer, string $reason):void.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
 		public readonly string $slug,
@@ -61,7 +61,7 @@ final class CalendarBatch {
 	 *
 	 * @return string The reason, e.g. `calendar-changed: nl-national version 7`.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md#requirement-a-calendar-change-re-projects-the-timers-that-depend-on-it
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-change-re-projects-the-timers-that-depend-on-it
 	 */
 	public function reason(): string {
 		return sprintf('%s: %s version %s', CalendarRecomputeInterface::REASON, $this->slug, $this->version);

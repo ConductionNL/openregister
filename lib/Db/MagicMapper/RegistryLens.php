@@ -104,13 +104,13 @@ final class RegistryLens {
 
 		$lens = $query[self::KEY];
 		if (is_array($lens) === false || $lens === []) {
-			throw new RegistryLensException("'_registry' takes 'state' and/or 'updatedBefore', as _registry[state]=active.");
+			throw new RegistryLensException(message: "'_registry' takes 'state' and/or 'updatedBefore', as _registry[state]=active.");
 		}
 
 		$unknown = array_diff(array_map('strval', array_keys($lens)), self::KEYS);
 		if ($unknown !== []) {
 			throw new RegistryLensException(
-				sprintf("'_registry' does not know '%s'; it takes 'state' and 'updatedBefore'.", implode("', '", $unknown))
+				message: sprintf("'_registry' does not know '%s'; it takes 'state' and 'updatedBefore'.", implode("', '", $unknown))
 			);
 		}
 
@@ -125,7 +125,8 @@ final class RegistryLens {
 	 *
 	 * @param array{states: list<string>|null, updatedBefore: string|null} $lens      The parsed lens.
 	 * @param string                                                         $outerUuid The qualified uuid column of the outer table.
-	 * @param callable(mixed, bool): string                                  $bind      Binds a value (true: a list of strings) and returns its placeholder.
+	 * @param callable(mixed, bool): string                                  $bind      Binds a value (true: a list of strings) and
+	 *                                                                                  returns its placeholder.
 	 *
 	 * @return string The condition; `1 = 1` when the lens asks for nothing.
 	 *
@@ -177,15 +178,18 @@ final class RegistryLens {
 		}
 
 		if (is_array($values) === false) {
-			throw new RegistryLensException("'_registry[state]' takes a state or a list of states.");
+			throw new RegistryLensException(message: "'_registry[state]' takes a state or a list of states.");
 		}
 
 		$states = [];
 		foreach ($values as $state) {
-			$state = is_string($state) === true ? strtolower(trim($state)) : $state;
+			if (is_string($state) === true) {
+				$state = strtolower(trim($state));
+			}
+
 			if (in_array($state, self::STATES, true) === false) {
 				throw new RegistryLensException(
-					sprintf("'_registry[state]' takes %s.", implode(', ', self::STATES))
+					message: sprintf("'_registry[state]' takes %s.", implode(', ', self::STATES))
 				);
 			}
 
@@ -211,13 +215,13 @@ final class RegistryLens {
 
 		$refusal = "'_registry[updatedBefore]' takes a date or date-time, as 2026-10-24 or 2026-10-24T09:00:00Z.";
 		if (is_string($value) === false || trim($value) === '' || preg_match('/^\d{4}-\d{2}-\d{2}/', trim($value)) !== 1) {
-			throw new RegistryLensException($refusal);
+			throw new RegistryLensException(message: $refusal);
 		}
 
 		try {
 			$moment = new DateTimeImmutable(trim($value), new DateTimeZone('UTC'));
 		} catch (Exception $e) {
-			throw new RegistryLensException($refusal);
+			throw new RegistryLensException(message: $refusal);
 		}
 
 		return $moment->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');

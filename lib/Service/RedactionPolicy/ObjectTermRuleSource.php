@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -35,9 +35,9 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * release every term on the always list. The exception reaches the caller,
  * and PolicyIndexCache keeps no index, so the next use reads again.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
-class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface {
+class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface, RedactionProfileSourceInterface {
 
 	/**
 	 * Slug of the redaction-policy register.
@@ -61,6 +61,13 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	public const PATTERN_SCHEMA = 'detectionPattern';
 
 	/**
+	 * Slug of the redactionProfile schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public const PROFILE_SCHEMA = 'redactionProfile';
+
+	/**
 	 * The objects read per page.
 	 *
 	 * @var int
@@ -80,7 +87,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return array<int, array<string, mixed>> The objects.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function termRuleObjects(): array {
 		return $this->objectsOf(schema: self::SCHEMA);
@@ -91,11 +98,22 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function detectionPatternObjects(): array {
 		return $this->objectsOf(schema: self::PATTERN_SCHEMA);
 	}//end detectionPatternObjects()
+
+	/**
+	 * Every redactionProfile object, read with the caller's rights.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public function redactionProfileObjects(): array {
+		return $this->objectsOf(schema: self::PROFILE_SCHEMA);
+	}//end redactionProfileObjects()
 
 	/**
 	 * Every object of one schema of the register, page by page.

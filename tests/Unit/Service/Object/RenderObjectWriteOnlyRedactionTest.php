@@ -101,6 +101,9 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -162,7 +165,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationPassthrough(),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -692,7 +695,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 * @return \OCA\OpenRegister\Service\Object\RenderReadExtensions
 	 */
 	private function decryptingExtensions(): \OCA\OpenRegister\Service\Object\RenderReadExtensions {
-		$handler = $this->createMock(originalClassName: \OCA\OpenRegister\Service\FieldEncryptionHandler::class);
+		$handler = $this->createMock(\OCA\OpenRegister\Service\FieldEncryptionHandler::class);
 		$handler->method('decryptInScope')->willReturnCallback(
 			static function (array $data, \OCA\OpenRegister\Service\FieldDecryptionScope $scope): array {
 				foreach ($scope->schema->getEncryptedProperties() as $property) {
@@ -705,7 +708,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			}
 		);
 
-		return new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryptionHandler: $handler);
+		return new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryption: $handler);
 	}
 
 	/**
@@ -736,7 +739,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 
 		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
 
-		$this->assertSame(expected: 'hazelnuts', actual: $rows[0]->getObject()['allergies']);
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
 	}
 
 	/**
@@ -755,8 +758,8 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 
 		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, false);
 
-		$this->assertSame(expected: 'hazelnuts', actual: $rows[0]->getObject()['allergies']);
-		$this->assertSame(expected: 'gluten', actual: $rows[1]['allergies']);
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+		$this->assertSame('gluten', $rows[1]['allergies']);
 	}
 
 	/**
@@ -775,6 +778,6 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(expected: 'enc:hazelnuts', actual: $rows[0]->getObject()['allergies']);
+		$this->assertSame('enc:hazelnuts', $rows[0]->getObject()['allergies']);
 	}
 }

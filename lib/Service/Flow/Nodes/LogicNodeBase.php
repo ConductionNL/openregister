@@ -34,7 +34,10 @@ use OCP\WorkflowEngine\IManager;
 /**
  * The shared half of a logic-category node.
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+ * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+ *
+ * @SuppressWarnings(PHPMD.NumberOfChildren) Every logic-category flow node extends this class by design:
+ *                                            it holds the part those nodes share.
  */
 abstract class LogicNodeBase {
 	/**
@@ -55,7 +58,7 @@ abstract class LogicNodeBase {
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_LOGIC;
@@ -68,7 +71,7 @@ abstract class LogicNodeBase {
 	 *
 	 * @return bool Whether the node is available.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);

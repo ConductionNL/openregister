@@ -64,19 +64,8 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 			return parent::doValidate(context: $context);
 		}
 
-		$groups = [$this->before];
-		$type   = $context->currentDataType();
-		if ($this->types !== null && $type !== null) {
-			$groups[] = ($this->types[$type] ?? null);
-			$super    = Helper::getJsonSuperType(type: $type);
-			if ($super !== null) {
-				$groups[] = ($this->types[$super] ?? null);
-			}
-		}
-
-		$groups[] = $this->after;
-		$errors   = [];
-		foreach ($groups as $group) {
+		$errors = [];
+		foreach ($this->keywordGroups(type: $context->currentDataType()) as $group) {
 			if ($group === null || $group === []) {
 				continue;
 			}
@@ -104,4 +93,26 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 			subErrors: $errors
 		);
 	}//end doValidate()
+
+	/**
+	 * The keyword groups to apply, in order: before, the data type's, its JSON super type's, after.
+	 *
+	 * @param string|null $type The current data type.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function keywordGroups(?string $type): array {
+		$groups = [$this->before];
+		if ($this->types !== null && $type !== null) {
+			$groups[] = ($this->types[$type] ?? null);
+			$super    = Helper::getJsonSuperType(type: $type);
+			if ($super !== null) {
+				$groups[] = ($this->types[$super] ?? null);
+			}
+		}
+
+		$groups[] = $this->after;
+
+		return $groups;
+	}//end keywordGroups()
 }//end class

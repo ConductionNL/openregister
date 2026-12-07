@@ -49,6 +49,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notification\ConsentPromptDraft
  * @covers \OCA\OpenRegister\Notification\DisplayNames
  * @uses \OCA\OpenRegister\Kernel\Contracts\TemplateRendering
+ * @uses \OCA\OpenRegister\Notification\ObservabilitySubjectRenderer
+ * @uses \OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer
  */
 class NotifierRenderGoldenTest extends TestCase {
 

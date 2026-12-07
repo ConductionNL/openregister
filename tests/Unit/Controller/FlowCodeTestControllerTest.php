@@ -25,11 +25,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Controller\FlowCodeTestController
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
  */
 final class FlowCodeTestControllerTest extends TestCase {
 
@@ -161,9 +167,7 @@ final class FlowCodeTestControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unusableItems
-	 */
+	#[DataProvider('unusableItems')]
 	public function testUnusableSampleItemsAreRefused(mixed $items): void {
 		$this->body = ['source' => 'return item;', 'items' => $items];
 		$this->runner->method('isAvailable')->willReturn(true);

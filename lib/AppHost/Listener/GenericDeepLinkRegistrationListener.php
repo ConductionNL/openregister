@@ -90,7 +90,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof DeepLinkRegistrationEvent === false) {
@@ -287,7 +287,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return string|null The text.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	private static function optionalText(array $link, string $key): ?string {
 		$value = ($link[$key] ?? null);

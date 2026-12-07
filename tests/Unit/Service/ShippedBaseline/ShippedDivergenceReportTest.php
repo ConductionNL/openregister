@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
  * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath
  */
 final class ShippedDivergenceReportTest extends TestCase {
 

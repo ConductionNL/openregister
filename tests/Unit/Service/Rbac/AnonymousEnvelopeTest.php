@@ -65,7 +65,7 @@ class AnonymousEnvelopeTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				'title' => 'kept',
 				'owner' => 'a body property of that name is not the envelope',
 				'@self' => [
@@ -80,7 +80,7 @@ class AnonymousEnvelopeTest extends TestCase {
 					'schema'       => ['id' => 2],
 				],
 			],
-			actual: $redacted
+			$redacted
 		);
 	}//end testAnEnvelopeLosesItsPeopleOnly()
 
@@ -92,7 +92,7 @@ class AnonymousEnvelopeTest extends TestCase {
 	public function testScalarFieldsAreNotTouched(): void {
 		$self = ['locked' => null, 'register' => '1', 'schema' => 2, 'frozen' => 'x'];
 
-		$this->assertSame(expected: ['@self' => $self], actual: (new AnonymousEnvelope())->redact(data: ['@self' => $self]));
+		$this->assertSame(['@self' => $self], (new AnonymousEnvelope())->redact(data: ['@self' => $self]));
 	}//end testScalarFieldsAreNotTouched()
 
 	/**
@@ -123,14 +123,14 @@ class AnonymousEnvelopeTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				'results' => [
 					['@self' => ['id' => 'obj-2']],
 					['linked' => ['deep' => ['@self' => ['id' => 'obj-3']]]],
 				],
 				'facets'  => ['@self' => ['organisation' => ['buckets' => []]]],
 			],
-			actual: $redacted
+			$redacted
 		);
 	}//end testEnvelopesAreFoundAtAnyDepth()
 
@@ -143,9 +143,9 @@ class AnonymousEnvelopeTest extends TestCase {
 		$answer = ['a' => 1.50, 'empty' => [], 'object' => new stdClass(), 'owner' => 'x', 'list' => [null, true, 'é']];
 
 		$this->assertSame(
-			expected: json_encode($answer),
-			actual: json_encode((new AnonymousEnvelope())->redact(data: $answer))
+			json_encode($answer),
+			json_encode((new AnonymousEnvelope())->redact(data: $answer))
 		);
-		$this->assertSame(expected: 'plain', actual: (new AnonymousEnvelope())->redact(data: 'plain'));
+		$this->assertSame('plain', (new AnonymousEnvelope())->redact(data: 'plain'));
 	}//end testAnAnswerWithoutAnEnvelopeKeepsItsBytes()
 }//end class

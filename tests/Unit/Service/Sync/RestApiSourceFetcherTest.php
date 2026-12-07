@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Response;
@@ -39,19 +39,17 @@ class RestApiSourceFetcherTest extends TestCase {
 		return new RestApiSourceFetcher($this->httpClient, $this->crypto, $this->logger);
 	}
 
-	private function makeSource(): Source&MockObject {
+	private function makeSource(): Source {
 		// Source's getters are magic (via Entity::__call), so createMock()
 		// can't auto-detect them as configurable methods — addMethods()
 		// registers them explicitly on the mock's generated class. Every name
 		// here must be backed by a real property: getConfiguration() used to
 		// be in this list and Source has no `configuration` property, so the
 		// double invented an accessor that threw in production.
-		$source = $this->getMockBuilder(Source::class)
-			->addMethods(['getDatabaseUrl', 'getAuthType', 'getAuthConfig'])
-			->getMock();
-		$source->method('getDatabaseUrl')->willReturn('https://example.test/api/records');
-		$source->method('getAuthType')->willReturn('none');
-		$source->method('getAuthConfig')->willReturn([]);
+		$source = new Source();
+		$source->setDatabaseUrl('https://example.test/api/records');
+		$source->setAuthType('none');
+		$source->setAuthConfig([]);
 
 		return $source;
 	}
@@ -170,10 +168,10 @@ class RestApiSourceFetcherTest extends TestCase {
 
 	public function testAnEndpointOnAPrivateAddressIsRefused(): void {
 		$handler = new \GuzzleHttp\Handler\MockHandler([new Response(200, [], '[]')]);
-		$source = $this->getMockBuilder(Source::class)->addMethods(['getDatabaseUrl', 'getAuthType', 'getAuthConfig'])->getMock();
-		$source->method('getDatabaseUrl')->willReturn('http://169.254.169.254/latest/meta-data');
-		$source->method('getAuthType')->willReturn('none');
-		$source->method('getAuthConfig')->willReturn([]);
+		$source = new Source();
+		$source->setDatabaseUrl('http://169.254.169.254/latest/meta-data');
+		$source->setAuthType('none');
+		$source->setAuthConfig([]);
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('link-local/metadata');

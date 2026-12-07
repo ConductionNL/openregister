@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
  */
 
 declare(strict_types=1);
@@ -51,6 +51,16 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovConformance
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovErrorRules
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovFindings
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovMarker
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
+ * @uses \OCA\OpenRegister\Service\Oas\OasByKeyPaths
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  */
 final class SchemaCatalogueOutputTest extends TestCase {
 

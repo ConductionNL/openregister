@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
  */
 
 declare(strict_types=1);
@@ -80,6 +80,13 @@ final class ScheduledTemplateReportTest extends TestCase {
 
 		$this->assertSame([$from, $to], [$covered->from, $covered->to]);
 	}//end testThePeriodIsTheOneThatJustEnded()
+
+	public function testAnUnknownPeriodIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('options.period must be one of: previous-day, previous-week, previous-month, previous-quarter, previous-year');
+
+		ScheduledTemplateReport::periodFor(period: 'previous-fortnight', now: new DateTimeImmutable('2026-03-16 08:00'));
+	}//end testAnUnknownPeriodIsRefused()
 
 	public function testARunRendersTheTemplateOverThePeriodInItsFormat(): void {
 		$template = ['title' => 'Meldingen', 'sections' => [['type' => 'total']]];

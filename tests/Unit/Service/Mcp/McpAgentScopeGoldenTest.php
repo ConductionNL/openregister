@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -190,11 +191,11 @@ class McpAgentScopeGoldenTest extends TestCase {
 	}//end calls()
 
 	/**
-	 * @dataProvider calls
 	 *
 	 * @param array<int, string>   $grant
 	 * @param array<string, mixed> $arguments
 	 */
+	#[DataProvider('calls')]
 	public function testToolCallOutcome(array $grant, string $name, array $arguments, ?string $expected): void {
 		$this->agent('a1', $grant);
 		$this->scope->bind('s1', 'a1');

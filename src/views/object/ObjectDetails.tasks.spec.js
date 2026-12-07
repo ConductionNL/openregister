@@ -4,7 +4,8 @@
  * badge; and the create body those props produce, which must be the flat keys
  * of design D-2.
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-the-tasks-tab-creates-a-task-with-the-task-entitys-own-keys
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

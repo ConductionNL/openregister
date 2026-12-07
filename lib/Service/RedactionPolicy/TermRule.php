@@ -31,7 +31,7 @@ use Exception;
  * Built only for a rule that can match now: active, inside its time bounds,
  * with a uuid and at least one well-formed match rule of a known type.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 final class TermRule {
 
@@ -59,7 +59,7 @@ final class TermRule {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(
 		public readonly string $uuid,
@@ -81,7 +81,7 @@ final class TermRule {
 	 *
 	 * @return self|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public static function fromObject(array $object, DateTimeImmutable $now): ?self {
 		$uuid       = self::identity(object: $object, key: 'uuid');
@@ -125,7 +125,7 @@ final class TermRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	public function appliesTo(?string $requestRef): bool {
 		return $this->requestRef === null || $this->requestRef === $requestRef;
@@ -138,7 +138,7 @@ final class TermRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function covers(string $entityType): bool {
 		return $this->entityType === null || strcasecmp($this->entityType, $entityType) === 0;

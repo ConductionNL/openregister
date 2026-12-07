@@ -127,5 +127,8 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	}
 	public function registerGlobalScaleService(string $globalScaleServiceClass): void {
 	}
+	// Nextcloud 33.0.10+ / 34 server interface; not yet in the nextcloud/ocp package.
+	public function registerAppAccessFilter(string $appAccessFilterClass): void {
+	}
 }
 // phpcs:enable

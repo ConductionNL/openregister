@@ -1,0 +1,41 @@
+{
+  "id": "pProjectbeheer",
+  "title": "Projectbeheer",
+  "tables": [
+    {
+      "id": "mProjecten",
+      "title": "Projecten",
+      "columns": [
+        {"id": "cP0", "title": "Id", "uidt": "ID", "pk": true, "system": false},
+        {"id": "cP1", "title": "Naam", "uidt": "SingleLineText", "pv": true},
+        {"id": "cP2", "title": "Budget", "uidt": "Number"},
+        {"id": "cP3", "title": "Taken", "uidt": "Links", "colOptions": {"type": "hm", "fk_related_model_id": "mTaken"}},
+        {"id": "cP4", "title": "CreatedAt", "uidt": "CreatedTime", "system": true}
+      ],
+      "records": [
+        {"Id": 1, "Naam": "Riolering", "Budget": 12000, "Taken": 1, "CreatedAt": "2026-11-01 09:00:00+00:00"},
+        {"Id": 2, "Naam": "Speeltuin", "Budget": "800", "Taken": 1, "CreatedAt": "2026-11-01 09:01:00+00:00"}
+      ]
+    },
+    {
+      "id": "mTaken",
+      "title": "Taken",
+      "views": [{"id": "vwA", "title": "Alle taken", "type": 3}, {"id": "vwB", "title": "Per status", "type": 4}, {"id": "vwC", "title": "Nieuwe taak", "type": 1}],
+      "columns": [
+        {"id": "cT0", "title": "Id", "uidt": "ID", "pk": true},
+        {"id": "cT1", "title": "Titel", "uidt": "SingleLineText", "pv": true},
+        {"id": "cT2", "title": "Project", "uidt": "LinkToAnotherRecord", "colOptions": {"type": "bt", "fk_related_model_id": "mProjecten"}},
+        {"id": "cT3", "title": "projecten_id", "uidt": "ForeignKey", "system": true},
+        {"id": "cT4", "title": "Status", "uidt": "SingleSelect"},
+        {"id": "cT5", "title": "Labels", "uidt": "MultiSelect"},
+        {"id": "cT6", "title": "Deadline", "uidt": "Date"},
+        {"id": "cT7", "title": "Afgerond", "uidt": "Checkbox"}
+      ],
+      "records": [
+        {"Id": 1, "Titel": "Graven", "Project": {"Id": 1, "Naam": "Riolering"}, "projecten_id": 1, "Status": "nieuw", "Labels": "buiten,zwaar", "Deadline": "2026-12-01", "Afgerond": false},
+        {"Id": 2, "Titel": "Schommel plaatsen", "Project": {"Id": 2, "Naam": "Speeltuin"}, "projecten_id": 2, "Status": "klaar", "Labels": null, "Deadline": null, "Afgerond": true},
+        {"Id": 3, "Titel": "Opruimen", "Project": {"Id": 99}, "projecten_id": 99, "Status": null, "Labels": "", "Deadline": null, "Afgerond": 0}
+      ]
+    }
+  ]
+}

@@ -84,6 +84,9 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Object\MagicNameLoadRun
  * @uses \OCA\OpenRegister\Service\Object\NameTableQuery
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ConfiguredTablePrefixTest extends TestCase {
 	private const TABLE = 'nc_openregister_table_1_7';

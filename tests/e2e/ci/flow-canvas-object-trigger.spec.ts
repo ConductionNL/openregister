@@ -207,6 +207,9 @@ test.describe('a flow built on the canvas', () => {
 		const mailForm = await editNode(page, mail, 'Send an email')
 		await mailForm.getByRole('textbox', { name: 'Who to mail' }).fill(ADMIN)
 		await mailForm.getByRole('textbox', { name: 'Subject' }).fill(`New melding ${RUN}`)
+		// The body is required: publishing refuses a send-email step without one
+		// ("An email needs a body"), so the flow would stay a draft.
+		await mailForm.getByRole('textbox', { name: 'Body' }).fill(`A new melding came in (${RUN}).`)
 		await press(mailForm.getByRole('button', { name: 'Done' }))
 		await expect(mailForm).toBeHidden()
 
@@ -229,7 +232,7 @@ test.describe('a flow built on the canvas', () => {
 
 		const created = page.waitForResponse(
 			(response) => response.request().method() === 'POST'
-				&& new URL(response.url()).pathname.endsWith('/apps/openregister/api/flows'),
+				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(new URL(response.url()).pathname),
 			{ timeout: 15_000 },
 		)
 		await press(save)
@@ -253,7 +256,7 @@ test.describe('a flow built on the canvas', () => {
 		await press(page.getByRole('menuitem', { name: 'Enable', exact: true }).first())
 		const updated = page.waitForResponse(
 			(response) => ['PUT', 'PATCH'].includes(response.request().method())
-				&& new URL(response.url()).pathname.includes(`/apps/openregister/api/flows/${flowUuid}`),
+				&& /\/apps\/openregister\/api\/(v1\/)?flows\//.test(new URL(response.url()).pathname) && response.url().includes(flowUuid),
 			{ timeout: 15_000 },
 		)
 		await press(save)

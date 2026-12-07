@@ -66,7 +66,7 @@ class DescriptorParts {
 	public const SEPARATOR = '.';
 
 	/**
-	 * A descriptor as a map of dotted path to leaf value.
+	 * A descriptor as a map of dotted path to leaf value, each leaf as given.
 	 *
 	 * @param array<string, mixed> $descriptor The descriptor.
 	 *
@@ -99,7 +99,10 @@ class DescriptorParts {
 				continue;
 			}
 
-			$parts[$path] = $this->normalise(value: $value);
+			// Kept as given: the merged definition is rebuilt from these parts, so a
+			// sorted copy here would reorder ordered lists (enum, levels) on write.
+			// Comparison normalises through same().
+			$parts[$path] = $value;
 		}
 
 		return $parts;

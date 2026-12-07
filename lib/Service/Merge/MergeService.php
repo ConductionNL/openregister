@@ -740,6 +740,8 @@ class MergeService implements ObjectMergerInterface {
 	 * @return array<string, mixed> The updated `mergeOperation` row.
 	 *
 	 * @throws RuntimeException When the operation is missing or no longer reversible.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
@@ -764,35 +766,9 @@ class MergeService implements ObjectMergerInterface {
 			throw new RuntimeException('Merge operation has no restorable snapshot.');
 		}
 
-		// 1. Reverse-FK: restore each moved source object's back-reference to
-		// its pre-merge master FIRST, so restoring the master payloads below
-		// recomputes each golden record over the correct (restored) source set.
-		foreach (($snapshot['reverseFkMoves'] ?? []) as $move) {
-			if (is_array($move) === true) {
-				$this->restoreReverseFkMove(move: $move);
-			}
-		}
+		$keptReferenceEdits = $this->restoreSnapshot(snapshot: $snapshot);
 
-		// Put back every reference the relinker moved, where the field still
-		// holds what the merge wrote; a later edit wins and is reported.
-		$keptReferenceEdits = [];
-		foreach (($snapshot['referenceMoves'] ?? []) as $move) {
-			if (is_array($move) === true && $this->restoreReferenceMove(move: $move) === false) {
-				$keptReferenceEdits[] = ['object' => (string)($move['object'] ?? ''), 'path' => (string)($move['path'] ?? '')];
-			}
-		}
-
-		// 2. Restore each object's golden record, provenance and status (best-effort).
-		foreach ($snapshot['objects'] as $uuid => $state) {
-			$this->restoreObjectState(uuid: (string)$uuid, state: $state);
-		}
-
-		// 3. Restore embedded source-record linkages (best-effort — skip unresolvable records).
-		foreach (($snapshot['sourceLinks'] ?? []) as $sourceUuid => $link) {
-			$this->restoreSourceLink(sourceUuid: (string)$sourceUuid, link: $link);
-		}
-
-		// 3. Mark the operation reversed.
+		// 4. Mark the operation reversed.
 		$now = new DateTimeImmutable();
 		$operation['reversedAt'] = $now->format(DATE_ATOM);
 		$operation['reversedBy'] = $reversedBy;
@@ -826,6 +802,46 @@ class MergeService implements ObjectMergerInterface {
 
 		return $result;
 	}//end reverseMerge()
+
+	/**
+	 * Put a merge's pre-merge snapshot back: reverse-FK moves, moved references,
+	 * each object's state and the embedded source-record links, in that order.
+	 *
+	 * @param array<string, mixed> $snapshot The operation's preMergeSnapshot.
+	 *
+	 * @return array<int, array{object: string, path: string}> The references a later edit kept.
+	 */
+	private function restoreSnapshot(array $snapshot): array {
+		// 1. Reverse-FK: restore each moved source object's back-reference to
+		// its pre-merge master FIRST, so restoring the master payloads below
+		// recomputes each golden record over the correct (restored) source set.
+		foreach (($snapshot['reverseFkMoves'] ?? []) as $move) {
+			if (is_array($move) === true) {
+				$this->restoreReverseFkMove(move: $move);
+			}
+		}
+
+		// Put back every reference the relinker moved, where the field still
+		// holds what the merge wrote; a later edit wins and is reported.
+		$keptReferenceEdits = [];
+		foreach (($snapshot['referenceMoves'] ?? []) as $move) {
+			if (is_array($move) === true && $this->restoreReferenceMove(move: $move) === false) {
+				$keptReferenceEdits[] = ['object' => (string)($move['object'] ?? ''), 'path' => (string)($move['path'] ?? '')];
+			}
+		}
+
+		// 2. Restore each object's golden record, provenance and status (best-effort).
+		foreach ($snapshot['objects'] as $uuid => $state) {
+			$this->restoreObjectState(uuid: (string)$uuid, state: $state);
+		}
+
+		// 3. Restore embedded source-record linkages (best-effort — skip unresolvable records).
+		foreach (($snapshot['sourceLinks'] ?? []) as $sourceUuid => $link) {
+			$this->restoreSourceLink(sourceUuid: (string)$sourceUuid, link: $link);
+		}
+
+		return $keptReferenceEdits;
+	}//end restoreSnapshot()
 
 	/**
 	 * Put one moved reference back, when its field still holds what the merge wrote.
@@ -1140,7 +1156,7 @@ class MergeService implements ObjectMergerInterface {
 			}
 
 			if (is_string($value) === true
-				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) === 1
+				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $value) === 1
 			) {
 				$data[$key] = str_replace(' ', 'T', $value) . '+00:00';
 			}
@@ -1446,7 +1462,10 @@ class MergeService implements ObjectMergerInterface {
 				continue;
 			}
 
-			if ($this->propertyRbac->canReadProperty(property: new SchemaProperty(schema: $schema, name: $property), request: new PropertyAccessRequest(object: $record)) === true) {
+			if ($this->propertyRbac->canReadProperty(
+				property: new SchemaProperty(schema: $schema, name: $property),
+				request: new PropertyAccessRequest(object: $record)
+			) === true) {
 				continue;
 			}
 

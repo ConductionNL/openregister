@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+ * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
  * A listener may allow; nothing else can make a decision visible. A
  * listener that throws leaves the decision hidden.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+ * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
  */
 class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 
@@ -62,7 +62,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *                                         subjectId and, when known, register,
 	 *                                         schema, objectUuid and fileId.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function __construct(
 		private readonly ?DecisionInterface $decision,
@@ -78,7 +78,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return DecisionInterface|null The decision, or null when its record is gone.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function getDecision(): ?DecisionInterface {
 		return $this->decision;
@@ -89,7 +89,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function allow(): void {
 		$this->allowed = true;
@@ -100,7 +100,7 @@ class DecisionVisibilityRequestedEvent extends AbstractDecisionRequestEvent {
 	 *
 	 * @return bool True when the caller may see the decision.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function isAllowed(): bool {
 		return $this->allowed;

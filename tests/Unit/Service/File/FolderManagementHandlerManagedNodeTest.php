@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\Config\IUserMountCache;
@@ -27,6 +28,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -44,6 +46,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\File\DocumentStore
  */
 class FolderManagementHandlerManagedNodeTest extends TestCase {
 
@@ -70,7 +73,7 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 		$this->home = $this->createMock(Folder::class);
 	}//end setUp()
 
-	private function handler(?FileHandlerSupportInterface $fileService, ?ContainerInterface $container = null): FolderManagementHandler {
+	private function handler(?FileHandlerSupportInterface $fileService, ?ContainerInterface $container = null, ?DocumentStore $documentStore = null): FolderManagementHandler {
 		return new FolderManagementHandler(
 			rootFolder: $this->rootFolder,
 			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
@@ -82,9 +85,20 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
 			fileService: $fileService,
-			container: $container
+			container: $container,
+			documentStore: $documentStore
 		);
 	}//end handler()
+
+	private function documentStore(bool $moveDone): DocumentStore {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnArgument(2);
+		$appConfig->method('getValueBool')->willReturnCallback(
+			fn (string $app, string $key, bool $default): bool => $key === DocumentStore::MOVE_DONE_KEY ? $moveDone : $default
+		);
+
+		return new DocumentStore(appConfig: $appConfig, rootFolder: $this->rootFolder);
+	}//end documentStore()
 
 	/**
 	 * @return FileHandlerSupportInterface&MockObject
@@ -173,4 +187,20 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 
 		$this->assertFalse($this->handler(null)->isManagedNode($node));
 	}//end testANodeWhosePathCannotBeReadIsNotManaged()
+
+	public function testBeforeTheMoveIsDoneAPersonsHomeStillCounts(): void {
+		$handler = $this->handler(null, null, $this->documentStore(false));
+
+		$this->assertTrue($handler->isManagedNode($this->node('/alice/files/Open Registers/R/x.pdf')));
+		$this->assertTrue($handler->isManagedNode($this->node('/openregister/files/Open Registers/R/x.pdf')));
+	}//end testBeforeTheMoveIsDoneAPersonsHomeStillCounts()
+
+	public function testOnceTheMoveIsDoneOnlyTheOpenRegisterHomeCounts(): void {
+		$handler = $this->handler(null, null, $this->documentStore(true));
+
+		$this->assertFalse($handler->isManagedNode($this->node('/alice/files/Open Registers/R/x.pdf')));
+		$this->assertFalse($handler->isManagedNode($this->node('/openregister2/files/Open Registers/R/x.pdf')));
+		$this->assertTrue($handler->isManagedNode($this->node('/openregister/files/Open Registers')));
+		$this->assertTrue($handler->isManagedNode($this->node('/openregister/files/Open Registers/R/x.pdf')));
+	}//end testOnceTheMoveIsDoneOnlyTheOpenRegisterHomeCounts()
 }//end class

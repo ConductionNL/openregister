@@ -231,6 +231,8 @@ class RegisterService implements RegisterServiceInterface {
 	 * @param array<string> $_extend  Extension keys to apply.
 	 *
 	 * @return array Serialized register payload.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterExpansion is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function serializeOne(Register $register, array $_extend): array {
 		$stats = null;
@@ -329,7 +331,7 @@ class RegisterService implements RegisterServiceInterface {
 
 		return $this->registerSerializer->serializePage(
 			registers: $registers,
-			extension: new RegisterListExtension(extend: $search->extend, schemaStatsByRegisterId: $stats)
+			extension: new RegisterListExtension(extend: $search->extend, statsByRegister: $stats)
 		);
 	}//end searchRegistersSerialized()
 

@@ -365,6 +365,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function createDated(IShare $share, ?DateTime $sharedAt): IShare {
 		$created = $this->shares->shareManager->createShare($share);
+		$this->shares->acceptance?->acceptFor(share: $created);
 		if ($sharedAt !== null && $this->shares->shareTimes !== null) {
 			$this->shares->shareTimes->stamp(shareId: (int)$created->getId(), moment: $sharedAt);
 			$created->setShareTime($sharedAt);
@@ -599,7 +600,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$sharer = $uid;
 		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
-			$ceiling = ($this->shares->holderCeiling ?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
+			$ceiling = ($this->shares->holderCeiling
+				?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
 			$sharer  = $ceiling->sharerFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
 		}
 

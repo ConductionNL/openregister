@@ -85,7 +85,7 @@ interface AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed> The published projection.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
 	 */
 	public function publish(ObjectEntityInterface $object): array;
 }//end interface

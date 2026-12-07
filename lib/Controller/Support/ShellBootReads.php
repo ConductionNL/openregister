@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Puts the answers of four reads every OpenRegister page made at boot into
+ * Puts the answers of the reads every OpenRegister page made at boot into
  * the page itself, so nextcloud-vue's app shell starts with them instead of
  * asking: `walkthrough_preferences` (the two walkthrough preferences) and
  * `organisations` (what GET /api/organisations answers: the user's own
@@ -45,6 +45,8 @@ use Throwable;
  * The setup endpoint is admin-only; it is read here in-process, past its
  * middleware, so for anyone else the key is left out and the shell asks the
  * endpoint as before. A read that fails here is left out the same way.
+ * `user_preferences` carries every preference the reader keeps in the app
+ * (a list's column layout among them).
  *
  * @spec openspec/specs/apphost-boilerplate/spec.md
  */
@@ -53,6 +55,12 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 * The manifest's `walkthrough.completionConfigKey`.
 	 */
 	public const WALKTHROUGH_KEY = 'walkthrough_seen_version';
+
+	/**
+	 * The most the carried preferences may weigh (stored values, in bytes).
+	 * Past it the page carries none, and the app asks for each as before.
+	 */
+	public const PREFERENCES_MAX_BYTES = 32768;
 
 	/**
 	 * Constructor.
@@ -90,6 +98,7 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		}
 
 		$this->initialState->provideInitialState('walkthrough_preferences', $this->walkthroughPreferences(user: $user));
+		$this->provideUserPreferences(user: $user);
 		$this->provideOrganisations();
 
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
@@ -123,6 +132,47 @@ final class ShellBootReads implements ShellBootReadsInterface {
 			);
 		}
 	}//end provideOrganisations()
+
+	/**
+	 * Carry every preference the reader keeps in this app, as
+	 * `user_preferences` `{ values: { <stored key>: <stored value> } }`
+	 * (the stored key without its `pref_` prefix, as PreferencesUserValues
+	 * stores it). nextcloud-vue's useUserPreferences answers
+	 * `GET /api/preferences/{key}` from it, a key absent meaning never set,
+	 * so a list page no longer asks for its column layout on every load.
+	 * Values past PREFERENCES_MAX_BYTES leave the key out: the app then asks
+	 * for each preference as before.
+	 *
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 */
+	private function provideUserPreferences(IUser $user): void {
+		$uid    = $user->getUID();
+		$values = [];
+		$bytes  = 0;
+		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $key) {
+			if (str_starts_with($key, 'pref_') === false || $key === 'pref_') {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $key, default: '');
+			if ($value === '') {
+				continue;
+			}
+
+			$bytes += strlen($value);
+			if ($bytes > self::PREFERENCES_MAX_BYTES) {
+				return;
+			}
+
+			$values[substr($key, offset: 5)] = $value;
+		}
+
+		$this->initialState->provideInitialState('user_preferences', ['values' => (object) $values]);
+	}//end provideUserPreferences()
 
 	/**
 	 * The two values `GET /api/preferences/{key}` answers for the walkthrough:

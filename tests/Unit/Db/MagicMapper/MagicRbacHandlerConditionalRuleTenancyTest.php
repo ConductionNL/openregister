@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -122,6 +122,18 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Object\PreservedListLens
+ * @uses \OCA\OpenRegister\Service\Object\PreservedListing
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
 class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
@@ -167,12 +179,12 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$conditionMatcher = $this->createMock(ConditionMatcher::class);
 		$conditionMatcher->method('resolveDynamicValue')->willReturnCallback(
 			static function (mixed $value): mixed {
 				if ($value === '$organisation') {
@@ -182,18 +194,18 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 				return $value;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$this->userSession,
 			$userManager,
 			$this->groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
 			$conditionMatcher,
 			$appConfig,
 			$logger,
@@ -346,7 +358,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	public function testListReturnsTheExpectedRows(array $read, array $groups, array $expected): void {
 		$this->logIn(groups: $groups);
 
-		$this->assertSame(expected: $expected, actual: $this->visibleRows(schema: $this->schema(read: $read)));
+		$this->assertSame($expected, $this->visibleRows(schema: $this->schema(read: $read)));
 
 	}//end testListReturnsTheExpectedRows()
 
@@ -368,8 +380,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$search = $this->searchHandler();
 
 		$this->assertSame(
-			expected: (preg_grep('/^other-/', $expected) !== []),
-			actual: $search->organisationBoundaryWaivedByRbac(schema: $schema)
+			(preg_grep('/^other-/', $expected) !== []),
+			$search->organisationBoundaryWaivedByRbac(schema: $schema)
 				|| $search->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
 		);
 
@@ -490,11 +502,11 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$unmarked = $this->schema(read: [['group' => 'g', 'match' => $match]]);
 		$marked = $this->schema(read: [['group' => 'g', 'match' => $match, 'crossOrganisation' => true]]);
 
-		$this->assertFalse(condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $unmarked), message: 'unmarked lifts');
-		$this->assertFalse(condition: $this->rbac->hasCrossOrganisationBranch(schema: $unmarked), message: 'unmarked widens');
-		$this->assertFalse(condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $marked), message: 'marked lifts');
-		$this->assertTrue(condition: $this->rbac->hasCrossOrganisationBranch(schema: $marked), message: 'marked widens');
-		$this->assertSame(expected: $bindsTenancy, actual: (new ReadRuleTenancy())->bindsFieldToCallerTenancy(rule: ['match' => $match]));
+		$this->assertFalse($this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $unmarked), 'unmarked lifts');
+		$this->assertFalse($this->rbac->hasCrossOrganisationBranch(schema: $unmarked), 'unmarked widens');
+		$this->assertFalse($this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $marked), 'marked lifts');
+		$this->assertTrue($this->rbac->hasCrossOrganisationBranch(schema: $marked), 'marked widens');
+		$this->assertSame($bindsTenancy, (new ReadRuleTenancy())->bindsFieldToCallerTenancy(rule: ['match' => $match]));
 
 	}//end testOnlyTheMarkerCrossesOrganisations()
 
@@ -508,10 +520,10 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		foreach ([['group' => 'authenticated'], ['user' => 'femke']] as $holder) {
 			$this->assertFalse(
-				condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+				$this->rbac->hasConditionalRulesBypassingMultitenancy(
 					schema: $this->schema(read: [$holder + ['match' => ['provider' => '$organisation']]])
 				),
-				message: json_encode($holder)
+				json_encode($holder)
 			);
 		}
 
@@ -528,7 +540,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$this->logIn(groups: ['aanbod-beheerder']);
 
 		$this->assertFalse(
-			condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+			$this->rbac->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->schema(
 					read: [['user' => 'femke', 'group' => 'aanbod-beheerder', 'match' => ['provider' => '$organisation']]]
 				)
@@ -547,8 +559,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$this->logIn(groups: ['aanbod-beheerder']);
 		$schema = $this->schema(read: [['group' => 'aanbod-beheerder', 'match' => 'open', 'crossOrganisation' => true]]);
 
-		$this->assertFalse(condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema));
-		$this->assertFalse(condition: $this->rbac->hasCrossOrganisationBranch(schema: $schema));
+		$this->assertFalse($this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema));
+		$this->assertFalse($this->rbac->hasCrossOrganisationBranch(schema: $schema));
 
 	}//end testAMarkedRuleWithAMalformedMatchDoesNotCross()
 
@@ -569,12 +581,12 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$marked = new Schema();
 		$marked->setId(8);
 		$marked->setAuthorization($matrix(row: $row + ['crossOrganisation' => true]));
-		$this->assertTrue(condition: $this->rbac->hasCrossOrganisationBranch(schema: $marked));
+		$this->assertTrue($this->rbac->hasCrossOrganisationBranch(schema: $marked));
 
 		$unmarked = new Schema();
 		$unmarked->setId(9);
 		$unmarked->setAuthorization($matrix(row: $row));
-		$this->assertFalse(condition: $this->rbac->hasCrossOrganisationBranch(schema: $unmarked));
+		$this->assertFalse($this->rbac->hasCrossOrganisationBranch(schema: $unmarked));
 
 	}//end testAMarkedMatrixRowWidensTheOrganisationFilter()
 
@@ -587,12 +599,12 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$this->logIn(groups: ['aanbod-beheerder']);
 
 		$this->assertFalse(
-			condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+			$this->rbac->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->schema(read: [['user' => 'someone-else', 'crossOrganisation' => true]])
 			)
 		);
 		$this->assertTrue(
-			condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+			$this->rbac->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->schema(read: [['user' => 'femke', 'crossOrganisation' => true]])
 			)
 		);
@@ -612,11 +624,11 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$ownOrg = ['group' => 'aanbod-beheerder', 'match' => ['_organisation' => '$organisation']];
 
 		$marked = $this->visibleRows(schema: $this->schema(read: [$ownOrg, self::MARKED_PROVIDER_RULE]));
-		$this->assertContains(needle: 'other-provided', haystack: $marked);
-		$this->assertNotContains(needle: 'other-permit', haystack: $marked);
+		$this->assertContains('other-provided', $marked);
+		$this->assertNotContains('other-permit', $marked);
 
 		$unmarked = $this->visibleRows(schema: $this->schema(read: [$ownOrg, self::PROVIDER_RULE]));
-		$this->assertNotContains(needle: 'other-provided', haystack: $unmarked);
+		$this->assertNotContains('other-provided', $unmarked);
 
 	}//end testProbeStackiqProviderCrossesOnlyWithTheMarker()
 
@@ -628,7 +640,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return void
 	 */
 	private function logIn(array $groups): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('femke');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
@@ -641,9 +653,9 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return IQueryBuilder&MockObject
 	 */
 	private function queryBuilder(): IQueryBuilder&MockObject {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-		$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
-		$qb->method('createNamedParameter')->willReturn($this->createMock(originalClassName: IParameter::class));
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
+		$qb->method('createNamedParameter')->willReturn($this->createMock(IParameter::class));
 
 		return $qb;
 
@@ -679,7 +691,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return MagicOrganizationHandler&MockObject
 	 */
 	private function organisationHandler(): MagicOrganizationHandler&MockObject {
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(
 			['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]
 		);
@@ -697,26 +709,26 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return MagicSearchHandler
 	 */
 	private function searchHandler(?MagicOrganizationHandler $organisation = null): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string) $value) . "'"
 		);
 
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
 		return new MagicSearchHandler(
 			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$this->rbac,
 			($organisation ?? $this->organisationHandler()),
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			$this->createMock(SchemaTypeConverter::class),
+			$this->createMock(DateTimeNormalizer::class),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 
 	}//end searchHandler()

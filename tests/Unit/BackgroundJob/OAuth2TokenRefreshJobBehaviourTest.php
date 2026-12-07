@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 
 class OAuth2TokenRefreshJobBehaviourTest extends TestCase {
 
@@ -71,9 +72,11 @@ class OAuth2TokenRefreshJobBehaviourTest extends TestCase {
 	}
 
 	private function credential(?string $uuid, array $data): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($data);
-		$object->method('getUuid')->willReturn($uuid);
+		$object = RealObjectEntity::fromSerialised($data);
+		if ($uuid !== null) {
+			$object->setUuid($uuid);
+		}
+
 		return $object;
 	}
 

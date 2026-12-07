@@ -28,68 +28,19 @@
 #
 # Tracked in openregister#2450, which lists every entry with its diagnosis.
 # This file should shrink to nothing; it is debt, not a decision.
+#
+# 6 Dec 2026: 12 of the entries matched nothing any more (fixed in code since,
+# among them the four runtime removals except RateLimitMiddleware::reflect());
+# dropped. 7 entries left; RateLimitMiddleware::reflect() then guarded like
+# PublicApiCorsMiddleware, 6 left; NativeFlowTriggerListener tag ids fixed
+# (#13473), 4 left.
 
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Parameter \\$container of class OCA\\\\OpenRegister\\\\Service\\\\Object\\\\CacheHandler constructor expects OCP\\\\AppFramework\\\\IAppContainer\\|null, OCP\\\\IContainer given\\.$#"
-			count: 1
-			path: lib/Service/ServiceRegistrar.php
-
-		-
-			message: "#^Parameter \\$container of class OCA\\\\OpenRegister\\\\Service\\\\SettingsService constructor expects OCP\\\\AppFramework\\\\IAppContainer\\|null, OCP\\\\IContainer given\\.$#"
-			count: 1
-			path: lib/AppInfo/Application.php
-
-		-
-			message: "#^Parameter \\$container of class OCA\\\\OpenRegister\\\\Service\\\\Settings\\\\ValidationOperationsHandler constructor expects OCP\\\\AppFramework\\\\IAppContainer, OCP\\\\IContainer given\\.$#"
-			count: 1
-			path: lib/AppInfo/Application.php
-
-		-
 			message: "#^Parameter \\$renderAs of class OCP\\\\AppFramework\\\\Http\\\\TemplateResponse constructor expects ''\\|'base'\\|'error'\\|'guest'\\|'public'\\|'user', '500' given\\.$#"
 			count: 1
 			path: lib/Search/Controller/DashboardController.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Http\\\\ContentSecurityPolicy\\:\\:allowEvalScript\\(\\)\\.$#"
-			count: 1
-			path: lib/Search/Controller/GraphQLController.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Controller/RelationsController.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between array\\<string, mixed\\> and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Files/Db/FileMapper.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between array\\<string, mixed\\> and null will always evaluate to false\\.$#"
-			count: 2
-			path: lib/Db/MagicMapper.php
-
-		-
-			message: "#^Cannot call method getId\\(\\) on int\\.$#"
-			count: 1
-			path: lib/Listener/NativeFlowTriggerListener.php
-
-		-
-			message: "#^Cannot call method getName\\(\\) on int\\.$#"
-			count: 1
-			path: lib/Listener/NativeFlowTriggerListener.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Utility\\\\IControllerMethodReflector\\:\\:reflect\\(\\)\\.$#"
-			count: 1
-			path: lib/Middleware/PublicApiCorsMiddleware.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Utility\\\\IControllerMethodReflector\\:\\:reflect\\(\\)\\.$#"
-			count: 1
-			path: lib/Middleware/RateLimitMiddleware.php
 
 		-
 			message: "#^Parameter \\$shareType of method OCP\\\\Share\\\\IManager\\:\\:getSharesBy\\(\\) expects 0\\|1\\|2\\|3\\|4\\|6\\|7\\|8\\|9\\|10\\|12\\|13\\|15, int given\\.$#"
@@ -97,29 +48,9 @@ parameters:
 			path: lib/Files/Service/File/FileSharingHandler.php
 
 		-
-			message: "#^Elseif branch is unreachable because previous condition is always true\\.$#"
-			count: 1
-			path: lib/Service/Object/RenderObject.php
-
-		-
-			message: "#^Parameter \\#2 \\$shareType of method OCP\\\\Share\\\\IManager\\:\\:getSharedWith\\(\\) expects 0\\|1\\|2\\|3\\|4\\|6\\|7\\|8\\|9\\|10\\|12\\|13\\|15, int given\\.$#"
-			count: 1
-			path: lib/Service/Rbac/ObjectGrantResolver.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between array\\<string, mixed\\> and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/Schemas/SchemaCacheHandler.php
-
-		-
 			message: "#^Strict comparison using \\=\\=\\= between OCP\\\\Files\\\\Node and null will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Service/ShareLinkService.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\DB\\\\QueryBuilder\\\\IQueryBuilder\\:\\:execute\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/UserService.php
 
 		-
 			message: "#^Parameter \\$renderAs of class OCP\\\\AppFramework\\\\Http\\\\TemplateResponse constructor expects ''\\|'base'\\|'error'\\|'guest'\\|'public'\\|'user', 'admin' given\\.$#"

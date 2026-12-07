@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
  */
 
 declare(strict_types=1);
@@ -47,6 +47,14 @@ use Psr\Log\LoggerInterface;
  * Through deleteObject(): a refused machine delete never reaches the object table.
  *
  * @covers \OCA\OpenRegister\Service\Object\DeleteObject
+ * @uses \OCA\OpenRegister\Service\Object\AuditRecording
+ * @uses \OCA\OpenRegister\Service\Object\DeletionAttribution
+ * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
+ * @uses \OCA\OpenRegister\Service\Object\DeletionOptions
+ * @uses \OCA\OpenRegister\Service\Object\DeletionRequest
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Exception\ActingHumanRefusedException
  */
 class DeleteObjectActingHumanGuardTest extends TestCase {
 

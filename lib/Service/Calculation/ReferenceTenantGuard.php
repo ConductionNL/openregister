@@ -58,7 +58,7 @@ use Throwable;
  *    the saving object has no organisation of its own: an org-less object has no
  *    tenant from which to claim another tenant's rows.
  *
- * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  * @spec openspec/specs/computed-fields/spec.md#requirement-reference-reads-admit-the-default-organisations-shipped-configuration
  */
 class ReferenceTenantGuard {
@@ -71,7 +71,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
@@ -91,7 +91,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @return ObjectEntity|null The first admitted row, or null when none is admitted.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function firstAdmitted(?string $savingOrganisation, array $candidates): ?ObjectEntity {
 		foreach ($candidates as $candidate) {
@@ -113,7 +113,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @phpstan-assert-if-true ObjectEntity $candidate
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function admitsCandidate(?string $savingOrganisation, mixed $candidate): bool {
 		return $candidate instanceof ObjectEntity
@@ -128,7 +128,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @return bool True when the referenced object is inside the saving object's tenant scope.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function admits(?string $savingOrganisation, ObjectEntity $referenced): bool {
 		// Rule 1: no organisation, no tenant.
@@ -189,7 +189,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @return bool True when one of the three rules admits it.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function admitsOwned(string $savingOrganisation, ObjectEntity $referenced): bool {
 		$refOrganisation = $referenced->getOrganisation();
@@ -212,7 +212,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @return array<int, string> The holder organisation UUIDs.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function holdersFor(ObjectEntity $referenced, array $scope): array {
 		return $this->sharedMasterData->holdersForResource(

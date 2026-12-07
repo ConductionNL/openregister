@@ -38,7 +38,7 @@ use OCP\IUser;
  * always a draft or that promotion; a fresh submit never carries an owner
  * and stays under RBAC.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormWriteContext {
 
@@ -73,7 +73,7 @@ final readonly class FormWriteContext {
 	 *
 	 * @return bool False only for a scope-value owner.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function rbac(): bool {
 		return $this->isScoped() === false;
@@ -84,7 +84,7 @@ final readonly class FormWriteContext {
 	 *
 	 * @return bool True when nobody owns it.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function unowned(): bool {
 		return $this->subject === null && $this->isScoped() === false;
@@ -95,7 +95,7 @@ final readonly class FormWriteContext {
 	 *
 	 * @return string|null The owner value.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function explicitOwner(): ?string {
 		if ($this->isScoped() === true && $this->uuid === null) {

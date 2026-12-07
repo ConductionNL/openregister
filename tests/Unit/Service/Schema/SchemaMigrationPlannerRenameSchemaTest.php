@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(MigrationRequest::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(SchemaRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\PropertyRenameDeclarations::class)]
 class SchemaMigrationPlannerRenameSchemaTest extends TestCase {
 
 	private SchemaMigrationService $service;

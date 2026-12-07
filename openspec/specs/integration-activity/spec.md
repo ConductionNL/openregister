@@ -71,3 +71,79 @@ The provider SHALL declare `requiresPermission() === null`; NC Activity's filter
 - **WHEN** a user lists an object's activity events
 - **THEN** the system MUST defer per-user visibility to NC Activity's own filtering
 
+### Requirement: Every merged feed row carries a visibility and the feed filters on it
+
+Each row of the merged feed SHALL carry `visibility`. Audit rows and NC
+Activity rows SHALL be `internal`; notes SHALL carry their own flag; file and
+mail rows SHALL carry the visibility their source declares, `internal` when
+it declares none. The feed SHALL accept `visibility=public` and SHALL serve
+only public rows to a caller without `update` on the object, whatever the
+caller asks for.
+
+#### Scenario: a citizen's view holds only public rows
+
+- **GIVEN** an object with two internal notes, one public note and four audit rows
+- **WHEN** a caller with `read` only requests the feed without a filter
+- **THEN** the feed holds the one public note
+- @e2e exclude {enforced filter, covered by ActivityProvider unit tests}
+
+#### Scenario: a handler filters to what the citizen sees
+
+- **GIVEN** the same object and a caller with `update`
+- **WHEN** the caller requests `visibility=public`
+- **THEN** the feed holds the one public note, and without the filter it holds all seven rows
+- @e2e exclude {filter chip, covered by the e2e spec of the notes task}
+
+### Requirement: The activity leaf merges an object's feed from five sources
+
+The activity leaf SHALL offer a merged feed for one object drawn from the
+object's audit trail, its file events, its notes, mail linked to it and NC
+Activity rows, in one reverse chronological list where each row carries a
+kind, actor, time, summary and a deep link when the item has one. Each
+source SHALL be bounded to the page size and merged on a shared cursor.
+
+#### Scenario: three kinds of write appear as three rows in order
+
+- **GIVEN** an object that was edited, then got a file, then got a note
+- **WHEN** the user opens the merged feed
+- **THEN** the feed shows the note, the file and the edit in that order with their kinds and actors
+- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/activity-leaf.spec.ts when the merge ships}
+
+### Requirement: Reads are hidden unless asked for
+
+The merged feed SHALL exclude audit entries of kind read unless the user
+turns on the reads toggle, and SHALL remember the toggle per user.
+
+#### Scenario: a page of reads does not bury one write
+
+- **GIVEN** an object with fifteen read entries and one update entry
+- **WHEN** the feed opens with the toggle off
+- **THEN** the update entry is the only audit row shown
+- @e2e exclude {the read filter is covered by unit tests on the provider}
+
+### Requirement: The feed filters by kind and period and exports
+
+The merged feed SHALL offer filter chips per kind and a date range, and
+SHALL export the filtered feed as CSV: exactly the rows on screen, nothing
+re-queried. A PDF of the feed is not offered; it needs a feed renderer of its
+own and is out of scope here.
+
+#### Scenario: a filtered export holds the filtered rows
+
+- **GIVEN** a feed with two file rows and three note rows
+- **WHEN** the user filters on kind note and exports as CSV
+- **THEN** the file holds three rows, all of kind note
+- @e2e exclude {export contents are covered by unit tests on the exporter}
+
+### Requirement: The merged feed is a tab and a widget surface
+
+The activity leaf SHALL expose the merged feed as a `tab` surface and a
+`widget` surface so that a manifest places it on a detail page in place of
+separate audit and version tabs.
+
+#### Scenario: a manifest replaces two tabs with the feed
+
+- **GIVEN** a consuming app whose detail page declares the activity leaf's `tab` surface and no audit tab
+- **WHEN** a user opens an object's detail page
+- **THEN** one Activity tab renders the merged feed
+- @e2e exclude {leaf placement is asserted by the manifest parity gate and the consuming app's e2e}

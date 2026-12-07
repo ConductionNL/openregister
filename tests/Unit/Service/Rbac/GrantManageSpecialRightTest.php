@@ -84,6 +84,7 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -463,11 +464,11 @@ class GrantManageSpecialRightTest extends TestCase {
 	}//end testAHolderIsAnsweredCreatedThroughTheController()
 
 	/**
-	 * @dataProvider selfGrants
 	 *
 	 * @param string $type The principal type.
 	 * @param string $grantee The principal.
 	 */
+	#[DataProvider('selfGrants')]
 	public function testAHolderMayNotGrantToItself(string $type, string $grantee): void {
 		$this->signIn('service-account', [self::SERVICE_GROUP, 'jobs']);
 		$this->shareManager->expects($this->never())->method('createShare');
@@ -576,4 +577,50 @@ class GrantManageSpecialRightTest extends TestCase {
 		$this->expectExceptionMessage('Only the owner or an administrator may change who owns this record');
 		$this->ownership->setOwnerGroupFor(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record), group: 'supervisors');
 	}//end testSomebodyWhoIsNeitherIsStillRefusedTheOwningGroup()
+
+	/**
+	 * A holder grant on a service wired without a ceiling is refused: null refuses every holder grant.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACeilingAHolderGrantIsRefused(): void {
+		$read = static fn (object $on, string $name): mixed => (new \ReflectionProperty($on, $name))->getValue($on);
+		$shares = $read($this->sharing, 'shares');
+		$unceiled = new ObjectSharingService(
+			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(
+				folders: $shares->folders,
+				shareManager: $shares->shareManager,
+				sharerAccess: $shares->sharerAccess
+			),
+			records: $read($this->sharing, 'records'),
+			context: $read($this->sharing, 'context'),
+			grantManage: $read($this->sharing, 'grantManage')
+		);
+		$this->signIn('service-account', [self::SERVICE_GROUP]);
+		$this->shareManagerStoresAShare();
+		$this->shareManager->expects($this->never())->method('createShare');
+		$this->sharerAccess->expects($this->never())->method('ensureFor');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('A share cannot carry more than you may do with this object');
+		$request = new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 1));
+		$unceiled->grantWithTerms(object: $this->record, request: $request);
+	}//end testWithoutACeilingAHolderGrantIsRefused()
+
+
+	/**
+	 * Nobody signed in may name the owning group: no groups, no admission, nothing written.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerMayNotNameTheOwningGroup(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->authorizationWriter->expects($this->never())->method('writeAuthorizationBlock');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Only the owner or an administrator may change who owns this record');
+		$record = new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record);
+		$this->ownership->setOwnerGroupFor(record: $record, group: 'supervisors');
+	}//end testAnAnonymousCallerMayNotNameTheOwningGroup()
+
 }//end class

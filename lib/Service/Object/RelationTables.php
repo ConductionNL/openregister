@@ -179,7 +179,7 @@ final class RelationTables {
 	 *
 	 * @return Schema|null The schema, or null when it cannot be loaded.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function schemaOf(mixed $schemaId): ?Schema {
 		if (is_numeric($schemaId) === false) {

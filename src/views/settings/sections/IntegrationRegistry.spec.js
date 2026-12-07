@@ -3,7 +3,7 @@
  * provider with its storage, required app and status, the Configure and Test
  * connection links of an external one, and a failed read said as such.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -36,6 +36,8 @@ final class GitHubTokenFailure {
 	 * @param string $logged       The logged failure message; the exception message is appended.
 	 * @param string $answer       The message the 500 answer carries.
 	 * @param bool   $appendReason Whether the answer also carries the exception message.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $logged,

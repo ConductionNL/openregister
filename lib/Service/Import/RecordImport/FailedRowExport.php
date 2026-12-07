@@ -78,7 +78,12 @@ class FailedRowExport {
 			}
 
 			$line = (int)$failure['line'];
-			$reasons[$line] = (isset($reasons[$line]) === true) ? $reasons[$line] . '; ' . $failure['reason'] : $failure['reason'];
+			if (isset($reasons[$line]) === true) {
+				$reasons[$line] .= '; ' . $failure['reason'];
+				continue;
+			}
+
+			$reasons[$line] = $failure['reason'];
 		}
 
 		$columns = $this->reader->columns(path: $path, format: $format);
@@ -136,8 +141,13 @@ class FailedRowExport {
 				continue;
 			}
 
-			if (is_bool($value) === true) {
-				$cells[] = ($value === true) ? 'true' : 'false';
+			if ($value === true) {
+				$cells[] = 'true';
+				continue;
+			}
+
+			if ($value === false) {
+				$cells[] = 'false';
 				continue;
 			}
 

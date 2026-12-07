@@ -142,7 +142,7 @@
 						"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"T21 schema {{run}}\",\n  \"slug\": \"t21-schema-{{run}}\",\n  \"description\": \"original\",\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\"\n    }\n  }\n}"
+							"raw": "{\n  \"title\": \"T21 schema {{run}}\",\n  \"slug\": \"t21-schema-{{run}}\",\n  \"description\": \"original\",\n  \"configuration\": {\n    \"federatable\": true\n  },\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\"\n    }\n  }\n}"
 						}
 					}
 				},
@@ -3450,10 +3450,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Patch unknown configuration: status 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Patch unknown configuration: status 404', function () { pm.response.to.have.status(404); });",
 									"let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
 									"pm.test('Patch unknown configuration: body', function () {",
-									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.include(\"Failed to update configuration\");",
+									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.equal(\"Configuration not found\");",
 									"});"
 								]
 							}
@@ -4022,10 +4022,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Patch unknown application: status 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Patch unknown application: status 404', function () { pm.response.to.have.status(404); });",
 									"let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
 									"pm.test('Patch unknown application: body', function () {",
-									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.include(\"Failed to update application\");",
+									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.equal(\"Application not found\");",
 									"});"
 								]
 							}
@@ -4227,10 +4227,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Patch unknown agent: status 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Patch unknown agent: status 404', function () { pm.response.to.have.status(404); });",
 									"let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
 									"pm.test('Patch unknown agent: body', function () {",
-									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.include(\"Failed to update agent\");",
+									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.equal(\"Agent not found\");",
 									"});"
 								]
 							}

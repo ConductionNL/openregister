@@ -38,29 +38,6 @@ function knownObjectCount(schemas, schemaId) {
 }
 
 /**
- * A schema's object count from the objects count API, or null when that API
- * fails or refuses.
- *
- * @param {string|number} schemaId The schema.
- * @return {Promise<number|null>} The count, or null.
- * @spec exclude Thin API passthrough — GET /api/objects/count.
- */
-async function countFromObjectsApi(schemaId) {
-	try {
-		const countResponse = await fetch(
-			`/index.php/apps/openregister/api/v1/objects/count?schema=${schemaId}`,
-		)
-		if (!countResponse.ok) {
-			return null
-		}
-		const countData = await countResponse.json()
-		return countData.count || countData.total || 0
-	} catch {
-		return null
-	}
-}
-
-/**
  * A schema's object count from its stats endpoint; 0 when it refuses.
  *
  * @param {string|number} schemaId The schema.
@@ -511,7 +488,7 @@ export const useSchemaStore = defineStore('schema', {
 		 *
 		 * @param {object} schema - The schema to upload
 		 * @return {Promise} Promise with response and data
-		 * @spec exclude API passthrough to POST/PUT /api/schemas/upload
+		 * @spec exclude API passthrough to POST /api/schemas/upload and PUT /api/schemas/{id}/upload
 		 */
 		async uploadSchema(schema) {
 			if (!schema) {
@@ -521,7 +498,7 @@ export const useSchemaStore = defineStore('schema', {
 			const isNewSchema = !this.schemaItem
 			const endpoint = isNewSchema
 				? '/index.php/apps/openregister/api/v1/schemas/upload'
-				: `/index.php/apps/openregister/api/v1/schemas/upload/${this.schemaItem.id}`
+				: `/index.php/apps/openregister/api/v1/schemas/${this.schemaItem.id}/upload`
 			const method = isNewSchema ? 'POST' : 'PUT'
 
 			const response = await sendJson(endpoint, { method, body: schema })
@@ -615,7 +592,7 @@ export const useSchemaStore = defineStore('schema', {
 		 *
 		 * @param {number} schemaId The schema ID to get object count for
 		 * @return {Promise<number>} The number of objects in the schema
-		 * @spec exclude API passthrough to GET /api/objects/count with stats-endpoint fallback
+		 * @spec exclude API passthrough to GET /api/schemas/{id}/stats
 		 */
 		async getObjectCount(schemaId) {
 			try {
@@ -623,10 +600,7 @@ export const useSchemaStore = defineStore('schema', {
 				if (known !== undefined) {
 					return known
 				}
-				return (
-					(await countFromObjectsApi(schemaId))
-					?? (await countFromSchemaStats(schemaId))
-				)
+				return await countFromSchemaStats(schemaId)
 			} catch {
 				return 0
 			}

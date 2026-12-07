@@ -37,6 +37,11 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
  * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermNode
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
 final class MagicSearchHandlerSearchProfileTest extends TestCase {
 
@@ -91,8 +96,8 @@ final class MagicSearchHandlerSearchProfileTest extends TestCase {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
 		(new ReflectionProperty(MagicSearchHandler::class, 'searchProfile'))->setValue($handler, $profile);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$scope = new SearchLeafScope(schema: $schema, isPostgres: true);
 		$scope->connection = new class {
 			public function quote(string $value): string {

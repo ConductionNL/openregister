@@ -25,7 +25,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCA\OpenRegister\Controller\FlowController;
@@ -184,7 +184,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->eventCatalog,
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			// A REAL FlowAccess over the same three mocks the controller used
@@ -338,7 +338,7 @@ class FlowControllerTest extends TestCase {
 			]
 		);
 
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->method('findByFlow')->willReturn($state);
 
 		$this->request->method('getParam')->willReturn('slots');
@@ -388,7 +388,7 @@ class FlowControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStateRefusesAFlowTheCallerMayNotSee(): void {
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->expects($this->never())->method('findByFlow');
 
 		$this->flows->method('find')
@@ -425,7 +425,7 @@ class FlowControllerTest extends TestCase {
 		$state->setFlowId('flow-1');
 		$state->setState(['slots' => ['1' => ['holder' => 'issue-7']]]);
 
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->expects($this->once())->method('findByFlow')->willReturn($state);
 
 		$this->flows->method('find')->willReturn(new \OCA\OpenRegister\Db\Flow());
@@ -485,7 +485,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
@@ -521,7 +521,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
@@ -538,7 +538,7 @@ class FlowControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStateWithoutListIsUnchanged(): void {
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->method('findByFlow')->willReturn(null);
 
 		$this->request->method('getParam')->willReturn('');
@@ -784,7 +784,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $denying),
@@ -957,6 +957,105 @@ class FlowControllerTest extends TestCase {
 	}//end testIndexComposesTheAppAndApplicationSlugFilters()
 
 	/**
+	 * A controller whose services carry the given run summary reader.
+	 *
+	 * @param \OCA\OpenRegister\Service\Flow\FlowRunSummaryReader $reader The reader.
+	 *
+	 * @return FlowController
+	 */
+	private function controllerWithRunSummary(\OCA\OpenRegister\Service\Flow\FlowRunSummaryReader $reader): FlowController {
+		$args = FlowControllerFactory::args(
+			'openregister',
+			$this->request,
+			$this->eventCatalog,
+			$this->nodes,
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->preflight,
+			$this->flows,
+			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
+			$this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)
+		);
+
+		return new FlowController(
+			$args[0],
+			new \OCA\OpenRegister\Controller\Support\FlowControllerServices(
+				catalogue: $args[1]->catalogue,
+				definitions: $args[1]->definitions,
+				runSummary: $reader
+			)
+		);
+	}//end controllerWithRunSummary()
+
+	/**
+	 * `?runSummarySince=` adds the listed flows' run summary to the list answer,
+	 * so a flow list page does not chain `GET /api/flow-runs/summary`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 */
+	public function testIndexCarriesTheRunSummaryOfTheListedFlowsWhenAsked(): void {
+		$this->stubParams(['runSummarySince' => '2026-12-07T00:00:00+01:00']);
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$this->flows->method('findAll')->willReturn([$flow]);
+		$this->flows->method('count')->willReturn(1);
+
+		$reader = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowRunSummaryReader::class);
+		$reader->method('parseSince')->willReturnCallback(
+			static fn (mixed $raw): \DateTime => (new \DateTime((string)$raw))->setTimezone(new \DateTimeZone('UTC'))
+		);
+		$reader->expects($this->once())->method('summarize')
+			->with(['flow-1'], $this->isInstanceOf(\DateTime::class))
+			->willReturn(['flow-1' => ['lastRun' => null, 'runsSince' => 3]]);
+
+		$data = $this->controllerWithRunSummary($reader)->index()->getData();
+
+		$this->assertSame(3, $data['runSummary']->{'flow-1'}['runsSince']);
+		$this->assertSame('2026-12-06T23:00:00+00:00', $data['runSummarySince']);
+		$this->assertSame(1, $data['total']);
+	}//end testIndexCarriesTheRunSummaryOfTheListedFlowsWhenAsked()
+
+	/**
+	 * Without `runSummarySince`, or with an unreadable one, the list answer is
+	 * unchanged and nothing is summarised: the client falls back to the summary read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 */
+	public function testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked(): void {
+		$this->stubParams(['runSummarySince' => 'not a date']);
+		$this->flows->method('findAll')->willReturn([new Flow()]);
+		$this->flows->method('count')->willReturn(1);
+
+		$reader = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowRunSummaryReader::class);
+		$reader->method('parseSince')->willReturn(null);
+		$reader->expects($this->never())->method('summarize');
+
+		$data = $this->controllerWithRunSummary($reader)->index()->getData();
+
+		$this->assertArrayNotHasKey('runSummary', $data);
+		$this->assertArrayNotHasKey('runSummarySince', $data);
+		$this->assertSame(['results', 'total', 'limit', 'offset'], array_keys($data));
+	}//end testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked()
+
+	/**
+	 * A controller wired without a reader (older wiring, tests) answers the plain list.
+	 *
+	 * @return void
+	 */
+	public function testIndexWithoutAReaderAnswersThePlainList(): void {
+		$this->stubParams(['runSummarySince' => '2026-12-07']);
+		$this->flows->method('findAll')->willReturn([]);
+		$this->flows->method('count')->willReturn(0);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertArrayNotHasKey('runSummary', $data);
+	}//end testIndexWithoutAReaderAnswersThePlainList()
+
+	/**
 	 * The trigger catalog is served in the documented `{results,total}`
 	 * envelope, straight from the catalog service.
 	 *
@@ -1071,7 +1170,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $denying),
@@ -1099,7 +1198,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($anonymous, $this->groupManager, $this->actionAuth),

@@ -67,7 +67,7 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function send(string $dependency, callable $send): IResponse {
-		$key = BreakerRegistry::outboundKey(hostOrName: $dependency);
+		$key = BreakerKeys::outboundKey(hostOrName: $dependency);
 
 		$breaker = $this->breakers->breaker();
 		$breaker->allow(key: $key);
@@ -138,9 +138,12 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	 * @return int|null The seconds, or null.
 	 */
 	private static function retryAfter(IResponse|ResponseInterface $response): ?int {
+		$value = '';
 		if ($response instanceof ResponseInterface) {
 			$value = $response->getHeaderLine('Retry-After');
-		} else {
+		}
+
+		if (($response instanceof ResponseInterface) === false) {
 			$value = $response->getHeader('Retry-After');
 		}
 

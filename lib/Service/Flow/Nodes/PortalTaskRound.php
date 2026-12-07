@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
  */
 final class PortalTaskRound {
 
@@ -83,7 +83,7 @@ final class PortalTaskRound {
 	 * @param array                $items  The input items; the first is the representative.
 	 * @param array<string, mixed> $config The step configuration.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function __construct(
 		public readonly array $items,
@@ -99,7 +99,7 @@ final class PortalTaskRound {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function atNode(string $nodeId): self {
 		$copy         = clone $this;
@@ -115,7 +115,7 @@ final class PortalTaskRound {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function inCycle(int $cycle, string $previousTaskUuid): self {
 		$copy                   = clone $this;
@@ -131,7 +131,7 @@ final class PortalTaskRound {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function because(string $reason): self {
 		$copy         = clone $this;
@@ -146,7 +146,7 @@ final class PortalTaskRound {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function withParty(string $partyReference): self {
 		$copy                 = clone $this;
@@ -159,7 +159,7 @@ final class PortalTaskRound {
 	 *
 	 * @return string The node id.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function nodeId(): string {
 		return $this->nodeId;
@@ -170,7 +170,7 @@ final class PortalTaskRound {
 	 *
 	 * @return int The cycle.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function cycle(): int {
 		return $this->cycle;
@@ -181,7 +181,7 @@ final class PortalTaskRound {
 	 *
 	 * @return string The party reference.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function partyReference(): string {
 		return $this->partyReference;
@@ -192,7 +192,7 @@ final class PortalTaskRound {
 	 *
 	 * @return string|null The uuid, null on a first ask.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function previousTaskUuid(): ?string {
 		return $this->previousTaskUuid;
@@ -203,7 +203,7 @@ final class PortalTaskRound {
 	 *
 	 * @return string|null The reason, null on a first ask.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function reason(): ?string {
 		return $this->reason;

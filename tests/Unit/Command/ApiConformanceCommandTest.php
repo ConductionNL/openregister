@@ -96,4 +96,21 @@ class ApiConformanceCommandTest extends TestCase {
 		$this->assertSame(Command::FAILURE, $tester->execute(['register' => 'nope']));
 		$this->assertStringContainsString('Register "nope" not found.', $tester->getDisplay());
 	}
+
+	/**
+	 * Any other failure while making the report exits FAILURE and names the reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAReportThatCannotBeMadeFails(): void {
+		$service = $this->createMock(NlGovConformanceService::class);
+		$service->method('probe')->willThrowException(new \RuntimeException('probe timed out'));
+
+		$tester = new CommandTester(new ApiConformanceCommand($service));
+
+		$this->assertSame(Command::FAILURE, $tester->execute(['register' => 'zaken', '--probe' => true]));
+		$this->assertStringContainsString('The report cannot be made: probe timed out', $tester->getDisplay());
+	}
 }

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 /**
  * The single-save decision-table rule, for the bulk save that dispatches no save event.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 interface DecisionTableValidationListenerInterface {
 
@@ -39,7 +39,7 @@ interface DecisionTableValidationListenerInterface {
 	 *
 	 * @return bool|null True for a decision table, false for any other object, null when it cannot be told.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function isDecisionTableRef(?string $schema, ?string $register): ?bool;
 
@@ -51,7 +51,7 @@ interface DecisionTableValidationListenerInterface {
 	 *
 	 * @return array<int, string>|null Null when the row is no decision table, else the problems (empty when it is valid).
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function problemsOf(ObjectRef $row, array $data): ?array;
 }//end interface

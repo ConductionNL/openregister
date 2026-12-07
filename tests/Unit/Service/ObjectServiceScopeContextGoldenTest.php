@@ -33,7 +33,10 @@ use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\RelationHandler;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -54,6 +57,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Object\ObjectFindRequest
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
  */
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {
@@ -115,7 +119,11 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
             }
         );
 
-        $service = $this->serviceWith(['getHandler' => $handler, 'renderHandler' => $this->renderer()]);
+        $service = $this->serviceWith(['read' => new ObjectReadServices(
+        	getHandler: $handler,
+        	renderHandler: $this->renderer(),
+        	relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+        )]);
         $config  = [
             'limit'   => 5,
             'offset'  => 10,
@@ -148,9 +156,7 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         $this->assertFalse($captured['_multitenancy']);
     }
 
-    /**
-     * @dataProvider namesNothingProvider
-     */
+    #[DataProvider('namesNothingProvider')]
     public function testFindAllSetsNoContextFromAFilterThatNamesNothing(mixed $value): void
     {
         $registers = $this->createMock(RegisterMapper::class);
@@ -160,8 +166,11 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
 
         $service = $this->serviceWith(
             [
-                'getHandler'     => $this->createMock(GetObject::class),
-                'renderHandler'  => $this->renderer(),
+                'read'           => new ObjectReadServices(
+                	getHandler: $this->createMock(originalClassName: GetObject::class),
+                	renderHandler: $this->renderer(),
+                	relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+                ),
                 'registerMapper' => $registers,
                 'schemaMapper'   => $schemas,
             ]
@@ -225,11 +234,15 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         $resolver = $this->createMock(RegisterScopedSchemaResolver::class);
         $resolver->expects($this->never())->method('resolveSchemaWithin');
         $handler = $this->createMock(GetObject::class);
-        $handler->method('findSilent')->willReturn($this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class));
+        $handler->method('findSilent')->willReturn(new \OCA\OpenRegister\Db\ObjectEntity());
 
         $service = $this->serviceWith(
             [
-                'getHandler'           => $handler,
+                'read'                 => new ObjectReadServices(
+                	getHandler: $handler,
+                	renderHandler: $this->createMock(originalClassName: RenderObject::class),
+                	relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+                ),
                 'registerMapper'       => $registers,
                 'scopedSchemaResolver' => $resolver,
                 'currentRegister'      => null,

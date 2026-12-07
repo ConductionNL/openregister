@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-an-assessment-record-can-be-limited-to-its-author-and-a-supervisor-req-rod-003
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-an-assessment-record-can-be-limited-to-its-author-and-a-supervisor-req-rod-003
  */
 
 declare(strict_types=1);
@@ -70,7 +70,77 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * The scopes are `access-owner-and-condition-scopes`, which has landed; this pins them on the
  * assessment shape this change hands to the lane that ships `wooAssessment`.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
+ * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DeletedLens
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ReadPosture
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses   \OCA\OpenRegister\Service\ConditionMatcher
+ * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
+ * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
+ * @uses   \OCA\OpenRegister\Service\Object\DraftListLens
+ * @uses   \OCA\OpenRegister\Service\Object\DraftListing
+ * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
+ * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
+ * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheck
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
+ * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
+ * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
+ * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
+ * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantedRows
+ * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses   \OCA\OpenRegister\Service\Rbac\MemberOfResolver
+ * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacCollaborators
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacFallbacks
+ * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
+ * @uses   \OCA\OpenRegister\Service\Rbac\SchemaRegisterLookup
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  */
 class AssessmentOwnershipTest extends TestCase {
 

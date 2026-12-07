@@ -213,7 +213,7 @@ describe('upload files watchers', () => {
 
 		await ctx.addAttachments()
 
-		expect(ctx.error).toBe('Missing object context')
+		expect(ctx.error).toBe('No object selected')
 		expect(ctx.uploadAll).not.toHaveBeenCalled()
 		expect(ctx.loading).toBe(false)
 	})

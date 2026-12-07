@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Dmn;
  * DecisionTableStore reads them from here; callers outside the Service component
  * read them from here too, so they need not name the store.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 final class DecisionTableLocation {
 

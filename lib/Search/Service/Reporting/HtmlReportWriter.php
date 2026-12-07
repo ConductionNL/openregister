@@ -174,6 +174,11 @@ HTML;
 	private function renderBody(array $widget, array $data): string {
 		$valueField = (string)($widget['options']['valueField'] ?? 'value');
 
+		// A table with named columns (the Woo annual report).
+		if (is_array(($data['table']['columns'] ?? null)) === true) {
+			return $this->renderColumnTable(table: $data['table']);
+		}
+
 		// Group-based widgets.
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
@@ -213,6 +218,43 @@ HTML;
 HTML;
 
 	}//end renderGroupTable()
+
+	/**
+	 * A table with named columns: `{columns: [...], rows: [[...], ...]}`.
+	 *
+	 * @param array<string, mixed> $table The table.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	private function renderColumnTable(array $table): string {
+		$head = '';
+		foreach ($table['columns'] as $column) {
+			$head .= '<th>'.$this->escape(value: (string)$column).'</th>';
+		}
+
+		$rows = '';
+		foreach (($table['rows'] ?? []) as $row) {
+			$cells = '';
+			foreach ((array)$row as $cell) {
+				$class = '';
+				if (is_int($cell) === true || is_float($cell) === true) {
+					$class = ' class="num"';
+				}
+
+				$cells .= '<td'.$class.'>'.$this->escape(value: (string)($cell ?? '')).'</td>';
+			}
+
+			$rows .= '<tr>'.$cells.'</tr>';
+		}
+
+		if ($rows === '') {
+			return '<p class="widget-empty">No rows</p>';
+		}
+
+		return '<table class="widget-table"><thead><tr>'.$head.'</tr></thead><tbody>'.$rows.'</tbody></table>';
+	}//end renderColumnTable()
 
 	/**
 	 * Render a stats block — definition list of metric/value rows.

@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime;
 use OCA\OpenRegister\BackgroundJob\DsarDpiaDetectionJob;
@@ -132,7 +132,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 					'action' => $action,
 					'context' => $context,
 				];
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 
@@ -185,7 +185,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 			}
 		);
 		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
-			fn (ObjectEntity $object, string $action, array $context = []) => $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class)
+			fn (ObjectEntity $object, string $action, array $context = []) => new \OCA\OpenRegister\Db\AuditTrail()
 		));
 
 		$this->runJob();
@@ -240,7 +240,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 				return $saved;
 			}
 		);
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturn($this->createMock(\OCA\OpenRegister\Db\AuditTrail::class));
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturn(new \OCA\OpenRegister\Db\AuditTrail());
 
 		$this->runJob();
 

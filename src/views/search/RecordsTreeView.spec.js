@@ -132,4 +132,20 @@ describe('RecordsTreeView', () => {
 		expect(ctx.error).toBe('Part of the tree could not be loaded.')
 		expect(ctx.loadingRoots).toBe(false)
 	})
+
+	it('starts when the schema arrives after mounting, and only once', async () => {
+		answer(() => ROOTS)
+		const ctx = context({ schema: null })
+		const handler = RecordsTreeView.watch.ready.handler.bind(ctx)
+
+		handler(ctx.ready, undefined)
+		expect(axios.get).not.toHaveBeenCalled()
+
+		ctx.schema = SCHEMA
+		await handler(ctx.ready, false)
+		await handler(ctx.ready, true)
+
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(ctx.nodes.map((node) => node.label)).toEqual(['Gemeente'])
+	})
 })

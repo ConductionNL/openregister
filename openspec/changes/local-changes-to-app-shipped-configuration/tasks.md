@@ -90,10 +90,20 @@
       conflict, the per-part decision, the upstream removal both ways,
       `required` as a set, and the absent-versus-empty baseline.
 - [x] 5.2a At the service level: `testAnUnattendedUpgradeWithConflictsCompletes`.
-- [ ] 5.2b Through a real repair step against a database, which needs an
+- [x] 5.2b Through a real repair step against a database, which needs an
       instance; the seam in `ImportHandler` is covered by reading, not by a
       test that executes it.
+      > Live 5 Dec 2026 (or-x4; Nextcloud 34 + PostgreSQL 16, OpenRegister main): `ConfigurationService::importFromApp()`,
+      > the call an app's repair step makes, run unattended (no session) for a throwaway app. v1.0.0 imports the
+      > schema and records the baseline. An administrator then edits `status.description` and adds
+      > `titel.maxLength` through `PUT /api/schemas/{id}`; the explainer's `divergence` lists both as `local`.
+      > v1.1.0 changes `status.description` upstream and adds `zaaktype`: the import completes, the local
+      > description and maxLength stay, `zaaktype` lands, and `GET .../shipped-baseline/conflicts` holds one
+      > conflict with both definitions. `POST .../conflicts/accept` for that path writes the shipped
+      > "Shipped v1.1", keeps maxLength 80 and leaves no conflict.
 - [ ] 5.3 e2e: needs the surface from 2.3 to read.
+      Open (or-x4, 5 Dec): the surface is API-only (no page), and an app import has no HTTP route, so an e2e
+      cannot set up an app-shipped schema; 5.2b covers the flow against a real database.
 - [x] 5.4 Recorded in the PR body: it generalises `specs/schema-import`'s
       "Imported schemas MUST record provenance and support guarded
       update-from-source" from the standards dialects to the app-shipped

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * elevation belongs to one run, not to the person. The area that opens elevations
  * binds its answer in its own wiring.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 interface WriteElevationInterface {
 
@@ -39,7 +39,7 @@ interface WriteElevationInterface {
 	 *
 	 * @return bool True when the write may go ahead as the system.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function permits(PermissionAsk $ask): bool;
 }//end interface

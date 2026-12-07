@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider;
@@ -108,12 +109,10 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data Serialized payload.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
 	private function mockObject(array $data): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($data);
-		return $object;
+		return RealObjectEntity::fromSerialised($data);
 	}//end mockObject()
 
 	/**
@@ -279,7 +278,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-reach-annotation/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	public function testDeclaredReachIsCarriedOnTheDescriptor(): void {
 		$schema = $this->mockSchema(
@@ -457,7 +456,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 				$capturedDigest = $invocation->paramsDigest;
 				$this->assertSame('pipelinq.lead.search', $invocation->toolId);
 				$this->assertFalse($invocation->resultSummary['isError']);
-				return $this->createMock(AuditTrail::class);
+				return new AuditTrail();
 			});
 
 		$provider->invokeTool('pipelinq.lead.search', ['filters' => ['status' => 'open']]);
@@ -478,7 +477,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 			->willReturn($this->mockObject(['id' => 'uuid-1']));
 
 		$result = $provider->invokeTool('pipelinq.lead.get', ['id' => 'uuid-1']);
-		$this->assertSame(['id' => 'uuid-1'], $result);
+		$this->assertSame(RealObjectEntity::fromSerialised(['id' => 'uuid-1'])->jsonSerialize(), $result);
 
 	}//end testGetReturnsSerializedObject()
 
@@ -508,7 +507,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 		$result = $provider->invokeTool('pipelinq.lead.create', ['name' => 'X']);
 
 		$this->assertSame(['name' => 'X'], $captured);
-		$this->assertSame(['id' => 'new-uuid', 'name' => 'X'], $result);
+		$this->assertSame(RealObjectEntity::fromSerialised(['id' => 'new-uuid', 'name' => 'X'])->jsonSerialize(), $result);
 
 	}//end testCreateRoutesThroughObjectService()
 
@@ -531,6 +530,33 @@ class SchemaDerivedToolProviderTest extends TestCase {
 		$this->assertContains('uuid-2', $capturedArgs);
 
 	}//end testUpdateStripsIdFromPayloadAndPassesUuid()
+
+	public function testUpdateMergesTheGivenPropertiesOverTheStoredObject(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		// The inputSchema requires only `id`: a call that names one property
+		// must keep the rest, or the save fails on every required property.
+		$this->objectService->expects($this->once())
+			->method('findSilent')
+			->with('uuid-4')
+			->willReturn($this->mockObject(['name' => 'Kept', 'status' => 'open']));
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured) {
+				$captured = [$object, $options->uuid];
+				return $this->mockObject(['id' => 'uuid-4', 'name' => 'Kept', 'status' => 'won']);
+			});
+
+		$provider->invokeTool('pipelinq.lead.update', ['id' => 'uuid-4', 'status' => 'won']);
+
+		$this->assertSame('Kept', $captured[0]['name']);
+		$this->assertSame('won', $captured[0]['status']);
+		$this->assertSame('uuid-4', $captured[1]);
+
+	}//end testUpdateMergesTheGivenPropertiesOverTheStoredObject()
 
 	// ── invokeTool: delete + RBAC ────────────────────────────────────
 
@@ -566,7 +592,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 						&& $invocation->about == new AuditedObject(null, 1, null, null);
 				})
 			)
-			->willReturn($this->createMock(AuditTrail::class));
+			->willReturn(new AuditTrail());
 
 		$this->expectException(RuntimeException::class);
 		$provider->invokeTool('pipelinq.lead.delete', ['id' => 'uuid-3']);

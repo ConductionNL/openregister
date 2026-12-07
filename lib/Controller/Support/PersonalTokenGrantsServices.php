@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\Authentication\Token\IProvider as ITokenProvider;
 /**
  * The collaborators of PersonalTokenGrantsController, wired by DI autowiring.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class PersonalTokenGrantsServices {
 	/**

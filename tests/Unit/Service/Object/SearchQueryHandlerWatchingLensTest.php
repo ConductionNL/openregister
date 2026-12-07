@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -51,32 +51,32 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(array $watched, ?string $uid = 'alice'): SearchQueryHandler {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
 		// The lens no longer reads the follows itself: it is an EXISTS in the
 		// mapper's query, so the list of followed uuids plays no part here.
 		unset($watched);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
 		return new SearchQueryHandler(
-			$this->createMock(originalClassName: ViewScopeApplier::class),
+			$this->createMock(ViewScopeApplier::class),
 			$schemaMapper,
-			$this->createMock(originalClassName: SettingsService::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$this->createMock(originalClassName: SearchTrailService::class),
+			$this->createMock(SettingsService::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(SearchTrailService::class),
 			$session
 		);
 	}//end makeHandler()
@@ -93,9 +93,9 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 			777
 		);
 
-		$this->assertSame(expected: 'alice', actual: ($query['_watchingFor'] ?? null));
-		$this->assertArrayNotHasKey(key: '_ids', array: $query);
-		$this->assertArrayNotHasKey(key: '_watching', array: $query);
+		$this->assertSame('alice', ($query['_watchingFor'] ?? null));
+		$this->assertArrayNotHasKey('_ids', $query);
+		$this->assertArrayNotHasKey('_watching', $query);
 	}//end testTheLensIsResolvedInTheQuery()
 
 	/**
@@ -106,9 +106,9 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 	public function testTheFavouriteFlagIsAnAliasOfTheLens(): void {
 		$query = $this->makeHandler(watched: [])->buildSearchQuery(['_favourite' => 'true'], 1, 777);
 
-		$this->assertSame(expected: 'alice', actual: ($query['_watchingFor'] ?? null));
-		$this->assertArrayNotHasKey(key: '_favourite', array: $query);
-		$this->assertArrayNotHasKey(key: '_favouriteFor', array: $query);
+		$this->assertSame('alice', ($query['_watchingFor'] ?? null));
+		$this->assertArrayNotHasKey('_favourite', $query);
+		$this->assertArrayNotHasKey('_favouriteFor', $query);
 	}//end testTheFavouriteFlagIsAnAliasOfTheLens()
 
 	/**
@@ -119,7 +119,7 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 	public function testAForgedResolvedKeyIsDropped(): void {
 		$query = $this->makeHandler(watched: [])->buildSearchQuery(['_watchingFor' => 'bob'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_watchingFor', array: $query);
+		$this->assertArrayNotHasKey('_watchingFor', $query);
 	}//end testAForgedResolvedKeyIsDropped()
 
 	/**
@@ -135,10 +135,10 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 		);
 
 		$ids = ($query['_ids'] ?? null);
-		$this->assertIsArray(actual: $ids);
-		$this->assertCount(expectedCount: 1, haystack: $ids);
-		$this->assertStringContainsString(needle: 'no-watched-objects', haystack: $ids[0]);
-		$this->assertArrayNotHasKey(key: '_watchingFor', array: $query);
+		$this->assertIsArray($ids);
+		$this->assertCount(1, $ids);
+		$this->assertStringContainsString('no-watched-objects', $ids[0]);
+		$this->assertArrayNotHasKey('_watchingFor', $query);
 	}//end testAnonymousCallerGetsAnImpossibleIdSet()
 
 	/**
@@ -153,8 +153,8 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 			777
 		);
 
-		$this->assertSame(expected: ['uuid-b', 'uuid-c'], actual: ($query['_ids'] ?? null));
-		$this->assertSame(expected: 'alice', actual: ($query['_watchingFor'] ?? null));
+		$this->assertSame(['uuid-b', 'uuid-c'], ($query['_ids'] ?? null));
+		$this->assertSame('alice', ($query['_watchingFor'] ?? null));
 	}//end testAnExplicitIdSetIsKeptBesideTheLens()
 
 	/**
@@ -169,8 +169,8 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 			777
 		);
 
-		$this->assertArrayNotHasKey(key: '_ids', array: $query);
-		$this->assertArrayNotHasKey(key: '_watching', array: $query);
+		$this->assertArrayNotHasKey('_ids', $query);
+		$this->assertArrayNotHasKey('_watching', $query);
 	}//end testTheLensIsOffWhenNotAskedFor()
 
 	/**
@@ -181,6 +181,6 @@ class SearchQueryHandlerWatchingLensTest extends TestCase {
 	public function testAQueryWithoutTheLensIsUnchanged(): void {
 		$query = $this->makeHandler(watched: ['uuid-a'])->buildSearchQuery(['_limit' => '10'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_ids', array: $query);
+		$this->assertArrayNotHasKey('_ids', $query);
 	}//end testAQueryWithoutTheLensIsUnchanged()
 }//end class

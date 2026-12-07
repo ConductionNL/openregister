@@ -2,7 +2,7 @@
  * The catalogue vocabularies match what the server accepts, and the schemas
  * list gets a filterable classification column.
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
