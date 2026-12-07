@@ -31,8 +31,8 @@ class DmnExportSchemaTest extends TestCase {
 	private const CHECKSUMS = [
 		'DMN13.xsd'   => '28c7258b5a195087821957c4c317cec522e0b02b6e4099ab2c2eb77b44592fa9',
 		'DMNDI13.xsd' => 'dbc14a0d0b2318e56deffb2a98180827d357854757a45a402dbb36e0705351dc',
-		'DI.xsd'      => '73a5908426f12021da85c9cce74ae70db5ddac1ebe9c9d28d8495f34bea60f07',
-		'DC.xsd'      => '9f57b8e99b00163a65dfaf5de2a3e3ea4be041a1bb23228044c50693334d59e6',
+		'DI.xsd'      => 'a0f51e004950a2742337934591d949f6c3ca2810c3ec47186a4aea911ae10c7c',
+		'DC.xsd'      => '6c26cd5d9066a8c669ef27414df9f1d5558a2a954f9a8afa0ffd323e24310153',
 	];
 
 	/**
