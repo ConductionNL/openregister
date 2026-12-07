@@ -134,7 +134,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 *
-	 * @spec openspec/changes/export-row-grants-for-a-filtered-list/specs/authorization-rbac/spec.md
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	public function refusalForFilteredList(?Schema $schema): ?ExportRefusedException {
 		$refusal = $this->refusalFor(schema: $schema);

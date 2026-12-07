@@ -32,5 +32,18 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Live on NC34 + PG16: humaniq `tests/e2e/spec-coverage/hr-list-export.spec.ts` 'an employee exporting their own expenses gets only their own claims' green (two own claims in the file, the other claim absent); humaniq `standard-reports-and-builder.spec.ts:279` (manager Employee export) green.
-- [ ] 2.2 Spec delta synced to `openspec/specs/authorization-rbac/spec.md` on archive.
+- [x] 2.1 Live on NC34 + PG16: humaniq `tests/e2e/spec-coverage/hr-list-export.spec.ts` 'an employee exporting their own expenses gets only their own claims' green (two own claims in the file, the other claim absent); humaniq `standard-reports-and-builder.spec.ts:279` (manager Employee export) green.
+      7 Dec (helper-dossiq-4), sandbox NC 34.0.6 + PostgreSQL 16, OpenRegister at this change's branch,
+      humaniq development f263d2d (seeded by its repair step):
+      - `standard-reports-and-builder.spec.ts:279`: 1 passed; with main's `ExportRightService` and
+        `ObjectExportController` put back, red (no download: the export answered 403).
+      - `hr-list-export.spec.ts:234`: the export now runs and holds both own claims, and stayed red on
+        'someone else's claim is not': the spec seeds that claim on the employee's OWN employee record,
+        and humaniq derives a claim's `userId` from its employee, so the claim is the employee's and the
+        list page shows it too (checked over the API as the employee: list and export both hold the
+        same 3 rows; a claim filed on a second employee is in neither). Seeding the other claim on a
+        second employee: 2 of 2 passed (`--repeat-each=2`). That spec fix is humaniq's; the patch is
+        parked as `parked/humaniq-hr-list-export-other-claim-seed.patch` on the state branch.
+      - Control on main for the same employee: `GET .../expense/export?type=csv` answers 403
+        `export-right-missing`; on this branch it answers the 3 rows the list holds.
+- [x] 2.2 Spec delta synced to `openspec/specs/authorization-rbac/spec.md` on archive.
