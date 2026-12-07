@@ -89,3 +89,5 @@
 - 2026-12-07T03:42:05Z MERGED openregister#13677 (3d0cc99b): tables-bulk-jobs at 1600x1000 (at 1280 the list is stacked cards without a header checkbox); live 1 failed + 1 not run -> 2/2
 - 2026-12-07T03:42:05Z MERGED openregister#13680 (a992e1c1): a field term is read in the request's language (_lang, else Accept-Language as LanguageMiddleware negotiated, else the account language); search-quality 1 failed + 5 not run -> 7/7, unit mutation-checked
 - 2026-12-07T03:42:05Z NOTE upload-malware-scan green once the clamd stub flags EICAR (sandbox only, no change)
+- 2026-12-07T03:46:11Z MERGED openregister#13682 (e2074..): flow-canvas-object-trigger fills the send-email Body (publish refused 409 'An email needs a body'); 1 failed -> 1/1. flow-controls green on main as is
+- 2026-12-07T03:46:11Z NOTE security-setting-announcement credential test: no credential setting left since SOLR removal; queued for a call in COORDINATOR-QUEUE.md, not skipped
