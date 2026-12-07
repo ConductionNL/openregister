@@ -56,3 +56,6 @@
 - 2026-12-07T13:13:45Z MERGED dossiq#8935 phpunit-dossiq-terms-dates: CaseTermsService 146->180/180, CaseDateNormaliser 81->104/105 (line 563 unreachable); 2 mutants killed
 - 2026-12-07T13:14:17Z MERGED dossiq#8936 phpunit-dossiq-besluit-migration-access-purpose: BesluitMigrationService 121->149/150, CaseAccessPurposeService 122->148/149 (1 unreachable line each); 2 mutants killed
 - 2026-12-07T13:17:47Z MERGED dossiq#8939 phpunit-dossiq-case-collaboration: CaseCollaborationService 122->145/145; mutant killed
+- 2026-12-07T13:19:31Z MERGED dossiq#8940 phpunit-dossiq-workflow-definition-reads: WorkflowDefinitionService 106->121/128
+- 2026-12-07T13:19:31Z MERGED dossiq#8941 phpunit-dossiq-settings-case-sharing: SettingsService 58->92/92, CaseSharingController 121->145/145 (2 mutants killed)
+- 2026-12-07T13:19:31Z MEASURED development a54ed7f7 (after #8936): 96.90% (109397/112901), but 79 risky tests (missing @uses after other lanes' merges: Setup, Portal, Controller) discard their coverage; fixing next
