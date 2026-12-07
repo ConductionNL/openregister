@@ -286,4 +286,61 @@ class TimelineAdminControllerTest extends TestCase {
 		$this->assertCount(1, $attributes);
 		$this->assertSame(['settings' => OpenRegisterAdmin::class], $attributes[0]->getArguments());
 	}
+
+	/**
+	 * Every administrator-only write, with the service and method it would call.
+	 *
+	 * @return array<string, array{0: string, 1: array<int, string>, 2: string, 3: string}>
+	 */
+	public static function adminWrites(): array {
+		return [
+			'declare kind'        => ['declareKind', [], 'kinds', 'declareKind'],
+			'withdraw kind'       => ['withdrawKind', ['contactmoment'], 'kinds', 'withdraw'],
+			'declare pattern'     => ['declarePattern', [], 'references', 'declarePattern'],
+			'withdraw pattern'    => ['withdrawPattern', ['zaaknummer'], 'references', 'withdrawPattern'],
+			'declare text block'  => ['declareTextBlock', [], 'blocks', 'declareBlock'],
+			'withdraw text block' => ['withdrawTextBlock', ['groet'], 'blocks', 'withdrawBlock'],
+		];
+	}
+
+	/**
+	 * A handler is refused every administrator-only write, and the service is not called.
+	 */
+	#[DataProvider('adminWrites')]
+	public function testAHandlerIsRefusedEveryAdminWrite(string $endpoint, array $args, string $service, string $method): void {
+		$this->signIn(false);
+		$this->{$service}->expects($this->never())->method($method);
+
+		$response = $this->controller->{$endpoint}(...$args);
+
+		$this->assertSame([403, ['message' => 'Only an administrator declares what the timeline can carry']], [$response->getStatus(), $response->getData()]);
+	}
+
+	/**
+	 * Any write that fails unexpectedly answers the same 500, naming nothing of the cause.
+	 */
+	#[DataProvider('adminWrites')]
+	public function testEveryFailingAdminWriteAnswersTheSameFiveHundred(string $endpoint, array $args, string $service, string $method): void {
+		$this->signIn(true);
+		$this->request->method('getParams')->willReturn(['slug' => 'x']);
+		$this->{$service}->method($method)->willThrowException(new \RuntimeException('table openregister_timeline_x is gone'));
+
+		$response = $this->controller->{$endpoint}(...$args);
+
+		$this->assertSame([500, ['message' => 'The declaration could not be written']], [$response->getStatus(), $response->getData()]);
+	}
+
+	/**
+	 * A text block that does not fit is a bad request carrying the field errors.
+	 */
+	public function testATextBlockThatDoesNotFitIsABadRequestNamingTheField(): void {
+		$this->signIn(true);
+		$this->request->method('getParams')->willReturn(['slug' => 'groet']);
+		$this->blocks->method('declareBlock')->willThrowException(new TimelineValidationException(['body' => 'required']));
+
+		$response = $this->controller->declareTextBlock();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['body' => 'required'], $response->getData()['errors']);
+	}
 }
