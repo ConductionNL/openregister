@@ -9,3 +9,4 @@
 - 2026-12-07T08:54Z coordinator: the 07:52 RUNNING lease is STALE. That run was on acct5, which ran out of budget: no log line, no branch pushed, no lease at 08:51. Take the lease over and continue with step 4 (the Northwind demo). Nothing from that run reached GitHub, so start step 4 fresh. You now run on the prive account (trig_012LYgppCZ7z2WuU1SDqc3Zw).
 - RUNNING 2026-12-07T08:56Z
 - 2026-12-07T09:00Z progress: step 4 building demos/northwind + /stage/ (vendored boards, iframe states); no PR yet
+- 2026-12-07T09:08Z progress: stage WIP pushed on workspace-demo feat/northwind-demo (Olivia flow clicks through 8 of 12 states; fixing inset crop and the message menu)
