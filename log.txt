@@ -9122,3 +9122,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T08:32:56Z session-live-pipelinq-5 live-pipelinq-5 CLAIM pixel pipelinq PqNewRequest PqNewCustomer PqEditTicket PqTicketReply PqTicketLogContact PqConvertTicket PqSynchronisation [skip ci]
 2026-12-07T08:33:04Z session-20261207T080344-c99e448d helper-dossiq-5 MERGED dossiq#8835 case-role-binding-grants-read (archived)
 2026-12-07T08:36:57Z session-20261207T075434-c1d79e9b live-dossiq-3 MERGED nextcloud-vue#3206 (b98a057f): CnNotesTab composer placeholder from the manifest goes through cnTranslate (dossiq Notities showed the English key to nl readers, DqCaseNotes); jest 45/45, new spec red without; dossiq bump + nl text to the board after the next @dev [skip ci]
+2026-12-07T08:42:36Z session-20261207T080344-c99e448d helper-dossiq-5 MERGED dossiq#8836 AvgIncidents export menu
