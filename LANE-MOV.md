@@ -28,7 +28,7 @@ It records and prepares; it does **not** publish to identity.conduction.nl (that
 
 ## Rules
 
-- KvK: do NOT dispatch kvk at all. Ruben decided on 7 Dec that the final KVK take is recorded and published by the local movie session; #13c lines no longer trigger a recording.
+- KvK: dispatch kvk ONLY on the coordinator's relayed line 'coordinator: FOR workspace-demo: kvk DOSSIQ_REF=<sha>' (the KRX header-actions fix), and only if log/MOV.md shows no newer local kvk dispatch: pin that DOSSIQ_REF on chore/feedback-pins, dispatch `demo=kvk movie=kvk`, report READY-FOR-REVIEW. Otherwise do NOT dispatch kvk at all. Ruben decided on 7 Dec that the final KVK take is recorded and published by the local movie session; #13c lines no longer trigger a recording.
 - op-connect (Nextcloud x OpenProject film, built by lane CB): dispatch only on the coordinator's relayed line ('coordinator: FOR workspace-demo: op-connect <lang> ...' with the SHAs checked), on the branch and demo that line names, `-f movie=op-connect`. English first, then Dutch. Report READY-FOR-REVIEW as usual; never merge or publish.
 - woo-portal is recorded by the local WOO lane; leave it alone.
 
