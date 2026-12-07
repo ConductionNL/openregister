@@ -188,6 +188,10 @@ describe.each([
 	it.each(Object.keys(STATES))('renders the %s state', async (state) => {
 		const wrapper = await open(component, [...OBJECTS])
 		Object.assign(wrapper.vm.$.proxy, STATES[state])
+		// MassDeleteObject writes its success line with the count when a delete resolves.
+		if (name === 'MassDeleteObject' && STATES[state].success) {
+			wrapper.vm.$.proxy.successText = 'Objects deleted: 3'
+		}
 		await flushPromises()
 		expect(markup(wrapper)).toMatchSnapshot()
 	})
