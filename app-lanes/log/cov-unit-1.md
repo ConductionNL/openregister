@@ -52,3 +52,4 @@
 - 2026-12-07T11:41:37Z MERGED stackiq#2485 phpunit-stackiq-auto-config-success: unit lines 96.73% -> 96.92% (37981/39188), .coverage-baseline 96.02 -> 96.42
 - 2026-12-07T11:46:27Z START phpunit-stackiq-view-attributes branch app-lane/cov-unit-1/phpunit-stackiq-view-attributes
 - 2026-12-07T11:47:25Z MERGED stackiq#2486 phpunit-stackiq-view-attributes: fixes duplicate view attributes / stray unnamespaced type in the AMEF export, risky 2 -> 0, unit lines 96.92% -> 97.04% (38019/39180), .coverage-baseline 96.54
+- 2026-12-07T11:49:17Z START phpunit-stackiq-model-exists branch app-lane/cov-unit-1/phpunit-stackiq-model-exists
