@@ -28,6 +28,8 @@ A task that cannot be done (a missing external system, another app's open work):
 
 **External dependencies may stay open (Ruben, 6 Dec 2026 evening).** The goal is everything that CAN be done. A task blocked by an outside party (DigiD, eHerkenning, Logius, KvK, Haal Centraal, M365, Mollie, iBabs, Notubiz, Digipoort, Power BI, real devices or stores, paid tokens) or by the demo hosts stays open: one blocker line under it, one row in `BLOCKED-EXTERNAL.md`, and you do not re-check it on later runs. A change whose only open tasks are such blocked tasks counts as finished for your lane: it stays open (never archive it with open tasks, never tick them), and when every change in your scope is finished or external-only, log DONE and go to `app-lanes/OVERFLOW.md`. Work that lives in another Conduction repo (hydra, nextcloud-vue, design-system, another app) is NOT external: build it there yourself.
 
+**Task triage (Ruben, 7 Dec 2026).** `TASK-TRIAGE.md` sorts every open task into CLOUD, LOCALHOST, RUBEN and EXTERNAL. Work only CLOUD rows (and new tasks you find). LOCALHOST rows belong to the laptop lane; RUBEN and EXTERNAL rows stay open with their unblocker line, and you do not re-check them. A change counts as finished for your lane when its only open tasks are LOCALHOST, RUBEN or EXTERNAL rows.
+
 ## Save as you go (a run can end at any moment)
 
 A run can be cut off without warning (token limit, account switch, sandbox recycled). Nothing in the sandbox survives; only what is pushed does. So:
