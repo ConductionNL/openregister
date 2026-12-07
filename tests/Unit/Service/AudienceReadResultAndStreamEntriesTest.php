@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
-use OCA\OpenRegister\Service\Flow\FlowRunCommit;
+use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use OCA\OpenRegister\Service\Flow\FlowStreamEntries;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -41,7 +41,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
  * @covers \OCA\OpenRegister\Controller\Support\ObjectReadResult
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamEntries
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
  */
 final class AudienceReadResultAndStreamEntriesTest extends TestCase {
@@ -187,9 +187,9 @@ final class AudienceReadResultAndStreamEntriesTest extends TestCase {
 
 	public function testSeedPutsTheFirstPlaceOnTheRootAndTheRestOnChildren(): void {
 		$entries = new FlowStreamEntries('run-1');
-		$root    = FlowRunCommit::streamIdFor('run-1', FlowStream::ROOT_PATH);
-		$second  = FlowRunCommit::streamIdFor('run-1', '0001.0002');
-		$third   = FlowRunCommit::streamIdFor('run-1', '0001.0003');
+		$root    = FlowRunValues::streamIdFor('run-1', FlowStream::ROOT_PATH);
+		$second  = FlowRunValues::streamIdFor('run-1', '0001.0002');
+		$third   = FlowRunValues::streamIdFor('run-1', '0001.0003');
 
 		$seeded = $entries->seed([], ['a', 'b', 'c']);
 		$this->assertSame([$root, $second, $third], array_keys($seeded));

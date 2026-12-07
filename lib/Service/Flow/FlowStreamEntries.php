@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\FlowStream;
  * The stream walk's picture entries: one array per live stream, keyed by
  * stream id, built from stream rows or minted for tokens no row carries.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowRunCommit::streamIdFor and FlowStream::childPath
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowRunValues::streamIdFor and FlowStream::childPath
  * are pure id/path helpers; seeding needs their answers before any row exists.
  *
  * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
@@ -59,7 +59,7 @@ final class FlowStreamEntries {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function seed(array $entries, array $places): array {
-		$rootId = FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: FlowStream::ROOT_PATH);
+		$rootId = FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: FlowStream::ROOT_PATH);
 		$ordinal = 1;
 		foreach ($places as $place) {
 			if (isset($entries[$rootId]) === false) {
@@ -69,7 +69,7 @@ final class FlowStreamEntries {
 
 			$ordinal++;
 			$path = FlowStream::childPath(parentPath: FlowStream::ROOT_PATH, index: $ordinal);
-			$id = FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: $path);
+			$id = FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: $path);
 			$entries[$id] = $this->queued(ref: new FlowStreamRef(streamId: $id, path: $path, parent: $rootId, place: $place));
 		}
 
