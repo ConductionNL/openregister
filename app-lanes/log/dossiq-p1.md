@@ -29,3 +29,4 @@ DONE
 - 2026-12-07T14:23:33Z OVERFLOW run start (dossiq-p1). First: verify openregister#13928 under PHPUnit (composer refused last run).
 - 2026-12-07T14:25:42Z openregister#13928 verified (composer via bin/composer-cloud.sh with COMPOSER_IGNORE_PLATFORM_REQ=php-64bit; PHPUnit 55/55, phpcs fixed in one doc block). Merge refused: MERGE PLEASE queued.
 - 2026-12-07T14:29:13Z START OVERFLOW openregister/unit-test-coverage (28 object/objectsource/magicmapper/objectaction carriers without a direct test, not in any open test PR) branch app-lane/dossiq-p1/unit-test-coverage-object-carriers (lease overflow-openregister-unit-test-coverage-object-carriers-dossiq-p1)
+- 2026-12-07T14:30:57Z PR openregister#13936 OVERFLOW unit-test-coverage object carriers (28 classes). Merge refused: MERGE PLEASE queued.
