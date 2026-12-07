@@ -5559,5 +5559,8 @@ Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
 Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
 Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
+Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
+Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
+Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
 Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
