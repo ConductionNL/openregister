@@ -135,3 +135,4 @@
 - 2026-12-07T03:28:47Z MERGED openregister#13669 (coordinator). Open MERGE PLEASE: #13658 #13660 (main merged in, parity green). [skip ci]
 - 2026-12-07T03:48:32Z RUN START or-x12 run 13. Open: openregister#13658 #13660 (MERGE PLEASE). Checking mergeability, then survey. [skip ci]
 - 2026-12-07T03:49:11Z MERGED openregister#13658 (coordinator). #13660 went dirty: main merged in, sl.js resolved key by key (688 values kept; the 689th now equal on main via #13658), every change vs main has a correction record; parity + runtime sl green. MERGE PLEASE stands; it is the last open or-x12 PR. [skip ci]
+- 2026-12-07T03:55:43Z MERGED openregister#13660 (coordinator). All or-x12 run-12 PRs merged: #13654 #13658 #13660 #13665 #13666 #13669. Nothing open, no lease held. [skip ci]
