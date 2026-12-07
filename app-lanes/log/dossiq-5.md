@@ -175,3 +175,4 @@ PHASE 1 BUILD
 - 2026-12-07T03:29:54Z PR launchpad#3699: test:l10n gate + 14 missing n() plural identifiers in every locale (supersedes the earlier gate NOTE). MERGE PLEASE queued (after #3694-#3697). Lease released.
 - 2026-12-07T03:31:25Z PR launchpad#3701: tr/rm plural arrays fixed for the runtime's form 0 (header vs getPlural compared for n 0..130 in all 37 locales; lv fixed by #3698; is/mk/ga mismatches are library rules). #3699 carries the same for its 14 keys. MERGE PLEASE queued.
 - 2026-12-07T03:32:01Z START+PR OVERFLOW dossiq/tr-plural-runtime: dossiq#8738 (7 tr arrays, form 0 is what the runtime shows for every count). MERGE PLEASE queued. Lease released.
+- 2026-12-07T03:36:45Z PR launchpad#3703: 314 never-rendered duplicate keys out of 35 locale .js files. MERGE PLEASE queued. Full launchpad vitest on all branches combined: 5146 passed, 3 failed -> nl duplicates (fixed in #3699) and placementReading.golden (fails on development too, NOTE queued).
