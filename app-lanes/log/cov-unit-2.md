@@ -79,3 +79,4 @@
 - 2026-12-07T14:47:30Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T144711-7992f417; took over own lane lease from cov-unit-2-20261207T134732-d98d8f60, previous run ended 14:40Z), continuing from 98.07%
 - 2026-12-07T14:58:05Z MERGED dossiq#8974 #8975 #8976 (16 new coverage test files, verified locally in a clean worktree of development, 0 risky)
 - 2026-12-07T14:59:52Z MERGED dossiq#8977 #8978 (verified locally). NOTE from helper: ZgwWriteMapping::updatedData PATCH path may drop the id set before ZgwPatchMerger rebuilds data (test assertion caught it, not encoded; unverified whether a later step restores it)
+- 2026-12-07T15:06:57Z MERGED dossiq#8979 #8980 #8981 #8982 #8983 #8984 #8986 #8988 #8989 #8990 #8991 #8992 (each verified locally on development, test-only)
