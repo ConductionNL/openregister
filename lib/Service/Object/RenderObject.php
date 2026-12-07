@@ -28,6 +28,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -83,7 +84,7 @@ use WeakMap;
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class RenderObject implements RenderObjectInterface {
+class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 	/**
 	 * Cache of registers indexed by ID
@@ -1035,12 +1036,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @var array<string, string> configuration key => `@self` field
 	 */
-	public const METADATA_COPIES = [
-		'objectNameField'        => 'name',
-		'objectDescriptionField' => 'description',
-		'objectSummaryField'     => 'summary',
-		'objectImageField'       => 'image',
-	];
+	public const METADATA_COPIES = ObjectRenderingInterface::METADATA_COPIES;
 
 	/**
 	 * The properties a read filter removed from an object body.
