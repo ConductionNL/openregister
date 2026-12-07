@@ -272,10 +272,10 @@ final class TextExtractionReadBackTest extends TestCase {
 		$undated->setTextContent('No time at all.');
 		$this->chunks->method('findBySource')->willReturnOnConsecutiveCalls([$created], [$undated]);
 
-		$this->assertSame('2026-10-01T07:15:00+00:00', $this->service->readExtractedText(fileId: 5)['extractedAt']);
+		$this->assertSame(expected: '2026-10-01T07:15:00+00:00', actual: $this->service->readExtractedText(fileId: 5)['extractedAt']);
 		$this->assertSame(
-			['text' => 'No time at all.', 'chunkCount' => 1, 'extractedAt' => null],
-			$this->service->readExtractedText(fileId: 6)
+			expected: ['text' => 'No time at all.', 'chunkCount' => 1, 'extractedAt' => null],
+			actual: $this->service->readExtractedText(fileId: 6)
 		);
 	}//end testTheCreationTimeStandsInAndNoTimeLeavesTheDateOpen()
 }//end class

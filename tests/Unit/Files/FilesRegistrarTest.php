@@ -43,6 +43,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Files\Service\NoteVersionService;
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
@@ -125,18 +130,22 @@ class FilesRegistrarTest extends TestCase
         $context = new RecordingRegistrationContext();
         FilesRegistrar::register(context: $context);
 
-        $wanted = [
-            'OCP\\Comments\\ICommentsManager' => $this->createMock(\OCP\Comments\ICommentsManager::class),
-            'OCP\\IUserSession' => $this->createMock(\OCP\IUserSession::class),
-            'OCP\\IUserManager' => $this->createMock(\OCP\IUserManager::class),
-            \OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface::class => $this->createMock(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface::class),
-            \OCA\OpenRegister\Files\Service\NoteVersionService::class => $this->createMock(\OCA\OpenRegister\Files\Service\NoteVersionService::class),
-            'OCP\\EventDispatcher\\IEventDispatcher' => $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
-            \OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface::class => $this->createMock(\OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface::class),
-            \OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class => $this->createMock(\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class),
-        ];
+        $wanted = [];
+        foreach ([
+            'OCP\\Comments\\ICommentsManager',
+            'OCP\\IUserSession',
+            'OCP\\IUserManager',
+            TimelineVisibilityServiceInterface::class,
+            NoteVersionService::class,
+            'OCP\\EventDispatcher\\IEventDispatcher',
+            EntryClosureCheckInterface::class,
+            AudienceGroupCheckInterface::class,
+        ] as $id) {
+            $wanted[$id] = $this->createMock(originalClassName: $id);
+        }
+
         $asked = [];
-        $container = $this->createMock(\Psr\Container\ContainerInterface::class);
+        $container = $this->createMock(originalClassName: ContainerInterface::class);
         $container->method('get')->willReturnCallback(
             static function (string $id) use ($wanted, &$asked): object {
                 $asked[] = $id;
@@ -146,7 +155,7 @@ class FilesRegistrarTest extends TestCase
 
         $service = ($context->factories[NoteService::class])($container);
 
-        $this->assertInstanceOf(NoteService::class, $service);
-        $this->assertEqualsCanonicalizing(array_keys($wanted), $asked);
+        $this->assertInstanceOf(expected: NoteService::class, actual: $service);
+        $this->assertEqualsCanonicalizing(expected: array_keys($wanted), actual: $asked);
     }//end testTheNoteServiceFactoryBuildsItFromTheContainer()
 }//end class

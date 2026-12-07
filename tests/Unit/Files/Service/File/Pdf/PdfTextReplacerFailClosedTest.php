@@ -23,6 +23,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
