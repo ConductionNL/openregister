@@ -7052,3 +7052,4 @@
 11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 OBSOLETE b-dossiq (orfix): its eslint errors are gone from main; main's 5 current errors are elsewhere
 11622 808ec08e753bacb0ef835179cebbb58be02cedd1 OBSOLETE b-dossiq (orfix): same fix landed as #11623 (d1ca56ec)
 12123 fbd7f8cd1f22d6c87f088767818409f2879cedd7 REVERIFY b-dossiq (orfix): merged main, @spec conflicts kept on the synced spec; diff vs main is @spec tags only; review needed
+11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 OBSOLETE b-dossiq (orfix): main already on nextcloud-vue ^2.312.0-dev.66
