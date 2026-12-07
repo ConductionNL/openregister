@@ -40,7 +40,8 @@
 		"Emails": "`Emails` is written in Latin script in Greek UIs, as `Email`.",
 		"IBANs": "IBAN is an international banking acronym; the plural stays in Latin script.",
 		"Webhooks": "`Webhooks` is used as-is in Greek technical writing, as `Webhook`.",
-		"{count} email": "`email` is written in Latin script in Greek UIs; the rest is a placeholder."
+		"{count} email": "`email` is written in Latin script in Greek UIs; the rest is a placeholder.",
+		"_{count} email_::_{count} emails_": "Plural key: '{count} email' in both forms. Greek UI text writes the loan 'email' in Latin script and leaves it invariable, the same decision already recorded for 'Email'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
