@@ -277,6 +277,9 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Then 200 -> 198: HarvestPipelineService's pure source reads (maxItemsPerRun, guarded, protectedFieldsOf) moved
       to the stateless HarvestSourceRules; HarvestPipelineService 13 -> 10 public methods (TooManyPublicMethods 27 -> 26).
       Cost: SyncRecordResolver's coupling 18 -> 19 (it was already over 13).
+      Then ExampleSetViews::uuidFor moved to the stateless ExampleSetViewIds: ExampleSetViews 11 -> 10 public methods
+      (TooManyPublicMethods 26 -> 25). Tried and dropped: HardeningPolicy (parseOrigins/isKnown out leaves 11, since
+      PHPMD does not count is* methods and baseline/comparator are interface API).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

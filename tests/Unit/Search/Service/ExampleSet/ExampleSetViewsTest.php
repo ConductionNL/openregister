@@ -19,10 +19,12 @@ use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetTestCase;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
+ * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
@@ -163,7 +165,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame(['alpha/zoek-lindelaan' => 'created'], $report['views']);
-		$view = $this->savedViews[ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')];
+		$view = $this->savedViews[ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan')];
 		$this->assertSame('esra.demir', $view->getOwner());
 		$this->assertTrue($view->getIsPublic());
 		$this->assertSame('Lindelaan', $view->getQuery()['search']);
@@ -199,7 +201,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 
 		$this->assertSame(
 			[['group' => 'demo-staff', 'mode' => 'read'], ['user' => 'sanne.devries', 'mode' => 'write']],
-			$this->savedViews[ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')]->getSharedWith()
+			$this->savedViews[ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan')]->getSharedWith()
 		);
 	}//end testAViewIsWrittenWithItsShares()
 
@@ -231,7 +233,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame(
-			'[{"id":"'.ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan').'","page":"Search","name":"Lindelaan"}]',
+			'[{"id":"'.ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan').'","page":"Search","name":"Lindelaan"}]',
 			$this->userValues['esra.demir']['alpha']['pref_cn_saved_view_menu']
 		);
 	}//end testAPreferenceQuotesAViewOfItsFragment()
@@ -293,7 +295,7 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 		$this->remover->remove(set: 'demo');
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame([ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')], array_keys($this->savedViews));
+		$this->assertSame([ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan')], array_keys($this->savedViews));
 	}//end testAViewKeepsItsUuidAcrossARemove()
 
 	public function testAViewThatDisappearedIsReportedMissing(): void {
