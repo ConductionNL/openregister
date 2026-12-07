@@ -232,3 +232,4 @@
 - 2026-12-07T16:52:51Z START phpunit-integriq-soap-loader: PR integriq#4467 (lib fix + test isolation), self-merge refused, MERGE PLEASE queued
 - 2026-12-07T16:55:25Z MID integriq unit lines 97.31% (82745/85030, development 5f84274, 12456 tests, 0 errors)
 - 2026-12-07T16:55:25Z MERGED integriq#4468 phpunit-integriq-synchronization-3: SynchronizationService 4919 -> 5208/5274 (+289)
+- 2026-12-07T16:56:10Z MERGED integriq#4469 .coverage-baseline 80.00 -> 96.81 (measured 97.31 at 5f84274 minus 0.5)
