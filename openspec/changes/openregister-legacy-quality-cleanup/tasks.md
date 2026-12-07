@@ -284,6 +284,8 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       11 -> 9 public methods (TooManyPublicMethods 25 -> 24).
       Then 198 -> 194: SearchFolding and RandomSequenceCode join the value-object list (readonly, scalar constructor,
       statics only read or validate their own arguments).
+      Then 194 -> 190: PartyRoleSlotResolver's pure slot readers (slotOf, slotEntriesOf, slotsNamedIn) moved to the
+      stateless PartyRoleSlots; the resolver keeps only rolesHeldBy over its injected link reader.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
