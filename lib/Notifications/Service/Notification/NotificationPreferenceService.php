@@ -769,8 +769,12 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		// fetched hundreds of times (ADR-009).
 		$groupIds = $this->groupsOf(userId: $userId);
 
+		// Every schema the reader may read, whatever organisation is active: an
+		// app's schemas belong to the organisation that imported them, and a
+		// colleague working in another organisation still gets their
+		// notifications, so multitenancy must not empty this list. RBAC stays.
 		try {
-			$schemas = $this->schemaMapper->findAll();
+			$schemas = $this->schemaMapper->findAll(_multitenancy: false);
 		} catch (\Throwable $e) {
 			$this->logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
 			return [];

@@ -197,6 +197,34 @@ class NotificationPreferenceServiceTest extends TestCase {
 		$this->service->storeOverride(write: new PreferenceWrite(party: 'jan', address: new PreferenceAddress(schemaSlug: 'meldingen', notificationKey: 'object_created'), value: ['enabled' => false]));
 	}
 
+	/**
+	 * The list reads every schema across organisations, so a reader whose active
+	 * organisation does not own the app's schemas still sees its notifications.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveForUserEnumeratesSchemasAcrossOrganisations(): void {
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setSlug('lead');
+		$schema->setTitle('Lead');
+		$schema->setApplication('pipelinq');
+		$schema->setConfiguration(['x-openregister-notifications' => ['newLead' => ['enabled' => true]]]);
+
+		$this->schemaMapper->expects($this->once())
+			->method('findAll')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), true, false)
+			->willReturn([$schema]);
+		$this->config->method('getUserValue')->willReturnCallback(
+			static fn (string $uid, string $app, string $key, mixed $default = '') => $default
+		);
+
+		$entries = $this->service->getEffectiveForUser('daan');
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('newLead', $entries[0]['notification']);
+	}//end testGetEffectiveForUserEnumeratesSchemasAcrossOrganisations()
+
 	public function testGetEffectiveForUserMergesDeclaredNotifications(): void {
 		$schema = new Schema();
 		$schema->setId(1);
