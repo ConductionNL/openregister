@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
 
 /**
  * Pins allowed and refused outcomes of a permission check made as a named user inside a system scope.
@@ -102,9 +103,9 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($this->service, $session);
+		$property->setValue($this->service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 	}//end setUp()
 
 	/**
