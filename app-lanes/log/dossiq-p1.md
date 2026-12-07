@@ -4,3 +4,4 @@
 - 2026-12-07T11:32:24Z START procedures-are-configuration-dossiq (T05 evidence tick) branch app-lane/dossiq-p1/procedures-are-configuration-dossiq
 - 2026-12-07T11:33:13Z PR dossiq#8888 (procedures-are-configuration-dossiq T05 ticked on measured evidence: BRP/KvK/BAG clients retired, integriq property sources serve them, LibreSign via filinq). Merge refused: MERGE PLEASE queued.
 - 2026-12-07T11:33:59Z dossiq#8888 also carries the T08 re-measure: no longer blocked (dossiq-decisions-to-decidiq's last task is a drain and touches none of it); 18 C03 + 2 C04 classes left, listed in tasks.md. Too big for this run's tail; unstarted, no lease taken.
+- 2026-12-07T11:42:00Z START e2e-citation-integrity (6.3 catch-up) branch app-lane/dossiq-p1/e2e-citation-integrity: 2,575 dead citations into 223 archived changes repointed (canonical spec when it carries the heading, else archive), pushed.
