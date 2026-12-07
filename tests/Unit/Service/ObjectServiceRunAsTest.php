@@ -44,6 +44,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 
 /**
  * Locks the scoping and release guarantees of ObjectService::runAs().
@@ -83,9 +86,9 @@ class ObjectServiceRunAsTest extends TestCase {
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
 
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($this->service, $session);
+		$property->setValue($this->service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 	}//end setUp()
 
 	/**

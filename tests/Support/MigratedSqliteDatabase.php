@@ -66,7 +66,7 @@ class MigratedSqliteDatabase {
 	/**
 	 * Function-builder methods rendered as SQL. Everything else throws.
 	 */
-	private const BRIDGED_FUNC = ['lower', 'min', 'count'];
+	private const BRIDGED_FUNC = ['lower', 'min', 'max', 'count'];
 
 	private Connection $connection;
 
@@ -329,6 +329,7 @@ class MigratedSqliteDatabase {
 		$func = self::mock(test: $this->test, class: IFunctionBuilder::class, bridged: self::BRIDGED_FUNC);
 		$func->method('lower')->willReturnCallback(fn ($x) => self::func(call: 'LOWER(' . self::sql(value: $x) . ')'));
 		$func->method('min')->willReturnCallback(fn ($x) => self::func(call: 'MIN(' . self::sql(value: $x) . ')'));
+		$func->method('max')->willReturnCallback(fn ($x) => self::func(call: 'MAX(' . self::sql(value: $x) . ')'));
 		$func->method('count')->willReturnCallback(
 			fn ($count = '', $alias = '') => self::func(call: 'COUNT(' . ((string) self::sql(value: $count) === '' ? '*' : self::sql(value: $count)) . ')' . ($alias === '' ? '' : ' AS ' . $alias))
 		);
@@ -494,12 +495,18 @@ class MigratedSqliteDatabase {
 			);
 		}
 
+		// fetchAll() honours the fetch mode like Nextcloud's ResultAdapter:
+		// FETCH_COLUMN gives the first column, FETCH_NUM numeric rows.
 		foreach ($all as $method) {
 			$result->method($method)->willReturnCallback(
-				function () use (&$rows) {
+				function (int $mode=\PDO::FETCH_ASSOC) use (&$rows) {
 					$remaining = $rows;
 					$rows      = [];
-					return $remaining;
+					return match ($mode) {
+						\PDO::FETCH_COLUMN => array_map(static fn (array $row): mixed => reset($row), $remaining),
+						\PDO::FETCH_NUM => array_map(static fn (array $row): array => array_values($row), $remaining),
+						default => $remaining,
+					};
 				}
 			);
 		}

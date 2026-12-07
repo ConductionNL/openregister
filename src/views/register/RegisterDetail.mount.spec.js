@@ -234,6 +234,15 @@ describe('RegisterDetail mounted', () => {
 		expect(router.push).toHaveBeenCalledWith('/registers')
 	})
 
+	it('hands the charts their option objects, not the helpers that build them', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		const grid = wrapper.findComponent({ name: 'DetailChartGrid' })
+		const options = (key) => grid.vm.$attrs[key] ?? grid.props(key)
+		expect(typeof options('auditOptions')).toBe('object')
+		expect(typeof options('sizeOptions')).toBe('object')
+	})
+
 	it('opens the register\'s API page from the header', async () => {
 		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
 		router.push.mockClear()

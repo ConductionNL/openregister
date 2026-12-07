@@ -20,7 +20,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeDialog" />
+			<CloseCancelButton :success="success" @click="closeDialog" />
 		</template>
 
 		<div v-if="!success" class="formContainer">

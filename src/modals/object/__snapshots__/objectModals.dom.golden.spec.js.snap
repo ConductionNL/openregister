@@ -3,7 +3,7 @@
 exports[`single-action object modals (markup golden) renders CopyObject in its form, success and error states: error 1`] = `
 "<x-ncdialog name="Copy Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Close"></x-closecancelbutton>
+    <x-closecancelbutton success="true"></x-closecancelbutton>
     <!--v-if-->
   </slot-actions>
   <slot-default>
@@ -21,7 +21,7 @@ exports[`single-action object modals (markup golden) renders CopyObject in its f
 exports[`single-action object modals (markup golden) renders CopyObject in its form, success and error states: form 1`] = `
 "<x-ncdialog name="Copy Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Cancel"></x-closecancelbutton>
+    <x-closecancelbutton success="false"></x-closecancelbutton>
     <x-ncbutton disabled="true" variant="primary">
       <slot-default> Copy</slot-default>
       <slot-icon>
@@ -46,7 +46,7 @@ exports[`single-action object modals (markup golden) renders CopyObject in its f
 exports[`single-action object modals (markup golden) renders CopyObject in its form, success and error states: success 1`] = `
 "<x-ncdialog name="Copy Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Close"></x-closecancelbutton>
+    <x-closecancelbutton success="true"></x-closecancelbutton>
     <!--v-if-->
   </slot-actions>
   <slot-default>
@@ -88,7 +88,7 @@ exports[`single-action object modals (markup golden) renders DeleteObject in its
 exports[`single-action object modals (markup golden) renders DownloadObject in its form, success and error states: error 1`] = `
 "<x-ncdialog name="Download Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Cancel"></x-closecancelbutton>
+    <x-closecancelbutton success="false"></x-closecancelbutton>
   </slot-actions>
   <slot-default>
     <!--v-if-->
@@ -111,7 +111,7 @@ exports[`single-action object modals (markup golden) renders DownloadObject in i
 exports[`single-action object modals (markup golden) renders DownloadObject in its form, success and error states: form 1`] = `
 "<x-ncdialog name="Download Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Cancel"></x-closecancelbutton>
+    <x-closecancelbutton></x-closecancelbutton>
   </slot-actions>
   <slot-default>
     <!--v-if-->
@@ -130,7 +130,7 @@ exports[`single-action object modals (markup golden) renders DownloadObject in i
 exports[`single-action object modals (markup golden) renders DownloadObject in its form, success and error states: success 1`] = `
 "<x-ncdialog name="Download Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Close"></x-closecancelbutton>
+    <x-closecancelbutton success="true"></x-closecancelbutton>
   </slot-actions>
   <slot-default>
     <x-ncnotecard type="success">
@@ -147,7 +147,7 @@ exports[`single-action object modals (markup golden) renders DownloadObject in i
 exports[`single-action object modals (markup golden) renders LockObject in its form, success and error states: error 1`] = `
 "<x-ncdialog name="Lock Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Cancel"></x-closecancelbutton>
+    <x-closecancelbutton success="false"></x-closecancelbutton>
     <x-ncbutton disabled="false" variant="primary">
       <slot-default> Lock</slot-default>
       <slot-icon>
@@ -164,7 +164,7 @@ exports[`single-action object modals (markup golden) renders LockObject in its f
       </slot-default>
     </x-ncnotecard>
     <div class="formContainer">
-      <x-nctextfield modelvalue="" label="Process Name (optional)" disabled="false"></x-nctextfield>
+      <x-nctextfield modelvalue="" label="Process name (optional)" disabled="false"></x-nctextfield>
       <x-nctextfield modelvalue="3600" type="number" label="Duration in seconds (optional)" disabled="false"></x-nctextfield>
     </div>
   </slot-default>
@@ -174,7 +174,7 @@ exports[`single-action object modals (markup golden) renders LockObject in its f
 exports[`single-action object modals (markup golden) renders LockObject in its form, success and error states: form 1`] = `
 "<x-ncdialog name="Lock Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Cancel"></x-closecancelbutton>
+    <x-closecancelbutton></x-closecancelbutton>
     <x-ncbutton variant="primary">
       <slot-default> Lock</slot-default>
       <slot-icon>
@@ -187,7 +187,7 @@ exports[`single-action object modals (markup golden) renders LockObject in its f
     <!--v-if-->
     <!--v-if-->
     <div class="formContainer">
-      <x-nctextfield modelvalue="" label="Process Name (optional)" disabled="false"></x-nctextfield>
+      <x-nctextfield modelvalue="" label="Process name (optional)" disabled="false"></x-nctextfield>
       <x-nctextfield modelvalue="3600" type="number" label="Duration in seconds (optional)" disabled="false"></x-nctextfield>
     </div>
   </slot-default>
@@ -197,7 +197,7 @@ exports[`single-action object modals (markup golden) renders LockObject in its f
 exports[`single-action object modals (markup golden) renders LockObject in its form, success and error states: success 1`] = `
 "<x-ncdialog name="Lock Contract" size="normal" noclose="">
   <slot-actions>
-    <x-closecancelbutton label="Close"></x-closecancelbutton>
+    <x-closecancelbutton success="true"></x-closecancelbutton>
     <x-ncbutton disabled="true" variant="primary">
       <slot-default> Lock</slot-default>
       <slot-icon>

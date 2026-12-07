@@ -15,7 +15,7 @@
 
 			<SettingsDialogActions
 				:busy="clearing"
-				:label="clearing ? 'Clearing...' : 'Confirm Clear All'"
+				:label="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear all')"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>

@@ -330,9 +330,9 @@ import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
 import { catalogueRows } from '../../services/schemaCatalogue.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from '../register/detailChartOptions.js'
 
 export default {
@@ -398,7 +398,7 @@ export default {
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData?.auditTrailActions?.labels || [],
 				'light',
 			)
@@ -423,7 +423,7 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData?.objectsBySize?.labels || [],
 			)
 		},

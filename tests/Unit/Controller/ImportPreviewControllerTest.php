@@ -263,6 +263,48 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(404, $this->controller()->show(7)->getStatus());
 	}
 
+	public function testTheCreatorReadsTheirOwnPreview(): void {
+		$this->signIn('alice');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$response = $this->controller()->show(7);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame($preview->jsonSerialize(), $response->getData());
+	}
+
+	public function testAnAdministratorReadsSomeoneElsesPreview(): void {
+		$this->signIn('beheerder', admin: true);
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('bob');
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$this->assertSame(200, $this->controller()->show(7)->getStatus());
+	}
+
+	public function testAPreviewThatDoesNotExistIsNotFound(): void {
+		$this->signIn('alice');
+		$this->previewMapper->method('find')->willThrowException(new DoesNotExistException('none'));
+
+		$response = $this->controller()->show(99);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Import preview not found'], $response->getData());
+	}
+
+	public function testReadingAPreviewNeedsASession(): void {
+		$this->signIn(null);
+		$this->previewMapper->expects($this->never())->method('find');
+
+		$this->assertSame(401, $this->controller()->show(7)->getStatus());
+	}
+
 	/**
 	 * The per-row decisions are the thing an operator reads before deciding
 	 * whether to commit, so the route has to hand back the reason with the

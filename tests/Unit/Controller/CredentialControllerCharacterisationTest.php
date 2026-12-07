@@ -338,6 +338,36 @@ class CredentialControllerCharacterisationTest extends TestCase {
 	}
 
 	/**
+	 * An outside credential's vault reference reaches the mint trimmed, with every part present.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function testAVaultReferenceReachesTheMintTrimmed(): void {
+		$this->catalogue->method('get')->willReturn(['identifier' => 'gh']);
+		$this->params = [
+			'name' => 'Outside token',
+			'provider' => 'gh',
+			'custody' => ' outside ',
+			'vaultRef' => ['connection' => ' kv-main ', 'path' => ' apps/gh '],
+		];
+		$this->broker->expects($this->once())->method('mintCredential')
+			->with(
+				new CredentialMint(
+					name: 'Outside token',
+					provider: 'gh',
+					owner: 'alice',
+					metadata: ['custody' => 'outside', 'vaultRef' => ['connection' => 'kv-main', 'path' => 'apps/gh', 'key' => '']]
+				),
+				$this->anything()
+			)
+			->willReturn($this->credential('alice', ['name' => 'Outside token']));
+
+		$this->assertSame(201, $this->controller()->create()->getStatus());
+	}
+
+	/**
 	 * An organisation create is gated, and a mint failure maps to 400 / 500.
 	 *
 	 * @return void

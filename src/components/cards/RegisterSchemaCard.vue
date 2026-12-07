@@ -474,7 +474,6 @@ import {
 		<EditRegisterFormDialog
 			v-if="type === 'register' && showEditRegisterDialog"
 			:item="item"
-			schemasLabel="Schemas"
 			:afterSave="emitRefresh"
 			@close="showEditRegisterDialog = false" />
 	</div>

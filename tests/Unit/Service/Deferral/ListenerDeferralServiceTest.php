@@ -197,6 +197,12 @@ class ListenerDeferralServiceTest extends TestCase {
 		$this->assertTrue($this->makeService()->isDeferralEnabled());
 	}
 
+	public function testAnUnreadableSwitchKeepsDeferralOn(): void {
+		$this->appConfig->method('getValueString')->willThrowException(new \RuntimeException('appconfig offline'));
+
+		$this->assertTrue($this->makeService()->isDeferralEnabled(), 'only an explicit switch turns deferral off');
+	}
+
 	public function testOrganisationCaptureFailureIsSoft(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');

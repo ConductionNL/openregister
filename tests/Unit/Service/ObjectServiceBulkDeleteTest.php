@@ -72,6 +72,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IUserManager;
 
 /**
  * Locks the accounting and the archival refusal of the bulk delete loop.
@@ -364,7 +366,7 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$this->schemas[13]->setAppendOnly(true);
 		$draft->setStatus('draft');
 		$this->buildService([$draft]);
-		$this->inject('userSession', $this->createMock(IUserSession::class));
+		$this->inject('caller', new ObjectCallerServices(userSession: $this->createMock(IUserSession::class), userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
 
@@ -470,8 +472,7 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$groupManager = $this->createMock(IGroupManager::class);
 		$this->adminFollowsGroups(groupManager: $groupManager);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
-		$this->inject('userSession', $session);
-		$this->inject('groupManager', $groupManager);
+		$this->inject('caller', new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $groupManager));
 	}//end signIn()
 
 	/**

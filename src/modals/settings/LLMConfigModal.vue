@@ -280,7 +280,7 @@
 
 			<!-- AI Features -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '✨ AI Features') }}</h3>
+				<h3>{{ t('openregister', '✨ AI features') }}</h3>
 				<div class="features-grid">
 					<NcCheckboxRadioSwitch
 						v-for="feature in aiFeatures"

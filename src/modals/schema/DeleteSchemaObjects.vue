@@ -9,8 +9,8 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
 		:name="t('openregister', 'Delete objects')"
 		:loading="loading"
-		:closeLabel="success ? 'Close' : 'Cancel'"
-		confirmLabel="Delete All Objects"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete objects')"
 		:showConfirm="!success && !loading && !error && objectCount > 0"
 		@cancel="closeDialog"
 		@confirm="confirmDeletion()">

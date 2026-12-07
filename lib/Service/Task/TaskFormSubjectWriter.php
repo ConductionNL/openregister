@@ -81,7 +81,7 @@ final class TaskFormSubjectWriter {
 	 * @throws TaskAccessDeniedException When the object write is not authorized.
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
-	 * @spec openspec/changes/task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
 	 */
 	public function write(TaskFormSubmission $submission, ?array $form): array {
 		if (self::isFieldForm(form: $form) === false) {

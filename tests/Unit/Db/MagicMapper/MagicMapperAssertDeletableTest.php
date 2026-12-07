@@ -122,7 +122,7 @@ class MagicMapperAssertDeletableTest extends TestCase {
 			entity: new ObjectEntity(),
 			register: new \OCA\OpenRegister\Db\Register(),
 			schema: new \OCA\OpenRegister\Db\Schema(),
-			hardDelete: true
+			hardDelete: true, dispatchEvents: true
 		);
 	}//end testAPermanentDeleteAsksTheGuardsBeforeItWrites()
 }//end class
