@@ -2378,8 +2378,10 @@ class MagicSearchHandler {
 			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
 			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			// It takes text, and an object or array property is a jsonb column, so the column is cast on both
+			// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
 			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
-				$conditions[] = $leaf->similarity(plain: $quotedCol, text: "{$quotedCol}::text");
+				$conditions[] = $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 				continue;
 			}
 
