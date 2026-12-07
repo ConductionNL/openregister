@@ -6860,3 +6860,4 @@
 11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 OBSOLETE helper-portaliq-3: main on nextcloud-vue ^2.312.0-dev.23 > 2.265.0; commented
 12198 47b41504f28ebd00ee6824697d56d7e08d62377e OBSOLETE helper-portaliq-3: superseded by #12384/#12395 on main (same e2e spec); commented
 11916 4231467ba1281f177c36d953b537d8685451c361 OBSOLETE helper-portaliq-3: register schema cards in batches already on main (renderInBatches.js, built-in-dashboards spec); commented
+13609 935ec294ca349427e0ea63d18d140b84af05e5b9 APPROVE cloud-or-reviewer: referenced-by reads only tables a UNION probe finds a live row with _relations text containing the uuid, a superset of _relations_contains (exact/suffix) on PG and MySQL; probe failure reads every table as before; RBAC unchanged. Merged w/ main b2af06bf: phpstan clean, Hinge/MagicMapper/Rbac/Rules/Contract/Architecture green
