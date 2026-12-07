@@ -102,6 +102,20 @@ final class DuplicateTextRuleTest extends TestCase {
 	private array $objectFiles = [];
 
 	/**
+	 * Whether reading the stored signatures fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $signaturesFail = false;
+
+	/**
+	 * The warnings the service logged.
+	 *
+	 * @var list<string>
+	 */
+	private array $warnings = [];
+
+	/**
 	 * Store the signature row of a text for a file.
 	 *
 	 * @param int    $fileId The file id.
@@ -158,8 +172,28 @@ final class DuplicateTextRuleTest extends TestCase {
 		);
 		$signatures = $this->createMock(TextSignatureMapper::class);
 		$signatures->method('findByFileIds')->willReturnCallback(
-			fn (array $fileIds): array => array_intersect_key($this->rows, array_flip($fileIds))
+			function (array $fileIds): array {
+				if ($this->signaturesFail === true) {
+					throw new \RuntimeException('signature table unreadable');
+				}
+
+				return array_intersect_key($this->rows, array_flip($fileIds));
+			}
 		);
+		$warnings = &$this->warnings;
+		$logger = new class ($warnings) extends \Psr\Log\AbstractLogger {
+			/**
+			 * @param list<string> $warnings The warnings, by reference.
+			 */
+			public function __construct(private array &$warnings) {
+			}
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				if ($level === 'warning') {
+					$this->warnings[] = (string) $message;
+				}
+			}
+		};
 
 		$dismissals = $this->createMock(DismissedPairStore::class);
 		$dismissals->method('activeFor')->willReturn([]);
@@ -171,7 +205,7 @@ final class DuplicateTextRuleTest extends TestCase {
 				new SimilarityCalculator()
 			),
 			$dismissals,
-			new NullLogger(),
+			$logger,
 			$this->createMock(TextGroupFinder::class),
 			new ObjectTextSimilarity(new FileScopeReader($files, $this->createMock(FileReadScope::class)), $signatures)
 		);
@@ -236,6 +270,27 @@ final class DuplicateTextRuleTest extends TestCase {
 		$this->assertSame(1, $titleOnly['total']);
 		$this->assertSame(['title'], $titleOnly['items'][0]['matchedOn']);
 	}//end testAnObjectWithoutFilesScoresZero()
+
+	/**
+	 * Signatures that cannot be read are logged and score the text rule zero; the review still answers.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableSignaturesAreLoggedAndScoreTheTextRuleZero(): void {
+		$letter = NearDuplicateTexts::letter(seed: 7);
+		$this->store(fileId: 1, text: $letter);
+		$this->store(fileId: 3, text: NearDuplicateTexts::edited(text: $letter, positions: [3]));
+		$this->objectFiles  = ['a' => [1], 'b' => [3]];
+		$this->signaturesFail = true;
+
+		$data = $this->review(
+			rules: [['method' => 'text']],
+			objects: [self::object(uuid: 'a', payload: ['title' => 'Besluit']), self::object(uuid: 'b', payload: ['title' => 'Besluit'])]
+		);
+
+		$this->assertSame(0, $data['total']);
+		$this->assertSame(['Duplicate detection could not read the text signatures: signature table unreadable'], $this->warnings);
+	}//end testUnreadableSignaturesAreLoggedAndScoreTheTextRuleZero()
 
 	/**
 	 * The annotation validator accepts a text rule without a field, and still refuses other rules without one.
