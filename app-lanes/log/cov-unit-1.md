@@ -145,3 +145,4 @@
 - 2026-12-07T13:58:39Z START phpunit-stackiq-archimate-export-view-helpers branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-view-helpers
 - 2026-12-07T13:59:03Z MERGED stackiq#2530 phpunit-stackiq-archimate-export-view-helpers: ArchiMateExportService 62 -> 38 open lines, unit lines 98.64% -> 98.70% (38657/39165), .coverage-baseline 98.20
 - 2026-12-07T14:00:46Z START phpunit-stackiq-rescore-repair-guards branch app-lane/cov-unit-1/phpunit-stackiq-rescore-repair-guards
+- 2026-12-07T14:01:13Z MERGED stackiq#2531 phpunit-stackiq-rescore-repair-guards: RescoreDataQuality 100%, unit lines 98.70% -> 98.72% (38665/39165), .coverage-baseline 98.22
