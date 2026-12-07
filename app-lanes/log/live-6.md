@@ -108,3 +108,5 @@
 - 2026-12-07T04:56:02Z MERGED openregister#13734: ChunkRelationCarryOver compared json bases with IN (PostgreSQL json = json error), every re-extraction/reindex failed on PG; index-reconciliation 3/3 failed -> 2/2
 - 2026-12-07T04:57:19Z MERGED openregister#13735: audit-shipping seeds and reads a record under the bound purpose; 1 failed -> 9/9
 - 2026-12-07T05:01:51Z MERGED openregister#13739: coordinator DECISION built: LLM API keys registered as secrets (nested path), e2e points at the OpenAI key; security-setting-announcement 1 failed -> 3/3
+- 2026-12-07T05:14:09Z SKIP live-6 firing (session-20261207T051006-c0a7eb22): app-live-6 held by run 11 session-20261207T031013-4cb31c8d (last write 05:01Z, expires 06:23Z, not stale); 6 tries over 5 min, ended without work
+- 2026-12-07T05:13:48Z MERGED openregister#13746: coordinator DECISION (a) built: calculation over an absent operand -> no_match naming it, stored value kept (save + trial); editor refuses unknown operators for calculations; rules-engine 3 red -> 11/11
