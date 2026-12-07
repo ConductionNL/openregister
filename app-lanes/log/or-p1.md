@@ -4,3 +4,4 @@
 - 2026-12-07T11:32:39Z PR openregister#13871 virtual-schema-semantic-providers 5.2 code (organisations:adopt --rollback); merge -> MERGE PLEASE queued; 5.2 stays open as LOCALHOST (dry run on local demo, then production)
 - 2026-12-07T11:32:39Z SKIPPED functional-areas-depend-in-one-direction (ADR-119): leased by session-20261207T111426-96bde227 until 15:15Z; decision-table DMN/CMMN: integriq-p1 building; CloudEvents purge: existing occ integriq:events:purge-recursion (ovf-p1 #13860), run is LOCALHOST; organisations-are-objects 5.2: stackiq lane holds help-stackiq-stackiq-uses-the-shared-organisation
 PHASE 1 BUILD
+- 2026-12-07T12:05:36Z START functional-areas-depend-in-one-direction (ADR-119 staged migration, Ruben DECISION 7 Dec 08:18:11Z; lease help-openregister-functional-areas-depend-in-one-direction) branch app-lane/or-p1/functional-areas-depend-in-one-direction
