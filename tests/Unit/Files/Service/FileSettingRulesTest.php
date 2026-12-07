@@ -26,6 +26,7 @@ use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Service\File\ArchiveBounds;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,10 +65,9 @@ class FileSettingRulesTest extends TestCase
     }//end maskForms()
 
     /**
-     * @dataProvider maskForms
-     *
      * @param array<mixed> $maskForms The submitted value.
      */
+    #[DataProvider('maskForms')]
     public function testMaskFormsAreNormalisedAsMaskFormDoes(array $maskForms): void
     {
         try {
@@ -102,10 +102,9 @@ class FileSettingRulesTest extends TestCase
     }//end fileSettings()
 
     /**
-     * @dataProvider fileSettings
-     *
      * @param array<string, mixed> $fileSettings The file settings.
      */
+    #[DataProvider('fileSettings')]
     public function testArchiveBoundsAreReadAsArchiveBoundsReadsThem(array $fileSettings): void
     {
         $this->assertSame(

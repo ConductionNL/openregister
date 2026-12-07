@@ -33,6 +33,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -106,9 +107,7 @@ class ManagedFilesTest extends TestCase
         ];
     }//end storedRoots()
 
-    /**
-     * @dataProvider storedRoots
-     */
+    #[DataProvider('storedRoots')]
     public function testTheRootIsTheStoreRoot(string $stored): void
     {
         [$managed, $store] = $this->build(stored: $stored, objects: $this->createMock(MagicObjectFinderInterface::class));
