@@ -70,3 +70,4 @@
 - 2026-12-07T13:28:03Z CORRECTION to the RUN END above: 18 PRs merged this run (the list is right, the count 20 was wrong)
 - 2026-12-07T13:48:02Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T134732-d98d8f60; took over own lane lease from cov-unit-2-20261207T124753-f0efe0e3, last line 13:28Z), continuing from 97.13%
 - 2026-12-07T13:53:01Z MERGED dossiq#8952 phpunit-dossiq-chunked-upload: DrcChunkedUpload -> 146/146 (receive() via a swapped php:// stream wrapper, no seam needed); 4 mutants killed
+- 2026-12-07T13:54:49Z MEASURED dossiq development 21fdfcc5 (before #8952): 97.27% (110086/113174), 2 risky, 27 failing pre-existing. MERGED dossiq#8953 phpunit-dossiq-risky-routed-files (2 risky -> 0). Fanned out 8 helper agents over the next ~40 classes; PRs follow.
