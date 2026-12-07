@@ -381,7 +381,7 @@ export default {
 					this.restorePublishedPlace()
 				}
 			} catch (e) {
-				this.error = e.message || 'Failed to load repositories'
+				this.error = e.message || t('openregister', 'Failed to load repositories')
 				console.error('Failed to load repositories:', e)
 			} finally {
 				this.loadingRepositories = false
@@ -457,7 +457,7 @@ export default {
 
 				this.selectDefaultBranch()
 			} catch (e) {
-				this.error = e.message || 'Failed to load branches'
+				this.error = e.message || t('openregister', 'Failed to load branches')
 				console.error('Failed to load branches:', e)
 			} finally {
 				this.loadingBranches = false

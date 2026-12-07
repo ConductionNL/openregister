@@ -1,0 +1,116 @@
+<?php
+
+/**
+ * Unit tests for PdfTextLayerWords: a scanned page's OCR text layer placed on its image.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\File
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
+
+use OCA\OpenRegister\Service\File\OcrWordLocator;
+use OCA\OpenRegister\Service\File\OcrWords;
+use OCA\OpenRegister\Service\File\PdfTextLayerWords;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The fixtures are one 100 x 100 pt page; the scan draws its image over the whole page.
+ */
+class PdfTextLayerWordsTest extends TestCase {
+
+	/**
+	 * A page whose content is the given stream, with one image and Helvetica as F1.
+	 *
+	 * @param string $content The page content.
+	 * @param int    $images  How many image XObjects the page lists.
+	 *
+	 * @return string The PDF.
+	 */
+	private static function page(string $content, int $images = 1): string {
+		$xobjects = ['', '/XObject << /Im1 5 0 R >> ', '/XObject << /Im1 5 0 R /Im2 7 0 R >> '][$images];
+
+		return PdfImageFixture::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << ' . $xobjects . '/Font << /F1 6 0 R >> >> /Contents 4 0 R >>',
+				PdfImageFixture::stream('/Filter /FlateDecode', (string)gzcompress($content)),
+				PdfImageFixture::jpegImage(),
+				'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+				PdfImageFixture::jpegImage(),
+			]
+		);
+	}//end page()
+
+	/**
+	 * An OCR layer the way Tesseract writes it: one run per word, the next placed with Td.
+	 *
+	 * @param string $placement The image's placement matrix.
+	 *
+	 * @return string The page content.
+	 */
+	private static function ocrLayer(string $placement = '100 0 0 100 0 0'): string {
+		return 'q ' . $placement . " cm /Im1 Do Q\nBT\n3 Tr\n1 0 0 1 10 50 Tm\n/F1 10 Tf\n(BSN ) Tj\n25 0 Td\n(123456782 ) Tj\nET\n";
+	}//end ocrLayer()
+
+	public function testAScannedPagesWordsCarryTheirPlaceOnTheImage(): void {
+		$words = (new PdfTextLayerWords())->words(self::page(self::ocrLayer()));
+
+		$this->assertSame(['BSN', '123456782'], array_column($words, 'text'));
+		$this->assertSame([1, 1], array_column($words, 'page'));
+		$this->assertEqualsWithDelta(['x' => 0.10, 'y' => 0.40, 'w' => 0.25, 'h' => 0.135], $words[0]['box'], 1e-9, 'Up to the next word, from one font size above the baseline to a third below it.');
+		$this->assertEqualsWithDelta(0.35, $words[1]['box']['x'], 1e-9);
+		$this->assertGreaterThan(0.25, $words[1]['box']['w'], 'The last word of a line is estimated wide rather than narrow.');
+		$this->assertSame($words, OcrWords::normalise($words), 'The words are valid OCR words.');
+	}//end testAScannedPagesWordsCarryTheirPlaceOnTheImage()
+
+	public function testTheWordsLocateAFindingTheWayOcrWordsDo(): void {
+		$words = (new PdfTextLayerWords())->words(self::page(self::ocrLayer()));
+
+		$places = (new OcrWordLocator())->locate('123456782', $words);
+
+		$this->assertCount(1, $places);
+		$this->assertSame(1, $places[0]['page']);
+		$this->assertEqualsWithDelta(0.35, $places[0]['box']['x'], 1e-9);
+	}//end testTheWordsLocateAFindingTheWayOcrWordsDo()
+
+	public function testALineWrittenAsOneRunIsSplitIntoWords(): void {
+		$content = "q 100 0 0 100 0 0 cm /Im1 Do Q\nBT\n/F1 10 Tf\n1 0 0 1 10 50 Tm\n(BSN 123456782) Tj\nET\n";
+
+		$words = (new PdfTextLayerWords())->words(self::page($content));
+
+		$this->assertSame(['BSN', '123456782'], array_column($words, 'text'));
+		$this->assertLessThan($words[1]['box']['x'], $words[0]['box']['x']);
+		$this->assertCount(1, (new OcrWordLocator())->locate('123456782', $words));
+	}//end testALineWrittenAsOneRunIsSplitIntoWords()
+
+	public function testAPageWithoutAnImageIsNotAScan(): void {
+		$this->assertSame([], (new PdfTextLayerWords())->words(self::page(self::ocrLayer(), 0)));
+	}//end testAPageWithoutAnImageIsNotAScan()
+
+	public function testAPageWithTwoImagesIsNotAScan(): void {
+		$this->assertSame([], (new PdfTextLayerWords())->words(self::page(self::ocrLayer(), 2)));
+	}//end testAPageWithTwoImagesIsNotAScan()
+
+	public function testAnImageThatDoesNotCoverThePageIsNotAScan(): void {
+		$this->assertSame([], (new PdfTextLayerWords())->words(self::page(self::ocrLayer('40 0 0 40 10 10'))), 'A logo is not a scan: its boxes would not be the page\'s.');
+	}//end testAnImageThatDoesNotCoverThePageIsNotAScan()
+
+	public function testBytesThatAreNoPdfHaveNoWords(): void {
+		$this->assertSame([], (new PdfTextLayerWords())->words('not a pdf'));
+	}//end testBytesThatAreNoPdfHaveNoWords()
+}//end class
