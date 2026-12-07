@@ -525,3 +525,4 @@
 2026-12-07T05:48:15Z LEASE-HELD prs=- main=429ee547ca integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 08:29:07Z; this run took nothing)
 2026-12-07T06:18:25Z LEASE-HELD prs=- main=a588afa715 integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 08:29:07Z; this run took nothing)
 2026-12-07T06:21:52Z LEASE-HELD prs=- main=a588afa715 integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 08:29:07Z; this run took nothing)
+2026-12-07T09:03:25Z RED prs=13685,13700,13722 main=db863cbae7 integrator-cloud (tree 92059e952b front=ok, all prechecked GREEN: 8 reds, all main-only: Migration SchemaReuseHygiene x2 + AddOnlyMigrationsAreIdempotent from #13807 (Version1Date20261207080000 returns null), ExampleSetViewsWriteFailures x2 + SmallStaticHelpers x3 from #13817 (fix in #13828); no PR touches them, NOT failed-solo; first attempt NORESULT from deps racing prepare; FIX PLEASE queued)
