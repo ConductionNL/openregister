@@ -91,3 +91,4 @@ PHASE 1 BUILD
 - 2026-12-07T03:40:34Z PR openregister#13678 (head ed2b0680): ForeignIdentifier, IdentifierSchemeRun, Decision, TextSignature, DocumentMove, Feedback mappers on migrated tables (7 tests, 17/18 mutations); merge refused, MERGE PLEASE queued
 - 2026-12-07T03:42:39Z PR openregister#13678 grows (head 85ed5de8): + AutomationRecord, FlowDefinition, FlowState, FlowStream, SchemaRunEntry, Sequence mappers (6 tests, 30/31 mutations, survivor equivalent); MERGE PLEASE stands
 - 2026-12-07T03:45:34Z PR openregister#13678 grows (head 0b123da3): + RecordTemplate, SubjectExport, ApiCallRecord mappers (5 tests, 32/34, survivors equivalent); MigratedSqliteDatabase bridges sum()/getColumnName(); tests/Unit/Db 8665 OK; MERGE PLEASE stands
+- 2026-12-07T03:47:02Z PR openregister#13678 grows (head e32fd43b): + Bookmark, Cospend, Deck, Access link mappers (4 tests, 20/20); MERGE PLEASE stands
