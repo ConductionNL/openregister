@@ -167,6 +167,13 @@ export default defineConfig({
 		// does not depend on what the server carries. Read-only; the proxy is
 		// stubbed with `page.route()`.
 		'spec-coverage/features-roadmap-missing-state.spec.ts',
+		// Admitted 2026-12-07. The data quality (MDM) pages: navigation group,
+		// register/schema selector, KPI cards and histogram, the lowest-quality,
+		// duplicate and master-entity listings with paging, the golden-record
+		// panel and queue health. Every MDM read is answered by `page.route()`
+		// with a fixed envelope, so it needs no pipelinq seed; read-only, and
+		// each test fails if a page sends anything but GET.
+		'spec-coverage/mdm-frontend-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

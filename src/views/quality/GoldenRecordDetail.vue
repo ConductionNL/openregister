@@ -275,6 +275,7 @@ export default {
 .goldenRecordPanel {
 	border-left: 1px solid var(--color-border);
 	padding: 16px;
+	flex: 0 1 480px;
 	min-width: 320px;
 }
 
