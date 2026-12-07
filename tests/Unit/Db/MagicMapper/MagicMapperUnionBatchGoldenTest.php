@@ -199,6 +199,20 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	private array $convertedRows = [];
 
 	/**
+	 * The tables an information_schema.tables read answers with (prefixed).
+	 *
+	 * @var array<int, string>
+	 */
+	private array $existingTables = [];
+
+	/**
+	 * The information_schema statements, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $catalogueReads = [];
+
+	/**
 	 * The ids each statement that re-read a page in full asked for.
 	 *
 	 * @var array<int, array<int, int>>
@@ -542,7 +556,11 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 			}
 		}
 
-		if ($isColumns === true) {
+		if (str_contains($sql, 'information_schema.tables') === true) {
+			$this->catalogueReads[] = $sql;
+			$rows = array_map(static fn (string $table): array => ['tbl' => $table], $this->existingTables);
+		} elseif ($isColumns === true) {
+			$this->catalogueReads[] = $sql;
 			$rows = [];
 			foreach (['_id', '_uuid', '_name', '_description', '_summary', '_register', '_schema', '_created', '_updated', '_deleted', '_owner', '_organisation', 'title', 'count', 'status', 'p7'] as $column) {
 				$rows[] = ['col' => $column, 'col_type' => 'text'];
@@ -833,4 +851,60 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertSame([[7, 9]], $this->pageReads);
 		$this->assertSame(['u-7', 'u-9'], $this->converted);
 	}//end testAPageOverTwoTablesIsReadAgainInOneStatement()
+
+	/**
+	 * Existence comes from one information_schema.tables read; a table it does not return stays unknown.
+	 *
+	 * @return void
+	 */
+	public function testTableExistenceIsReadForEveryPairAtOnce(): void {
+		$this->existingTables = ['oc_openregister_table_1_2', 'OC_OPENREGISTER_TABLE_1_4'];
+		$mapper = $this->makeMapper(platform: 'mysql');
+		$method = new \ReflectionMethod(MagicMapper::class, 'primeTableExistenceForPairs');
+
+		$method->invoke($mapper, [$this->pair(name: 'a'), $this->pair(name: 'b'), $this->pair(name: 'c')]);
+
+		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$this->assertSame(['openregister_table_1_2' => true, 'openregister_table_1_4' => true], $memo);
+		$this->assertCount(1, $this->catalogueReads);
+		$this->assertStringStartsWith('SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN (?, ?, ?)', $this->catalogueReads[0]);
+
+		// Known tables are not read again, and one unknown table keeps the one-table path.
+		$method->invoke($mapper, [$this->pair(name: 'a'), $this->pair(name: 'b')]);
+		$this->assertCount(1, $this->catalogueReads);
+	}//end testTableExistenceIsReadForEveryPairAtOnce()
+
+	/**
+	 * The search reads the columns of only the tables that hold rows.
+	 *
+	 * @return void
+	 */
+	public function testColumnsAreReadOnlyForTheTablesThatGetAnArm(): void {
+		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
+			(new \ReflectionProperty(MagicMapper::class, $cache))->setValue(null, []);
+		}
+
+		$this->existingTables = ['oc_openregister_table_1_2', 'oc_openregister_table_1_3', 'oc_openregister_table_1_4'];
+		// The row probe answers with the first two tables; the third holds no row.
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-7', '_union_register_id' => '1', '_union_schema_id' => '2', 'probe_index' => 0],
+			['_id' => '9', '_uuid' => 'u-9', '_union_register_id' => '1', '_union_schema_id' => '3', 'probe_index' => 1],
+		];
+
+		$this->makeMapper(platform: 'mysql')->searchAcrossMultipleTables(
+			query: ['_search' => 'zaak'],
+			registerSchemaPairs: [$this->pair(name: 'a'), $this->pair(name: 'b'), $this->pair(name: 'c')]
+		);
+
+		// The batched column read (the one-table reads after it are this mock's: its rows carry no table name).
+		$columnReads = array_values(
+			array_filter(
+				$this->catalogueReads,
+				static fn (string $sql): bool => str_contains($sql, 'information_schema.columns WHERE table_name IN (')
+			)
+		);
+		$this->assertStringStartsWith('SELECT table_name AS tbl FROM information_schema.tables', $this->catalogueReads[0]);
+		$this->assertCount(1, $columnReads);
+		$this->assertStringContainsString('WHERE table_name IN (?, ?) AND', $columnReads[0]);
+	}//end testColumnsAreReadOnlyForTheTablesThatGetAnArm()
 }//end class

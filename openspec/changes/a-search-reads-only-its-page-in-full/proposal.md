@@ -23,6 +23,10 @@ answered in ~248 ms and an ordered search in ~456 ms, against the API rule of
   column the table lacks as null) and the score it was ordered on, so the
   conversion and the answer are unchanged. A batch over the column budget
   already projected metadata only and is not read again.
+- Which tables exist is read for every searched table in one
+  `information_schema.tables` query (cheap: no table is opened); the column
+  catalogue (`information_schema.columns`, which opens each table) is read
+  after the row probe, only for the tables that get an arm.
 - A search over several batches takes its total from the first statement of
   each batch (a window count) and sums them; the separate count pass runs only
   when a batch cannot tell its own total.
@@ -34,5 +38,5 @@ answered in ~248 ms and an ordered search in ~456 ms, against the API rule of
   `searchAcrossMultipleTablesWithUnion`, `unionPropertySelect`,
   `buildUnionSelectPart`, new `unionPageInFull`, `unionRowsById`,
   `unionRowInFull`, `unionOrderColumns`, `unionBatchTotal`,
-  `tableColumnSet`), `lib/Db/MagicMapper/MagicUnionArm.php`.
+  `tableColumnSet`, `primeTableExistenceForPairs`), `lib/Db/MagicMapper/MagicUnionArm.php`.
 - API: none; the answer is byte-identical.

@@ -2184,7 +2184,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function searchAcrossMultipleTablesWithUnion(array $query, array $registerSchemaPairs): array {
-		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
+		// Which tables exist is all the row probe needs; their columns are read
+		// below, for the tables that get an arm only.
+		$this->primeTableExistenceForPairs(registerSchemaPairs: $registerSchemaPairs);
 		$this->unionRowTotal = null;
 		// Which columns order as text is decided over every schema of the
 		// search, so each batch and the merge of the batches agree (REQ-CIO-001).
@@ -2195,6 +2197,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			$this->unionRowTotal = 0;
 			return [];
 		}
+
+		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
 
 		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
 
@@ -10097,6 +10101,67 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		$this->primeTableCatalogue(tableNames: $tableNames);
 	}//end primeTableCatalogueForPairs()
+
+	/**
+	 * Mark which tables of the given pairs exist, with one information_schema.tables read.
+	 *
+	 * Reading a table's columns costs the database about as much as opening
+	 * the table; asking whether it exists does not. A search over every magic
+	 * table needs the existence of all of them (the row probe reads only
+	 * known tables) and the columns of the few that hold rows. Only tables the
+	 * read finds are recorded: one it does not return keeps the one-table
+	 * path, so a missing table is never cached as missing. SQLite has no
+	 * information_schema; a failed read leaves the one-table path.
+	 *
+	 * @param array<int, array{register?: Register|null, schema?: Schema|null}> $registerSchemaPairs The pairs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+	 */
+	private function primeTableExistenceForPairs(array $registerSchemaPairs): void {
+		$prefix = $this->getTablePrefix();
+		$wanted = [];
+		foreach ($registerSchemaPairs as $pair) {
+			$register = ($pair['register'] ?? null);
+			$schema   = ($pair['schema'] ?? null);
+			if ($register instanceof Register && $schema instanceof Schema) {
+				$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+				if (isset($this->tableExistsMemo[$tableName]) === false) {
+					$wanted[strtolower($prefix . $tableName)] = $tableName;
+				}
+			}
+		}
+
+		if (count($wanted) < 2) {
+			return;
+		}
+
+		try {
+			if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+				return;
+			}
+
+			foreach (array_chunk($wanted, self::CATALOGUE_PRIME_CHUNK, true) as $chunk) {
+				$sql  = 'SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN ('
+					. implode(', ', array_fill(0, count($chunk), '?')) . ') AND ' . $this->catalogueScope();
+				$stmt = $this->db->prepare($sql);
+				$stmt->execute(array_keys($chunk));
+				while (($row = $stmt->fetch()) !== false) {
+					$found = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
+					if (isset($chunk[$found]) === true) {
+						$this->tableExistsMemo[$chunk[$found]] = true;
+					}
+				}
+			}
+		} catch (\Throwable $e) {
+			// The one-table path still answers every question; it only costs more queries.
+			$this->logger->debug(
+				message: '[MagicMapper] Batched table existence read failed, probing tables one by one',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}//end try
+	}//end primeTableExistenceForPairs()
 
 	/**
 	 * The pairs of a plain text search whose tables hold at least one row.

@@ -8,7 +8,9 @@ on and the search score, not the whole property superset of the searched
 schemas. The WHERE and the score of each arm SHALL be the same as before. The
 rows of the page SHALL then be read from their own tables, narrowed to the
 page's ids, and returned with the same columns, in the same order and with the
-same values as a union projecting the whole superset would return them. A
+same values as a union projecting the whole superset would return them. The
+column catalogue SHALL be read only for the tables that get an arm; whether
+the other tables exist SHALL come from one read of the table list. A
 search over several batches SHALL take its total from the first statement of
 each batch and SHALL NOT run a separate count across the tables, unless a
 batch's first statement cannot tell its total.
