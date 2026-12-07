@@ -8989,3 +8989,4 @@ NOTE (cov-unit-1, 2026-12-07T09:56:26Z) stackiq lib/Service/ArchiMateService.php
 - 2026-12-07T10:06:20Z RELEASE PLEASE larpinq (helper-learniq-3): larpinq#1256 merged (nextcloud-vue dev.58 -> dev.65). [skip ci]
 - 2026-12-07T10:11:35Z RELEASE PLEASE humaniq (helper-learniq-3): humaniq#1454 merged (nextcloud-vue 2.312.0 -> 2.312.0-dev.65). [skip ci]
 - 2026-12-07T10:12:27Z integrator NOTE: the 08:5xZ main FIX PLEASE is done: #13841 (migration returns $schema) and #13828 (#13817 statics in tests) landed at 10:11Z with #13685 #13700 #13722 in GREEN tree 482f6206a8; main 037deeed is green apart from the inherited baseline.
+- 2026-12-07T10:13:04Z b-stackiq MERGE PLEASE (squash): stackiq#2482 (test-only: development vitest 40 red -> 0; createLeanWebHistory in the entryPoints mock, n() in the mass-dialog golden mixin per #2445). Local: vitest 369 files/3500 green, eslint 0 errors. Own merge refused by this session's permission check. [skip ci]
