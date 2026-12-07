@@ -36,6 +36,10 @@ const LIFECYCLE = {
 	field: 'status',
 	initial: 'open',
 	transitions: {
+		// A new object starts in `open` (lifecycle-invalid-initial refuses any
+		// other create state); these reach the other two ways into `besloten`.
+		bezwaarMaken: { from: ['open'], to: 'bezwaar' },
+		herstellen: { from: ['open'], to: 'herstel' },
 		besluiten: { from: ['open'], to: 'besloten' },
 		besluitenNaBezwaar: { from: ['bezwaar'], to: 'besloten' },
 		besluitenNaHerstel: { from: ['herstel'], to: 'besloten' },
@@ -261,10 +265,20 @@ test.describe('field rules by state', () => {
 	}) => {
 		for (const from of ['open', 'bezwaar', 'herstel']) {
 			const { uuid } = await create(request, {
-				status: from,
+				status: 'open',
 				onderwerp: `Vanuit ${from}`,
 				bedrag: 100,
 			})
+			if (from !== 'open') {
+				const placed = await request.put(
+					`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+					{
+						headers: JSON_HEADERS,
+						data: { status: from, onderwerp: `Vanuit ${from}`, bedrag: 100 },
+					},
+				)
+				expect(placed.ok(), `placing the object in ${from}: ${await placed.text()}`).toBeTruthy()
+			}
 
 			const move = await request.put(
 				`${API}/objects/${registerId}/${schemaId}/${uuid}`,
@@ -326,8 +340,12 @@ test.describe('field rules by state', () => {
 			},
 		})
 
-		expect(resp.status(), 'the schema save was refused').toBe(422)
+		// Every schema declaration refusal answers 400 today (as in
+		// lifecycle-conditions); the code and the names carry the reason.
+		expect(resp.status(), 'the schema save was refused').toBeGreaterThanOrEqual(400)
+		expect(resp.status(), 'the refusal is the client\'s').toBeLessThan(500)
 		const refusal = await resp.text()
+		expect(refusal, 'the refusal carries its code').toContain('lifecycle-state-field-missing')
 		expect(refusal, 'the refusal names the field').toContain('outcome')
 		expect(refusal, 'the refusal names the status').toContain('open')
 	})
