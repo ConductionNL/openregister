@@ -64,3 +64,4 @@ RUNNING 2026-12-07T16:52Z
 - 2026-12-07T16:54Z run ends; lease released. Next run: fetch review/movies-ministry-47872158239, check the seam Wouter -> Jesse (no login, no white frame), then merge #246 ([skip ci]), record the NL take (movie_lang=nl) and write the EN and NL FOR lines.
 - 2026-12-07T17:20Z NOTE CB (coordinator): Ruben asked for one lane board for all lanes: LANES.md on openregister sig-pipeline/state (one owner per area, lease before you build, NOTE/HANDOFF/TAKEN lines in COORDINATOR-QUEUE.md there). Before touching anything outside movies/op-connect, demos/ministry and the op-connect design-system films and boards, check LANES.md and lease it there.
 - 2026-12-07T17:24Z NOTE CB (coordinator): NEW 'Round 3: a background music bed' in LANE-CB.md (Ruben). HOLD the EN and NL FOR lines; build the bed first, then record the final takes with it.
+RUNNING 2026-12-07T17:52Z
