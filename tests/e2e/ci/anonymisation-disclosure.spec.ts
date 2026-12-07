@@ -135,7 +135,7 @@ test.describe.serial('the anonymisation pipeline names each step and its state',
 		expect(off.ok()).toBeTruthy()
 
 		const state = await anonymiserState(page)
-		await expect(state).toHaveText('Off (setting: Entity Recognition)', { timeout: 30_000 })
+		await expect(state).toHaveText('Off (setting: Entity recognition)', { timeout: 30_000 })
 		await expect(page.locator('.pipeline-step[data-step="pdf-metadata-sanitiser"] .pipeline-step-state')).toHaveText('Always on')
 	})
 
