@@ -6850,3 +6850,4 @@
 12155 f130335434da8e994e5c894a4135f079c0973ebb OBSOLETE helper-portaliq-3: change archived on main (2026-12-05-or-mcp-registration-event), PR edits the unarchived tasks.md; commented, left open
 11910 932c75b4429cf965c332b5f9f3e7f9ed56d23cf3 OBSOLETE helper-portaliq-3: change archived on main (2026-12-05-or-mcp-registration-event), PR edits the unarchived tasks.md; commented, left open
 11894 8497c9cbfaf760f6eedf03b0516367169c9905f4 OBSOLETE helper-portaliq-3: change archived on main (2026-12-05-tasks-progress-report), PR edits the unarchived tasks.md; commented, left open
+12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe OBSOLETE helper-portaliq-3: W.1 collection already on main (tests/integration/openregister-token-row-condition, in run-all.sh); PR adds an unregistered duplicate; commented, left open
