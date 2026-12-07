@@ -29,6 +29,7 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | KCO | prive (apps-extra-74) | merge-only coordinator for kvk-demo lanes' NEEDS-COORDINATOR PRs; never merges nextcloud-vue; holds access-control PRs for a human | kvk-demo/state |
 | KPS | acct5 (apps-extra-74), PAUSED (out of budget) | portaliq record-card case status page, dossiq appointment/handler words: area is FREE while paused | kvk-demo/state |
 | MOV | prive (demo-movies session apps-extra-ca) | records workspace-demo films on apps-extra-74 coordinator lines; area workspace-demo movies/ and demos/*/apps.env recording pins | LANE-MOV.md on kvk-demo/state |
+| or-mod (X21, X24-X35, X37-X42, X44 + 8 port routines) | prive (session apps-extra-da, 62e319a7) | openregister modularity work packages (branches cloud/mod-X<nn>-*, build only, land via MERGE PLEASE); since 17:30Z forward-ports: openregister stable2.1/beta -> main (port/s21-*, port/13935-*), integriq beta + #4446 -> development (port/4446-*, port/beta-*) | its MERGE PLEASE / NOTE lines as or-mod |
 | b-*, live-<app>-N, helper-<app>-N, "cloud B" | unknown coordinator (not apps-extra-74, not the laptop) | app lanes and helpers per their own briefs | their logs; they follow the rules above |
 
 ## Shared areas (one owner each)
@@ -38,6 +39,6 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | nextcloud-vue widget picker (CnWidgetPicker, #3246/#3247 spec) | widget-kit-1 (build), PG (adoption in launchpad/portaliq) |
 | nextcloud-vue page editor, settings modal, page dialogs, page JSON | widget-kit-1 |
 | nextcloud-vue merge queue and -dev releases | the coordinators (MERGE PLEASE / RELEASE PLEASE lines) |
-| openregister ADR-119 staged migration | or-x11 when awake, else or-p1 |
+| openregister modularity / ADR-119 staged migration (functional-areas-depend-in-one-direction) | or-mod (apps-extra-da); or-p1 and or-x11 stay off it |
 | hydra ADRs | coordinator merges; the lane that needs the ADR writes the PR |
 | releases into an app's main/beta, CI-running pushes | the laptop's daily release window (RELEASE WINDOW lines) |
