@@ -81,3 +81,4 @@
 - 2026-12-07T18:02:21Z START dossiq case-type-declared-cards branch app-lane/cov-pw-2/case-type-declared-cards
 - 2026-12-07T18:02:46Z MERGED dossiq#9055 case-type-declared-cards (case-page::a-case-type-with-the-setting, sideCards and overviewCards; 1/1 live green twice; gate-19 742 -> 744 of 6672)
 - 2026-12-07T18:15:06Z START dossiq what-now-review-stage branch app-lane/cov-pw-2/what-now-review-stage
+- 2026-12-07T18:15:38Z MERGED dossiq#9056 what-now-review-stage (case-page::an-objection-with-its-own-wording via a case type of the spec's own declaring nextStep; 1/1 live green twice; gate-19 744 -> 745 of 6672). RED: a Bezwaar case cannot leave Ontvangen after the bezwaar-beroep package install (transitions endpoint offers id e4473fa2..., the lifecycle refuses it as undeclared; freeform refuses the status as unknown); NOTE in COORDINATOR-QUEUE; case-page::an-objection-after-the-committees-advice left unanchored.
