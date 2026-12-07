@@ -59,6 +59,21 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalReviewEntry
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Archival\DecidedEntry
+ * @uses \OCA\OpenRegister\Service\Archival\ReviewAnswer
+ * @uses \OCA\OpenRegister\Service\Archival\ReviewerAnswer
  */
 class ArchivalControllerAcknowledgeConflictsTest extends TestCase {
 
