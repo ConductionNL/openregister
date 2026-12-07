@@ -12,3 +12,11 @@ OpenRegister main 8cf75fd9, thematiq development 0289e81 (`thematiq:theme:set zu
 
 LpEditTile: the two spacing flags were the board's pin icon (6/6 inside the preview tile): live drew no pin (the row's tile is not pinned) and a bullet when pinned. Preview pin is now the tile's Pin icon at 6/6; the row switches Show the name and Pin on (not saved).
 LpKioskPlaylist: order list = one bordered list (radius 8) with divided rows, padding 8 10 8 12, gap 10, 22 px round position badge, heading 16/700.
+
+## After launchpad#3802 and #3804 (merged)
+
+| row | lane 3 | now |
+|---|---|---|
+| LpEditAnnouncement | 5 comps | 3: preview card header row + radius (the real AnnouncementCard), Language card fill (design ask) + its label line-height, dialog firstRowInsetLeft (board draws a "Published Monday 12 October 08:00 by Information team." line above the form; no spec asks for it) |
+
+#3804: preview side a plain 320 px column with a 16/700 heading (was a grey rounded panel at 2/5 width); width flags on the side, the Language card and both Kind cards gone.
