@@ -7055,3 +7055,4 @@
 11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 OBSOLETE b-dossiq (orfix): main already on nextcloud-vue ^2.312.0-dev.66
 12198 71afbfa2a8dc91cf88197aef3dc63ea2b6b16d8b REVERIFY b-dossiq (orfix): merged main, kept main's e2e spec + tasks; PR is now the @e2e retag of the spec delta only; review needed
 12155 da188ebcd3839758df3cfc7cf8d70dbb125ad5b4 OBSOLETE b-dossiq (orfix): merged main, diff vs main empty: main archived or-mcp-registration-event with the alias removal merged (openregister#12094) and the last alias-only apps landed (or-06 note), which supersedes this fleet status line.
+12195 333735335274bd81fe438506185ec30bac709302 OBSOLETE b-dossiq (orfix): merged main, diff vs main empty: main ticked dashboard-live-updates 5.4 after a green live run with notify_push (or-10 run 6) and archived the change, so the 'blocked' note this PR adds is out of date.
