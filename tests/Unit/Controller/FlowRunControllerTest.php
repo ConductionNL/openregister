@@ -592,13 +592,12 @@ class FlowRunControllerTest extends TestCase {
 		$this->mapper->expects($this->once())
 			->method('findAllRuns')
 			->willReturnCallback(function (...$args) use ($stopped, $failed): array {
-				$this->assertTrue($args['light'] ?? $args[8]);
+				$this->assertSame(FlowRunMapper::LIGHT_COLUMNS, $args['columns'] ?? $args[8]);
 				return [$stopped, $failed];
 			});
-		$this->mapper->expects($this->once())
-			->method('stoppedAtEnd')
-			->with(7)
-			->willReturn(true);
+		$this->mapper->expects($this->exactly(2))
+			->method('outcomeOf')
+			->willReturnCallback(static fn (FlowRun $run): string => $run->getId() === 7 ? 'completed' : (string)$run->getStatus());
 
 		$rows = $this->controller->index()->getData()['results'];
 
@@ -624,10 +623,10 @@ class FlowRunControllerTest extends TestCase {
 		$this->mapper->expects($this->once())
 			->method('findAllRuns')
 			->willReturnCallback(function (...$args) use ($run): array {
-				$this->assertFalse($args['light'] ?? $args[8]);
+				$this->assertSame(['*'], $args['columns'] ?? $args[8]);
 				return [$run];
 			});
-		$this->mapper->expects($this->never())->method('stoppedAtEnd');
+		$this->mapper->expects($this->never())->method('outcomeOf');
 
 		$rows = $this->controller->index()->getData()['results'];
 

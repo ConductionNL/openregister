@@ -57,6 +57,23 @@ use OCP\IDBConnection;
  * @spec openspec/specs/flow-queue-fairness/spec.md
  */
 class FlowRunMapper extends QBMapper {
+
+
+	/**
+	 * The columns a list of runs reads: all but the working state.
+	 *
+	 * A list needs none of `marking`, `place_items`, `items`, `context` or
+	 * `log`, and a run's log holds every step's full input and output:
+	 * megabytes per run, so a page of 200 whole runs exhausted the memory limit.
+	 *
+	 * @var array<int, string>
+	 */
+	public const LIGHT_COLUMNS = [
+		'id', 'uuid', 'flow_id', 'flow_version', 'status', 'firings',
+		'subject_uuid', 'subjects', 'subject_register', 'subject_schema',
+		'triggered_by', 'run_as', 'trigger', 'organisation', 'error',
+		'resume_at', 'parent_run_uuid', 'correlation_key', 'created', 'updated',
+	];
 	/**
 	 * Constructor.
 	 *
@@ -219,10 +236,7 @@ class FlowRunMapper extends QBMapper {
 	 *                                         are visible regardless of who triggered them.
 	 * @param DateTime|null $since Only runs created at or after this moment.
 	 * @param array<int, string> $flowIds Restrict to any of these flows; empty means no restriction.
-	 * @param boolean $light Leave out the run's working state (`marking`, `placeItems`,
-	 *                       `items`, `context`, `log`). A list needs none of it, and a
-	 *                       run's log holds every step's full input and output: megabytes
-	 *                       per run, so a page of 200 whole runs exhausted the memory limit.
+	 * @param array<int, string> $columns The columns to read: all, or FlowRunMapper::LIGHT_COLUMNS for a list.
 	 *
 	 * @return array<int, FlowRun> The runs.
 	 *
@@ -239,10 +253,10 @@ class FlowRunMapper extends QBMapper {
 		array $ownedFlowIds = [],
 		?DateTime $since = null,
 		array $flowIds = [],
-		bool $light = false,
+		array $columns = ['*'],
 	): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(...$this->runColumns(light: $light))
+		$qb->select(...$columns)
 			->from($this->getTableName())
 			->orderBy('id', 'DESC')
 			->setMaxResults($limit)
@@ -270,27 +284,7 @@ class FlowRunMapper extends QBMapper {
 	}//end findAllRuns()
 
 	/**
-	 * The columns a run read selects: all of them, or all but the working state.
-	 *
-	 * @param boolean $light Whether to leave out `marking`, `place_items`, `items`, `context` and `log`.
-	 *
-	 * @return array<int, string> The column names.
-	 */
-	private function runColumns(bool $light): array {
-		if ($light === false) {
-			return ['*'];
-		}
-
-		return [
-			'id', 'uuid', 'flow_id', 'flow_version', 'status', 'firings',
-			'subject_uuid', 'subjects', 'subject_register', 'subject_schema',
-			'triggered_by', 'run_as', 'trigger', 'organisation', 'error',
-			'resume_at', 'parent_run_uuid', 'correlation_key', 'created', 'updated',
-		];
-	}//end runColumns()
-
-	/**
-	 * Whether a `stopped` run stopped at an End step rather than at a check.
+	 * How a run ended: `completed` for a `stopped` run that stopped at an End step.
 	 *
 	 * The engine stores `stopped` for both: a clean End, which is how a
 	 * well-formed flow finishes, and an oversight check closing the gate. The
@@ -298,29 +292,34 @@ class FlowRunMapper extends QBMapper {
 	 * here, one run at a time, so a light list can still say how a run ended
 	 * without loading every run's log at once.
 	 *
-	 * @param integer $runId The run's database id.
+	 * @param FlowRun $run The run, read with or without its log.
 	 *
-	 * @return boolean True when every stop in the log is an End step's.
+	 * @return string The run's status, or `completed` when every stop in its log is an End step's.
 	 *
 	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
 	 */
-	public function stoppedAtEnd(int $runId): bool {
+	public function outcomeOf(FlowRun $run): string {
+		$status = (string)$run->getStatus();
+		if ($status !== 'stopped') {
+			return $status;
+		}
+
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('log')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($runId, IQueryBuilder::PARAM_INT)));
+			->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$run->getId(), IQueryBuilder::PARAM_INT)));
 
 		$result = $qb->executeQuery();
 		$raw = $result->fetchOne();
 		$result->closeCursor();
 
 		$log = json_decode((string)$raw, true);
-		if (is_array($log) === false) {
-			return false;
+		if (is_array($log) === true && self::logStopsAtEnd(log: $log) === true) {
+			return 'completed';
 		}
 
-		return self::logStopsAtEnd(log: $log);
-	}//end stoppedAtEnd()
+		return $status;
+	}//end outcomeOf()
 
 	/**
 	 * Whether a run log has at least one stop and every stop is an End step's.

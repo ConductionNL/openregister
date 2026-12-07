@@ -216,6 +216,10 @@ class FlowRunController extends Controller {
 		// The single-flow history keeps whole runs; its canvas reads their logs.
 		$flowIds = $this->flowIdsParam();
 		$light = ($flowIds !== []);
+		$columns = ['*'];
+		if ($light === true) {
+			$columns = FlowRunMapper::LIGHT_COLUMNS;
+		}
 
 		$runs = $this->mapper->findAllRuns(
 			flowId: $flowFilter,
@@ -226,12 +230,12 @@ class FlowRunController extends Controller {
 			ownedFlowIds: $ownedFlowIds,
 			since: $since,
 			flowIds: $flowIds,
-			light: $light
+			columns: $columns
 		);
 
 		$serialise = static fn (FlowRun $r): array => $r->jsonSerialize();
 		if ($light === true) {
-			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->outcomeOf(run: $r));
+			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $r));
 		}
 
 		return new JSONResponse(
@@ -243,22 +247,6 @@ class FlowRunController extends Controller {
 		);
 
 	}//end index()
-
-	/**
-	 * How a run ended: `completed` for a run that stopped at an End step.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return string The status to show.
-	 */
-	private function outcomeOf(FlowRun $run): string {
-		$status = (string)$run->getStatus();
-		if ($status === 'stopped' && $this->mapper->stoppedAtEnd(runId: (int)$run->getId()) === true) {
-			return 'completed';
-		}
-
-		return $status;
-	}//end outcomeOf()
 
 	/**
 	 * Per flow: the newest run and the number of runs since a moment.
