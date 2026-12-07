@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * Where a legal hold reads and writes the held objects and records what it did.
@@ -34,13 +34,13 @@ final class LegalHoldRecords {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param MagicMapperInterface      $objectMapper     Object entity data mapper.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper for logging.
-	 * @param ?RetentionRowScanner      $scanner          Walks every table a retention decision can live in, for the list of held records.
+	 * @param ObjectWriterInterface $objectWriter     Writes a held object back.
+	 * @param AuditTrailMapper      $auditTrailMapper Audit trail mapper for logging.
+	 * @param ?RetentionRowScanner  $scanner          Walks every table a retention decision can live in, for the list of held records.
 	 */
 	public function __construct(
-		public readonly MagicMapperInterface $objectMapper,
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly ObjectWriterInterface $objectWriter,
+		public readonly AuditTrailMapper $auditTrailMapper,
 		public readonly ?RetentionRowScanner $scanner =null,
 	) {
 	}//end __construct()

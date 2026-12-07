@@ -22,10 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * The register, schema and object mappers the archival services read the selection list and the retained records through.
@@ -48,20 +49,18 @@ final class ArchivalRegisterMappers {
 	public readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Object reads and writes.
+	 * Read the register and schema mappers off the schema catalog; keep the object reader and writer.
 	 *
-	 * @var MagicMapperInterface
+	 * @param SchemaCatalogInterface $catalog      The register and schema mappers.
+	 * @param ObjectReaderInterface  $objectReader Object reads.
+	 * @param ObjectWriterInterface  $objectWriter Object writes.
 	 */
-	public readonly MagicMapperInterface $objectMapper;
-
-	/**
-	 * Read the three mappers off the schema catalog.
-	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic mappers.
-	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
+	public function __construct(
+		SchemaCatalogInterface $catalog,
+		public readonly ObjectReaderInterface $objectReader,
+		public readonly ObjectWriterInterface $objectWriter,
+	) {
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper = $catalog->schemas();
-		$this->objectMapper = $catalog->tables();
 	}//end __construct()
 }//end class

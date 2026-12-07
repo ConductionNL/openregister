@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
 use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,11 +37,18 @@ use RuntimeException;
 final class DestructionListRepositoryTest extends TestCase {
 
 	/**
-	 * The list and certificate store.
+	 * The list and certificate store (reads).
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
+
+	/**
+	 * The list store (writes).
+	 *
+	 * @var ObjectWriterInterface&MockObject
+	 */
+	private ObjectWriterInterface&MockObject $writer;
 
 	/**
 	 * The archival settings.
@@ -63,7 +72,8 @@ final class DestructionListRepositoryTest extends TestCase {
 	private DestructionListRepository $repository;
 
 	protected function setUp(): void {
-		$this->objects  = $this->createMock(MagicMapperInterface::class);
+		$this->objects  = $this->createMock(ObjectReaderInterface::class);
+		$this->writer   = $this->createMock(ObjectWriterInterface::class);
 		$this->settings = $this->createMock(ArchivalSettingsInterface::class);
 		$this->logger   = $this->createMock(LoggerInterface::class);
 
@@ -73,7 +83,7 @@ final class DestructionListRepositoryTest extends TestCase {
 		$schemas->method('find')->willReturn(new Schema());
 
 		$this->repository = new DestructionListRepository(
-			mappers: new ArchivalRegisterMappers(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->objects)),
+			mappers: new ArchivalRegisterMappers(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)), $this->objects, $this->writer),
 			settingsHandler: $this->settings,
 			logger: $this->logger
 		);
@@ -130,7 +140,7 @@ final class DestructionListRepositoryTest extends TestCase {
 				$this->list('list-3', ['status' => 'executed', 'certificateUuid' => 'cert-gone']),
 			]
 		);
-		$this->objects->expects($this->once())->method('find')->with('cert-gone')->willThrowException(new RuntimeException('not found'));
+		$this->objects->expects($this->once())->method('findUnscoped')->with('cert-gone')->willThrowException(new RuntimeException('not found'));
 
 		self::assertSame(['results' => [], 'missing' => ['list-1', 'list-2', 'list-3']], $this->repository->findCertificates());
 	}//end testAnExecutedListWithoutACertificateIsNamedAsMissing()
@@ -143,7 +153,7 @@ final class DestructionListRepositoryTest extends TestCase {
 				$this->list('list-2', ['status' => 'executed', 'certificateUuid' => 'cert-2']),
 			]
 		);
-		$this->objects->expects($this->once())->method('find')->with('cert-2')
+		$this->objects->expects($this->once())->method('findUnscoped')->with('cert-2')
 			->willReturn($this->list('cert-2', ['destructionDate' => '2026-11-30']));
 
 		$found = $this->repository->findCertificates(listUuid: 'list-2');
@@ -154,7 +164,7 @@ final class DestructionListRepositoryTest extends TestCase {
 
 	public function testSaveWritesTheNewDataThroughTheMapper(): void {
 		$list = $this->list('list-1', ['status' => 'pending']);
-		$this->objects->expects($this->once())->method('update')->with(
+		$this->writer->expects($this->once())->method('update')->with(
 			$this->callback(static fn (ObjectEntity $saved): bool => $saved->getObject()['status'] === 'approved')
 		);
 

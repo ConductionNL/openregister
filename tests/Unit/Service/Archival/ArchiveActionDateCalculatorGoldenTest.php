@@ -20,8 +20,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Archival\RecordDating;
@@ -39,8 +39,8 @@ class ArchiveActionDateCalculatorGoldenTest extends TestCase {
 	 * @return ArchiveActionDateCalculator The calculator.
 	 */
 	private function calculator(array $related = []): ArchiveActionDateCalculator {
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('find')->willReturnCallback(
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$mapper->method('findOne')->willReturnCallback(
 			static function (string|int $reference) use ($related): ObjectEntity {
 				if (array_key_exists((string)$reference, $related) === false) {
 					throw new Exception('not found');

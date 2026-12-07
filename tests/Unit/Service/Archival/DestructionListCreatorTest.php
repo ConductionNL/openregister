@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -32,7 +33,6 @@ use OCA\OpenRegister\Service\Archival\DestructionListCreator;
 use OCA\OpenRegister\Service\Archival\DestructionListWriter;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
@@ -67,17 +67,17 @@ class DestructionListCreatorTest extends TestCase {
 
 		$objectMapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['find', 'findAllListed'])
+			->onlyMethods(['find', 'findUnscoped', 'findAllListed'])
 			->getMock();
-		$objectMapper->method('find')->willReturnCallback(
-			function (string|int $identifier): ObjectEntity {
-				if (isset($this->objects[(string)$identifier]) === false) {
-					throw new DoesNotExistException('no such object');
-				}
-
-				return $this->objects[(string)$identifier];
+		$findStored = function (string|int $identifier): ObjectEntity {
+			if (isset($this->objects[(string)$identifier]) === false) {
+				throw new DoesNotExistException('no such object');
 			}
-		);
+
+			return $this->objects[(string)$identifier];
+		};
+		$objectMapper->method('find')->willReturnCallback($findStored);
+		$objectMapper->method('findUnscoped')->willReturnCallback($findStored);
 		$objectMapper->method('findAllListed')->willReturnCallback(fn (): array => $this->storedLists);
 
 		$settings = $this->createMock(ObjectRetentionHandler::class);
@@ -105,9 +105,9 @@ class DestructionListCreatorTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		/** @var SaveObject&MockObject $saveObject */
-		$saveObject = $this->createMock(SaveObject::class);
-		$saveObject->method('saveObject')->willReturnCallback(
+		/** @var ObjectWriterInterface&MockObject $saveObject */
+		$saveObject = $this->createMock(ObjectWriterInterface::class);
+		$saveObject->method('saveUnscoped')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data): ObjectEntity {
 				$this->saved[] = ['register' => $register, 'schema' => $schema, 'data' => $data];
 				$list = new ObjectEntity();
@@ -119,7 +119,7 @@ class DestructionListCreatorTest extends TestCase {
 
 		$this->creator = new DestructionListCreator(
 			retention: $retention,
-			writer: new DestructionListWriter(objectMapper: $objectMapper, saveObject: $saveObject),
+			writer: new DestructionListWriter(objectReader: $objectMapper, objectWriter: $saveObject),
 			settingsHandler: $settings,
 			logger: $this->createMock(LoggerInterface::class)
 		);
