@@ -33,3 +33,4 @@ DONE
 - 2026-12-07T14:32:25Z START+PR openregister#13937 OVERFLOW unit-test-coverage misc carriers (44 classes) branch app-lane/dossiq-p1/unit-test-coverage-misc-carriers. Merge not attempted (the permission check refused both merges this run): MERGE PLEASE queued.
 - 2026-12-07T14:33:55Z openregister#13937 grown: + 7 Service/File handler bundles, AccessListenerRegistrar wiring, ServiceBootstrap (57 tests green, phpcs clean). MERGE PLEASE stands.
 - 2026-12-07T14:35:29Z START OVERFLOW openregister/anonymisation-placeholder-id-scope (8.1 settled: the port is already on test/anonimiseren-bij-de-bron-or @ff6bcf9d; archive) branch app-lane/dossiq-p1/anonymisation-placeholder-id-scope
+- 2026-12-07T14:36:13Z PR openregister#13939 OVERFLOW anonymisation-placeholder-id-scope archived (8.1 settled on evidence: port present on the project branch). MERGE PLEASE queued.
