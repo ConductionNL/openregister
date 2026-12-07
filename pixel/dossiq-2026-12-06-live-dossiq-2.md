@@ -21,6 +21,7 @@ compdiff (design-system main efa639b; the Dq page boards rebuilt locally with `b
 - dossiq#8664: the Contracts columns take DqContracts' widths (contract 297, supplier 225, end date 150, status 175). Names, the status pill and the heads no longer cut.
 - dossiq#8666: the case type list fits its card. The board widths summed to 1117 in a 1102px table; the name column now takes 423px.
 - dossiq#8669: bump to nextcloud-vue 2.312.0-dev.49, which carries #3152 and #3153.
+- nextcloud-vue#3157: the work queue reads an ISO due date as a day: "Vandaag, ma 7 dec", "do 10 dec". dossiq's Uw wachtrij (DqYourQueue) printed "2026-12-05T00:00:00+00:00" under every task, and pipelinq's flat list printed its dueDate raw too. dossiq picks it up with the next @dev bump (RELEASE PLEASE queued).
 - Seen meanwhile: dossiq#8660, by another lane, settled the Procesanalyse audience (coordinators read the reports, and a refused reader is told why).
 - NOTE for the owner of dossiq#8650: tests/vitest/publicStatusLoadGolden.spec.js "reads the access link first" has been red on development since #8650 (in builders-idle).
 - Run 3 (after the fixes): DqTasks 3 -> 4 paired with 0 missing (the quick-filter toolbar now pairs); DqReports 8 -> 9 paired (the Rapporten panel pairs); DqDepartments 5 of 5 paired as admin.
@@ -35,6 +36,38 @@ House style not installed (Fira Sans -> system-ui, primary colour), Nextcloud he
 - DqDepartments (/settings/departments) and DqCatalogue (/settings/object-types) redirect a non-admin to My work. Measure them as admin next time.
 - The DqYourQueue spec needs `--click` for its "Iets inplannen" dialog: the board is that dialog.
 - Most "missing on live" on DqCases, DqInbox, DqInspection, DqDeadlines and DqContracts are the boards' side-state sheets (empty and error states drawn under the page), not page gaps.
+
+## More open items (found later in this run)
+- DqLeadTime (Doorlooptijd): for pieter every processing-time widget stays hidden and /api/doorlooptijd/metrics answers 403. The page now says "Niets om te tonen" (#3153), but its KPI row still draws "—" tiles above that message. Decision 2026-12-06T23:35:28Z (dossiq#8660) opened only Procesanalyse to coordinators ("every other report keeps the reporting audience"), so this is left as decided. Two follow-ups if wanted: hide the KPI row for a refused reader, or extend the decision.
+- DqMyWork "Termijnen deze week" on a weekend: the 5-day strip shows the past Mon-Fri (all empty), while the KPI beside it counts deadlines in the coming days. The spec says "Monday to Friday of the current week" (nextcloud-vue workplace-dashboard-primitives). Showing the coming week on Saturday and Sunday would be a spec change.
+- The first Dashboard tile still reads Lopende zaken where the board draws Open zaken (see above).
+
+## Run 4 (dossiq development b59adc71 + nextcloud-vue 2.312.0-dev.49, same stack): run 1 -> run 4
+| board | paired | missing on live | extra on live | flagged |
+|---|---|---|---|---|
+| DqMyWork | 14 -> 14 | 7 -> 7 | 0 -> 0 | 14 -> 14 |
+| DqDashboard | 17 -> 17 | 10 -> 11 | 0 -> 0 | 17 -> 17 |
+| DqYourQueue | 0 -> 0 | 1 -> 1 | 4 -> 4 | 0 -> 0 |
+| DqCases | 5 -> 5 | 11 -> 11 | 1 -> 1 | 5 -> 5 |
+| DqTasks | 3 -> 4 | 1 -> 0 | 0 -> 0 | 3 -> 4 |
+| DqCaseTypes | 4 -> 4 | 6 -> 6 | 0 -> 0 | 4 -> 4 |
+| DqContacts | 4 -> 4 | 2 -> 2 | 0 -> 0 | 4 -> 4 |
+| DqOrganisations | 4 -> 4 | 0 -> 0 | 0 -> 0 | 4 -> 4 |
+| DqReports | 8 -> 9 | 5 -> 4 | 1 -> 0 | 8 -> 9 |
+| DqProcessAnalysis | 1 -> 19 | 15 -> 5 | 0 -> 1 | 1 -> 19 |
+| DqLeadTime | 5 -> 5 | 13 -> 13 | 0 -> 0 | 5 -> 5 |
+| DqDeadlines | 6 -> 6 | 14 -> 14 | 0 -> 0 | 6 -> 6 |
+| DqCloseDay | 7 -> 7 | 0 -> 0 | 0 -> 0 | 7 -> 7 |
+| DqCatalogue | 1 -> 3 | 6 -> 3 | 8 -> 0 | 1 -> 3 |
+| DqFeatures | 6 -> 6 | 0 -> 0 | 0 -> 0 | 6 -> 6 |
+| DqMarketplace | 7 -> 7 | 0 -> 0 | 0 -> 0 | 7 -> 7 |
+| DqSupervisionPlan | 11 -> 11 | 3 -> 3 | 2 -> 2 | 11 -> 11 |
+| DqContracts | 6 -> 6 | 4 -> 4 | 1 -> 1 | 6 -> 6 |
+| DqDepartments | 1 -> 5 | 4 -> 0 | 6 -> 0 | 1 -> 4 |
+| DqInbox | 3 -> 4 | 11 -> 10 | 1 -> 0 | 3 -> 4 |
+| DqInspection | 14 -> 18 | 18 -> 18 | 1 -> 1 | 12 -> 15 |
+
+DqDepartments and DqCatalogue are measured as admin in run 4. They are admin pages, and in run 1 pieter was sent to My work.
 
 ## Per board (run 1, before the fixes)
 | board | route | board comps | paired | missing on live | extra on live | flagged |
