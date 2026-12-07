@@ -36,3 +36,8 @@
 - 2026-12-07T14:35:28Z OVERFLOW run start (session-20261207T143500-intp1); integriq CLOUD rows + Ruben 7 Dec decisions (#4431 #4432) still merged, nothing new
 - 2026-12-07T14:37:24Z START OVERFLOW design-system/OrFlowSharePanel board amendment (openregister shared-credentials-and-flows 10.2 note: a share grants read/run, never edit) branch app-lane/integriq-p1/or-flow-share-board-amend (lease xrepo-design-system-or-flow-share-board-amend)
 - 2026-12-07T14:38:41Z PR design-system#1432 OVERFLOW OrFlowSharePanel board amendment (Bekijken/Gebruiken), merge refused: MERGE PLEASE queued. Lease released.
+- 2026-12-07T14:40:36Z PR portaliq#3984 OVERFLOW ARCHIVE record-page-follows-the-status (all ticked), merge refused: MERGE PLEASE queued. Lease released.
+- 2026-12-07T14:43:28Z PR nextcloud-vue#3248 OVERFLOW nl values without em-dash (24 values + guard spec), MERGE PLEASE queued (nc-vue merge queue). Lease released.
+- 2026-12-07T14:43:49Z START OVERFLOW nextcloud-vue English source strings without em-dash (key rename, src + 37 locales) branch app-lane/integriq-p1/english-keys-without-em-dashes (from #3248)
+- 2026-12-07T14:45:53Z PR nextcloud-vue#3249 OVERFLOW English source strings without em-dash (41 keys, guard), after #3248, MERGE PLEASE queued. Lease released.
+- 2026-12-07T14:47:22Z PR integriq#4448 nl values without em-dash (26 in nl.js + 26 in nl.json), merge refused: MERGE PLEASE queued. Lease released.
