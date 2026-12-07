@@ -54,7 +54,7 @@
 
 			<!-- Vectorization Settings -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '🔢 Vectorization Settings') }}</h3>
+				<h3>{{ t('openregister', '🔢 Vectorization settings') }}</h3>
 
 				<VectorizationSwitchField
 					v-model="config.vectorizationEnabled"
@@ -95,7 +95,7 @@
 			<!-- View-Specific Settings (Cost Optimization) -->
 			<div v-if="config.vectorizationEnabled" class="config-section">
 				<h3>
-					{{ t('openregister', '💰 View Selection (Cost Optimization)') }}
+					{{ t('openregister', '💰 View selection (cost optimization)') }}
 				</h3>
 				<p class="section-description">
 					{{
@@ -175,7 +175,7 @@
 
 			<!-- Object Serialization Settings -->
 			<div v-if="config.vectorizationEnabled" class="config-section">
-				<h3>{{ t('openregister', '📄 Object Serialization') }}</h3>
+				<h3>{{ t('openregister', '📄 Object serialization') }}</h3>
 				<p class="section-description">
 					{{
 						t(

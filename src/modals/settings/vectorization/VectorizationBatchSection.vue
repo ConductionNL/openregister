@@ -1,6 +1,6 @@
 <template>
 	<div class="config-section">
-		<h3>{{ t('openregister', '⚡ Batch Processing') }}</h3>
+		<h3>{{ t('openregister', '⚡ Batch processing') }}</h3>
 
 		<div class="form-group">
 			<label for="batch-size">{{ t('openregister', 'Batch size') }}</label>

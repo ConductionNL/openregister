@@ -1,0 +1,291 @@
+<?php
+
+/**
+ * The refusals of FlowController's read, create, update, delete and run.
+ *
+ * Each refusal has its own status so the editor can tell the author what to
+ * do: 401 without a session, 400 for a flow without a name, 404 for a flow
+ * that is not there (or not visible), 403 for an edit by someone who is not
+ * the owner, 409 for a lifecycle state or a dead end. A delete that goes
+ * through answers an empty 200.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Controller;
+
+use OCA\OpenRegister\Controller\FlowController;
+use OCA\OpenRegister\Db\FlowStateMapper;
+use OCA\OpenRegister\Exception\FlowEditRefused;
+use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use OCA\OpenRegister\Service\Flow\FlowAccess;
+use OCA\OpenRegister\Service\Flow\FlowDeadEnd;
+use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
+use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
+use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
+use OCA\OpenRegister\Service\Rbac\CallerContext;
+use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IGroupManager;
+use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Refusal statuses of the flow CRUD and run endpoints.
+ *
+ * @covers \OCA\OpenRegister\Controller\FlowController
+ * @uses \OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait
+ * @uses \OCA\OpenRegister\Exception\FlowEditRefused
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAccess
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEnd
+ * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
+ * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ */
+class FlowControllerCrudRefusalsTest extends TestCase {
+
+	/**
+	 * The request, mocked.
+	 *
+	 * @var IRequest&MockObject
+	 */
+	private IRequest&MockObject $request;
+
+	/**
+	 * The flow store, mocked.
+	 *
+	 * @var FlowService&MockObject
+	 */
+	private FlowService&MockObject $flows;
+
+	/**
+	 * The session, mocked.
+	 *
+	 * @var IUserSession&MockObject
+	 */
+	private IUserSession&MockObject $userSession;
+
+	/**
+	 * Build the mocks; the rights matrix allows every action.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		$this->request     = $this->createMock(IRequest::class);
+		$this->flows       = $this->createMock(FlowService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+	}//end setUp()
+
+	/**
+	 * The controller, with an administrator signed in unless told otherwise.
+	 *
+	 * @param bool $signedIn Whether a user is signed in.
+	 *
+	 * @return FlowController
+	 */
+	private function controller(bool $signedIn = true): FlowController {
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn('admin');
+		}
+
+		$this->userSession->method('getUser')->willReturn($user);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isAdmin')->willReturn(true);
+		$actionAuth = $this->createMock(OpenRegisterActionAuthService::class);
+		$actionAuth->method('can')->willReturn(true);
+
+		return FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->createMock(EventCatalogService::class),
+			$this->createMock(FlowNodeRegistry::class),
+			$this->createMock(FlowStateMapper::class),
+			$this->createMock(FlowNodePreflight::class),
+			$this->flows,
+			new FlowAccess(
+				caller: new CallerContext(userSession: $this->userSession, groupManager: $groupManager),
+				actionAuth: $actionAuth
+			),
+			$this->createMock(FlowVersionService::class)
+		);
+	}//end controller()
+
+	/**
+	 * Without a session the endpoints answer 401 and touch no flow.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionEveryEndpointAnswers401(): void {
+		$this->flows->expects($this->never())->method('find');
+		$this->flows->expects($this->never())->method('delete');
+		$controller = $this->controller(signedIn: false);
+
+		foreach ([$controller->show(id: 'f-1'), $controller->destroy(id: 'f-1'), $controller->create()] as $response) {
+			$this->assertSame(401, $response->getStatus());
+			$this->assertSame(['error' => 'Not signed in.'], $response->getData());
+		}
+	}//end testWithoutASessionEveryEndpointAnswers401()
+
+	/**
+	 * Showing a flow that is not there answers 404.
+	 *
+	 * @return void
+	 */
+	public function testShowingAMissingFlowAnswers404(): void {
+		$this->flows->method('find')->willThrowException(new DoesNotExistException('none'));
+
+		$response = $this->controller()->show(id: 'missing');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'No such flow'], $response->getData());
+	}//end testShowingAMissingFlowAnswers404()
+
+	/**
+	 * A flow without a name, or with only spaces as its name, is not stored.
+	 *
+	 * @return void
+	 */
+	public function testAFlowWithoutANameIsNotStored(): void {
+		$this->request->method('getParams')->willReturnOnConsecutiveCalls([], ['name' => '   ']);
+		$this->flows->expects($this->never())->method('save');
+		$controller = $this->controller();
+
+		foreach ([$controller->create(), $controller->create()] as $response) {
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame(['error' => 'A flow needs a name.'], $response->getData());
+		}
+	}//end testAFlowWithoutANameIsNotStored()
+
+	/**
+	 * Updating a flow that is not there answers 404 and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testUpdatingAMissingFlowAnswers404(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Renamed']);
+		$this->flows->method('find')->willThrowException(new DoesNotExistException('none'));
+		$this->flows->expects($this->never())->method('save');
+
+		$response = $this->controller()->update(id: 'missing');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'No such flow'], $response->getData());
+	}//end testUpdatingAMissingFlowAnswers404()
+
+	/**
+	 * An edit by someone who is not the owner answers 403 with the refusal's message.
+	 *
+	 * @return void
+	 */
+	public function testAnEditByANonOwnerAnswers403(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Renamed']);
+		$this->flows->method('find')->willThrowException(new FlowEditRefused());
+
+		$response = $this->controller()->update(id: 'f-1');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(
+			['error' => 'Only the owner of this flow can change it. A share lets you see or run it, not edit it.'],
+			$response->getData()
+		);
+	}//end testAnEditByANonOwnerAnswers403()
+
+	/**
+	 * A delete that goes through answers an empty 200.
+	 *
+	 * @return void
+	 */
+	public function testADeleteAnswersAnEmpty200(): void {
+		$this->flows->expects($this->once())->method('delete')->with('f-1');
+
+		$response = $this->controller()->destroy(id: 'f-1');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([], $response->getData());
+	}//end testADeleteAnswersAnEmpty200()
+
+	/**
+	 * Deleting a flow that is not there answers 404.
+	 *
+	 * @return void
+	 */
+	public function testDeletingAMissingFlowAnswers404(): void {
+		$this->flows->method('delete')->willThrowException(new DoesNotExistException('none'));
+
+		$response = $this->controller()->destroy(id: 'missing');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'No such flow'], $response->getData());
+	}//end testDeletingAMissingFlowAnswers404()
+
+	/**
+	 * A delete by someone who is not the owner answers 403.
+	 *
+	 * @return void
+	 */
+	public function testADeleteByANonOwnerAnswers403(): void {
+		$this->flows->method('delete')->willThrowException(new FlowEditRefused('Not yours.'));
+
+		$response = $this->controller()->destroy(id: 'f-1');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'Not yours.'], $response->getData());
+	}//end testADeleteByANonOwnerAnswers403()
+
+	/**
+	 * A delete while a run has not finished answers 409 with the reason and the flow.
+	 *
+	 * @return void
+	 */
+	public function testADeleteWhileARunIsInFlightAnswers409(): void {
+		$this->flows->method('delete')->willThrowException(
+			new FlowLifecycleRefused(reason: FlowLifecycleRefused::REASON_RUNS_IN_FLIGHT, flowId: 'f-1', state: 'published')
+		);
+
+		$response = $this->controller()->destroy(id: 'f-1');
+		$body     = $response->getData();
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(FlowLifecycleRefused::REASON_RUNS_IN_FLIGHT, $body['reason']);
+		$this->assertSame('published', $body['lifecycleStatus']);
+		$this->assertSame('f-1', $body['flowId']);
+		$this->assertStringStartsWith('This flow cannot be deleted while one of its runs has not finished.', $body['error']);
+	}//end testADeleteWhileARunIsInFlightAnswers409()
+
+	/**
+	 * Running a flow whose token cannot leave a node answers 409 naming those nodes.
+	 *
+	 * @return void
+	 */
+	public function testRunningADeadEndFlowNamesTheNodes(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $default
+		);
+		$this->flows->method('run')->willThrowException(new FlowDeadEnd(nodeIds: ['step-2']));
+
+		$response = $this->controller()->run(id: 'f-1');
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['step-2'], $response->getData()['nodes']);
+		$this->assertNotSame('', $response->getData()['error']);
+	}//end testRunningADeadEndFlowNamesTheNodes()
+}//end class
