@@ -36,3 +36,4 @@
 - 2026-12-07T00:35:05Z PR openregister#13597 (branch app-lane/or-x13/utc-pcov-controller): raw pcov over lib/Controller (790 unexecuted at start, tests/Unit/Controller); error/edge branches tested in 17 controller test files, tests only. Still extending. [skip ci]
 - 2026-12-07T00:37:46Z openregister#13597 main merged in (245d286f), 164 tests green; own merge refused -> MERGE PLEASE queued. [skip ci]
 - 2026-12-07T00:37:58Z START OVERFLOW openregister/unit-test-coverage (controller error branches, second batch) branch app-lane/or-x13/utc-pcov-controller-2 (stacked on #13597) [skip ci]
+- 2026-12-07T00:39:46Z PR openregister#13602 (branch app-lane/or-x13/utc-pcov-controller-2, stacked on #13597): ChunkedUpload, Forms, Sources error branches + tasks.md progress note. Own merges refused -> MERGE PLEASE for both. [skip ci]
