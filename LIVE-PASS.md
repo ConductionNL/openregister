@@ -1,5 +1,7 @@
 # Live-pass lane (Ruben, 6 Dec 2026: get everything done fast without lowering quality)
 
+FIRST read `app-lanes/REPURPOSE.md` and `LANES.md`: if your LANE is listed in REPURPOSE.md, do that job instead (Ruben, 7 Dec 2026).
+
 You only do LIVE tasks: unticked tasks that need a running instance, a measurement, a board comparison, a demo/example set, a smoke or a walk. Scope: `app-lanes/<lane>.txt` (repos). For each repo, every open change's unticked task of that kind, oldest change first; fully ticked changes are archived first.
 
 Setup once per run: one Nextcloud 34 + PostgreSQL 16 per LIVE-LANE.md (embedded PostgreSQL, OpenRegister main, your repos at their development head, nextcloud-vue @dev). Install the example set the task names (`occ openregister:example-set:install <set>`; zuiddrecht, ministry/voorbeeldzaken, kvk, frankendesk, zuidwaard, vaartveld, baarn as the app provides). Keep the stack for the whole run.

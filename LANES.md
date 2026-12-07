@@ -1,0 +1,39 @@
+# Lane board: who does what (Ruben, 7 Dec 2026: "coordinate between lanes")
+
+One board for every coordinator and lane on this branch (the laptop coordinator, the cloud coordinators "cloud" and "cloud B", the kvk-demo coordinator in session apps-extra-74). Read it at the start of every run, after APP-LANE.md. Update your own row when your job changes; a coordinator updates rows for lanes it creates, retires or repurposes.
+
+## Rules that keep lanes out of each other's work
+1. **One owner per area.** Before you start a change, a component or an app/axis, check `leases/` AND this board. If another lane owns the area, do not build there: write a `NOTE (<you>) for <owner>: ...` line in COORDINATOR-QUEUE.md instead.
+2. **Lease before you build** (HELPER-LANE.md format). Big apps are leased per change or per spec, not per app: `leases/<lane>-<repo>-<change>.lease`, coverage `leases/cov-<axis>-<app>[-<spec>].lease`, so several lanes can work openregister or dossiq at once.
+3. **Shared components** (nextcloud-vue, design-system, hydra) have one owner per component, listed under "Shared areas" below. Anyone else asks the owner through a NOTE line.
+4. **Hand-offs are explicit**: `HANDOFF <from> -> <to> <what>` in COORDINATOR-QUEUE.md, and the receiver writes `TAKEN <what>`.
+5. **Silent for 60 minutes** = the lease is free (stale-lease rule). Silent for 3 hours = the coordinator may repurpose the lane (app-lanes/REPURPOSE.md).
+6. **GitHub API quota is shared** (APP-LANE.md "GitHub API quota"): read with git, merge in batches, never poll.
+
+## Lanes (7 Dec 2026, about 16:30Z)
+
+| lane | account | job | brief |
+|---|---|---|---|
+| or-p1 | prive | openregister build: TASK-TRIAGE CLOUD rows + Ruben's 7 Dec OR decisions (DMN/CMMN, org migrations, inbound viewer, remote object access over OCM, setup B task corrections) | APP-LANE-START.md |
+| dossiq-p1 | prive | dossiq build (CLOUD rows) | APP-LANE-START.md |
+| integriq-p1 | prive | integriq build (CLOUD rows, Outlook pane, old pages removal) | APP-LANE-START.md |
+| live-p1 | prive | live pass opencatalogi hermiq shillinq filinq thematiq decidiq (+ hermiq setup B correction) | LIVE-PASS.md |
+| ovf-p1 | prive | overflow: any CLOUD row nobody holds | OVERFLOW.md |
+| widget-kit-1 | prive | shared page builder: page editor, settings modal, dialogs, one page JSON, buildiq adoption; aligns nextcloud-vue#3246 to the #3247 spec | WIDGET-KIT.md |
+| PG | prive (kvk-demo coordinator, session apps-extra-74) | picker adoption in launchpad and portaliq, portaliq public widgets in the registry, portaliq Mijn pages | LANE-PG.md on kvk-demo/state |
+| cov-newman-1/2, cov-pw-1/2, cov-unit-1/2 | prive | coverage programme | COVERAGE-LANE.md |
+| localhost-1 | laptop | LOCALHOST rows on the laptop stacks (:8096 and helpers) | TASK-TRIAGE.md group 2 |
+| live-6..9, or-x11..14, dossiq-5/6, integriq-4, ovf-1 | Claudia Code (silent since ~08:00Z) | REPURPOSED on wake-up | app-lanes/REPURPOSE.md |
+| live-1..5, or-x2/3/5/7/8/9/10, dossiq-1/4, integriq-3, pipelinq, decidiq | Danny Deploy (silent since 6 Dec 15:50Z) | REPURPOSED on wake-up | app-lanes/REPURPOSE.md |
+| b-*, live-<app>-N, helper-<app>-N, "cloud B" | other coordinators' accounts | app lanes and helpers per their own briefs | their logs; they follow the rules above |
+
+## Shared areas (one owner each)
+
+| area | owner |
+|---|---|
+| nextcloud-vue widget picker (CnWidgetPicker, #3246/#3247 spec) | widget-kit-1 (build), PG (adoption in launchpad/portaliq) |
+| nextcloud-vue page editor, settings modal, page dialogs, page JSON | widget-kit-1 |
+| nextcloud-vue merge queue and -dev releases | the coordinators (MERGE PLEASE / RELEASE PLEASE lines) |
+| openregister ADR-119 staged migration | or-x11 when awake, else or-p1 |
+| hydra ADRs | coordinator merges; the lane that needs the ADR writes the PR |
+| releases into an app's main/beta, CI-running pushes | the laptop's daily release window (RELEASE WINDOW lines) |

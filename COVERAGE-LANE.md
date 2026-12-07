@@ -16,7 +16,7 @@ Your routine prompt names LANE and AXIS (newman, playwright or phpunit). Everyth
 - **playwright**: dossiq, openregister, decidiq, pipelinq, portaliq, hermiq, humaniq, buildiq, learniq, filinq, keepiq, shillinq, stackiq, thematiq, versioniq, integriq, opencatalogi, launchpad, larpinq, planninq.
 - **phpunit**: stackiq, dossiq, keepiq, buildiq, openregister, integriq, pipelinq, learniq, hermiq, launchpad, decidiq, shillinq, filinq, portaliq, humaniq, larpinq, opencatalogi, thematiq, versioniq, planninq.
 
-Lease the app per HELPER-LANE.md as `leases/cov-<axis>-<app>.lease` before you start, renew it each run, release it when the app reaches 100% on your axis or you hand it on. Two lanes on the same axis never hold the same app. Log every run in `app-lanes/log/<LANE>.md` with the measured before and after numbers.
+Lease the app per HELPER-LANE.md as `leases/cov-<axis>-<app>.lease` before you start, renew it each run, release it when the app reaches 100% on your axis or you hand it on. Two lanes on the same axis never hold the same app, except openregister and dossiq, which are leased per spec (`leases/cov-<axis>-<app>-<spec>.lease`) so several lanes can work them at once. Log every run in `app-lanes/log/<LANE>.md` with the measured before and after numbers.
 
 ## Rules per axis
 

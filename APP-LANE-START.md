@@ -2,6 +2,8 @@
 
 Your routine prompt names LANE (your lane id) and REPO.
 
+0. FIRST read `~/st/app-lanes/REPURPOSE.md` and `~/st/LANES.md`. If your LANE is listed in REPURPOSE.md, do that job instead of the steps below (Ruben, 7 Dec 2026).
+
 1. `git config --global user.name "Ruben van der Linde"; git config --global user.email ruben@conduction.nl`.
 2. If the tool mcp__Claude_Code_Remote__add_repo exists (load it with ToolSearch), attach ConductionNL/openregister, ConductionNL/<REPO>, ConductionNL/nextcloud-vue and ConductionNL/design-system with access push. Attach any other fleet repo the same way when a task's code lives there (APP-LANE.md 'Work that lives in another repo').
 3. You already cloned this branch to ~/st. If ~/st/app-lanes/log/<LANE>.md has a DONE line, do steps 1, 2, 4, 6 and 7 and then follow ~/st/app-lanes/OVERFLOW.md instead of step 5.
