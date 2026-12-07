@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportH
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
+use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
@@ -316,7 +317,10 @@ final class ConfigurationServiceRegistrar {
 				appConfig: $run->container->get('OCP\IAppConfig'),
 				importJobs: $importJobRecorder
 			),
-			schemaSteps: new SchemaImportSteps(shippedGuard: $shippedGuard, installer: $schemaInstaller),
+			// With the shape check: an imported schema without a `properties`
+			// map is refused before it is touched; without it a malformed schema
+			// is stored as is.
+			schemaSteps: SchemaImportSteps::checkingShape(shippedGuard: $shippedGuard, installer: $schemaInstaller),
 			logger: $run->logger,
 			appDataPath: $run->appDataPath,
 			objectService: $run->container->get(ObjectOperationsInterface::class)
@@ -825,7 +829,10 @@ final class ConfigurationServiceRegistrar {
 		return new ConfigurationSeedService(
 			drafts: $container->get(ConfigurationDraftService::class),
 			store: $container->get(ConfigurationValueStore::class),
-			settings: $container->get(SettingsService::class)
+			settings: $container->get(SettingsService::class),
+			// The leaf apps' seed providers; without it every provider-backed
+			// seed action answers "unknown provider".
+			providers: $container->get(SeedActionProviderRegistry::class)
 		);
 	}//end buildConfigurationSeedService()
 }//end class
