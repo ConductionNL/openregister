@@ -200,3 +200,4 @@
 DONE
 - 2026-12-07T06:50:05Z OVERFLOW run start (run 16): dossiq first per OVERFLOW.md. [skip ci]
 - 2026-12-07T06:53:39Z PR openregister#13789 (branch app-lane/or-x12/schema-l10n-form-report-descriptions): 8 form/report schema descriptions x36; test:l10n, parity, browser-en, selfcheck x36 green; schema-l10n 515 -> 507. Own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T06:56:53Z PR openregister#13791 (branch app-lane/or-x12/schema-l10n-form-report-descriptions-2, stacked on #13789): 7 form/report descriptions x36; gates + selfcheck x36 green; schema-l10n 507 -> 500. MERGE PLEASE. [skip ci]
