@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -387,6 +388,40 @@ class PartyMergeListenerGoldenTest extends TestCase {
 		);
 		$this->assertNotNull($row->getLinkedAt());
 	}//end testRestoredRowIsNormalised()
+
+	/**
+	 * An event that is not a merge is left alone: the listener is bound to the
+	 * shared dispatcher, so every other write passes through it.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNotAMergeIsIgnored(): void {
+		$this->parties->expects($this->never())->method('find');
+		$this->links->expects($this->never())->method('findByPartyUuid');
+
+		$this->listener()->handle(new Event());
+
+		$this->addToAssertionCount(1);
+	}//end testAnEventThatIsNotAMergeIsIgnored()
+
+	/**
+	 * A party the vocabulary cannot find stops the union: without both parties
+	 * there is nothing to unite, and the survivor is not saved.
+	 *
+	 * @return void
+	 */
+	public function testAMergeNamingAnUnknownPartyUnitesNothing(): void {
+		$survivor = $this->party(uuid: 'party-a', data: ['naam' => 'A', 'addresses' => []]);
+		$this->parties->method('find')->willReturnCallback(
+			static fn (string $partyUuid): ?ObjectEntity => ($partyUuid === 'party-a' ? $survivor : null)
+		);
+		$this->parties->method('definitionFor')->willReturn(new PartyDefinition());
+		$this->parties->expects($this->never())->method('addresses');
+		$this->links->method('findByPartyUuid')->willReturn([]);
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$this->listener()->handle(new ObjectsMergedEvent('party-a', ['party-gone'], 'merge-1'));
+	}//end testAMergeNamingAnUnknownPartyUnitesNothing()
 
 	/**
 	 * A failure is logged once and never thrown at the merge.
