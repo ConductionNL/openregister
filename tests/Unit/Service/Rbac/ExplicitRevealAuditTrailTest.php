@@ -29,6 +29,7 @@ use OCA\OpenRegister\Controller\AuditTrailController;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -42,7 +43,7 @@ use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\TrailPageOptions;
 use OCA\OpenRegister\Service\ConditionMatcher;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Tests\Support\BuildsAuditCursors;
 use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
@@ -314,9 +315,9 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setRegister('5');
 		$object->setSchema('7');
-		$objects = $this->createMock(MagicMapper::class);
-		$objects->method('findMultipleAcrossAllMagicTables')->willReturn([$object]);
-		$access = $this->createMock(ObjectReadAccess::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findMultiple')->willReturn([$object]);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableUnlogged')->willReturn($object);
 		$access->method('schemaOf')->willReturn($this->personSchema());
 		$registers = $this->createMock(RegisterMapper::class);
@@ -334,7 +335,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 				$access,
 				new ObjectHistoryServices(
 					$trails,
-					new HistoryEntryRedactor($properties),
+					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
 					$registers
 				),
 				$this->createMock(PurposeGuard::class),
