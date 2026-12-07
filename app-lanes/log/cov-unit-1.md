@@ -168,3 +168,4 @@
 - 2026-12-07T14:48:40Z START phpunit-stackiq-legacy-preview branch app-lane/cov-unit-1/phpunit-stackiq-legacy-preview
 - 2026-12-07T14:49:13Z MERGED stackiq#2542 phpunit-stackiq-legacy-preview: LegacyCatalogueMigrationService preview + maxFileBytes, .coverage-baseline 98.43
 - 2026-12-07T14:49:36Z START phpunit-stackiq-public-records-edges branch app-lane/cov-unit-1/phpunit-stackiq-public-records-edges
+- 2026-12-07T14:50:14Z MERGED stackiq#2543 phpunit-stackiq-public-records-edges: PublicCatalogueRecords 100%, .coverage-baseline 98.44
