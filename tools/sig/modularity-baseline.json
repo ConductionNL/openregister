@@ -2216,6 +2216,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12220,
- "total_loc": 536366,
+ "total_loc": 536347,
  "violation_degree": 0.0051
 }
