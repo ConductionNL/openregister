@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
+ * @uses \OCA\OpenRegister\Db\GdprEntity
  */
 final class PlacementOriginAndUsageObjectsTest extends TestCase {
 
