@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectNamesByUuidInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 
 /**
  * Names objects by uuid with one findMultipleAcrossAllMagicTables read, soft-deleted objects excluded.

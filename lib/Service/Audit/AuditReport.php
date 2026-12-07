@@ -26,7 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectNamesByUuidInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
