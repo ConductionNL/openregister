@@ -127,6 +127,33 @@ class DocumentStoreMoveCommandTest extends TestCase {
 		$this->assertStringContainsString('  /openregister/files/Open Registers/stray.txt', $tester->getDisplay());
 	}//end testPurgeNamesWhatStopsIt()
 
+	public function testWithoutATargetNothingMoves(): void {
+		$tester = $this->runCommand([]);
+
+		$this->assertSame(Command::FAILURE, $tester->getStatusCode());
+		$this->assertStringContainsString('Pass --to with the target folder, or --purge-source.', $tester->getDisplay());
+		$this->assertSame([], $this->rows);
+		$this->assertArrayNotHasKey(DocumentStore::ROOT_KEY, $this->config);
+	}//end testWithoutATargetNothingMoves()
+
+	public function testPurgeWithoutAnOldTreeSaysSo(): void {
+		$tester = $this->runCommand(['--purge-source' => true]);
+
+		$this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+		$this->assertStringContainsString('There is no old document tree to purge.', $tester->getDisplay());
+	}//end testPurgeWithoutAnOldTreeSaysSo()
+
+	public function testPurgeDeletesAFullyCopiedOldTree(): void {
+		$this->runCommand(['--to' => 'New store']);
+		$this->state[2]['name'] = 'Old';
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old';
+
+		$tester = $this->runCommand(['--purge-source' => true]);
+
+		$this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+		$this->assertStringContainsString('Deleted the old document tree "Old".', $tester->getDisplay());
+	}//end testPurgeDeletesAFullyCopiedOldTree()
+
 	public function testABadRegisterIdMovesNothing(): void {
 		$tester = $this->runCommand(['--to' => 'New store', '--register' => 'woo']);
 
