@@ -4,7 +4,7 @@ exports[`retention table shows every row 1`] = `
 "<div class="retention-table">
 <div class="retention-row">
 <div class="retention-label"><label for="retention-object-archive"><strong>Soft delete after inactivity</strong></label>
-<p class="retention-description">Time since last CRUD action before object is soft-deleted</p>
+<p class="retention-description">Time since the last action on an object before it is soft-deleted</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-object-archive" type="number" placeholder="31536000000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -13,7 +13,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-object-delete"><strong>Permanent delete after soft delete</strong></label>
-<p class="retention-description">Time from soft-delete to permanent deletion</p>
+<p class="retention-description">Time from soft delete to permanent deletion</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-object-delete" type="number" placeholder="63072000000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -22,7 +22,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-search-trail"><strong>Search trail retention</strong></label>
-<p class="retention-description">Retention period for search query audit trails and analytics</p>
+<p class="retention-description">How long search queries are kept for audit and analytics</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-search-trail" type="number" placeholder="2592000000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -31,7 +31,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-create-log"><strong>Create action logs</strong></label>
-<p class="retention-description">Retention period for object creation audit logs</p>
+<p class="retention-description">How long audit trails of created objects are kept</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-create-log" type="number" placeholder="2592000000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -40,7 +40,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-read-log"><strong>Read action logs</strong></label>
-<p class="retention-description">Retention period for object access/view audit logs</p>
+<p class="retention-description">How long audit trails of opened objects are kept</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-read-log" type="number" placeholder="86400000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -49,7 +49,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-update-log"><strong>Update action logs</strong></label>
-<p class="retention-description">Retention period for object modification audit logs</p>
+<p class="retention-description">How long audit trails of changed objects are kept</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-update-log" type="number" placeholder="604800000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -58,7 +58,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-delete-log"><strong>Delete action logs</strong></label>
-<p class="retention-description">Retention period for object deletion audit logs</p>
+<p class="retention-description">How long audit trails of deleted objects are kept</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-delete-log" type="number" placeholder="2592000000" class="retention-input-field"><span class="retention-unit">ms</span></div>
@@ -67,7 +67,7 @@ exports[`retention table shows every row 1`] = `
 </div>
 <div class="retention-row">
 <div class="retention-label"><label for="retention-webhook-log"><strong>Webhook logs</strong></label>
-<p class="retention-description">Retention period for webhook delivery logs and retry attempts</p>
+<p class="retention-description">How long webhook delivery logs and retries are kept</p>
 </div>
 <div class="retention-input">
 <div class="retention-input-wrapper"><input id="retention-webhook-log" type="number" placeholder="2592000000" class="retention-input-field"><span class="retention-unit">ms</span></div>
