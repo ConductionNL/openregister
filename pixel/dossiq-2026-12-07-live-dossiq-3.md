@@ -1,0 +1,4 @@
+# dossiq pixel, live-dossiq-3, 2026-12-07T00:25Z
+NC 34 + PostgreSQL 16, php -S, OpenRegister main, dossiq development f0d064b3, opencatalogi development, zuiddrecht set, menu_structure simple, user pieter, nl, 1440px; DqCases board rebuilt (build.py --only DqCases; stale in main).
+- MERGED dossiq#8662 DqCases: Status 133 -> 145 ('In behandeling' pill was 24px cut), Case handler 157 -> 161 (head + 'Pieter Jansen' 4px cut), Case 248 -> 232; per-column overflow now 0 everywhere. compdiff 5/25 paired before and after (crop 7.5 -> 7.7%: board wraps the pill, live keeps it whole on one line). Vitest simpleListAndDashboard 50/50.
+- Remaining DqCases differences (not app reds): 11 'missing' are side-state panels and cards below the list (Weergaven, Nog 18 filters, zaaktype columns): use --exempt side-states.
