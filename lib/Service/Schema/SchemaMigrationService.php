@@ -50,7 +50,6 @@ use OCA\OpenRegister\Db\SchemaRunEntry;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -113,11 +112,11 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Object read/save pipeline.
+	 * The run ledger and the object population (object read/save pipeline).
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var SchemaPopulationRuns
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private readonly SchemaPopulationRuns $runs;
 
 	/**
 	 * The `renameSchema` operation, which changes the schema rather than its objects.
@@ -146,7 +145,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		$this->runMapper      = $runs->runMapper;
 		$this->runEntryMapper = $runs->runEntryMapper;
 		$this->schemaMapper   = $runs->schemaMapper;
-		$this->objectService  = $runs->objectService;
+		$this->runs           = $runs;
 		$this->slugRename     = new SchemaSlugRename(runs: $runs);
 		$this->renames        = new PropertyRenameDeclarations(schemaMapper: $runs->schemaMapper);
 	}//end __construct()
@@ -161,8 +160,8 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function validatePlan(array $plan): array {
-		if (SchemaSlugRename::isSlugRename(plan: $plan) === true) {
-			return SchemaSlugRename::problems(plan: $plan);
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $plan) === true) {
+			return SchemaSlugRenamePlan::problems(plan: $plan);
 		}
 
 		return $this->planner->validatePlan($plan);
@@ -179,7 +178,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function previewSample(MigrationRequest $request, int $sampleSize = self::DEFAULT_PREVIEW_SAMPLE): array {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			// A slug rename changes no object: its preview is the one change it makes.
 			return [$this->slugRename->preview(request: $request)];
 		}
@@ -203,7 +202,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function startMigration(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			return $this->slugRename->run(request: $request, startedBy: $startedBy);
 		}
 
@@ -268,11 +267,14 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @throws \InvalidArgumentException When the run is not a migration.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SchemaMigrationServiceInterface::rollback()
+	 *     declares who started it; this implementation records no actor.
 	 */
 	public function rollback(int $runId, ?string $startedBy = null): SchemaRun {
 		$run = $this->runMapper->find($runId);
 		$this->assertRollbackable(run: $run, runId: $runId);
-		if (SchemaSlugRename::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
 			return $this->rollBackSlugRename(run: $run);
 		}
 
@@ -489,7 +491,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	private function saveAs(SchemaRunBatch $batch, SchemaObjectWrite $write): ObjectEntity {
 		// The audited migration is the one path that may rewrite identity values.
 		return IdentityRewriteScope::run(
-			fn (): ObjectEntity => $this->objectService->saveObject(
+			fn (): ObjectEntity => $this->runs->objects()->saveObject(
 				object: $write->data,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $batch->run->getRegisterId(), schema: $batch->schema),
@@ -596,7 +598,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findCurrent(SchemaRunBatch $batch, ?string $uuid): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(
+		return WriteCause::asLookup(fn () => $this->runs->objects()->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: $batch->run->getRegisterId(), schema: $batch->schema),
 			_rbac: false,
@@ -629,7 +631,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @return ObjectEntity[] The objects.
 	 */
 	private function loadSample(MigrationRequest $request, int $sampleSize): array {
-		$result = $this->objectService->findAll(
+		$result = $this->runs->objects()->findAll(
 			config: [
 				'limit' => $sampleSize,
 				'filters' => [
@@ -641,6 +643,6 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 			_multitenancy: false
 		);
 
-		return array_values(array_filter($result, static fn ($o) => $o instanceof ObjectEntity));
+		return array_values(array_filter($result, static fn ($candidate) => $candidate instanceof ObjectEntity));
 	}//end loadSample()
 }//end class

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
@@ -38,6 +38,10 @@ use UnexpectedValueException;
 #[CoversClass(SurveyInviteNode::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
 class SurveyInviteNodeTest extends TestCase {
 
 	/**

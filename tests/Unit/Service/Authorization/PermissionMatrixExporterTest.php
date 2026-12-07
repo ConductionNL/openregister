@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +40,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PermissionMatrixExporter::class)]
 #[CoversClass(PermissionMatrixExport::class)]
 #[CoversClass(PermissionMatrixSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
 class PermissionMatrixExporterTest extends TestCase {
 
 	/**

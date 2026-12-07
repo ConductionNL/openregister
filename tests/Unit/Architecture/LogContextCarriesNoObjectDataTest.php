@@ -67,9 +67,9 @@ final class LogContextCarriesNoObjectDataTest extends TestCase {
 	public function testNoLoggerCallCarriesObjectData(): void {
 		$calls = self::loggerCalls();
 		$this->assertGreaterThan(
-			expected: 1000,
-			actual: count($calls),
-			message: 'The scan found too few logger calls; it no longer reads lib/.'
+			1000,
+			count($calls),
+			'The scan found too few logger calls; it no longer reads lib/.'
 		);
 
 		$found = [];
@@ -82,9 +82,9 @@ final class LogContextCarriesNoObjectDataTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: $found,
-			message: "Log the object's id, uuid, register and schema instead:\n" . implode(separator: "\n", array: $found)
+			[],
+			$found,
+			"Log the object's id, uuid, register and schema instead:\n" . implode(separator: "\n", array: $found)
 		);
 	}//end testNoLoggerCallCarriesObjectData()
 
@@ -96,10 +96,10 @@ final class LogContextCarriesNoObjectDataTest extends TestCase {
 	public function testTheScanRefusesAnObjectInTheContext(): void {
 		$calls = self::callsIn(source: "<?php \$this->logger->debug(message: 'x', context: ['object' => \$object]);", file: 'probe.php');
 
-		$this->assertCount(expectedCount: 1, haystack: $calls);
+		$this->assertCount(1, $calls);
 		$this->assertMatchesRegularExpression(
-			pattern: self::FORBIDDEN['an object or payload variable as a context value'],
-			string: (string)reset($calls)
+			self::FORBIDDEN['an object or payload variable as a context value'],
+			(string)reset($calls)
 		);
 	}//end testTheScanRefusesAnObjectInTheContext()
 

@@ -237,7 +237,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return bool True when the caller is an administrator.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is the kernel's one stateless helper for this question.
 	 */

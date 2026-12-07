@@ -4,7 +4,7 @@
  * Unit tests for ManifestController.
  *
  * @category Test
- * @package  Unit\Controller
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ManifestController;
 use OCA\OpenRegister\Service\ManifestService;
@@ -73,10 +73,10 @@ class ManifestControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->manifestService = $this->createMock(originalClassName: ManifestService::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->manifestService = $this->createMock(ManifestService::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = ManifestControllerFactory::create(
 			$this->request,
@@ -94,7 +94,7 @@ class ManifestControllerTest extends TestCase {
 	public function testInvalidAppIdReturnsBadRequest(): void {
 		$result = $this->controller->index('../evil');
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $result->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
 	}//end testInvalidAppIdReturnsBadRequest()
 
 	/**
@@ -109,7 +109,7 @@ class ManifestControllerTest extends TestCase {
 
 		$result = $this->controller->index('nonexistent-app');
 
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $result->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $result->getStatus());
 	}//end testUnknownAppReturnsNotFound()
 
 	/**
@@ -145,17 +145,17 @@ class ManifestControllerTest extends TestCase {
 
 		$result = $this->controller->index('myapp');
 
-		$this->assertSame(expected: Http::STATUS_OK, actual: $result->getStatus());
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
 		$data = $result->getData();
-		$this->assertSame(expected: 'alice', actual: $data['runtime']['user']['id']);
+		$this->assertSame('alice', $data['runtime']['user']['id']);
 
 		// Conditional-request contract: the ETag is the xxh128 of the payload
 		// (NotModifiedMiddleware serves 304 on If-None-Match), and the default
 		// `no-store` is replaced with `private, no-cache` so the browser may
 		// store-and-revalidate.
-		$this->assertSame(expected: hash(algo: 'xxh128', data: json_encode($enriched)), actual: $result->getETag());
+		$this->assertSame(hash(algo: 'xxh128', data: json_encode($enriched)), $result->getETag());
 		$headers = $result->getHeaders();
-		$this->assertSame(expected: 'private, no-cache', actual: $headers['Cache-Control']);
+		$this->assertSame('private, no-cache', $headers['Cache-Control']);
 
 		// Clean up.
 		unlink($tmpDir . '/src/manifest.json');
@@ -186,7 +186,7 @@ class ManifestControllerTest extends TestCase {
 
 		$result = $this->controller->index('myapp');
 
-		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $result->getStatus());
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 
 		// Clean up.
 		unlink($tmpDir . '/src/manifest.json');
@@ -197,7 +197,7 @@ class ManifestControllerTest extends TestCase {
 	/**
 	 * An app declaring features gets `runtime.features`: each toggle, merged for that app.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 *
 	 * @return void
 	 */
@@ -223,7 +223,7 @@ class ManifestControllerTest extends TestCase {
 
 		$data = $controller->index('myapp')->getData();
 
-		$this->assertSame(expected: ['ai-summary' => false, 'export' => false], actual: (array) $data['runtime']['features']);
+		$this->assertSame(['ai-summary' => false, 'export' => false], (array) $data['runtime']['features']);
 
 		unlink($tmpDir . '/src/manifest.json');
 		rmdir($tmpDir . '/src');
@@ -253,7 +253,7 @@ class ManifestControllerTest extends TestCase {
 			)
 		);
 
-		$this->assertArrayNotHasKey(key: 'runtime', array: $controller->index('myapp')->getData());
+		$this->assertArrayNotHasKey('runtime', $controller->index('myapp')->getData());
 
 		unlink($tmpDir . '/src/manifest.json');
 		rmdir($tmpDir . '/src');

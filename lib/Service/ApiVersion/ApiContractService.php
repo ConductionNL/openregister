@@ -97,7 +97,7 @@ class ApiContractService implements ApiContractServiceInterface {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public function documentFor(ApiVersion $version, ?string $registerId = null): array {
-		$document = $this->oasService->createOas($registerId, false);
+		$document = $this->oasService->createOas($registerId);
 
 		$document['paths'] = $this->pathsFor(version: $version, paths: ($document['paths'] ?? []));
 		$document['x-api-version'] = $this->stamp(version: $version);

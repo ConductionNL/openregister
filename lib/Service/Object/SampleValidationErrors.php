@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use Opis\JsonSchema\Errors\ErrorFormatter;
+use Opis\JsonSchema\Errors\ValidationError;
 
 /**
  * Turns the exception a save's pre-write checks throw into one entry per
@@ -62,9 +63,14 @@ final class SampleValidationErrors {
 			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => 'write-rule']];
 		}
 
-		$errors = [];
-		foreach ((new ErrorFormatter())->format($tree) as $pointer => $messages) {
+		$formatter = new ErrorFormatter();
+		[$errors, $handled] = self::missingRequired(error: $tree, formatter: $formatter);
+		foreach ($formatter->format($tree) as $pointer => $messages) {
 			foreach ((array) $messages as $message) {
+				if (in_array((string) $pointer . "\n" . (string) $message, $handled, true) === true) {
+					continue;
+				}
+
 				$errors[] = ['property' => self::property(pointer: (string) $pointer), 'message' => (string) $message, 'rule' => 'schema'];
 			}
 		}
@@ -75,6 +81,44 @@ final class SampleValidationErrors {
 
 		return $errors;
 	}//end fromValidation()
+
+	/**
+	 * A row per missing required property, named by its own path.
+	 *
+	 * The validator reports `required` on the object that lacks the property, so
+	 * the formatter keys it by that object's pointer (the root for a top-level
+	 * property) and the row would name no property. Each missing property gets
+	 * its own row instead; the formatter's message for that error is returned as
+	 * handled so it is not listed twice.
+	 *
+	 * @param ValidationError $error     The error tree.
+	 * @param ErrorFormatter  $formatter The formatter, for the handled messages.
+	 *
+	 * @return array{0: array<int, array{property: string|null, message: string, rule: string}>, 1: list<string>}
+	 */
+	private static function missingRequired(ValidationError $error, ErrorFormatter $formatter): array {
+		$rows    = [];
+		$handled = [];
+		if ($error->keyword() === 'required') {
+			$path = array_map('strval', $error->data()->fullPath());
+			foreach ((array) ($error->args()['missing'] ?? []) as $missing) {
+				$property = implode('/', [...$path, (string) $missing]);
+				$rows[]   = ['property' => $property, 'message' => 'The required property ' . $property . ' is missing.', 'rule' => 'schema'];
+			}
+
+			if ($rows !== []) {
+				$handled[] = '/' . implode('/', $path) . "\n" . $formatter->formatErrorMessage($error);
+			}
+		}
+
+		foreach ($error->subErrors() as $sub) {
+			[$subRows, $subHandled] = self::missingRequired(error: $sub, formatter: $formatter);
+			$rows    = [...$rows, ...$subRows];
+			$handled = [...$handled, ...$subHandled];
+		}
+
+		return [$rows, $handled];
+	}//end missingRequired()
 
 	/**
 	 * The refusals a unique-field or extended-field-type check threw, keyed by property.

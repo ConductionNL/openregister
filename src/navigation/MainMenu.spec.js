@@ -58,7 +58,7 @@ describe('MainMenu', () => {
 
 	it.each([null, { uuid: 'x' }])('falls back to No Organisation for %j', (org) => {
 		organisationStore.activeOrganisation = org
-		expect(mountMenu().wrapper.find('button.org').text()).toBe('[openregister] No Organisation')
+		expect(mountMenu().wrapper.find('button.org').text()).toBe('[openregister] No organisation')
 	})
 
 	it('navigates to the dashboard from the primary action', async () => {

@@ -280,7 +280,7 @@ interface EntityRelationMapperInterface {
 	 * @return list<array<string, mixed>> Rows with `relation_id`, `entity_type`, `entity_value`,
 	 *                                    `position_start` and `redaction_decision`.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function findDetectionsForReview(int $fileId): array;
 

@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
 
 declare(strict_types=1);
@@ -98,7 +98,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getId(): string {
 		return self::NODE_ID;
@@ -109,7 +109,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Read audit trail');
@@ -120,7 +120,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Put the audit trail of an object, or one entry of it, on the item.');
@@ -131,7 +131,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/history.svg');
@@ -146,7 +146,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function configKeys(): array {
 		return ['object', 'entry', 'output'];
@@ -157,7 +157,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return array<int, array<string, mixed>> The fields.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function configForm(): array {
 		$l10n = $this->presentation->l10n;
@@ -194,7 +194,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @throws UnexpectedValueException When no object is named.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function validateConfig(array $config): void {
 		if (is_string($config['object'] ?? null) === false || trim($config['object']) === '') {
@@ -215,7 +215,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @throws RuntimeException When the run has no usable acting identity, or the object or entry does not resolve.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		if ($call->items === []) {
@@ -250,7 +250,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
@@ -271,7 +271,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @throws RuntimeException When the object cannot be read or the entry does not exist.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	private function trailFor(IUser $owner, string $object, ?string $entry): array {
 		$filters = [];

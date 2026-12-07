@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -43,7 +44,7 @@ use Throwable;
  * only where the row lives and its display name. Organisation scoping stays
  * on, so only rows of the calling account's organisations are matched.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  *
  */
 final class IdentifierMatchService implements IdentifierMatchInterface {
@@ -66,6 +67,8 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @param ObjectOperationsInterface  $objectService Reads the matching rows.
 	 * @param LoggerInterface            $logger        Logs a failed read.
 	 * @param DeepLinkResolverInterface|null $deepLinks The owning apps' own pages, for a match's `url`.
+	 * @param ExplicitRevealInterface|null   $explicitReveal Lets the read filter on a reveal-only identifier.
+	 * @param IdentifierMatchAudit|null      $audit          Logs a match on a reveal-only identifier; without it such a property is not searched.
 	 */
 	public function __construct(
 		private readonly SemanticProvidersInterface $providers,
@@ -73,6 +76,8 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 		private readonly ?DeepLinkResolverInterface $deepLinks=null,
+		private readonly ?ExplicitRevealInterface $explicitReveal=null,
+		private readonly ?IdentifierMatchAudit $audit=null,
 	) {
 	}//end __construct()
 
@@ -82,20 +87,22 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @param string             $identifier One of {@see IdentifierMatchInterface::KINDS}.
 	 * @param string             $value      The number, exactly as stored.
 	 * @param array<int, string> $kindUris   The semantic kinds to search.
+	 * @param string             $callingApp The app that asks.
 	 *
 	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
 	 *
-	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	#[\Override]
-	public function findByIdentifier(string $identifier, string $value, array $kindUris): array {
+	public function findByIdentifier(string $identifier, string $value, array $kindUris, string $callingApp=''): array {
 		if ($this->isSearchable(identifier: $identifier, value: $value) === false) {
 			return [];
 		}
 
 		$matches = [];
+		$query   = new IdentifierQuery(identifier: $identifier, value: $value, callingApp: $callingApp);
 		foreach ($this->providersOf(kindUris: $kindUris) as $provider) {
-			foreach ($this->matchesIn(provider: $provider, query: new IdentifierQuery(identifier: $identifier, value: $value)) as $match) {
+			foreach ($this->matchesIn(provider: $provider, query: $query) as $match) {
 				$matches[$match['id']] = $match;
 			}
 		}
@@ -163,8 +170,8 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 		try {
 			$schema = $this->catalog->schemas()->find($provider['schema'], _rbac: false, _multitenancy: false);
 			$found  = [];
-			foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property) {
-				foreach ($this->rowsWith(provider: $provider, property: $property, query: $query) as $entity) {
+			foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property => $revealOnly) {
+				foreach ($this->rowsOf(provider: $provider, property: $property, query: $query, revealOnly: $revealOnly) as $entity) {
 					$found[] = $this->matchOf(provider: $provider, entity: $entity);
 				}
 			}
@@ -185,18 +192,55 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @param Schema $schema     The provider schema.
 	 * @param string $identifier The identifier kind.
 	 *
-	 * @return list<string>
+	 * @return array<string, bool> Property name => whether it is reveal-only.
 	 */
 	private static function annotatedProperties(Schema $schema, string $identifier): array {
 		$names = [];
 		foreach (($schema->getProperties() ?? []) as $name => $definition) {
 			if (is_array($definition) === true && ($definition[self::ANNOTATION] ?? null) === $identifier) {
-				$names[] = (string) $name;
+				$names[(string) $name] = (($definition['authorization'][ExplicitRevealInterface::KEY] ?? null) === ExplicitRevealInterface::EXPLICIT);
 			}
 		}
 
 		return $names;
 	}//end annotatedProperties()
+
+	/**
+	 * The matching rows; on a reveal-only property only as trusted server code, and only when logged.
+	 *
+	 * A reveal-only identifier (dossiq's BSN) refuses a filter from ordinary
+	 * readers. The seam may match on it as trusted server code because it never
+	 * hands the number out, but a match still tells the calling app that a person
+	 * with that number exists, so every such match is written to the audit trail
+	 * as a reveal (Ruben, 5 Dec 2026). Without the audit, or when the row cannot
+	 * be written, the property answers no match.
+	 *
+	 * @param array<string, mixed> $provider   The provider row.
+	 * @param string               $property   The annotated property.
+	 * @param IdentifierQuery      $query      The identifier, value and calling app.
+	 * @param bool                 $revealOnly Whether the property is shown only on request.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function rowsOf(array $provider, string $property, IdentifierQuery $query, bool $revealOnly): array {
+		if ($revealOnly === false) {
+			return $this->rowsWith(provider: $provider, property: $property, query: $query);
+		}
+
+		if ($this->explicitReveal === null || $this->audit === null) {
+			return [];
+		}
+
+		$rows = $this->explicitReveal->trustedDuring(
+			operation: fn (): array => $this->rowsWith(provider: $provider, property: $property, query: $query)
+		);
+		$uuids = array_map(static fn (ObjectEntity $entity): string => (string) $entity->getUuid(), $rows);
+		if ($this->audit->record(query: $query, provider: $provider, property: $property, matchedUuids: $uuids) === false) {
+			return [];
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * The rows of the calling account's organisations whose property holds exactly the value.

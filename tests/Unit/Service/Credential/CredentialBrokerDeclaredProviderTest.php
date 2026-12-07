@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
@@ -42,6 +42,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -179,9 +180,7 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'DELETE', path: '/repos/conduction/hydra');
 	}
 
-	/**
-	 * @dataProvider unadmittedStatuses
-	 */
+	#[DataProvider('unadmittedStatuses')]
 	public function testADeclarationThatIsNotAdmittedDenies(string $status): void {
 		$this->declared->method('resolve')->willReturn(['status' => $status, 'origin' => 'alpha', 'lane' => '', 'entry' => null]);
 		$this->expectDenial('declared provider "alpha:codeberg" is not admitted (' . $status . ')');

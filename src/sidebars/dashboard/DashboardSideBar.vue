@@ -47,7 +47,7 @@ import {
 
 			<!-- Orphaned Items Section -->
 			<SidebarStatsSection
-				:title="t('openregister', 'Orphaned Items')"
+				:title="t('openregister', 'Orphaned items')"
 				:loading="dashboardStore.loading">
 				<div v-if="orphanedItems" class="statsContainer">
 					<StatisticsTotalsTable :stats="orphanedItems.stats" />

@@ -167,12 +167,16 @@ test.describe('a security setting change is announced', () => {
 			'the notifications app is not enabled on this instance',
 		)
 
-		const before = await admin.get(SETTINGS)
-		const solr = (await before.json()).solr
+		// The OpenAI API key is a credential the app still stores, registered
+		// as a secret (the search-index password went with the SOLR settings).
+		const LLM = '/index.php/apps/openregister/api/settings/llm'
+		const before = await admin.get(LLM)
+		expect(before.ok(), `reading the LLM settings failed: ${await before.text()}`).toBeTruthy()
+		const previousKey = String((await before.json()).openaiConfig?.apiKey ?? '')
 
 		try {
-			const changed = await admin.put(SETTINGS, {
-				data: { solr: { ...solr, password: SECRET } },
+			const changed = await admin.patch(LLM, {
+				data: { openaiConfig: { apiKey: SECRET } },
 			})
 			expect(
 				changed.ok(),
@@ -182,21 +186,21 @@ test.describe('a security setting change is announced', () => {
 			const announced = await expect
 				.poll(
 					async () =>
-						(await announcementsFor(admin, 'solr.password')).length,
+						(await announcementsFor(admin, 'llm.openaiConfig.apiKey')).length,
 					{
 						timeout: 15000,
 					},
 				)
 				.toBeGreaterThan(0)
 				.then(
-					async () => (await announcementsFor(admin, 'solr.password'))[0],
+					async () => (await announcementsFor(admin, 'llm.openaiConfig.apiKey'))[0],
 				)
 
 			const text = `${announced.subject ?? ''} ${announced.message ?? ''}`
 			expect(
 				text,
 				'the announcement does not say which credential moved',
-			).toContain('Search index password')
+			).toContain('OpenAI API key')
 			expect(
 				text,
 				'the new credential was quoted in a notification',
@@ -209,7 +213,7 @@ test.describe('a security setting change is announced', () => {
 				'the credential is stored in the notification',
 			).not.toContain(SECRET)
 		} finally {
-			await admin.put(SETTINGS, { data: { solr } })
+			await admin.patch(LLM, { data: { openaiConfig: { apiKey: previousKey } } })
 		}
 	})
 

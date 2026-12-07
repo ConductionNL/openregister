@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -98,7 +98,7 @@ final class ObjectWriteConfigValidator {
 	 *
 	 * @throws UnexpectedValueException When the configuration is unusable.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function validate(array $config): void {
 		$this->validateTarget(config: $config);
@@ -128,7 +128,7 @@ final class ObjectWriteConfigValidator {
 	 *
 	 * @throws UnexpectedValueException When a pair is malformed.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function matchPairs(array $config): array {
 		$pairs = [];
@@ -146,7 +146,7 @@ final class ObjectWriteConfigValidator {
 	 *
 	 * @return string The operation, or an empty string when none is set.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function operation(array $config): string {
 		$operation = ($config['operation'] ?? null);
@@ -164,7 +164,7 @@ final class ObjectWriteConfigValidator {
 	 *
 	 * @return string The identifier, or an empty string when unusable.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function identifier(mixed $value): string {
 		if (is_string($value) === true) {

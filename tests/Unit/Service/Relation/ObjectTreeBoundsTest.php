@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Relation\ObjectTreeBounds;
 use OCA\OpenRegister\Service\Relation\ObjectTreeService;
 use PHPUnit\Framework\TestCase;
@@ -90,4 +91,28 @@ class ObjectTreeBoundsTest extends TestCase {
 			)
 		);
 	}//end testReference()
+
+	/**
+	 * A climb that ran out of parents keeps its own reason; one stopped with a parent left names it and reads as depth.
+	 *
+	 * @return void
+	 */
+	public function testClimbEnd(): void {
+		$bounds = new ObjectTreeBounds();
+		$parent = new ObjectEntity();
+		$parent->setUuid('parent-uuid');
+
+		$this->assertSame(
+			['chain' => ['a', 'b'], 'truncatedBy' => null, 'topParent' => null],
+			$bounds->climbEnd(chain: ['a', 'b'], step: ['object' => null, 'truncatedBy' => null])
+		);
+		$this->assertSame(
+			['chain' => ['a'], 'truncatedBy' => ObjectTreeService::TRUNCATED_UNREADABLE, 'topParent' => null],
+			$bounds->climbEnd(chain: ['a'], step: ['object' => null, 'truncatedBy' => ObjectTreeService::TRUNCATED_UNREADABLE])
+		);
+		$this->assertSame(
+			['chain' => [], 'truncatedBy' => ObjectTreeService::TRUNCATED_DEPTH, 'topParent' => 'parent-uuid'],
+			$bounds->climbEnd(chain: [], step: ['object' => $parent, 'truncatedBy' => null])
+		);
+	}//end testClimbEnd()
 }//end class

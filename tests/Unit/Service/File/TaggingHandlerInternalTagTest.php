@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * user's own tag keeps being created visible and assignable.
  *
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
+ * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
+ * @uses \OCA\OpenRegister\Files\Service\File\TagColour
  */
 class TaggingHandlerInternalTagTest extends TestCase {
 
@@ -66,9 +68,9 @@ class TaggingHandlerInternalTagTest extends TestCase {
 			$mapper,
 			$this->createMock(LoggerInterface::class),
 			new TagCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				systemTagManager: $manager,
-				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
 			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$handler->generateObjectTag('3f2c-uuid'), 'invoice']);
@@ -135,11 +137,11 @@ class TaggingHandlerInternalTagTest extends TestCase {
 		$handler = new TaggingHandler(
 			systemTagManager: $manager,
 			systemTagMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caller: new TagCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				systemTagManager: $manager,
-				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
 			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$name]);

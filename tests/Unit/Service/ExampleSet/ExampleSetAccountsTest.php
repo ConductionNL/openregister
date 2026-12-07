@@ -169,6 +169,28 @@ final class ExampleSetAccountsTest extends TestCase {
 		$this->assertTrue($this->accounts()->removeFromGroup('team', 'nobody'));
 	}
 
+	public function testRemovingAMembershipTakesTheUserOutOfTheGroup(): void {
+		$group = $this->createMock(IGroup::class);
+		$user  = $this->createMock(IUser::class);
+		$group->expects($this->once())->method('removeUser')->with($this->identicalTo($user));
+		$this->groups->method('get')->willReturn($group);
+		$this->users->method('get')->willReturn($user);
+
+		$this->assertTrue($this->accounts()->removeFromGroup('team', 'ann'));
+	}
+
+	public function testDeletingAnAbsentGroupSucceedsAndAPresentOneReportsTheDelete(): void {
+		$kept    = $this->createMock(IGroup::class);
+		$deleted = $this->createMock(IGroup::class);
+		$kept->expects($this->once())->method('delete')->willReturn(false);
+		$deleted->expects($this->once())->method('delete')->willReturn(true);
+		$this->groups->method('get')->willReturnMap([['gone', null], ['kept', $kept], ['team', $deleted]]);
+
+		$this->assertTrue($this->accounts()->deleteGroup('gone'));
+		$this->assertFalse($this->accounts()->deleteGroup('kept'));
+		$this->assertTrue($this->accounts()->deleteGroup('team'));
+	}
+
 	public function testExistenceChecksAskTheDirectory(): void {
 		$this->users->method('userExists')->with('ann')->willReturn(true);
 		$this->groups->method('groupExists')->with('team')->willReturn(false);

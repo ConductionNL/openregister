@@ -65,12 +65,7 @@ class PdfReachableSerialiser {
 		$infoRef = $this->firstReference(value: $trailer['Info'] ?? null);
 		$reachable = $this->reachable(doc: $doc, start: array_values(array_filter([$rootRef, $infoRef])));
 
-		$version = (string) (new ReflectionClass(PDFDoc::class))->getProperty('_pdf_version_string')->getValue($doc);
-		if (preg_match('/^PDF-\d\.\d$/', $version) !== 1) {
-			$version = 'PDF-1.7';
-		}
-
-		$out = '%' . $version . "\n%\xE2\xE3\xCF\xD3\n";
+		$out = '%' . self::versionOf(doc: $doc) . "\n%\xE2\xE3\xCF\xD3\n";
 		$offsets = [];
 		foreach ($reachable as $oid) {
 			$object = $doc->get_object($oid);
@@ -80,15 +75,7 @@ class PdfReachableSerialiser {
 
 		$size = max(array_keys($offsets)) + 1;
 		$xref = strlen($out);
-		$out .= "xref\n0 " . $size . "\n" . "0000000000 65535 f \n";
-		for ($oid = 1; $oid < $size; $oid++) {
-			if (isset($offsets[$oid]) === true) {
-				$out .= sprintf("%010d 00000 n \n", $offsets[$oid]);
-				continue;
-			}
-
-			$out .= "0000000000 65535 f \n";
-		}
+		$out .= self::xrefTable(offsets: $offsets, size: $size);
 
 		$entries = ['/Size ' . $size, '/Root ' . $rootRef . ' 0 R'];
 		if ($infoRef !== null && isset($offsets[$infoRef]) === true) {
@@ -104,6 +91,44 @@ class PdfReachableSerialiser {
 		return $out;
 
 	}//end serialise()
+
+	/**
+	 * The document's PDF version string, or PDF-1.7 when it does not read as one.
+	 *
+	 * @param PDFDoc $doc The document.
+	 *
+	 * @return string Such as `PDF-1.4`.
+	 */
+	private static function versionOf(PDFDoc $doc): string {
+		$version = (string) (new ReflectionClass(PDFDoc::class))->getProperty('_pdf_version_string')->getValue($doc);
+		if (preg_match('/^PDF-\d\.\d$/', $version) !== 1) {
+			return 'PDF-1.7';
+		}
+
+		return $version;
+	}//end versionOf()
+
+	/**
+	 * The cross-reference section: one entry per object id below the size, free where no object was written.
+	 *
+	 * @param array<int, int> $offsets The byte offset of each written object, by id.
+	 * @param int             $size    One past the highest object id.
+	 *
+	 * @return string
+	 */
+	private static function xrefTable(array $offsets, int $size): string {
+		$xref = "xref\n0 " . $size . "\n" . "0000000000 65535 f \n";
+		for ($oid = 1; $oid < $size; $oid++) {
+			if (isset($offsets[$oid]) === true) {
+				$xref .= sprintf("%010d 00000 n \n", $offsets[$oid]);
+				continue;
+			}
+
+			$xref .= "0000000000 65535 f \n";
+		}
+
+		return $xref;
+	}//end xrefTable()
 
 	/**
 	 * The object ids reachable from the start ids, ascending.

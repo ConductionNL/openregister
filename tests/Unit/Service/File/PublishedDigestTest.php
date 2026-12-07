@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 
 declare(strict_types=1);
@@ -42,6 +42,8 @@ use OCA\OpenRegister\Files\Db\PublicShareRequest;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
@@ -86,6 +88,12 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  */
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -147,8 +155,7 @@ class PublishedDigestTest extends TestCase {
 		$db = $this->digestConnection();
 		$service = new PublishedDigestService(
 			new FileDigestMapper($db),
-			$this->auditTrailMapper(logger: $logger),
-			$this->metadataManager(),
+			new PublishedDigestTrail(new ObjectAuditSeal($this->auditTrailMapper(logger: $logger)), $this->metadataManager()),
 			$db,
 			$logger
 		);
@@ -260,6 +267,35 @@ class PublishedDigestTest extends TestCase {
 		$this->assertStringContainsString('audit table is read-only', $thrown->getMessage());
 		$this->assertSame(['begin', 'rollBack'], $this->transactions, 'the digest record and metadata are rolled back');
 	}//end testAFailedAuditWriteKeepsTheFilePrivate()
+
+	/**
+	 * The publication window opens when its share is created (`stime` = now,
+	 * file-publication-window), and the only place that creates it is
+	 * publishFile(). At that moment the digest is already recorded and the
+	 * `file.published` audit row written: the window never opens on an
+	 * unsealed file.
+	 */
+	public function testTheWindowOpeningRecordsTheDigest(): void {
+		$atOpening = null;
+		$this->shares->expects($this->once())->method('publishFile')->willReturnCallback(
+			function (PublicShareRequest $request) use (&$atOpening): array {
+				$atOpening = [
+					'digests' => $this->digestInserts(),
+					'auditRows' => count($this->auditStatements),
+					'window' => $request->depublished,
+				];
+				return ['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok'];
+			}
+		);
+
+		$this->handler->publishFile($this->object(), self::FILE_ID);
+
+		$this->assertNotNull($atOpening, 'publishFile() opens the window');
+		$this->assertCount(1, $atOpening['digests'], 'the digest is recorded before the window opens');
+		$this->assertSame(hash('sha256', self::BYTES), $atOpening['digests'][0]['sha256']);
+		$this->assertSame(1, $atOpening['auditRows'], 'the file.published row is written before the window opens');
+		$this->assertNull($atOpening['window'], 'publishing opens the window now; nothing defers the opening');
+	}//end testTheWindowOpeningRecordsTheDigest()
 
 	/**
 	 * Unpublishing closes the open record; publishing again writes a new record

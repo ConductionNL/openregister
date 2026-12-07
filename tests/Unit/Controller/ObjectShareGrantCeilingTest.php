@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -53,6 +53,16 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Authorization\GrantCeiling
  * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
  * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantTerms
+ * @uses \OCA\OpenRegister\Service\Rbac\LinkInvitation
+ * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
  */
 final class ObjectShareGrantCeilingTest extends TestCase {
 

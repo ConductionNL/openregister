@@ -32,6 +32,7 @@ use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\IServerContainer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FilePublishingHandlerGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
@@ -108,9 +114,8 @@ class FilePublishingHandlerGoldenTest extends TestCase {
 	 * @param string $method The handler method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPublishingMatchesGolden(string $name, string $method): void {
 		$actual = $this->runCase(case: self::corpus()[$name], method: $method);
 		$key = "$method $name";

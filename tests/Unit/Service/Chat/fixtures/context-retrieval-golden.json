@@ -102,13 +102,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 10,
@@ -258,13 +251,6 @@
                 "[ContextRetrievalHandler] Using all agent views",
                 {
                     "views": 2
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
                 }
             ],
             [
@@ -434,13 +420,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 10,
@@ -583,13 +562,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 10,
@@ -699,13 +671,6 @@
                     "query": "find the thing",
                     "hasAgent": true,
                     "ragSettings": []
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
                 }
             ],
             [
@@ -1045,13 +1010,6 @@
                     "query": "find the thing",
                     "hasAgent": true,
                     "ragSettings": []
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 2
                 }
             ],
             [
@@ -1483,13 +1441,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 10,
@@ -1599,13 +1550,6 @@
                     "query": "find the thing",
                     "hasAgent": true,
                     "ragSettings": []
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
                 }
             ],
             [
@@ -1818,13 +1762,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 6
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 6,
@@ -1921,13 +1858,6 @@
                     "query": "find the thing",
                     "hasAgent": true,
                     "ragSettings": []
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 20
                 }
             ],
             [
@@ -2033,13 +1963,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 4
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 4,
@@ -2135,13 +2058,6 @@
                 }
             ],
             [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 4
-                }
-            ],
-            [
                 "semantic",
                 "find the thing",
                 4,
@@ -2198,13 +2114,6 @@
                     "query": "find the thing",
                     "hasAgent": true,
                     "ragSettings": []
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
                 }
             ],
             [
@@ -2292,13 +2201,6 @@
                     "query": "find the thing",
                     "hasAgent": true,
                     "ragSettings": []
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 20
                 }
             ],
             [
@@ -2483,13 +2385,6 @@
                 "[ContextRetrievalHandler] Using all agent views",
                 {
                     "views": 1
-                }
-            ],
-            [
-                "keyword",
-                {
-                    "_search": "find the thing",
-                    "_limit": 10
                 }
             ],
             [

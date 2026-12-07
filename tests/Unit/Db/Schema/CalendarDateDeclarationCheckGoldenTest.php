@@ -120,7 +120,7 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	#[DataProvider('cases')]
 	public function testTheSaveRuleMatchesTheRecordedOutcome(array $config, ?array $expected): void {
 		$rules = (new ReflectionClass(objectOrClass: ConfigurationValueRules::class))->newInstanceWithoutConstructor();
-		$this->assertSame(expected: $expected, actual: $this->outcome(call: fn () => $rules->validateCalendarProviderConfig(config: $config)));
+		$this->assertSame($expected, $this->outcome(call: fn () => $rules->validateCalendarProviderConfig(config: $config)));
 	}//end testTheSaveRuleMatchesTheRecordedOutcome()
 
 	/**
@@ -133,8 +133,8 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	#[DataProvider('cases')]
 	public function testTheCheckRefusesWhatTheReaderRefuses(array $config): void {
 		$this->assertSame(
-			expected: $this->outcome(call: fn () => ObjectDateDeclaration::allFromConfig(calendarConfig: $config)),
-			actual: $this->outcome(call: fn () => CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config))
+			$this->outcome(call: fn () => ObjectDateDeclaration::allFromConfig(calendarConfig: $config)),
+			$this->outcome(call: fn () => CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config))
 		);
 	}//end testTheCheckRefusesWhatTheReaderRefuses()
 

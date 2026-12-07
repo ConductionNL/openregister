@@ -1287,6 +1287,14 @@ last run and the last error after the detail rows are pruned.
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
 
+#### Scenario: a calculation over an absent operand says which one
+
+- **GIVEN** a calculation `dateAdd` over `{"prop": "ontvangstdatum"}` and an object without `ontvangstdatum`
+- **WHEN** the object is saved, or the rule is tried against it
+- **THEN** the verdict is `no_match` naming `ontvangstdatum`, and nothing is written: the stored value is kept rather than overwritten with null
+- **AND** the trial reports the same verdict and promises no write
+- `@e2e tests/e2e/ci/rules-engine-admin-ui.spec.ts` and AbsentOperandTest
+
 #### Scenario: a rule that has not fired for ninety days is visible
 
 - **GIVEN** a rule whose last run is older than the configured window
@@ -2135,3 +2143,17 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow and a colleague who does not own it
 - **WHEN** that colleague tries to invite somebody to run it
 - **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
+
+### Requirement: A manual trigger declares where the person goes next
+
+A node of type `openregister.trigger-manual` MAY declare `next` as `stay`,
+`next` or `list`, defaulting to `stay`; an end node MAY override it for the
+run. The run result SHALL carry the effective `next`. The engine SHALL NOT
+navigate.
+
+#### Scenario: the hint reaches the caller
+
+- **GIVEN** a manual trigger with `next: "next"`
+- **WHEN** the flow runs to an end node without an override
+- **THEN** the run result carries `next: "next"`
+- @e2e exclude {run result, covered by engine unit tests}

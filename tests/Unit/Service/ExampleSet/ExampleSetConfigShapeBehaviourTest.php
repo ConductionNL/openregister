@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -85,9 +86,7 @@ class ExampleSetConfigShapeBehaviourTest extends TestCase {
 		];
 	}//end unwritable()
 
-	/**
-	 * @dataProvider unwritable
-	 */
+	#[DataProvider('unwritable')]
 	public function testAConfigNeedsAKeyAndAValueOrGenerate(array $entry): void {
 		$this->expectRefusal('alpha/demo.json: app config 0 needs a key and a value, or generate: true.');
 
@@ -144,9 +143,7 @@ class ExampleSetConfigShapeBehaviourTest extends TestCase {
 		];
 	}//end incompletePreferences()
 
-	/**
-	 * @dataProvider incompletePreferences
-	 */
+	#[DataProvider('incompletePreferences')]
 	public function testAPreferenceNeedsAUserAKeyAndAValue(array $entry): void {
 		$this->expectRefusal('alpha/demo.json: user preference 0 needs a user, a key and a value.');
 

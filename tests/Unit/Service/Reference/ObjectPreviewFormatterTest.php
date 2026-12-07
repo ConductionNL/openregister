@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -362,8 +363,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 		$uuid = '550e8400-e29b-41d4-a716-446655440000';
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/' . $uuid;
 
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn([
+		$object = RealObjectEntity::fromSerialised([
 			'@self' => ['name' => 'Test Object', 'updated' => '2026-03-25T10:00:00Z'],
 			'status' => 'Active',
 			'category' => 'Test',
@@ -524,7 +524,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 */
 	public function testResolveSchemaNameFallsBackOnException(): void {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->assertSame('Unknown Schema', $this->formatter->resolveSchemaName(999));
+		$this->assertSame('Unknown schema', $this->formatter->resolveSchemaName(999));
 	}//end testResolveSchemaNameFallsBackOnException()
 
 	/**
@@ -535,6 +535,6 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 */
 	public function testResolveRegisterNameFallsBackOnException(): void {
 		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->assertSame('Unknown Register', $this->formatter->resolveRegisterName(999));
+		$this->assertSame('Unknown register', $this->formatter->resolveRegisterName(999));
 	}//end testResolveRegisterNameFallsBackOnException()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * looks for. Measured on the development instance, one app had done exactly
  * that: hermiq ships `js/hermiq-agent-leaf.js`, which no loader reads.
  *
- * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
  */
 class LeafBundle implements LeafBundleInterface {
 
@@ -67,7 +67,7 @@ class LeafBundle implements LeafBundleInterface {
 	 *
 	 * @return string The expected bundle file name.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	public function expectedFileName(string $appId): string {
 		return $appId . '-' . self::ENTRY . '.js';
@@ -80,7 +80,7 @@ class LeafBundle implements LeafBundleInterface {
 	 *
 	 * @return bool Whether `js/<app>-leaves.js` exists.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	public function existsFor(string $appId): bool {
 		$path = $this->pathFor(appId: $appId);
@@ -103,7 +103,7 @@ class LeafBundle implements LeafBundleInterface {
 	 *
 	 * @return string|null The path.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	public function pathFor(string $appId): ?string {
 		try {

@@ -76,8 +76,7 @@ class MagicMapperRowColumnsTest extends TestCase {
 	}//end prepare()
 
 	private function schema(int $id, array $properties): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getLinkedTypes'])->getMock();
-		$schema->method('getLinkedTypes')->willReturn([]);
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setProperties($properties);
 

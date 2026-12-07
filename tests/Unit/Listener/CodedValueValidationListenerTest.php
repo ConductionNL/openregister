@@ -46,6 +46,25 @@ use Psr\Log\LoggerInterface;
  * whose concepts are read at save time (the repository double stands in for the vocabulary register).
  *
  * @covers \OCA\OpenRegister\Listener\CodedValueValidationListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
+ * @uses \OCA\OpenRegister\Exception\CodedValueException
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueCheck
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueGuard
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueMatch
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRefusals
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueSubject
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueWrite
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess
  */
 class CodedValueValidationListenerTest extends TestCase {
 
@@ -61,6 +80,10 @@ class CodedValueValidationListenerTest extends TestCase {
 	private CodedValueValidationListener $listener;
 
 	private Schema $schema;
+
+	private CodedValueGuard $guard;
+
+	private SchemaMapperInterface $schemas;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -89,6 +112,8 @@ class CodedValueValidationListenerTest extends TestCase {
 		);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($this->schema);
+		$this->guard   = $guard;
+		$this->schemas = $schemas;
 
 		$shape = $this->createMock(ConceptShapeGuardInterface::class);
 		$shape->method('violations')->willReturn([]);
@@ -179,4 +204,30 @@ class CodedValueValidationListenerTest extends TestCase {
 		$this->assertSame('categorie', $violations[0]['property']);
 		$this->assertSame('coded-value', $violations[0]['rule']);
 	}//end testAValidateOnlyCallAgreesWithTheSave()
+
+	/**
+	 * A validate-only call with a value of the wrong concept shape names the shape rule, not the coded-value rule.
+	 */
+	public function testAValidateOnlyCallNamesAShapeViolation(): void {
+		$shape = $this->createMock(ConceptShapeGuardInterface::class);
+		$shape->method('violations')->willReturn(['categorie' => 'Expected a concept URI.']);
+		$listener = new CodedValueValidationListener(guard: $this->guard, shapeGuard: $shape, schemas: $this->schemas, logger: $this->createMock(LoggerInterface::class));
+
+		$violations = $listener->check(['categorie' => ['nl' => 'Convenant']], $this->schema, null);
+
+		$this->assertSame([['property' => 'categorie', 'message' => 'Expected a concept URI.', 'rule' => 'concept-shape']], $violations);
+	}//end testAValidateOnlyCallNamesAShapeViolation()
+
+	/**
+	 * When the guard itself fails, a validate-only call reports nothing (as the save goes ahead) and the failure is logged.
+	 */
+	public function testAFailingGuardValidatesAsAcceptedAndIsLogged(): void {
+		$shape = $this->createMock(ConceptShapeGuardInterface::class);
+		$shape->method('violations')->willThrowException(new \RuntimeException('scheme store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('scheme store down'));
+		$listener = new CodedValueValidationListener(guard: $this->guard, shapeGuard: $shape, schemas: $this->schemas, logger: $logger);
+
+		$this->assertSame([], $listener->check(['categorie' => 'onbekend'], $this->schema, null));
+	}//end testAFailingGuardValidatesAsAcceptedAndIsLogged()
 }//end class

@@ -47,6 +47,16 @@ final class DetectionPatternRunner {
 	public const METHOD_PREFIX = 'pattern:';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param DetectionPatternValidator $validator Compiles a pattern and runs it under the backtrack limit.
+	 */
+	public function __construct(
+		private readonly DetectionPatternValidator $validator=new DetectionPatternValidator(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Run every applicable pattern over the text.
 	 *
 	 * @param array<int, array<string, mixed>> $patterns The detectionPattern objects, each with its `slug`.
@@ -96,13 +106,37 @@ final class DetectionPatternRunner {
 		return array_values(
 			array_filter(
 				$patterns,
-				static fn (array $pattern): bool => ($pattern['active'] ?? true) !== false
-					&& is_string($pattern['pattern'] ?? null) === true && $pattern['pattern'] !== ''
-					&& is_string($pattern['entityType'] ?? null) === true && $pattern['entityType'] !== ''
+				static fn (array $pattern): bool => self::isComplete(pattern: $pattern)
 					&& (($pattern['layer'] ?? 'local') !== 'base' || in_array((string)($pattern['slug'] ?? ''), $switchedOff, true) === false)
 			)
 		);
 	}//end applicable()
+
+	/**
+	 * Whether a pattern is active and names both its pattern and its entity type.
+	 *
+	 * @param array<string, mixed> $pattern The pattern.
+	 *
+	 * @return bool
+	 */
+	private static function isComplete(array $pattern): bool {
+		if (($pattern['active'] ?? true) === false) {
+			return false;
+		}
+
+		return self::isFilled(value: ($pattern['pattern'] ?? null)) === true && self::isFilled(value: ($pattern['entityType'] ?? null)) === true;
+	}//end isComplete()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Every match of one pattern, as value and byte offset, or null when it could not run.
@@ -113,7 +147,7 @@ final class DetectionPatternRunner {
 	 * @return array<int, array{0: string, 1: int}>|null The matches.
 	 */
 	private function matchesOf(array $pattern, string $text): ?array {
-		$regex = DetectionPatternValidator::compiled(pattern: (string)$pattern['pattern']);
+		$regex = $this->validator->compiled(pattern: (string)$pattern['pattern']);
 		if (($pattern['kind'] ?? 'regex') === 'term') {
 			$regex = DetectionPatternValidator::DELIMITER.preg_quote(
 				(string)$pattern['pattern'],
@@ -121,7 +155,7 @@ final class DetectionPatternRunner {
 			).DetectionPatternValidator::DELIMITER.'iu';
 		}
 
-		[$result, , $matches] = DetectionPatternValidator::matchAllBounded(regex: $regex, text: $text);
+		[$result, , $matches] = $this->validator->matchAllBounded(regex: $regex, text: $text);
 		if ($result === false) {
 			return null;
 		}

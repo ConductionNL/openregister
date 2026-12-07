@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenActor;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\AppFramework\Controller;
@@ -162,7 +162,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may be stored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(array $grant): ?JSONResponse {
 		$body = ($this->ceiling ?? new TokenGrantCeiling())->refusal(issuer: $this->userSession->getUser(), grant: $grant);
@@ -292,7 +292,8 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{verbs: [{verb, holder, token}], expired, empty}`; 401, 404 or 422 when refused.
 	 *
-	 * @no-admin-idor-exempt the object is read through the object access gate with the caller's own rights; an unreadable one answers 404.
+	 * @no-admin-idor-exempt the object is read through the object access gate with the caller's own rights;
+	 *   an unreadable one answers 404.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
@@ -415,7 +416,7 @@ class PersonalTokenGrantsController extends Controller {
 		return [
 			'tokenId'  => $tokenId,
 			'label'    => self::labelOf(label: ($record['label'] ?? null)),
-			'actorVia' => PersonalTokenGrantStore::actorId(tokenId: $tokenId),
+			'actorVia' => PersonalTokenActor::idOf(tokenId: $tokenId),
 			'grant'    => $grant,
 			'readable' => ($grant !== null),
 			'issuedBy' => ($record['issuedBy'] ?? null),

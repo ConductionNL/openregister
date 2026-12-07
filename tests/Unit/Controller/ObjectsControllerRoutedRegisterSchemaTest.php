@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
@@ -100,23 +100,23 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request    = $this->createMock(originalClassName: RoutedRequestDouble::class);
+		$this->request    = $this->createMock(RoutedRequestDouble::class);
 		$this->controller = ObjectsControllerFactory::create(
 			'openregister',
 			$this->request,
-			$this->createMock(originalClassName: IAppConfig::class),
-			$this->createMock(originalClassName: IAppManager::class),
-			$this->createMock(originalClassName: ContainerInterface::class),
-			$this->createMock(originalClassName: RegisterMapper::class),
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: AuditTrailMapper::class),
-			$this->createMock(originalClassName: ObjectService::class),
-			$this->createMock(originalClassName: IUserSession::class),
-			$this->createMock(originalClassName: IGroupManager::class),
-			$this->createMock(originalClassName: ExportService::class),
-			$this->createMock(originalClassName: ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(IAppConfig::class),
+			$this->createMock(IAppManager::class),
+			$this->createMock(ContainerInterface::class),
+			$this->createMock(RegisterMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(AuditTrailMapper::class),
+			$this->createMock(ObjectService::class),
+			$this->createMock(IUserSession::class),
+			$this->createMock(IGroupManager::class),
+			$this->createMock(ExportService::class),
+			$this->createMock(ImportService::class),
+			$this->createMock(IEventDispatcher::class),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -169,8 +169,8 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 	public function testTheRouteNamesTheRegisterAndSchemaWhateverTheBodySays(): void {
 		$this->request->urlParams = ['register' => 'buildiq', 'schema' => 'registrationForm'];
 
-		$this->assertSame(expected: 'buildiq', actual: $this->call(method: 'routeParameter', arguments: ['register', 'portaliq']));
-		$this->assertSame(expected: 'registrationForm', actual: $this->call(method: 'routeParameter', arguments: ['schema', 'portalCase']));
+		$this->assertSame('buildiq', $this->call(method: 'routeParameter', arguments: ['register', 'portaliq']));
+		$this->assertSame('registrationForm', $this->call(method: 'routeParameter', arguments: ['schema', 'portalCase']));
 	}//end testTheRouteNamesTheRegisterAndSchemaWhateverTheBodySays()
 
 	/**
@@ -181,7 +181,7 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 	public function testWithoutRouteParametersTheGivenValueStands(): void {
 		$this->request->urlParams = [];
 
-		$this->assertSame(expected: 'portaliq', actual: $this->call(method: 'routeParameter', arguments: ['register', 'portaliq']));
+		$this->assertSame('portaliq', $this->call(method: 'routeParameter', arguments: ['register', 'portaliq']));
 	}//end testWithoutRouteParametersTheGivenValueStands()
 
 	/**
@@ -200,9 +200,9 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 
 		$kept = $this->call(method: 'submittableBody', arguments: [$merged, $schema]);
 
-		$this->assertSame(expected: 'portaliq', actual: ($kept['register'] ?? null));
-		$this->assertSame(expected: 'portalCase', actual: ($kept['schema'] ?? null));
-		$this->assertArrayNotHasKey(key: 'uuid', array: $kept);
+		$this->assertSame('portaliq', ($kept['register'] ?? null));
+		$this->assertSame('portalCase', ($kept['schema'] ?? null));
+		$this->assertArrayNotHasKey('uuid', $kept);
 	}//end testABodyRegisterAndSchemaAreKeptWhenTheSchemaDeclaresThem()
 
 	/**
@@ -217,7 +217,7 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 
 		$kept = $this->call(method: 'submittableBody', arguments: [['title' => 'x', 'register' => 'other', 'schema' => 'other'], $schema]);
 
-		$this->assertSame(expected: ['title' => 'x'], actual: $kept);
+		$this->assertSame(['title' => 'x'], $kept);
 	}//end testAnUndeclaredRegisterAndSchemaAreStillDropped()
 
 	/**
@@ -232,7 +232,7 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 
 		$kept = $this->call(method: 'submittableBody', arguments: [['name' => 'renamed', 'register' => 'buildiq'], $schema]);
 
-		$this->assertArrayNotHasKey(key: 'register', array: $kept, message: 'the merged parameters carried the route register, the body did not');
+		$this->assertArrayNotHasKey('register', $kept, 'the merged parameters carried the route register, the body did not');
 	}//end testARouteValueTheBodyDidNotCarryIsNeverStoredAsData()
 
 	/**
@@ -251,7 +251,7 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 
 		$kept = $this->call(method: 'submittableBody', arguments: [['name' => 'form', 'register' => 'shillinq', 'schema' => 'FeeSchedule'], $schema]);
 
-		$this->assertSame(expected: ['name' => 'form', 'register' => 'dossiq', 'schema' => 'Zaak'], actual: $kept);
+		$this->assertSame(['name' => 'form', 'register' => 'dossiq', 'schema' => 'Zaak'], $kept);
 	}//end testTheMergedPostParametersAreNotTakenForTheBody()
 
 	/**
@@ -266,6 +266,6 @@ class ObjectsControllerRoutedRegisterSchemaTest extends TestCase {
 
 		$kept = $this->call(method: 'submittableBody', arguments: [['register' => 'buildiq'], $schema]);
 
-		$this->assertArrayNotHasKey(key: 'register', array: $kept);
+		$this->assertArrayNotHasKey('register', $kept);
 	}//end testAFormBodyKeepsNoRoutingWord()
 }//end class

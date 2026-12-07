@@ -61,14 +61,14 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicNumericPropertyKeyTest extends TestCase {
 	private const PROPERTIES = ['7' => ['type' => 'string', 'facetable' => true], 'title' => ['type' => 'string']];
 
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
-		$schema->method('getLinkedTypes')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		return $schema;
 	}//end schema()

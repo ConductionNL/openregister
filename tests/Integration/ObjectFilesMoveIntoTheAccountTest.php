@@ -63,7 +63,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * object-files-follow-object-access 4.5.
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class ObjectFilesMoveIntoTheAccountTest extends TestCase {
 
@@ -202,7 +202,7 @@ class ObjectFilesMoveIntoTheAccountTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testTwoHomesMoveIntoTheAccountAndEveryReferenceHolds(): void {
 		// GIVEN a register whose handlers group may read its objects, with two objects that each hold a file.
@@ -357,7 +357,7 @@ class ObjectFilesMoveIntoTheAccountTest extends TestCase {
 			$entity->setObject(['title' => $title . ' ' . $this->suffix]);
 			$entity->setOwner($this->people['alice']->getUID());
 			$entity->setOrganisation($this->organisation);
-			$objects[] = $mapper->insertObjectEntity($entity, $register, $schema, false);
+			$objects[] = $mapper->insertObjectEntity($entity, $register, $schema, false, false);
 		}
 
 		return [$register, $schema, $objects[0], $objects[1]];

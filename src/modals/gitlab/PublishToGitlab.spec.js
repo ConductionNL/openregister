@@ -52,7 +52,7 @@ beforeEach(() => {
 describe('PublishToGitlab', () => {
 	it('names itself after GitLab and keeps Publish off until the repository names a project', async () => {
 		const wrapper = mountDialog()
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe('t:Publish Configuration to GitLab')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe('t:Publish configuration to GitLab')
 		expect(wrapper.vm.canPublish).toBe(false)
 
 		await wrapper.setData({ repository: 'conduction' })

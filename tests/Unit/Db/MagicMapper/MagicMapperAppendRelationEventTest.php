@@ -89,6 +89,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -280,9 +284,9 @@ class MagicMapperAppendRelationEventTest extends TestCase {
 	public function testATargetWithoutATableSendsNothing(): void {
 		$mapper = $this->mapper(rows: 1, read: $this->stored(), tableExists: false);
 
-		$this->assertSame(expected: 0, actual: $mapper->appendRelation(table: $this->table(), uuid: self::UUID, relatedUuid: self::SAVED));
+		$this->assertSame(0, $mapper->appendRelation(table: $this->table(), uuid: self::UUID, relatedUuid: self::SAVED));
 
-		$this->assertSame(expected: [], actual: $this->dispatched);
-		$this->assertSame(expected: [], actual: $this->finds);
+		$this->assertSame([], $this->dispatched);
+		$this->assertSame([], $this->finds);
 	}//end testATargetWithoutATableSendsNothing()
 }//end class

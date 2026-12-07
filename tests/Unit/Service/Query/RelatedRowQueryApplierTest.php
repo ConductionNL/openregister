@@ -206,11 +206,11 @@ class RelatedRowQueryApplierTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaIsTheRefusalTheApiAnswersWith400(): void {
-		$this->expectException(exception: RelatedRowFilterNotSupportedException::class);
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
 
 		$this->applierFinding(found: [])->apply(
 			target: new RelatedRowFilterTarget(
-				qb: $this->createMock(originalClassName: IQueryBuilder::class),
+				qb: $this->createMock(IQueryBuilder::class),
 				register: $this->register(),
 				organisationScopeFor: $this->allOrganisations()
 			),
@@ -224,10 +224,10 @@ class RelatedRowQueryApplierTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedRelatedBlockIsTheRefusalTheApiAnswersWith400(): void {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->expects($this->never())->method('andWhere');
 
-		$this->expectException(exception: RelatedRowFilterNotSupportedException::class);
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
 
 		$this->applierFinding(found: [$this->schema()])->apply(
 			target: new RelatedRowFilterTarget(qb: $qb, register: $this->register(), organisationScopeFor: $this->allOrganisations()),
@@ -292,7 +292,7 @@ class RelatedRowQueryApplierTest extends TestCase {
 	 */
 	public function testAReferencedSchemaWithoutATableMatchesNothing(): void {
 		$conditions = [];
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('createFunction')->willReturnArgument(0);
 		$qb->expects($this->never())->method('setParameter');
 		$qb->method('andWhere')->willReturnCallback(
@@ -310,8 +310,8 @@ class RelatedRowQueryApplierTest extends TestCase {
 				],
 			]);
 
-		$this->assertSame(expected: 1, actual: $applied);
-		$this->assertSame(expected: ['1 = 0'], actual: $conditions);
+		$this->assertSame(1, $applied);
+		$this->assertSame(['1 = 0'], $conditions);
 	}//end testAReferencedSchemaWithoutATableMatchesNothing()
 
 	/**

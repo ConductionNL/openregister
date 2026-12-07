@@ -55,6 +55,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -131,9 +132,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedStatuses
-	 */
+	#[DataProvider('refusedStatuses')]
 	public function testTenantRefusesTheseStatuses(string $status, string $message): void {
 		try {
 			$this->tenant($this->user(), $this->org($status))->beforeController('C', 'm');
@@ -160,9 +159,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider allowedTenants
-	 */
+	#[DataProvider('allowedTenants')]
 	public function testTenantAllowsThese(bool $signedIn, ?string $status, bool $admin, bool $hasOrg): void {
 		$org = null;
 		if ($hasOrg === true) {
@@ -354,9 +351,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider identities
-	 */
+	#[DataProvider('identities')]
 	public function testRateLimitKeysOnTheAttemptedIdentity(string $header, string $identity): void {
 		$security = $this->createMock(SecurityService::class);
 		$security->expects($this->once())->method('checkAuthRateLimit')->with($identity, '10.0.0.1')->willReturn(['allowed' => true]);
@@ -419,9 +414,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider failures
-	 */
+	#[DataProvider('failures')]
 	public function testRateLimitCountsOnlyAuthFailures(string $class, int $code, bool $counts): void {
 		$security = $this->createMock(SecurityService::class);
 		if ($counts === true) {
@@ -530,9 +523,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider ceilings
-	 */
+	#[DataProvider('ceilings')]
 	public function testCallerRefusesOverItsCeiling(?array $ceiling, int $window): void {
 		$policy = $this->createMock(CallerPolicy::class);
 		$policy->method('allowsAddress')->willReturn(true);
@@ -562,9 +553,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider allowedOutcomes
-	 */
+	#[DataProvider('allowedOutcomes')]
 	public function testCallerAllowsAndRecordsTheServedVersion(?array $outcome): void {
 		$policy = $this->createMock(CallerPolicy::class);
 		$policy->method('allowsAddress')->willReturn(true);
@@ -627,9 +616,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider corsCases
-	 */
+	#[DataProvider('corsCases')]
 	public function testCorsReflectsOnlyWhereAllowed(string $origin, bool $public, array $allowlist, bool $reflected): void {
 		$reflector = $this->createMock(IControllerMethodReflector::class);
 		$reflector->method('hasAnnotation')->willReturnMap([['PublicPage', $public]]);

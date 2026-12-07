@@ -36,7 +36,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationServiceRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\Configuration\UploadHandler',
 				'OCA\OpenRegister\Service\Configuration\GitHubHandler',
 				'OCA\OpenRegister\Service\Configuration\ImportHandler',
@@ -59,7 +59,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate',
 				'OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSeedService',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -75,16 +75,16 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationServiceRegistrar::register(context: $context);
 
 		$doubles   = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
-				$doubles[$id] ??= $this->createMock(originalClassName: $id);
+				$doubles[$id] ??= $this->createMock($id);
 				return $doubles[$id];
 			}
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -99,10 +99,10 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationServiceRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [['alias' => SearchBackendSettingsInterface::class, 'target' => SearchBackendHandler::class]],
-			actual: $context->aliases
+			[['alias' => SearchBackendSettingsInterface::class, 'target' => SearchBackendHandler::class]],
+			$context->aliases
 		);
-		$this->assertInstanceOf(expected: SearchBackendSettingsInterface::class, actual: new SearchBackendHandler());
+		$this->assertInstanceOf(SearchBackendSettingsInterface::class, new SearchBackendHandler());
 	}//end testTheSearchBackendSettingsAreAnsweredByTheHandler()
 
 	/**
@@ -120,15 +120,15 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationListenerRegistrar::register(context: $own);
 
 		$this->assertSame(
-			expected: [
+			[
 				['event' => SchemaDeclarationChecksEvent::class, 'listener' => ReferenceCardDeclarationCheckListener::class],
 				[
 					'event' => 'OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent',
 					'listener' => 'OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener',
 				],
 			],
-			actual: $context->listeners
+			$context->listeners
 		);
-		$this->assertSame(expected: $own->listeners, actual: array_slice($context->listeners, 1));
+		$this->assertSame($own->listeners, array_slice($context->listeners, 1));
 	}//end testRegistersOnlyTheConfigurationListeners()
 }//end class

@@ -18,10 +18,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -57,9 +58,8 @@ class ProviderCatalogueTest extends TestCase {
 	 * with a valid PAT. Pin the three issue-workflow grants by (method, pattern)
 	 * against a realistic path, so a rewording of a pattern that stops matching
 	 * a real GitHub URL fails here rather than at runtime with a 403.
-	 *
-	 * @dataProvider githubIssueWorkflowCallProvider
 	 */
+	#[DataProvider('githubIssueWorkflowCallProvider')]
 	public function testGithubAllowsTheIssueWorkflowCalls(string $method, string $path): void {
 		$github = $this->catalogue->get('github');
 		$this->assertIsArray($github);
@@ -176,9 +176,7 @@ class ProviderCatalogueTest extends TestCase {
 		];
 	}//end fleetProviderProvider()
 
-	/**
-	 * @dataProvider fleetProviderProvider
-	 */
+	#[DataProvider('fleetProviderProvider')]
 	public function testFleetProviderIsBrokerable(string $id, string $baseUrl, string $header): void {
 		$entry = $this->catalogue->get($id);
 
@@ -211,9 +209,8 @@ class ProviderCatalogueTest extends TestCase {
 	/**
 	 * Every call integriq makes to Mollie is allowed. Before v1.13.0 the key check, the
 	 * terminal list and the settlement pull were refused with "no allow-rule matches".
-	 *
-	 * @dataProvider mollieCallProvider
 	 */
+	#[DataProvider('mollieCallProvider')]
 	public function testMollieAllowsEveryCallIntegriqMakes(string $method, string $path): void {
 		$entry = $this->catalogue->get('mollie');
 		$this->assertIsArray($entry);

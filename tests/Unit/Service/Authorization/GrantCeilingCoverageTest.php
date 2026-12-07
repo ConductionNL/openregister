@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use ReflectionMethod;
  * new such route without either fails the test, so a new grant path cannot
  * land unguarded.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 class GrantCeilingCoverageTest extends TestCase {
 
@@ -88,6 +88,7 @@ class GrantCeilingCoverageTest extends TestCase {
 		'flowShare#updateShares' => 'shares a flow definition, owner only, no register or schema right',
 		'shareLinks#create' => 'a Nextcloud file share of an object\'s file; Nextcloud\'s share manager refuses a reshare beyond the sharer\'s file rights',
 		'objectSharing#setScope' => 'changes who reads one object; only its owner or an administrator may',
+		'objectSharing#setDeny' => 'replaces one object\'s deny list, which only takes rights away; only its owner or an administrator may (ObjectDenyWriter::requireOwnerOrAdmin)',
 		'personalTokenGrants#preview' => 'answers what a grant would allow, stores nothing',
 		'personalTokenGrants#resolve' => 'reads the grant a pasted token carries, stores nothing',
 		'machineCredentials#create' => 'administrator-only (route admin check and isAdministrator()), where the ceiling never binds',
@@ -114,9 +115,9 @@ class GrantCeilingCoverageTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: $unlisted,
-			message: 'list each route here: a grant write that calls GrantCeiling, or not a rights grant with the reason'
+			[],
+			$unlisted,
+			'list each route here: a grant write that calls GrantCeiling, or not a rights grant with the reason'
 		);
 	}//end testEveryGrantShapedWriteRouteIsListed()
 
@@ -129,14 +130,14 @@ class GrantCeilingCoverageTest extends TestCase {
 		$routes  = $this->writeRouteNames();
 		$missing = [];
 		foreach (self::GRANT_WRITES as $name => [$controller, $action]) {
-			$this->assertContains(needle: $name, haystack: $routes, message: $name.' is no longer a write route; update GRANT_WRITES');
+			$this->assertContains($name, $routes, $name.' is no longer a write route; update GRANT_WRITES');
 			$class = 'OCA\\OpenRegister\\Controller\\'.$controller;
 			if ($this->reachesTheCeiling(class: $class, method: $action, seen: []) === false) {
 				$missing[] = $controller.'::'.$action;
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $missing, message: 'these grant writes do not call GrantCeiling');
+		$this->assertSame([], $missing, 'these grant writes do not call GrantCeiling');
 	}//end testEveryGrantWriteCallsTheCeiling()
 
 	/**

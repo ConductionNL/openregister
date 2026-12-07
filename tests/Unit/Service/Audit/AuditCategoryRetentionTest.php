@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 
 declare(strict_types=1);
@@ -131,6 +131,25 @@ final class AuditCategoryRetentionTest extends TestCase {
 		$this->assertSame('P6M', $retention->period());
 		$this->assertSame(6, AdministrativeRetention::interval(period: 'P6M')->m);
 		$this->assertSame(36, AdministrativeRetention::interval(period: 'PT36H')->h);
+	}
+
+	/**
+	 * A duration of the right shape whose number no interval can hold is refused the same way, the cause kept.
+	 *
+	 * @return void
+	 */
+	public function testADurationTooLargeForAnIntervalIsRefused(): void {
+		$retention = new AdministrativeRetention(appConfig: $this->appConfig());
+
+		try {
+			$retention->store(period: 'P99999999999999999999Y');
+			$this->fail('Stored an out-of-range duration');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('ISO 8601 duration such as P10Y, got "P99999999999999999999Y"', $e->getMessage());
+			$this->assertInstanceOf(\Throwable::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], $this->stored);
 	}
 
 	/**

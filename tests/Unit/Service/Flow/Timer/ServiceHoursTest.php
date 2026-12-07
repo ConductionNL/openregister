@@ -31,7 +31,7 @@ declare(strict_types=1);
  * @spec openspec/specs/flow-business-timers/spec.md
  */
 
-namespace Unit\Service\Flow\Timer;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration;

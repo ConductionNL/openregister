@@ -37,6 +37,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -101,7 +102,7 @@ class FederationControllerWriteScopeTest extends TestCase {
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (): ObjectEntity {
 				$this->saved = true;
-				return $this->createMock(ObjectEntity::class);
+				return new ObjectEntity();
 			}
 		);
 
@@ -215,9 +216,8 @@ class FederationControllerWriteScopeTest extends TestCase {
 	 * @param bool                 $created Whether it is created.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider queryCreates
 	 */
+	#[DataProvider('queryCreates')]
 	public function testAQueryShareCreatesOnlyInsideItsQuery(array $query, array $payload, bool $created): void {
 		$controller = $this->controller(params: $payload);
 		$this->share->setScope('query');

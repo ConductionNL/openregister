@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() and FlowItems::item() are the
  *   stateless renderer and item builder every node uses.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
 	IFlowNodeConfigForm
@@ -95,7 +95,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function getId(): string {
 		return self::TYPE;
@@ -106,7 +106,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Lifecycle transition');
@@ -117,7 +117,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Move the object to its next status through a declared lifecycle transition.');
@@ -128,7 +128,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/confirm.svg');
@@ -139,7 +139,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function configKeys(): array {
 		return ['action', 'data', 'object'];
@@ -189,7 +189,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @throws UnexpectedValueException When `action` is missing or `data` is not an object.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function validateConfig(array $config): void {
 		if (is_string($config['action'] ?? null) === false || trim((string)$config['action']) === '') {
@@ -210,7 +210,7 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	 *
 	 * @throws RuntimeException When an item names no object or the engine refuses the move.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;

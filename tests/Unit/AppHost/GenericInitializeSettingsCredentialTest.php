@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\AppHost;
+namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Repair\CredentialOnboarding;
 use OCA\OpenRegister\AppHost\Repair\GenericInitializeSettings;

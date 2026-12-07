@@ -36,12 +36,12 @@ class OpenApiControllerTest extends TestCase {
 	 * @return OpenApiController The controller.
 	 */
 	private function controller(string $appPath): OpenApiController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$appManager->method('getAppVersion')->willReturn('9.8.7');
 
 		return new OpenApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			appManager: $appManager
 		);
 	}//end controller()
@@ -55,10 +55,10 @@ class OpenApiControllerTest extends TestCase {
 		$response = $this->controller(appPath: dirname(__DIR__, 3))->show();
 		$document = json_decode((string) json_encode($response->getData()), true);
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: '*', actual: $this->headersOf(response: $response)['Access-Control-Allow-Origin']);
-		$this->assertSame(expected: '9.8.7', actual: $document['info']['version']);
-		$this->assertArrayHasKey(key: '/openapi.json', array: $document['paths']);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('*', $this->headersOf(response: $response)['Access-Control-Allow-Origin']);
+		$this->assertSame('9.8.7', $document['info']['version']);
+		$this->assertArrayHasKey('/openapi.json', $document['paths']);
 	}//end testServesTheShippedDocument()
 
 	/**
@@ -68,7 +68,7 @@ class OpenApiControllerTest extends TestCase {
 	 */
 	public function testErrorResponsesAreProblemDetails(): void {
 		$document = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/openapi.json'), true);
-		$this->assertArrayHasKey(key: 'Problem', array: $document['components']['schemas']);
+		$this->assertArrayHasKey('Problem', $document['components']['schemas']);
 
 		$errors = 0;
 		foreach ($document['paths'] as $path => $item) {
@@ -79,17 +79,17 @@ class OpenApiControllerTest extends TestCase {
 					}
 
 					$errors++;
-					$this->assertSame(expected: ['application/problem+json'], actual: array_keys($response['content'] ?? []), message: "$verb $path $code");
+					$this->assertSame(['application/problem+json'], array_keys($response['content'] ?? []), "$verb $path $code");
 					$this->assertStringContainsString(
-						needle: '#/components/schemas/Problem"',
-						haystack: (string) json_encode($response['content']['application/problem+json']['schema'], JSON_UNESCAPED_SLASHES),
-						message: "$verb $path $code"
+						'#/components/schemas/Problem"',
+						(string) json_encode($response['content']['application/problem+json']['schema'], JSON_UNESCAPED_SLASHES),
+						"$verb $path $code"
 					);
 				}
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $errors);
+		$this->assertGreaterThan(0, $errors);
 	}//end testErrorResponsesAreProblemDetails()
 
 	/**
@@ -99,10 +99,10 @@ class OpenApiControllerTest extends TestCase {
 	 */
 	public function testUnversionedPathsAreDeprecatedTwins(): void {
 		$document = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/openapi.json'), true);
-		$this->assertSame(expected: 'https://{host}/index.php/apps/openregister/api/v1', actual: $document['servers'][0]['url']);
-		$this->assertArrayHasKey(key: '/objects/{register}/{schema}/{id}/files-multipart', array: $document['paths']);
-		$this->assertArrayNotHasKey(key: '/objects/{register}/{schema}/{id}/filesMultipart', array: $document['paths']);
-		$this->assertArrayNotHasKey(key: '/api/objects/{register}/{schema}/{id}/filesMultipart', array: $document['paths']);
+		$this->assertSame('https://{host}/index.php/apps/openregister/api/v1', $document['servers'][0]['url']);
+		$this->assertArrayHasKey('/objects/{register}/{schema}/{id}/files-multipart', $document['paths']);
+		$this->assertArrayNotHasKey('/objects/{register}/{schema}/{id}/filesMultipart', $document['paths']);
+		$this->assertArrayNotHasKey('/api/objects/{register}/{schema}/{id}/filesMultipart', $document['paths']);
 
 		$twins = [];
 		foreach (array_keys($document['paths']) as $path) {
@@ -112,20 +112,20 @@ class OpenApiControllerTest extends TestCase {
 		}
 
 		$this->assertCount(
-			expectedCount: 2 * count($twins),
-			haystack: $document['paths'],
-			message: 'one deprecated twin per path'
+			2 * count($twins),
+			$document['paths'],
+			'one deprecated twin per path'
 		);
 		foreach ($twins as $twin => $current) {
-			$this->assertArrayHasKey(key: $twin, array: $document['paths']);
-			$this->assertSame(expected: 'https://{host}/index.php/apps/openregister', actual: $document['paths'][$twin]['servers'][0]['url']);
+			$this->assertArrayHasKey($twin, $document['paths']);
+			$this->assertSame('https://{host}/index.php/apps/openregister', $document['paths'][$twin]['servers'][0]['url']);
 			foreach ($document['paths'][$current] as $verb => $operation) {
 				if (is_array($operation) === false || isset($operation['responses']) === false) {
 					continue;
 				}
 
-				$this->assertTrue(condition: $document['paths'][$twin][$verb]['deprecated'], message: "$verb $twin");
-				$this->assertSame(expected: $operation['responses'], actual: $document['paths'][$twin][$verb]['responses'], message: "$verb $twin");
+				$this->assertTrue($document['paths'][$twin][$verb]['deprecated'], "$verb $twin");
+				$this->assertSame($operation['responses'], $document['paths'][$twin][$verb]['responses'], "$verb $twin");
 			}
 		}
 	}//end testUnversionedPathsAreDeprecatedTwins()
@@ -144,7 +144,7 @@ class OpenApiControllerTest extends TestCase {
 		unlink($dir.'/openapi.json');
 		rmdir($dir);
 
-		$this->assertStringContainsString(needle: '"security":[{}]', haystack: (string) json_encode($response->getData()));
+		$this->assertStringContainsString('"security":[{}]', (string) json_encode($response->getData()));
 	}//end testEmptyObjectsStayObjects()
 
 	/**
@@ -155,8 +155,8 @@ class OpenApiControllerTest extends TestCase {
 	public function testMissingDocumentIsNotFound(): void {
 		$response = $this->controller(appPath: sys_get_temp_dir().'/no-such-app-'.uniqid())->show();
 
-		$this->assertSame(expected: 404, actual: $response->getStatus());
-		$this->assertSame(expected: '*', actual: $this->headersOf(response: $response)['Access-Control-Allow-Origin']);
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame('*', $this->headersOf(response: $response)['Access-Control-Allow-Origin']);
 	}//end testMissingDocumentIsNotFound()
 
 	/**

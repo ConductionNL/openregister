@@ -140,6 +140,44 @@ class ObjectTransferControllerTest extends TestCase {
 	}
 
 	/**
+	 * A refused preview answers the refusal's own status and message; a target that is not text is sent as empty.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewRefusalAnswersItsOwnStatusAndANonTextTargetIsEmpty(): void {
+		$root = new ObjectEntity();
+		$transfer = $this->createMock(ObjectGraphTransfer::class);
+		$transfer->expects($this->once())->method('preview')->with($root, '', [], 1)
+			->willThrowException(new ObjectGraphTransferRefusal('Choose an organisation to move to', 400));
+
+		$response = $this->controller(
+			body: ['targetOrganisation' => ['org-b']],
+			objects: $this->objects(root: $root),
+			transfer: $transfer
+		)->preview('zaken', 'zaak', 'case-1');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['message' => 'Choose an organisation to move to'], $response->getData());
+	}
+
+	/**
+	 * A read that throws (not readable as the caller) is a 404 before any transfer.
+	 *
+	 * @return void
+	 */
+	public function testARootTheReadRefusesIs404(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willThrowException(new RuntimeException('not yours'));
+		$untouched = $this->createMock(ObjectGraphTransfer::class);
+		$untouched->expects($this->never())->method('transfer');
+
+		$response = $this->controller(body: [], objects: $objects, transfer: $untouched)->run('zaken', 'zaak', 'case-1');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Object not found'], $response->getData());
+	}
+
+	/**
 	 * Both routes are administrator-only: neither carries NoAdminRequired.
 	 *
 	 * @return void

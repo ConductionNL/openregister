@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Middleware\PrincipalBarMiddleware
  * @covers \OCA\OpenRegister\Middleware\PrincipalBarredException
+ * @uses \OCA\OpenRegister\Middleware\InboundCall
  */
 class PrincipalBarMiddlewareTest extends TestCase {
 
@@ -52,26 +53,26 @@ class PrincipalBarMiddlewareTest extends TestCase {
 	 * @return PrincipalBarMiddleware The middleware.
 	 */
 	private function middleware(string $method, ?string $uid, array $bars): PrincipalBarMiddleware {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($method);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$store = $this->createMock(originalClassName: PrincipalBars::class);
+		$store = $this->createMock(PrincipalBars::class);
 		$store->method('barOf')->willReturnCallback(static fn (string $userId): ?array => ($bars[$userId] ?? null));
 
 		$call = new InboundCall(
 			request: $request,
 			userSession: $session,
-			reflector: $this->createMock(originalClassName: IControllerMethodReflector::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			reflector: $this->createMock(IControllerMethodReflector::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return new PrincipalBarMiddleware(call: $call, bars: $store);
@@ -88,11 +89,11 @@ class PrincipalBarMiddlewareTest extends TestCase {
 			$middleware = $this->middleware(method: $method, uid: 'piet', bars: $bars);
 			try {
 				$middleware->beforeController(controller: 'C', methodName: 'm');
-				$this->fail(message: $method.' was let through');
+				$this->fail($method.' was let through');
 			} catch (PrincipalBarredException $refused) {
 				$response = $middleware->afterException(controller: 'C', methodName: 'm', exception: $refused);
-				$this->assertSame(expected: 403, actual: $response->getStatus());
-				$this->assertSame(expected: 'Onredelijke verzoeken', actual: $response->getData()['barReason']);
+				$this->assertSame(403, $response->getStatus());
+				$this->assertSame('Onredelijke verzoeken', $response->getData()['barReason']);
 			}
 		}
 	}//end testABarredAccountWritesNothing()
@@ -110,7 +111,7 @@ class PrincipalBarMiddlewareTest extends TestCase {
 		}
 
 		$this->middleware(method: 'POST', uid: 'piet', bars: [])->beforeController(controller: 'C', methodName: 'm');
-		$this->addToAssertionCount(count: 6);
+		$this->addToAssertionCount(6);
 	}//end testReadsAndOtherAccountsPass()
 
 	/**
@@ -119,7 +120,7 @@ class PrincipalBarMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherExceptionsAreNotOurs(): void {
-		$this->expectException(exception: RuntimeException::class);
+		$this->expectException(RuntimeException::class);
 		$this->middleware(method: 'POST', uid: 'piet', bars: [])->afterException(controller: 'C', methodName: 'm', exception: new RuntimeException('x'));
 	}//end testOtherExceptionsAreNotOurs()
 }//end class

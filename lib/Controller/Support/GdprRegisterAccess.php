@@ -76,7 +76,7 @@ final class GdprRegisterAccess {
 	 * @return bool True for a member of the admin group.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function isAdmin(): bool {
 		$user = $this->user();

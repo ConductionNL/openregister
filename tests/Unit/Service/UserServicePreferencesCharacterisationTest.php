@@ -46,6 +46,9 @@ use ReflectionMethod;
  * getNotificationPreferences, setNotificationPreferences and requestedExpiry.
  *
  * @covers \OCA\OpenRegister\Service\UserService
+ * @uses \OCA\OpenRegister\Service\User\UserAccountStores
+ * @uses \OCA\OpenRegister\Service\User\UserPlatform
+ * @uses \OCA\OpenRegister\Service\User\UserStorage
  */
 class UserServicePreferencesCharacterisationTest extends TestCase {
 

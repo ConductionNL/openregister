@@ -66,6 +66,11 @@ jest.mock('@nextcloud/vue', () => ({
 		template: '<select />',
 	},
 }))
+// The dialog mounts CnDialog, the fleet dialog shell; serve it the NcDialog stand-in above under its own name.
+jest.mock('@conduction/nextcloud-vue', () => ({
+	...jest.requireActual('@conduction/nextcloud-vue'),
+	CnDialog: { ...jest.requireMock('@nextcloud/vue').NcDialog, name: 'CnDialog' },
+}))
 
 const API = '/index.php/apps/openregister/api/v1/scheduled-reports'
 
@@ -285,9 +290,9 @@ describe('ConnectionReportDialog', () => {
 
 	it('closes from its own close button and from Cancel', async () => {
 		const wrapper = await mountWith([])
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', true)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', true)
 		expect(useNavigationStore(pinia).dialog).toBe('connectionReport')
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		expect(useNavigationStore(pinia).dialog).toBe(false)
 
 		useNavigationStore(pinia).setDialog('connectionReport')

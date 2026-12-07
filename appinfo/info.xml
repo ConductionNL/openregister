@@ -40,7 +40,7 @@ Open Register drijft apps zoals OpenCatalogi, Procest, Pipelinq en Software Cata
 
 Vrij en open source onder de EUPL-licentie.
     ]]></description>
-    <version>2.2.0-dev.71</version>
+    <version>2.2.0-dev.72</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>OpenRegister</namespace>
@@ -66,7 +66,7 @@ Vrij en open source onder de EUPL-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/openregister/main/img/screenshot-registers.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/ConductionNL/openregister/main/img/screenshot-objects.png</screenshot>
 
-    <!-- @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-007 -->
+    <!-- @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-007 -->
     <dependencies>
         <php min-version="8.3" min-int-size="64"/>
         <database min-version="10">pgsql</database>
@@ -445,15 +445,6 @@ Vrij en open source onder de EUPL-licentie.
 			     openregister:approval:rollback-to-steps command. -->
 			<step>OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks</step>
 			<step>OCA\OpenRegister\Repair\SeedCaseFixtures</step>
-			<!-- Business timers (flow-business-timers, ADR-001): the flow-timers
-			     register with its working-calendar and escalation-ladder schemas
-			     and seeded defaults (nl-national, nl-termijn-default), idempotent
-			     with force: false so administrator edits survive. Then the
-			     invariant check, which COUNTS orphaned or inconsistent timers and
-			     reports them rather than cancelling them. Post-migration because
-			     both need the openregister_flow_timers tables. -->
-			<step>OCA\OpenRegister\Repair\SeedFlowTimerRegister</step>
-			<step>OCA\OpenRegister\Repair\CheckFlowTimerInvariants</step>
 			<!-- The archive and freeze columns (object-archive-state). The
 			     default object list now carries `_archived IS NULL`, and a
 			     magic table that predates the column answers that with an SQL

@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
  * @uses \OCA\OpenRegister\Service\SearchMeasurement
+ * @uses   \OCA\OpenRegister\Db\SearchTrail
  */
 final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	/**
@@ -103,7 +104,7 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 		$trails = $this->createMock(SearchTrailService::class);
 		$trails->method('createSearchTrail')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('disk full')),
-			$this->createStub(\OCA\OpenRegister\Db\SearchTrail::class)
+			new \OCA\OpenRegister\Db\SearchTrail()
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

@@ -204,11 +204,15 @@ test.describe('computed-values-authored', () => {
 			waitUntil: 'domcontentloaded',
 		})
 
+		// "Add property" is an item of the schema's Actions menu.
+		await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
 		await page.locator('[data-testid="add-schema-property"]').first().click()
 
 		const toggle = page.locator('[data-testid="property-calculation-toggle"]')
 		await expect(toggle).toBeVisible({ timeout: 30_000 })
-		await toggle.click()
+		// The test id sits on the switch's own input, which the styled switch
+		// covers; check it directly rather than clicking through the cover.
+		await toggle.check({ force: true })
 
 		// The picker is generated from the catalogue, so an empty one is the
 		// defect the study named: an engine nothing exposes.
@@ -216,10 +220,14 @@ test.describe('computed-values-authored', () => {
 		await expect(picker).toBeVisible()
 
 		await page
-			.locator('[data-testid="property-calculation-expression"] textarea')
+			.locator('[data-testid="property-calculation-expression"]')
+			.locator('xpath=descendant-or-self::textarea')
+			.first()
 			.fill(JSON.stringify(CALCULATION.expression))
 		await page
-			.locator('[data-testid="property-calculation-sample"] textarea')
+			.locator('[data-testid="property-calculation-sample"]')
+			.locator('xpath=descendant-or-self::textarea')
+			.first()
 			.fill(JSON.stringify({ ontvangstdatum: '2026-01-01' }))
 
 		await page.locator('[data-testid="property-calculation-try"]').click()

@@ -193,6 +193,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  */
 final class SaveObjectUpdatePathTest extends TestCase {
 
@@ -430,8 +436,7 @@ final class SaveObjectUpdatePathTest extends TestCase {
 			$this->trace[] = ['audit', $old?->getUuid(), $new?->getUuid(), $action];
 			$uuid = (string)($new?->getUuid() ?? $old?->getUuid());
 			$this->auditedMarks[$uuid] = WriteCause::clientAttemptedFor(objectUuid: $uuid);
-			$log = $this->createMock(AuditTrail::class);
-			$log->method('jsonSerialize')->willReturn(['log' => 1]);
+			$log = new AuditTrail();
 			return $log;
 		}));
 		$retention = $this->createMock(RetentionServiceInterface::class);
@@ -492,8 +497,8 @@ final class SaveObjectUpdatePathTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

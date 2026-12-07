@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File\Pdf\Fallback;
+namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf\Fallback;
 
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;

@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,6 +47,24 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\CredentialController
  * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderResolver
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialTokens
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialUpdateTarget
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialVault
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequest
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequests
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class CredentialControllerDeclaredProviderTest extends TestCase {
 
@@ -155,9 +174,7 @@ class CredentialControllerDeclaredProviderTest extends TestCase {
 		$this->assertSame(201, $this->controller()->create()->getStatus());
 	}
 
-	/**
-	 * @dataProvider unadmitted
-	 */
+	#[DataProvider('unadmitted')]
 	public function testADeclaredProviderThatIsNotAdmittedMintsNothing(string $status): void {
 		$this->resolvesAs($status);
 		$this->params = ['name' => 'forge', 'provider' => 'alpha:codeberg', 'allowedApps' => ['alpha']];

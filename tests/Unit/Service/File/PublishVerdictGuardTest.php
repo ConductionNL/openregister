@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -51,6 +51,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Exception\RedactionNotPublishableException
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class PublishVerdictGuardTest extends TestCase {
 	use PassThroughDigestsTrait;

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Organisation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 
 /**
  * Reads and refuses `x-openregister-organisation`.
@@ -37,7 +38,7 @@ use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
  * object would fall back to the stamping the annotation exists to replace
  * while its author reads a 200 and believes the two are tied together.
  *
- * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  *
  * @SuppressWarnings(PHPMD.StaticAccess) RelationAnnotationValidator is a stateless shape check.
  */
@@ -64,7 +65,7 @@ final class OrganisationAnnotation {
 	 *
 	 * @return string|null The property name, or null when the schema declares none.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function propertyOf(?Schema $schema): ?string {
 		if ($schema === null) {
@@ -96,7 +97,7 @@ final class OrganisationAnnotation {
 	 *
 	 * @return array<int, string> The refusals.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function refusals(mixed $declaration, array $properties): array {
 		if (is_object($declaration) === true) {
@@ -131,7 +132,7 @@ final class OrganisationAnnotation {
 	 * @return bool True when it can.
 	 */
 	private static function carriesAnOrganisation(mixed $property): bool {
-		if (RelationAnnotationValidator::isReferenceProperty(property: $property) === true) {
+		if (RelationPropertyShape::isReferenceProperty(property: $property) === true) {
 			return true;
 		}
 

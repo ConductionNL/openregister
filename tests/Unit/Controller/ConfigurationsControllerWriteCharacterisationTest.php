@@ -86,7 +86,7 @@ class ConfigurationsControllerWriteCharacterisationTest extends TestCase {
 	 */
 	private function createdWith(array $params): array {
 		$controller = $this->controller(true);
-		$this->request->method('getParams')->willReturn($params);
+		$this->request->method('getParams')->willReturn($params + ['title' => 'T']);
 		$seen = null;
 		$this->mapper->expects($this->once())->method('createFromArray')
 			->willReturnCallback(function (array $data) use (&$seen): Configuration {
@@ -176,13 +176,36 @@ class ConfigurationsControllerWriteCharacterisationTest extends TestCase {
 
 	public function testCreateAnswersAMapperFailureWith400(): void {
 		$controller = $this->controller(true);
-		$this->request->method('getParams')->willReturn(['uuid' => 'u']);
+		$this->request->method('getParams')->willReturn(['uuid' => 'u', 'title' => 'T']);
 		$this->mapper->method('createFromArray')->willThrowException(new \Exception('boom'));
 
 		$response = $controller->create();
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['error' => 'Failed to create configuration: boom'], $response->getData());
+	}
+
+	public function testCreateWithoutTitleIsRefusedBeforeTheMapper(): void {
+		$controller = $this->controller(true);
+		$this->request->method('getParams')->willReturn(['uuid' => 'u', 'title' => ' ']);
+		$this->mapper->expects($this->never())->method('createFromArray');
+
+		$response = $controller->create();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'title is required', 'field' => 'title'], $response->getData());
+	}
+
+	public function testUpdateOfAMissingIdAnswers404(): void {
+		$controller = $this->controller(true);
+		$this->request->method('getParams')->willReturn(['title' => 'T']);
+		$this->mapper->method('updateFromArray')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Did expect one result but found none'));
+
+		$response = $controller->update(7);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Configuration not found'], $response->getData());
 	}
 
 	public function testUpdateRefusesANonAdminWithoutTouchingTheMapper(): void {

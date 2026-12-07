@@ -9,7 +9,7 @@
 				<template #icon>
 					<AccountPlus :size="20" />
 				</template>
-				{{ t('openregister', 'Add User') }}
+				{{ t('openregister', 'Add user') }}
 			</NcButton>
 		</div>
 

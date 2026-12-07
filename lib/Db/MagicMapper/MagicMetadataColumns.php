@@ -202,6 +202,14 @@ final class MagicMetadataColumns {
 			'type' => 'json',
 			'nullable' => true,
 		],
+		// The `@notSupplied` record of a body: which properties were left out
+		// on purpose, and why. A body key, not a property, so without its own
+		// column a read dropped it (see MagicNotSuppliedColumn).
+		'_not_supplied' => [
+			'name' => '_not_supplied',
+			'type' => 'json',
+			'nullable' => true,
+		],
 		'_deleted' => [
 			'name' => '_deleted',
 			'type' => 'json',

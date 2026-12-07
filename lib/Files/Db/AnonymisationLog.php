@@ -281,7 +281,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>|null The verdict, or null when the run verified no copy.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getVerificationArray(): ?array {
 		if ($this->verification === null) {

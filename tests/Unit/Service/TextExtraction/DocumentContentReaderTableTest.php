@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\TextExtraction;
+namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use DOMDocument;
 use DOMElement;

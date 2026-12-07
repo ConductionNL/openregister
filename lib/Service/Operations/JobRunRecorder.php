@@ -147,7 +147,7 @@ class JobRunRecorder implements JobRunRecorderInterface, JobRunProgressInterface
 	 *
 	 * @return bool True when the row was written; false when no run of the class is open or the row could not be written.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function progress(string $jobClass, array $details): bool {
 		$row = ($this->openRuns[$jobClass] ?? null)?->row;

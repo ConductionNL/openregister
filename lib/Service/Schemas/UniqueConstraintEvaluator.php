@@ -89,7 +89,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
-	public function constraints(?array $configuration, bool $includeLegacy = false): array {
+	public function constraints(?array $configuration, bool $includeLegacy): array {
 		if ($configuration === null) {
 			return [];
 		}

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Event\AgentRunDispatch;
 use OCA\OpenRegister\Event\AgentRunInstruction;

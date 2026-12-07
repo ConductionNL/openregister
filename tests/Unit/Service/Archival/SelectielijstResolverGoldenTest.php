@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use Exception;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
@@ -71,7 +71,7 @@ class SelectielijstResolverGoldenTest extends TestCase {
 			}
 		);
 		if ($handler === null) {
-			$handler = $this->createMock(originalClassName: ObjectRetentionHandler::class);
+			$handler = $this->createMock(ObjectRetentionHandler::class);
 			$handler->method('getArchivalSettingsOnly')->willReturn($settings);
 		}
 
@@ -367,7 +367,7 @@ class SelectielijstResolverGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettingsFailureWhilePickingRowResolvesToNull(): void {
-		$handler = $this->createMock(originalClassName: ObjectRetentionHandler::class);
+		$handler = $this->createMock(ObjectRetentionHandler::class);
 		$calls = 0;
 		$handler->method('getArchivalSettingsOnly')->willReturnCallback(
 			static function () use (&$calls): array {
@@ -381,8 +381,8 @@ class SelectielijstResolverGoldenTest extends TestCase {
 		);
 		$resolver = $this->resolver(rows: [["categorie" => "1.1", "selectielijstVersie" => "v1", "x" => 1]], settings: [], handler: $handler);
 
-		$this->assertNull(actual: $resolver->entryFor(category: '1.1'));
-		$this->assertSame(expected: 2, actual: $calls);
+		$this->assertNull($resolver->entryFor(category: '1.1'));
+		$this->assertSame(2, $calls);
 	}
 
 	private function caseUnconfigured(): mixed {

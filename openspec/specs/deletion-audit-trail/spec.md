@@ -791,6 +791,68 @@ resolved once for the whole operation rather than once per object, per ADR-009.
 - **THEN** the objects are read via `findAllInRegisterSchemaTable()` before any row is removed
 - **AND** the resulting audit entries contain the objects' pre-deletion state, not empty snapshots
 
+### Requirement: Trash scans pass by tables without rows
+
+The cross-table deleted count and the cross-table deleted listing SHALL NOT
+query a magic table that holds no row at all, as decided by one exact count
+probe over the tables the scan would read. When the probe fails, every table
+SHALL be read as before. The count and the listing SHALL answer exactly what
+they answered without the probe.
+
+#### Scenario: A table without rows
+
+- **GIVEN** a register with a lesson table that holds no row and a room table with three deleted rows
+- **WHEN** the deleted count is asked
+- **THEN** it answers 3 and only the room table is queried for deleted rows
+
+#### Scenario: The probe fails
+
+- **GIVEN** the row probe cannot run
+- **WHEN** the deleted listing is asked
+- **THEN** every table is read as before
+
+### Requirement: The trash list reads its page and its total in one walk
+
+`GET /api/deleted` SHALL take its page and its total from one walk over the
+magic tables: the total SHALL be the number of soft-deleted objects that walk
+found within the caller's read scope and the filter, before the page is taken,
+so it never counts a row the listing would not return. The listing SHALL NOT
+run a second, separate count walk.
+
+#### Scenario: A page of a larger bin
+
+- **GIVEN** a bin of three deleted objects the caller may read
+- **WHEN** the caller asks for one object at offset one
+- **THEN** the answer holds the second-newest object and a total of 3, and every magic table was read once
+- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
+
+### Requirement: Trash statistics count a window only when the wider one holds rows
+
+`GET /api/deleted/statistics` SHALL count the last seven days only when the
+total is above 0, and today only when the last seven days are above 0;
+otherwise that number SHALL be 0 without a cross-table walk.
+
+#### Scenario: An empty trash
+
+- **GIVEN** the caller's trash holds no row
+- **WHEN** the statistics are asked
+- **THEN** all three numbers are 0 and the tables are walked once
+
+### Requirement: Trash statistics count every window in one walk
+
+`GET /api/deleted/statistics` SHALL take the total, the last seven days and
+today from one walk over the magic tables, reading each table's deleted
+markers once within the caller's read scope: the total SHALL count every
+marker, and each window the markers its deletion window admits, so every
+number equals what a separate count with that window would answer.
+
+#### Scenario: A trash with rows of this week and of today
+
+- **GIVEN** a trash with an object deleted today, one deleted three days ago and one deleted a month ago
+- **WHEN** the statistics are asked
+- **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
+- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
+
 ## Current Implementation Status
 - **Fully implemented:**
   - `DeleteObject` (`lib/Service/Object/DeleteObject.php`) implements soft delete with:

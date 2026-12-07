@@ -243,7 +243,7 @@ describe('search sidebar views tab', () => {
 				{ id: 3, name: 'Dogs' },
 			],
 		})
-		expect(titles(wrapper)).toEqual(['Untitled View', 'Cats', 'Dogs'])
+		expect(titles(wrapper)).toEqual(['Untitled view', 'Cats', 'Dogs'])
 
 		await wrapper.setData({ viewSearchQuery: 'FELINE' })
 
@@ -386,7 +386,7 @@ describe('search sidebar active facet filters', () => {
 			},
 		})
 
-		expect(wrapper.find('.active-facets-title').text()).toBe('Active Filters')
+		expect(wrapper.find('.active-facets-title').text()).toBe('Active filters')
 		expect(labels(wrapper)).toEqual(['Register', 'Colour of thing'])
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
 		const colour = selects[selects.length - 1]

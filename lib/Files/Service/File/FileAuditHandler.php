@@ -172,8 +172,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 		$auditTrail->setUuid((string)Uuid::v4());
 		$auditTrail->setObject($object->getId());
 		$auditTrail->setObjectUuid($object->getUuid());
-		$auditTrail->setRegister($object->getRegister());
-		$auditTrail->setSchema($object->getSchema());
+		$auditTrail->stampObjectScope(register: $object->getRegister(), schema: $object->getSchema());
 		$auditTrail->setAction($action);
 
 		return $auditTrail;

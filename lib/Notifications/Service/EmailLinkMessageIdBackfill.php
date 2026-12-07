@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\MailTableQueries;
 use OCP\IDBConnection;
@@ -67,6 +68,8 @@ class EmailLinkMessageIdBackfill {
 	 * @return array{read: int, recorded: int} How many links were read and how many got an id.
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	public function run(): array {
 		$tally = ['read' => 0, 'recorded' => 0];
@@ -107,7 +110,7 @@ class EmailLinkMessageIdBackfill {
 				$messageId = null;
 			}
 
-			$found[(int) $row['id']] = EmailLink::storableMessageId(messageId: $messageId);
+			$found[(int) $row['id']] = RfcMessageIdColumn::storable(messageId: $messageId);
 		}
 
 		$recorded = 0;

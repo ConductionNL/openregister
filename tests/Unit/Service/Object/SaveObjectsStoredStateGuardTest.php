@@ -100,6 +100,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class SaveObjectsStoredStateGuardTest extends TestCase {
 
@@ -208,8 +209,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setLocked(self::BOB_LOCK);
 
 		$this->assertSame(
-			expected: 'Cannot update object: Object is locked by bob. Please unlock the object before attempting to update it.',
-			actual: $this->screen()
+			'Cannot update object: Object is locked by bob. Please unlock the object before attempting to update it.',
+			$this->screen()
 		);
 	}
 
@@ -217,8 +218,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setLocked(self::BOB_LOCK);
 
 		$this->assertStringContainsString(
-			needle: 'locked by bob',
-			haystack: (string)$this->screen(flags: ['rbac' => false, 'multitenancy' => false])
+			'locked by bob',
+			(string)$this->screen(flags: ['rbac' => false, 'multitenancy' => false])
 		);
 	}
 
@@ -257,7 +258,7 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 	public function testARunLockRefusesAPerson(): void {
 		$this->stored->setLocked(self::RUN_LOCK);
 
-		$this->assertStringContainsString(needle: 'Object is locked by', haystack: (string)$this->screen());
+		$this->assertStringContainsString('Object is locked by', (string)$this->screen());
 	}
 
 	public function testALockIsNotAnnouncedToACallerWithoutTheUpdateRight(): void {
@@ -265,8 +266,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->granted = false;
 
 		$this->assertSame(
-			expected: 'Permission denied for action update on schema planned',
-			actual: $this->screen()
+			'Permission denied for action update on schema planned',
+			$this->screen()
 		);
 	}
 
@@ -274,8 +275,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setArchived(self::STATE);
 
 		$this->assertStringContainsString(
-			needle: 'Cannot write to this object: it was archived by',
-			haystack: (string)$this->screen()
+			'Cannot write to this object: it was archived by',
+			(string)$this->screen()
 		);
 	}
 
@@ -283,8 +284,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setFrozen(self::STATE);
 
 		$this->assertStringContainsString(
-			needle: 'Cannot write to this object: it was frozen by',
-			haystack: (string)$this->screen()
+			'Cannot write to this object: it was frozen by',
+			(string)$this->screen()
 		);
 	}
 

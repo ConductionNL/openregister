@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\ObjectsController;
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * crossTableSearch, contracts pagination, normalizeFormDataValues edge cases,
  * and collectNamesForResponse.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerCoverageTest extends TestCase {
 	private ObjectsController $controller;
@@ -102,7 +102,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->exportService = $this->createMock(ExportService::class);
 		$this->importService = $this->createMock(ImportService::class);
-		$this->writeRequestDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->writeRequestDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// Entities resolved by ObjectService::setRegister()/setSchema() default
@@ -140,19 +140,19 @@ class ObjectsControllerCoverageTest extends TestCase {
 	}
 
 	/**
-	 * Create a Register mock with magic-mapping enabled for given schema.
+	 * A real register whose (legacy) configuration lists the magic-mapped schemas.
+	 *
+	 * @param int                $id           The register id.
+	 * @param string             $slug         The register slug.
+	 * @param array<int, string> $magicSchemas Schema ids or slugs that are magic mapped.
+	 *
+	 * @return Register The register.
 	 */
-	private function createMagicMappedRegister(int $id, string $slug, array $magicSchemas = []): Register&MockObject {
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'isMagicMappingEnabledForSchema', 'getConfiguration'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getSlug')->willReturn($slug);
-		$register->method('jsonSerialize')->willReturn(['id' => $id, 'slug' => $slug]);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(!empty($magicSchemas));
-		$register->method('getConfiguration')->willReturn([
+	private function createMagicMappedRegister(int $id, string $slug, array $magicSchemas = []): Register {
+		$register = new Register();
+		$register->setId($id);
+		$register->setSlug($slug);
+		$register->setConfiguration([
 			'enableMagicMapping' => !empty($magicSchemas),
 			'magicMappingSchemas' => $magicSchemas,
 		]);
@@ -161,17 +161,17 @@ class ObjectsControllerCoverageTest extends TestCase {
 	}
 
 	/**
-	 * Create a Schema mock.
+	 * A real schema with an id and a slug.
+	 *
+	 * @param int    $id   The schema id.
+	 * @param string $slug The schema slug.
+	 *
+	 * @return Schema The schema.
 	 */
-	private function createSchemaMock(int $id, string $slug): Schema&MockObject {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getSlug')->willReturn($slug);
-		$schema->method('jsonSerialize')->willReturn(['id' => $id, 'slug' => $slug]);
+	private function createSchemaMock(int $id, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
 
 		return $schema;
 	}
@@ -183,8 +183,8 @@ class ObjectsControllerCoverageTest extends TestCase {
 	 * constructor-injected mappers, then re-create the controller.
 	 */
 	private function registerDiMappersWithEntities(
-		Register&MockObject $registerEntity,
-		Schema&MockObject $schemaEntity,
+		Register $registerEntity,
+		Schema $schemaEntity,
 	): void {
 		$this->objectService->method('getCurrentRegisterEntity')->willReturn($registerEntity);
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schemaEntity);
@@ -1197,7 +1197,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('1', '2', $this->objectService)->getData();
 
-		$this->assertSame(expected: [1000, 3, 2], actual: [$data['limit'], $data['pages'], $data['page']]);
+		$this->assertSame([1000, 3, 2], [$data['limit'], $data['pages'], $data['page']]);
 	}
 
 	/**
@@ -1544,7 +1544,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schemaEntity);
 
 		// A fresh dispatcher whose write-request listener throws.
-		$failingDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$failingDispatcher = $this->createMock(IEventDispatcher::class);
 		$failingDispatcher->method('dispatchTyped')
 			->willThrowException($webhookException);
 
@@ -2056,11 +2056,11 @@ class ObjectsControllerCoverageTest extends TestCase {
 		$this->objectService->method('getSchema')->willReturn(2);
 		$this->objectService->method('buildSearchQuery')->willReturn($query);
 
-		$magicMapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapper::class);
+		$magicMapper = $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class);
 		$magicMapper->method('searchObjectsInRegisterSchemaTable')->willReturn([]);
 		$magicMapper->method('getIgnoredFilters')->willReturn($ignoredFilters);
 		$this->registerService(id: \OCA\OpenRegister\Db\MagicMapperInterface::class, factory: fn () => $magicMapper);
-		$renderHandler = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\RenderObject::class);
+		$renderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
 		$this->registerService(id: \OCA\OpenRegister\Service\Object\RenderObjectInterface::class, factory: fn () => $renderHandler);
 
 		return $magicMapper;
@@ -2078,19 +2078,19 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('reg', 'sch', $this->objectService)->getData();
 
-		$this->assertSame(expected: ['results', 'total', 'pages', 'page', 'limit', '@self', 'syncWatermark'], actual: array_keys($data));
-		$this->assertSame(expected: [[], 45, 5, 3, 10], actual: [$data['results'], $data['total'], $data['pages'], $data['page'], $data['limit']]);
+		$this->assertSame(['results', 'total', 'pages', 'page', 'limit', '@self', 'syncWatermark'], array_keys($data));
+		$this->assertSame([[], 45, 5, 3, 10], [$data['results'], $data['total'], $data['pages'], $data['page'], $data['limit']]);
 		$this->assertSame(
-			expected: ['source', 'register', 'schema', 'query', 'rbac', 'multi', 'deleted', 'activeOrganisation', 'lenses'],
-			actual: array_keys($data['@self'])
+			['source', 'register', 'schema', 'query', 'rbac', 'multi', 'deleted', 'activeOrganisation', 'lenses'],
+			array_keys($data['@self'])
 		);
-		$this->assertSame(expected: 'magic_mapper', actual: $data['@self']['source']);
-		$this->assertSame(expected: ['reg', 'sch'], actual: [$data['@self']['register'], $data['@self']['schema']]);
-		$this->assertTrue(condition: $data['@self']['query']['_rbac']);
-		$this->assertTrue(condition: $data['@self']['query']['_multitenancy']);
-		$this->assertFalse(condition: $data['@self']['query']['_multitenancy_explicit']);
-		$this->assertSame(expected: [true, true, false], actual: [$data['@self']['rbac'], $data['@self']['multi'], $data['@self']['deleted']]);
-		$this->assertSame(expected: ['recent' => ['answered' => false]], actual: $data['@self']['lenses']);
+		$this->assertSame('magic_mapper', $data['@self']['source']);
+		$this->assertSame(['reg', 'sch'], [$data['@self']['register'], $data['@self']['schema']]);
+		$this->assertTrue($data['@self']['query']['_rbac']);
+		$this->assertTrue($data['@self']['query']['_multitenancy']);
+		$this->assertFalse($data['@self']['query']['_multitenancy_explicit']);
+		$this->assertSame([true, true, false], [$data['@self']['rbac'], $data['@self']['multi'], $data['@self']['deleted']]);
+		$this->assertSame(['recent' => ['answered' => false]], $data['@self']['lenses']);
 	}//end testIndexMagicMapperResponseShape()
 
 	/**
@@ -2104,7 +2104,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('reg', 'sch', $this->objectService)->getData();
 
-		$this->assertSame(expected: [null, 1, 4], actual: [$data['total'], $data['pages'], $data['page']]);
+		$this->assertSame([null, 1, 4], [$data['total'], $data['pages'], $data['page']]);
 	}//end testIndexMagicMapperNoTotalSkipsTheCount()
 
 	/**
@@ -2118,8 +2118,8 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('reg', 'sch', $this->objectService)->getData();
 
-		$this->assertNull(actual: $data['total']);
-		$this->assertSame(expected: 1, actual: $data['page']);
+		$this->assertNull($data['total']);
+		$this->assertSame(1, $data['page']);
 	}//end testIndexMagicMapperCountFalseSkipsTheCount()
 
 	/**
@@ -2133,7 +2133,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 			->method('countObjectsInRegisterSchemaTable')
 			->with(
 				$this->callback(
-					callback: fn (array $countQuery): bool => isset($countQuery['_limit'], $countQuery['_offset'], $countQuery['_page']) === false
+					fn (array $countQuery): bool => isset($countQuery['_limit'], $countQuery['_offset'], $countQuery['_page']) === false
 						&& $countQuery['status'] === 'open'
 				)
 			)
@@ -2141,7 +2141,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('reg', 'sch', $this->objectService)->getData();
 
-		$this->assertSame(expected: [7, 2, 2], actual: [$data['total'], $data['pages'], $data['page']]);
+		$this->assertSame([7, 2, 2], [$data['total'], $data['pages'], $data['page']]);
 	}//end testIndexMagicMapperCountsWithoutPagination()
 
 	/**
@@ -2155,11 +2155,11 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('reg', 'sch', $this->objectService)->getData();
 
-		$this->assertSame(expected: ['limit', 'filter', 'sort'], actual: $data['@self']['ignoredFilters']);
+		$this->assertSame(['limit', 'filter', 'sort'], $data['@self']['ignoredFilters']);
 		$this->assertSame(
-			expected: 'Query returned 0 results because limit, sort was treated as an object property filter.'
+			'Query returned 0 results because limit, sort was treated as an object property filter.'
 			.' Did you mean _limit, _sort? Control parameters require an underscore prefix (e.g. _limit, _offset, _page).',
-			actual: $data['@self']['hint']
+			$data['@self']['hint']
 		);
 	}//end testIndexMagicMapperHintNamesTheMistakenParameters()
 
@@ -2174,8 +2174,8 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$data = $this->controller->index('reg', 'sch', $this->objectService)->getData();
 
-		$this->assertSame(expected: ['filter'], actual: $data['@self']['ignoredFilters']);
-		$this->assertArrayNotHasKey(key: 'hint', array: $data['@self']);
+		$this->assertSame(['filter'], $data['@self']['ignoredFilters']);
+		$this->assertArrayNotHasKey('hint', $data['@self']);
 	}//end testIndexMagicMapperIgnoredFilterWithoutHint()
 
 	/**

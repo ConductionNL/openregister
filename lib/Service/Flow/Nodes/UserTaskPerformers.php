@@ -36,20 +36,16 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Event\AgentRunDispatch;
-use OCA\OpenRegister\Event\AgentRunInstruction;
-use OCA\OpenRegister\Event\AgentRunRequestedEvent;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use RuntimeException;
 use UnexpectedValueException;
 
 /**
  * Resolves and asks a user task's performers.
+ *
+ * @spec openspec/specs/flow-user-task-node/spec.md
  */
 class UserTaskPerformers {
 
@@ -61,11 +57,11 @@ class UserTaskPerformers {
 	private readonly ?PrincipalResolverRegistry $principals;
 
 	/**
-	 * Where an agent's turn is asked for.
+	 * Asks an agent performer for its turn.
 	 *
-	 * @var IEventDispatcher|null
+	 * @var UserTaskAgentRequest
 	 */
-	private readonly ?IEventDispatcher $events;
+	private readonly UserTaskAgentRequest $agents;
 
 	/**
 	 * Constructor.
@@ -80,7 +76,7 @@ class UserTaskPerformers {
 		UserTaskHooks $hooks=new UserTaskHooks(),
 	) {
 		$this->principals = $hooks->principals;
-		$this->events     = $hooks->events;
+		$this->agents     = new UserTaskAgentRequest(events: $hooks->events);
 	}//end __construct()
 
 	/**
@@ -169,75 +165,17 @@ class UserTaskPerformers {
 	/**
 	 * Ask an agent performer to take its turn.
 	 *
-	 * 🔴 IT DISPATCHES; IT NEVER INVOKES A RUNTIME. The engine has no business
-	 * knowing how an agent runs, and naming the app that does would put a
-	 * consuming app's name in OpenRegister (gate-27, ADR-022). The app that
-	 * owns agents listens, does the work, and completes the task through the
-	 * ORDINARY verbs — the same guard, the same audit, the same outcome
-	 * vocabulary a person's answer takes.
-	 *
-	 * That is also why the task is created FIRST and this is called second: the
-	 * agent needs something to complete, and if nothing is listening the task
-	 * simply sits there, reassignable to a person like any other.
-	 *
-	 * ⚠️ THIS IS THE EVENT'S FIRST DISPATCHER. `AgentRunRequestedEvent` was
-	 * declared and never fired by anything — an event nobody sends is a
-	 * contract nobody can rely on.
+	 * Delegates to {@see UserTaskAgentRequest}, which holds why and how.
 	 *
 	 * @param UserTaskStep $step The step configuration and run context.
 	 * @param Task         $task The task just created.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` is
-	 * a named constructor on a value object, which this rule cannot tell apart
-	 * from a static call into a service.
-	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
 	public function askAnyAgent(UserTaskStep $step, Task $task): void {
-		if ($this->events === null) {
-			return;
-		}
-
-		$config  = $step->config;
-		$context = $step->context;
-
-		$agent = null;
-		foreach (PrincipalReference::listFrom(value: ($config['assignee'] ?? null)) as $reference) {
-			if ($reference->type === AgentPrincipalResolver::TYPE) {
-				$agent = $reference;
-				break;
-			}
-		}
-
-		if ($agent === null) {
-			return;
-		}
-
-		$this->events->dispatchTyped(
-			new AgentRunRequestedEvent(
-				subject: new ObjectRef(
-					register: trim((string)($config['subjectRegister'] ?? '')),
-					schema: trim((string)($config['subjectSchema'] ?? '')),
-					id: (string)$task->getUuid()
-				),
-				instruction: new AgentRunInstruction(
-					agent: $agent->id,
-					skill: ($config['skill'] ?? null),
-					// A person gets fields to fill in; an agent gets a prompt. An
-					// agent asked nothing at all cannot know what the step wanted,
-					// so the title stands in rather than an empty string.
-					prompt: trim((string)($config['prompt'] ?? ($config['title'] ?? ''))),
-					resultField: trim((string)($config['outcomeKey'] ?? ''))
-				),
-				dispatch: new AgentRunDispatch(
-					requiresApproval: (bool)($config['requiresApproval'] ?? false),
-					mode: trim((string)($config['mode'] ?? 'task')),
-					flowName: trim((string)($context['flowName'] ?? ''))
-				)
-			)
-		);
+		$this->agents->ask(step: $step, task: $task);
 
 	}//end askAnyAgent()
 

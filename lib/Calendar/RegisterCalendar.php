@@ -57,6 +57,20 @@ class RegisterCalendar implements ICalendar {
 	private const DEFAULT_COLOR = '#0082C9';
 
 	/**
+	 * Every event of this calendar for the principal, read once per instance.
+	 *
+	 * Nextcloud's CalDAV wrapper (AppCalendar) lists the calendar with search('')
+	 * and then looks up EVERY listed entry by name with search(<name>,
+	 * ['X-FILENAME']) or ['UID']; each of those is answered from the full,
+	 * unfiltered list. Without this memo one REPORT computed that list once
+	 * for the listing and once more per entry. The instance lives for one
+	 * request, so no change made by another request is hidden.
+	 *
+	 * @var array|null
+	 */
+	private ?array $everyResult = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param CalendarDefinition      $definition   The schema and its calendar configuration
@@ -151,7 +165,7 @@ class RegisterCalendar implements ICalendar {
 	 * @return array Array of VEVENT-compatible arrays; VEVENT components for Nextcloud's CalDAV wrapper
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function search(
 		string $pattern = '',
@@ -162,8 +176,8 @@ class RegisterCalendar implements ICalendar {
 	): array {
 		$wrapper = new VeventComponents();
 		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
-			$results = $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
-			return $wrapper->components(results: $results, searchProperties: $searchProperties, pattern: $pattern);
+			$this->everyResult ??= $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
+			return $wrapper->components(results: $this->everyResult, searchProperties: $searchProperties, pattern: $pattern);
 		}
 
 		return $this->searchOrEmpty(

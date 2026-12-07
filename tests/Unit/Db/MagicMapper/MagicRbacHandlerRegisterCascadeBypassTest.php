@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -54,6 +54,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -103,23 +104,23 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->registerMapper = $this->createMock(RegisterMapper::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$conditionMatcher = $this->createMock(ConditionMatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$this->userSession,
 			$userManager,
 			$this->groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
 			$conditionMatcher,
 			$appConfig,
 			$logger,
@@ -208,7 +209,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 	 * @return void
 	 */
 	private function mockUser(string $uid, array $groups): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
@@ -226,30 +227,30 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 	private function searchHandler(
 		array $scope = ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]
 	): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string)$value) . "'"
 		);
 
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn($scope);
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		return new MagicSearchHandler(
 			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$this->handler,
 			$organisation,
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			$this->createMock(SchemaTypeConverter::class),
+			$this->createMock(DateTimeNormalizer::class),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 
 	}//end searchHandler()
@@ -306,7 +307,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(
+			$this->handler->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->createSchema(authorization: null),
 				action: 'read'
 			)
@@ -324,7 +325,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertTrue(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(
+			$this->handler->admitsOrganisationlessRowsThroughCascade(
 				schema: $this->createSchema(authorization: null),
 				action: 'read'
 			)
@@ -343,8 +344,8 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertSame(
-			expected: ['no-org', 'own-org'],
-			actual: $this->visibleRows(schema: $this->createSchema(authorization: null))
+			['no-org', 'own-org'],
+			$this->visibleRows(schema: $this->createSchema(authorization: null))
 		);
 
 	}//end testGrantedReaderSeesOrganisationlessRowButNotAnotherOrganisationsRow()
@@ -360,8 +361,8 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertSame(
-			expected: ['own-org'],
-			actual: $this->visibleRows(
+			['own-org'],
+			$this->visibleRows(
 				schema: $this->createSchema(authorization: null),
 				query: ['_multitenancy' => true, '_multitenancy_explicit' => true]
 			)
@@ -381,12 +382,12 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$schema = $this->createSchema(authorization: null);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read')
+			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read')
 		);
-		$this->assertSame(expected: [], actual: $this->visibleRows(schema: $schema));
+		$this->assertSame([], $this->visibleRows(schema: $schema));
 
 	}//end testUngrantedUserGetsNothing()
 
@@ -400,7 +401,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(
+			$this->handler->admitsOrganisationlessRowsThroughCascade(
 				schema: $this->createSchema(authorization: null),
 				action: 'delete'
 			)
@@ -422,17 +423,17 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 
 		$this->mockUser(uid: 'juf-01', groups: ['teachers']);
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $plain, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $plain, action: 'read')
 		);
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(schema: $plain, action: 'read')
+			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $plain, action: 'read')
 		);
-		$this->assertSame(expected: ['own-org'], actual: $this->visibleRows(schema: $plain));
+		$this->assertSame(['own-org'], $this->visibleRows(schema: $plain));
 
 		$this->assertTrue(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $marked, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $marked, action: 'read')
 		);
-		$this->assertSame(expected: ['no-org', 'other-org', 'own-org'], actual: $this->visibleRows(schema: $marked));
+		$this->assertSame(['no-org', 'other-org', 'own-org'], $this->visibleRows(schema: $marked));
 
 	}//end testSchemaOwnBlockCrossesOnlyThroughTheMarker()
 
@@ -453,10 +454,10 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
-		$this->assertFalse(condition: $this->handler->hasCrossOrganisationBranch(schema: $schema));
-		$this->assertNotContains(needle: 'other-org', haystack: $this->visibleRows(schema: $schema));
+		$this->assertFalse($this->handler->hasCrossOrganisationBranch(schema: $schema));
+		$this->assertNotContains('other-org', $this->visibleRows(schema: $schema));
 
 	}//end testAMarkedRegisterRuleDoesNotCross()
 
@@ -472,12 +473,12 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read')
+			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read')
 		);
-		$this->assertSame(expected: [], actual: $this->visibleRows(schema: $schema));
+		$this->assertSame([], $this->visibleRows(schema: $schema));
 
 	}//end testSchemaOwnBlockStillRefusesTheRegistersGroup()
 
@@ -495,12 +496,12 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'juf-01', groups: ['teachers']);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read')
+			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read')
 		);
-		$this->assertSame(expected: ['own-org'], actual: $this->visibleRows(schema: $schema));
+		$this->assertSame(['own-org'], $this->visibleRows(schema: $schema));
 
 	}//end testSchemaOwnAuthenticatedRuleHidesOrganisationlessRows()
 
@@ -521,7 +522,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(
+			$this->handler->admitsOrganisationlessRowsThroughCascade(
 				schema: $this->createSchema(authorization: null),
 				action: 'read'
 			)
@@ -540,7 +541,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertFalse(
-			condition: $this->handler->admitsOrganisationlessRowsThroughCascade(
+			$this->handler->admitsOrganisationlessRowsThroughCascade(
 				schema: $this->createSchema(authorization: null),
 				action: 'read'
 			)
@@ -560,7 +561,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-ib-01', groups: ['coordinators']);
 
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(
+			$this->handler->hasPermission(
 				ask: new RbacPermissionAsk(
 					schema: $this->createSchema(authorization: null),
 					action: 'read',
@@ -582,7 +583,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertTrue(
-			condition: $this->handler->hasPermission(
+			$this->handler->hasPermission(
 				ask: new RbacPermissionAsk(
 					schema: $this->createSchema(authorization: null),
 					action: 'read',
@@ -605,7 +606,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-leerkracht-09', groups: ['instructors']);
 
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(ask: new RbacPermissionAsk(schema: $schema, action: 'read', objectData: ['name' => 'x']))
+			$this->handler->hasPermission(ask: new RbacPermissionAsk(schema: $schema, action: 'read', objectData: ['name' => 'x']))
 		);
 
 	}//end testHasPermissionOnASchemaOwnBlockIsUnchanged()
@@ -620,7 +621,7 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->mockUser(uid: 'po-ib-01', groups: ['coordinators']);
 
 		$this->assertTrue(
-			condition: $this->handler->hasPermission(
+			$this->handler->hasPermission(
 				ask: new RbacPermissionAsk(
 					schema: $this->createSchema(authorization: null),
 					action: 'read',
@@ -644,15 +645,15 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$inherited = $this->createSchema(authorization: null);
 		$search = $this->searchHandler();
 
-		$this->assertFalse(condition: $search->organisationBoundaryWaivedByRbac(schema: $inherited));
-		$this->assertTrue(condition: $search->organisationlessRowsAdmittedByRbac(schema: $inherited));
+		$this->assertFalse($search->organisationBoundaryWaivedByRbac(schema: $inherited));
+		$this->assertTrue($search->organisationlessRowsAdmittedByRbac(schema: $inherited));
 
 		$ownBlock = $this->createSchema(authorization: ['read' => ['instructors']]);
-		$this->assertFalse(condition: $search->organisationBoundaryWaivedByRbac(schema: $ownBlock));
-		$this->assertFalse(condition: $search->organisationlessRowsAdmittedByRbac(schema: $ownBlock));
+		$this->assertFalse($search->organisationBoundaryWaivedByRbac(schema: $ownBlock));
+		$this->assertFalse($search->organisationlessRowsAdmittedByRbac(schema: $ownBlock));
 
 		$markedBlock = $this->createSchema(authorization: ['read' => [['group' => 'instructors', 'crossOrganisation' => true]]]);
-		$this->assertTrue(condition: $search->organisationBoundaryWaivedByRbac(schema: $markedBlock));
+		$this->assertTrue($search->organisationBoundaryWaivedByRbac(schema: $markedBlock));
 
 	}//end testAggregationQuestionsFollowTheListDecision()
 
@@ -668,15 +669,73 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['mode' => MagicOrganizationHandler::SCOPE_IN_OR_NULL, 'uuids' => ['org-home']],
-			actual: $widen(MagicOrganizationHandler::SCOPE_IN, ['org-home'])
+			['mode' => MagicOrganizationHandler::SCOPE_IN_OR_NULL, 'uuids' => ['org-home']],
+			$widen(MagicOrganizationHandler::SCOPE_IN, ['org-home'])
 		);
 		$this->assertSame(
-			expected: ['mode' => MagicOrganizationHandler::SCOPE_NULL_ONLY, 'uuids' => []],
-			actual: $widen(MagicOrganizationHandler::SCOPE_NONE)
+			['mode' => MagicOrganizationHandler::SCOPE_NULL_ONLY, 'uuids' => []],
+			$widen(MagicOrganizationHandler::SCOPE_NONE)
 		);
-		$this->assertSame(expected: MagicOrganizationHandler::SCOPE_ALL, actual: $widen(MagicOrganizationHandler::SCOPE_ALL)['mode']);
-		$this->assertSame(expected: 'a-later-mode', actual: $widen('a-later-mode')['mode']);
+		$this->assertSame(MagicOrganizationHandler::SCOPE_ALL, $widen(MagicOrganizationHandler::SCOPE_ALL)['mode']);
+		$this->assertSame('a-later-mode', $widen('a-later-mode')['mode']);
 
 	}//end testAdmitOrganisationlessWidensOnlyTheExcludingModes()
+	/**
+	 * Register read blocks and whether they admit the org-less rows for a signed-in teacher.
+	 *
+	 * @return array<string, array{0: array, 1: bool}>
+	 */
+	public static function readBlockVerdicts(): array {
+		$crossing = ['group' => 'teachers', 'crossOrganisation' => true];
+
+		return [
+			'a group the caller is in reads every row' => [['teachers'], true],
+			'public, inherited by a signed-in caller, reads every row' => [['public'], true],
+			'authenticated stays in the organisation' => [['authenticated'], false],
+			'a held crossing rule lifts the filter' => [[$crossing], true],
+			'a rule that stays in the organisation keeps it, crossing or not' => [['authenticated', $crossing], false],
+			'a held match on another field stays in the organisation' => [[['group' => 'teachers', 'match' => ['status' => 'open']], $crossing], false],
+			'a rule of no shape is not held' => [[42, $crossing], true],
+			'a conditional public rule neither lifts nor keeps' => [[['group' => 'public', 'match' => ['status' => 'open']], $crossing], true],
+			'a crossing rule for every signed-in user does not cross' => [[['group' => 'authenticated', 'crossOrganisation' => true]], false],
+			'... and does not keep the filter either' => [[['group' => 'authenticated', 'crossOrganisation' => true], $crossing], true],
+			'a crossing rule for a named user does not cross' => [[['user' => 'juf-01', 'crossOrganisation' => true]], false],
+			'... and does not keep the filter either ' => [[['user' => 'juf-01', 'crossOrganisation' => true], $crossing], true],
+			'a group rule the caller is not in is not held' => [[['group' => 'directie', 'match' => ['status' => 'open']], $crossing], true],
+		];
+	}//end readBlockVerdicts()
+
+	/**
+	 * Each rule of a register's read block bears on the organisation filter by its verdict.
+	 *
+	 * @param array $read     The register's read rules.
+	 * @param bool  $expected Whether the org-less rows are admitted.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('readBlockVerdicts')]
+	public function testEachRegisterRuleBearsOnTheFilterByItsVerdict(array $read, bool $expected): void {
+		$register = new Register();
+		$register->setId(99);
+		$register->setTitle('learniq');
+		$register->setAuthorization(['read' => $read]);
+		$this->registerMapper->method('getFirstRegisterWithSchema')->willReturn(99);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->mockUser(uid: 'juf-01', groups: ['teachers']);
+
+		$this->assertSame(
+			$expected,
+			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $this->createSchema(authorization: null), action: 'read')
+		);
+	}//end testEachRegisterRuleBearsOnTheFilterByItsVerdict()
+	/**
+	 * The caller's groups are quoted for SQL, and an empty or non-string group id is left out.
+	 *
+	 * @return void
+	 */
+	public function testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds(): void {
+		$this->mockUser(uid: 'juf-01', groups: ['teachers', '', 7, "o'brien-groep"]);
+
+		$this->assertSame(["'teachers'", "'o''brien-groep'"], $this->handler->quotedCallerGroups());
+	}//end testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds()
 }//end class

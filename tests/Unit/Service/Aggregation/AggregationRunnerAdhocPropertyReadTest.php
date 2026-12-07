@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -93,53 +93,53 @@ class AggregationRunnerAdhocPropertyReadTest extends TestCase {
 	 * @return AggregationRunner The runner.
 	 */
 	private function runner(): AggregationRunner {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$permissions = $this->createMock(PermissionHandler::class);
 		$permissions->method('hasPermission')->willReturn(true);
 
-		$propertyRbac = $this->createMock(originalClassName: PropertyRbacHandler::class);
+		$propertyRbac = $this->createMock(PropertyRbacHandler::class);
 		$propertyRbac->method('canReadProperty')->willReturnCallback(
 			static fn ($property): bool => $property->name !== 'salary'
 		);
 
-		$magicMapper = $this->createMock(originalClassName: MagicMapper::class);
+		$magicMapper = $this->createMock(MagicMapper::class);
 		$magicMapper->method('callerQualifiesForAction')->willReturn(true);
 		$magicMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			function (RegisterSchema $table, ListQuery $listing): array {
-				$this->fail(message: 'the refused aggregation reached the data');
+				$this->fail('the refused aggregation reached the data');
 			}
 		);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($this->register());
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($this->schema());
 		$schemaMapper->method('findInIds')->willReturn($this->schema());
 
 		return new AggregationRunner(
 			sources: new AggregationSources(
 				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
-				db: $this->createMock(originalClassName: IDBConnection::class)
+				db: $this->createMock(IDBConnection::class)
 			),
-			cache: $this->createMock(originalClassName: AggregationCache::class),
+			cache: $this->createMock(AggregationCache::class),
 			access: new AggregationAccess(
 				permissionHandler: $permissions,
-				organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
 				propertyRbac: $propertyRbac,
 				explicitReveal: new ExplicitReveal()
 			),
 			caller: new AggregationCaller(
 				userSession: $session,
-				organisationService: $this->createMock(originalClassName: OrganisationService::class),
+				organisationService: $this->createMock(OrganisationService::class),
 				placeholders: new PlaceholderResolver($session)
 			),
 			presentation: new AggregationPresentation(
-				translationHandler: $this->createMock(originalClassName: TranslationHandler::class),
-				languageService: $this->createMock(originalClassName: LanguageService::class)
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
 			)
 		);
 	}//end runner()
@@ -164,8 +164,8 @@ class AggregationRunnerAdhocPropertyReadTest extends TestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('withheldQueries')]
 	public function testAnAdhocAggregationOverAWithheldPropertyIsRefused(AggregationQuery $query): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'salary');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('salary');
 
 		$this->runner()->runAdhoc(register: $this->register(), schema: $this->schema(), query: $query);
 	}//end testAnAdhocAggregationOverAWithheldPropertyIsRefused()
@@ -178,7 +178,7 @@ class AggregationRunnerAdhocPropertyReadTest extends TestCase {
 				query: AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'department']))
 			);
 		} catch (NotAuthorizedException $refused) {
-			$this->fail(message: 'a readable property was refused: ' . $refused->getMessage());
+			$this->fail('a readable property was refused: ' . $refused->getMessage());
 		} catch (\Throwable $other) {
 			// Past the guards; the doubles hold no data to aggregate.
 		}

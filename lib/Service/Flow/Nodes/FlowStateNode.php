@@ -378,6 +378,8 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 * @param array         $items The input items.
 	 *
 	 * @return array The output items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyEach(FlowStateStep $step, array $items): array {
 		$output = [];
@@ -442,8 +444,8 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 */
 	private function doGet(FlowStateStep $step, array $json): array {
 		$key = (string)$step->config['key'];
-		$as = (string)($step->config['as'] ?? $key);
-		$json[$as] = $step->state->get($key, ($step->config['default'] ?? null));
+		$alias = (string)($step->config['as'] ?? $key);
+		$json[$alias] = $step->state->get($key, ($step->config['default'] ?? null));
 
 		return $json;
 	}//end doGet()
@@ -489,7 +491,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;

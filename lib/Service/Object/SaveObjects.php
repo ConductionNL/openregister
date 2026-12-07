@@ -61,7 +61,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -401,7 +401,7 @@ class SaveObjects {
 	 */
 	private function openBulkSaveRun(int $totalObjects): BulkSaveRun {
 		$run = new BulkSaveRun();
-		$run->startTime    = microtime(true);
+		$run->timings->startTime = microtime(true);
 		$run->totalObjects = $totalObjects;
 		$run->result       = $this->initializeSaveResult(totalObjects: $totalObjects);
 
@@ -544,7 +544,7 @@ class SaveObjects {
 			$run->storedUuids = $batch->storedUuids;
 		}
 
-		$run->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
+		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
 
 		return $objects;
 	}//end safeguardBulkObjects()
@@ -559,7 +559,7 @@ class SaveObjects {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function allRejectedResult(BulkSaveRun $run): array {
-		$totalTime = microtime(true) - $run->startTime;
+		$totalTime = microtime(true) - $run->timings->startTime;
 		$run->result['performance'] = [
 			'totalTime' => round($totalTime, 3),
 			'totalTimeMs' => round($totalTime * 1000, 2),
@@ -614,7 +614,7 @@ class SaveObjects {
 		$prepareStart = microtime(true);
 		[$processedObjects, $run->schemaCache, $prepInvalidObjs] = $this->prepareByPath(run: $run, objects: $objects);
 
-		$run->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
+		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
 
 		foreach ($prepInvalidObjs as $invalidObj) {
 			$run->result['invalid'][] = $invalidObj;
@@ -735,7 +735,7 @@ class SaveObjects {
 	 * @return array<string, int|float>
 	 */
 	private function bulkPerformance(BulkSaveRun $run, int $processedCount): array {
-		$totalTime = microtime(true) - $run->startTime;
+		$totalTime = microtime(true) - $run->timings->startTime;
 
 		return [
 			'totalTime' => round($totalTime, 3),
@@ -744,8 +744,8 @@ class SaveObjects {
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
 			'efficiency' => self::preparedShare(processedCount: $processedCount, totalObjects: $run->totalObjects),
-			'safeguardsMs' => $run->safeguardMs,
-			'prepareMs' => $run->prepareMs,
+			'safeguardsMs' => $run->timings->safeguardMs,
+			'prepareMs' => $run->timings->prepareMs,
 		];
 	}//end bulkPerformance()
 
@@ -1106,7 +1106,7 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(
+		return ExplicitRevealRules::restoreMasked(write: new MaskedWrite(
 			schema: $run->rowSchema,
 			incoming: $row,
 			stored: ($run->rowExisting->getObject() ?? [])

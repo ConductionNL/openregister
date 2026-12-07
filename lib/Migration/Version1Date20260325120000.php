@@ -115,7 +115,7 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 		if ($table->hasColumn('locked_at') === false) {
 			$table->addColumn(
 				'locked_at',
-				Types::DATETIME_MUTABLE,
+				Types::DATETIME,
 				[
 					'notnull' => false,
 					'default' => null,
@@ -130,7 +130,7 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 		if ($table->hasColumn('lock_expires') === false) {
 			$table->addColumn(
 				'lock_expires',
-				Types::DATETIME_MUTABLE,
+				Types::DATETIME,
 				[
 					'notnull' => false,
 					'default' => null,

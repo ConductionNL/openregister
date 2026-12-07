@@ -107,6 +107,21 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun
+ * @uses \OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource
+ * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
+ * @uses \OCA\OpenRegister\Db\EntityRelation
+ * @uses \OCA\OpenRegister\Db\GdprEntity
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
+ * @uses \OCA\OpenRegister\Files\Db\EntityMention
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ArchiveMemberExtractionTest extends TestCase {
 
@@ -277,7 +292,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function testDetectionRunsPerMember(): void {
 		$this->extract(
@@ -364,7 +379,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: new NullLogger()
 		);

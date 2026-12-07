@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -43,6 +43,8 @@ use ReflectionMethod;
 
 #[CoversClass(OperationsReindexController::class)]
 #[UsesClass(ReindexRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 final class ReindexSelectionControllerTest extends TestCase {
 
 	private function controller(ReindexSelectionServiceInterface $reindex, array $params): OperationsReindexController {

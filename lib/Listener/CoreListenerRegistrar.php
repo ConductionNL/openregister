@@ -209,6 +209,32 @@ final class CoreListenerRegistrar {
 	}//end objectStateDeleteGuard()
 
 	/**
+	 * An object in a lifecycle state that declares `refusesDelete: true` refuses its delete.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateDeleteGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletingEvent::class, StateDeleteGuardListener::class);
+	}//end stateDeleteGuard()
+
+	/**
+	 * A move takes the row away without a delete: a state that refuses delete refuses it there as well.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateLeavingGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectLeavingEvent::class, StateDeleteGuardListener::class);
+	}//end stateLeavingGuard()
+
+	/**
 	 * A move takes the row away without a delete: a code-list value others hold is refused there as well.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -341,8 +367,8 @@ final class CoreListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function semanticProviders(IRegistrationContext $context): void {
-		foreach (SemanticProviderCacheListener::EVENTS as $semanticProviderEvent) {
-			$context->registerEventListener($semanticProviderEvent, SemanticProviderCacheListener::class);
+		foreach (SemanticProviderCacheListener::EVENTS as $providerEvent) {
+			$context->registerEventListener($providerEvent, SemanticProviderCacheListener::class);
 		}
 	}//end semanticProviders()
 

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -280,15 +280,11 @@ class TransferListServiceTest extends TestCase {
 	// STRING, not int: `schema` and `register` are `addType(…, 'string')` fields
 	// backed by `?string` properties, so an int is a value the entity cannot
 	// hold. It went unnoticed while these getters were magic and untyped.
-	private function createObjectEntity(string $uuid, ?string $schema = null, ?string $register = null): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid', 'getSchema', 'getRegister'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getSchema')->willReturn($schema);
-		$object->method('getRegister')->willReturn($register);
+	private function createObjectEntity(string $uuid, ?string $schema = null, ?string $register = null): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setSchema($schema);
+		$object->setRegister($register);
 
 		return $object;
 	}

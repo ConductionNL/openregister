@@ -13,7 +13,7 @@
 		{{
 			processing
 				? t('openregister', 'Processing...')
-				: t('openregister', 'Start Vectorization')
+				: t('openregister', 'Start vectorization')
 		}}
 	</NcButton>
 </template>

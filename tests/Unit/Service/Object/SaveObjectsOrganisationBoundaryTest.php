@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -155,6 +156,11 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class SaveObjectsOrganisationBoundaryTest extends TestCase {
 
@@ -479,9 +485,7 @@ class SaveObjectsOrganisationBoundaryTest extends TestCase {
 		];
 	}//end fallbacks()
 
-	/**
-	 * @dataProvider fallbacks
-	 */
+	#[DataProvider('fallbacks')]
 	public function testAfterAFailedPrefetchOnlyAMissingRowIsACreate(string $fallback, int $passed): void {
 		$this->prefetchFails = true;
 		$this->fallback = $fallback;

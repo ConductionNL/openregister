@@ -188,6 +188,9 @@ class SendTalkMessageNode extends MessagingNodeBase implements
 	 * @return string|null The right, or null.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::requiredRight() declares the config;
+	 *     the right this node needs does not depend on it.
 	 */
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;

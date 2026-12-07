@@ -8,7 +8,7 @@
  * component, with each @nextcloud/vue component stubbed as a div that renders
  * its slots, never by reading the template's source text.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -60,6 +60,8 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
 	CnAppNav: { name: 'CnAppNav', render: () => null },
 	CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js').CnDataTableStub,
+	// The dialogs mount the dialog shell; serve it the same slot-rendering stand-in as an Nc* component.
+	CnDialog: jest.requireMock('@nextcloud/vue').CnDialog,
 }))
 jest.mock('vue-codemirror6', () => ({
 	__esModule: true,

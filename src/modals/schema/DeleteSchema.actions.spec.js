@@ -66,6 +66,18 @@ describe('DeleteSchema.countFromStats', () => {
 		])
 	})
 
+	it('finds the register when the list carries schema objects (the _extend[]=schemas shape)', async () => {
+		registerStore.registerList = [
+			{ id: 1, title: 'Other', schemas: [{ id: 3, title: 'Thing' }] },
+			{ id: 2, title: 'People', schemas: [{ id: 7, title: 'Person' }] },
+		]
+		schemaStore.getSchemaStats.mockResolvedValueOnce({ objects: { total: 1 } })
+		const vm = dialog()
+		await vm.countFromStats()
+		expect(vm.registerName).toBe('People')
+		expect(vm.objects).toHaveLength(1)
+	})
+
 	it('leaves the dialog empty when the stats count no objects', async () => {
 		schemaStore.getSchemaStats.mockResolvedValueOnce({ objects: { total: 0 } })
 		const vm = dialog()

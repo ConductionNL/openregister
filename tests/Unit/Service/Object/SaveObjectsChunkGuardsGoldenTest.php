@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 
@@ -80,7 +81,7 @@ class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**

@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class MagicOrganizationHandlerShippedConfigurationTest extends TestCase {
 

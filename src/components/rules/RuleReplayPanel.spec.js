@@ -21,6 +21,8 @@ jest.mock('@nextcloud/router', () => ({
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+	translatePlural: (app, one, many, count, vars = {}) =>
+		(count === 1 ? one : many).replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {

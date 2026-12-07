@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -435,6 +435,43 @@ class FrozenNodeWriteListenerTest extends TestCase {
 			$this->assertSame(1, $this->mapperRequests);
 		}
 	}//end testTheMapperIsFetchedOnceANodeProvesToBeInAnObjectFolder()
+
+	/**
+	 * A node outside the home that is not stored anywhere yet, and whose
+	 * ancestors are not either, is none of the app's files: the write goes
+	 * ahead and the mapper is never built.
+	 *
+	 * @return void
+	 */
+	public function testANodeThatIsStoredNowhereIsNotOneOfTheAppsFiles(): void {
+		$unstored = $this->createMock(File::class);
+		$unstored->method('getPath')->willReturn('/alice/files/Nieuw/levering.pdf');
+		$unstored->method('getId')->willThrowException(new \RuntimeException('not stored yet'));
+		$unstored->method('getOwner')->willThrowException(new \RuntimeException('not stored yet'));
+		$unstored->method('getParent')->willThrowException(new \RuntimeException('no parent either'));
+
+		$this->listener()->handle(new BeforeNodeWrittenEvent($unstored));
+
+		$this->assertSame(0, $this->mapperRequests);
+	}//end testANodeThatIsStoredNowhereIsNotOneOfTheAppsFiles()
+
+	/**
+	 * A file of the app account that the home does not hold under its own path
+	 * cannot be placed in an object folder, so the write is not refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAppFileWithNoTwinInTheHomeIsLetThrough(): void {
+		// The id resolves, but outside `/openregister/files`: a leftover mount,
+		// not a file in the app's own tree. Its own path names a UUID folder, so
+		// a twin accepted here would reach the mapper.
+		$this->objects->method('findAcrossAllSources')->willReturn(['object' => $this->frozenObject()]);
+		$this->homeHolds([$this->fileInObjectFolder(home: '/openregister/cache')]);
+
+		$this->listener()->handle(new BeforeNodeWrittenEvent($this->fileThroughAShare()));
+
+		$this->assertSame(0, $this->mapperRequests);
+	}//end testAnAppFileWithNoTwinInTheHomeIsLetThrough()
 
 	public function testAMapperThatCannotBeBuiltRefusesTheWrite(): void {
 		$container = $this->createMock(ContainerInterface::class);

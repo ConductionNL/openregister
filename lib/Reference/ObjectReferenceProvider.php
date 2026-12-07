@@ -116,7 +116,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
 	public function getTitle(): string {
-		return $this->l10n->t('Register Objects');
+		return $this->l10n->t('Register objects');
 	}//end getTitle()
 
 	/**

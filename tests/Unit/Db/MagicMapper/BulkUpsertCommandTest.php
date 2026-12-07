@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class BulkUpsertCommandTest extends TestCase {
 
@@ -49,7 +51,7 @@ class BulkUpsertCommandTest extends TestCase {
 	 * @return BulkUpsertCommand
 	 */
 	private function command(?bool $needsPreUpdateState): BulkUpsertCommand {
-		$table = new RegisterSchema($this->createMock(Register::class), $this->createMock(Schema::class));
+		$table = new RegisterSchema(new Register(), new Schema());
 		if ($needsPreUpdateState === null) {
 			return new BulkUpsertCommand([['id' => 'a']], $table, 'openregister_table_1_2');
 		}

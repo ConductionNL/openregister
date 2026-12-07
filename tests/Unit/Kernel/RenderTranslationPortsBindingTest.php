@@ -62,7 +62,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 		self::assertSame(
 			[
 				'translationHandler'       => TranslationHandler::class,
-				'translationStatusService' => TranslationCompletenessInterface::class,
+				'translationStatus' => TranslationCompletenessInterface::class,
 				'translationMapper'        => TranslationRowStatusInterface::class,
 				'languageService'          => RequestLanguagesInterface::class,
 			],

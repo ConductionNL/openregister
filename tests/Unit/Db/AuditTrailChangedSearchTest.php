@@ -65,10 +65,10 @@ class AuditTrailChangedSearchTest extends TestCase {
 		$this->mapper   = new AuditTrailMapper(
 			db: $this->database->idbConnection(),
 			services: new AuditTrailMapperServices(
-				container: $this->createMock(originalClassName: ContainerInterface::class),
+				container: $this->createMock(ContainerInterface::class),
 				logger: new NullLogger(),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				request: $this->createMock(originalClassName: IRequest::class)
+				userSession: $this->createMock(IUserSession::class),
+				request: $this->createMock(IRequest::class)
 			)
 		);
 
@@ -111,8 +111,8 @@ class AuditTrailChangedSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermInsideChangedFindsItsEntryIgnoringCase(): void {
-		$this->assertSame(expected: [1], actual: $this->ids(search: 'agent-one'));
-		$this->assertSame(expected: [2], actual: $this->ids(search: 'AGENT-TWO'));
+		$this->assertSame([1], $this->ids(search: 'agent-one'));
+		$this->assertSame([2], $this->ids(search: 'AGENT-TWO'));
 	}//end testATermInsideChangedFindsItsEntryIgnoringCase()
 
 	/**
@@ -121,8 +121,8 @@ class AuditTrailChangedSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPercentSignIsMatchedLiterally(): void {
-		$this->assertSame(expected: [3], actual: $this->ids(search: '100%'));
-		$this->assertSame(expected: [], actual: $this->ids(search: 'agent%two'));
+		$this->assertSame([3], $this->ids(search: '100%'));
+		$this->assertSame([], $this->ids(search: 'agent%two'));
 	}//end testAPercentSignIsMatchedLiterally()
 
 	/**
@@ -131,6 +131,6 @@ class AuditTrailChangedSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTermAddsNoCondition(): void {
-		$this->assertSame(expected: [1, 2, 3], actual: $this->ids(search: ''));
+		$this->assertSame([1, 2, 3], $this->ids(search: ''));
 	}//end testNoTermAddsNoCondition()
 }//end class

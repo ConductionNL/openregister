@@ -29,6 +29,7 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use Throwable;
+use DateTimeZone;
 
 /**
  * Checks the rules a document cannot show by reading the instance's own responses.
@@ -140,7 +141,7 @@ class NlGovResponseProbe {
 		}
 
 		$result = [
-			'probedAt' => $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+			'probedAt' => $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
 			'requests' => $this->sent,
 			'rules' => $rules,
 		];

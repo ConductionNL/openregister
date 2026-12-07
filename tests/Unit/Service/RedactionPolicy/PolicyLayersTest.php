@@ -33,6 +33,10 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\RedactionPolicyLayersController
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates
+ * @uses \OCA\OpenRegister\Formats\BsnFormat
+ * @uses \OCA\OpenRegister\Formats\IdentifierFormats
+ * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
  */
 class PolicyLayersTest extends TestCase {
 
