@@ -8,3 +8,4 @@
 - 2026-12-07T09:44:15Z START openregister entity-management-modals branch app-lane/cov-pw-1/entity-management-modals
 - 2026-12-07T09:44:37Z MERGED openregister#13847 entity-management-modals (source edit/delete; 3/3 live green; gate-19 covered 224 -> 228 of 10869)
 - 2026-12-07T09:55:28Z START openregister entity-modals-2 branch app-lane/cov-pw-1/entity-modals-2
+- 2026-12-07T09:56:02Z MERGED openregister#13849 entity-modals-2: FIXED DeleteSchema usage check (register list holds schema objects; dialog offered delete of a used schema) and ConfirmDialogFrame message (CnDialog has no message prop; Delete application asked nothing). e2e 2/2 green, red before fix. gate-19 covered 228 -> 230.
