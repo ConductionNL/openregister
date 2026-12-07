@@ -30,4 +30,5 @@ From or-flow-engine 4.4 (Ruben, 7 Dec 2026: BUILD the DMN/CMMN interchange).
 ## 4. Prove it
 
 - [ ] 4.1 E2E: export a table, import it into a fresh register, the flow decision-table step gives the same answer for the same item
-- [ ] 4.2 Docs: a page under docs/features with a DMN round trip
+- [x] 4.2 Docs: a page under docs/features with a DMN round trip
+  > `docs/features/decision-tables-dmn.md`, linked from the features README.
