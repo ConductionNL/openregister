@@ -91,3 +91,4 @@
 - 2026-12-07T03:42:05Z NOTE upload-malware-scan green once the clamd stub flags EICAR (sandbox only, no change)
 - 2026-12-07T03:46:11Z MERGED openregister#13682 (e2074..): flow-canvas-object-trigger fills the send-email Body (publish refused 409 'An email needs a body'); 1 failed -> 1/1. flow-controls green on main as is
 - 2026-12-07T03:46:11Z NOTE security-setting-announcement credential test: no credential setting left since SOLR removal; queued for a call in COORDINATOR-QUEUE.md, not skipped
+- 2026-12-07T03:52:46Z MERGED openregister#13687 (f8f8ac97): coordinator DECISION (c) built: malformed watchers block and outbound transport without handler refused at save (422), unknown role stays a warning (e2e asserts the save); scenario added to REQ-NRG-004; object-watchers + notification-routing 3 red -> 17/17
