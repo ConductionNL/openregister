@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -287,4 +288,21 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$this->assertSame('manual', $captured->getTrigger());
 		$this->assertSame([['id' => 's1', 'from' => 'a', 'to' => 'b']], $captured->getEdges());
 	}//end testARoundTripPreservesTheFlowShape()
+
+	/**
+	 * A bundle flow with a step the installer may not author is refused before anything is stored.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testInstallRefusesAStepTheInstallerMayNotAuthor(): void {
+		$mail = [['id' => 'mail', 'type' => 'openregister.send-email', 'config' => []]];
+		$this->flows->expects($this->once())
+			->method('assertCallerMayAuthor')
+			->with(['nodes' => $mail, 'edges' => []])
+			->willThrowException(new FlowNodeRightRefused(nodeType: 'openregister.send-email', step: 'mail', right: 'flow.node.send-email'));
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(FlowNodeRightRefused::class);
+		$this->type->deserialise(['flows' => [['name' => 'Relay', 'trigger' => 'manual', 'nodes' => $mail, 'edges' => []]]]);
+	}//end testInstallRefusesAStepTheInstallerMayNotAuthor()
 }//end class
