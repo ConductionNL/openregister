@@ -92,3 +92,4 @@
 - 2026-12-07T12:41:40Z START phpunit-stackiq-review-aggregate-failures branch app-lane/cov-unit-1/phpunit-stackiq-review-aggregate-failures
 - 2026-12-07T12:42:09Z MERGED stackiq#2505 phpunit-stackiq-review-aggregate-failures: ReviewAggregateService 100%, unit lines 97.77% -> 97.79% (38301/39165), .coverage-baseline 97.29
 - 2026-12-07T12:43:40Z START phpunit-stackiq-version-publication-edges branch app-lane/cov-unit-1/phpunit-stackiq-version-publication-edges
+- 2026-12-07T12:44:09Z MERGED stackiq#2506 phpunit-stackiq-version-publication-edges: ModuleVersionPublicationService 100%, unit lines 97.79% -> 97.81% (38309/39165), .coverage-baseline 97.31
