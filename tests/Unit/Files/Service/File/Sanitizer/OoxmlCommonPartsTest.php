@@ -11,6 +11,7 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  *
@@ -121,9 +123,9 @@ class OoxmlCommonPartsTest extends TestCase {
 	public function testThePackageRootReadsItsOwnRelationships(): void {
 		$package = $this->package(['_rels/.rels' => $this->rels(['r1' => 'docProps/thumbnail.jpeg']), 'docProps/thumbnail.jpeg' => 'jpg']);
 
-		$this->assertSame('_rels/.rels', OoxmlPackage::relsName(''));
-		$this->assertSame('word/_rels/document.xml.rels', OoxmlPackage::relsName('word/document.xml'));
-		$this->assertSame('_rels/x.xml.rels', OoxmlPackage::relsName('x.xml'));
+		$this->assertSame('_rels/.rels', OoxmlPartNames::relsName(''));
+		$this->assertSame('word/_rels/document.xml.rels', OoxmlPartNames::relsName('word/document.xml'));
+		$this->assertSame('_rels/x.xml.rels', OoxmlPartNames::relsName('x.xml'));
 		$this->assertSame([['id' => 'r1', 'type' => 'urn:t', 'target' => 'docProps/thumbnail.jpeg']], $package->relationships(''));
 		$this->assertTrue($package->isReferenced('docProps/thumbnail.jpeg'));
 	}
