@@ -9,7 +9,7 @@ exports[`register form at card renders the form and loads the schemas once 1`] =
     </x-nctextfield>
     <x-nctextarea label="t:Description" modelvalue="D">
     </x-nctextarea>
-    <x-ncselect inputlabel="Schemas" options="[{&quot;id&quot;:7,&quot;label&quot;:&quot;S7&quot;},{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;}]" modelvalue="[{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;},{&quot;id&quot;:99,&quot;label&quot;:&quot;99&quot;}]" multiple="true" keepopen="true" loading="false">
+    <x-ncselect inputlabel="t:Schemas" options="[{&quot;id&quot;:7,&quot;label&quot;:&quot;S7&quot;},{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;}]" modelvalue="[{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;},{&quot;id&quot;:99,&quot;label&quot;:&quot;99&quot;}]" multiple="true" keepopen="true" loading="false">
     </x-ncselect>
   </div>
 </x-cnformdialog>"
