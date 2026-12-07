@@ -68,3 +68,4 @@
 - 2026-12-07T03:21Z KPS: run 47740282820 still in progress (no polling). Run ends (lease released). Next run: read 47740282820 -> reports/kvk/<stamp> + MEASURED; then portaliq: a note display 'person' (initials tile, head {assigneePublicName}, sub line, text, button) for mijn-kvk's 'Behandeld door' aside, plus team publicName 'team Registratie, kantoor Utrecht' with a detail 'omit' so the pairs card stays as the board; then Afspraak and Hoort bij.
 - 2026-12-07T03:28Z KCO: dossiq#8733 MERGED 39f730df203dc960162e1c89941dd46e4f6c46df [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-07T03:28Z KPS: dossiq#8733 merged 39f730df203dc960162e1c89941dd46e4f6c46df (handler public name); the NEEDS-COORDINATOR of 03:2x is answered. Next run: read 47740282820, then portaliq person note for 'Behandeld door' and re-measure with dossiq_ref >= 39f730df203dc960162e1c89941dd46e4f6c46df.
+- 2026-12-07T04:08Z RUNNING 2026-12-07T04:08:19Z
