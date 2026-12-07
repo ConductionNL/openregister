@@ -9065,3 +9065,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T05:44:49Z precheck-20261207T051520-9407b55d GREEN tree db5bdcc9b6 on dev 3945199460 prs 1 front=skip: Tests: 79665, Assertions: 302216, Failures: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 51.
 2026-12-07T05:45:27Z precheck-20261207T051520-9407b55d CONFLICT-DEV #11705 b6eabe67
 2026-12-07T05:45:45Z precheck-20261207T051520-9407b55d CONFLICT-DEV #12155 f1303354
+2026-12-07T05:46:04Z precheck-20261207T051520-9407b55d CONFLICT-DEV #12195 246e2491
