@@ -188,3 +188,4 @@
 - 2026-12-07T05:56:49Z PR openregister#13764 (branch app-lane/or-x12/schema-l10n-merge-op-titles, stacked on #13763): 7 MDM titles x36; gates green. MERGE PLEASE. [skip ci]
 - 2026-12-07T06:00:06Z PR openregister#13765 (branch app-lane/or-x12/schema-l10n-edepot-titles, stacked on #13764): 23 e-Depot titles x36; gates green. MERGE PLEASE. [skip ci]
 - 2026-12-07T06:03:23Z PR openregister#13768 (branch app-lane/or-x12/schema-l10n-dsr-titles, stacked on #13765): 30 DSR titles x36; gates green. MERGE PLEASE. [skip ci]
+- 2026-12-07T06:14:59Z MERGED openregister#13750 (coordinator). main merged through the stack #13763 -> #13764 -> #13765 -> #13768 (per-key, additions only), gates green. PR openregister#13769 (branch app-lane/or-x12/schema-l10n-dsar-pack-titles, stacked on #13768): 31 DSAR policy pack titles x36. MERGE PLEASE. [skip ci]
