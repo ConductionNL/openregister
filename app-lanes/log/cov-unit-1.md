@@ -99,3 +99,4 @@
 - 2026-12-07T12:47:56Z MERGED stackiq#2508 phpunit-stackiq-itsm-exchange-failures: ItsmExchangeService 100%, unit lines 97.83% -> 97.86% (38326/39165), .coverage-baseline 97.36
 - 2026-12-07T12:49:37Z START phpunit-stackiq-listener-failures branch app-lane/cov-unit-1/phpunit-stackiq-listener-failures
 - 2026-12-07T12:50:06Z MERGED stackiq#2509 phpunit-stackiq-listener-failures: 3 listeners 100%, unit lines 97.86% -> 97.91% (38346/39165), .coverage-baseline 97.41
+- 2026-12-07T12:51:15Z START phpunit-stackiq-decision-guard-shapes branch app-lane/cov-unit-1/phpunit-stackiq-decision-guard-shapes
