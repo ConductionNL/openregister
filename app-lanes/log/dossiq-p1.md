@@ -56,3 +56,4 @@ DONE
 - 2026-12-07T18:34:03Z MERGED dossiq#9052 (DecisionAuthority bound to decidiq, T08 path 1 step 1) by the coordinator. All PRs of this run merged. Lease help-dossiq-procedures-are-configuration-dossiq-t08 held for the next run (path 1: beschikking onto DecisionDocumentLifecycle::transition()).
 - 2026-12-07T18:34:53Z MERGED dossiq#9052 (DecisionAuthority bound to decidiq) myself, after verifying on its merged head (Mandate tests 36/36; 2 architecture failures are development's DeclaredObligationBlocks, not this PR). START T08 path 1 step 2 branch app-lane/dossiq-p1/decision-acts-on-the-core (core approval asks the decision type's act).
 - 2026-12-07T18:36:50Z PR dossiq#9057 (core approval asks the decision type's act). Merge refused by the permission check: MERGE PLEASE queued.
+- 2026-12-07T18:37:04Z PR dossiq#9057 (core approval asks the decision type's act). Merge refused by the permission check: MERGE PLEASE queued.
