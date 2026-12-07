@@ -25,3 +25,4 @@
 - 2026-12-07T10:47:59Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T104744-4d171a8d; took over own lane lease from cov-unit-2-20261207T094723-ffa25142, previous run ended), continuing from 96.00%
 - 2026-12-07T11:00:38Z START phpunit-dossiq-subcase branch app-lane/cov-unit-2/phpunit-dossiq-subcase
 - 2026-12-07T11:06:10Z MERGED dossiq#8875 phpunit-dossiq-subcase: SubCaseService 58% -> 100%; full suite (CI phpunit.xml + pcov) development 95.91% (109136/113792) -> 95.96% (109197/113792); .coverage-baseline stays 95.50 (the earlier per-PR union estimates of 96.00 overstated; measured-0.5 is below 95.50)
+- 2026-12-07T11:12:51Z MERGED dossiq#8878 phpunit-dossiq-consultation: ConsultationService 58 -> 1 uncovered; full suite 95.96% -> 96.01% (109249/113792), .coverage-baseline 95.50 -> 95.51
