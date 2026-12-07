@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -30,6 +29,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -86,7 +86,7 @@ class FolderManagementHandler {
 	 * @param IUserSession $userSession User session for user context.
 	 * @param IGroupManager $groupManager Group manager for group operations.
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Mapper for writing forensic audit-trail entries on folder-access denials.
+	 * @param IEventDispatcher $eventDispatcher Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
 	 * @param IUserMountCache $mountCache Mount cache, used to recognise a folder OpenRegister manages
 	 *                                    without setting up the owning user's mounts.
 	 * @param RegisterFolderRecordsInterface $folderRecorder Records a register's folder id as bookkeeping, so a
@@ -106,7 +106,7 @@ class FolderManagementHandler {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly IEventDispatcher $eventDispatcher,
 		private readonly IUserMountCache $mountCache,
 		private readonly RegisterFolderRecordsInterface $folderRecorder,
 		private ?FileAccountInterface $fileService = null,
@@ -1543,9 +1543,9 @@ class FolderManagementHandler {
 	}//end isRegisterFolderPath()
 
 	/**
-	 * Write a `folder_access_denied` entry to the audit trail.
+	 * Announce a refused bind, so Compliance writes its `folder_access_denied` audit entry.
 	 *
-	 * Best-effort: a mapper failure is logged at warning level but MUST NOT
+	 * Best-effort: a failure is logged at warning level but MUST NOT
 	 * suppress the denial — `assertFolderIsAccessible()` always throws
 	 * `FolderAccessDeniedException` after this returns. Per the spec, denial
 	 * is authoritative; audit is forensic.
@@ -1565,7 +1565,7 @@ class FolderManagementHandler {
 		$denial = new FolderAccessDenial(bind: $bind, reason: $reason);
 
 		try {
-			$this->auditTrailMapper->insert(entity: $denial->auditEntry());
+			$this->eventDispatcher->dispatchTyped($denial->event());
 		} catch (Exception $e) {
 			// Audit is best-effort — log a warning and let the denial proceed.
 			$this->warnDenialAuditFailed(denial: $denial, error: $e);
