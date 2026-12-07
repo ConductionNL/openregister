@@ -101,3 +101,4 @@
 - 2026-12-07T04:34:40Z MERGED openregister#13720: rules vocabulary expects administeredValidation; admin-ui clicks the rule row's Open (app-menu button matched first); rules-engine 2 red -> 1 (queued DECISION)
 - 2026-12-07T04:40:28Z MERGED openregister#13721: trash rows hydrated in full (deletionWindow was null on every row), a read of a deleted object answers OBJECT_DELETED with its window (DoesNotExist path skipped absentObject); delete-window 1 failed + 6 not run -> 7/7
 - 2026-12-07T04:40:28Z NOTE queued: repeating-groups @notSupplied not persisted (needs a _not_supplied metadata column), rules-engine unevaluable calculation (DECISION)
+- 2026-12-07T04:46:44Z MERGED openregister#13724: dashboard KPI cards polled, range waits on /api/v1/dashboard/panels; dashboard 2 red -> 2/2
