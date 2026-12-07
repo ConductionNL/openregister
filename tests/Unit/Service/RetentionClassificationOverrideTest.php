@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * Per-object override of the selectielijst category.
@@ -104,7 +104,7 @@ class RetentionClassificationOverrideTest extends TestCase {
 				$settings,
 				$this->createMock(RetentionRowScanner::class),
 				new ArchiveActionDateCalculator($objectMapper, $logger),
-				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), $logger)
+				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $logger)
 			),
 			$this->createMock(IUserSession::class),
 			$logger

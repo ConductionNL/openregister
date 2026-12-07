@@ -10621,6 +10621,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end find()
 
 	/**
+	 * Find an object by identifier across all tables, as the system: no RBAC and no multitenancy filter.
+	 *
+	 * The same lookup as find($identifier, _rbac: false, _multitenancy: false).
+	 *
+	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
+	 *
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findUnscoped(string|int $identifier): ObjectEntity {
+		return $this->find(identifier: $identifier, _rbac: false, _multitenancy: false);
+	}//end findUnscoped()
+
+	/**
 	 * Find an object by identifier: in its register+schema table when given, else across the magic tables (see find()).
 	 *
 	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count and, without a table, the register to narrow to.
