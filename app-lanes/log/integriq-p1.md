@@ -38,3 +38,4 @@
 - 2026-12-07T14:38:41Z PR design-system#1432 OVERFLOW OrFlowSharePanel board amendment (Bekijken/Gebruiken), merge refused: MERGE PLEASE queued. Lease released.
 - 2026-12-07T14:40:36Z PR portaliq#3984 OVERFLOW ARCHIVE record-page-follows-the-status (all ticked), merge refused: MERGE PLEASE queued. Lease released.
 - 2026-12-07T14:43:28Z PR nextcloud-vue#3248 OVERFLOW nl values without em-dash (24 values + guard spec), MERGE PLEASE queued (nc-vue merge queue). Lease released.
+- 2026-12-07T14:43:49Z START OVERFLOW nextcloud-vue English source strings without em-dash (key rename, src + 37 locales) branch app-lane/integriq-p1/english-keys-without-em-dashes (from #3248)
