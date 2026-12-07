@@ -152,6 +152,15 @@ class FilesControllerUnrunBranchesTest extends TestCase {
 		$this->assertSame(['error' => 'File not found'], $answer->getData());
 	}//end testTheDigestOfAFileThatDoesNotExistAnswersNotFound()
 
+	public function testADigestLookupThatFailsAnswersWithoutItsDetail(): void {
+		$this->fileService->method('getFileById')->willThrowException(new RuntimeException('SQLSTATE secret detail'));
+
+		$answer = $this->controller()->verifyDigest(77);
+
+		$this->assertSame(500, $answer->getStatus());
+		$this->assertStringNotContainsString('secret', (string)json_encode($answer->getData()));
+	}//end testADigestLookupThatFailsAnswersWithoutItsDetail()
+
 	public function testAFileFromAUrlWithoutAUrlSourceIsRefusedWith400(): void {
 		try {
 			$this->call($this->controller(), 'addFetchedFile', [new ObjectEntity(), 'a.pdf', 'https://example.test/a.pdf', false, []]);

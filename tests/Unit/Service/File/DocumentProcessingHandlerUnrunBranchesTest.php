@@ -127,7 +127,9 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	public function testACopyThatCannotBeReadBackIsVerifiedAsEmpty(): void {
 		$this->call('verifyWrittenCopy', [$this->unreadableFile(), ['Jan Jansen' => '[PERSON]']]);
 
-		$this->assertIsArray($this->handler->getLastVerification());
+		$verification = $this->handler->getLastVerification();
+		$this->assertSame('unverifiable', $verification['verdict']);
+		$this->assertFalse($verification['mayBePublished']);
 	}//end testACopyThatCannotBeReadBackIsVerifiedAsEmpty()
 
 	public function testAPdfThatCannotBeReadCountsAsHavingText(): void {
