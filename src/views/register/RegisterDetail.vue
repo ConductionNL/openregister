@@ -160,8 +160,9 @@ import {
 								<span
 									v-if="managingConfiguration"
 									:title="
-										'Managed by configuration: '
-										+ managingConfiguration.title
+										t('openregister', 'Managed by configuration: {name}', {
+											name: managingConfiguration.title,
+										})
 									"
 									class="managedBadge">
 									<Database :size="16" />
