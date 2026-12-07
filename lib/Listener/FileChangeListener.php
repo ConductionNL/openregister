@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\BackgroundJob\IJobList;
@@ -82,6 +82,15 @@ class FileChangeListener implements IEventListener {
 	];
 
 	/**
+	 * The document store's default root folder name, the root of a listener built without the store.
+	 *
+	 * Equal to the store's own default (a unit test pins the two equal).
+	 *
+	 * @var string
+	 */
+	private const DEFAULT_ROOT = 'Open Registers';
+
+	/**
 	 * Cached extraction scope to avoid repeated DB reads within the same request.
 	 *
 	 * @var string|null
@@ -101,7 +110,7 @@ class FileChangeListener implements IEventListener {
 	 * @param AppSettingsInterface $settingsService Settings service
 	 * @param IJobList $jobList Job list for queuing background jobs
 	 * @param LoggerInterface $logger Logger
-	 * @param DocumentStore|null $documentStore The document store root, for the managed-file check
+	 * @param ManagedFilesInterface|null $documentStore The managed document store, whose root marks a managed file
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
@@ -109,7 +118,7 @@ class FileChangeListener implements IEventListener {
 		private readonly AppSettingsInterface $settingsService,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
-		private readonly ?DocumentStore $documentStore = null,
+		private readonly ?ManagedFilesInterface $documentStore = null,
 	) {
 	}//end __construct()
 
@@ -248,7 +257,7 @@ class FileChangeListener implements IEventListener {
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
-			return DocumentStore::DEFAULT_ROOT;
+			return self::DEFAULT_ROOT;
 		}
 
 		return $this->documentStore->root();
