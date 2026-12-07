@@ -164,8 +164,8 @@ class PdfStructureInspector {
 	 *
 	 * SAPP's own docblock for `get_object_iterator()` uses an informal
 	 * "oid=>obj" pseudo-type that PHPStan misreads as a real class
-	 * `ddn\sapp\oid` (tracked in phpstan-baseline.neon — a vendor
-	 * docblock quirk, not a real type error).
+	 * `ddn\sapp\oid` (a vendor docblock quirk, not a real type
+	 * error).
 	 *
 	 * @param PDFDoc $doc The already-parsed SAPP document.
 	 *
