@@ -49,3 +49,4 @@
 - 2026-12-07T15:03:09Z MERGED dossiq#8985 priority-card-e2e (2/2 live twice; gate-19 713 -> 715 of 6672)
 - 2026-12-07T15:06:42Z MERGED dossiq#8993 case-page-generic-cards (1/1 live twice; gate-19 715 -> 717 of 6672). RED: case-page::share, the Access card Share button opens the sidebar on Audit trail not Sharing (nextcloud-vue CnObjectSidebar re-settles on requestedTab when CnDetailPage republishes tabs; suspect tabs watcher settleOnTab(this.requestedTab) after requestedTab reset to null).
 - 2026-12-07T15:09:03Z MERGED dossiq#8998 case-access-links-card (1/1 live twice; gate-19 717 -> 718 of 6672)
+- 2026-12-07T15:13:55Z MERGED dossiq#9006 case-access-links-refused (1/1 live twice; gate-19 718 -> 719 of 6672). Pattern: a colleague who may open a case without being assigned = a role object on the case with holderUid (99-case-role-binding-grants-read.json); dossiq-medewerkers alone reads nothing.
