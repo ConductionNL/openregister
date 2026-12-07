@@ -921,6 +921,12 @@ export default {
 		 */
 		handleMassDelete(ids) {
 			this.stageSelection(ids)
+			// The list's own selection dialog handed the ids over and waits for
+			// a result this page never sends (OpenRegister's dialog reports it),
+			// so it stayed on screen with a spinning Delete. Close it here.
+			if (this.$refs.indexPage) {
+				this.$refs.indexPage.showMassDeleteDialog = false
+			}
 			navigationStore.setDialog('massDeleteObject')
 		},
 
