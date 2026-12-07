@@ -13,6 +13,12 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq devel
 - pipelinq#4797 PqTicketReply: "De vraag, 3 december telefonisch" (was "De vraag"); keys in 6 locales.
 - pipelinq#4800 PqTicketLogContact: "Hoort bij ticket PQ-..., titel" (flex gap stood before the comma); Wanneer date/time no longer run under Duur (time width lost on specificity).
 - pipelinq#4802 PqNewCustomer: list create button "Nieuwe klant" (was "Klant toevoegen").
+- pipelinq#4805 PqCustomersSelection: Risico Laag/Gemiddeld/Hoog (was low/medium/high); a scan of eight list pages finds no other stored code in a cell.
+- nextcloud-vue#3212 + pipelinq#4812 (dev.66): refLabel names an _extend'ed reference; Contacten's Klant column read "…" on every row (PqImportContacts).
+- pipelinq#4807 PqTicketsSelection: one Acties menu in the head (Vernieuwen, Importeren, Exporteren, Documentatie); the toolbar's second Acties is gone (simple layout).
+- pipelinq#4808 PqArrangeMyWork: priority badge "Hoog prioriteit" (nl values said "Hoog priority").
+- pipelinq#4811 PqDashboardWidgets: Mijn leads "Gekwalificeerd · 21 jan" (was "normal · ..."), Dealsoverzicht "€ 6.500" (was "EUR 6.500"; new formatMoney).
+- pipelinq#4813 PqPointOfSaleReturn: "Oorspronkelijke transactie" (was "Originele"), Notities label above its field (was floating in the border).
 
 ## Open (build work or larger)
 - PqAdmin Algemeen: board draws Relatietypen, Eigen klantvelden, Taak-/Verzoek-/Notitiesjablonen, Schattingsschalen, SLA-beleid, Feestdagenkalender, Offertes, Waarschuwingsdrempels and Scorecriteria in Leadbeheer; none is built. Live has Pipelines and Prognoseconfiguratie here, the board does not.
@@ -24,9 +30,16 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq devel
 - PqTicketLogContact: Doorverbonden (Ja/Nee), Toelichting, Resultaat, running timer not on the live dialog.
 - PqNewCustomer: KVK lookup, Accounteigenaar, paste a signature; no Type preselected.
 - Other <dl>s without the server.css reset (not measured): IncomingCallCard, ResidentViewSection, ClientOtherDetails, ProductSupplyWidget, BookingDetailSection, ClientSatisfactionSection, BrpContactPanel, WebFormPublishModal, LetterFromTemplateModal, BlastMonitor, portal booking pages.
+- PqCustomersSelection: bulk bar actions differ (board: Veld wijzigen, Tag toevoegen, Samenvoegen, Selectie exporteren, Eerdere bulkwijzigingen); board "Midden" vs nl "Gemiddeld".
+- PqTicketsSelection: bulk bar "3 van 80 geselecteerd" + Toewijzen aan first (library bar says "Met de geselecteerde items"); "Verzoek"/"Nieuw" badges without a pill ground.
+- PqArrangeMyWork: Indeling panel (drag/show/hide sections) and the Nieuw/Ticket/Contact header group not built.
+- PqDashboardWidgets: Mijn verzoeken, Open taken, CRM-cijfers widgets not built.
+- PqImportContacts: the import dialog itself not measured (Nextcloud Contacts address books not seeded here).
+- PqEnrichOrganisations, PqTour: not measured (KvK lookup absent in the sandbox; tour suppressed for measuring).
+- PqPointOfSale: header shift meta and Kassa select need an open shift and registers (sandbox has none); payment card differs from the board's Betaalwijze/Bedrag table.
 
 ## Not measured here
 - PqCompany: KvK set and stack (KvK lanes). PqProject: needs planninq. PqPortalQuestion: Zuiddrecht citizens' portal, out of PORTAL SCOPE. PqConvertTicket: needs dossiq.
 
 ## Noted for live-pipelinq-K
-- pipelinq development vitest red since #4792: simpleTicketPage.spec.js:465 and ticketDecisionsTab.spec.js (queue NOTE 09:06Z).
+- pipelinq development vitest was red after #4792 (queue NOTE 09:06Z); green again by 10:00Z (5932/5932).
