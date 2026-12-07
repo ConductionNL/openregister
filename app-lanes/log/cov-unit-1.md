@@ -160,3 +160,4 @@
 - 2026-12-07T14:41:08Z START phpunit-stackiq-test-mail-delivered branch app-lane/cov-unit-1/phpunit-stackiq-test-mail-delivered
 - 2026-12-07T14:42:54Z MERGED stackiq#2538 phpunit-stackiq-test-mail-delivered: fake one-shot SMTP server, sendTestEmail success path; unit lines 98.82% -> 98.85% (38701/39151), .coverage-baseline 98.35
 - 2026-12-07T14:43:22Z START phpunit-stackiq-org-batch-loop branch app-lane/cov-unit-1/phpunit-stackiq-org-batch-loop
+- 2026-12-07T14:44:25Z MERGED stackiq#2539 phpunit-stackiq-org-batch-loop: performOrganizationsSync unreadable row + time budget; unit ~98.88%, .coverage-baseline 98.38
