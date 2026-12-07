@@ -1,2 +1,3 @@
 - 2026-12-07T06:37Z coordinator: lane CB created (LANE-CB.md). Ruben approved the design at 06:3x on 7 Dec; design-system #1408 merged as c5ef651da220b0c0e375f6782aa8cc3747e5e46e.
 - RUNNING 2026-12-07T06:53Z
+- 2026-12-07T06:59Z step 1 DONE: design-system #1412 merged as f60aba3e22a3b1784e646bad82299ad3e5113b79 (OpHeader field/buttons take demo-look radius; demo-look tokens now !important so theme.js inline vars no longer beat them). Pages deploy dispatched (run 47768172173). Next: step 2 render.sh Connect pieces.
