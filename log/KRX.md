@@ -27,3 +27,4 @@ MEASURING kvk run 47811857316 (branch fix/kvk-movie-sanne-claims-move-case, movi
 RUNNING 2026-12-07T11:38Z
 - 2026-12-07T11:38Z waiting on run 47811857316 (in progress, started 11:36; reviewed cbdadc0e claim() diff, nothing to change). Next event: that run completing; nothing else open in this lane.
 RUNNING 2026-12-07T12:18Z
+- 2026-12-07T12:31Z run 47811857316 judged from the job log (artifact host blocked in this box): claim did not take. Sanne's move case 8e56f3a6 still 403 on lifecycle at 12:00:21, 'In behandeling' and 'Afgehandeld' not seen by Fenna, no claim or transition POST in the failed-request log; case page shows a loading icon throughout. Reading dossiq claim path; next: diagnostics in movie.js claim() and a re-run.
