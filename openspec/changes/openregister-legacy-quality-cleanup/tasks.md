@@ -311,6 +311,8 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       to HiddenObjectAnswer. Then 152 -> 150: BaseImportFiles::declared to BaseAttachments::declaredIn. Left: FormsAppRows (reads the clock
       and the database), OoxmlPackage::read and BaseExportDocuments::read (read a file), TransferContext::now (the clock).
       Then 150 -> 148: OfficeMediaBurner::handles is an instance method; ImageRedactionService asks the burner it holds.
+      Then 148 -> 146: PersonalTokenGrantStore::actorId moved to the stateless PersonalTokenActor::idOf (ACTOR_PREFIX stays as
+      its alias); the grants controller and the grant binder name the token without the config-backed store.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
