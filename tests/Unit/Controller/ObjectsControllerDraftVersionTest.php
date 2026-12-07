@@ -164,4 +164,26 @@ class ObjectsControllerDraftVersionTest extends TestCase {
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Not Found'], $response->getData());
 	}
+
+	public function testAVisibleDraftIsRenderedMergedAndStampedWithItsVersion(): void {
+		$draft = new \OCA\OpenRegister\Db\DraftVersion();
+		$draft->setName('Spelling fix');
+		$draft->setBaseVersion('1.0.0');
+		$this->drafts->expects($this->once())->method('find')->willReturn($draft);
+		$this->drafts->expects($this->once())->method('merged')->willReturn(['title' => 'New title']);
+		$this->objectService->method('renderEntity')->willReturnCallback(
+			static function (ObjectEntity $entity): array {
+				return ['title' => $entity->getObject()['title'], '@self' => ['id' => 'obj-1']];
+			}
+		);
+
+		$response = $this->controller->show('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('New title', $response->getData()['title']);
+		$this->assertSame(
+			['key' => 'update-1', 'name' => 'Spelling fix', 'base' => '1.0.0'],
+			$response->getData()['@self']['_version']
+		);
+	}
 }//end class

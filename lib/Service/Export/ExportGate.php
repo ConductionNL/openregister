@@ -91,7 +91,7 @@ class ExportGate implements ExportGateInterface {
 
 		$this->recordWithoutFailing(
 			refusal: new ExportRefusal(profile: $profile, rule: $refusal->getRule(), reason: $refusal->getMessage()),
-			scope: new ExportScope(register: $registerId, schema: $schema?->getId(), actorId: null)
+			scope: new ExportScope(register: $registerId, schema: $schema?->getId(), actorId: null, object: $object?->getUuid())
 		);
 
 		return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
