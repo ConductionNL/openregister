@@ -1,0 +1,180 @@
+family	content_on_main	added_lines	text_apply	commit	date	subject	decision
+F1-slugs	PRESENT 88%	728	3WAY	674170f6331d8d39e28e198765967651e5f382ee	2026-10-22	docs(openspec): object slugs are configurable and unique per register and schema	
+F1-slugs	PARTIAL 46%	470	CONFLICT	62d2564b0e1c7bc3d43f160b40bc4065dc1eb1bb	2026-10-22	fix(objects): object slugs are unique per register and schema and frozen once set	
+F1-slugs	PARTIAL 52%	206	CONFLICT	2fa3fee78094aa17ea42e89835115947e9c3afd4	2026-10-22	feat(objects): occ openregister:backfill-slugs fills missing object slugs	
+F1-slugs	PRESENT 82%	498	CONFLICT	7c77f6b2ace8a1d946bdf529d3576b9168d39847	2026-10-22	test(objects): cover the object-slug rules, docs and changelog for #4037	
+F1-slugs	PRESENT 100%	1	CONFLICT	906263568af9b0421760fe49e0cbde288dda73f0	2026-10-22	docs(openspec): mark the rig rerun of the slug reproduction as done	
+F1-slugs	PARTIAL 55%	310	3WAY	ca4dc0388c485a1f9b0651bf5443cce3b18d7523	2026-10-22	fix(objects): address the review of the object-slug change	
+F1-slugs	MISSING 0%	8	3WAY	29fee351a79ef91795a24ebc25f4ddac0338bd2e	2026-10-22	docs(objects): add @spec tags to the slug methods	
+F1-slugs	MISSING 27%	30	3WAY	e943c4cd445276d37ff87f2e13c7668991187349	2026-10-22	style(objects): replace inline IFs and long lines on the slug code	
+F5-nov-hotfixes-release	PRESENT 93%	43	3WAY	2f58ab2404fdcfe983f3a6e2d4f2a56ed9bb676c	2026-10-22	fix(objects): backfill no longer stops at an unconvertible row	
+F1-slugs	NOCODE n/a	0	3WAY	018f847802af7da2037653b9df69312fade24619	2026-10-22	test(objects): remove the headers and blank runs left by the slug test rewrite	
+F1-slugs	MISSING 0%	11	3WAY	423fdca18003354c91bc08c2efc120e70a8ec103	2026-10-22	docs(objects): state that --reslug rewrites frozen slugs	
+F1-slugs	PRESENT 100%	1	3WAY	8cbb62b79540fc6b84a0e046509e64039fdaa720	2026-10-22	refactor(objects): remove the slug helpers left unused	
+F1-slugs	MISSING 12%	8	3WAY	722441ee988dc47b66c5a0f5df0c5b1a5c492c26	2026-10-22	docs(objects): say what --reslug does on a collision	
+F1-slugs	PARTIAL 36%	332	CONFLICT	6d2779cb8f026b04c67ab48f3d5c8e58f562cd4d	2026-10-22	fix(objects): keep a slug on a --reslug collision and audit each backfill run	
+F1-slugs	PRESENT 86%	111	3WAY	85244a6f6f60b5444a40051d2a9378a28c6f1b36	2026-10-22	test(objects): cover the slug backfill command and a real second run	
+F1-slugs	PRESENT 80%	170	CONFLICT	3f81682154a5de38c99eb1877cef9344f65824d9	2026-10-22	fix(objects): keep slugs unique on restore and seed import	
+F1-slugs	PARTIAL 68%	68	CONFLICT	81b03c184a650959e9f8c018be4abdd12913a038	2026-10-22	test(objects): pin the slug freeze through the update pipeline	
+F1-slugs	PRESENT 88%	151	3WAY	dbedaa89273c52fd74ebbc3f70ac632acf9a4cc3	2026-10-22	fix(objects): answer 409 on every identifier route and prefer id and uuid over a slug	
+F1-slugs	PARTIAL 47%	409	CONFLICT	d85bcc62b050fddc787648dd5e24f1ea28bea0be	2026-10-22	fix(objects): compare slugs case-insensitively in bulk save and split the slug helpers	
+F1-slugs	PARTIAL 76%	119	3WAY	61cb81e4227d1f8a06c04b0d875aef0c05b2b252	2026-10-22	test(objects): assert the bulk upsert slug guard through the statement it builds	
+F5-nov-hotfixes-release	MISSING 20%	5	3WAY	0efcea5f40fce675c37736848e6e07ee853363ab	2026-10-22	style(objects): clear the remaining phpmd findings on lines this change added	
+F1-slugs	MISSING 0%	6	3WAY	70338304bb7dfe879b1992c760d708d14cab8b18	2026-10-22	style(objects): wrap the over-long lines and document the ImportHandler slug handler	
+F1-slugs	PARTIAL 79%	39	3WAY	cd30ba8cd2c7af0af8156af7310233a2da71eda0	2026-10-22	fix(objects): compare the normalised client slug with the frozen slug	
+F1-slugs	PRESENT 100%	5	CONFLICT	02068f91785e7d43d2d732f20f03df355abff4b0	2026-10-22	docs(objects): state that a client-sent slug is slugified	
+F1-slugs	PARTIAL 66%	35	3WAY	349562f7e07e1a1720de8d0c81ddab4afa186774	2026-10-22	fix(import): look a uuid-less seed up by its normalised slug	
+F1-slugs	PARTIAL 68%	53	3WAY	0a09d5a8bd6427e67e9bad9789a1b8b1aec2d39e	2026-10-22	fix(objects): log the collision when a restore or seed takes the suffixed slug	
+F1-slugs	PARTIAL 50%	4	3WAY	7532eccb8bf880e00076cf76334a15073fb33ba9	2026-10-22	fix(objects): record the real skipped count in the slug backfill audit entry	
+F1-slugs	PARTIAL 45%	29	CONFLICT	0b442bc825c083ba71b5fba95e081bfa9cb4fe8f	2026-10-22	fix(objects): write no audit entry for a slug backfill run that changed nothing	
+F1-slugs	PRESENT 91%	142	3WAY	375adc792dec81e48f3bd41a752b5ab63c7999a5	2026-10-22	fix(objects): audit, evict and report when a slug backfill write chunk fails	
+F1-slugs	PARTIAL 70%	109	CONFLICT	0e1da5512959b8e982b83b0e4aa1bf53c5a795f7	2026-10-22	fix(objects): bound the slug backfill audit entry	
+F1-slugs	MISSING 10%	68	3WAY	2dfce0a86d3cb12c1363ea64f91aba115fc7b146	2026-10-22	fix(objects): write the row that vacates a slug before the row that takes it	
+F1-slugs	MISSING 0%	1	CONFLICT	d9a6c6e48ed71102067e1b7403adc78f1209093d	2026-10-22	docs(objects): specify the write order of the slug reslug	
+F1-slugs	MISSING 17%	64	3WAY	272aa99c814f1c67a152c7a0f170fdb1ac4ceb84	2026-10-22	perf(objects): plan the slug reslug walk in linear work	
+F1-slugs	PRESENT 83%	163	3WAY	f52a24d40c6cf73a5076a01cb3cce03eabfceb8b	2026-10-22	fix(objects): read the identifier rows key-match first and read 007 as id 7	
+F1-slugs	PARTIAL 77%	53	3WAY	7bec5578fee9bf3dd2249b87a22a7d9c4419f70c	2026-10-22	fix(objects): answer 409 for an ambiguous identifier on the remaining routes	
+F5-nov-hotfixes-release	PARTIAL 80%	49	CONFLICT	0e14f04b3dc8052adbd0ad7c58c4aa806b0810d5	2026-10-22	docs(objects): specify the id/uuid precedence and the routes that answer 409	
+F1-slugs	PARTIAL 39%	187	3WAY	e80191a826fdd63693935e8fdb5d613df6fbcebb	2026-10-22	refactor(objects): split the reslug walk and the client slug rule out of their classes	
+F1-slugs	MISSING 0%	6	CONFLICT	92ccd908cffcd8e349688dc549ff4fc30df013c2	2026-10-22	docs(objects): tag the new slug methods with their spec requirement	
+F1-slugs	MISSING 5%	78	CONFLICT	161574fd20b99d96e2ef94ed1ae601d114475a9e	2026-10-22	fix(objects): keep the rows of a reslug cycle instead of writing them	
+F1-slugs	PRESENT 98%	40	CONFLICT	9b3d4121a172b0854dcf17566a5b91a2187ac8e6	2026-10-22	fix(objects): only a canonical integer is an object id in the identifier lookup	
+F1-slugs	PRESENT 82%	22	3WAY	684e2e87bf17f8212abe1b5e1f453feebff685ee	2026-10-22	fix(objects): keep presenceDepart at 200 for an ambiguous identifier	
+F1-slugs	PARTIAL 67%	55	3WAY	e89d4e0a9cb1abb42f04abf013f23ad08d4cdb48	2026-10-22	fix(import): find a uuid-less seed stored under a suffixed slug	
+F5-nov-hotfixes-release	MISSING 24%	33	CONFLICT	508c1a95782c314d581fbb522d4f92a8177cf8d3	2026-10-22	refactor(objects): keep the pre-push fixes within the phpmd and phpcs limits	
+F1-slugs	PRESENT 80%	164	CONFLICT	035cd12e4651b3f0dc3fe1828e3987b35b6404ed	2026-10-23	fix(objects): drop the --reslug option from the slug backfill	
+F1-slugs	PARTIAL 69%	29	CONFLICT	ee9c75136ae26a2b68bae06ec2694a218edc6b23	2026-10-23	fix(relations): answer 409 for an ambiguous identifier	
+F1-slugs	PRESENT 80%	101	CONFLICT	3af28b18367534c6532252153d4e0f34a14c2a50	2026-10-26	fix(audit): look an object's history up within its register and schema	
+F1-slugs	PARTIAL 77%	62	CONFLICT	bfd2c0afc0399b72d2b1c51fd33c6121cb570d21	2026-10-26	fix(objects): a slug lists this schema's files and an ambiguous slug is no empty relation list	
+F1-slugs	PARTIAL 77%	131	CONFLICT	002b32dc437bf943561ac0054d816714df4035a3	2026-10-26	feat(objects): @schema.name as the second slug source	
+F1-slugs	PRESENT 100%	2	ON_MAIN	7b4d7b906fd9e6a78610fac5e2b1a3e404c4697f	2026-10-26	test(objects): give the ambiguous-slug test's user a uid	
+F1-slugs	MISSING 0%	2	3WAY	692c764e309a59f34a45b6854a39c9d05c07ddf0	2026-10-27	docs(objects): tag ObjectSlugSource's client-slug methods with their requirement	
+F1-slugs	PARTIAL 69%	26	CONFLICT	7e80d4c99f90cec495f9291e3580cf1d51e4eab3	2026-10-27	fix(review): #4774 f1/f5 — a name that slugifies to nothing gives no schema-name slug	
+F1-slugs	PARTIAL 78%	54	CONFLICT	e6f9f6e0083bff67cc6453a25ed0f4289ae5c1a7	2026-10-27	fix(review): #4774 f2 — an anonymous files listing resolves the slug within register and schema	
+F1-slugs	PRESENT 100%	12	3WAY	6c911d2496afc5d19b8bc49841fcf62c83381180	2026-10-27	fix(review): #4774 f3 — only a missing register or schema drops the history scope	
+F1-slugs	PRESENT 88%	41	3WAY	12fad8e090be5f3421dd7361fe175820646239f9	2026-10-27	fix(review): #4774 f4 — a reader gets 409 for an ambiguous slug on the history route	
+F1-slugs	PRESENT 91%	11	CONFLICT	bea91e12f1e64cdf0d74675885f810300d38a562	2026-10-27	fix(review): #4774 f4 — the object logs route answers a reader 409 too	
+F1-slugs	MISSING 0%	2	CONFLICT	e600b32070cd48b192245c86c377f61fcbf4fa63	2026-10-27	fix(review): #4774 f2 — the anonymous files lookup writes no read audit row	
+F5-nov-hotfixes-release	PRESENT 100%	1	CONFLICT	b75d0ea2318586f73f62d5c1fdafc00d45c62674	2026-10-27	test(objects): put the administrator test's docblock back above it	
+F4-security-review	MISSING 0%	1	3WAY	785f819a3596f1c0b4462b607efbf5c9dc45de6f	2026-10-29	style(bulk): keep MagicBulkHandler under the phpmd class-length limit	
+F2-4715-review	MISSING 26%	70	3WAY	b2974c499b1ab5827480724d295b1a02978be0b3	2026-10-30	fix(review): #4715 s3-f1 — SchemaMapper factory never wires ObjectActionValidator	
+F2-4715-review	MISSING 20%	5	3WAY	8373e2c0b23992b548ee45ae087b6ea634e013d7	2026-10-30	fix(review): #4715 s3-f1 — WebhookMapper factory never wires WebhookInterceptionCache	
+F2-4715-review	MISSING 22%	46	3WAY	a3a18af1160c42030ad4005499e3932f99ac75f9	2026-10-30	test(review): #4715 s3-f3 — Registrar tests pass with optional deps dropped	
+F2-4715-review	PARTIAL 31%	247	3WAY	405d5992c69823520dacab5f201726cafdc5d56b	2026-10-30	fix(review): #4715 s2-f1 — Referenced-calculation refresh runs cascading writes inline	
+F2-4715-review	MISSING 2%	236	3WAY	d8e424927c1b08e1a863a17d2868f5546c81a79b	2026-10-30	test(review): #4715 s3-f4 — ListenerRegistrarTest would miss a dropped listener	
+F2-4715-review	NOCODE n/a	0	3WAY	1051e5bca9c6bc9b7b62a90520a882687c3ef168	2026-10-30	chore(review): #4715 s4-f1 — .mailmap ships contributors' personal addresses in the app tarball	
+F2-4715-review	NOCODE n/a	0	3WAY	7b27ce06d28ee59f25ef6fae68b28ae0d773104b	2026-10-30	chore(review): #4715 s4-f4 — New repo-only files ship in the release tarball	
+F2-4715-review	PARTIAL 51%	75	3WAY	6a66f1cb5370294a83f5a191499b033e308e20c6	2026-10-30	fix(review): #4715 s2-f2 — Destruction-list register ships with no authorization	
+F2-4715-review	PARTIAL 33%	122	3WAY	26d1df1bed58b2e8534e40cfdb6815683ec56383	2026-10-30	fix(review): #4715 s2-f3 — Task-key migration says 'run upgrade again' — it never reruns	
+F2-4715-review	MISSING 23%	13	3WAY	1138bc3f1f00cd934e32ddcf5571a5d5d1456709	2026-10-30	fix(review): #4715 s2-f4 — Dry-run controller translates only DoesNotExistException	
+F2-4715-review	PARTIAL 36%	33	3WAY	24cd7238ba128a84758003a881bfb0afa058ea44	2026-10-30	fix(review): #4715 s2-f7 — Mixed-schema manage gate skips rows without @self.schema	
+F2-4715-review	PARTIAL 44%	9	3WAY	4cdeb5273238f7547f0f8b3f02cb7788449604c0	2026-10-30	fix(review): #4715 s3-f3 — pre-push: wire TaskInboxService blockers and CacheHandler name-scope deps	
+F2-4715-review	MISSING 17%	6	3WAY	bf2de1db6cd8dc45dc1d160600e14dfcd929dbd0	2026-10-30	fix(review): #4715 s3-f3 — pre-push: wire ImportHandler shape validator and app manager	
+F2-4715-review	MISSING 8%	36	CONFLICT	fb0ba2c1ed8f24e69eb6008b88d6f905951e2b97	2026-10-30	test(review): #4715 s3-f3 — pre-push: apply the factory wiring guard to the service registrars	
+F2-4715-review	MISSING 12%	52	3WAY	10164530249bd08d535b7117e5218c69c7517c8c	2026-10-30	fix(review): #4715 a-F — Daily example-set refresh re-grants what an admin removed	
+F2-4715-review	MISSING 22%	32	CONFLICT	198a6cd303c9bc5e78976f5d85c10978370ed31b	2026-10-30	fix(review): #4715 s3-f1 — pre-push: hand the property-RBAC handler to the GraphQL type mapper	
+F2-4715-review	MISSING 0%	4	3WAY	039a5297b4085500ea8fa0530dc6dc5191c78e48	2026-10-30	docs(review): #4715 s3-f1 — pre-push: correct the LeafRegistry comment on who supplies LeafBundle	
+F2-4715-review	MISSING 18%	34	CONFLICT	324781fb70356be44f8802104d0d6fed39253cda	2026-10-30	fix(review): #4715 a-F — pre-push: refuse only sub-admins on a group the set did not create	
+F2-4715-review	MISSING 4%	27	3WAY	f793d34dd4c68b9dbf0b1c355e01db56bc1f0e3a	2026-10-30	fix(review): #4715 s2-f2 — pre-push: let the 1.1.0 schema authorization land on a 1.0.0 instance	
+F2-4715-review	MISSING 0%	11	3WAY	41085ed88e7446cdf90f03fd0a827c7548f2f1fe	2026-10-30	test(review): #4715 s3-f3 — pre-push: state the true reason OrganisationService runs without SettingsService	
+F2-4715-review	MISSING 0%	5	CONFLICT	5fb8ad4e8a9ef0f8c1cdef2031064be4ff61c876	2026-10-30	docs(review): #4715 s3-f1 — pre-push: the GraphQL schema is per caller, never cached across users	
+F2-4715-review	MISSING 12%	8	3WAY	402ac2c0355b79a8c91f6d4369d0fdf97a129100	2026-10-30	style(phpmd): suppress the size and flag findings development brought in	
+F1-slugs	PARTIAL 69%	367	CONFLICT	691a9a486f31293fd4ea6c5f70556cc05606a3ba	2026-10-30	fix(slugs): re-check moved slugs, decide PATCH and history ambiguity narrower, fold case in the backfill	
+F2-4715-review	MISSING 0%	7	3WAY	e078c5887641aa97e3b763d73f2536fbe74da2b5	2026-10-30	test(review): #4715 s3-f3 — pre-push: wiring would write both default-organisation keys and read the nested one	
+F2-4715-review	MISSING 20%	82	CONFLICT	26ffc70bf8c645a4c8c91c5b9dfc729007050191	2026-10-30	fix(review): #4715 s2-f1 — pre-push: dedupe queued refreshes and run each as its own actor	
+F2-4715-review	MISSING 0%	6	CONFLICT	66a2a929c0421fa99ef988c2875bf74088b3cc58	2026-10-30	fix(review): #4715 s2-f3 — pre-push: document the repair step and its index build lock	
+F2-4715-review	MISSING 15%	20	CONFLICT	1eb89b4044cbb959bae8747dcf78417ea5cdc16d	2026-10-30	fix(review): #4715 s2-f1 — pre-push: key the refresh dedupe on depth and actor, run actorless entries as no user	
+F2-4715-review	MISSING 0%	8	CLEAN	2246c14a7395287d440780a8b215425219427cac	2026-10-30	fix(review): #4715 s2-f2 — pre-push: state the empty-array-is-absent rule in the spec delta	
+F1-slugs	MISSING 0%	2	3WAY	573b2d7f5e7ec886dd649716f397808f7479ef76	2026-10-30	docs(slugs): @spec on the public slug-fold methods	
+F4-security-review	MISSING 0%	2	CONFLICT	1df1a60d6e8237c6f33d084bc616636958ba5f1e	2026-11-02	test(listeners): pin the frozen-object delete guard and the retention recalculation	
+F5-nov-hotfixes-release	MISSING 0%	1	3WAY	d4e7df2d610933da8d061e376754003033bfa838	2026-11-02	chore(release): raise the app version so the task-key repair step runs	
+F2-4715-review	MISSING 25%	4	CONFLICT	2155770fe945492e7897587894c5a4a6d50c121e	2026-11-02	docs(spec): name the spec of four methods the #4715 review fixes added	
+F2-4715-review	MISSING 4%	28	CLEAN	98ec0ca82a6d041485a1623030dcb3cccc63ef23	2026-11-02	feat(demo-data): three generated destruction lists for the mock register	
+F5-nov-hotfixes-release	MISSING 0%	1	3WAY	93ec6119e868d58fcdbd5ecf7058074b3af2dd2f	2026-11-02	chore(release): 2.1.42-beta.20261102161558	
+F1-slugs	PRESENT 100%	7	CONFLICT	cc3b17c9b36cfe174400ac9e65183c9eb1b7f3ae	2026-11-06	feat(schema): bump @conduction/nextcloud-vue to 2.175.0 for the object slug fields in the schema editor	
+F1-slugs	PRESENT 100%	500	CONFLICT	0bfd7f22e7d29ef016142b6b1dc1a7e230d93cd5	2026-11-06	chore(openspec): sync object-slugs-configurable-and-unique into the object-lifecycle spec and archive the change	
+F3-auth-import-nov6	PRESENT 100%	235	CONFLICT	e390fbdf5bd76fabd2abb376879f9fb8fb6b9457	2026-11-06	fix(files): drop the ownership repair that renamed a whole storage (WOO-582)	
+F3-auth-import-nov6	NOCODE n/a	0	ON_MAIN	37e23ab6e195b66a941494864a9b06f2c46afb86	2026-11-06	test(jest): pass the babel preset to every ESM package transformIgnorePatterns lets through	
+F3-auth-import-nov6	NOCODE n/a	0	ON_MAIN	0c70067ec3d13766e6643cbd884e01fe2397b713	2026-11-06	test(jest): pass the babel preset to every ESM package transformIgnorePatterns lets through	
+F3-auth-import-nov6	MISSING 27%	144	CONFLICT	48908a98e928223f0d8f69402969e58ca0db081d	2026-11-06	refactor(auth): verify HS256/384/512 consumer tokens through web-token	
+F3-auth-import-nov6	NOCODE n/a	0	3WAY	1016b6c8254765c1a4f0ffb05253a9e385563eec	2026-11-06	ci: lift the symfony components past the open security advisories	
+F3-auth-import-nov6	MISSING 12%	8	CONFLICT	044a18d80d65dbc89dc0bcb9266cd32d73929090	2026-11-06	refactor(auth): build the HMAC JWK directly instead of through JWKFactory	
+F3-auth-import-nov6	PRESENT 100%	5	ON_MAIN	57934aef081d5e98f220d2078e7d62553c83f87c	2026-11-06	test(jest): give the @nextcloud/auth mock the request-token pair @nextcloud/axios 2.6 reads at load	
+F3-auth-import-nov6	PRESENT 100%	5	ON_MAIN	48f5275680bf23554a1d7891a384a7bb7e1a12d3	2026-11-06	test(jest): give the @nextcloud/auth mock the request-token pair @nextcloud/axios 2.6 reads at load	
+F3-auth-import-nov6	PARTIAL 48%	247	3WAY	e732a328e4fdc5c54003221efcc8c4cdf4f6a962	2026-11-06	fix(db): rename the import-preview column row_number to row_no for MariaDB	
+F3-auth-import-nov6	MISSING 0%	2	CONFLICT	fcf8bf8ba64f4e54fb374d507aa35555f4b41c9a	2026-11-06	fix(review): #5952 f2 — the requirement heading covers HS, and its SHALL names behaviour, not the library	
+F3-auth-import-nov6	MISSING 0%	1	3WAY	db901500486e1a8cfb2a02d0ae3d3fdcb598bd21	2026-11-06	fix(review): #5952 f3 — the another-secret test asserts the signature refusal, not just any refusal	
+F3-auth-import-nov6	MISSING 17%	24	CONFLICT	f8035db22825d38ab2d754704c2875f29bce71a8	2026-11-06	fix(review): #5952 f4 — one HS scenario per behaviour, and a service-level test for the HS header-vs-pin refusal	
+F3-auth-import-nov6	MISSING 6%	18	CONFLICT	3735870e71f9fd045098e26acf6166a904d12e03	2026-11-06	fix(review): #5952 f1 — pin that a non-canonical base64url signature is refused	
+F3-auth-import-nov6	MISSING 0%	20	CONFLICT	69244e6dfb3b91ec82375b0e3d2a62882814f68e	2026-11-06	fix(review): #5952 g2 — run the verifier's refusal tests for HS256, HS384 and HS512	
+F3-auth-import-nov6	MISSING 9%	11	CONFLICT	afe626ea48a12be3413037719e5d1481a3acb174	2026-11-06	revert(db): drop the row_no variant in favour of the development fix (#5879)	
+F3-auth-import-nov6	PRESENT 90%	101	3WAY	6fe66facf171fd332f6c676ad46205ffa4885608	2026-11-06	fix(import): import preview rows use source_row, row_number is reserved on MariaDB	
+F3-auth-import-nov6	PRESENT 100%	9	ON_MAIN	9b782c9dd2a21d2c7a6c04e5f232711975af8b17	2026-11-06	test(import): pin source_row against the migrated table and reserved words on MariaDB and MySQL	
+F3-auth-import-nov6	PRESENT 100%	4	3WAY	1f079e7ccaae84bb46d3cec455e6efb75388baf7	2026-11-06	fix(review): #5957 f3 — the reserved-word allowance names where Doctrine quotes each word	
+F3-auth-import-nov6	PARTIAL 38%	24	3WAY	427cbc1da8a68646f332463ae005d2a6fdf8d691	2026-11-06	fix(operations): keep the split console controllers reachable during maintenance mode	
+F5-nov-hotfixes-release	MISSING 0%	1	3WAY	9db5d003de6ac78f334941b8d867a618d78e222e	2026-11-06	chore(release): 2.1.46-beta.20261106201943	
+F4-security-review	PRESENT 91%	254	3WAY	e1e369e2a1f39b509ef24e8efd487af723ac4a9f	2026-11-09	fix(mcp): hold schema and register tools to the REST rights (or-b-f1)	
+F4-security-review	PRESENT 93%	679	3WAY	76c1f6774cf05922448a44938d1d2f96a142aad2	2026-11-09	fix(federation): a share grants only what its creator holds (or-b-f2)	
+F4-security-review	PRESENT 97%	447	3WAY	0051e7673d8ee36f8af97ee418f99281fc9ff5a5	2026-11-09	fix(federation): writes reach only objects the share can read (or-b-f3)	
+F4-security-review	PARTIAL 49%	211	CONFLICT	db79c320fc395c5e233f494c0f5bb9d260aa8175	2026-11-09	fix(config): refuse federated installs nobody vouches for (or-b-f4)	
+F4-security-review	PARTIAL 49%	67	CLEAN	f6da34b924080ddc81265d0064e032189706c5e2	2026-11-09	fix(files): resolve a file id only in the caller's own tree (or-b-f5)	
+F4-security-review	PARTIAL 53%	87	CONFLICT	5840141bd3c4ff1271baef9bbc43adae7a03f01a	2026-11-09	fix(files): extraction list, detail and anonymise follow file access (or-b-f6)	
+F4-security-review	PARTIAL 75%	20	3WAY	296e20723a158785d09fde0f106b58c750e601ea	2026-11-09	fix(retention): a followed destruction date keeps the record (or-b-f7)	
+F4-security-review	PARTIAL 59%	71	3WAY	ea21eaec751edf08c4ab3fece7f7ac0b45fb0fee	2026-11-09	fix(edepot): optional host key fingerprint for SFTP (or-b-f10)	
+F4-security-review	PARTIAL 54%	56	3WAY	b602101abe1e4e477b0012c71c473545832d4054	2026-11-09	fix(search): a request can no longer switch search RBAC off (or-a-f2)	
+F4-security-review	MISSING 0%	5	CLEAN	6f1d3b7a793a39a6d577888c691271c2a5d3d416	2026-11-09	fix(objects): do not echo facet exception text to clients (or-a-f3)	
+F4-security-review	PARTIAL 38%	146	3WAY	a233d05f519c564eda75e15652e49e74407f9a57	2026-11-09	fix(auth): app login refuses accounts with a second factor (or-a-f4)	
+F4-security-review	MISSING 10%	71	3WAY	1708745277e679fbbff6b20e44a56b4c1c28a6cd	2026-11-09	fix(objects): _extend shows only related objects the caller may read (or-a-f1)	
+F4-security-review	PARTIAL 61%	105	3WAY	a5819ac84128acab54270d30bd2bda0802fdb5cf	2026-11-09	fix(flows): only administrators author steps that mail any address (or-b-f8)	
+F4-security-review	PARTIAL 38%	40	3WAY	0a4f39d733b0853bda778d78b2698ab4beca221e	2026-11-09	fix(security): object files ZIP holds only published files (oc-f1)	
+F4-security-review	MISSING 0%	20	CLEAN	24016b09e17dbfe9c46080dab0b5c3c26c0d2d4c	2026-11-09	docs(rbac): document the enforce_default_closed opt-in	
+F3-auth-import-nov6	PRESENT 100%	36	ON_MAIN	b392b337dd4ebf02d63e1bcd6229521ba482331c	2026-11-09	fix(deleted): the trash routes that write ask for the request token	
+F5-nov-hotfixes-release	PRESENT 84%	81	3WAY	1c601d1a642edf1718206a0f41648ea374438b93	2026-11-09	fix(objects): a streaming bulk save is for administrators only	
+F4-security-review	PRESENT 95%	107	3WAY	87d13479d0e8257f7a3aa119afdf6086b29176e1	2026-11-09	fix(bulk): deletes that empty a whole table are for administrators	
+F4-security-review	MISSING 0%	5	3WAY	89951103d7009d0e11ebab33893ea1ed14ae764f	2026-11-09	chore(federation): mark the share guard's RBAC bypasses (ADR-055)	
+F4-security-review	PARTIAL 39%	160	CONFLICT	61233715fc37540b8d5c271ccbabe841a3bc6187	2026-11-09	fix(review): #7908 fed-f1 fed-f2 — judge bundle schemas like the importer	
+F4-security-review	MISSING 10%	104	3WAY	419aaad8b7da9ac0c59892b19946e9c84923e984	2026-11-09	fix(review): #7908 fed-f3 fed-f5 — pin token creates to the share org	
+F4-security-review	MISSING 0%	4	3WAY	df7b33a3d379f6e5146059ed9c8fbf91cac503b9	2026-11-09	fix(review): #7908 fed-f6 — say what the default-open warning tells you	
+F4-security-review	PARTIAL 42%	71	3WAY	fc6549e46daa49b597900c934610bab83ca50833	2026-11-09	fix(review): #7908 obj-f4 — export _multi widens only for admins	
+F4-security-review	PARTIAL 34%	138	CONFLICT	910c675f35e2a10238e398dafea8ff4d09febfbc	2026-11-09	fix(review): #7908 obj-f1 — gate mail-any flows on every write path	
+F4-security-review	MISSING 30%	37	3WAY	051d5597e946a3ae44363ba6726c36278cf504c2	2026-11-09	fix(review): #7908 obj-f2 — ZIP holds what the file listing shows	
+F4-security-review	MISSING 25%	8	CONFLICT	c020cc60dd33c5ee591ee9345858f16121f7f2c9	2026-11-09	fix(review): #7908 obj-f3 — extraction stats route is admin-only too	
+F4-security-review	MISSING 10%	10	3WAY	3bc4424689f78d3885acac73a3f286dca69add43	2026-11-09	fix(review): #7908 obj-f6 — throttle the disabled-account login answer	
+F4-security-review	PARTIAL 32%	137	3WAY	f620acf24be676edcade91f84b64c7f29b8b14c4	2026-11-09	fix(review): #7908 obj-f5 — related-object filter follows the render posture	
+F4-security-review	MISSING 9%	53	3WAY	758242080522f792c706cc70b4588efe46bfb13b	2026-11-09	fix(review): #7908 obj-f7 — pin webhook delivery to the checked address	
+F4-security-review	PARTIAL 34%	71	3WAY	09cfb9fbdfacce9e3fa7d2660879798664da1b73	2026-11-09	fix(review): #7908 aud-f3 — credentials stop when their account is disabled	
+F4-security-review	MISSING 0%	8	3WAY	4b8f8434da0a9be98089ba0e86db63398c6bd938	2026-11-09	fix(review): #7908 aud-f2 — trust-config writes require CSRF	
+F4-security-review	MISSING 26%	144	3WAY	cfe9d5408f0898afcd102b61d06b5be7fd53a46e	2026-11-09	fix(review): #7908 aud-f1 — record share, install and trust changes	
+F4-security-review	NOCODE n/a	0	CLEAN	f13e81818db3db5bdfcdedcbe8e82780eff70a43	2026-11-09	test(review): #7908 fed-f3 — record the new saveObject argument in goldens	
+F4-security-review	MISSING 17%	75	CONFLICT	359bc688ab6c2f275ce162cc1c7d53facb57e4ea	2026-11-09	fix(review): #7908 pp-f1 pp-f2 — judge registers and seedData like the importer	
+F4-security-review	PARTIAL 42%	80	3WAY	6b8ec2e2ba4c294f64f44076b8e7041c9b30a1d2	2026-11-09	fix(review): #7908 pp-f3 — judge mail-any action steps at schema save	
+F4-security-review	MISSING 22%	9	3WAY	a08f4a6d180978dfd2c0046622dddf97713988ec	2026-11-09	fix(review): #7908 pp-f4 — second-factor login answers like a wrong password	
+F4-security-review	MISSING 0%	22	3WAY	1c9cc43785a84aff937c4f5b6d77fa359019dc0f	2026-11-09	fix(review): #7908 pp-f5 pp-f8 — document OCS-APIRequest, CSRF on install	
+F4-security-review	MISSING 0%	8	CLEAN	b6a442d0a1ef6794ad61c0996f1107ef1b5c8b30	2026-11-09	fix(review): #7908 pp-f7 — upgrade note for refused consumer accounts	
+F4-security-review	MISSING 22%	18	3WAY	4836e802d4c4c0a2b07521571fd52613e2d0fc28	2026-11-09	fix(review): #7908 pp-f6 — webhooks follow no redirect past the address pin	
+F4-security-review	MISSING 10%	41	CONFLICT	99a4ee8e7523aa451f281f039a79dc163f19c7b4	2026-11-09	fix(review): #7908 pp-f9 — non-admins may not install bundles that seed objects	
+F4-security-review	PARTIAL 63%	52	CLEAN	6e1bae2f7820a85d4c752e1ef42fdf035d44d13c	2026-11-09	test(review): #7908 pp-f11 — query-level test for register identifier lookup	
+F4-security-review	PARTIAL 36%	76	3WAY	5b47bfa752a2269d4d6663ccb19bf227294bd9f6	2026-11-09	fix(review): #7908 pp-f10 — judge mail-any action steps at register save	
+F4-security-review	MISSING 0%	12	3WAY	b7b3c8a6294c3ded268ca4913be940c3538e152e	2026-11-09	docs(review): #7908 pp-f12 — document the install-group limits	
+F5-nov-hotfixes-release	NOCODE n/a	0	3WAY	0509f8d13c0f7f0ae1f152c2371af3df70edbf29	2026-11-10	chore(quality): baseline the phpseclib references in SftpTransport::assertHostKey	
+F1-slugs	PRESENT 100%	23	3WAY	cd7601db5e31ead141e1420faab8f7e9b6d424d3	2026-11-10	fix(objects): an identifier that is one object's uuid and another's id names the uuid	
+F4-security-review	MISSING 0%	12	3WAY	a944e01c337014a03fe7b046c27cd9081517e6d6	2026-11-10	docs(installation): review federation shares created before the upgrade	
+F5-nov-hotfixes-release	NOCODE n/a	0	CONFLICT	85f58313f47dc9a1f5ce86abde9faa0fc629762d	2026-11-12	ci(release): run the release and the required checks on stableX.Y	
+F5-nov-hotfixes-release	NOCODE n/a	0	3WAY	4ecb2ae71bcaad22485899cb7fe8e759acbc1139	2026-11-12	chore(release): set the version to 2.1.47	
+F4-security-review	MISSING 0%	13	CONFLICT	0603521b04ffe47806ad70d0229db7a5e3bab7bb	2026-11-12	fix(auth): treat a boolean twofactor_enforced as enforced in the login gate	
+F5-nov-hotfixes-release	MISSING 0%	1	3WAY	d6b61426cd24c2975a16d9a81c2f603aa901e094	2026-11-12	fix(review): #9984 f1, f2 — say what a stable push runs; version 2.1.47-beta.0	
+F3-auth-import-nov6	PRESENT 99%	629	3WAY	b18438767a80046d973b0b7afe040ff7594db29d	2026-11-13	test(migration): read reserved words per database version from upstream sources (stable2.1 backport of #9991)	
+F3-auth-import-nov6	PARTIAL 50%	2	CLEAN	9fd391e9bdd629c7c177f5ca2b8b249e6885cc8b	2026-11-13	docs(test): say that the reserved-word test needs a Nextcloud server on stable2.1	
+F5-nov-hotfixes-release	MISSING 0%	9	3WAY	bb19b4597bfe1bf17950edc7e3e242736f38c9c4	2026-11-19	Fix SeedFlowRunTriggerSubject OOM on large flow_runs tables	
+F5-nov-hotfixes-release	MISSING 21%	14	3WAY	97005ce18fe01b3dba2133d05d4498f316f55320	2026-11-19	Fix TypeError when base64_decode()ing non-base64 file content	
+F5-nov-hotfixes-release	PRESENT 81%	877	3WAY	3b97a5f28601731278140b4c292e5d140a1075e6	2026-11-19	perf(magic-tables): stop the magic tables from slowing every schema read on MariaDB (stable2.1 backport of #10864)	
+F5-nov-hotfixes-release	PRESENT 100%	676	3WAY	835387bd60560f5db83c292274145693f7ef53d0	2026-11-19	perf(migrations): a migration step reads only the tables it changes (stable2.1 backport of #10864)	
+F5-nov-hotfixes-release	PRESENT 94%	363	3WAY	b77b60a916be31fe689697d0ed8c75ac2a027ea5	2026-11-19	perf(import): an import no longer writes its configuration into the log (stable2.1 backport of #10864)	
+F5-nov-hotfixes-release	PARTIAL 70%	43	3WAY	3cc475116e67f920c25c28afed330f98b450e922	2026-11-19	docs(upgrade): what an upgrade costs on a large instance, and why (stable2.1 backport of #10864)	
+F5-nov-hotfixes-release	MISSING 0%	1	3WAY	6136774c872719ba5d6b06e3e8b52f2b9388a79d	2026-11-23	fix(review): #10872 f1 — phpcs fails on this line (required check)	
+F5-nov-hotfixes-release	MISSING 0%	4	3WAY	eafa4daad77cd6c5b92ae5456809efa3b90d7f9f	2026-11-23	docs(review): #10872 f2 — comment overstates the TypeError in FilePropertyHandler	
+F5-nov-hotfixes-release	MISSING 24%	34	3WAY	a257dd3655fef806e19c6a8726ee1d711960069f	2026-11-23	test(review): #10872 f3 — regression tests for non-base64 content	
+F5-nov-hotfixes-release	PRESENT 98%	46	CONFLICT	cc84ba27ef702e84b795e23e3665f8338f31902e	2026-11-26	fix(files): signed-in users who may add files are not rate limited (stable2.1 backport of #11359)	
+F5-nov-hotfixes-release	NOCODE n/a	0	3WAY	beb1ef8b7ea02ab112e8c9bbd96117df6f7ecc22	2026-11-26	fix(deps): lift jwt-library, pki-framework and twig past the open security advisories	
+F5-nov-hotfixes-release	PRESENT 100%	29	CONFLICT	57a4eda4742ee11d1db141e17e328cdfa49ead38	2026-11-26	docs(files): say why adding files has an unreachable user rate limit, and specify it (REQ-FARL-001)	
+F5-nov-hotfixes-release	MISSING 0%	9	3WAY	9d071923d187bf1765e9826f5bebbfe159347214	2026-11-26	fix(quality): keep psalm green on Twig 3.31, which marks SandboxExtension internal	
