@@ -98,6 +98,8 @@ class SyncRecordsControllerTest extends TestCase {
 
 	private bool $signedIn = true;
 
+	private bool $transitionFails = false;
+
 	private SyncRecordsController $controller;
 
 	protected function setUp(): void {
@@ -120,7 +122,11 @@ class SyncRecordsControllerTest extends TestCase {
 		$groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->admin);
 
 		$this->records->method('transitionStatus')->willReturnCallback(
-			static function (SyncRecord $record, string $status): SyncRecord {
+			function (SyncRecord $record, string $status): SyncRecord {
+				if ($this->transitionFails === true) {
+					throw new RuntimeException('SQLSTATE oc_secret');
+				}
+
 				$record->setStatus($status);
 				return $record;
 			}
@@ -281,5 +287,35 @@ class SyncRecordsControllerTest extends TestCase {
 		$this->request->method('getParam')->willReturn(null);
 
 		$this->assertSame(422, $this->controller->resolveBulk(2)->getStatus());
+	}
+
+	public function testABlankStatusFilterListsEveryStatus(): void {
+		$this->source();
+		$this->request->method('getParam')->with('status', '')->willReturn('   ');
+		$this->records->expects($this->once())->method('findLatestBySource')->with(2, null)->willReturn([]);
+
+		$this->assertSame(['results' => []], $this->controller->index(2)->getData());
+	}
+
+	public function testWithoutASessionNothingIsResolved(): void {
+		$this->signedIn = false;
+		$this->sources->expects($this->never())->method('find');
+		$this->records->expects($this->never())->method('findOfSource');
+
+		$this->assertSame(401, $this->controller->resolve(2, 11)->getStatus());
+		$this->assertSame(401, $this->controller->resolveBulk(2)->getStatus());
+	}
+
+	public function testAnUnexpectedFailureIsA500WithoutItsCause(): void {
+		$this->source();
+		$this->records->method('findOfSource')->willReturn($this->conflict(11));
+		$this->objects->method('find')->willReturn($this->local());
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$this->transitionFails = true;
+		$this->request->method('getParams')->willReturn(['action' => 'keep-local']);
+
+		$response = $this->controller->resolve(2, 11);
+
+		$this->assertSame([500, ['error' => 'The resolution failed']], [$response->getStatus(), $response->getData()]);
 	}
 }

@@ -281,4 +281,28 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $this->controller('alice', ['register' => 'zaken', 'schema' => 'case', 'object' => 'abc'])->preview()->getStatus());
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(null)->preview()->getStatus());
 	}//end testPreviewWithoutAnObjectOrAGrantIsRefused()
+
+	public function testPreviewOfAnObjectWhoseSchemaCannotBeReadIs404(): void {
+		$object = new ObjectEntity();
+		$object->setSchema('12');
+		$this->gate->method('resolve')->willReturn($object);
+		$this->schemas->method('find')->willThrowException(new \RuntimeException('schema gone'));
+		$this->preview->expects($this->never())->method('preview');
+
+		$response = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 'zaken', 'schema' => 'case', 'object' => 'abc'])->preview();
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, 'Object not found'], [$response->getStatus(), $response->getData()['error'] ?? $response->getData()['message'] ?? null]);
+	}//end testPreviewOfAnObjectWhoseSchemaCannotBeReadIs404()
+
+	public function testPreviewWithANonTextOrBlankReferenceIsRefusedUnread(): void {
+		$this->gate->expects($this->never())->method('resolve');
+
+		$listed = $this->controller('alice', ['grant' => self::validGrant(), 'register' => ['zaken'], 'schema' => 'case', 'object' => 'abc'])->preview();
+		$blank  = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 'zaken', 'schema' => '  ', 'object' => 'abc'])->preview();
+		$number = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 7, 'schema' => 'case', 'object' => ''])->preview();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $listed->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $blank->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $number->getStatus());
+	}//end testPreviewWithANonTextOrBlankReferenceIsRefusedUnread()
 }//end class
