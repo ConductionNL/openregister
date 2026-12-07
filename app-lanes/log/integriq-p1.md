@@ -88,3 +88,4 @@
 - 2026-12-07T17:08:11Z keepiq#2067 squash-merged; merged development into keepiq#2079 (conflicts only the #2067 lines, branch side kept, tree unchanged), check:l10n-js + parity OK, now mergeable on its own; MERGE PLEASE keepiq#2079 stands (no longer AFTER). [skip ci]
 - 2026-12-07T17:08:30Z correction: the development merge on keepiq#2079 was pushed by another session first (2d46f61, same tree as mine); mine not pushed. #2079 mergeable. [skip ci]
 - 2026-12-07T17:08:41Z MERGED keepiq#2079 (by the coordinator): keepiq English source and nl values em-dash free. [skip ci]
+- 2026-12-07T17:09:17Z MERGED shillinq#3685 (English source strings without an em-dash, 8 keys) by the coordinator.
