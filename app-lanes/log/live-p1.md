@@ -8,3 +8,4 @@
 - 2026-12-07T11:21:41Z MERGED decidiq#2826 (54a1c4be): 3.1 ticked (stage-type verbs as task outcomes; PRR-007 live). [skip ci]
 - 2026-12-07T11:25:03Z MERGED decidiq#2827 (e88fb332): 3.2 ticked, mandated delegate via OR delegate verb at the act (LIVE: task onBehalfOf lid, mandate kept). Open: 4.2 committee placement, 8.1 docs, 9.1 delete. [skip ci]
 - 2026-12-07T11:32:39Z MERGED decidiq#2828 (de02fdc0): 4.2 ticked, committee step = decidiq.committee-step flow node (LIVE end-to-end: placed on meeting, adopted -> end-approved). Engine retirement 13/15; open 8.1 docs, 9.1 delete. [skip ci]
+- 2026-12-07T11:43:35Z SKIP firing live-p1-20261207T114319-d52fcda7: lane lease app-live-p1 held by live-p1-20261207T104344-1bf2ee6f to 13:17Z, last log 11:32Z (live, not stale). Ended without work to avoid a second stack on the same scope. [skip ci]
