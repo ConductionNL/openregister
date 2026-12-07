@@ -2200,7 +2200,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		// One batch: the single-statement path, its page then read in full.
 		if (count($batches) <= 1) {
-			$rows = $this->runUnionBatch(query: $query, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: true, pageKeysOnly: true);
+			$rows = $this->runUnionBatch(
+				query: $query,
+				registerSchemaPairs: $registerSchemaPairs,
+				textColumns: $textColumns,
+				withTotal: true,
+				pageKeysOnly: true
+			);
 			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
 		}
 
@@ -2264,9 +2270,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on its keys
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on keys
 	 */
-	private function runUnionBatch(array $query, array $registerSchemaPairs, array $textColumns = [], bool $withTotal = false, bool $pageKeysOnly = false): array {
+	private function runUnionBatch(
+		array $query,
+		array $registerSchemaPairs,
+		array $textColumns = [],
+		bool $withTotal = false,
+		bool $pageKeysOnly = false
+	): array {
 		$qb = $this->db->getQueryBuilder();
 		$parts = [];
 
@@ -2388,7 +2400,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$this->unionRowTotal = null;
 		$first = true;
 		foreach ($this->unionPage(query: $query)->batchSteps() as $step) {
-			$stepRows = $this->runUnionBatch(query: $step, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: $first, pageKeysOnly: true);
+			$stepRows = $this->runUnionBatch(
+				query: $step,
+				registerSchemaPairs: $registerSchemaPairs,
+				textColumns: $textColumns,
+				withTotal: $first,
+				pageKeysOnly: true
+			);
 			$first = false;
 			$rows = array_merge($rows, $stepRows);
 			if (count($stepRows) < (int)($step['_limit'] ?? 0)) {
@@ -2904,7 +2922,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @param string $tableName The table name (with or without the prefix).
 	 *
-	 * @return array<string, true> Column name => true.
+	 * @return array<string, bool> Column name => true.
 	 *
 	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.1
 	 */

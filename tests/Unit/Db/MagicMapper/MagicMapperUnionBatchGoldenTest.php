@@ -710,8 +710,8 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 */
 	public function testAPageIsPickedOnItsKeysThenReadInFull(): void {
 		$this->unionRows = [
-			['_id' => '7', '_uuid' => 'u-7', 'title' => 'b', 'count' => '3', '_union_register_id' => '1', '_union_schema_id' => '2', '_search_score' => '0.5'],
-			['_id' => '9', '_uuid' => 'u-9', 'title' => 'a', 'count' => '4', '_union_register_id' => '1', '_union_schema_id' => '2', '_search_score' => '0.25'],
+			['_id' => '7', '_uuid' => 'u-7', 'title' => 'b', 'count' => '3', '_union_register_id' => '1', '_union_schema_id' => '2'],
+			['_id' => '9', '_uuid' => 'u-9', 'title' => 'a', 'count' => '4', '_union_register_id' => '1', '_union_schema_id' => '2'],
 		];
 
 		$this->makeMapper(platform: 'mysql')->searchAcrossMultipleTables(
