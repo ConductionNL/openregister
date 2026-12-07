@@ -94,3 +94,4 @@
 - 2026-12-07T12:43:40Z START phpunit-stackiq-version-publication-edges branch app-lane/cov-unit-1/phpunit-stackiq-version-publication-edges
 - 2026-12-07T12:44:09Z MERGED stackiq#2506 phpunit-stackiq-version-publication-edges: ModuleVersionPublicationService 100%, unit lines 97.79% -> 97.81% (38309/39165), .coverage-baseline 97.31
 - 2026-12-07T12:45:36Z START phpunit-stackiq-entry-type-failures branch app-lane/cov-unit-1/phpunit-stackiq-entry-type-failures
+- 2026-12-07T12:46:13Z MERGED stackiq#2507 phpunit-stackiq-entry-type-failures: EntryTypeService 100%, unit lines 97.81% -> 97.83% (38317/39165), .coverage-baseline 97.33
