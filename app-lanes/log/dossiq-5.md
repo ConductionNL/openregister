@@ -201,3 +201,4 @@ PHASE 1 BUILD
 - 2026-12-07T06:23:26Z dossiq#8776 MERGED (pick list card follows concept-scheme fields; casetype-choice-option-source done). HANDBACK app-dossiq queued earlier applies.
 - 2026-12-07T06:24:15Z dossiq#8781 and #8783 MERGED. #8782 branch: development merged in (conflicts were the stacked #8781 lines, ours kept), re-verified: vitest 32/32, manifest, l10n, phpunit controller + AppInfo 252 OK. MERGE PLEASE dossiq#8782 still queued.
 - 2026-12-07T06:58:38Z run start (dossiq-5). PHASE 1 BUILD. Resume dossiq#8782 (conflicts with development again).
+- 2026-12-07T06:59:43Z dossiq#8782 MERGED (development merged in again, nl.json conflict resolved; l10n, manifest, vitest 27/27).
