@@ -22,11 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Contract\ActingAgentContextInterface;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
-use OCA\OpenRegister\Service\Audit\ActingAgentContext;
 
 /**
  * Interface => mapper map of the Compliance area, behind ComplianceMapperRegistrar.
@@ -45,7 +43,6 @@ final class ComplianceMapperBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
-		ActingAgentContextInterface::class          => ActingAgentContext::class,
 		AuditDiffStoreInterface::class              => AuditDiffStore::class,
 		AuditTrailMapperInterface::class            => AuditTrailMapper::class,
 		AuditTrailPageQueryInterface::class         => AuditTrailPageQuery::class,
