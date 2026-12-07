@@ -970,6 +970,33 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
+	 * A cascade target the archival obligation keeps live is reported as retained and not counted as a casualty.
+	 */
+	public function testARetainedCascadeTargetIsReportedAndNotCounted(): void {
+		$object = $this->createObjectEntity('uuid-do-5', '1', '10');
+		$this->objectMapper->method('findAcrossAllSources')
+			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'my-schema')));
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
+		$kept = ['objectUuid' => 'child-kept', 'schema' => 'besluit'];
+		$this->integrityService->method('canDelete')->willReturn(
+			new DeletionAnalysis(
+				deletable: true,
+				effects: new DeletionEffects(cascadeTargets: [$kept, ['objectUuid' => 'child-gone', 'schema' => 'notitie']], nullifyTargets: [['objectUuid' => 'ref-1', 'property' => 'owner']])
+			)
+		);
+		$this->integrityService->expects($this->once())->method('applyDeletionActions')->willReturn(['retained' => [$kept]]);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(false);
+
+		$this->assertSame([], $this->handler->getLastRetainedCascadeTargets(), 'nothing is retained before a delete');
+		$this->assertTrue($this->handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-5')));
+
+		$this->assertSame([$kept], $this->handler->getLastRetainedCascadeTargets());
+		$this->assertSame(2, $this->handler->getLastCascadeCount(), 'one cascade casualty and one nullified referrer');
+	}
+
+	/**
 	 * deleteObject() with non-null originalObjectId skips all integrity checks (sub-delete).
 	 */
 	public function testDeleteObjectSkipsIntegrityOnSubDeletion(): void {

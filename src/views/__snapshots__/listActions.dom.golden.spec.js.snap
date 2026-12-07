@@ -257,7 +257,7 @@ exports[`list page action menus golden card 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -306,7 +306,7 @@ exports[`list page action menus golden card 2`] = `
     "Edit",
   ],
   [
-    "Export",
+    "t:Export",
   ],
   [
     "Publish",
@@ -349,7 +349,7 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import</slot-default>
+<slot-default> t:Import</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -371,7 +371,7 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 exports[`list page action menus golden cardDiscovered 2`] = `
 [
   [
-    "Import",
+    "t:Import",
   ],
 ]
 `;
@@ -398,14 +398,14 @@ exports[`list page action menus golden cardRemote 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Preview update</slot-default>
+<slot-default> t:Preview update</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Check version</slot-default>
+<slot-default> t:Check version</slot-default>
 <slot-icon>
 <x-sync size="20">
 </x-sync>
@@ -419,7 +419,7 @@ exports[`list page action menus golden cardRemote 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -457,16 +457,16 @@ exports[`list page action menus golden cardRemote 2`] = `
     "View",
   ],
   [
-    "Preview update",
+    "t:Preview update",
   ],
   [
-    "Check version",
+    "t:Check version",
   ],
   [
     "Edit",
   ],
   [
-    "Export",
+    "t:Export",
   ],
   [
     "Delete",
@@ -498,14 +498,14 @@ exports[`list page action menus golden configurations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Create configuration</slot-default>
+<slot-default> t:Create configuration</slot-default>
 <slot-icon>
 <x-plus size="20">
 </x-plus>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import configuration</slot-default>
+<slot-default> t:Import configuration</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -600,7 +600,7 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -657,21 +657,21 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Check version</slot-default>
+<slot-default> t:Check version</slot-default>
 <slot-icon>
 <x-sync size="20">
 </x-sync>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Preview update</slot-default>
+<slot-default> t:Preview update</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -700,7 +700,7 @@ exports[`list page action menus golden configurations 1`] = `
 exports[`list page action menus golden configurations 2`] = `
 [
   [
-    "Create configuration",
+    "t:Create configuration",
     [
       "configurationStore.setConfigurationItem",
       null,
@@ -711,7 +711,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Import configuration",
+    "t:Import configuration",
     [
       "navigationStore.setModal",
       "importConfiguration",
@@ -746,7 +746,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Export",
+    "t:Export",
     [
       "configurationStore.setConfigurationItem",
       1,
@@ -790,10 +790,10 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Check version",
+    "t:Check version",
   ],
   [
-    "Preview update",
+    "t:Preview update",
     [
       "configurationStore.setConfigurationItem",
       2,
@@ -804,7 +804,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Export",
+    "t:Export",
     [
       "configurationStore.setConfigurationItem",
       2,

@@ -170,7 +170,7 @@ describe('EntitiesIndex handlers', () => {
 		const state = page(EntitiesIndex)
 		const actions = state.entityActions({ id: 3 })
 		expect(actions).toHaveLength(1)
-		expect(actions[0].label).toBe('View details')
+		expect(actions[0].label).toBe('t:View details')
 		expect(actions[0].icon).toEqual({ name: 'EyeOutline' })
 		actions[0].run()
 		expect(state.$router.push).toHaveBeenCalledWith({ name: 'entityDetails', params: { id: 3 } })

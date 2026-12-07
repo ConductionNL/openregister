@@ -154,11 +154,11 @@ interface MagicObjectDeletionInterface {
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
 	 * @param array $uuids Array of object UUIDs to delete.
-	 * @param bool $hardDelete Whether to hard delete (default: soft delete).
+	 * @param bool $hardDelete Whether to hard delete instead of soft delete.
 	 *
 	 * @return int Number of objects deleted.
 	 */
-	public function deleteObjectsByUuids(Register $register, Schema $schema, array $uuids, bool $hardDelete = false): int;
+	public function deleteObjectsByUuids(Register $register, Schema $schema, array $uuids, bool $hardDelete): int;
 
 	/**
 	 * Delete multiple objects.

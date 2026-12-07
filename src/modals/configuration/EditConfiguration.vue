@@ -857,8 +857,8 @@ export default {
 			// In a real implementation, this would fetch from Nextcloud groups API
 			// For now, return common groups
 			return [
-				{ value: 'admin', label: 'Administrators' },
-				{ value: 'users', label: 'All users' },
+				{ value: 'admin', label: t('openregister', 'Administrators') },
+				{ value: 'users', label: t('openregister', 'All users') },
 			]
 		},
 	},

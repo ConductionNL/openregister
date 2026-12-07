@@ -1160,4 +1160,33 @@ class SourcesControllerTest extends TestCase {
 
 		$this->assertSame(422, $this->controller->queryPreview(1)->getStatus());
 	}
+
+	/**
+	 * Any other listing failure is a fixed 502 that does not echo the cause.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesUnexpectedFailureIsAFixed502(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->introspectionService->method('listTables')->willThrowException(new \RuntimeException('secret dsn host=db.internal'));
+
+		$result = $this->controller->tables(5);
+
+		$this->assertSame(502, $result->getStatus());
+		$this->assertStringNotContainsString('db.internal', (string) json_encode($result->getData()));
+	}
+
+	/**
+	 * A query parameter that is not text is previewed as an empty query, which is refused.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testQueryPreviewOfANonTextQueryIsABadRequest(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'query' ? ['SELECT 1'] : $default
+		);
+
+		$this->assertSame(400, $this->controller->queryPreview(5)->getStatus());
+	}
 }

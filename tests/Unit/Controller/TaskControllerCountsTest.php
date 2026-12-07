@@ -206,6 +206,19 @@ class TaskControllerCountsTest extends TestCase {
 	}//end testAnEntryThatDoesNotParseAnswersNullWithItsReason()
 
 	/**
+	 * A text parameter sent as a list answers null with the type error, and the other entries still count.
+	 *
+	 * @return void
+	 */
+	public function testAParameterOfTheWrongTypeAnswersNullWithItsReason(): void {
+		$results = $this->controller(counts: [['scope' => ['pooled']], ['scope' => 'pooled']])->counts()->getData()['results'];
+
+		$this->assertNull($results[0]['count']);
+		$this->assertStringContainsString('scope', $results[0]['error']);
+		$this->assertSame(['count' => 10], $results[1]);
+	}//end testAParameterOfTheWrongTypeAnswersNullWithItsReason()
+
+	/**
 	 * No entries answer no results; a body that is not a short list is 400; no session is 401.
 	 *
 	 * @return void

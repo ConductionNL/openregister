@@ -77,7 +77,9 @@
 		"{count} widget(s)": "'widget' is kept as an English loan and its Maltese plural is 'widgets', so the source's own '(s)' parenthetical is the right form — the shape this bundle already uses in 'Qed juri {count} dashboard(s)'.",
 		"Progress": "Maltese has taken 'progress' from English as an ordinary noun (il-progress) and the bundle's house style keeps such IT loans unchanged, so the label is byte-identical.",
 		"Token": "The bundle's recorded lexicon keeps 'token' as an English loan (lexiconNote lists it with hash, payload and timeout), so the standalone label is byte-identical.",
-		"Folder:": "The bundle's own loan for folder (Iftaħ il-folder, Open folder); the colon is the source's."
+		"Folder:": "The bundle's own loan for folder (Iftaħ il-folder, Open folder); the colon is the source's.",
+		"_log_::_logs_": "Plural key: 'log' / 'logs'. Maltese IT usage keeps the English loan with its English plural, the same decision already recorded for 'Logs'. or-x12 7 Dec 2026.",
+		"_{count} email_::_{count} emails_": "Plural key: '{count} email' / '{count} emails'. Maltese keeps the loan 'email' with its English plural, as recorded for 'Email'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"Audit trail #{id}": "Was `Audit Trail #{id}` — untranslated English, merely re-cased, and the only audit-trail value in the bundle left that way against 24 that use awditjar. Now `Traċċa tal-Awditjar #{id}`, matching Traċċi tal-Awditjar, Dettalji tat-Traċċa tal-Awditjar and the rest.",

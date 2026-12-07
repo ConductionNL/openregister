@@ -352,7 +352,7 @@
 </template>
 
 <script>
-import { getCanonicalLocale } from '@nextcloud/l10n'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
@@ -366,9 +366,9 @@ import { settingsSectionState } from './settingsSectionState.js'
  * and the card title.
  */
 const CACHE_SERVICES = [
-	{ key: 'object', name: 'Object cache' },
-	{ key: 'schema', name: 'Schema cache' },
-	{ key: 'facet', name: 'Facet cache' },
+	{ key: 'object', name: t('openregister', 'Object cache') },
+	{ key: 'schema', name: t('openregister', 'Schema cache') },
+	{ key: 'facet', name: t('openregister', 'Facet cache') },
 ]
 
 export default {
@@ -510,12 +510,12 @@ export default {
 		 */
 		warmupIntervalOptions() {
 			return [
-				{ label: 'Disabled', value: 0 },
-				{ label: 'Every 15 minutes', value: 900 },
-				{ label: 'Every 30 minutes', value: 1800 },
-				{ label: 'Every hour', value: 3600 },
-				{ label: 'Every 6 hours', value: 21600 },
-				{ label: 'Every 24 hours', value: 86400 },
+				{ label: t('openregister', 'Disabled'), value: 0 },
+				{ label: t('openregister', 'Every 15 minutes'), value: 900 },
+				{ label: t('openregister', 'Every 30 minutes'), value: 1800 },
+				{ label: t('openregister', 'Every hour'), value: 3600 },
+				{ label: t('openregister', 'Every 6 hours'), value: 21600 },
+				{ label: t('openregister', 'Every 24 hours'), value: 86400 },
 			]
 		},
 

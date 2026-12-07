@@ -158,6 +158,26 @@ class DeckControllerCharacterisationTest extends TestCase {
 		$this->assertSame([], $this->resolved);
 	}
 
+	public function testTheBoardObjectsListAndCountOrAnswerTheGenericFailure(): void {
+		$this->cards->expects($this->exactly(2))->method('getObjectsForBoard')->with(12)->willReturnOnConsecutiveCalls(
+			[['uuid' => 'a'], ['uuid' => 'b']],
+			$this->throwException(new Exception('deck db down'))
+		);
+		$controller = $this->controller();
+
+		$this->assertSame([200, ['results' => [['uuid' => 'a'], ['uuid' => 'b']], 'total' => 2]], $this->pair($controller->objects('12')));
+		$this->assertSame([500, ['error' => 'Internal server error']], $this->pair($controller->objects('12')));
+	}
+
+	public function testWithoutDeckTheBoardObjectsAre501(): void {
+		$cards = $this->createMock(DeckCardServiceInterface::class);
+		$cards->method('isDeckAvailable')->willReturn(false);
+		$cards->expects($this->never())->method('getObjectsForBoard');
+		$this->cards = $cards;
+
+		$this->assertSame(501, $this->controller()->objects('12')->getStatus());
+	}
+
 	public function testIndexResolvesTheRoutedObjectAndListsItsCards(): void {
 		$this->objects->method('getObject')->willReturn($this->object());
 		$this->cards->expects($this->once())->method('getCardsForObject')->with('obj-1')->willReturn(['results' => [1]]);

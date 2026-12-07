@@ -138,6 +138,32 @@ class TaskFormReaderTest extends TestCase {
 	}//end testAnInlineListKeepsOrderAndRequired()
 
 	/**
+	 * A field marked `answer` keeps the mark, so the completion keeps its value on the task.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFieldKeepsItsMark(): void {
+		$form = $this->reader->fromConfig(
+			config: [
+				'formKind' => 'fields',
+				'formSchema' => 'case',
+				'formFields' => [
+					['field' => 'note', 'required' => false, 'answer' => false],
+					['field' => 'returnToStep', 'required' => false, 'answer' => 'true'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['field' => 'note', 'required' => false],
+				['field' => 'returnToStep', 'required' => false, 'answer' => true],
+			],
+			actual: $form->fields
+		);
+	}//end testAnAnswerFieldKeepsItsMark()
+
+	/**
 	 * The name spelling a multi-select editor yields: `name*` is required.
 	 */
 	public function testANameListMarksRequiredWithAStar(): void {
