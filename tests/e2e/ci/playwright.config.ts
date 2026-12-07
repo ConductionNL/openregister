@@ -131,6 +131,10 @@ export default defineConfig({
 		// a single test's `finally`. Its outbound GitHub call is stubbed with
 		// `page.route()`, so admitting it adds no external network dependency.
 		'spec-coverage/features-roadmap-surface.spec.ts',
+		// Admitted 2026-12-07. The modal host builds no modal on a page load
+		// (entity-management-modals), with an open/close control on the same
+		// page. Read-only: Add source is opened and cancelled, nothing saved.
+		'spec-coverage/modal-host-on-demand.spec.ts',
 		// Admitted 2026-12-07. Delete dialogs that decide before they delete
 		// (entity-management-modals): the delete-schema usage check with an
 		// unused-schema control, and a refused application delete retried.
