@@ -9112,3 +9112,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T08:07:20Z session-20261207T075434-c1d79e9b live-dossiq-3 CLAIM pixel dossiq DqManageFilters DqEditFilter DqDeleteFilter DqShareFilter DqFilterInMenu DqPersonalSettings DqTokens DqCaseNotes DqCaseHistory DqCaseRelated DqCaseParties DqCaseDeadline (never measured in pixel/ reports) [skip ci]
 2026-12-07T08:07:15Z session-20261207T055555-092e64b8 live-pipelinq-K MERGED pipelinq#4790 (e706565c): PqAdminConnections CTI/inbound nl wording as the board; live [skip ci]
 2026-12-07T08:07:49Z session-20261207T055555-092e64b8 live-pipelinq-K CLAIM pixel pipelinq PqTicketDecisions PqTicketRelated PqTicketContactMoments [skip ci]
+2026-12-07T08:11:13Z session-20261207T055555-092e64b8 live-pipelinq-K MERGED pipelinq#4792 (db86bdd6): ticket page Contact moments + Related tabs as PqTicketContactMoments/PqTicketRelated; live [skip ci]
