@@ -1,186 +1,6 @@
 # LpEditTile  (/apps/launchpad/demo-werkplek)
 
-components: board 9, live 7, paired 7, flagged 6
-
-## dialog-card: New tab  [title]  flags 11, crop mismatch 11.1%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 163.8 | 170.7 | 6.9 |  |
-| rect.h | 56 | 107 | 51 |  |
-| props.padding.top | 10 | 10 | 0 |  |
-| props.padding.right | 12 | 12 | 0 |  |
-| props.padding.bottom | 10 | 10 | 0 |  |
-| props.padding.left | 12 | 12 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 2 | 1 | FLAG border |
-| props.border.right | 1 | 2 | 1 | FLAG border |
-| props.border.bottom | 1 | 2 | 1 | FLAG border |
-| props.border.left | 1 | 2 | 1 | FLAG border |
-| props.borderColor | rgb(54, 105, 165) | rgb(228, 230, 234) |  | FLAG color |
-| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
-| props.background | rgb(234, 240, 247) | rgb(255, 255, 255) |  | FLAG color |
-| props.boxShadow | none | none |  |  |
-| props.gap | 10 | 2 | -8 |  |
-| header.fontSize | 14 | 15 | 1 | FLAG font |
-| header.fontWeight | 600 | 600 | 0 |  |
-| header.lineHeight | 16.8 | 22.5 | 5.7 | FLAG spacing |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 41.1 | 14 | -27.1 | FLAG spacing |
-| header.titleInsetTop | 11 | 14 | 3 | FLAG spacing |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-
-## dialog-card: An app  [title]  flags 10, crop mismatch 9.8%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 472 | 472 | 0 |  |
-| rect.h | 56 | 66.5 | 10.5 |  |
-| props.padding.top | 10 | 10 | 0 |  |
-| props.padding.right | 12 | 12 | 0 |  |
-| props.padding.bottom | 10 | 10 | 0 |  |
-| props.padding.left | 12 | 12 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 2 | 1 | FLAG border |
-| props.border.right | 1 | 2 | 1 | FLAG border |
-| props.border.bottom | 1 | 2 | 1 | FLAG border |
-| props.border.left | 1 | 2 | 1 | FLAG border |
-| props.borderColor | rgb(130, 138, 149) | rgb(228, 230, 234) |  | FLAG color |
-| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 10 | 2 | -8 |  |
-| header.fontSize | 14 | 15 | 1 | FLAG font |
-| header.fontWeight | 600 | 600 | 0 |  |
-| header.lineHeight | 16.8 | 22.5 | 5.7 | FLAG spacing |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 41 | 14 | -27 | FLAG spacing |
-| header.titleInsetTop | 11 | 14 | 3 | FLAG spacing |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-
-## dialog-card: A link  [title]  flags 10, crop mismatch 6.3%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 472 | 472 | 0 |  |
-| rect.h | 56 | 66.5 | 10.5 |  |
-| props.padding.top | 10 | 10 | 0 |  |
-| props.padding.right | 12 | 12 | 0 |  |
-| props.padding.bottom | 10 | 10 | 0 |  |
-| props.padding.left | 12 | 12 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 2 | 1 | FLAG border |
-| props.border.right | 1 | 2 | 1 | FLAG border |
-| props.border.bottom | 1 | 2 | 1 | FLAG border |
-| props.border.left | 1 | 2 | 1 | FLAG border |
-| props.borderColor | rgb(54, 105, 165) | rgb(54, 105, 165) |  |  |
-| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
-| props.background | rgb(234, 240, 247) | rgb(255, 255, 255) |  | FLAG color |
-| props.boxShadow | none | none |  |  |
-| props.gap | 10 | 2 | -8 |  |
-| header.fontSize | 14 | 15 | 1 | FLAG font |
-| header.fontWeight | 600 | 600 | 0 |  |
-| header.lineHeight | 16.8 | 22.5 | 5.7 | FLAG spacing |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 41 | 14 | -27 | FLAG spacing |
-| header.titleInsetTop | 11 | 14 | 3 | FLAG spacing |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-
-## dialog-card: Same tab  [title]  flags 10, crop mismatch 10%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 163.8 | 170.7 | 6.9 |  |
-| rect.h | 56 | 107 | 51 |  |
-| props.padding.top | 10 | 10 | 0 |  |
-| props.padding.right | 12 | 12 | 0 |  |
-| props.padding.bottom | 10 | 10 | 0 |  |
-| props.padding.left | 12 | 12 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 2 | 1 | FLAG border |
-| props.border.right | 1 | 2 | 1 | FLAG border |
-| props.border.bottom | 1 | 2 | 1 | FLAG border |
-| props.border.left | 1 | 2 | 1 | FLAG border |
-| props.borderColor | rgb(130, 138, 149) | rgb(228, 230, 234) |  | FLAG color |
-| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 10 | 2 | -8 |  |
-| header.fontSize | 14 | 15 | 1 | FLAG font |
-| header.fontWeight | 600 | 600 | 0 |  |
-| header.lineHeight | 16.8 | 22.5 | 5.7 | FLAG spacing |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 41 | 14 | -27 | FLAG spacing |
-| header.titleInsetTop | 11 | 14 | 3 | FLAG spacing |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-
-## dialog-card: In Launchpad, next to the tiles  [title]  flags 10, crop mismatch 17.2%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 163.8 | 170.7 | 6.9 |  |
-| rect.h | 56 | 107 | 51 |  |
-| props.padding.top | 10 | 10 | 0 |  |
-| props.padding.right | 12 | 12 | 0 |  |
-| props.padding.bottom | 10 | 10 | 0 |  |
-| props.padding.left | 12 | 12 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 2 | 1 | FLAG border |
-| props.border.right | 1 | 2 | 1 | FLAG border |
-| props.border.bottom | 1 | 2 | 1 | FLAG border |
-| props.border.left | 1 | 2 | 1 | FLAG border |
-| props.borderColor | rgb(130, 138, 149) | rgb(228, 230, 234) |  | FLAG color |
-| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 10 | 2 | -8 |  |
-| header.fontSize | 14 | 15 | 1 | FLAG font |
-| header.fontWeight | 600 | 600 | 0 |  |
-| header.lineHeight | 16.8 | 22.5 | 5.7 | FLAG spacing |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 41 | 14 | -27 | FLAG spacing |
-| header.titleInsetTop | 11 | 14 | 3 | FLAG spacing |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
+components: board 9, live 10, paired 7, flagged 6
 
 ## dialog-card: View  [position]  flags 6, crop mismatch 22.1%
 
@@ -222,12 +42,192 @@ components: board 9, live 7, paired 7, flagged 6
 | content.gapBelowTitle | 20 | 39 | 19 | FLAG spacing |
 | content.insetTop |  |  |  |  |
 
+## dialog-card: New tab  [title]  flags 5, crop mismatch 10.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 163.8 | 170.7 | 6.9 |  |
+| rect.h | 56 | 100.6 | 44.6 |  |
+| props.padding.top | 10 | 12 | 2 |  |
+| props.padding.right | 12 | 14 | 2 |  |
+| props.padding.bottom | 10 | 12 | 2 |  |
+| props.padding.left | 12 | 14 | 2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(54, 105, 165) | rgb(228, 230, 234) |  | FLAG color |
+| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
+| props.background | rgb(234, 240, 247) | rgb(255, 255, 255) |  | FLAG color |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| header.fontSize | 14 | 15 | 1 | FLAG font |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 16.8 | 18 | 1.2 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 41.1 | 45 | 3.9 | FLAG spacing |
+| header.titleInsetTop | 11 | 13 | 2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+
+## dialog-card: An app  [title]  flags 4, crop mismatch 9.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 472 | 472 | 0 |  |
+| rect.h | 56 | 64.2 | 8.2 |  |
+| props.padding.top | 10 | 12 | 2 |  |
+| props.padding.right | 12 | 14 | 2 |  |
+| props.padding.bottom | 10 | 12 | 2 |  |
+| props.padding.left | 12 | 14 | 2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(130, 138, 149) | rgb(228, 230, 234) |  | FLAG color |
+| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| header.fontSize | 14 | 15 | 1 | FLAG font |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 16.8 | 18 | 1.2 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 41 | 45 | 4 | FLAG spacing |
+| header.titleInsetTop | 11 | 13 | 2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+
+## dialog-card: Same tab  [title]  flags 4, crop mismatch 9.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 163.8 | 170.7 | 6.9 |  |
+| rect.h | 56 | 100.6 | 44.6 |  |
+| props.padding.top | 10 | 12 | 2 |  |
+| props.padding.right | 12 | 14 | 2 |  |
+| props.padding.bottom | 10 | 12 | 2 |  |
+| props.padding.left | 12 | 14 | 2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(130, 138, 149) | rgb(228, 230, 234) |  | FLAG color |
+| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| header.fontSize | 14 | 15 | 1 | FLAG font |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 16.8 | 18 | 1.2 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 41 | 45 | 4 | FLAG spacing |
+| header.titleInsetTop | 11 | 13 | 2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+
+## dialog-card: In Launchpad, next to the tiles  [title]  flags 4, crop mismatch 16.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 163.8 | 170.7 | 6.9 |  |
+| rect.h | 56 | 100.6 | 44.6 |  |
+| props.padding.top | 10 | 12 | 2 |  |
+| props.padding.right | 12 | 14 | 2 |  |
+| props.padding.bottom | 10 | 12 | 2 |  |
+| props.padding.left | 12 | 14 | 2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(130, 138, 149) | rgb(228, 230, 234) |  | FLAG color |
+| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| header.fontSize | 14 | 15 | 1 | FLAG font |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 16.8 | 18 | 1.2 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 41 | 45 | 4 | FLAG spacing |
+| header.titleInsetTop | 11 | 13 | 2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+
+## dialog-card: A link  [title]  flags 3, crop mismatch 4.8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 472 | 472 | 0 |  |
+| rect.h | 56 | 64.2 | 8.2 |  |
+| props.padding.top | 10 | 12 | 2 |  |
+| props.padding.right | 12 | 14 | 2 |  |
+| props.padding.bottom | 10 | 12 | 2 |  |
+| props.padding.left | 12 | 14 | 2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(54, 105, 165) | rgb(54, 105, 165) |  |  |
+| props.borderRadius | 8 | 12 | 4 | FLAG spacing |
+| props.background | rgb(234, 240, 247) | rgb(234, 240, 247) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| header.fontSize | 14 | 15 | 1 | FLAG font |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 16.8 | 18 | 1.2 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 41 | 45 | 4 | FLAG spacing |
+| header.titleInsetTop | 11 | 13 | 2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+
 ## dialog: Edit tile: Staff guide  [position]  flags 0, crop mismatch 10.8%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
 | rect.w | 1000 | 1000 | 0 |  |
-| rect.h | 881.9 | 977.5 | 95.6 |  |
+| rect.h | 881.9 | 973.7 | 91.8 |  |
 | props.padding.top | 22 | 0 | -22 |  |
 | props.padding.bottom | 16 | 0 | -16 |  |
 | props.padding.left | 24 | 0 | -24 |  |
@@ -267,3 +267,9 @@ components: board 9, live 7, paired 7, flagged 6
 
 - dialog-card: (untitled) at 792.3,602 384.7x54.4
 - toolbar: toolbar at 244,582 507.3x90
+
+## Extra on live
+
+- dialog-card: Icon at 244,703.3 170.7x48
+- dialog-card: URL at 422.7,703.3 170.7x48
+- dialog-card: File at 601.3,703.3 170.7x48
