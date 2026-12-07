@@ -142,4 +142,26 @@ class ContextChatSubmissionContentGoldenTest extends TestCase {
 		$this->assertTrue($this->listener()->submitIfEligible($object, $this->schema()));
 		$this->assertSame([], $this->submitted);
 	}//end testObjectWithoutUuidSubmitsNothing()
+
+	/**
+	 * The title is the object's name before its summary; with neither (or
+	 * both empty) it is the object's uuid.
+	 *
+	 * @return void
+	 */
+	public function testTitleFallsFromNameToSummaryToUuid(): void {
+		$titles = [];
+		foreach ([['name' => 'N', 'summary' => 'S'], ['name' => '', 'summary' => 'S'], ['name' => '', 'summary' => '', 'title' => 'T'], ['n' => 4]] as $i => $data) {
+			$object = new ObjectEntity();
+			$object->setUuid('u-' . $i);
+			$object->setSchema('3');
+			$object->setObject($data);
+
+			$this->submitted = [];
+			$this->assertTrue($this->listener()->submitIfEligible($object, $this->schema()));
+			$titles[] = $this->submitted[0][1][0]->title;
+		}
+
+		$this->assertSame(['N', 'S', 'u-2', 'u-3'], $titles);
+	}//end testTitleFallsFromNameToSummaryToUuid()
 }//end class

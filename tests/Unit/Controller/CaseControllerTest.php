@@ -182,23 +182,39 @@ class CaseControllerTest extends TestCase {
 	}//end testEveryCaseRouteResolvesToAnAttributedPublicMethod()
 
 	/**
-	 * No CMMN endpoint exists anywhere in the route table, and no case-layer
-	 * file mentions CMMN XML as something it parses or emits.
+	 * CMMN is export only (decision-table-dmn-interchange, Ruben 7 Dec 2026): the
+	 * one CMMN route is the GET export of a plan, nothing accepts a CMMN
+	 * document, and no case-layer file parses or emits XML itself (the
+	 * serialiser lives apart, in lib/Service/Case/Interchange).
 	 *
 	 * @return void
 	 */
-	public function testNoCmmnEndpointExists(): void {
+	public function testCmmnIsExportOnly(): void {
 		$routes = include __DIR__ . '/../../../appinfo/routes.php';
+		$cmmn   = [];
 		foreach (($routes['routes'] ?? []) as $route) {
-			$this->assertStringNotContainsStringIgnoringCase('cmmn', (string)($route['url'] ?? ''));
-			$this->assertStringNotContainsStringIgnoringCase('cmmn', (string)($route['name'] ?? ''));
+			$text = (string)($route['url'] ?? '') . ' ' . (string)($route['name'] ?? '');
+			if (stripos($text, 'cmmn') !== false) {
+				$cmmn[] = [(string)($route['verb'] ?? 'GET'), (string)$route['url'], (string)$route['name']];
+			}
+		}
+
+		$this->assertContains(['GET', '/api/cases/{objectUuid}/cmmn', 'caseCmmn#exportCmmn'], $cmmn);
+		foreach ($cmmn as [$verb, $url, $name]) {
+			// The versioned alias of the same export is the only other one.
+			$this->assertSame(['GET', 'caseCmmn#exportCmmn'], [$verb, $name], $url);
 		}
 
 		foreach (glob(__DIR__ . '/../../../lib/Service/Case/*.php') as $file) {
 			$source = (string)file_get_contents($file);
 			$this->assertDoesNotMatchRegularExpression('/simplexml|DOMDocument|xml_parse|<cmmn|CMMNDI/i', $source, basename($file) . ' handles no CMMN XML');
 		}
-	}//end testNoCmmnEndpointExists()
+
+		foreach (glob(__DIR__ . '/../../../lib/Service/Case/Interchange/*.php') as $file) {
+			$source = (string)file_get_contents($file);
+			$this->assertDoesNotMatchRegularExpression('/simplexml|->load(XML)?\(|xml_parse/i', $source, basename($file) . ' reads no CMMN XML');
+		}
+	}//end testCmmnIsExportOnly()
 
 	/**
 	 * Dependency direction: nothing under lib/Service/Flow depends on lib/Service/Case.
