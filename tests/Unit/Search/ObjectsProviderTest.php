@@ -1130,12 +1130,12 @@ class ObjectsProviderTest extends TestCase {
 		$preview = new ObjectPreviewFormatter(
 			$this->urlGenerator,
 			$this->l10n,
-			new ObjectPreviewSources(objectService: $objectService, deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService), deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
 			$this->logger
 		);
 		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
 		$provider = new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $declarations), $this->logger, $declarations)
 		);
