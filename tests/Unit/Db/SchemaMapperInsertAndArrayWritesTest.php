@@ -119,6 +119,13 @@ final class SchemaMapperInsertAndArrayWritesTest extends TestCase {
 	private array $dispatched = [];
 
 	/**
+	 * The schema find() answers with, when a test stands it in.
+	 *
+	 * @var Schema|null
+	 */
+	private ?Schema $stored = null;
+
+	/**
 	 * A mapper whose caller is the given user in the given groups.
 	 *
 	 * @param string        $userId The caller.
@@ -147,6 +154,22 @@ final class SchemaMapperInsertAndArrayWritesTest extends TestCase {
 				$this->dispatched[] = $event;
 			}
 		);
+
+		$tenancy = new TenancyServices(organisationMapper: $this->createMock(OrganisationMapper::class), userSession: $session, groupManager: $groupManager);
+		$services = new SchemaMapperServices(eventDispatcher: $dispatcher, validator: new PropertyValidatorHandler(), logger: new NullLogger());
+		if ($this->stored !== null) {
+			// find() reads through the row cache and the read trace; hand back the stored schema instead.
+			$mapper = new class(db: $db, tenancy: $tenancy, appConfig: $appConfig, services: $services) extends SchemaMapper {
+				public ?Schema $found = null;
+
+				public function find(string|int $id, array|null $_extend = [], bool $_rbac = true, bool $_multitenancy = true): Schema {
+					return $this->found;
+				}
+			};
+			$mapper->found = $this->stored;
+
+			return $mapper;
+		}
 
 		return new SchemaMapper(
 			db: $db,
@@ -240,4 +263,66 @@ final class SchemaMapperInsertAndArrayWritesTest extends TestCase {
 		$this->assertSame('melding-openbare-ruimte', $created->getSlug());
 		$this->assertCount(1, $this->created());
 	}//end testCreateFromArrayFillsRequiredAndIdentity()
+	/**
+	 * A stored schema at a version, as find() and the stored-row read see it.
+	 *
+	 * @param string|null $version The stored version.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function storeAt(?string $version): Schema {
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setTitle('Melding openbare ruimte');
+		$schema->setSlug('melding-openbare-ruimte');
+		$schema->setUuid('5b0f1e2d-3c4b-4a59-8e7f-6a5b4c3d2e10');
+		$schema->setVersion($version);
+		$schema->setProperties(['omschrijving' => ['type' => 'string']]);
+		$schema->resetUpdatedFields();
+		$this->stored = $schema;
+		$this->queuedRows[] = [['id' => 7, 'uuid' => '5b0f1e2d-3c4b-4a59-8e7f-6a5b4c3d2e10', 'title' => 'Melding openbare ruimte', 'slug' => 'melding-openbare-ruimte', 'version' => $version, 'properties' => '{"omschrijving":{"type":"string"}}']];
+
+		return $schema;
+	}//end storeAt()
+
+	/**
+	 * An update without a version raises the patch number of the stored one and writes it.
+	 *
+	 * @return void
+	 */
+	public function testUpdateFromArrayRaisesThePatchVersion(): void {
+		$this->storeAt('1.4.9');
+		$this->queryLog = [];
+		$updated = $this->mapperFor('admin', ['admin'])->updateFromArray(7, ['title' => 'Melding buitenruimte']);
+
+		$this->assertSame('1.4.10', $updated->getVersion());
+		$this->assertSame('Melding buitenruimte', $updated->getTitle());
+		$this->assertNotEmpty(preg_grep('/update\(openregister_schemas, /', $this->queryLog), 'the schema is written');
+		$this->assertContains('#2 param :p2 = 1.4.10, 2', $this->queryLog, 'the raised version is what is written');
+		$this->assertCount(1, $this->statements());
+	}//end testUpdateFromArrayRaisesThePatchVersion()
+
+	/**
+	 * A schema stored without a version starts counting from 0.0.0.
+	 *
+	 * @return void
+	 */
+	public function testUpdateFromArrayStartsAVersionlessSchemaAtOnepatch(): void {
+		$this->storeAt(null);
+		$updated = $this->mapperFor('admin', ['admin'])->updateFromArray(7, ['title' => 'Melding buitenruimte']);
+
+		$this->assertSame('0.0.1', $updated->getVersion());
+	}//end testUpdateFromArrayStartsAVersionlessSchemaAtOnepatch()
+
+	/**
+	 * A version in the update is kept as given, not raised.
+	 *
+	 * @return void
+	 */
+	public function testUpdateFromArrayKeepsAGivenVersion(): void {
+		$this->storeAt('1.4.9');
+		$updated = $this->mapperFor('admin', ['admin'])->updateFromArray(7, ['version' => '2.0.0']);
+
+		$this->assertSame('2.0.0', $updated->getVersion());
+	}//end testUpdateFromArrayKeepsAGivenVersion()
 }//end class
