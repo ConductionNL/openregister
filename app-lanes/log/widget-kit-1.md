@@ -9,3 +9,4 @@
 - 2026-12-07T13:46:31Z PR launchpad#3767 (remove dialog -> CnRemoveWidgetDialog): vitest 539 green against a local build of nextcloud-vue#3246; NOT merged, waits for #3246 in @dev + lockfile bump + e2e remove-widget-asks-first
 - 2026-12-07T13:46:31Z NOTE launchpad development: npm ci fails, package-lock out of sync (@noble/hashes 2.5.0 missing) after dependabot #3001
 - 2026-12-07T13:49:04Z nextcloud-vue#3246 now also holds CnWidgetSettingsModal (1.5) and picker badge/after-cards; kit tasks 1.1-1.5 ticked on hydra#824. Next: 1.6 CnPageEditor, then launchpad 2.1 picker onto the kit (assistant, tile form, Add at, tray as slots/config)
+- 2026-12-07T14:01:30Z nextcloud-vue#3246 now also CnPageEditor + CnPageLeaveDialog (1.6); full nc-vue jest 25092 green. Kit 1.1-1.6 done, 1.7 (save-as-block, publish, history, reset dialogs) open.
