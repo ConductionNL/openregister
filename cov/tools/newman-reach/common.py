@@ -3,14 +3,17 @@ APP='/home/user/'+os.environ.get('APPID','pipelinq')
 MISSING_ID='00000000-0000-4000-8000-000000000000'
 VARS={'id':'missing_id','token':'missing_token','channelToken':'missing_token','key':'missing_key','index':'missing_index'}
 def var_for(p):
+    if p.endswith('__num'): return 'missing_number'
     if p in VARS: return VARS[p]
     if p.endswith('Id') or p in ('uuid',): return 'missing_id'
     return 'missing_name'
-VALUES={'missing_id':MISSING_ID,'missing_token':'NewmanMissingToken0000000000000','missing_key':'newman-missing-key','missing_index':'0','missing_name':'newman-missing'}
+VALUES={'missing_number':'999999999','missing_id':MISSING_ID,'missing_token':'NewmanMissingToken0000000000000','missing_key':'newman-missing-key','missing_index':'0','missing_name':'newman-missing'}
 def routes():
     r=json.load(open('/tmp/claude-0/sp/routes-'+os.environ.get('APPID','pipelinq')+'.json'))
     for x in r:
         if not x['url'].startswith('/'): x['url']='/'+x['url']
+        for p,rx in (x.get('req') or {}).items():
+            if rx in ('\\d+','[0-9]+'): x['url']=x['url'].replace('{'+p+'}','{'+p+'__num}')
     if os.environ.get('APPID','pipelinq')=='pipelinq':
         return [x for x in r if x['url'].startswith(('/api/','/portal/api/')) and not x['url'].startswith('/api/v1/')]
     return [x for x in r if not x['url'].startswith('/api/v1/') and not x['name'].startswith(('dashboard#','page#')) and x['url']!='/']

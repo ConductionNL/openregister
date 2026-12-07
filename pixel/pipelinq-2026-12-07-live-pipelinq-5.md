@@ -26,7 +26,7 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq devel
 - PqAdminConnections: webhook log drawn inside the CTI card (live: separate card at the foot).
 - PqPersonal: notification groups in schema order (board: Lead, Klant, Taak, Ticket, ...); "Als pushbericht" column from the platform; "Weergaven in mijn menu" cut in the nav; Timer section extra.
 - PqNewRequest: Sjabloon select (needs request templates); deadline note generic instead of "binnen 2 werkdagen, dus uiterlijk 9 oktober ... bij dit verzoek".
-- PqEditTicket: Kanaal, Categorie, Fase, Benodigde vaardigheid are free text (board: selects in words). Channel values mix vocabularies (phone/telefoon, counter/balie, post/brief), so normalise before making Kanaal a select. "(niet verplicht)" and info toggles on every field; Pijplijn field missing.
+- PqEditTicket: Kanaal a select in words since pipelinq#4829 (helper-pipelinq-2); Categorie, Fase, Benodigde vaardigheid still free text (board: selects in words). Channel values mix vocabularies (phone/telefoon, counter/balie, post/brief), so normalise before making Kanaal a select. "(niet verplicht)" and info toggles on every field; Pijplijn field missing.
 - PqTicketReply: delivery line "Komt in Mijn Zuiddrecht en in de mailbox van de klant"; team saved-replies table (sandbox has none).
 - PqTicketLogContact: Doorverbonden (Ja/Nee), Toelichting, Resultaat, running timer not on the live dialog.
 - PqNewCustomer: KVK lookup, Accounteigenaar, paste a signature; no Type preselected.

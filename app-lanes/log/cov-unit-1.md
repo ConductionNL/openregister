@@ -46,3 +46,25 @@
 - 2026-12-07T10:32:21Z MERGED stackiq#2484 phpunit-stackiq-event-user-creation: 6 tests on OrganizationSyncService::processSpecificContactPerson (account write-back/join/owner, failure paths), 5/5 mutants killed; coverage NOT measured, .coverage-baseline unchanged 96.02
 - 2026-12-07T10:32:21Z BLOCKER cov-unit-1: no pcov/xdebug in this cloud image and building pcov (phpize, even into the scratchpad with -d extension=) was refused by the session permission check; lane cannot measure before/after. Needs a coverage driver in the environment setup or a permission allow.
 - 2026-12-07T10:32:21Z RUN END cov-unit-1 phpunit stackiq: 1 PR merged (#2484), unmeasured; lease cov-phpunit-stackiq kept. Next: ArchiMateExportService, SettingsService, ArchiMateImportService, CmdbExportImportService gaps.
+- 2026-12-07T11:27:27Z TAKEOVER lease cov-phpunit-stackiq from cov-unit-1-20261207T102716-fe02db2e (same lane, that run logged RUN END 10:32Z)
+- 2026-12-07T11:27:27Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T112709-e34b4c9b), pcov installed via apt php8.3-pcov this run
+- 2026-12-07T11:41:08Z START phpunit-stackiq-auto-config-success branch app-lane/cov-unit-1/phpunit-stackiq-auto-config-success (base 96.73% measured with pcov this run)
+- 2026-12-07T11:41:37Z MERGED stackiq#2485 phpunit-stackiq-auto-config-success: unit lines 96.73% -> 96.92% (37981/39188), .coverage-baseline 96.02 -> 96.42
+- 2026-12-07T11:46:27Z START phpunit-stackiq-view-attributes branch app-lane/cov-unit-1/phpunit-stackiq-view-attributes
+- 2026-12-07T11:47:25Z MERGED stackiq#2486 phpunit-stackiq-view-attributes: fixes duplicate view attributes / stray unnamespaced type in the AMEF export, risky 2 -> 0, unit lines 96.92% -> 97.04% (38019/39180), .coverage-baseline 96.54
+- 2026-12-07T11:49:17Z START phpunit-stackiq-model-exists branch app-lane/cov-unit-1/phpunit-stackiq-model-exists
+- 2026-12-07T11:51:03Z MERGED stackiq#2487 phpunit-stackiq-model-exists: checkIfModelExists searched without a schema when model_schema was unset (=== false on ?int), fixed; unit lines 97.04% -> 97.15% (38064/39180), .coverage-baseline 96.65
+- 2026-12-07T11:52:34Z START phpunit-stackiq-manual-sync branch app-lane/cov-unit-1/phpunit-stackiq-manual-sync
+- 2026-12-07T11:53:47Z MERGED stackiq#2488 phpunit-stackiq-manual-sync: performManualSync summary read missing usersCreated (PHP warning every manual sync), fixed; unit lines 97.15% -> 97.21% (38086/39180), .coverage-baseline 96.71
+- 2026-12-07T11:55:26Z START phpunit-stackiq-contact-lookup branch app-lane/cov-unit-1/phpunit-stackiq-contact-lookup
+- 2026-12-07T11:55:51Z MERGED stackiq#2489 phpunit-stackiq-contact-lookup: contact lookup + registration mail guard tested, dead jsonExtract/jsonContains removed; unit lines 97.21% -> 97.30% (38109/39166), .coverage-baseline 96.80
+- 2026-12-07T11:57:09Z START phpunit-stackiq-import-identifier branch app-lane/cov-unit-1/phpunit-stackiq-import-identifier
+- 2026-12-07T11:57:49Z MERGED stackiq#2490 phpunit-stackiq-import-identifier: unit lines 97.30% -> 97.34% (38124/39166), .coverage-baseline 96.84
+- 2026-12-07T12:00:07Z START phpunit-stackiq-aanbod-paging branch app-lane/cov-unit-1/phpunit-stackiq-aanbod-paging
+- 2026-12-07T12:00:29Z MERGED stackiq#2491 phpunit-stackiq-aanbod-paging: getAanbod paged twice (page 2+ skipped objects), fixed; unit lines 97.34% -> 97.38% (38142/39168), .coverage-baseline 96.88
+- 2026-12-07T12:01:50Z START phpunit-stackiq-attestation-recount branch app-lane/cov-unit-1/phpunit-stackiq-attestation-recount
+- 2026-12-07T12:02:37Z MERGED stackiq#2492 phpunit-stackiq-attestation-recount: unit lines 97.38% -> 97.40% (38148/39168), .coverage-baseline 96.90
+- 2026-12-07T12:04:26Z START phpunit-stackiq-intake-review-guards branch app-lane/cov-unit-1/phpunit-stackiq-intake-review-guards
+- 2026-12-07T12:04:49Z MERGED stackiq#2493 phpunit-stackiq-intake-review-guards: IntakeService + ReviewService 100%, unit lines 97.40% -> 97.46% (38173/39168), .coverage-baseline 96.96
+- 2026-12-07T12:06:27Z START phpunit-stackiq-ask-edges branch app-lane/cov-unit-1/phpunit-stackiq-ask-edges
+- 2026-12-07T12:06:47Z MERGED stackiq#2494 phpunit-stackiq-ask-edges: AskService 100%, unit lines 97.46% -> 97.50% (38188/39168), .coverage-baseline 97.00
