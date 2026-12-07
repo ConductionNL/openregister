@@ -64,3 +64,4 @@
 - 2026-12-07T15:35:45Z OVERFLOW run start (session-20261207T153500-intp1); integriq CLOUD rows + Ruben 7 Dec decisions (#4431 #4432) still merged; decidesk GO 2.2/2.3 external
 - 2026-12-07T15:48:31Z PR openregister#13960 OVERFLOW unit-test-coverage: DmnRoundTripCopy direct tests (16, 12/12 mutations), MERGE PLEASE queued. Lease overflow-openregister-unit-test-coverage-dmn-roundtrip-tooloperation-integriq-p1 released (ToolOperation is an empty marker interface, nothing to test).
 - 2026-12-07T15:51:31Z PR decidiq#2838 OVERFLOW decisions-count plural under the combined key in 36 locales, MERGE PLEASE queued. Lease xrepo-decidiq-count-decision-plural released.
+- 2026-12-07T15:53:45Z PR integriq#4449 OVERFLOW English source strings without an em-dash (6 keys), after #4448, MERGE PLEASE queued. Lease xrepo-integriq-english-keys-without-em-dashes released.
