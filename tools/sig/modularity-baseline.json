@@ -364,6 +364,7 @@
   "lib/Dto/DeepLinkRegistration.php",
   "lib/Dto/DeletionAnalysis.php",
   "lib/Dto/DeletionEffects.php",
+  "lib/Event/AbstractObjectEntityEvent.php",
   "lib/Event/AbstractPersonLinkEvent.php",
   "lib/Event/AbstractSchemaEvent.php",
   "lib/Event/AgentCreatedEvent.php",
@@ -1625,11 +1626,11 @@
  ],
  "exposed_loc": {
   "Compliance": 4903,
-  "Configuration": 884,
+  "Configuration": 883,
   "Core": 35503,
   "Files": 1373,
-  "Integrations": 18103,
-  "Kernel": 10432,
+  "Integrations": 18115,
+  "Kernel": 10450,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -2204,7 +2205,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12215,
- "total_loc": 536563,
+ "kernel_loc": 12221,
+ "total_loc": 537365,
  "violation_degree": 0.0041
 }
