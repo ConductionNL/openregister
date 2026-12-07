@@ -235,6 +235,10 @@ class BackfillCalendarLinksJobGoldenTest extends TestCase {
 			'dtstart'       => null,
 			'dtend'         => null,
 			'location'      => null,
+			// A backfilled link carries no public wording: the public summary and
+			// location are set when a link is published, never by the backfill.
+			'publicSummary' => null,
+			'publicLocation' => null,
 			'linkedBy'      => 'system:backfill',
 			'linkedAt'      => true,
 			'taggedWithXor' => true,
