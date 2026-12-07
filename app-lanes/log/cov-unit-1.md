@@ -158,3 +158,4 @@
 - 2026-12-07T14:39:23Z START phpunit-stackiq-pack-edit-link branch app-lane/cov-unit-1/phpunit-stackiq-pack-edit-link
 - 2026-12-07T14:40:26Z MERGED stackiq#2537 phpunit-stackiq-pack-edit-link: testAnUnknownRouteGivesNoLink never reached the router (vacuous), fixed + boundedReason empty line; unit lines 98.81% -> 98.82%, .coverage-baseline 98.32
 - 2026-12-07T14:41:08Z START phpunit-stackiq-test-mail-delivered branch app-lane/cov-unit-1/phpunit-stackiq-test-mail-delivered
+- 2026-12-07T14:42:54Z MERGED stackiq#2538 phpunit-stackiq-test-mail-delivered: fake one-shot SMTP server, sendTestEmail success path; unit lines 98.82% -> 98.85% (38701/39151), .coverage-baseline 98.35
