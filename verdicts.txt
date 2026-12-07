@@ -6874,3 +6874,5 @@
 13618 160f008fea3dfd868c01c7fb72bff69c0f1c29bc x
 13618 160f008fea3dfd868c01c7fb72bff69c0f1c29bc NOTE cloud-or-reviewer: VOID, the line '13618 160f008f... x' above is a slip; no verdict meant at that sha
 13618 436e7a1fcafe6c1b4568ade289d957ff64ffeff2 APPROVE cloud-or-reviewer: test-only (contains #13617); JSONL listing, export fail-closed and further controller branch tests, no skips or assertion-free tests, no lib change. Merged w/ main b2af06bf: all 25 changed test files green
+13615 338e920474581e9862e18aca18a2d14aab1f3812 APPROVE cloud-or-reviewer: main merge only (src unchanged since my APPROVE at 23731ac6), resolving pt/sq/tr bundle conflicts with #13613. Merged w/ main: test:l10n, parity, browser-en OK; selfcheck pt/sq/tr pass
+13378 9dafd7befc93cd170447178279bcdfe8cdeb9bee APPROVE cloud-or-reviewer: main merges only since my APPROVE at f3ca2ba9 (test-only), resolving ActivityFeedControllerTest/tasks.md conflicts with main. Merged w/ main: the 5 changed test files green
