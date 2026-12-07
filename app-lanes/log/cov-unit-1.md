@@ -73,3 +73,4 @@
 - 2026-12-07T12:10:02Z START phpunit-stackiq-connection-share-edges branch app-lane/cov-unit-1/phpunit-stackiq-connection-share-edges
 - 2026-12-07T12:10:21Z MERGED stackiq#2496 phpunit-stackiq-connection-share-edges: ConnectionShareSync 100%, unit lines 97.53% -> 97.56% (38213/39168), .coverage-baseline 97.06
 - 2026-12-07T12:11:29Z START phpunit-stackiq-usage-provider-edges branch app-lane/cov-unit-1/phpunit-stackiq-usage-provider-edges
+- 2026-12-07T12:11:49Z MERGED stackiq#2497 phpunit-stackiq-usage-provider-edges: UsageProviderSync 100%, unit lines 97.56% -> 97.58% (38222/39168), .coverage-baseline 97.08
