@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
@@ -29,6 +30,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
 
 /**
  * Before the fix a create echoed `@notSupplied` and a read dropped it: the
@@ -141,4 +143,25 @@ class MagicNotSuppliedColumnTest extends TestCase {
 		$this->assertSame(['bsn' => 'unknown'], $entity->getObject()['@notSupplied'] ?? null);
 		$this->assertSame('Jan', $entity->getObject()['naam']);
 	}//end testARowWithTheColumnReadsAsAnObjectWithItsRecord()
+	public function testABulkRowCarriesTheRecordInTheSameColumn(): void {
+		// The bulk path writes every body key to its sanitised column name, and
+		// `@notSupplied` sanitises to `_not_supplied`; before the column existed
+		// the upsert left it out as an unknown column.
+		$logger = $this->createMock(LoggerInterface::class);
+		$handler = new MagicBulkHandler(
+			sql: new MagicTableSql(db: $this->createMock(IDBConnection::class), config: $this->createMock(IConfig::class), logger: $logger),
+			dateTimeNormalizer: new DateTimeNormalizer($logger)
+		);
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setProperties(['naam' => ['type' => 'string'], 'bsn' => ['type' => 'string']]);
+
+		$method = new ReflectionMethod(MagicBulkHandler::class, 'prepareObjectsForDynamicTable');
+		$method->setAccessible(true);
+		$rows = $method->invoke($handler, [['uuid' => 'u-1', 'naam' => 'Jan', '@notSupplied' => ['bsn' => 'unknown']]], $register, $schema);
+
+		$this->assertSame('{"bsn":"unknown"}', $rows[0][MagicNotSuppliedColumn::COLUMN]);
+	}//end testABulkRowCarriesTheRecordInTheSameColumn()
 }//end class
