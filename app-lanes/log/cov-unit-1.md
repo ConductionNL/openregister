@@ -57,3 +57,4 @@
 - 2026-12-07T11:52:34Z START phpunit-stackiq-manual-sync branch app-lane/cov-unit-1/phpunit-stackiq-manual-sync
 - 2026-12-07T11:53:47Z MERGED stackiq#2488 phpunit-stackiq-manual-sync: performManualSync summary read missing usersCreated (PHP warning every manual sync), fixed; unit lines 97.15% -> 97.21% (38086/39180), .coverage-baseline 96.71
 - 2026-12-07T11:55:26Z START phpunit-stackiq-contact-lookup branch app-lane/cov-unit-1/phpunit-stackiq-contact-lookup
+- 2026-12-07T11:55:51Z MERGED stackiq#2489 phpunit-stackiq-contact-lookup: contact lookup + registration mail guard tested, dead jsonExtract/jsonContains removed; unit lines 97.21% -> 97.30% (38109/39166), .coverage-baseline 96.80
