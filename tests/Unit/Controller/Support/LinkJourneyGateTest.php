@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\StoredEntity
  * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
  * @uses \OCA\OpenRegister\Service\Sharing\LinkAct
+ * @uses \OCA\OpenRegister\Db\AccessLink
  */
 class LinkJourneyGateTest extends TestCase {
 	/**

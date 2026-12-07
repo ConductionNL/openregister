@@ -4623,6 +4623,8 @@ Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Core
 Service/File/OcrWordLocator.php,,Service,,,,,Files
 Service/File/OcrWords.php,,Service,,,,,Core
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
+Service/File/PdfScanPage.php,,Service,,,,,Files
+Service/File/PdfTextLayerWords.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Core
 Service/File/PdfPageBlanker.php,,Service,,,,,Core
 Service/File/TiffCodec.php,,Service,,,,,Core
@@ -5498,7 +5500,7 @@ Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
-Service/Search/TextSearchSql.php,,Service,,,,,Kernel
+Service/Search/TextSearchSql.php,,Service,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core

@@ -56,6 +56,22 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Controller\SchemasController
  * @uses \OCA\OpenRegister\Service\Schemas\SemanticRoleHandler
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses \OCA\OpenRegister\Controller\Support\SchemaPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
+ * @uses \OCA\OpenRegister\Controller\Support\SchemaServices
+ * @uses \OCA\OpenRegister\Controller\Support\SchemasControllerServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
+ * @uses \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  */
 class SchemasControllerSemanticRolesTest extends TestCase {
 

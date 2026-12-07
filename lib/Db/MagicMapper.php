@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
+use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -3427,6 +3428,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$write->row = $this->prepareObjectDataForTable(
 			objectData: $write->objectData,
 			table: new RegisterSchema(register: $write->register, schema: $write->schema)
+		);
+		$write->row = (new MagicNotSuppliedColumn())->withColumn(
+			row: $write->row,
+			objectData: $write->objectData,
+			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
 		);
 		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
 		$write->row[self::METADATA_PREFIX . 'uuid'] = $this->rowUuid(write: $write);
@@ -10653,7 +10659,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
 		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;

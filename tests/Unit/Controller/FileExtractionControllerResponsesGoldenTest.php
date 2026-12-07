@@ -50,6 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
+ * @uses \OCA\OpenRegister\Files\Db\Chunk
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  */
 final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 

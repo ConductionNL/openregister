@@ -142,6 +142,14 @@ final class ReportDateDifferenceTest extends TestCase {
 		$this->assertNull($this->service()->average(source: self::source(), filter: [], dates: $dates));
 	}
 
+	public function testAnUnknownUnitIsRefusedBeforeAnythingIsRead(): void {
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Unknown DATEDIFF unit "fortnights"');
+
+		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'fortnights']);
+	}
+
 	public function testADatePropertyTheCallerMayNotReadRefusesTheMetric(): void {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->expectException(NotAuthorizedException::class);
