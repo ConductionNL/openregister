@@ -1,0 +1,15 @@
+# dossiq pixel, live-dossiq-4, 2026-12-07T01:40Z
+
+NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main aeca38f9, dossiq development 45ab065b -> 76ac3cf9 (#8678), opencatalogi development, zuiddrecht set (Collectives absent), menu_structure simple, lang nl, 1440px, --ds zuiddrecht, --exempt side-states. Boards DqProcessAnalysis, DqLeadTime, DqDeadlines, DqReports rebuilt locally (build.py --only; stale in main). No house style: colour/font flags are fleet noise; header titleX/Y (+8/-19) and the 16px narrower content are the Nextcloud header vs DqHeader, as before.
+
+| board | user | paired / board | missing | extra | was |
+|---|---|---|---|---|---|
+| DqProcessAnalysis | pieter | 19/28 | 5 | 1 | 1/28 (6 Dec, before #8660) |
+| DqLeadTime | admin | 15/19 | 1 | 1 | not measured as controller |
+| DqDeadlines | admin | 18/22 | 2 | 1 | 6/29 as pieter |
+| DqReports | admin | 9/18 | 3 | 0 | 8/20 as pieter |
+
+- DqProcessAnalysis: the 5 missing are the complaint half (KPI tile, the 'Twee categorieën meer dan verdubbeld' finding, two tables). APP RED, builder-size, NOTE in COORDINATOR-QUEUE: GET /api/complaints/patterns reads the legacy `complaint` schema; complaints are klacht-behandeling cases since 3 Dec and the carry-over drops category and department, so the complaint cards are empty on every instance.
+- DqLeadTime as pieter: MERGED dossiq#8678 (refusal sentence, Download only for the audience) + nextcloud-vue#3161 (MERGE PLEASE; KPI tiles refused by their audience leave the row). As admin the one missing/extra pair is the breakdown table placed at another y/width (746 vs 569 wide), layout only.
+- DqDeadlines: missing = a '27' count chip and a toolbar that live draws 115px lower (paired as extra); table rows 40 vs 53 and no row borders on one table: library table style, not taken.
+- DqReports: the KCC-volume card (pipelinq) and Kosten per taakveld (shillinq) say 'not installed' = SANDBOX; Contactvolume per kanaal is pipelinq data.
