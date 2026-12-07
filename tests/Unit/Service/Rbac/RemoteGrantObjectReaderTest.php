@@ -75,8 +75,7 @@ class RemoteGrantObjectReaderTest extends TestCase {
 			$this->shares,
 			new StoredFolderShares($logger, $container),
 			$this->objects,
-			$this->projection,
-			$logger
+			$this->projection
 		);
 	}
 

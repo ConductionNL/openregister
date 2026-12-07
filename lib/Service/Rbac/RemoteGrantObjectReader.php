@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Constants;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -68,14 +67,12 @@ class RemoteGrantObjectReader {
 	 * @param StoredFolderShares        $folders      Admits a share only on the folder stored for its object.
 	 * @param ObjectOperationsInterface $objects      The object read path.
 	 * @param AccessLinkReaderInterface $projection   The projection a reader without an account gets.
-	 * @param LoggerInterface           $logger       Records each remote read, without its data.
 	 */
 	public function __construct(
 		private readonly IManager $shareManager,
 		private readonly StoredFolderShares $folders,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly AccessLinkReaderInterface $projection,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -103,11 +100,6 @@ class RemoteGrantObjectReader {
 		if ($object === null) {
 			return null;
 		}
-
-		$this->logger->info(
-			message: '[RemoteGrantObjectReader] A remote principal read an object through its grant',
-			context: ['object' => $uuid, 'grantee' => $share->getSharedWith(), 'shareId' => $share->getId()]
-		);
 
 		return [
 			'object'      => $this->projection->publish(object: $object),
@@ -161,23 +153,19 @@ class RemoteGrantObjectReader {
 	 * @return ObjectEntity|null The object, or null.
 	 */
 	private function liveObject(string $uuid): ?ObjectEntity {
+		// RBAC and tenancy are off on purpose: the grant above IS the verdict,
+		// and a remote principal has no session or organisation here to judge.
+		$object = null;
 		try {
-			// RBAC and tenancy are off on purpose: the grant above IS the verdict,
-			// and a remote principal has no session or organisation here to judge.
-			$object = $this->objects->find(
-				id: $uuid,
-				options: new ObjectFindOptions(render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$object = $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
-			return null;
+			// Gone or unreadable: the same null as every other refusal.
 		}
 
-		if ($object instanceof ObjectEntity === false || $object->isSoftDeleted() === true) {
-			return null;
+		if ($object instanceof ObjectEntity && $object->isSoftDeleted() === false) {
+			return $object;
 		}
 
-		return $object;
+		return null;
 	}//end liveObject()
 }//end class
