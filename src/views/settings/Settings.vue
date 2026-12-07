@@ -242,6 +242,10 @@ export default {
 			console.error('❌ Failed to load settings data:', error)
 		}
 	},
+
+	methods: {
+		t,
+	},
 }
 </script>
 

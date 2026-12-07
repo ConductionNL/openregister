@@ -10,7 +10,7 @@ import { mount } from '@vue/test-utils'
 import ViewConfiguration from './ViewConfiguration.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text) => text,
+	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m)),
 	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
 }))
 // The compiled component binds `@nextcloud/vue` and `vue` to one variable, so
@@ -147,7 +147,7 @@ describe('ViewConfiguration', () => {
 		const wrapper = modal()
 
 		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
-			'View Configuration: Base',
+			'View configuration: Base',
 		)
 		expect(wrapper.find('h2').text()).toBe('Base')
 		expect(wrapper.find('.configurationDescription').text()).toBe('The base setup')
@@ -172,7 +172,7 @@ describe('ViewConfiguration', () => {
 		const wrapper = modal()
 
 		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
-			'View Configuration: Unknown',
+			'View configuration: Unknown',
 		)
 		expect(wrapper.find('.configurationDescription').exists()).toBe(false)
 		expect(wrapper.findAll('.propertyItem').map((node) => node.text())).toEqual([

@@ -160,7 +160,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
     <!--v-if-->
     <!--v-if-->
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -204,7 +204,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
     <!--v-if-->
     <!--v-if-->
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -232,7 +232,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
     <!--v-if-->
     <!--v-if-->
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -270,7 +270,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
 "<x-ncdialog name="t:Upload schema" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -314,7 +314,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
 "<x-ncdialog name="t:Upload schema" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -340,7 +340,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
 "<x-ncdialog name="t:Upload schema" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
