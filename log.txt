@@ -9259,3 +9259,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T16:49:19Z precheck-20261207T164801-d8fc6ba8 CONFLICT-DEV #11622 808ec08e
 2026-12-07T16:49:33Z precheck-20261207T164801-d8fc6ba8 CONFLICT-DEV #13802 9bc68aa3
 2026-12-07T16:49:57Z precheck-20261207T164801-d8fc6ba8 CONFLICT-DEV #13882 8e7eb9e4
+2026-12-07T17:47:59Z integrator-20261207T172420-aabf79b2 RED tree 523cb3d8ec prs 4 front=ok: Tests: 80591, Assertions: 299947, Errors: 9, Failures: 2, Deprecations: 4, PHPUnit Depreca; first failures: OCA\OpenRegister\Tests\Unit\Platform\RoutePostureTest::testEveryPublicMethodNamesWhatGuardsIt;OCA\OpenRegister\Tests\Unit\Platform\RoutePostureTest::testEveryRoutedMethodHasAPostureNextcloudEnforces;OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjectSelfFolderGoldenTest::testAFileIdIsRefused
