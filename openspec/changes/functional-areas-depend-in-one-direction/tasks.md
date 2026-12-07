@@ -33,6 +33,7 @@
 - [x] 3.3 Core to Integrations (236): webhooks and sources through Core events and contracts
 - [ ] 3.4 Core to Configuration (143), Search (92), Files (60), Platform (57), Notifications (27)
   - 7 Dec, main 549b888c: Configuration, Platform and Notifications 0; Files 0 (the last one, `FolderManagementHandler` to `FileHandlerSupportInterface`, goes with U02's option (b): the handler takes the Core port `FileAccountInterface`, which `FileService` now also implements); Search 13 (the geo endpoints of `ObjectsController` and `GeoServices`, U07; `Service/Aggregation` and `GraphQL/ListAggregations` to `Search/Service/Aggregation`, U03)
+  - 7 Dec (or-p1): U03 preparation for the A4/A5 rows. `SearchWiring` binds `AggregationRunnerInterface` and `WidgetAnnotationValidatorInterface` (was `CoreServiceBindings`), and `WidgetAnnotationValidator` counts to Search (only Search's declaration-check listener uses it). The A4/A5 row simulation now adds no `CoreServiceBindings` reference against the order; what is left before the rows can move is U03 step 2, the Core contracts for the 15 Core files the runner and the GraphQL resolver read. Still 21 against the order.
 
 ## 4. One direction per pair
 - [x] 4.1 Integrations to Processes (82), and the other pairs inside one level
