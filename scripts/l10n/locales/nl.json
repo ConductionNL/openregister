@@ -2,6 +2,7 @@
 	"registerNotMeasured": "This file is a cognate record created for the n() plural conversion, not an nl pass. The register verdict in docs/l10n-workflow.md §7.2 lists nl as informal, but nothing was measured here and there is no detectors/nl.js, so selfcheck must not report a register result for nl. Measuring it belongs to the Tier 1 re-audit.",
 	"scopeNote": "COGNATE RECORD for nl. Every value in l10n/nl.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in nl means a new judgement, not an existing licence.",
 	"cognates": {
+		"Week": "Dutch uses the same word: 'week' is the native Dutch noun for a seven-day period.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
 		"AVG / Verwerkingsregister": "The source string is already Dutch: AVG is the Dutch name for the GDPR and Verwerkingsregister the statutory register. Translating it would produce the same text.",
