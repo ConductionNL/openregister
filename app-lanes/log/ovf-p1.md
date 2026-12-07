@@ -17,3 +17,4 @@
 - 2026-12-07T14:03:40Z PR OVERFLOW openregister#13933: unit-test-coverage lib/Service/Task+Form+Audit statements 110 -> 66 unrun (Audit 37->20, Form 47->20, Task 26 left: single guard lines over 20 files); 21 new tests in 6 files, 11/11 hand mutations killed. Merge refused -> MERGE PLEASE queued.
 - 2026-12-07T14:03:40Z OVERFLOW run end: openregister#13933 open (MERGE PLEASE). Lease released. Merges still refused for this lane's session. Sandbox tip: apt-get install php8.3-pcov php8.3-apcu works; composer-cloud.sh reused the cached vendor.
 - 2026-12-07T15:53:21Z OVERFLOW run start
+- 2026-12-07T16:35:31Z openregister#13895 CLOSED as superseded by #13965 (or-p1 archived the same change, merged 16:32Z).
