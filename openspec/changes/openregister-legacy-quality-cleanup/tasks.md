@@ -328,6 +328,8 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       is an instance method the transfer service asks through the pipeline's processor. EdepotTransferService coupling 14 -> 13.
       Then (helper-keepiq-1, 7 Dec) 137 -> 135: OoxmlPackage::read (a file read) moved to the new OoxmlPackageReader, which
       the XLSX and PPTX sanitisers hold like their OoxmlCommonParts; OoxmlPackage takes its parts in a constructor.
+      Then (helper-learniq-3, 7 Dec) 135 -> 133: BaseExportDocuments::read (a file read) is an instance method; the Airtable
+      and NocoDB base readers hold one (constructor, a fresh one when left out), so `new AirtableBaseReader()` still works.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
