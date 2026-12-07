@@ -247,7 +247,7 @@ final class ExportRightServiceTest extends TestCase {
 	 * export names, and the object's owner is passed with it. A schema-level ask
 	 * still names no object, so nothing widens for an export of every row.
 	 *
-	 * @spec openspec/changes/export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
 	 */
 	public function testARowGrantIsEvaluatedAgainstTheNamedObject(): void {
 		$seen = [];
