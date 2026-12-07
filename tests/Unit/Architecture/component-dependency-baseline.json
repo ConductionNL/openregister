@@ -2174,7 +2174,6 @@
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/ExecutableContentDetector.php",
   "lib/Service/File/FileVersioningHandler.php -> lib/Kernel/Contracts/Core/FileAccountInterface.php",
   "lib/Service/File/FileVersioningHandler.php -> lib/Service/File/DocumentStore.php",
-  "lib/Service/File/FolderAccessDenial.php -> lib/Db/AuditTrail.php",
   "lib/Service/File/ImageDetection.php -> lib/Service/File/ImageRegion.php",
   "lib/Service/File/ImageRedactionService.php -> lib/Db/EntityRelation.php",
   "lib/Service/File/ImageRedactionService.php -> lib/Db/GdprEntity.php",
