@@ -14,12 +14,15 @@ compdiff (design-system main efa639b; the Dq page boards rebuilt locally with `b
 - dossiq#8651: Tasks quick filters read Niet geclaimd, Afgesloten and Te laat (DqTasks).
 - dossiq#8653: Reports panel title Rapporten; the deadlines card reads Termijnen, which the nl catalogue had left as "Deadlines" (DqReports).
 - dossiq#8654: the Dashboard and My team overdue tile reads Te laat; the header link reads Open mijn werk (DqDashboard, DqMyTeam).
+- nextcloud-vue#3152: the users list (DqDepartments, measured as admin) takes the board's widths for name and address: 172/233px, where the even split gave 139/189. Names, addresses and the Medewerker head are no longer cut. dossiq picks it up with the next @dev bump.
+- nextcloud-vue#3153: a dashboard page whose every widget is hidden for the reader shows "Niets om te tonen / Je ziet alleen de onderdelen voor jouw groepen" instead of a blank page. This settles the blank half of the DqProcessAnalysis/DqLeadTime finding below; the audience question stays open. dossiq picks it up with the next @dev bump.
+- Run 3 (after the fixes): DqTasks 3 -> 4 paired with 0 missing (the quick-filter toolbar now pairs); DqReports 8 -> 9 paired (the Rapporten panel pairs); DqDepartments 5 of 5 paired as admin.
 
 ## Fleet-wide, not dossiq's (as in the pipelinq passes)
 House style not installed (Fira Sans -> system-ui, primary colour), Nextcloud header vs DqHeader (title y 96 -> 77, x 292 -> 300, content 16px narrower), card radius 12 -> 8, page ground #f5f6f8 -> white.
 
 ## Open, for a builder or a decision
-- DqProcessAnalysis and DqLeadTime: for pieter (dossiq-coordinators) the pages render only their header, with no empty state. Every widget declares `roles: [controllers, beheerders, admin]`, and /api/dashboard/widget-visibility answers false for all of them. The boards show these pages to the Woo coordinator. Two ways to settle it: widen the audience, or have the page say that the reports are for controllers (a whole blank page reads as broken). As admin the page is complete.
+- DqProcessAnalysis and DqLeadTime (blank page fixed by nextcloud-vue#3153; the audience question stays open): for pieter (dossiq-coordinators) the pages render only their header, with no empty state. Every widget declares `roles: [controllers, beheerders, admin]`, and /api/dashboard/widget-visibility answers false for all of them. The boards show these pages to the Woo coordinator. Two ways to settle it: widen the audience, or have the page say that the reports are for controllers (a whole blank page reads as broken). As admin the page is complete.
 - DqDashboard: the first tile reads Lopende zaken; the board draws Open zaken. The key `Open cases` (nl Lopende zaken) is shared by surfaces whose boards draw Lopende zaken, so this needs its own key.
 - DqCaseTypes: live groups the case types per package (case-types spec, from the KvK DqCaseTypes board). The Zuiddrecht DqCaseTypes board draws a flat list. The two boards disagree, and the design lane should settle it. The group line reads "1 zaaktypen" (metaTemplate has no singular). The table is a few px wider than its card, so the row menu button touches the card edge and the Versie head is cut.
 - DqDepartments (/settings/departments) and DqCatalogue (/settings/object-types) redirect a non-admin to My work. Measure them as admin next time.
