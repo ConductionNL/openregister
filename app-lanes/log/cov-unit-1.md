@@ -192,3 +192,5 @@
 - 2026-12-07T15:53:36Z MERGED keepiq#2058 phpunit-keepiq-risky-uses: 43 risky tests (missing UsesClass, coverage dropped, suite exit 1 under coverage) fixed; unit lines 94.91% -> 95.90% (26620/27757), .coverage-baseline 79.00 -> 95.40
 - 2026-12-07T15:56:19Z MERGED keepiq#2059 phpunit-keepiq-emergency-lifecycle: EmergencyAccessService 100% (+20 lines)
 - 2026-12-07T15:56:19Z MERGED keepiq#2060 phpunit-keepiq-rotation-policy-edges: RotationPolicyService 100% (+13 lines)
+- 2026-12-07T15:58:56Z MERGED keepiq#2061 phpunit-keepiq-secret-type-edges: SecretTypeService 100% (+11)
+- 2026-12-07T15:58:56Z MERGED keepiq#2062 phpunit-keepiq-recovery-key-edges: RecoveryKeyService 100% (+11)
