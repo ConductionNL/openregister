@@ -19,3 +19,4 @@
 - 2026-12-07T01:26:29Z START live-8 run 3 (session-20261207T012615-ab79a958): repos thematiq filinq shillinq decidiq learniq; learniq wcag-aa finished by dossiq-6 (learniq#3181 MERGE PLEASE)
 - 2026-12-07T01:27:35Z OVERFLOW checked: own scope unchanged (thematiq restricted sets/demo hosts, shillinq installs/Digipoort/Mollie/OECD, decidiq main-promotion, filinq anonymiser team; learniq wcag finished by dossiq-6 #3181)
 - 2026-12-07T01:27:35Z START OVERFLOW buildiq/schema-designer-field-types REQ-BQFT-003 user picker 'No results' (ovf-1 NOTE 01:15:27Z) branch app-lane/live-8/bqft-003-user-picker
+- 2026-12-07T01:48:22Z LIVE buildiq schema-designer-field-types.spec.ts 4/4 green (REQ-BQFT-003 user picker works on development 475a20b; ovf-1 NOTE retired); no open buildiq change to tick

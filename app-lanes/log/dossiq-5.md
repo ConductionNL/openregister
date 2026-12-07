@@ -104,3 +104,10 @@ PHASE 1 BUILD
 - 2026-12-07T01:26:30Z PR OVERFLOW launchpad/en-catalogue-gap batch 16: launchpad#3681 (10 sentences, independent; gap -> 111 once all land). MERGE PLEASE queued.
 - 2026-12-07T01:28:34Z PR OVERFLOW launchpad/en-catalogue-gap batch 17: launchpad#3682 (8 sentences, independent; gap -> 103 once all land). MERGE PLEASE queued.
 - 2026-12-07T01:30:48Z PR OVERFLOW launchpad/en-catalogue-gap batch 18: launchpad#3683 (8 sentences, independent; gap -> 95 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:33:10Z PR OVERFLOW launchpad/en-catalogue-gap batch 19: launchpad#3684 (7 help texts, independent; gap -> 88 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:35:09Z PR OVERFLOW launchpad/en-catalogue-gap batch 20: launchpad#3685 (6 help texts, independent; gap -> 82 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:37:17Z PR OVERFLOW launchpad/en-catalogue-gap batch 21: launchpad#3686 (5 help texts, independent; gap -> 77 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:39:04Z PR OVERFLOW launchpad/en-catalogue-gap batch 22: launchpad#3687 (4 help texts, independent; gap -> 73 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:41:10Z PR OVERFLOW launchpad/en-catalogue-gap batch 23: launchpad#3688 (4 help texts, independent; gap -> 69 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:42:55Z PR OVERFLOW launchpad/en-catalogue-gap batch 24: launchpad#3689 (3 help texts, independent). MERGE PLEASE queued.
+- 2026-12-07T01:42:55Z run end (dossiq-5, session-20261207T005827-bab03b61). dossiq scope unchanged (development 45ab065b: only archives since f0d064b3, nothing all-ticked). MERGED this run: launchpad#3664. Opened, MERGE PLEASE queued (own merges refused after the first): launchpad#3673 #3674 #3675 #3676 #3677 #3678 #3679 #3681 #3682 #3683 #3684 #3685 #3686 #3687 #3688 #3689 (catalogue gap batches 9-24, 247 labels, each independent of the others and of the stack). The stack #3666..#3671 was being repaired by another session at 00:59Z, left to it. Gap once all land: 66 of 485 (long help texts, {placeholder} strings, %n plurals). Leases released.
