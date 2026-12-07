@@ -23,3 +23,4 @@ Routines belong to the account that created them. After an account switch, Remot
 - acct5 keeps running CB, KPS and KCO on its own budget, and they cannot be controlled from prive.
 - Standby copies on prive, DISABLED: CB trig_012LYgppCZ7z2WuU1SDqc3Zw (:51) and KCO trig_01GrRkFRMrma2SnG3hSDwdyG (:27). No KPS copy: it is product work and no film waits on it.
 - Takeover rule: if log/CB.md is silent for 60+ minutes, enable both prive copies (the Lease rule guards a double run).
+- 7 Dec 08:54 UTC: TAKEOVER. acct5 is out of budget (CB silent 61 min since its 07:52 lease, KPS missed its 08:07 slot). The prive CB trig_012LYgppCZ7z2WuU1SDqc3Zw and KCO trig_01GrRkFRMrma2SnG3hSDwdyG are ENABLED, and CB ran at 08:53. KPS's product work is paused (no copy).
