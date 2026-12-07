@@ -9,3 +9,4 @@
 - 2026-12-07T08:55:00Z START phpunit-stackiq-nested-contacts branch app-lane/cov-unit-1/phpunit-stackiq-nested-contacts
 - 2026-12-07T08:55:32Z MERGED stackiq#2465 phpunit-stackiq-nested-contacts: unit lines 95.12% -> 95.28%, .coverage-baseline 94.78
 - 2026-12-07T08:57:36Z START phpunit-stackiq-application branch app-lane/cov-unit-1/phpunit-stackiq-application
+- 2026-12-07T08:58:23Z MERGED stackiq#2466 phpunit-stackiq-application: Application 4% -> 84%, unit lines 95.28% -> 95.47%, .coverage-baseline 94.97
