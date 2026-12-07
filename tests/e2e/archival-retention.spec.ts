@@ -672,7 +672,7 @@ test.describe('retention — the admin settings section persists a change', () =
 		// report of the write, and this test is about the write.
 		const saved = page.waitForResponse(
 			(r) =>
-				r.url().includes('/api/settings/retention')
+				/\/api(\/v1)?\/settings\/retention$/.test(new URL(r.url()).pathname)
 				&& r.request().method() === 'PUT',
 			{ timeout: 45_000 },
 		)
@@ -693,7 +693,7 @@ test.describe('retention — the admin settings section persists a change', () =
 		// change the retention policy of whatever instance ran the suite.
 		const restored = page.waitForResponse(
 			(r) =>
-				r.url().includes('/api/settings/retention')
+				/\/api(\/v1)?\/settings\/retention$/.test(new URL(r.url()).pathname)
 				&& r.request().method() === 'PUT',
 			{ timeout: 45_000 },
 		)
