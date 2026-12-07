@@ -224,4 +224,68 @@ final class QualityAuditControllerTest extends TestCase {
 
 		$this->assertSame(204, $this->controller()->destroy(3)->getStatus());
 	}
+
+	public function testTheAuditsAndARunsTrendAreListed(): void {
+		$this->signIn('root', true);
+		$this->audits->expects($this->once())->method('findPage')->willReturn([$this->audit()]);
+		$this->audits->method('find')->with(3)->willReturn($this->audit());
+		$run = new QualityAuditRun();
+		$run->setScore(0.5);
+		$this->runs->method('findByAudit')->willReturn([$run]);
+
+		$controller = $this->controller();
+		$audits = $controller->index()->getData()['results'];
+		$runs = $controller->runs(3)->getData()['results'];
+
+		$this->assertSame('audit-3', $audits[0]->getUuid());
+		$this->assertSame([0.5], array_map(static fn (QualityAuditRun $one): ?float => $one->getScore(), $runs));
+	}
+
+	public function testTheFailuresOfARunAreListedWithTheRunsFailedCount(): void {
+		$this->signIn('root', true);
+		$run = new QualityAuditRun();
+		$run->setId(11);
+		$run->setFailed(7);
+		$this->runs->method('find')->with(11)->willReturn($run);
+		$failure = new QualityAuditFailure();
+		$failure->setRecord('b');
+		$this->runs->expects($this->once())->method('findFailures')->with(11)->willReturn([$failure]);
+
+		$data = $this->controller()->failures(11)->getData();
+
+		$this->assertSame(7, $data['total']);
+		$this->assertSame([$failure], $data['results']);
+	}
+
+	public function testAnUnknownRunIsNotFound(): void {
+		$this->signIn('root', true);
+		$this->runs->method('find')->willThrowException(new DoesNotExistException('no'));
+		$this->runs->expects($this->never())->method('findFailures');
+
+		$controller = $this->controller();
+
+		$this->assertSame([404, ['error' => 'Quality audit run not found']], [$controller->failures(12)->getStatus(), $controller->failures(12)->getData()]);
+		$this->assertSame(404, $controller->failuresCsv(12)->getStatus());
+	}
+
+	public function testAValidDeclarationIsCreatedAndAnEditIsSaved(): void {
+		$this->signIn('root', true);
+		$this->params = [
+			'name' => 'Addresses',
+			'population' => ['register' => 'bag', 'schema' => 'address'],
+			'rules' => [['type' => 'required', 'field' => 'postcode']],
+			'tolerance' => 0.95,
+		];
+		$this->audits->method('find')->willReturn($this->audit());
+		$this->audits->expects($this->exactly(2))->method('persist')->willReturnArgument(0);
+
+		$controller = $this->controller();
+		$created = $controller->create();
+		$updated = $controller->update(3);
+
+		$this->assertSame(201, $created->getStatus());
+		$this->assertSame('Addresses', $created->getData()['name']);
+		$this->assertSame(200, $updated->getStatus());
+		$this->assertSame('audit-3', $updated->getData()['uuid']);
+	}
 }

@@ -188,6 +188,9 @@ interface FlowServiceInterface {
 	 * @throws FlowDeadEnd When a node's token has nowhere to go, so the run is refused.
 	 * @throws FlowLifecycleRefused When the trigger requires a published version and there is none.
 	 * @throws FlowRunRefused When the caller may not run this flow.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $sync chooses who advances the same queued run (this call or the
+	 *                                             cron worker); two methods would be two names for one operation.
 	 */
 	public function run(string $uuid, array $subject = [], array $context = [], bool $sync = false, string $trigger = Flow::TRIGGER_MANUAL): FlowRun;
 }//end interface

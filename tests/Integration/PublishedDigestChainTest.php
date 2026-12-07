@@ -239,6 +239,6 @@ class PublishedDigestChainTest extends TestCase {
 		$entity->setObject(['title' => 'Published ' . $this->suffix]);
 		$entity->setOwner($this->officer?->getUID());
 
-		return $mapper->insertObjectEntity($entity, $register, $schema, false);
+		return $mapper->insertObjectEntity($entity, $register, $schema, false, false);
 	}//end objectInANewRegister()
 }//end class

@@ -151,10 +151,9 @@ interface ActivateResult {
  * `setActiveView()` directly — the active view is store-driven (no route
  * param) so there is no URL to navigate to.
  *
- * Walks the Vue-2 component tree from the app's root mount element
- * (`document.body`'s first element carries `__vue__` on a Vue-2 app) down
- * through `$children` to the component exposing `presentationType`
- * (SearchIndex.vue's own computed — unique in the app), fetches the full
+ * Finds the Vue 3 component instance exposing `presentationType`
+ * (SearchIndex.vue's own computed, unique in the app) through the
+ * `__vueParentComponent` mark on its rendered elements, fetches the full
  * view (unwrapping the `{ view: {...} }` GET envelope), sets it active, and
  * awaits `$nextTick()` so the dispatch (`v-if="presentationType === ..."`)
  * has run before the caller asserts on the DOM.
@@ -164,35 +163,28 @@ async function activatePresentationView(
 	viewId: number | string,
 ): Promise<ActivateResult> {
 	return page.evaluate(async (id) => {
-		function findVueRoot(): any {
-			const first = document.body.querySelector('*') as
-				(Element & { __vue__?: any }) | null
-			if (first?.__vue__) return first.__vue__.$root
-			// Fallback: scan every element for one carrying a Vue-2 instance.
+		// Vue 3 marks every rendered element with the component instance that
+		// owns it; walk up from those to the one exposing presentationType.
+		function findSearchIndexVm(): any {
 			const all = document.body.querySelectorAll('*')
-			for (const el of Array.from(all) as Array<Element & { __vue__?: any }>) {
-				if (el.__vue__) return el.__vue__.$root
-			}
-			return null
-		}
-
-		function findSearchIndexVm(vm: any): any {
-			if (!vm) return null
-			if (vm.presentationType !== undefined) return vm
-			if (Array.isArray(vm.$children)) {
-				for (const child of vm.$children) {
-					const found = findSearchIndexVm(child)
-					if (found) return found
+			let sawVue = false
+			for (const el of Array.from(all) as Array<
+				Element & { __vueParentComponent?: any }
+			>) {
+				let inst = el.__vueParentComponent
+				if (inst) sawVue = true
+				while (inst) {
+					if (inst.proxy && inst.proxy.presentationType !== undefined)
+						return inst.proxy
+					inst = inst.parent
 				}
 			}
-			return null
+			return sawVue ? null : undefined
 		}
 
-		const root = findVueRoot()
-		if (!root)
-			return { ok: false, error: 'Vue root not found under document.body' }
-
-		const vm = findSearchIndexVm(root)
+		const vm = findSearchIndexVm()
+		if (vm === undefined)
+			return { ok: false, error: 'no Vue component under document.body' }
 		if (!vm)
 			return {
 				ok: false,

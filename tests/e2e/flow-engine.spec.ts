@@ -758,14 +758,20 @@ test.describe('the Flows page', () => {
 	})
 
 	test('a failed run names the step it stopped at', async ({ page, request }) => {
-		const flow = await createFlow(request, {
-			name: `${RUN_ID} failing`,
-			nodes: [
-				{ id: 'start', type: 'set-fields', config: {} },
-				{ id: 'middle', type: 'openregister.end', config: {} },
-			],
-			edges: [{ id: 'first', from: 'start', to: 'middle' }],
-		})
+		// A bare node type cannot be published (see 'an unresolvable node is
+		// refused before it can run'); a test run walks the draft.
+		const flow = await createFlow(
+			request,
+			{
+				name: `${RUN_ID} failing`,
+				nodes: [
+					{ id: 'start', type: 'set-fields', config: {} },
+					{ id: 'middle', type: 'openregister.end', config: {} },
+				],
+				edges: [{ id: 'first', from: 'start', to: 'middle' }],
+			},
+			{ publish: false },
+		)
 
 		const ran = await request.post('/apps/openregister/api/flow-runs/test', {
 			data: { flowId: flow.id },

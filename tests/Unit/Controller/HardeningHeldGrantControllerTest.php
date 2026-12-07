@@ -13,8 +13,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
@@ -56,6 +59,13 @@ class HardeningHeldGrantControllerTest extends TestCase {
 	 * @var int
 	 */
 	private int $logged = 0;
+
+	/**
+	 * Whether writing the access change log row fails.
+	 *
+	 * @var bool
+	 */
+	private bool $logFails = false;
 
 	/**
 	 * A real hold over in-memory configuration, with one register grant held by anna.
@@ -106,7 +116,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 	 *
 	 * @return HardeningHeldGrantController The controller.
 	 */
-	private function controller(GrantHold $hold, string $userId, bool $elevated=true): HardeningHeldGrantController {
+	private function controller(GrantHold $hold, string $userId, bool $elevated=true, ?SchemaMapperInterface $schemas=null, ?AuthorizationAuditService $schemaLog=null, ?LoggerInterface $logger=null): HardeningHeldGrantController {
 		$elevation = $this->createMock(ElevationServiceInterface::class);
 		if ($elevated === false) {
 			$elevation->method('requireElevated')->willThrowException(new ElevationRequiredException(periodSeconds: 900));
@@ -132,6 +142,9 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$registerLog->method('recordRegisterChange')->willReturnCallback(
 			function (): void {
 				$this->logged++;
+				if ($this->logFails === true) {
+					throw new \RuntimeException('audit table gone');
+				}
 			}
 		);
 
@@ -141,11 +154,11 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			elevation: $elevation,
 			userSession: $session,
 			registers: $registers,
-			schemas: $this->createMock(SchemaMapperInterface::class),
+			schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
 			registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
 			registerLog: $registerLog,
-			schemaLog: $this->createMock(AuthorizationAuditService::class),
-			logger: $this->createMock(LoggerInterface::class)
+			schemaLog: ($schemaLog ?? $this->createMock(AuthorizationAuditService::class)),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end controller()
 
@@ -195,4 +208,123 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$this->assertSame([], $this->writes);
 		$this->assertSame([], $hold->all());
 	}//end testRejectAndRefusals()
+
+	/**
+	 * A held grant that would leave its register without an administrator is refused at confirm time, and stays held.
+	 *
+	 * @return void
+	 */
+	public function testConfirmingAGrantThatRemovesTheLastAdministratorIsAConflict(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->config[$key] = $value;
+				return true;
+			}
+		);
+		$share = $this->createMock(GrantShare::class);
+		$share->method('ofRegister')->willReturn(100.0);
+		$hold = new GrantHold(appConfig: $appConfig, share: $share, audit: $this->createMock(HardeningAuditWriter::class));
+		$this->config[GrantHold::THRESHOLD_KEY] = '10';
+		$held = $hold->hold(target: $this->register(), document: ['authorization' => ['read' => ['iedereen']]], requestedBy: 'anna');
+
+		$response = $this->controller(hold: $hold, userId: 'bert')->confirm(id: $held['id']);
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame('last_administrator', $response->getData()['reason']);
+		$this->assertSame([], $this->writes);
+		$this->assertArrayHasKey($held['id'], $hold->all());
+	}//end testConfirmingAGrantThatRemovesTheLastAdministratorIsAConflict()
+
+	/**
+	 * Reject has the same refusals as confirm: a stale session, an unknown id, the author's own grant.
+	 *
+	 * @return void
+	 */
+	public function testRejectRefusesAStaleSessionAnUnknownIdAndTheAuthor(): void {
+		[$hold, $id] = $this->heldByAnna();
+
+		$stale = $this->controller(hold: $hold, userId: 'bert', elevated: false)->reject(id: $id);
+		$this->assertSame(403, $stale->getStatus());
+		$this->assertSame(404, $this->controller(hold: $hold, userId: 'bert')->reject(id: 'nope')->getStatus());
+		$own = $this->controller(hold: $hold, userId: 'anna')->reject(id: $id);
+		$this->assertSame(403, $own->getStatus());
+		$this->assertStringContainsString('different administrator', $own->getData()['error']);
+		$this->assertArrayHasKey($id, $hold->all());
+	}//end testRejectRefusesAStaleSessionAnUnknownIdAndTheAuthor()
+
+	/**
+	 * A grant gone between the check and the settle (another administrator was first) answers 404 and applies nothing.
+	 *
+	 * @return void
+	 */
+	public function testAGrantSettledMeanwhileIsNotFound(): void {
+		$held = ['id' => 'h1', 'kind' => 'register', 'targetId' => 3, 'name' => 'Personeel', 'authorization' => ['manage' => ['beheer'], 'read' => ['iedereen']], 'requestedBy' => 'anna'];
+		$hold = $this->createMock(GrantHold::class);
+		$hold->method('all')->willReturn(['h1' => $held]);
+		$hold->method('confirm')->willReturn(null);
+		$hold->method('reject')->willReturn(null);
+
+		$confirmed = $this->controller(hold: $hold, userId: 'bert')->confirm(id: 'h1');
+		$rejected  = $this->controller(hold: $hold, userId: 'bert')->reject(id: 'h1');
+
+		$this->assertSame(404, $confirmed->getStatus());
+		$this->assertSame(404, $rejected->getStatus());
+		$this->assertSame([], $this->writes);
+	}//end testAGrantSettledMeanwhileIsNotFound()
+
+	/**
+	 * A confirmed schema grant is written to the schema and logged in the schema access log.
+	 *
+	 * @return void
+	 */
+	public function testAConfirmedSchemaGrantIsWrittenToTheSchema(): void {
+		$schema = new Schema();
+		$schema->setId(8);
+		$schema->setTitle('Dossier');
+		$schema->setAuthorization(['manage' => ['beheer']]);
+		$held = ['id' => 'h2', 'kind' => 'schema', 'targetId' => 8, 'name' => 'Dossier', 'authorization' => ['manage' => ['beheer'], 'read' => ['iedereen']], 'requestedBy' => 'anna'];
+		$hold = $this->createMock(GrantHold::class);
+		$hold->method('all')->willReturn(['h2' => $held]);
+		$hold->expects($this->once())->method('confirm')->with('h2', 'bert')->willReturn($held);
+
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->with(8)->willReturn($schema);
+		$schemas->expects($this->once())->method('updateFromArray')
+			->with(8, ['authorization' => $held['authorization']])
+			->willReturnCallback(
+				function (int $id, array $object) use ($schema): Schema {
+					$updated = clone $schema;
+					$updated->setAuthorization($object['authorization']);
+					return $updated;
+				}
+			);
+		$schemaLog = $this->createMock(AuthorizationAuditService::class);
+		$schemaLog->expects($this->once())->method('recordSchemaChange');
+
+		$response = $this->controller(hold: $hold, userId: 'bert', schemas: $schemas, schemaLog: $schemaLog)->confirm(id: 'h2');
+
+		$this->assertSame(['id' => 'h2', 'confirmed' => true, 'kind' => 'schema', 'targetId' => 8], $response->getData());
+		$this->assertSame([], $this->writes);
+	}//end testAConfirmedSchemaGrantIsWrittenToTheSchema()
+
+	/**
+	 * A failing access change log never undoes the applied grant; it is logged as a warning.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAccessLogKeepsTheAppliedGrant(): void {
+		[$hold, $id] = $this->heldByAnna();
+		$this->logFails = true;
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('not written to the access change log'));
+
+		$response = $this->controller(hold: $hold, userId: 'bert', logger: $logger)->confirm(id: $id);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertCount(1, $this->writes);
+	}//end testAFailingAccessLogKeepsTheAppliedGrant()
 }//end class
