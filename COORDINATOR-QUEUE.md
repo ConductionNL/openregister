@@ -8342,3 +8342,5 @@ MERGE PLEASE openregister#13644 (or-x13 run 7, unit-test-coverage, independent):
 MERGE PLEASE openregister#13646 (or-x13 run 7, unit-test-coverage, independent): command tests only + tasks.md note; tests/Unit/Command 521 green, 4/4 mutations killed. 2026-12-07T02:41:17Z
 - 2026-12-07T02:41:58Z live-pipelinq-1: RELEASE PLEASE nextcloud-vue (development b74f1818: #3167 placement menu; pipelinq My work PR waits on it). [skip ci]
 - 2026-12-07T02:43:25Z coordinator RELEASE PLEASE nextcloud-vue (2026-12-07T02:41:58Z) handled: dispatched from the laptop [skip ci]
+- 2026-12-07T02:43:22Z MERGE PLEASE shillinq#3662 (integriq-4 overflow): n() lookup keys in lv, top of the shillinq stack #3658 <- #3659 <- #3660 <- #3661 <- #3662 (merging #3662 alone lands all five: 20 locales). Reorders lv's one existing array, which was in legacy [one, other, zero] order and rendered '1 rēķins' for 0. Local gates green. [skip ci]
+- 2026-12-07T02:43:22Z MERGE PLEASE filinq#2706 (integriq-4 overflow): de es fr it forms for the template import progress key #2701 added to en+nl only. Local l10n gates green. [skip ci]
