@@ -164,3 +164,4 @@ DONE
 - 2026-12-07T02:32:28Z START OVERFLOW shillinq/plural-lookup-keys (21 '_<singular>_::_<plural>_' keys exist only in en and nl) branch app-lane/integriq-4/plural-lookup-keys-shillinq (lease overflow-shillinq-plural-lookup-keys)
 - 2026-12-07T02:34:32Z PR OVERFLOW shillinq#3658 (plural-lookup-keys: de fr es it pt nb da fi; local green; MERGE PLEASE queued). Still missing: bg el et ga hr hu is lt lv mt pl ro ru sq tr. Survey: pipelinq, humaniq, keepiq, hermiq complete; filinq de/es/fr/it miss 1 of 13; planninq has no lookup keys at all (check).
 - 2026-12-07T02:37:05Z PR OVERFLOW shillinq#3659 (plural-lookup-keys pass 2: et hu tr el sq, stacked on #3658; local green; MERGE PLEASE queued).
+- 2026-12-07T02:39:12Z PR OVERFLOW shillinq#3660 (plural-lookup-keys pass 3: ru pl hr, stacked on #3659; local green; MERGE PLEASE queued).
