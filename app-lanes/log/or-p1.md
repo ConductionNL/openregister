@@ -1,2 +1,6 @@
 - 2026-12-07T11:03:52Z START instance-hardening-controls (4.2 inbound message viewer, Ruben DECISION 7 Dec 08:34:58Z) branch app-lane/or-p1/instance-hardening-controls
 - 2026-12-07T11:11:28Z START virtual-schema-semantic-providers (5.2 dedup: rollback for openregister:organisations:adopt; Ruben DECISION 7 Dec 08:34:58Z org migrations) branch app-lane/or-p1/virtual-schema-semantic-providers
+- 2026-12-07T11:32:39Z PR openregister#13870 instance-hardening-controls 4.2 (inbound message viewer), all tasks ticked; merge refused by permission check -> MERGE PLEASE queued; archive after merge
+- 2026-12-07T11:32:39Z PR openregister#13871 virtual-schema-semantic-providers 5.2 code (organisations:adopt --rollback); merge -> MERGE PLEASE queued; 5.2 stays open as LOCALHOST (dry run on local demo, then production)
+- 2026-12-07T11:32:39Z SKIPPED functional-areas-depend-in-one-direction (ADR-119): leased by session-20261207T111426-96bde227 until 15:15Z; decision-table DMN/CMMN: integriq-p1 building; CloudEvents purge: existing occ integriq:events:purge-recursion (ovf-p1 #13860), run is LOCALHOST; organisations-are-objects 5.2: stackiq lane holds help-stackiq-stackiq-uses-the-shared-organisation
+PHASE 1 BUILD
