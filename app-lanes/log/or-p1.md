@@ -1,1 +1,2 @@
 - 2026-12-07T11:03:52Z START instance-hardening-controls (4.2 inbound message viewer, Ruben DECISION 7 Dec 08:34:58Z) branch app-lane/or-p1/instance-hardening-controls
+- 2026-12-07T11:11:28Z START virtual-schema-semantic-providers (5.2 dedup: rollback for openregister:organisations:adopt; Ruben DECISION 7 Dec 08:34:58Z org migrations) branch app-lane/or-p1/virtual-schema-semantic-providers
