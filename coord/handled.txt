@@ -3624,3 +3624,4 @@ dossiq#8734 coordinator merged cloud 2026-12-07T03:28:43Z e210c46d
 launchpad#3698 coordinator merged cloud 2026-12-07T03:28:43Z 103b6176
 nextcloud-vue#3158 coordinator merged cloud 2026-12-07T03:28:43Z f6ea4f98
 openregister#13669 coordinator merged cloud 2026-12-07T03:28:43Z 7a09d85c
+openregister#13567 coordinator merged cloud 2026-12-07T03:28:54Z 3c540302
