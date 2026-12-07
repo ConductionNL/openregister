@@ -150,3 +150,4 @@ DONE
 - 2026-12-07T01:36:21Z MERGED (coordinator) opencatalogi#3611. integriq#4418 and pipelinq#4739 open, MERGE PLEASE stands.
 - 2026-12-07T01:36:56Z MERGED (coordinator) integriq#4418. pipelinq#4739 open, MERGE PLEASE stands.
 - 2026-12-07T01:37:04Z MERGED (coordinator) pipelinq#4739. All three PRs of this run are merged (integriq#4418, opencatalogi#3611, pipelinq#4739); none open, no leases held.
+- 2026-12-07T01:39:55Z CLOSED (coordinator) filinq#2702: duplicate of filinq#2701 (dossiq-5, merged 8edf02c2), which fixed the same template-import line through n(). Nothing of this run left open; no leases held.
