@@ -243,13 +243,23 @@ class MagicRbacConfidentialityTest extends TestCase {
 	}//end testWithClearanceEveryRowIsListed()
 
 	/**
-	 * An anonymous caller sees what everyone may: released, public and untiered rows.
+	 * On a schema that admits the `public` group, an anonymous caller sees what everyone may: released, public and untiered rows.
 	 *
 	 * @return void
 	 */
 	public function testAnAnonymousCallerSeesOnlyTheOpenRows(): void {
-		$this->assertSame(['confidential-0', 'confidential-1', 'confidential-2', 'public', 'untiered'], self::admitted($this->predicate(null)));
+		$schema = self::schema(authorization: ['read' => ['public']]);
+		$this->assertSame(['confidential-0', 'confidential-1', 'confidential-2', 'public', 'untiered'], self::admitted($this->predicate(null, [], $schema)));
 	}//end testAnAnonymousCallerSeesOnlyTheOpenRows()
+
+	/**
+	 * On a schema that declares no authorization, an anonymous caller sees nothing (rbac-default-authenticated).
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema(): void {
+		$this->assertSame([], self::admitted($this->predicate(null)));
+	}//end testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema()
 
 	/**
 	 * An administrator is not filtered at all.

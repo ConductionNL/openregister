@@ -95,7 +95,16 @@ schemas is empty**: the one genuinely anonymous surface (decidiq ORI) is
 already opened by its register. Every unmarked schema takes the new
 authenticated default, and Task 2 has nothing left to mark.
 
-**What still gates Task 3 (the flip):** dossiq's ZGW surfaces and integriq's
+**Task 3 landed (7 Dec 2026).** An unmarked schema now requires a signed-in
+caller on both planes; an anonymous caller gets nothing and the refusal is
+logged once per schema with `cause: absent-default` and the remedy (declare
+authorization with the `public` group). The gates below were cleared by
+integriq#4381/#4382/#4380 and dossiq#8505. Before upgrading, link a Nextcloud
+user to every API consumer the "Dossiq API consumers" and "Integriq: API
+consumers" setup checks name, and mark public each schema "Integriq: public
+endpoints" names.
+
+**What gated Task 3 (the flip), for the record:** dossiq's ZGW surfaces and integriq's
 self-authenticating endpoints read
 OpenRegister with no Nextcloud user. Under the flip they get nothing, so
 ADR-091's migration path (or an app-authority read on those paths) has to land

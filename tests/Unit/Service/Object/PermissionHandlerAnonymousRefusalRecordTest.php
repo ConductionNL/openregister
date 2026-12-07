@@ -112,14 +112,13 @@ class PermissionHandlerAnonymousRefusalRecordTest extends TestCase {
 		$this->assertFalse($this->recorded[0]['failClosedWrite']);
 	}
 
-	public function testAnAbsentBlockIsNamedAsNoRuleAndTheWriteDefaultIsNamed(): void {
+	public function testAnAbsentBlockIsNamedAsTheAbsentDefault(): void {
 		$allowed = $this->handler->hasPermission(ask: new PermissionAsk(schema: $this->schema(2, null), action: 'create'));
 
 		$this->assertFalse($allowed);
 		$this->assertCount(1, $this->recorded);
-		$this->assertSame('no-rule', $this->recorded[0]['cause']);
-		$this->assertFalse($this->recorded[0]['authorizationDeclared']);
-		$this->assertTrue($this->recorded[0]['failClosedWrite']);
+		$this->assertSame('absent-default', $this->recorded[0]['cause'], 'an unmarked schema is refused by the default, not by a rule');
+		$this->assertSame('create', $this->recorded[0]['action']);
 	}
 
 	public function testABlockWithoutTheVerbIsNoRuleThoughABlockExists(): void {

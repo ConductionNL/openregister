@@ -117,9 +117,10 @@ return array (
   ),
   'no rules at all anonymous read' => 
   array (
-    'verdict' => true,
+    'verdict' => false,
     'log' => 
     array (
+      0 => 'info: [PermissionHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb {"plane":"object","schemaId":"41","schema":null,"action":"read","cause":"absent-default"}',
     ),
   ),
   'no rules at all anonymous create' => 
@@ -127,7 +128,7 @@ return array (
     'verdict' => false,
     'log' => 
     array (
-      0 => 'info: [PermissionHandler] Anonymous caller refused: to admit it, add the `public` group to the schema\'s authorization for this verb {"plane":"object","schemaId":"41","action":"create","cause":"no-rule","authorizationDeclared":false,"failClosedWrite":true}',
+      0 => 'info: [PermissionHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb {"plane":"object","schemaId":"41","schema":null,"action":"create","cause":"absent-default"}',
     ),
   ),
   'anonymous create public granted' => 
