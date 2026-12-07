@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Config\Types;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigType;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\RegisterService;
@@ -27,11 +29,14 @@ class RegisterSchemaShareableConfigTypeTest extends TestCase {
 
 	private BundleCrossingGuard $guard;
 
+	private BundleManageGuard&MockObject $manageGuard;
+
 	protected function setUp(): void {
 		$this->guard = $this->createMock(BundleCrossingGuard::class);
+		$this->manageGuard = $this->createMock(BundleManageGuard::class);
 		$this->registers = $this->createMock(RegisterService::class);
 		$this->config = $this->createMock(ConfigurationService::class);
-		$this->type = new RegisterSchemaShareableConfigType($this->registers, $this->config, $this->guard);
+		$this->type = new RegisterSchemaShareableConfigType($this->registers, $this->config, $this->guard, $this->manageGuard);
 	}
 
 	public function testIdentity(): void {
@@ -65,6 +70,16 @@ class RegisterSchemaShareableConfigTypeTest extends TestCase {
 
 		$this->expectExceptionMessage('refused');
 		$this->type->deserialise(['info' => ['version' => '2.3.0']]);
+	}
+
+	public function testDeserialiseAsksTheManageGuardBeforeItImports(): void {
+		$bundle = ['info' => ['version' => '2.3.0'], 'components' => ['schemas' => ['publication' => []]]];
+		$this->manageGuard->expects($this->once())->method('assertAllowed')->with($bundle)
+			->willThrowException(new NotAuthorizedException('This bundle would change a schema you may not manage'));
+		$this->config->expects($this->never())->method('importFromApp');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->type->deserialise($bundle);
 	}
 
 	public function testDeserialiseImportsWithTheBundleVersion(): void {
