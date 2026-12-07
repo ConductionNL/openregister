@@ -128,3 +128,4 @@ PHASE 1 BUILD
 - 2026-12-07T02:12:18Z START OVERFLOW dossiq/plural-forms-hu branch app-lane/dossiq-5/plural-forms-hu (lease overflow-dossiq-plural-forms-hu)
 - 2026-12-07T02:13:18Z PR OVERFLOW dossiq/plural-forms-hu: dossiq#8696. MERGE PLEASE queued. Lease released.
 - 2026-12-07T02:13:28Z START OVERFLOW dossiq/plural-forms-et branch app-lane/dossiq-5/plural-forms-et (lease overflow-dossiq-plural-forms-et). Checked: no plural form in de fr es it pt sv da nb fi ca el hu is also a catalogue key (translatePlural re-translates the form).
+- 2026-12-07T02:14:21Z PR OVERFLOW dossiq/plural-forms-et: dossiq#8697. MERGE PLEASE queued. Lease released.
