@@ -177,13 +177,21 @@ given in one query per 1,000 ids before they look each one up: with the caller's
 when the read applies it (SchemaMapper::preloadFiltered), without it otherwise (preloadUnfiltered). Each
 lookup SHALL then return the schema find() returns for that id, from the request's find cache; a refused,
 unknown or non-numeric id SHALL be looked up and skipped as before, and the result SHALL keep the order
-and the members it had.
+and the members it had. A schema whose composition cannot be resolved (circular, self-referencing or a
+missing parent) SHALL NOT fail the preload: it is left out of the find cache, so find() reads it and
+fails, or is caught by its caller, exactly as without the preload.
 
 #### Scenario: the OpenAPI document of every register on a fleet install
 - **GIVEN** 27 registers naming 369 schemas
 - **WHEN** GET /api/registers/oas builds the document
 - **THEN** the schemas SHALL be read in one query, not one per schema, and the document SHALL be unchanged
 - @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindMultipleTest, RegisterMapper tests and the live byte comparison}
+
+#### Scenario: one schema with a broken composition among many
+- **GIVEN** an audit-trail export, retention scan or name warm-up whose schemas include one that references itself in oneOf
+- **WHEN** the walk preloads the schema ids
+- **THEN** the other schemas SHALL be preloaded, the broken one SHALL be left to find(), and the walk SHALL answer as it did before the preload
+- @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindGoldenTest}
 
 ### Requirement: An ordered search across many tables runs on every supported database
 
