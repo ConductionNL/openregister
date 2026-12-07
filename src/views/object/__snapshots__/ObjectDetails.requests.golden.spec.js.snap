@@ -45,10 +45,11 @@ exports[`ObjectDetails requests golden asks for the audit trail page and answers
   ],
   "calls": [
     [
+      "person",
       "o1",
       {
-        "limit": 50,
-        "page": 3,
+        "_limit": 50,
+        "_page": 3,
       },
     ],
   ],

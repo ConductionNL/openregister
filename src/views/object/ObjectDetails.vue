@@ -1825,22 +1825,26 @@ export default {
 		/**
 		 * Fetch the object's audit trails for display (race-safe).
 		 *
-		 * @spec exclude UI plumbing — delegates to the object store fetch
+		 * auditTrailsPlugin installs `fetchAuditTrails` as the action and
+		 * `getAuditTrails` as a GETTER (as filesPlugin above), so the old
+		 * `typeof getAuditTrails` guard skipped every fetch and the Audit
+		 * trails tab always read "No audit trails found".
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
 		 * @return {void}
 		 */
 		getAuditTrails() {
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getAuditTrails !== 'function'
+				|| typeof objectStore.fetchAuditTrails !== 'function'
 			) {
 				return
 			}
 			this.auditTrailLoading = true
 
 			this.fetchAuditTrailPage()
-				.then(({ data }) => {
-					this.auditTrails = data
-					this.auditTrailLoading = false
+				.then((results) => {
+					this.auditTrails = results
 				})
 				.finally(() => {
 					this.auditTrailLoading = false
@@ -1850,12 +1854,15 @@ export default {
 		/**
 		 * Fetch the current audit trail page of the object.
 		 *
-		 * @return {Promise<object>} The store's answer
+		 * `_limit` / `_page`, as the other sub-resource reads of this page.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {Promise<Array>} The page's rows (the store keeps the page)
 		 */
 		fetchAuditTrailPage() {
-			return objectStore.getAuditTrails(objectStore.objectItem.id, {
-				limit: this.pagination.auditTrails.limit,
-				page: this.pagination.auditTrails.currentPage,
+			return objectStore.fetchAuditTrails(objectStore.currentType, objectStore.objectItem.id, {
+				_limit: this.pagination.auditTrails.limit,
+				_page: this.pagination.auditTrails.currentPage,
 			})
 		},
 
