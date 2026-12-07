@@ -201,3 +201,5 @@
 - 2026-12-07T16:07:42Z MERGED keepiq#2069 phpunit-keepiq-secret-type-not-found: #2063 (newman lane) changed unknown secret type to NotFound, broke #2061's assertion; fixed, development unit suite green again
 - 2026-12-07T16:07:42Z MERGED keepiq#2070 phpunit-keepiq-folder-tree: FolderTreeService (+9)
 - 2026-12-07T16:07:42Z MERGED keepiq#2071 phpunit-keepiq-dashboard-edges: DashboardService (+8)
+- 2026-12-07T16:09:57Z MERGED keepiq#2072 phpunit-keepiq-siem-sink-update: SiemSinkService update/list (+9)
+- 2026-12-07T16:09:57Z MERGED keepiq#2073 phpunit-keepiq-expired-grant-edges: ExpiredGrantRemover 100% (+9)
