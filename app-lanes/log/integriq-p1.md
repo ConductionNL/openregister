@@ -59,3 +59,4 @@
 - 2026-12-07T15:03:25Z PR stackiq#2553 OVERFLOW Dutch plural forms for 15 n() calls, MERGE PLEASE queued.
 - 2026-12-07T15:03:25Z PR portaliq#3986 OVERFLOW Dutch plural forms for 7 n() calls, MERGE PLEASE queued.
 - 2026-12-07T15:03:25Z PR buildiq#2183 OVERFLOW Dutch plural forms for 5 n() calls, MERGE PLEASE queued.
+- 2026-12-07T15:04:49Z PR dossiq#8987 OVERFLOW Dutch plural forms for 15 n() calls, MERGE PLEASE queued.
