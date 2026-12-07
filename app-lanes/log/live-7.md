@@ -87,3 +87,4 @@
 - 2026-12-07T02:56:36Z RUN END live-7 run 10: planninq my-work/notifications/project-export live green (rig causes documented, no code), planninq#1503, openregister#13653. Own scope (opencatalogi keepiq hermiq integriq) unchanged, all gated. Leases released.
 - 2026-12-07T03:20:37Z START live-7 run 11 (session-20261207T032013-5c4b3ef1): rescan own scope (opencatalogi keepiq hermiq integriq), then overflow
 - 2026-12-07T03:32:47Z START live opencatalogi e2e sweep (own scope; last full sweep 30 Nov) on NC 34.0.6 + PG16, OR main 05381878, opencatalogi development 18592e9, lease live-opencatalogi-e2e-sweep
+- 2026-12-07T04:13:31Z MERGED openregister#13706 (88172a02): FlowNodePreflight refused runAsDeclaredBy (the stamp FlowTriggerValidator itself writes) on every delegated schedule/calendar/webhook trigger save -> 503; found live by opencatalogi harvest-feed.spec:415; new unit test red->green, Flow preflight/validator 84 green, phpcs/phpstan clean
