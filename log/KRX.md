@@ -4,3 +4,5 @@ RUNNING 2026-12-07T08:55Z
 RUNNING 2026-12-07T09:12Z
 - 2026-12-07T09:16Z dossiq#8843 open (fix/transition-actions-reach-flow-edges bbbff011): TransitionActionsAreFlowEdgesTest 2/2, mutation fails it; OR floor recorded as edges-change task 6.1. Full unit suite running; run 47785653054 still in progress.
 RUNNING 2026-12-07T09:16Z
+- 2026-12-07T09:29Z full unit suite on #8843: 21161 tests, 32 failures, none in touched files (inherited: no sibling openregister vendor in this box, e.g. CaseTypeRightsEnforcedAccessTest x13). Waiting on run 47785653054.
+RUNNING 2026-12-07T09:29Z
