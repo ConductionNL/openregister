@@ -370,6 +370,46 @@ class FlowControllerTest extends TestCase {
 	}//end testStateCanServeOneKeyAsAList()
 
 	/**
+	 * A state key the nodes wrote as a plain value: a scalar entry is a row
+	 * naming its holder, and a key that is not a list at all serves no rows
+	 * rather than failing the read.
+	 *
+	 * @return void
+	 */
+	public function testStateServesScalarEntriesAndANonListKey(): void {
+		$state = new \OCA\OpenRegister\Db\FlowState();
+		$state->setFlowId('flow-1');
+		$state->setState(['slots' => ['1' => 'issue-7'], 'cursor' => 'page-2']);
+
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper->method('findByFlow')->willReturn($state);
+		$this->request->method('getParam')->willReturnOnConsecutiveCalls('slots', 'cursor');
+		$flowController = FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->createMock(EventCatalogService::class),
+			$this->nodes,
+			$mapper,
+			$this->preflight,
+			$this->flows,
+			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
+			$this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)
+		);
+
+		$slots = $flowController->state(flowId: 'flow-1')->getData();
+		$this->assertSame(1, $slots['total']);
+		$this->assertSame('issue-7', $slots['results'][0]['holder']);
+		$this->assertSame('1', (string)$slots['results'][0]['slot']);
+
+		// `cursor` is a string, not a list: no rows, and the read still answers.
+		$cursor = $flowController->state(flowId: 'flow-1')->getData();
+		$this->assertSame('cursor', $cursor['key']);
+		$this->assertSame(0, $cursor['total']);
+		$this->assertSame([], $cursor['results']);
+
+	}//end testStateServesScalarEntriesAndANonListKey()
+
+	/**
 	 * THE SECURITY PROPERTY for `state()`.
 	 *
 	 * `GET /api/flow/{flowId}/state` is `@NoAdminRequired`, and it used to hand
