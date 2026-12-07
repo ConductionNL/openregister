@@ -405,6 +405,15 @@
       (lp#24), which is 8.4's "read both" shape rather than a flag day. Retiring the bespoke
       lists is 8.5 and stays blocked on nothing reading them.
       Still untouched: doriath dashboards, and the credential/flow lists in openregister.
+      7 Dec 2026 (or-p1): CREDENTIALS DONE as a data migration. `occ openregister:credentials:shares-to-grants`
+      (dry run unless `--apply`; `--rollback` revokes only grants carrying the migration note) writes, as the
+      owner, a read + `use` grant per list entry (`Service/Sharing/CredentialShareGrantMigration`); the grant
+      listing now returns the share's `note`. Unit: CredentialShareGrantMigrationTest (12),
+      CredentialSharesToGrantsCommandTest (4). Running it on an instance is LOCALHOST (dry-run count first).
+      FLOWS stay: a flow is a row of `openregister_flows` (Db\Flow), not an object with a folder, so the
+      object-grant primitive cannot address it; moving flows onto it means flows become objects first
+      (the `flow` schema in flow_register.json exists but the runner reads the entity). doriath dashboards
+      live outside this repo.
 - [x] 8.4 The broker reads the primitive as Guard 1d, ALONGSIDE its own 1c rather than instead of
       it — so a credential shared either way is admitted and retiring the bespoke list becomes a
       data migration, not a flag day. The verb is `use`, not `read` (Q6), which required building

@@ -131,3 +131,38 @@ shared primitive rather than its own copy of the shape.
 - **WHEN** a credential is shared through the object-sharing primitive and a recipient drives a brokered call
 - **THEN** the call is admitted by the broker's access guard
 - **AND** the broker reads the shared primitive rather than a per-schema property
+
+### Requirement: A credential's share list moves onto object grants
+
+An operator SHALL be able to turn every entry of every brokered credential's
+`sharedWith[]` list into the object grant that admits the same principal: a share
+on the credential's folder with read and the extension verb `use`, made as the
+credential's owner and carrying a fixed note that marks it as migrated. The run
+SHALL be a dry run unless the operator asks it to write, SHALL write nothing a
+second time, and SHALL be reversible: a rollback revokes only the grants carrying
+that note, never a grant a person made. The broker reads both the list and the
+grants, so the run changes no verdict.
+
+#### Scenario: A dry run reports and writes nothing
+
+- **GIVEN** credential C owned by bob lists `user:alice` and `group:finance`
+- **WHEN** the operator runs `occ openregister:credentials:shares-to-grants`
+- **THEN** it prints `would grant use` for both principals and the counts
+- **AND** no share is created
+
+#### Scenario: Apply writes the use grants once
+
+- **WHEN** the operator runs it with `--apply`
+- **THEN** alice and the finance group each hold a grant on C carrying `use`, made by bob
+- **AND** a second run with `--apply` reports both as present and creates nothing
+
+#### Scenario: The owner and malformed entries get no grant
+
+- **WHEN** C's list also names `user:bob` and an entry of an unknown type
+- **THEN** bob's entry is reported as skipped and the unknown entry is dropped
+
+#### Scenario: Rollback takes back only what the migration made
+
+- **GIVEN** C carries a migrated grant to alice and a grant to carol that bob made by hand
+- **WHEN** the operator runs it with `--rollback --apply`
+- **THEN** alice's grant is revoked and carol's stays
