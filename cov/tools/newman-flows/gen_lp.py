@@ -519,12 +519,92 @@ p.append(req('the user can no longer star it -> 404', 'POST', SD + '/favourite',
 p.append(req('nor unstar it -> 404', 'DELETE', SD + '/favourite', status(404), who=USER))
 p.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{share_dash_id}}', status(200, 204)))
 
+# ---- 16 announcement (cov-newman-1 run 9)
+AN = A + '/api/announcements'
+ANU = AN + '/{{ann_uuid}}'
+ANN_EXP = "pm.collectionVariables.set('ann_expiry', new Date(Date.now() + 14 * 864e5).toISOString().replace(/\\.\\d{3}Z$/, 'Z'));"
+NOT_ADMIN = status(403) + t('refused for a non-admin', "pm.expect(pm.response.json().message).to.be.a('string').and.not.empty;")
+ANN_GONE = status(404) + t('Announcement not found', "pm.expect(pm.response.json().error).to.eql('Announcement not found');")
+def invalid(msg):
+    return status(400) + t('says what is missing', "pm.expect(pm.response.json().error).to.eql('invalid_argument');",
+        f"pm.expect(pm.response.json().message).to.eql({json.dumps(msg)});")
+def listed(var, yes, who):
+    return t(f"{'' if yes else 'not '}listed for {who}", f"const ids = pm.response.json().announcements.map(a => a.uuid);",
+        f"pm.expect(ids).to.{'' if yes else 'not.'}include(pm.collectionVariables.get('{var}'));")
+NEWS = {'title': 'Newman werkplekken', 'body': 'Nieuwe werkplekken op de 3e verdieping', 'expiresAt': '{{ann_expiry}}', 'category': 'newman-facilities', 'allowComments': True}
+n = []
+n.append(req('an announcement without a title -> 400', 'POST', AN, invalid('A title of 1 to 255 characters is required'), body={}))
+n.append(req('an announcement without an end time -> 400', 'POST', AN, invalid('expiresAt is required: an announcement needs a "Show until" end time'),
+    body={'title': 'Newman werkplekken', 'body': 'x'}))
+n.append(req('an announcement as non-admin -> 403', 'POST', AN, NOT_ADMIN, who=USER, body=NEWS, pre=ANN_EXP))
+n.append(req('an announcement anonymous -> 401', 'POST', AN, status(401), who=None, body=NEWS, pre=ANN_EXP))
+n.append(req('the admin writes a news item with comments allowed -> 201 draft', 'POST', AN,
+    status(201) + t('a draft with the fields', "const a = pm.response.json();", "pm.expect(a.status).to.eql('draft');", "pm.expect(a.kind).to.eql('news');",
+        "pm.expect(a.title).to.eql('Newman werkplekken');", "pm.expect(a.allowComments).to.eql(true);", "pm.expect(a.category).to.eql('newman-facilities');",
+        keep('ann_uuid', 'a.uuid')), body=NEWS, pre=ANN_EXP))
+n.append(req('a reader does not see the draft', 'GET', AN, status(200) + listed('ann_uuid', False, 'the reader'), who=USER))
+n.append(req('nor open it -> 404', 'GET', ANU, ANN_GONE, who=USER))
+n.append(req('publish as non-admin -> 403', 'POST', ANU + '/publish', NOT_ADMIN, who=USER))
+n.append(req('the admin publishes it', 'POST', ANU + '/publish',
+    status(200) + t('published now', "const a = pm.response.json();", "pm.expect(a.status).to.eql('published');", "pm.expect(a.publishAt).to.be.a('string');")))
+n.append(req('the reader sees it in the list', 'GET', AN, status(200) + listed('ann_uuid', True, 'the reader'), who=USER))
+n.append(req('and opens it', 'GET', ANU, status(200) + t('the published text', "const a = pm.response.json();",
+    "pm.expect(a.title).to.eql('Newman werkplekken');", "pm.expect(a.status).to.eql('published');"), who=USER))
+n.append(req('it came into view: seen', 'POST', AN + '/seen',
+    status(200) + t('recorded', "pm.expect(pm.response.json().recorded).to.include(pm.collectionVariables.get('ann_uuid'));"), who=USER,
+    body='{"uuids": ["{{ann_uuid}}"]}'))
+n.append(req('seen and confirmed counts as non-admin -> 403', 'GET', AN + '/receipt-counts?uuids[]={{ann_uuid}}', NOT_ADMIN, who=USER))
+n.append(req('the manager sees it seen once', 'GET', AN + '/receipt-counts?uuids[]={{ann_uuid}}',
+    status(200) + t('seen 1, confirmed 0', "const c = pm.response.json().counts[pm.collectionVariables.get('ann_uuid')];",
+        "pm.expect(c.seen).to.eql(1);", "pm.expect(c.confirmed).to.eql(0);", "pm.expect(c.audience).to.be.at.least(2);")))
+n.append(req('an empty comment -> 400', 'POST', ANU + '/comments', invalid('A comment needs between 1 and 1000 characters'), who=USER, body={'message': ''}))
+n.append(req('a comment anonymous -> 401', 'POST', ANU + '/comments', status(401), who=None, body={'message': 'Komen er ook sta-bureaus?'}))
+n.append(req('the reader comments', 'POST', ANU + '/comments',
+    status(201) + t('by the reader', "const c = pm.response.json();", "pm.expect(c.actorId).to.eql(pm.collectionVariables.get('reach_user'));",
+        "pm.expect(c.message).to.eql('Komen er ook sta-bureaus?');"), who=USER, body={'message': 'Komen er ook sta-bureaus?'}))
+n.append(req('every reader sees the comment', 'GET', ANU + '/comments',
+    status(200) + t('one comment', "const c = pm.response.json().comments;", "pm.expect(c).to.have.lengthOf(1);",
+        "pm.expect(c[0].message).to.eql('Komen er ook sta-bureaus?');")))
+n.append(req('the reader likes it', 'POST', ANU + '/like', status(200) + t('1 like', "pm.expect(pm.response.json()).to.eql({likes: 1, liked: true});"), who=USER))
+n.append(req('liking twice stays 1', 'POST', ANU + '/like', status(200) + t('1 like', "pm.expect(pm.response.json()).to.eql({likes: 1, liked: true});"), who=USER))
+n.append(req('the admin likes it too', 'POST', ANU + '/like', status(200) + t('2 likes', "pm.expect(pm.response.json()).to.eql({likes: 2, liked: true});")))
+n.append(req('the reader takes the like back', 'DELETE', ANU + '/like', status(200) + t('1 like, not by the reader', "pm.expect(pm.response.json()).to.eql({likes: 1, liked: false});"), who=USER))
+n.append(req('the reader confirms "I have read this"', 'POST', ANU + '/read',
+    status(200) + t('confirmed by the check', "const r = pm.response.json();", "pm.expect(r.confirmed).to.eql(true);", "pm.expect(r.confirmedVia).to.eql('check');"), who=USER))
+n.append(req('the reader\'s read state holds it', 'GET', AN + '/read-state',
+    status(200) + t('seen and confirmed', "const s = pm.response.json();", "pm.expect(s.seen).to.include(pm.collectionVariables.get('ann_uuid'));",
+        "pm.expect(s.confirmed).to.include(pm.collectionVariables.get('ann_uuid'));"), who=USER))
+n.append(req('the receipts as non-admin -> 403', 'GET', ANU + '/receipts', NOT_ADMIN, who=USER))
+n.append(req('the manager\'s receipts count the confirmation', 'GET', ANU + '/receipts',
+    status(200) + t('1 confirmed by the check, the reader not pending', "const r = pm.response.json();", "pm.expect(r.confirmedCount).to.eql(1);",
+        "pm.expect(r.confirmedViaCheck).to.eql(1);", "pm.expect(r.pending).to.not.include(pm.collectionVariables.get('reach_user'));")))
+n.append(req('follow without a category -> 400', 'POST', AN + '/follows', invalid('A category of 1 to 64 characters is required'), who=USER, body={'category': ''}))
+n.append(req('the reader follows the category', 'POST', AN + '/follows',
+    status(200) + t('followed', "pm.expect(pm.response.json().followedCategories).to.include('newman-facilities');"), who=USER, body={'category': 'newman-facilities'}))
+n.append(req('the list says so', 'GET', AN, status(200) + t('followed', "pm.expect(pm.response.json().followedCategories).to.include('newman-facilities');"), who=USER))
+n.append(req('and unfollows it', 'DELETE', AN + '/follows/newman-facilities',
+    status(200) + t('not followed', "pm.expect(pm.response.json().followedCategories).to.not.include('newman-facilities');"), who=USER))
+n.append(req('edit as non-admin -> 403', 'PUT', ANU, NOT_ADMIN, who=USER, body={'title': 'x'}))
+n.append(req('the admin closes comments and retitles it', 'PUT', ANU,
+    status(200) + t('stored', "const a = pm.response.json();", "pm.expect(a.title).to.eql('Newman werkplekken (update)');", "pm.expect(a.allowComments).to.eql(false);",
+        "pm.expect(a.status).to.eql('published');"),
+    body=dict(NEWS, title='Newman werkplekken (update)', allowComments=False), pre=ANN_EXP))
+n.append(req('the reader reads the new title', 'GET', ANU, status(200) + t('updated', "pm.expect(pm.response.json().title).to.eql('Newman werkplekken (update)');"), who=USER))
+n.append(req('commenting now -> 403 closed', 'POST', ANU + '/comments',
+    status(403) + t('comments are closed', "pm.expect(pm.response.json().error).to.eql('Comments are closed on this announcement');"), who=USER, body={'message': 'nog een vraag'}))
+n.append(req('delete as non-admin -> 403', 'DELETE', ANU, NOT_ADMIN, who=USER))
+n.append(req('the admin deletes it', 'DELETE', ANU, status(200) + t('deleted', "pm.expect(pm.response.json().deleted).to.eql(pm.collectionVariables.get('ann_uuid'));")))
+n.append(req('gone for the reader', 'GET', ANU, ANN_GONE, who=USER))
+n.append(req('its comments are gone', 'GET', ANU + '/comments', ANN_GONE, who=USER))
+n.append(req('liking it now -> 404', 'POST', ANU + '/like', ANN_GONE, who=USER))
+n.append(req('not listed any more', 'GET', AN, status(200) + listed('ann_uuid', False, 'the reader'), who=USER))
+
 VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
-        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row']
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row', 'ann_expiry', 'ann_uuid']
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
              'name': 'LaunchPad API: seeded success paths',
-             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. (16) a news item is a draft readers cannot see until published; a reader marks it seen, comments, likes (once, taken back), confirms reading and follows its category; the manager's counts and receipts follow; after the admin closes comments a comment is 403; deleted it is 404 with its comments and likes. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
     'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
@@ -532,7 +612,8 @@ col = {
              {'name': '12 seeded: per-user settings', 'item': s},
              {'name': '13 seeded: scheduled export', 'item': x},
              {'name': '14 seeded: app catalogue and requests', 'item': c},
-             {'name': '15 seeded: public link, screen link, favourite and personal layer', 'item': p}, teardown],
+             {'name': '15 seeded: public link, screen link, favourite and personal layer', 'item': p},
+             {'name': '16 seeded: announcement', 'item': n}, teardown],
 }
 out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
 json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
