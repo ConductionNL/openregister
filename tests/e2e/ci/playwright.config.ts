@@ -131,6 +131,12 @@ export default defineConfig({
 		// a single test's `finally`. Its outbound GitHub call is stubbed with
 		// `page.route()`, so admitting it adds no external network dependency.
 		'spec-coverage/features-roadmap-surface.spec.ts',
+		// Admitted 2026-12-07. What the Roadmap tab draws from the issues the
+		// proxy returns (order, markdown, sanitiser, label blocklist and
+		// colours). Read-only: no writes at all, and the proxy is stubbed with
+		// `page.route()`, so no external network call. No `test.skip`, no
+		// conditional-assert guards. 6/6 green against NC34 + PostgreSQL 16.
+		'spec-coverage/features-roadmap-items.spec.ts',
 		// Admitted 2026-08-16. The first specs here to take criterion 2's SECOND
 		// branch — they write, and they clean up after themselves. Until now the
 		// CI floor could not fail on a create, an update or a delete at all: the
