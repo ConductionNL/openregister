@@ -1,0 +1,1 @@
+- 2026-12-07T11:43:09Z START OVERFLOW openregister/functional-areas-depend-in-one-direction 2.1 (Schema helper removal) branch app-lane/helper-portaliq-4/functional-areas-2-1-schema-helpers; portaliq nothing startable (T05/4.3/5.5 drains, T5 coordinator live) [skip ci]
