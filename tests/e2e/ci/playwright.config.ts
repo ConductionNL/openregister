@@ -186,6 +186,12 @@ export default defineConfig({
 		// empty state. Every request is answered by `page.route()` and the
 		// write bodies are asserted; nothing reaches the database.
 		'spec-coverage/mdm-conflict-resolution-views.spec.ts',
+		// Admitted 2026-12-07. The DSAR case detail on the GDPR page: deadline
+		// and pack tier display, lifecycle controls per state, a transition, and
+		// the regulator-reference guard on finalising. Case, pack and writes are
+		// answered by `page.route()` and the write bodies asserted; nothing
+		// reaches the database.
+		'spec-coverage/dsar-case-detail-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
