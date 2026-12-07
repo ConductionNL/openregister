@@ -83,3 +83,4 @@
 - 2026-12-07T00:04:32Z PR openregister#13586 (branch app-lane/or-x12/translate-retention-rows, stacked on #13585): retention 15 keys x 36; green. MERGE PLEASE. [skip ci]
 - 2026-12-07T00:10:10Z PR openregister#13587 (branch app-lane/or-x12/translate-extraction-options, stacked on #13586): 20 keys x 36; green. MERGE PLEASE. [skip ci]
 - 2026-12-07T00:14:36Z PR openregister#13589 (branch app-lane/or-x12/translate-schema-options, stacked on #13587): 20 keys x 36; green. MERGE PLEASE. Next: sv false cognates. [skip ci]
+- 2026-12-07T00:17:06Z PR openregister#13590 (branch app-lane/or-x12/l10n-sv-false-cognates): sv false cognates (40). MERGE PLEASE. [skip ci]
