@@ -79,3 +79,4 @@
 - 2026-12-07T16:56:49Z PR keepiq#2079 OVERFLOW remaining English em-dash keys (49 + 2 plural combined keys; keepiq now em-dash free in en/nl), stacked on #2067, MERGE PLEASE queued. Lease released.
 - 2026-12-07T17:00:26Z PR shillinq#3687 OVERFLOW remaining English em-dash keys (33; shillinq en source now em-dash free), stacked on #3685, MERGE PLEASE queued. Lease released. Skipped learniq for this run: 77 keys (mostly long schema descriptions) and my open #3213 (nl values) conflicts with #3215 in l10n/source/nl.json; next run: merge development in once #3213 lands, then the 77.
 - 2026-12-07T17:00:28Z MERGED launchpad#3791 (English source strings without an em-dash, 4 keys) by the coordinator.
+- 2026-12-07T17:02:37Z PR opencatalogi#3635 OVERFLOW remaining English em-dash keys (10; opencatalogi English source now em-dash free), stacked on #3634, MERGE PLEASE queued. Lease released.
