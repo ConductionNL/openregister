@@ -73,6 +73,8 @@ final class TaskVtodoDocument {
 	 * @param TaskLocation $at           The calendar and URI of the calendar object
 	 *
 	 * @return array|null Task array or null if not a VTODO
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Reader::read is Sabre's parser entry point
 	 */
 	public function taskOf(string $calendarData, TaskLocation $at): ?array {
 		$vtodo = $this->firstVtodo(document: Reader::read($calendarData));
