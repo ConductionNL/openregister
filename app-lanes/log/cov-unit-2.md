@@ -59,3 +59,4 @@
 - 2026-12-07T13:19:31Z MERGED dossiq#8940 phpunit-dossiq-workflow-definition-reads: WorkflowDefinitionService 106->121/128
 - 2026-12-07T13:19:31Z MERGED dossiq#8941 phpunit-dossiq-settings-case-sharing: SettingsService 58->92/92, CaseSharingController 121->145/145 (2 mutants killed)
 - 2026-12-07T13:19:31Z MEASURED development a54ed7f7 (after #8936): 96.90% (109397/112901), but 79 risky tests (missing @uses after other lanes' merges: Setup, Portal, Controller) discard their coverage; fixing next
+- 2026-12-07T13:20:08Z MERGED dossiq#8942 phpunit-dossiq-belplan-destruction: BelplanRoutingService 99->123/123, CaseDestructionService 110->134/134 (2 mutants killed)
