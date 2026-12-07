@@ -1686,9 +1686,13 @@ export const useSettingsStore = defineStore('settings', {
 								api('settings/cache'),
 								{ data: { type } },
 							)
-							if (response.data.success) {
-								await this.loadCacheStats()
+							// A refusal used to end here silently, and a success
+							// said nothing either: the dialog just closed.
+							if (!response.data.success) {
+								throw new Error(response.data.message || response.data.error || t('openregister', 'Unknown error'))
 							}
+							showSuccess(t('openregister', 'Cache cleared successfully'))
+							await this.loadCacheStats()
 						},
 						{
 							log: 'Failed to clear cache:',
