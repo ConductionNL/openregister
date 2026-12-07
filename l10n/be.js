@@ -2212,7 +2212,7 @@ OC.L10N.register(
     "Loading n8n configuration..." : "Загрузка канфігурацыі n8n...",
     "Loading object count…" : "Загрузка колькасці аб'ектаў…",
     "Loading objects…" : "Загрузка аб'ектаў…",
-    "Loading organisations..." : "Загрузка арганізацый…",
+    "Loading organisations..." : "Загрузка арганізацый...",
     "Loading permission matrix..." : "Загрузка матрыцы дазволаў...",
     "Loading preferences..." : "Загрузка налад...",
     "Loading RBAC settings..." : "Загрузка налад RBAC...",

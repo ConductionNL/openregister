@@ -283,8 +283,23 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 		}
 
 		$this->vectorizer->method('vectorizeBatch')->willReturn(['vectorized' => 4]);
-		$chunk = $this->createMock(Chunk::class);
-		$chunk->method('jsonSerialize')->willReturn(['id' => 7]);
+		$chunk = new class(['id' => 7]) extends Chunk {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		$this->chunks->method('findBySource')->willReturn($outcome === 'empty' ? [] : [$chunk]);
 	}//end stubServices()
 
