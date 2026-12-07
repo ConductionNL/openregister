@@ -330,6 +330,9 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       the XLSX and PPTX sanitisers hold like their OoxmlCommonParts; OoxmlPackage takes its parts in a constructor.
       Then (helper-learniq-3, 7 Dec) 135 -> 133: BaseExportDocuments::read (a file read) is an instance method; the Airtable
       and NocoDB base readers hold one (constructor, a fresh one when left out), so `new AirtableBaseReader()` still works.
+      Then (helper-learniq-3, 7 Dec) 133 -> 132: ExampleSetTaskDates::refusal takes the current moment (unix seconds) from
+      its caller (ExampleSetTasks passes time(), coupling unchanged at 17), so the class reads no clock and is listed;
+      ExampleSetTaskClaim's call is no longer a finding. New test pins that the future is measured from the passed moment.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
