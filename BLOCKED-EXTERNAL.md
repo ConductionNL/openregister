@@ -107,3 +107,4 @@ Cloud sandboxes cannot reach the shared demo and release instances; a sandbox's 
 |---|---|---|
 | openregister | check:strict psalm cannot run in cloud lanes (Ubuntu PHP 8.3.6; Psalm 7.16 needs 8.3.16+), or-x9 11:04Z | an environment setup script with PHP 8.3.16+/8.4 (Ruben / environment owner); until then psalm is measured by CI and the laptop |
 | integriq (and any composer app) | GitHub archive downloads (api.github.com zipball, codeload) answer 403 in cloud sandboxes, so composer cannot fetch dists; lanes work around with source installs (integriq-3 15:00Z) | allow codeload.github.com in the environment network policy (environment owner) |
+| filinq | image-redaction | 3.1 born-digital embedded-image scenario live, 5.1 live-verify, 5.4 screenshots | an image region detector: anonymiq has no /api/v1/image/regions on any branch (OpenAnonymiser team; live-8 2026-12-07T06:45Z) |
