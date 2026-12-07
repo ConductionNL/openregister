@@ -61,3 +61,6 @@
 - 2026-12-07T13:19:31Z MEASURED development a54ed7f7 (after #8936): 96.90% (109397/112901), but 79 risky tests (missing @uses after other lanes' merges: Setup, Portal, Controller) discard their coverage; fixing next
 - 2026-12-07T13:20:08Z MERGED dossiq#8942 phpunit-dossiq-belplan-destruction: BelplanRoutingService 99->123/123, CaseDestructionService 110->134/134 (2 mutants killed)
 - 2026-12-07T13:21:19Z MERGED dossiq#8943 phpunit-dossiq-risky-uses: 79 risky tests (missing @uses in 17 files after other merges) now count; full-suite re-measure running
+- 2026-12-07T13:25:21Z MERGED dossiq#8945 baseline: full suite (phpunit.xml + pcov on lib/) at development b4f697ca 97.13% (109841/113090), 0 risky; .coverage-baseline 96.21 -> 96.63
+- 2026-12-07T13:25:21Z MERGED dossiq#8946 phpunit-dossiq-grant-scheme-demo-seed: MigrateGrantSchemeToCaseType 139->160/160, DemoCaseloadSeedDataService 145->165/168 (readSeedFile throws unreachable)
+- 2026-12-07T13:25:21Z MERGED dossiq#8947 phpunit-dossiq-mandaat-conflicts: MandaatCheckService 140->161/161, ConflictResolutionService 181->202/202
