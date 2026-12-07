@@ -103,3 +103,4 @@
 - 2026-12-07T05:16:30Z START OVERFLOW openregister/unit-test-coverage (statement gaps lib/Search remainder + lib/Kernel) branch app-lane/or-x13/utc-run10 [skip ci]
 - 2026-12-07T05:23:41Z MERGED openregister#13723 (coordinator). Both or-x13 run 9 PRs merged (#13717 #13723). or-x13 has no open PRs, no leases. [skip ci]
 - 2026-12-07T05:42:00Z PR openregister#13757 (branch app-lane/or-x13/utc-run10, stacked on #13723): lib/Search + lib/Kernel 76 -> 21 statements no test executes (rest unreachable, listed in tasks.md); 4 new test files + 19 extended; 34 hand mutations, 30 killed, 3 equivalent, 1 unreachable. Own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T05:42:34Z START OVERFLOW openregister/unit-test-coverage (statement gaps lib/AppHost tail) branch app-lane/or-x13/utc-apphost [skip ci]
