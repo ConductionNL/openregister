@@ -2,3 +2,4 @@
 - 2026-12-07T08:43:18Z MERGED stackiq#2461 phpunit-stackiq-uses-metadata: unit lines 88.82% -> 93.60%, risky 128 -> 0, .coverage-baseline 45.00 -> 93.10
 - 2026-12-07T08:46:27Z START phpunit-stackiq-settings-org-sync branch app-lane/cov-unit-1/phpunit-stackiq-settings-org-sync
 - 2026-12-07T08:47:02Z MERGED stackiq#2462 phpunit-stackiq-settings-org-sync: unit lines 93.60% -> 94.48%, .coverage-baseline 93.98
+- 2026-12-07T08:49:06Z START phpunit-stackiq-settings-email-import branch app-lane/cov-unit-1/phpunit-stackiq-settings-email-import
