@@ -104,3 +104,4 @@
 - 2026-12-07T04:46:44Z MERGED openregister#13724: dashboard KPI cards polled, range waits on /api/v1/dashboard/panels; dashboard 2 red -> 2/2
 - 2026-12-07T04:47:49Z MERGED openregister#13725: gallery-view accepts /api/v1/views and /api/v1/objects cover URL; 1 failed -> 1/1
 - 2026-12-07T04:49:17Z MERGED openregister#13726: audit-trail-page waits for the versioned list request carrying schema and register; 1 failed + 2 not run -> 3/3
+- 2026-12-07T04:53:30Z MERGED openregister#13730: computed-values-authored opens Actions menu, checks switch input, finds text areas; 1 failed + 1 not run -> 4/4
