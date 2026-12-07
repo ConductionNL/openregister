@@ -2058,6 +2058,7 @@ Service/Bag/BagAddressLookup.php,129,Service,Integrations,Integrations/Service/B
 Service/Bag/BagBulkLoader.php,206,Service,Integrations,Integrations/Service/Bag/BagBulkLoader.php,0,,Integrations
 Service/Bag/BagExtractReader.php,142,Service,Integrations,Integrations/Service/Bag/BagExtractReader.php,0,,Integrations
 Service/Bag/BagExtractSource.php,46,Service,Integrations,Integrations/Service/Bag/BagExtractSource.php,0,,Integrations
+Service/Bag/BagStoredAddress.php,141,Service,Integrations,Integrations/Service/Bag/BagStoredAddress.php,0,,Integrations
 Service/BookmarkDraft.php,24,Service,Integrations,Integrations/Service/BookmarkDraft.php,0,,Integrations
 Service/BookmarkLinkService.php,293,Service,Integrations,Integrations/Service/BookmarkLinkService.php,0,,Integrations
 Service/BulkActionRegistry.php,75,Service,Flows,Flows/Service/BulkActionRegistry.php,0,328,Processes
