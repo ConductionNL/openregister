@@ -44,7 +44,7 @@ final class SecretAtRest {
 	 *
 	 * @var string
 	 */
-	public const PREFIX = 'orenc:v1:';
+	public const PREFIX = SealedSecret::PREFIX;
 
 	/**
 	 * The value a webhook secret reads as when it cannot be opened.
@@ -78,19 +78,6 @@ final class SecretAtRest {
 	}//end __construct()
 
 	/**
-	 * Whether a stored value is sealed.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/auth-system/spec.md
-	 */
-	public static function isSealed(mixed $value): bool {
-		return is_string($value) === true && str_starts_with($value, self::PREFIX) === true;
-	}//end isSealed()
-
-	/**
 	 * The value sealed; null, empty and already sealed values come back as they are.
 	 *
 	 * @param string|null $value The plain value.
@@ -100,7 +87,7 @@ final class SecretAtRest {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function seal(?string $value): ?string {
-		if ($value === null || $value === '' || self::isSealed(value: $value) === true) {
+		if ($value === null || $value === '' || SealedSecret::isSealed(value: $value) === true) {
 			return $value;
 		}
 
@@ -121,7 +108,7 @@ final class SecretAtRest {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function open(?string $value): ?string {
-		if (self::isSealed(value: $value) === false) {
+		if (SealedSecret::isSealed(value: $value) === false) {
 			return $value;
 		}
 
