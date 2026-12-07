@@ -100,3 +100,4 @@ DONE
 - 2026-12-07T06:33:40Z OVERFLOW run end (b-shillinq builder): nothing taken, see builders-idle.md 2026-12-07T06:33:40Z. Leases released, nothing unpushed. [skip ci]
 - 2026-12-07T07:46:31Z helper-shillinq-2 MERGED shillinq#3665 (mcp-action-tool-surface scenario 3 approved half live; submitReturn via submit transition; XbrlInstance required fix) and #3666 (change ARCHIVED, spec synced)
 - 2026-12-07T10:24:37Z START leges-at-intake 2.2 shillinq half (journey payment renderer + evaluate route, on nc-vue 2.312.0-dev.66 #3211) branch cloud/b-shillinq-leges-journey-renderer, lease help-shillinq-leges-journey-renderer (b-shillinq builder) [skip ci]
+- 2026-12-07T10:49:59Z PR shillinq#3672 leges-at-intake 2.2 shillinq half (POST /api/journey/payment-step + ShillinqLegesPaymentStep renderer, nc-vue 2.312.0-dev.66); merge refused by the permission check, MERGE PLEASE queued. 2.2 stays open: cross-bundle renderer registry in nextcloud-vue, portaliq#617 mount. [skip ci]
