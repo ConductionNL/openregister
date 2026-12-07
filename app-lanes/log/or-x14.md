@@ -48,3 +48,4 @@
 - 2026-12-07T03:47:30Z PR openregister#13683 (branch app-lane/or-x14/legacy-quality-phpmd-20, stacked on #13664): StaticAccess 255 -> 214 (exception named constructors block + 11 value objects). MERGE PLEASE. [skip ci]
 - 2026-12-07T03:54:54Z PR openregister#13686 (branch app-lane/or-x14/legacy-quality-phpmd-21, stacked on #13683): BreakerKeys split, StaticAccess 214 -> 210. MERGE PLEASE. [skip ci]
 - 2026-12-07T03:55:47Z MERGED openregister#13655 (coordinator). Main merged into #13662 and on into #13664 ([skip ci]; phpmd.xml exceptions vs main: only ReportRowFields added, nothing dropped). MERGE PLEASE stands for #13662 then #13664. [skip ci]
+- 2026-12-07T03:56:59Z #13686 extended (BreakerKeys::classOf, 214 -> 208). PR openregister#13689 (branch app-lane/or-x14/legacy-quality-phpmd-22, stacked on #13686): SchemaSlugRenamePlan, 208 -> 203. MERGE PLEASE. [skip ci]
