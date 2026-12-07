@@ -1,2 +1,3 @@
 - 2026-12-06T22:12:58Z START OVERFLOW openregister/unit-test-coverage (Db FieldTypes parity: 25 *FieldTypes maps no test names) branch app-lane/helper-pipelinq-3/utc-fieldtypes (lease overflow-openregister-unit-test-coverage-fieldtypes-pipelinq-3); pipelinq, portaliq, shillinq, learniq: every open change branched, leased or blocked
 - 2026-12-06T22:26:17Z END no change taken: FieldTypes slice dropped (already covered), lease released; see builders-idle.md
+- 2026-12-07T09:12:03Z START OVERFLOW openregister/functional-areas-depend-in-one-direction (pipelinq gated: marketing 4.2, website-forms 2.3/4.2b, accessibility 2.1; admin-settings-tabs archived)
