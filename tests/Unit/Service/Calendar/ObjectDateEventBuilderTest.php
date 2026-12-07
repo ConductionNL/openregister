@@ -308,4 +308,41 @@ class ObjectDateEventBuilderTest extends TestCase {
 		$this->assertNotNull($event);
 		$this->assertStringContainsString('SUMMARY:Beslistermijn Z-2026-114', implode("\n", $event['lines']));
 	}
+
+	public function testAZeroDayAlarmFiresAtTheStartItself(): void {
+		$this->deadlines->method('resolve')
+			->willReturn(new DateTimeImmutable('2026-10-20T00:00:00+02:00'));
+
+		$event = $this->builder->build(new ObjectDateOccurrence(
+			object: $this->object(['beslistermijn' => '2026-10-20']),
+			schemaId: 9,
+			declaration: $this->declaration('beslistermijn', ['kind' => 'deadline', 'alarmOffsetDays' => 0]),
+			timeZone: $this->amsterdam
+		));
+
+		$this->assertNotNull($event);
+		$body = implode("\n", $event['lines']);
+		$this->assertStringContainsString('TRIGGER;RELATED=START:-PT0S', $body);
+		$this->assertStringNotContainsString('-P0D', $body);
+	}
+
+	public function testATemplatePlaceholderForAStructuredValueRendersEmpty(): void {
+		$this->deadlines->method('resolve')
+			->willReturn(new DateTimeImmutable('2026-10-20T00:00:00+02:00'));
+
+		$event = $this->builder->build(new ObjectDateOccurrence(
+			object: $this->object(['zaaknummer' => 'Z-2026-114', 'partijen' => ['Bram', 'Chris'], 'beslistermijn' => '2026-10-20']),
+			schemaId: 9,
+			declaration: $this->declaration(
+				'beslistermijn',
+				['kind' => 'deadline', 'summaryTemplate' => 'Beslistermijn {{zaaknummer}} {{partijen}}|']
+			),
+			timeZone: $this->amsterdam
+		));
+
+		$this->assertNotNull($event);
+		$body = implode("\n", $event['lines']);
+		$this->assertStringContainsString('SUMMARY:Beslistermijn Z-2026-114 |', $body);
+		$this->assertStringNotContainsString('Array', $body);
+	}
 }
