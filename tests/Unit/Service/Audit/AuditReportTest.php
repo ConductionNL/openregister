@@ -49,7 +49,7 @@ final class AuditReportTest extends TestCase {
 	 * @param array<string, string>   $names     Object names by uuid; an absent uuid is a gone object.
 	 * @param bool                    $truncated Whether the trail says it was cut.
 	 */
-	private function report(array $entries, array $names = [], bool $truncated = false): AuditReport {
+	private function report(array $entries, array $names = [], bool $truncated = false, ?\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface $tables = null): AuditReport {
 		$trail = $this->createMock(AuditTrailPageQueryInterface::class);
 		$trail->method('collect')->willReturnCallback(
 			function (AuditTrailCriteria $criteria, int $ceiling) use ($entries, $truncated): array {
@@ -77,7 +77,35 @@ final class AuditReportTest extends TestCase {
 			}
 		);
 
-		return new AuditReport(trail: $trail, objects: $objects);
+		return new AuditReport(trail: $trail, objects: $objects, tables: $tables);
+	}
+
+	/**
+	 * A cross-table reader that answers the named objects that exist.
+	 *
+	 * @param array<string, string> $names Object names by uuid.
+	 * @param array<int, mixed>     $asked Collects the uuid lists asked for.
+	 */
+	private function tables(array $names, array &$asked): \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface {
+		$tables = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface::class);
+		$tables->method('findMultipleAcrossAllMagicTables')->willReturnCallback(
+			function (array $uuids, bool $includeDeleted = false) use ($names, &$asked): array {
+				$asked[] = [$uuids, $includeDeleted];
+				$found = [];
+				foreach ($uuids as $uuid) {
+					if (isset($names[$uuid]) === true) {
+						$object = new ObjectEntity();
+						$object->setUuid($uuid);
+						$object->setName($names[$uuid]);
+						$found[] = $object;
+					}
+				}
+
+				return $found;
+			}
+		);
+
+		return $tables;
 	}
 
 	private static function entry(int $id, string $created, string $action, string $object, string $user = 'medewerker-1', ?array $changed = null): AuditTrail {
@@ -182,6 +210,39 @@ final class AuditReportTest extends TestCase {
 
 		$this->assertSame([['obj-a', false, false], ['boom', false, false], ['gone', false, false]], $this->finds);
 		$this->assertSame(['', '', 'A', 'A'], array_column($report['entries'], 'objectName'));
+	}
+
+	public function testTheNamesAreReadInOneReadAcrossTheTablesWithTheSameAnswer(): void {
+		$asked = [];
+		$report = $this->report(
+			entries: [
+				self::entry(id: 1, created: '2026-03-01', action: 'read', object: 'obj-a'),
+				self::entry(id: 2, created: '2026-03-02', action: 'read', object: 'obj-a'),
+				self::entry(id: 3, created: '2026-03-03', action: 'delete', object: 'gone'),
+				self::entry(id: 4, created: '2026-03-04', action: 'read', object: 'obj-b'),
+			],
+			names: ['obj-a' => 'A', 'obj-b' => 'B'],
+			tables: $this->tables(names: ['obj-a' => 'A', 'obj-b' => 'B'], asked: $asked)
+		)->build(registerId: null, userId: null, from: null, to: null);
+
+		$this->assertSame([], $this->finds, 'No find per object.');
+		$this->assertSame([[['obj-a', 'gone', 'obj-b'], false]], $asked);
+		$this->assertSame(['B', '', 'A', 'A'], array_column($report['entries'], 'objectName'));
+		$this->assertSame(['A', '', 'B'], array_column($report['summary']['mostActiveObjects'], 'objectName'));
+	}
+
+	public function testAFailingCrossTableReadFallsBackToOneFindPerObject(): void {
+		$tables = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface::class);
+		$tables->method('findMultipleAcrossAllMagicTables')->willThrowException(new RuntimeException('no tables'));
+
+		$report = $this->report(
+			entries: [self::entry(id: 1, created: '2026-03-01', action: 'read', object: 'obj-a')],
+			names: ['obj-a' => 'A'],
+			tables: $tables
+		)->build(registerId: null, userId: null, from: null, to: null);
+
+		$this->assertSame([['obj-a', false, false]], $this->finds);
+		$this->assertSame(['A'], array_column($report['entries'], 'objectName'));
 	}
 
 	public function testATruncatedTrailIsSaid(): void {

@@ -26,6 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
@@ -73,12 +74,16 @@ final class AuditReport {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailPageQueryInterface $trail   The filtered, newest-first trail.
-	 * @param ObjectOperationsInterface    $objects Reads an object's name.
+	 * @param AuditTrailPageQueryInterface        $trail   The filtered, newest-first trail.
+	 * @param ObjectOperationsInterface           $objects Reads an object's name (the fallback, one find per object).
+	 * @param MagicCrossTableReaderInterface|null $tables  Reads every named object in one read across the magic tables.
+	 *
+	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
 	 */
 	public function __construct(
 		private readonly AuditTrailPageQueryInterface $trail,
 		private readonly ObjectOperationsInterface $objects,
+		private readonly ?MagicCrossTableReaderInterface $tables=null,
 	) {
 	}//end __construct()
 
@@ -186,13 +191,55 @@ final class AuditReport {
 		}
 
 		$counts = self::byCountThenKey(counts: $counts);
+		$uuids  = array_map('strval', array_slice(array_keys($counts), 0, self::MAX_NAME_LOOKUPS));
+
+		$names = $this->namesInOneRead(uuids: $uuids);
+		if ($names !== null) {
+			return $names;
+		}
+
 		$names = [];
-		foreach (array_slice(array_keys($counts), 0, self::MAX_NAME_LOOKUPS) as $uuid) {
-			$names[(string)$uuid] = $this->objectName(uuid: (string)$uuid);
+		foreach ($uuids as $uuid) {
+			$names[$uuid] = $this->objectName(uuid: $uuid);
 		}
 
 		return $names;
 	}//end objectNames()
+
+	/**
+	 * The objects' names from one read across the magic tables, or null when that read is not available.
+	 *
+	 * The same answer as objectName() per object (no RBAC or tenant filter,
+	 * soft-deleted and missing objects nameless) without a find per object:
+	 * up to MAX_NAME_LOOKUPS finds, each resolving its table on its own.
+	 *
+	 * @param list<string> $uuids The object uuids.
+	 *
+	 * @return array<string, string>|null Name by uuid, every uuid present; null to fall back to one find per object.
+	 *
+	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+	 */
+	private function namesInOneRead(array $uuids): ?array {
+		if ($this->tables === null) {
+			return null;
+		}
+
+		try {
+			$found = $this->tables->findMultipleAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
+		} catch (Throwable) {
+			return null;
+		}
+
+		$names = array_fill_keys($uuids, '');
+		foreach ($found as $object) {
+			$uuid = (string)$object->getUuid();
+			if (array_key_exists($uuid, $names) === true) {
+				$names[$uuid] = (string)$object->getName();
+			}
+		}
+
+		return $names;
+	}//end namesInOneRead()
 
 	/**
 	 * One object's name; a deleted or unreadable object has none.
