@@ -73,7 +73,7 @@ describe('MainMenu', () => {
 		expect(props.isAdmin).toBe(true)
 		expect(props.manifest).toEqual({
 			menu: [{ id: 'dashboard' }],
-			runtime: { user: { locale: 'nl', isAdmin: true }, flag: true },
+			runtime: { user: { locale: 'nl', isAdmin: true }, flag: true, app: { featuresRoadmapEnabled: true } },
 		})
 	})
 
@@ -92,7 +92,7 @@ describe('MainMenu', () => {
 	it('builds a runtime user when the manifest has no runtime', () => {
 		const { wrapper } = mountMenu()
 		wrapper.vm.manifest = { menu: [] }
-		expect(wrapper.vm.navManifest).toEqual({ menu: [], runtime: { user: { isAdmin: false } } })
+		expect(wrapper.vm.navManifest).toEqual({ menu: [], runtime: { user: { isAdmin: false }, app: { featuresRoadmapEnabled: true } } })
 	})
 
 	it('translates menu keys in the openregister domain', () => {
