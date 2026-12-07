@@ -42,3 +42,4 @@
 - 2026-12-07T05:37:02Z MERGED (by the coordinator) buildiq#2159 #2160 #2161 #2162; my MERGE PLEASE lines for them are handled
 - 2026-12-07T06:26:31Z START live-8 run 6 (live-8-20261207T062609-b0610c97): repos thematiq filinq shillinq decidiq learniq 
 - 2026-12-07T06:28:38Z MERGED filinq#2713 (2d449c09): image-redaction 3.1/5.1 live halves blocked on an image detector (anonymiq has no /api/v1/image/regions); 3.4 still waits on sapp#13 + openregister#13627 (laptop)
+- 2026-12-07T06:29:03Z START OVERFLOW openregister/fix-object-read-visibility-gate 2.2: buildiq full suite rerun after buildiq#2159-#2162, with a cron worker, branch app-lane/live-8/buildiq-full-suite-2
