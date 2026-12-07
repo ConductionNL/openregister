@@ -199,3 +199,7 @@
 - 2026-12-07T06:50:05Z Survey of all 32 open OR changes on main 81b1c2a2: every one is external/instance-only (blocker lines in tasks.md), decided-blocked (functional-areas on ADR-119, or-flow-migrate-definitions on the dev instance's flows table, object-write purges on production rows) or leased (unit-test-coverage slices, legacy-quality-cleanup, fix-object-read-visibility-gate). Nothing startable in scope. [skip ci]
 DONE
 - 2026-12-07T06:50:05Z OVERFLOW run start (run 16): dossiq first per OVERFLOW.md. [skip ci]
+- 2026-12-07T06:53:39Z PR openregister#13789 (branch app-lane/or-x12/schema-l10n-form-report-descriptions): 8 form/report schema descriptions x36; test:l10n, parity, browser-en, selfcheck x36 green; schema-l10n 515 -> 507. Own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T06:56:53Z PR openregister#13791 (branch app-lane/or-x12/schema-l10n-form-report-descriptions-2, stacked on #13789): 7 form/report descriptions x36; gates + selfcheck x36 green; schema-l10n 507 -> 500. MERGE PLEASE. [skip ci]
+- 2026-12-07T06:59:33Z PR openregister#13794 (branch app-lane/or-x12/schema-l10n-party-profile-descriptions, stacked on #13791): 10 registered-organisation descriptions x36; gates + selfcheck x36 green; schema-l10n 500 -> 490. MERGE PLEASE. [skip ci]
+- 2026-12-07T07:02:26Z PR openregister#13795 (branch app-lane/or-x12/schema-l10n-party-profile-descriptions-2, stacked on #13794): 9 registered-organisation descriptions x36; gates + selfcheck x36 green; schema-l10n 490 -> 481. MERGE PLEASE. [skip ci]
