@@ -110,3 +110,4 @@
 - 2026-12-07T05:01:51Z MERGED openregister#13739: coordinator DECISION built: LLM API keys registered as secrets (nested path), e2e points at the OpenAI key; security-setting-announcement 1 failed -> 3/3
 - 2026-12-07T05:14:09Z SKIP live-6 firing (session-20261207T051006-c0a7eb22): app-live-6 held by run 11 session-20261207T031013-4cb31c8d (last write 05:01Z, expires 06:23Z, not stale); 6 tries over 5 min, ended without work
 - 2026-12-07T05:13:48Z MERGED openregister#13746: coordinator DECISION (a) built: calculation over an absent operand -> no_match naming it, stored value kept (save + trial); editor refuses unknown operators for calculations; rules-engine 3 red -> 11/11
+- 2026-12-07T05:21:30Z LIVE published-file-digest, organisation-from-property, parent-change-recomputes-children green on main (digest's earlier red was a stale build; 4/4 repeated). Full tests/e2e/ci sweep running on main 8effe0f0
