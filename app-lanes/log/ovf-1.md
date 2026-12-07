@@ -69,3 +69,5 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T01:34:15Z OVERFLOW run start (ovf-1)
 - 2026-12-07T01:34:46Z MERGED buildiq#2135 (merged by ovf-1 itself this run). Lease overflow-buildiq-schema-designer-breaking-409 released.
 - 2026-12-07T01:34:53Z MERGED (coordinator) buildiq#2135. Lease overflow-buildiq-schema-designer-breaking-409 released; no ovf-1 PRs or leases open.
+- 2026-12-07T01:50:04Z START OVERFLOW openregister/main-red-compliance-registrar (integrator FIX PLEASE 01:04Z) branch app-lane/ovf-1/main-red-compliance-registrar (lease overflow-openregister-main-red-compliance-registrar)
+- 2026-12-07T01:50:04Z PR OVERFLOW openregister#13625 (main red AreaMapperRegistrarsTest; local green; merge refused, MERGE PLEASE queued)
