@@ -11,3 +11,4 @@ standard-reports-and-builder.spec.ts:221 contracts ending this quarter: fixture 
   -> FIXED humaniq#1446 (6dbc0d03): fixture without title, list opened on ?employeeId=; :221 green on NC34+PG16. Same file :279 (manager Employee export) red on EXPORT_REFUSED export-right-missing, same policy as DECISION 04:54:40Z.
 hours-process.spec.ts:620 submit draft timesheet: no cn-lifecycle-action-submit on the admin's TimesheetDetail for a 2026-07 draft; not investigated.
 payroll-period-edge-cases.spec.ts:48 2026-P13 week 53: no payslip for EMP-0701 in 2026-P13; not investigated.
+  -> 2026-12-07T08:54:05Z helper-humaniq-1: hr-list-export.spec.ts:234 and standard-reports-and-builder.spec.ts:279 stay red: a list export has no single object, so REQ-EXP-002 cannot apply. Written as OR change export-row-grants-for-a-filtered-list (REQ-EXP-003), openregister#13834 merged on main b18c2dfd; green once an OR lane builds its tasks 1.1/1.2.
