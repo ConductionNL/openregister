@@ -22,3 +22,7 @@ PHASE 1 BUILD
 - 2026-12-07T13:31:31Z NEXT functional-areas: 20 left need U01 (AuditTrailMapperInterface returns the Compliance entity; SaveObject::auditUpdate), A4/A5 Search contracts (13), Schema setConfiguration move (Kernel->Core 5, Processes 1). organisations-are-objects 5.2 waits on stackiq lane (lease help-stackiq-stackiq-uses-the-shared-organisation, expires 13:39Z; take over if silent)
 - 2026-12-07T13:32:08Z run end: leases released; open PR #13922 (MERGE PLEASE)
 PHASE 1 BUILD
+- 2026-12-07T14:09:31Z organisations-are-objects 5.2: no code; the stackiq home exists (4.2), 5.2 waits on stackiq 4.4 (LOCALHOST). Offline probe of OR's schema save checks over stackiq's merged register: no refusal; diagnostic steps for the laptop in COORDINATOR-QUEUE NOTE 2026-12-07T14:09:31Z. Branch app-lane/or-p1/organisations-are-objects-stackiq not pushed (nothing on it).
+- 2026-12-07T14:09:31Z openregister#13922 still open, mergeable; merge call refused again by this session's permission check (MERGE PLEASE already queued 13:31:31Z). Checked: decision-table-dmn-interchange and or-flow-engine archived on main (#13909, #13925); CloudEvents purge and virtual-schema 5.2 runs are LOCALHOST; ADR-119 next steps (U01, A4/A5, Schema setConfiguration move) unchanged from 13:31:31Z NEXT line.
+- 2026-12-07T14:09:31Z run end: leases help-stackiq-stackiq-uses-the-shared-organisation and app-or-p1 released.
+PHASE 1 BUILD
