@@ -2674,3 +2674,11 @@ nextcloud-vue#3150 coordinator merged cloud 2026-12-06T23:55:34Z
 nextcloud-vue#3151 coordinator merged cloud 2026-12-06T23:55:34Z
 openregister#13568 coordinator skipped cloud 2026-12-06T23:55:34Z
 openregister#13576 coordinator skipped cloud 2026-12-06T23:55:34Z
+decidiq#2779 coordinator merged cloud B 2026-12-07T00:00:14Z
+dossiq#8642 skipped already merged 2026-12-07T00:00:14Z
+hermiq#2236 skipped already merged 2026-12-07T00:00:14Z
+nextcloud-vue#3134 skipped already merged 2026-12-07T00:00:14Z
+opencatalogi#3599 skipped already merged 2026-12-07T00:00:14Z
+planninq#1474 skipped already merged 2026-12-07T00:00:14Z
+planninq#1475 skipped already merged 2026-12-07T00:00:14Z
+planninq#1476 skipped already merged 2026-12-07T00:00:14Z
