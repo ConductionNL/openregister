@@ -16,3 +16,4 @@ DONE
 - 2026-12-07T12:24:57Z START OVERFLOW dossiq/case-appointments-for-the-resident (all 5 tasks ticked: archive) branch app-lane/dossiq-p1/case-appointments-for-the-resident
 - 2026-12-07T12:25:44Z PR dossiq#8902 OVERFLOW case-appointments-for-the-resident archived (spec synced, citations repointed). Merge refused: MERGE PLEASE queued.
 - 2026-12-07T12:36:51Z START OVERFLOW openregister/unit-test-coverage (indirect-only carriers + NotificationsListenerWiring) branch app-lane/dossiq-p1/unit-test-coverage-indirect-carriers
+- 2026-12-07T12:37:48Z PR openregister#13906 OVERFLOW unit-test-coverage indirect carriers + NotificationsListenerWiring (7 tests). Merge refused: MERGE PLEASE queued.
