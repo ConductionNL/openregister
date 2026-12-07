@@ -1540,7 +1540,7 @@ OC.L10N.register(
     "Failed to get entity types" : "Olemi tüüpide hankimine ebaõnnestus",
     "Failed to get response: {error}" : "Vastuse hankimine ebaõnnestus: {error}",
     "Failed to get SOLR field configuration" : "SOLR välja konfiguratsiooni hankimine ebaõnnestus",
-    "Failed to invalidate app store cache: {error}" : "App Store vahemälu kehtetuks tunnistamine ebaõnnestus: {error}",
+    "Failed to invalidate app store cache: {error}" : "App store vahemälu kehtetuks tunnistamine ebaõnnestus: {error}",
     "Failed to leave organisation: {error}" : "Organisatsioonist lahkumine ebaõnnestus: {error}",
     "Failed to link object" : "Objekti linkimine ebaõnnestus",
     "Failed to load cache statistics: {error}" : "Vahemälu statistika laadimine ebaõnnestus: {error}",
