@@ -47,13 +47,6 @@ use OCA\OpenRegister\Db\Schema;
  * branch is one of those cases, and removing any of them means a relation
  * somewhere reads as nothing.
  *
- * @SuppressWarnings(PHPMD.StaticAccess)
- * Reason: RelationAnnotationValidator::declarationOf() and
- * isReferenceProperty() are pure functions over the annotation shape, shared
- * by the validator that refuses it and the resolver that reads it. Injecting
- * the validator here would be an instance held for no state, and duplicating
- * the two readers is how the refusal and the resolution drift apart.
- *
  * @spec openspec/specs/referential-integrity/spec.md
  */
 class RelationTypeResolver implements RelationTypeResolverInterface {
@@ -169,7 +162,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 
 		return array_filter(
 			$properties,
-			static fn ($property): bool => RelationAnnotationValidator::isReferenceProperty(property: $property) === true
+			static fn ($property): bool => RelationPropertyShape::isReferenceProperty(property: $property) === true
 		);
 	}//end referencePropertiesOf()
 
@@ -344,7 +337,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 * @return array<string, mixed> The declaration.
 	 */
 	private static function declarationArray(mixed $property): array {
-		$declaration = RelationAnnotationValidator::declarationOf(property: $property);
+		$declaration = RelationPropertyShape::declarationOf(property: $property);
 		if (is_array($declaration) === false) {
 			return [];
 		}

@@ -5501,3 +5501,9 @@ Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
 Service/Search/TextSearchSql.php,,Service,,,,,Core
+Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
+Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
+Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
+Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
+Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration

@@ -2,7 +2,7 @@
 
 /**
  * Direct tests for two small static helpers no test named:
- * OoxmlPackage::relsName() and ReferenceFilterParser::registerOf().
+ * OoxmlPartNames::relsName() and ReferenceFilterParser::registerOf().
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames;
 use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  * @covers \OCA\OpenRegister\Service\Query\ReferenceFilterParser
  */
 final class RelsNameAndRegisterOfTest extends TestCase {
@@ -31,9 +31,9 @@ final class RelsNameAndRegisterOfTest extends TestCase {
 	 * @return void
 	 */
 	public function testRelsNameSitsBesideThePart(): void {
-		$this->assertSame('_rels/[Content_Types].xml.rels', OoxmlPackage::relsName('[Content_Types].xml'));
-		$this->assertSame('word/_rels/document.xml.rels', OoxmlPackage::relsName('word/document.xml'));
-		$this->assertSame('xl/worksheets/_rels/sheet1.xml.rels', OoxmlPackage::relsName('xl/worksheets/sheet1.xml'));
+		$this->assertSame('_rels/[Content_Types].xml.rels', OoxmlPartNames::relsName('[Content_Types].xml'));
+		$this->assertSame('word/_rels/document.xml.rels', OoxmlPartNames::relsName('word/document.xml'));
+		$this->assertSame('xl/worksheets/_rels/sheet1.xml.rels', OoxmlPartNames::relsName('xl/worksheets/sheet1.xml'));
 	}//end testRelsNameSitsBesideThePart()
 
 	/**

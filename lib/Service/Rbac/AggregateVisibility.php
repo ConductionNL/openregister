@@ -198,7 +198,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		}
 
 		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
-		if (ExplicitReveal::isExplicit(definition: $definition) === false) {
+		if (ExplicitRevealRules::isExplicit(definition: $definition) === false) {
 			return false;
 		}
 

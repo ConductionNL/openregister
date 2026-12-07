@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
-use OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver;
+use OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations;
 
 /**
  * Builds the lifecycle, calculation, dependent-value, reversibility and review validators.
@@ -112,7 +112,7 @@ final class ProcessDeclarationValidators {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function expressionDefaultRefusals(array $properties): array {
-		return ExpressionDefaultResolver::validateDeclarations(properties: $properties);
+		return (new ExpressionDefaultDeclarations())->errors(properties: $properties);
 	}//end expressionDefaultRefusals()
 
 	/**
