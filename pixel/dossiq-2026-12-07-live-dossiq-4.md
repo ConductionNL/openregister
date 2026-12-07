@@ -13,3 +13,10 @@ NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main aeca38f9, dossiq developmen
 - DqLeadTime as pieter: MERGED dossiq#8678 (refusal sentence, Download only for the audience) + nextcloud-vue#3161 (MERGE PLEASE; KPI tiles refused by their audience leave the row). As admin the one missing/extra pair is the breakdown table placed at another y/width (746 vs 569 wide), layout only.
 - DqDeadlines: missing = a '27' count chip and a toolbar that live draws 115px lower (paired as extra); table rows 40 vs 53 and no row borders on one table: library table style, not taken.
 - DqReports: the KCC-volume card (pipelinq) and Kosten per taakveld (shillinq) say 'not installed' = SANDBOX; Contactvolume per kanaal is pipelinq data.
+
+## Run 2 (02:10Z, same stack, zuiddrecht set re-installed)
+| board | user | paired / board | missing | note |
+|---|---|---|---|---|
+| DqDepartments | admin | 5/5 | 0 | only the 16px content width and header noise |
+| DqCatalogue | admin | 3/8 | 3 | the 3 missing are the legacy-link banner (shown only when arriving by an old catalogue link) and the board's second frame (Templates with folders, another page drawn on the same board); the page's own frame pairs whole |
+| DqYourQueue | pieter | 1/1 | 0 | measured with steps [{"click":"button:has-text(\"Iets inplannen\")"},{"waitFor":"[role=dialog]"}]: the dialog pairs, font only (was 0/1 without the click) |
