@@ -3493,6 +3493,7 @@ components:
       - ".*/lib/Service/(ActionRightsCatalogue|ActionRightsCatalogueInterface|OpenRegisterActionAuthService|PlatformServiceBindings|PlatformServiceRegistrar)[.]php"
       - ".*/lib/Service/ApiCaller/[^/]*"
       - ".*/lib/Service/Chat/[^/]*"
+      - ".*/lib/Service/Resilience/BreakerKeys[.]php"
       - ".*/lib/Service/Resilience/BreakerRegistry[.]php"
       - ".*/lib/Service/Resilience/BreakerThresholds[.]php"
       - ".*/lib/Service/Resilience/CircuitBreaker[.]php"

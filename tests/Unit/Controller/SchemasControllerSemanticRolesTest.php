@@ -61,8 +61,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
  * @uses \OCA\OpenRegister\Controller\Support\SchemaServices
  * @uses \OCA\OpenRegister\Controller\Support\SchemasControllerServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
