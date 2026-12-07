@@ -159,6 +159,18 @@ final class ExportSelectionActionTest extends TestCase {
 		self::assertSame('export-right-missing', $result->getReason());
 	}//end testARowTheActorMayNotExportIsRefused()
 
+	public function testTheRightIsAskedAboutTheRowSoARowGrantDecidesIt(): void {
+		// A selection holds the rows the actor picked; a row grant on the
+		// schema is decided against each one (REQ-EXP-003).
+		$step = $this->step(false);
+		$this->rights->expects(self::once())->method('refusalForUid')
+			->with(self::anything(), self::anything(), $step->object)
+			->willReturn(null);
+		$this->writer->method('csvLineFor')->willReturn("x\n");
+
+		self::assertSame(BulkJobMember::OUTCOME_APPLIED, $this->action()->apply(step: $step)->getOutcome());
+	}//end testTheRightIsAskedAboutTheRowSoARowGrantDecidesIt()
+
 	public function testAJobWithNoActorIsRefused(): void {
 		$result = $this->action()->apply(
 			step: new BulkStep(object: $this->object(), parameters: ['fileName' => 'x'], commit: true, actor: null)

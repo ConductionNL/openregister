@@ -37,11 +37,11 @@ use PHPUnit\Framework\TestCase;
  */
 class DeclarationsAndRanksDirectTest extends TestCase {
 	public function testACompiledPatternMatchesAsAUnicodeRegexWithoutEscapingSlashes(): void {
-		$compiled = DetectionPatternValidator::compiled('\d{4} ?[A-Z]{2}/x');
+		$compiled = (new DetectionPatternValidator())->compiled('\d{4} ?[A-Z]{2}/x');
 
 		$this->assertSame("\x01".'\d{4} ?[A-Z]{2}/x'."\x01u", $compiled);
 		$this->assertSame(1, preg_match($compiled, 'Postcode 1234 AB/x'));
-		$this->assertSame(1, preg_match(DetectionPatternValidator::compiled('^é+$'), 'éé'));
+		$this->assertSame(1, preg_match((new DetectionPatternValidator())->compiled('^é+$'), 'éé'));
 	}
 
 	/**
