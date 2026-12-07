@@ -8,6 +8,7 @@ reads them back after every write, asserts refusals on the real objects, and cle
 - `gen_h.py <repo>`: humaniq (Employee linked to newman-reach-user; clock, timer, leave cost, announcement confirm).
 - `gen_tq.py <repo>`: thematiq (own tokens, scheduled switches, login grid).
 - `gen_pq.py <repo>`: portaliq (article lifecycle, news item + newsletter, event; cleanup through the OpenRegister objects API) - cov-newman-1.
+- `gen_lq.py <repo>`: larpinq (staff invite redeemed/used-up/removed, revoked). Inspect/redeem are #[UserRateLimit]ed: locally empty oc_ratelimit_entries between repeated runs - cov-newman-1.
 
 Setup/teardown items are copied from the app's `<app>-api-read` collection. Probe each flow with curl/python on a
 live NC34+PG16 first; budget exceptions: max of >=3 runs x1.6, in 100 ms-target units (`budgetMs = ceil(max*1.6/3/10)*10`),
