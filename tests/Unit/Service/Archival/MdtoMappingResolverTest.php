@@ -104,6 +104,28 @@ class MdtoMappingResolverTest extends TestCase {
 		);
 	}
 
+	/**
+	 * An object without a schema, or whose schema cannot be read (logged), has no mapping; an empty mapping is none.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReadableSchemaOrAMappingThereIsNone(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('Could not read the schema of obj-1, so its MDTO mapping is unknown: gone'));
+		$mapper = $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock();
+		$mapper->method('find')->willThrowException(new \RuntimeException('gone'));
+		$resolver = new MdtoMappingResolver(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($mapper, $logger), new MdtoElementCatalogue());
+
+		$this->assertNull($resolver->mappingFor(object: $this->object(['titel' => 'A'])));
+
+		$schemaless = $this->object(['titel' => 'A']);
+		$schemaless->setSchema(null);
+		$this->assertNull($resolver->mappingFor(object: $schemaless));
+
+		$this->withSchemaConfiguration(['x-openregister-mdto-mapping' => []]);
+		$this->assertNull($this->resolver->mappingFor(object: $this->object(['titel' => 'A'])));
+	}
+
 	public function testAMappingThatEveryRecordFieldSatisfiesLeavesNothingUnfilled(): void {
 		$this->withSchemaConfiguration(['x-openregister-mdto-mapping' => $this->mapping()]);
 
