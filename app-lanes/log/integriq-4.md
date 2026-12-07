@@ -140,3 +140,4 @@ DONE
 - 2026-12-07T00:26:17Z MERGED (coordinator) nextcloud-vue#3154 (archive default-look-nav-blur), planninq#1481, buildiq#2130. shillinq#3654 and filinq#2702 open, MERGE PLEASE stands.
 - 2026-12-07T00:26:29Z MERGED (coordinator) shillinq#3654. filinq#2702 open, MERGE PLEASE stands.
 - 2026-12-07T01:04:24Z OVERFLOW run start (session-20261207T010424-182cb7f6)
+- 2026-12-07T01:11:16Z START OVERFLOW integriq/plural-lookup-keys-in-translated-locales (the 28 '_<singular>_::_<plural>_' keys exist only in en and nl, so every n() line renders English in de, fr, es, it, pt, sv, da, nb, ...) branch app-lane/integriq-4/de-ui-strings-integriq (lease overflow-integriq-de-ui-strings)
