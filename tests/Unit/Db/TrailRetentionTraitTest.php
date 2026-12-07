@@ -131,6 +131,11 @@ class TrailRetentionTraitTest extends TestCase
 
     /**
      * Run setExpiryDate and check it only fills rows without an expiry, with the given expression.
+     *
+     * @param int    $retentionMs The retention passed to setExpiryDate.
+     * @param string $expression  The SQL expression expected for the expiry column.
+     *
+     * @return int The number of rows setExpiryDate reports.
      */
     private function expiryWith(int $retentionMs, string $expression): int
     {
