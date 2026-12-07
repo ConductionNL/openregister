@@ -96,3 +96,4 @@
 - 2026-12-07T17:11:41Z MERGED portaliq#3993 (by the coordinator): portaliq English source em-dash free. [skip ci]
 - 2026-12-07T17:15:22Z MERGED buildiq#2286 (by the coordinator): buildiq English source em-dash free. [skip ci]
 - 2026-12-07T17:31:00Z MERGED integriq#4449 (English source strings without an em-dash, 6 + 24 multi-line keys) by the coordinator.
+- 2026-12-07T17:35:35Z OVERFLOW run start; scope DONE; taking b-integriq NOTE 17:31Z gate-82 pane rate limit (lease leases/integriq-p1-integriq-pane-anon-rate-limit.lease) [skip ci]
