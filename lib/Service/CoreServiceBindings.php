@@ -403,6 +403,7 @@ final class CoreServiceBindings {
 		EntityEventsInterface::class => EntityEventPublisher::class,
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectNamesByUuidInterface::class => \OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class,
 		ObjectOperationsInterface::class => ObjectService::class,
 		\OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface::class => NamedUserScope::class,
 		// The one shared TokenGrantSource (registered in RbacWiring): the alias resolves to that instance.

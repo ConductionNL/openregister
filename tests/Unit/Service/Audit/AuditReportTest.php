@@ -32,6 +32,7 @@ use RuntimeException;
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 #[CoversClass(AuditReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class)]
 #[UsesClass(AuditTrail::class)]
 #[UsesClass(AuditTrailCriteria::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -77,7 +78,12 @@ final class AuditReportTest extends TestCase {
 			}
 		);
 
-		return new AuditReport(trail: $trail, objects: $objects, tables: $tables);
+		$names = null;
+		if ($tables !== null) {
+			$names = new \OCA\OpenRegister\Service\Object\ObjectNamesByUuid(tables: $tables);
+		}
+
+		return new AuditReport(trail: $trail, objects: $objects, names: $names);
 	}
 
 	/**

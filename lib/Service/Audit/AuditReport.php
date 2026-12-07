@@ -26,7 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectNamesByUuidInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
@@ -74,16 +74,16 @@ final class AuditReport {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailPageQueryInterface        $trail   The filtered, newest-first trail.
-	 * @param ObjectOperationsInterface           $objects Reads an object's name (the fallback, one find per object).
-	 * @param MagicCrossTableReaderInterface|null $tables  Reads every named object in one read across the magic tables.
+	 * @param AuditTrailPageQueryInterface    $trail   The filtered, newest-first trail.
+	 * @param ObjectOperationsInterface       $objects Reads an object's name (the fallback, one find per object).
+	 * @param ObjectNamesByUuidInterface|null $names   Names every object in one read across the object tables.
 	 *
 	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
 	 */
 	public function __construct(
 		private readonly AuditTrailPageQueryInterface $trail,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly ?MagicCrossTableReaderInterface $tables=null,
+		private readonly ?ObjectNamesByUuidInterface $names=null,
 	) {
 	}//end __construct()
 
@@ -220,25 +220,15 @@ final class AuditReport {
 	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
 	 */
 	private function namesInOneRead(array $uuids): ?array {
-		if ($this->tables === null) {
+		if ($this->names === null) {
 			return null;
 		}
 
 		try {
-			$found = $this->tables->findMultipleAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
+			return $this->names->namesByUuid(uuids: $uuids);
 		} catch (Throwable) {
 			return null;
 		}
-
-		$names = array_fill_keys($uuids, '');
-		foreach ($found as $object) {
-			$uuid = (string)$object->getUuid();
-			if (array_key_exists($uuid, $names) === true) {
-				$names[$uuid] = (string)$object->getName();
-			}
-		}
-
-		return $names;
 	}//end namesInOneRead()
 
 	/**
