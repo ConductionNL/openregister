@@ -494,12 +494,18 @@ class MigratedSqliteDatabase {
 			);
 		}
 
+		// fetchAll() honours the fetch mode like Nextcloud's ResultAdapter:
+		// FETCH_COLUMN gives the first column, FETCH_NUM numeric rows.
 		foreach ($all as $method) {
 			$result->method($method)->willReturnCallback(
-				function () use (&$rows) {
+				function (int $mode=\PDO::FETCH_ASSOC) use (&$rows) {
 					$remaining = $rows;
 					$rows      = [];
-					return $remaining;
+					return match ($mode) {
+						\PDO::FETCH_COLUMN => array_map(static fn (array $row): mixed => reset($row), $remaining),
+						\PDO::FETCH_NUM => array_map(static fn (array $row): array => array_values($row), $remaining),
+						default => $remaining,
+					};
 				}
 			);
 		}
