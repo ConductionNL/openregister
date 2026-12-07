@@ -23,3 +23,6 @@
 - RUNNING 2026-12-07T10:52Z
 - 2026-12-07T10:56Z run 47796258229 GREEN (build, seed, smoke, op-connect recorded), but its artifact cannot be downloaded in this box (proxy refuses the Actions blob host). Fix: workspace-demo #229 (opt-in image.yml input review_branch: pushes out/movies/ to review/movies-<demo>-<run id> via a temp index; default off, other dispatches unchanged). Merge refused in this session. MEASURING northwind run 47804694445 (dispatched from feat/movie-review-branch, movie=op-connect review_branch=true). Next: fetch review/movies-northwind-47804694445, watch frames at the beats. Meanwhile: captions.nl.json.
 - NEEDS-COORDINATOR MERGE PLEASE workspace-demo#229 ([skip ci] squash)
+- 2026-12-07T11:02Z step 6 prep: workspace-demo #231 (movies/op-connect/captions.nl.json, key-for-key with EN; stage stays English so "Tom zet de kaart op Done"). Merge refused in this session, so it waits with #229.
+- NEEDS-COORDINATOR MERGE PLEASE workspace-demo#229 workspace-demo#231 (both [skip ci] squash)
+- 2026-12-07T11:02Z run ends; lease released. Waiting on run 47804694445 (review branch review/movies-northwind-47804694445). Next run: git fetch that branch, ffmpeg frames at the beats, fix, then FOR workspace-demo: op-connect EN.
