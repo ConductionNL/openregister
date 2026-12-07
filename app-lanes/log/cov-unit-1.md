@@ -166,3 +166,4 @@
 - 2026-12-07T14:47:28Z START phpunit-stackiq-listener-broken-container branch app-lane/cov-unit-1/phpunit-stackiq-listener-broken-container
 - 2026-12-07T14:48:08Z MERGED stackiq#2541 phpunit-stackiq-listener-broken-container: handle() survives a container that cannot give the logger
 - 2026-12-07T14:48:40Z START phpunit-stackiq-legacy-preview branch app-lane/cov-unit-1/phpunit-stackiq-legacy-preview
+- 2026-12-07T14:49:13Z MERGED stackiq#2542 phpunit-stackiq-legacy-preview: LegacyCatalogueMigrationService preview + maxFileBytes, .coverage-baseline 98.43
