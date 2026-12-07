@@ -904,7 +904,7 @@ the install SHALL keep a held object or row as before.
 
 ### Requirement: A group may name its sub-admins from the cast
 
-A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of people with an account. Install SHALL make each named account a Nextcloud sub-admin of that group when it is not one yet, SHALL NOT make it a member or an administrator, and SHALL record what it made. The proof SHALL name a recorded sub-admin right that is gone. Remove SHALL take away only the sub-admin rights the record holds, before it removes memberships and accounts. A key that is no cast person with an account SHALL refuse the set before anything is written.
+A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of people with an account. Install SHALL make each named account a Nextcloud sub-admin of that group when it is not one yet, SHALL NOT make it a member or an administrator, and SHALL record what it made. The proof SHALL name a recorded sub-admin right that is gone. Remove SHALL take away only the sub-admin rights the record holds, before it removes memberships and accounts. A key that is no cast person with an account SHALL refuse the set before anything is written. A group that exists and that the set did not create SHALL NOT get sub-admins from the set: naming any SHALL refuse the set before anything is written. Members MAY still be added to such a group.
 
 #### Scenario: A sub-admin is made, kept and taken away
 - **GIVEN** a fragment group with member Esra and sub-admin Sanne
@@ -915,6 +915,11 @@ A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of
 - **GIVEN** a group naming a sub-admin key that is not a cast person with an account
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused with that key named, and nothing SHALL be written
+
+#### Scenario: Sub-admins on a group the set did not make
+- **GIVEN** a group `cases-handlers` that exists before the set, and a fragment naming Sanne as its sub-admin
+- **WHEN** the set is installed
+- **THEN** the set SHALL be refused with the group named, and nobody SHALL be made sub-admin
 
 ### Requirement: OpenRegister's fragment may name the destruction-list register and schema
 
@@ -1040,10 +1045,18 @@ A fragment MAY declare `exportRuns`. Each row SHALL name an account the set crea
 
 An administrator MAY mark a set for a daily refresh with `--daily` on the install command, and SHALL be able to stop it with `--no-daily`. A background job SHALL, once a day, refresh every marked set that is installed, against that day, exactly as `--refresh` does. A marked set that is not installed SHALL be skipped and SHALL NOT be installed by the job. No set SHALL be marked by default.
 
+A refresh (`--refresh` and the daily job) SHALL rewrite the set's data only: it SHALL NOT create accounts, groups, memberships or sub-admin rights, so what an administrator removed after the install stays removed; the run SHALL report it as missing.
+
 #### Scenario: Today follows the view day
 - **GIVEN** an installed set with an object dated `{{date:0}}`, marked for the daily refresh
 - **WHEN** the job runs the next day
 - **THEN** the object SHALL carry the next day's date
+
+#### Scenario: A removed membership stays removed
+- **GIVEN** an installed set that added a cast person to a group, marked for the daily refresh
+- **AND** an administrator removed that person from the group
+- **WHEN** the job runs
+- **THEN** the person SHALL NOT be a member again, and the run SHALL name the membership as missing
 
 ### Requirement: A fragment flow may carry finished runs
 
