@@ -259,6 +259,51 @@ class FileRestrictionPathsTest extends TestCase {
 		$handler->createObjectFilesZip($this->object);
 	}//end testTheZipLeavesTheRestrictedFileOut()
 
+	/**
+	 * The ZIP asks for the object's published (shared) files unless the caller says otherwise.
+	 *
+	 * @return array<int, bool|null> The sharedFilesOnly flag getFiles() was asked with, per call.
+	 */
+	private function zipSharedFlags(?bool $publishedOnly): array {
+		$container = $this->createMock(IServerContainer::class);
+		$container->method('get')->willReturn($this->guard(admitted: true));
+		$flags = [];
+		$this->fileService->method('getFiles')->willReturnCallback(
+			static function (...$args) use (&$flags): array {
+				$flags[] = ($args['sharedFilesOnly'] ?? $args[1] ?? false);
+				return [];
+			}
+		);
+		$handler = new FilePublishingHandler(
+			$this->createMock(MagicMapper::class),
+			$this->createMock(FileMapper::class),
+			new NullLogger(),
+			$container,
+			$this->passThroughDigests()
+		);
+		$handler->setFileService($this->fileService);
+
+		try {
+			if ($publishedOnly === null) {
+				$handler->createObjectFilesZip($this->object);
+			} else {
+				$handler->createObjectFilesZip($this->object, null, $publishedOnly);
+			}
+		} catch (Exception $e) {
+			$this->assertSame('No files found for this object', $e->getMessage());
+		}
+
+		return $flags;
+	}//end zipSharedFlags()
+
+	public function testTheZipHoldsOnlyPublishedFilesByDefault(): void {
+		$this->assertSame([true], $this->zipSharedFlags(publishedOnly: null));
+	}//end testTheZipHoldsOnlyPublishedFilesByDefault()
+
+	public function testTheZipHoldsEveryFileWhenTheCallerMaySeeThem(): void {
+		$this->assertSame([false], $this->zipSharedFlags(publishedOnly: false));
+	}//end testTheZipHoldsEveryFileWhenTheCallerMaySeeThem()
+
 	public function testSearchDropsTheRestrictedHit(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');

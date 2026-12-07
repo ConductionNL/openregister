@@ -33,10 +33,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 interface ObjectFilesArchiveInterface {
 
 	/**
-	 * Build a temporary ZIP of every file in the object's folder.
+	 * Build a temporary ZIP of the object's files.
 	 *
-	 * @param ObjectEntity $object  The object whose files are archived.
-	 * @param string|null  $zipName The requested file name, or null for the default.
+	 * @param ObjectEntity $object        The object whose files are archived.
+	 * @param string|null  $zipName       The requested file name, or null for the default.
+	 * @param bool         $publishedOnly Only the object's published (shared) files (default); false
+	 *                                    for a signed-in reader of the object, as in the file listing.
 	 *
 	 * @return array The temporary file (`path`), its `filename` and `mimeType`, and its `size` when known.
 	 *
@@ -44,7 +46,7 @@ interface ObjectFilesArchiveInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createZip(ObjectEntity $object, ?string $zipName): array;
+	public function createZip(ObjectEntity $object, ?string $zipName, bool $publishedOnly = true): array;
 
 	/**
 	 * Record the download on the audit trail as ONE entry tied to the object, naming every file.

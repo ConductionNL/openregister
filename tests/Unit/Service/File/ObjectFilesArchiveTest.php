@@ -44,6 +44,23 @@ final class ObjectFilesArchiveTest extends TestCase {
 		$this->assertSame($zip, (new ObjectFilesArchive($files))->createZip($object, 'x'));
 	}
 
+	public function testTheZipHoldsPublishedFilesOnlyUnlessTheCallerSaysOtherwise(): void {
+		$object = new ObjectEntity();
+		$zip = ['path' => '/tmp/x.zip', 'filename' => 'x.zip', 'mimeType' => 'application/zip'];
+		$files = $this->createMock(FileService::class);
+		$files->expects($this->exactly(2))->method('createObjectFilesZip')
+			->willReturnCallback(static function (...$args) use (&$flags, $zip): array {
+				$flags[] = $args['publishedOnly'] ?? $args[2] ?? null;
+				return $zip;
+			});
+		$flags = [];
+
+		(new ObjectFilesArchive($files))->createZip($object, 'x');
+		(new ObjectFilesArchive($files))->createZip($object, 'x', false);
+
+		$this->assertSame([true, false], $flags);
+	}
+
 	public function testAFailingZipReachesTheCaller(): void {
 		$files = $this->createMock(FileService::class);
 		$files->method('createObjectFilesZip')->willThrowException(new \Exception('Disk full'));
