@@ -1,0 +1,5 @@
+# live-launchpad-1, 7 Dec 2026 ~00:15Z-. Own rig: NC 34.0.6 + PostgreSQL 16 + APCu, php -S :8097 (8 workers, pcov off, router), brute force off; OR main a315052f, launchpad development 2fd0928c (#3658, #3659 l10n plurals since the 6 Dec classification on 80e6553e/3c441111); tests/e2e/seed.sh + tests/integration/seed.sh, cron once. Playwright 1.65.1 (chromium 1255).
+# Scope: the e2e files covering the components #3658/#3659 changed (TemplateResyncModal, DashboardBulkOperations, DashboardReactions) plus template-rollout-choices (spec touched by #3658): admin-templates-resync{,-async}, dashboard-bulk-operations{,-ui}, dashboard-reactions{,-ui}, reactions-bar-at-the-foot, template-rollout-choices, shipped-template-update, dashboard-acknowledgements-template (10 files).
+- --workers=1: 93 passed, 0 red, 0 skipped (11.8 min).
+- Newman on 2fd0928c: 185 requests, 256/256 assertions, 0 failed.
+# Result: no app or spec reds on 2fd0928c. Only open launchpad task (seed-work-packages-project 'Measure LpDepartment on zuiddrecht-baarn') stays NEEDS-DEMO-HOST/BLOCKED-EXTERNAL.
