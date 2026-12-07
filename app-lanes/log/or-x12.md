@@ -108,3 +108,4 @@
 - 2026-12-07T01:51:27Z MERGED openregister#13613 (own call, 85fe3723). #13615 went dirty -> main merged in, gates + full jest green; own merge refused -> MERGE PLEASE. [skip ci]
 - 2026-12-07T01:52:41Z START OVERFLOW openregister/translate-dialog-labels (dialog close/confirm labels passed as raw English to ConfirmDialogFrame/CloseCancelButton/SettingsDialogActions, which do not translate; several Title Case) branch app-lane/or-x12/translate-dialog-labels (lease overflow-openregister-translate-dialog-labels-or-x12) [skip ci]
 - 2026-12-07T01:54:16Z MERGED openregister#13615 (coordinator). All or-x12 run-10 PRs merged (#13589 #13591 #13611 #13612 #13613 #13615); nothing open, no lease held. [skip ci]
+- 2026-12-07T01:59:08Z PR openregister#13630 (branch app-lane/or-x12/translate-dialog-labels): dialog labels through t(), 6 new keys x 36; gates + full jest green. Merge refused -> MERGE PLEASE. [skip ci]
