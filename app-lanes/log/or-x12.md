@@ -175,3 +175,4 @@
 - 2026-12-07T05:24:11Z MERGED openregister#13736 (coordinator). [skip ci]
 - 2026-12-07T05:24:20Z MERGED openregister#13738 (coordinator). [skip ci]
 - 2026-12-07T05:24:34Z MERGED openregister#13744 (coordinator). [skip ci]
+- 2026-12-07T05:26:21Z #13747 #13748 #13750 went dirty after #13744 (sq.js adjacent keys): main merged into each, sq re-applied with apply.js; parity, selfcheck x36, browser-en green on each; pushed. MERGE PLEASE stands for #13747 #13748 #13750 #13751 (#13751 clean). [skip ci]
