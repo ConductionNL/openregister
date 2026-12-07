@@ -61,3 +61,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T23:50:23Z PR OVERFLOW dossiq#8656 (review writes patch their own fields; local green; MERGE PLEASE queued). Not taken from the same NOTE: (1) zuiddrecht example set install chain with portaliq+decidiq (portal scope OUT), (2) DqProcessAnalysis for a non-controller (product call: grant or state).
 - 2026-12-06T23:50:23Z OVERFLOW run end (ovf-1): one PR, dossiq#8656 open (MERGE PLEASE); lease overflow-dossiq-review-row-patch kept until it lands.
 - 2026-12-06T23:53:57Z MERGED (coordinator) dossiq#8656. Lease overflow-dossiq-review-row-patch released; no ovf-1 PRs or leases open.
+- 2026-12-07T00:34:17Z OVERFLOW run start (ovf-1)
