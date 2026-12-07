@@ -47,6 +47,8 @@
       decision-table service (verified: lib/Service/Dmn/DecisionTableEvaluator.php,
       tests/Unit/Service/Dmn/DecisionTableEvaluatorTest.php)
 - [ ] 4.4 DMN/CMMN interchange (openregister#466) — driver unconfirmed
+      > 7 Dec 2026: Ruben decided BUILD (COORDINATOR-QUEUE 08:34:58Z). Specified as its own change,
+      > `decision-table-dmn-interchange` (integriq-p1, overflow); 4.4 is ticked when that change is archived.
       Blocked (or-02, 5 Dec): no driver confirmed (openregister#466).
 
 ## Item data channel
