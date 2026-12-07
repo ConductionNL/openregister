@@ -65,7 +65,7 @@ function items(wrapper) {
 describe('VersionInfoCard', () => {
 	it('lists the name and version under the default labels', () => {
 		const wrapper = mountCard()
-		expect(wrapper.find('h2').text()).toBe('Version Information')
+		expect(wrapper.find('h2').text()).toBe('Version information')
 		expect(wrapper.find('h4').text()).toBe('📦 Application Information')
 		expect(items(wrapper)).toEqual([
 			'Application Name:OpenRegister',
