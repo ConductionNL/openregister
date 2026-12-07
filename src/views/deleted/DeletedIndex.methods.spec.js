@@ -130,10 +130,10 @@ describe('DeletedIndex labels', () => {
 		const state = page()
 		expect(state.getRegisterName('4')).toBe('Zaken')
 		expect(state.getRegisterName(9)).toBe('Register 9')
-		expect(state.getRegisterName(null)).toBe('t:Unknown Register')
+		expect(state.getRegisterName(null)).toBe('t:Unknown register')
 		expect(state.getSchemaName(7)).toBe('Zaak')
 		expect(state.getSchemaName(8)).toBe('Schema 8')
-		expect(state.getSchemaName('')).toBe('t:Unknown Schema')
+		expect(state.getSchemaName('')).toBe('t:Unknown schema')
 	})
 
 	it.each([
@@ -168,7 +168,7 @@ describe('DeletedIndex dialogs', () => {
 		const state = page()
 		const item = { id: 'a' }
 		const [restore, remove] = state.itemActions(item)
-		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently Delete'])
+		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently delete'])
 		expect([restore.icon, remove.icon]).toEqual([{ name: 'Restore' }, { name: 'Delete' }])
 		restore.run()
 		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([item])

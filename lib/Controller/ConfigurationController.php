@@ -772,8 +772,8 @@ class ConfigurationController extends Controller {
 	}//end discover()
 
 	/**
-	 * Search configurations on a source. The GitLab search always runs; a
-	 * GitHub request then replaces its result with the GitHub search.
+	 * Search configurations on the requested source only. A GitHub search no
+	 * longer calls GitLab first, so a GitLab outage cannot fail it.
 	 *
 	 * @param string               $source The lower-cased source
 	 * @param array<string, mixed> $data   The request parameters
@@ -789,12 +789,11 @@ class ConfigurationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Invalid source. Must be "github" or "gitlab"'], statusCode: 400);
 		}
 
-		$results = $this->searchGitLab(search: $search, page: $page);
 		if ($source === 'github') {
-			$results = $this->searchGitHub(search: $search, page: $page);
+			return new JSONResponse(data: $this->searchGitHub(search: $search, page: $page), statusCode: 200);
 		}
 
-		return new JSONResponse(data: $results, statusCode: 200);
+		return new JSONResponse(data: $this->searchGitLab(search: $search, page: $page), statusCode: 200);
 	}//end discoverIn()
 
 	/**
@@ -1240,6 +1239,8 @@ class ConfigurationController extends Controller {
 	 * @return string The URL
 	 *
 	 * @throws Exception With code 400 when the URL may not be fetched
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function safeFetchUrl(mixed $url): string {
 		if (empty($url) === true) {

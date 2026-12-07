@@ -88,14 +88,14 @@ final class ReferrersRecipientValidator {
 			return [];
 		}
 
-		$of = $entry->value(key: 'of');
-		if (is_string($of) === true && in_array($of, $entry->rule->schema->propKeys, true) === true) {
+		$property = $entry->value(key: 'of');
+		if (is_string($property) === true && in_array($property, $entry->rule->schema->propKeys, true) === true) {
 			return [];
 		}
 
 		$named = '';
-		if (is_scalar($of) === true) {
-			$named = (string)$of;
+		if (is_scalar($property) === true) {
+			$named = (string)$property;
 		}
 
 		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', $named);

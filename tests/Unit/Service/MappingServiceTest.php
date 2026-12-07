@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;

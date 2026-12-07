@@ -1953,7 +1953,7 @@ return array (
     ),
     'log' => 
     array (
-      0 => 'debug: [DateTimeNormalizer] Unparseable datetime string file,line,value,error',
+      0 => 'debug: [DateTimeNormalizer] Unparseable datetime string file,line,valueLength,errorType',
     ),
   ),
   'date format non-string' => 

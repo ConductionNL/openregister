@@ -66,7 +66,7 @@
 				:modelValue="currentPageSizeOption"
 				:options="pageSizeOptions"
 				:clearable="false"
-				inputLabel="Items per page"
+				:inputLabel="t('openregister', 'Items per page:')"
 				@option:selected="changePageSize" />
 		</div>
 	</div>

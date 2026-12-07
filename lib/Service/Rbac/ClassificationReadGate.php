@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * A schema without the block refuses nothing, so every schema that has not
  * declared one reads exactly as before.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 final class ClassificationReadGate {
 
@@ -74,7 +74,7 @@ final class ClassificationReadGate {
 	 *
 	 * @return string|null The refusal, naming the ceiling or the two levels.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function refusal(Schema $schema, ObjectEntity $object, ClassificationCaller $caller): ?string {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();

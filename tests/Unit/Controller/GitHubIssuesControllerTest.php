@@ -70,6 +70,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\GitHubIssueListing
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection
  * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText
  *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
  */
@@ -255,6 +257,32 @@ class GitHubIssuesControllerTest extends TestCase {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
+	/**
+	 * A second submission by the same user within the window is a 429 with Retry-After, and reaches GitHub once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 */
+	public function testASecondSubmissionWithinTheWindowIsRateLimited(): void {
+		$handler = $this->createMock(GitHubHandler::class);
+		$handler->expects($this->once())->method('createIssue')->willReturn(['number' => 12, 'html_url' => 'https://github.com/ConductionNL/openregister/issues/12']);
+
+		$controller = $this->buildController(
+			requestParams: ['repo' => 'ConductionNL/openregister', 'title' => 'Exporteer zaken naar CSV', 'body' => 'Een export van de zakenlijst naar CSV.'],
+			currentUser: 'alice',
+			handler: $handler
+		);
+
+		$first  = $controller->create();
+		$second = $controller->create();
+
+		$this->assertNotSame(429, $first->getStatus());
+		$this->assertSame(429, $second->getStatus());
+		$this->assertSame('rate_limited', $second->getData()['error']);
+		$this->assertSame((string) $second->getData()['retry_after'], $second->getHeaders()['Retry-After']);
+	}//end testASecondSubmissionWithinTheWindowIsRateLimited()
+
 	public function testGetMethodCarriesNoCSRFRequired(): void {
 		$reflection = new ReflectionMethod(GitHubIssuesController::class, 'index');
 		$attrs = $reflection->getAttributes(NoCSRFRequired::class);

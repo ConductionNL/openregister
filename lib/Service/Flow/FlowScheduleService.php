@@ -388,6 +388,8 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return string|null The cron expression, or null when the candidate is not
 	 *                     a valid enabled schedule.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) cron-expression only offers parsing as a static factory.
 	 */
 	private function scheduleOf(array $candidate): ?string {
 		if ($this->isScheduleCandidate(candidate: $candidate) === false) {

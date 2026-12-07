@@ -259,7 +259,7 @@ class BulkController extends Controller {
 	 *
 	 * @return RowSchemaRefsInRegister The pass.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function rowSchemaRefs(): RowSchemaRefsInRegister {
 		return new RowSchemaRefsInRegister(
@@ -271,6 +271,8 @@ class BulkController extends Controller {
 	 * The schema manage gate, built from this controller's collaborators when none was injected.
 	 *
 	 * @return SchemaManageGateInterface The gate.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacCollaborators is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function manageGate(): SchemaManageGateInterface {
 		return ($this->schemaManageGate ?? RbacCollaborators::schemaManageGate(

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
@@ -65,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetStoreTest extends TestCase {
 	/**
@@ -140,8 +142,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testARecordedRowIsDeletedThroughTheSystemPath(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(false);
+		$row = new ObjectEntity();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->once())
@@ -156,8 +157,8 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testAHeldRowIsNeverDeleted(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(true);
+		$row = new ObjectEntity();
+		$row->setRetention(['legalHold' => ['active' => true]]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->never())->method('deleteObject');
@@ -169,7 +170,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testARefusalIsReturnedAsTheReasonAndAGoneRowIsGone(): void {
-		$row = $this->createMock(ObjectEntity::class);
+		$row = new ObjectEntity();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(static function (mixed $id) use ($row): ObjectEntity {
 			if ($id === 'gone') {
@@ -233,8 +234,7 @@ class ExampleSetStoreTest extends TestCase {
 	 */
 	public function testALookupAndAReadBackRunAsTheSystem(): void {
 		$seen = [];
-		$row  = $this->createMock(ObjectEntity::class);
-		$row->method('jsonSerialize')->willReturn(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
+		$row  = RealObjectEntity::fromSerialised(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->method('findAll')->willReturnCallback(
@@ -280,8 +280,7 @@ class ExampleSetStoreTest extends TestCase {
 	public function testAWriteRunsAsTheSystemAndAnUpdateWritesDeclaredState(): void {
 		$actions = new LifecycleActionContext();
 		$seen    = [];
-		$saved   = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'case-1']]);
+		$saved   = RealObjectEntity::fromSerialised(['@self' => ['id' => 'case-1']]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->method('saveObject')->willReturnCallback(
@@ -338,8 +337,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function testTheOwnerGoesToTheSaveAndAHandOverRunsAsTheSystem(): void {
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'besluit-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'besluit-1']]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->expects($this->once())->method('saveObject')->with(
@@ -380,8 +378,7 @@ class ExampleSetStoreTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'draft-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'draft-1']]);
 		$sent = [];
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			static function (array|ObjectEntity $object, ObjectSaveOptions $options) use (&$sent, $saved): ObjectEntity {

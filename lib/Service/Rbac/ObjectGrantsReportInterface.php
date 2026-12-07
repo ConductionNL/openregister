@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ interface ObjectGrantsReportInterface {
 	 *
 	 * @throws \RuntimeException When a share source cannot be read.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function rowsFor(ObjectEntity $object, GrantRowsQuery $query): array;
 }//end interface

@@ -137,8 +137,8 @@ class MagicMapperResolveContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolvesRegisterAndSchemaWithInternalLookup(): void {
-		$register = $this->createMock(Register::class);
-		$schema = $this->createMock(Schema::class);
+		$register = new Register();
+		$schema = new Schema();
 
 		// find() params are typed bool; passing null (the old bug) would throw
 		// a TypeError on these mocks. Matching the booleans proves the fix.

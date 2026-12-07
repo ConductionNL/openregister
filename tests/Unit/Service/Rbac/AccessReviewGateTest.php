@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
  * @uses   \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class AccessReviewGateTest extends TestCase {
 

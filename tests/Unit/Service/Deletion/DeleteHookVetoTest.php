@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -69,6 +69,6 @@ final class DeleteHookVetoTest extends TestCase {
 		$this->expectException(HookStoppedException::class);
 		$this->expectExceptionMessage('This case still has an open bezwaar.');
 
-		$mapper->deleteObjectEntity($object, new Register(), new Schema());
+		$mapper->deleteObjectEntity($object, new Register(), new Schema(), false, true);
 	}//end testAGuardThatStopsPropagationStillVetoesTheDelete()
 }//end class

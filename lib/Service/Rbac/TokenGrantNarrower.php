@@ -257,6 +257,25 @@ class TokenGrantNarrower {
 	}//end refuse()
 
 	/**
+	 * Whether a resolved block declares no rules once the grant marker is set aside.
+	 *
+	 * A default-open schema narrowed by a token that still permits some verbs
+	 * carries the marker and nothing else. The evaluators read an empty block as
+	 * open, and the marker must not turn that into "every verb refused": the
+	 * ceiling ({@see markerPermits()}) limits the verbs, the block stays open.
+	 * A grant that permits no verb writes closed rules, so this never opens it.
+	 *
+	 * @param array<string, mixed>|null $authorization The resolved, possibly narrowed block.
+	 *
+	 * @return bool True when the block has no rule of its own.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	public static function declaresNoRules(?array $authorization): bool {
+		return NarrowedAuthorization::declaresNoRules(authorization: $authorization);
+	}//end declaresNoRules()
+
+	/**
 	 * Whether the marker in a block permits one action.
 	 *
 	 * Called by the permission handler AHEAD of the admin and owner bypasses.

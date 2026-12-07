@@ -28,7 +28,7 @@ import {
 			:selectedIds="selectedSchemas"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Schema')"
+			:addLabel="t('openregister', 'Add schema')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"
@@ -250,7 +250,7 @@ export default {
 			if (!this.orderedSchemas.length) {
 				return t('openregister', 'No matches')
 			}
-			return t('openregister', 'Loading schemas...')
+			return t('openregister', 'Loading schemas…')
 		},
 	},
 

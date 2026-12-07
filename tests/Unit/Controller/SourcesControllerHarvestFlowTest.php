@@ -190,4 +190,28 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 
 		$this->assertSame(404, $this->controller->syncNow(4)->getStatus());
 	}
+
+	public function testAnUpdateTheServiceRefusesIs422NamingTheField(): void {
+		$this->request->method('getParams')->willReturn(['schedule' => 'not a cron']);
+		$this->service->method('update')->willThrowException(new SourceRefused(field: 'schedule', message: 'not a schedule'));
+		$this->mapper->expects($this->never())->method('updateFromArray');
+
+		$response = $this->controller->update(4);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['error' => 'not a schedule', 'field' => 'schedule'], $response->getData());
+	}
+
+	public function testSyncNowOnAFlowThatCannotStartIs409WithTheReason(): void {
+		$source = new Source();
+		$source->setFlowId('src-1');
+		$this->mapper->method('find')->willReturn($source);
+		$this->flows->method('run')->willThrowException(new \RuntimeException('a run is already active'));
+
+		$response = $this->controller->syncNow(4);
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame('a run is already active', $response->getData()['message']);
+		$this->assertArrayHasKey('error', $response->getData());
+	}
 }

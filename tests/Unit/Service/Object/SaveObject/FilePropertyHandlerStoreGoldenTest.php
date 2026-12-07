@@ -133,6 +133,8 @@ class GoldenHttpStreamWrapper {
  * @uses \OCA\OpenRegister\Service\SecurityService
  * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
+ * @uses \OCA\OpenRegister\Service\File\UrlFetchRefused
+ * @uses \OCA\OpenRegister\Service\File\UrlFileFetcher
  */
 class FilePropertyHandlerStoreGoldenTest extends TestCase {
 

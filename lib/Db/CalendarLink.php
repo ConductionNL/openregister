@@ -48,6 +48,10 @@ use OCP\AppFramework\Db\Entity;
  * @method void setDtend(?DateTime $dtend)
  * @method string|null getLocation()
  * @method void setLocation(?string $location)
+ * @method string|null getPublicSummary()
+ * @method void setPublicSummary(?string $publicSummary)
+ * @method string|null getPublicLocation()
+ * @method void setPublicLocation(?string $publicLocation)
  * @method string getLinkedBy()
  * @method void setLinkedBy(string $linkedBy)
  * @method DateTime getLinkedAt()
@@ -137,6 +141,20 @@ class CalendarLink extends Entity implements JsonSerializable {
 	protected ?string $location = null;
 
 	/**
+	 * What the event is called for the person the object is about; null keeps the event internal.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $publicSummary = null;
+
+	/**
+	 * Where the event is, in words for the person the object is about.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $publicLocation = null;
+
+	/**
 	 * The user who created the link.
 	 *
 	 * @var string|null
@@ -190,6 +208,8 @@ class CalendarLink extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'dtstart', type: 'datetime');
 		$this->addType(fieldName: 'dtend', type: 'datetime');
 		$this->addType(fieldName: 'location', type: 'string');
+		$this->addType(fieldName: 'publicSummary', type: 'string');
+		$this->addType(fieldName: 'publicLocation', type: 'string');
 		$this->addType(fieldName: 'linkedBy', type: 'string');
 		$this->addType(fieldName: 'linkedAt', type: 'datetime');
 		$this->addType(fieldName: 'taggedWithXor', type: 'boolean');

@@ -77,7 +77,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 		'duration'           => BaseColumn::TYPE_NUMBER,
 		'rating'             => BaseColumn::TYPE_INTEGER,
 		'multipleSelects'    => BaseColumn::TYPE_LIST,
-		'multipleAttachments' => BaseColumn::TYPE_LIST,
+		'multipleAttachments' => BaseColumn::TYPE_FILE,
 	];
 
 	/**
@@ -167,7 +167,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseTable::viewNames(views: ($table['views'] ?? [])));
+		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseViewNames::of(views: ($table['views'] ?? [])));
 	}//end table()
 
 	/**
@@ -243,7 +243,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 
 		return match ($type) {
 			'multipleRecordLinks' => array_map(static fn (mixed $link): string => self::member(item: $link, key: 'id'), (array) $raw),
-			'multipleAttachments' => array_map(static fn (mixed $file): string => self::member(item: $file, key: 'url'), (array) $raw),
+			'multipleAttachments' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'filename', 'size' => 'size', 'mime' => 'type', 'url' => 'url']),
 			'singleCollaborator' => self::member(item: $raw, key: 'email'),
 			default => $raw,
 		};

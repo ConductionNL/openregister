@@ -70,6 +70,11 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 final class PipelineStepReportTest extends TestCase {
 	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -208,7 +213,7 @@ final class PipelineStepReportTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper
+				anonymisationLogs: $logMapper
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

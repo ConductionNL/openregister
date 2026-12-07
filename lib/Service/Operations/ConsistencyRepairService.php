@@ -63,7 +63,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 * @param JobRunRecorder                    $recorder    Where the act is recorded.
 	 * @param FileExtractionQueueInterface|null $extractions Where an index repair queues its extractions.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -83,8 +83,9 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 * @throws RepairRefusedException When no such probe exists.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function plan(string $slug): array {
 		$plan = $this->check->repairPlan(slug: $slug);
 
@@ -121,6 +122,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
 	 */
+	#[\Override]
 	public function apply(string $slug, string $actor): array {
 		$this->refuseWithoutActor(actor: $actor);
 
@@ -166,8 +168,8 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 *
 	 * @throws RepairRefusedException When the probe names a repair this service cannot make.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	private function repairRows(array $plan, string $actor): int {
 		$changed = match ($plan['kind']) {
@@ -228,7 +230,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 *
 	 * @return array<int, int> The values, each once.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private static function columnIds(array $rows, string $column): array {
 		$ids = [];
@@ -322,7 +324,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 *
 	 * @throws RepairRefusedException When no extraction queue is wired.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function queueFileExtractions(array $fileIds): int {
 		if ($this->extractions === null) {
@@ -349,7 +351,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 *
 	 * @return int How many chunks were marked.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function markForVectorisation(array $ids): int {
 		if ($ids === []) {

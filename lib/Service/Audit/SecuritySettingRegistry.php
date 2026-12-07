@@ -91,6 +91,11 @@ class SecuritySettingRegistry {
 		'@flow_kill_switch' => ['label' => 'Emergency stop for automated flows', 'default' => false, 'secret' => false, 'type' => 'bool'],
 		'@' . AuditSink::CONFIG_PATH => ['label' => 'Audit trail file location', 'default' => '', 'secret' => false, 'type' => 'string'],
 		'@' . ReadEventVisibility::CONFIG_KEY => ['label' => 'Who sees who read a record', 'default' => '[]', 'secret' => false, 'type' => 'string'],
+		// The credentials the app still stores. A secret is announced as changed
+		// and never quoted (enhanced-audit-trail, a secret is announced without
+		// being shown).
+		'llm.openaiConfig.apiKey' => ['label' => 'OpenAI API key', 'default' => '', 'secret' => true, 'type' => 'json'],
+		'llm.fireworksConfig.apiKey' => ['label' => 'Fireworks API key', 'default' => '', 'secret' => true, 'type' => 'json'],
 	];
 
 	/**
@@ -211,11 +216,33 @@ class SecuritySettingRegistry {
 			[$blob, $field] = explode('.', $path, 2);
 			$this->loadBlob(blob: $blob, blobs: $blobs);
 
-			return ($blobs[$blob][$field] ?? $default);
+			return self::fieldOf(values: $blobs[$blob], field: $field, default: $default);
 		} catch (Throwable $unreadable) {
 			return $default;
 		}
 	}//end read()
+
+	/**
+	 * A field of a decoded blob, following a dotted path into nested sections.
+	 *
+	 * @param array<mixed> $values  The decoded blob.
+	 * @param string       $field   The field, `apiKey` or `openaiConfig.apiKey`.
+	 * @param mixed        $default The value when the field is absent.
+	 *
+	 * @return mixed The stored value.
+	 */
+	private static function fieldOf(array $values, string $field, mixed $default): mixed {
+		$value = $values;
+		foreach (explode('.', $field) as $step) {
+			if (is_array($value) === false || array_key_exists($step, $value) === false) {
+				return $default;
+			}
+
+			$value = $value[$step];
+		}
+
+		return ($value ?? $default);
+	}//end fieldOf()
 
 	/**
 	 * Decode one JSON settings blob into the per-call cache, once.

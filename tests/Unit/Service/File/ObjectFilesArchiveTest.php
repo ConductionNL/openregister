@@ -26,6 +26,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\ObjectFilesArchive
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Files\Service\File\BulkDownloadArchive
  */
 final class ObjectFilesArchiveTest extends TestCase {
 

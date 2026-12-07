@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
@@ -104,25 +104,23 @@ class FlowWebhookController extends Controller {
 	 *
 	 * @param string                  $appName  App id.
 	 * @param IRequest                $request  The call.
-	 * @param RawRequestBody          $body     Reads the raw body, bounded.
+	 * @param FlowWebhookCallReaders  $call     Reads the call's raw body, bounded, and its headers and query.
 	 * @param FlowWebhookSecrets      $secrets  Finds the trigger and its secret by token.
 	 * @param FlowMapperInterface     $flows    Loads the addressed flow.
 	 * @param FlowRunServiceInterface $runs     The run queue.
 	 * @param ICacheFactory           $caches   Remembers delivery ids.
 	 * @param LoggerInterface         $logger   Logs a refused run.
-	 * @param IncomingRequestParts    $parts    Reads the call's headers and query; null reads the server globals.
 	 * @param FlowRunAdvancerInterface $advancer Runs a call inline when its trigger declares a response.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly RawRequestBody $body,
+		private readonly FlowWebhookCallReaders $call,
 		private readonly FlowWebhookSecrets $secrets,
 		private readonly FlowMapperInterface $flows,
 		private readonly FlowRunServiceInterface $runs,
 		private readonly ICacheFactory $caches,
 		private readonly LoggerInterface $logger,
-		private readonly ?IncomingRequestParts $parts=null,
 		private readonly ?FlowRunAdvancerInterface $advancer=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -143,7 +141,7 @@ class FlowWebhookController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function receive(string $token, string $path=''): JSONResponse {
-		$raw = $this->body->read(max: (self::MAX_BODY + 1));
+		$raw = $this->call->body->read(max: (self::MAX_BODY + 1));
 		if (strlen($raw) > self::MAX_BODY) {
 			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
 		}
@@ -168,7 +166,7 @@ class FlowWebhookController extends Controller {
 			return new JSONResponse(['error' => 'The body must be JSON.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$parts = ($this->parts ?? new IncomingRequestParts());
+		$parts = ($this->call->parts ?? new IncomingRequestParts());
 		$bound = FlowWebhookRequest::bind(
 			method: $parts->httpMethod(),
 			path: $path,
@@ -261,7 +259,7 @@ class FlowWebhookController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	private function answer(array $response, FlowRun $run): JSONResponse {
 		$answer = FlowWebhookResponse::failed(run: $run);
@@ -330,7 +328,7 @@ class FlowWebhookController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
 	 */
 	private function refusal(array $config, string $raw, string $secret): ?JSONResponse {
 		$method = TriggerWebhookNode::authenticationOf(config: $config);

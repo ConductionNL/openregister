@@ -168,7 +168,10 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 		$purge = new PhantomFlowPurgeRun();
 
 		try {
-			foreach ($this->migratedFlows() as $flow) {
+			// Read every candidate BEFORE deleting any: the walk pages by
+			// offset, and a page of deletions would slide the next rows under
+			// the offset already passed, so they would never be seen.
+			foreach (iterator_to_array($this->migratedFlows(), false) as $flow) {
 				$this->triage(flow: $flow, purge: $purge);
 			}
 		} catch (Throwable $e) {

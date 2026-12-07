@@ -101,17 +101,17 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->webhookMapper    = $this->createMock(originalClassName: WebhookMapper::class);
-		$this->webhookLogMapper = $this->createMock(originalClassName: WebhookLogMapper::class);
-		$this->jobList          = $this->createMock(originalClassName: IJobList::class);
-		$this->logger           = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->webhookMapper    = $this->createMock(WebhookMapper::class);
+		$this->webhookLogMapper = $this->createMock(WebhookLogMapper::class);
+		$this->jobList          = $this->createMock(IJobList::class);
+		$this->logger           = $this->createMock(LoggerInterface::class);
 
 		$this->service = new WebhookService(
 			stores: new WebhookStores(
 				webhookMapper: $this->webhookMapper,
 				webhookLogMapper: $this->webhookLogMapper,
-				mappingMapper: $this->createMock(originalClassName: MappingMapper::class),
-				mappingService: $this->createMock(originalClassName: MappingService::class)
+				mappingMapper: $this->createMock(MappingMapper::class),
+				mappingService: $this->createMock(MappingService::class)
 			),
 			dispatch: new WebhookDispatchServices(jobList: $this->jobList),
 			logger: $this->logger
@@ -161,7 +161,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 */
 	private function deliveryJob(WebhookMapper $mapper, WebhookService $service): WebhookDeliveryJob {
 		return new WebhookDeliveryJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			webhookMapper: $mapper,
 			webhookService: $service,
 			logger: $this->logger
@@ -179,7 +179,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			->method('add')
 			->willReturnCallback(
 				function (string $job, array $argument) use (&$queuedArgument): void {
-					$this->assertSame(expected: WebhookDeliveryJob::class, actual: $job);
+					$this->assertSame(WebhookDeliveryJob::class, $job);
 					$queuedArgument = $argument;
 				}
 			);
@@ -190,16 +190,16 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			url: self::PEER
 		);
 
-		$this->assertTrue(condition: $queued);
+		$this->assertTrue($queued);
 		$this->assertSame(
-			expected: [
+			[
 				'webhook_id' => 7,
 				'event_name' => self::EVENT,
 				'payload'    => ['directory' => 'https://me.example.org/'],
 				'attempt'    => 1,
 				'target_url' => self::PEER,
 			],
-			actual: $queuedArgument
+			$queuedArgument
 		);
 	}//end testDispatchToQueuesOneDeliveryToTheNamedUrl()
 
@@ -210,7 +210,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 */
 	public function testDispatchToRefusesAWebhookThatIsNotPerTarget(): void {
 		$this->jobList->expects($this->never())->method('add');
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->dispatchTo(
 			webhook: $this->webhook(perTarget: false),
@@ -226,7 +226,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 */
 	public function testDispatchToRefusesAnInternalAddressBeforeQueueing(): void {
 		$this->jobList->expects($this->never())->method('add');
-		$this->expectException(exception: RuntimeException::class);
+		$this->expectException(RuntimeException::class);
 
 		$this->service->dispatchTo(
 			webhook: $this->webhook(perTarget: true),
@@ -250,7 +250,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			url: self::PEER
 		);
 
-		$this->assertFalse(condition: $queued);
+		$this->assertFalse($queued);
 	}//end testARefusedEnqueueAnswersFalse()
 
 	/**
@@ -276,11 +276,11 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 		$copy = $webhook->forTarget(url: self::PEER);
 		$copy->setTotalDeliveries(1);
 
-		$this->assertSame(expected: self::PEER, actual: $copy->getUrl());
-		$this->assertSame(expected: 7, actual: $copy->getId());
-		$this->assertSame(expected: 'https://template.invalid/', actual: $webhook->getUrl());
-		$this->assertArrayNotHasKey(key: 'url', array: $copy->getUpdatedFields());
-		$this->assertArrayHasKey(key: 'totalDeliveries', array: $copy->getUpdatedFields());
+		$this->assertSame(self::PEER, $copy->getUrl());
+		$this->assertSame(7, $copy->getId());
+		$this->assertSame('https://template.invalid/', $webhook->getUrl());
+		$this->assertArrayNotHasKey('url', $copy->getUpdatedFields());
+		$this->assertArrayHasKey('totalDeliveries', $copy->getUpdatedFields());
 	}//end testTheRetargetedCopyNeverStoresTheTargetAsTheRowUrl()
 
 	/**
@@ -302,8 +302,8 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			args: [new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: self::EVENT, payload: $payload))]
 		);
 
-		$this->assertSame(expected: $payload, actual: $body);
-		$this->assertFalse(condition: $this->webhook(perTarget: true)->sendsPayloadAsIs());
+		$this->assertSame($payload, $body);
+		$this->assertFalse($this->webhook(perTarget: true)->sendsPayloadAsIs());
 	}//end testAPayloadAsIsWebhookSendsThePayloadUnwrapped()
 
 	/**
@@ -312,10 +312,10 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeliveryJobSendsToTheJobsTarget(): void {
-		$mapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$mapper = $this->createMock(WebhookMapper::class);
 		$mapper->method('find')->willReturn($this->webhook(perTarget: true));
 		$sent    = [];
-		$service = $this->createMock(originalClassName: WebhookService::class);
+		$service = $this->createMock(WebhookService::class);
 		$service->expects($this->once())
 			->method('deliverWebhook')
 			->willReturnCallback(
@@ -330,7 +330,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			argument: ['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => [], 'attempt' => 1, 'target_url' => self::PEER]
 		);
 
-		$this->assertSame(expected: [[self::PEER, self::EVENT]], actual: $sent);
+		$this->assertSame([[self::PEER, self::EVENT]], $sent);
 	}//end testTheDeliveryJobSendsToTheJobsTarget()
 
 	/**
@@ -339,9 +339,9 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testATargetOnAWebhookThatIsNotPerTargetIsDropped(): void {
-		$mapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$mapper = $this->createMock(WebhookMapper::class);
 		$mapper->method('find')->willReturn($this->webhook(perTarget: false));
-		$service = $this->createMock(originalClassName: WebhookService::class);
+		$service = $this->createMock(WebhookService::class);
 		$service->expects($this->never())->method('deliverWebhook');
 		$this->logger->expects($this->once())->method('warning');
 
@@ -357,9 +357,9 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPerTargetJobWithoutATargetIsDropped(): void {
-		$mapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$mapper = $this->createMock(WebhookMapper::class);
 		$mapper->method('find')->willReturn($this->webhook(perTarget: true));
-		$service = $this->createMock(originalClassName: WebhookService::class);
+		$service = $this->createMock(WebhookService::class);
 		$service->expects($this->never())->method('deliverWebhook');
 		$this->logger->expects($this->once())->method('warning');
 
@@ -386,7 +386,7 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 		$this->webhookLogMapper->method('findFailedForRetry')->willReturn([$log]);
 		$this->webhookMapper->method('find')->willReturn($this->webhook(perTarget: true));
 		$sent    = [];
-		$service = $this->createMock(originalClassName: WebhookService::class);
+		$service = $this->createMock(WebhookService::class);
 		$service->expects($this->once())
 			->method('deliverWebhook')
 			->willReturnCallback(
@@ -397,13 +397,13 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			);
 
 		$job = new WebhookRetryJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			stores: new WebhookDeliveryStores(webhookMapper: $this->webhookMapper, webhookLogMapper: $this->webhookLogMapper),
 			webhookService: $service,
 			logger: $this->logger
 		);
 		$this->runJob(job: $job, argument: null);
 
-		$this->assertSame(expected: [[self::PEER, 2]], actual: $sent);
+		$this->assertSame([[self::PEER, 2]], $sent);
 	}//end testARetryGoesToTheUrlTheFailedAttemptWentTo()
 }//end class

@@ -45,6 +45,10 @@ namespace OCA\OpenRegister\AppHost\Store;
  * browsable store whose installs are all refused, rather than an open door.
  *
  * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-leaf-app-must-declare-its-store-rather-than-implement-one
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) A flat readonly projection of the manifest's
+ *     `store` block: one property per key, read by name. The keys arrive grouped
+ *     (StoreManifestContent, StoreManifestPermissions); the projection stays flat on purpose.
  */
 class StoreManifest {
 	/**
@@ -577,6 +581,8 @@ class StoreManifest {
 	 * Whether this engine can enforce the declared posture today.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-who-may-install-defaulting-to-admin
 	 */
 	public function isInstallAuthEnforceable(): bool {
 		return $this->isKnownInstallAuth(value: $this->installAuth);
@@ -587,6 +593,8 @@ class StoreManifest {
 	 *
 	 * @return string|null The action name, or null when the posture is not an
 	 *                     action posture.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-action-posture-must-resolve-against-the-declaring-app
 	 */
 	public function installAction(): ?string {
 		if (str_starts_with($this->installAuth, self::INSTALL_AUTH_ACTION_PREFIX) === false) {
@@ -606,6 +614,8 @@ class StoreManifest {
 	 * @param bool $isAdmin    Whether that user is an instance administrator.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-who-may-install-defaulting-to-admin
 	 */
 	public function permitsInstall(bool $isSignedIn, bool $isAdmin): bool {
 		if ($isSignedIn === false) {

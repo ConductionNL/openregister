@@ -120,6 +120,13 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\Service\File\FileTarget
  * @uses \OCA\OpenRegister\Service\File\FileUpload
+ * @uses \OCA\OpenRegister\Service\ExampleSet\AttachedFile
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetFileIdsTest extends ExampleSetTestCase {
 	/**
@@ -169,12 +176,12 @@ class ExampleSetFileIdsTest extends ExampleSetTestCase {
 	 */
 	public function testARecordNamesTheIdOfAFileAnEarlierObjectCarries(): void {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode(value: $report));
+		$this->assertTrue($report['ok'], (string) json_encode(value: $report));
 
 		$dossier  = $this->store->ids(register: 'docs', schema: 'dossier')[0];
 		$attached = array_map(callback: 'intval', array: array_keys(array: $this->files[$dossier]));
 		$document = $this->store->row(ref: new ObjectRef(register: 'docs', schema: 'documentVersion', id: $this->store->ids(register: 'docs', schema: 'documentVersion')[0]));
-		$this->assertSame(expected: $attached[1], actual: $document['fileId']);
+		$this->assertSame($attached[1], $document['fileId']);
 	}
 
 	/**
@@ -186,12 +193,12 @@ class ExampleSetFileIdsTest extends ExampleSetTestCase {
 	 */
 	public function testAChangeNamesTheIdOfAFileOfItsOwnObject(): void {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode(value: $report));
+		$this->assertTrue($report['ok'], (string) json_encode(value: $report));
 
 		$dossier  = $this->store->ids(register: 'docs', schema: 'dossier')[0];
 		$attached = array_map(callback: 'intval', array: array_keys(array: $this->files[$dossier]));
 		$row      = $this->store->row(ref: new ObjectRef(register: 'docs', schema: 'dossier', id: $dossier));
-		$this->assertSame(expected: $attached[0], actual: $row['mainFile']);
+		$this->assertSame($attached[0], $row['mainFile']);
 	}
 
 	/**
@@ -202,6 +209,6 @@ class ExampleSetFileIdsTest extends ExampleSetTestCase {
 	public function testACheckStandsInAWholeNumberForAFileNotYetAttached(): void {
 		$checked = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $checked['refusals']);
+		$this->assertSame([], $checked['refusals']);
 	}
 }//end class

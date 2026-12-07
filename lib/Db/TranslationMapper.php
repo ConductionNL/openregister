@@ -295,7 +295,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
-	public function search(TranslationFilter $filter, ?string $query = null, int $limit = 100, bool $isOutOfDate = false): array {
+	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_translations')

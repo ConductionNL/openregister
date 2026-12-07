@@ -66,13 +66,6 @@ class EmailsController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * User session.
-	 *
-	 * @var \OCP\IUserSession
-	 */
-	private readonly \OCP\IUserSession $userSession;
-
-	/**
 	 * Logger.
 	 *
 	 * @var \Psr\Log\LoggerInterface
@@ -118,7 +111,6 @@ class EmailsController extends Controller {
 		$this->emailLinkService = $services->domain->emailLinkService;
 		$this->objectService = $services->objectAccess->objectService;
 		$this->permissions = $services->objectAccess->permissions;
-		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
 		$this->replyThreads = $services->replyThreads;
 	}//end __construct()

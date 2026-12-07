@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -62,12 +62,12 @@ class CalculationOnSavePropertyDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
-		$payloadBuilder = $this->createMock(originalClassName: CalculationPayloadBuilder::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$payloadBuilder = $this->createMock(CalculationPayloadBuilder::class);
 
 		$payloadBuilder->method('build')
 			->willReturnCallback(static fn (ObjectEntity $o): array => $o->getObject());
@@ -79,9 +79,9 @@ class CalculationOnSavePropertyDeclarationTest extends TestCase {
 		$registerMapper->method('find')->willReturn($register);
 
 		$this->listener = new CalculationOnSaveListener(
-			new CalculationOnSaveLookups($this->schemaMapper, $registerMapper, $this->createMock(originalClassName: SequenceService::class), $this->createMock(originalClassName: LoggerInterface::class)),
+			new CalculationOnSaveLookups($this->schemaMapper, $registerMapper, $this->createMock(SequenceService::class), $this->createMock(LoggerInterface::class)),
 			new CalculationOnSaveEngine(new CalculationEvaluator(new PlaceholderResolver($userSession)), $payloadBuilder),
-			$this->createMock(originalClassName: RuleRunRecorder::class)
+			$this->createMock(RuleRunRecorder::class)
 		);
 
 	}//end setUp()
@@ -147,7 +147,7 @@ class CalculationOnSavePropertyDeclarationTest extends TestCase {
 
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
-		$this->assertSame(expected: '2026-02-12', actual: $object->getObject()['uiterlijkeDatum']);
+		$this->assertSame('2026-02-12', $object->getObject()['uiterlijkeDatum']);
 
 	}//end testAComputedPropertyIsWrittenFromItsInputs()
 
@@ -164,7 +164,7 @@ class CalculationOnSavePropertyDeclarationTest extends TestCase {
 
 		$this->listener->handle(new ObjectUpdatingEvent($object));
 
-		$this->assertSame(expected: '2026-04-13', actual: $object->getObject()['uiterlijkeDatum']);
+		$this->assertSame('2026-04-13', $object->getObject()['uiterlijkeDatum']);
 
 	}//end testAChangeToAnInputRecomputes()
 
@@ -185,8 +185,8 @@ class CalculationOnSavePropertyDeclarationTest extends TestCase {
 
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
-		$this->assertNotSame(expected: '2099-12-31', actual: $object->getObject()['uiterlijkeDatum']);
-		$this->assertSame(expected: '2026-02-12', actual: $object->getObject()['uiterlijkeDatum']);
+		$this->assertNotSame('2099-12-31', $object->getObject()['uiterlijkeDatum']);
+		$this->assertSame('2026-02-12', $object->getObject()['uiterlijkeDatum']);
 
 	}//end testAValueWrittenDirectlyIntoAComputedPropertyDoesNotSurvive()
 
@@ -205,8 +205,8 @@ class CalculationOnSavePropertyDeclarationTest extends TestCase {
 		$object = $this->objectWith(data: ['naam' => 'Anna']);
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
-		$this->assertSame(expected: 'Anna', actual: $object->getObject()['naam']);
-		$this->assertArrayNotHasKey(key: 'uiterlijkeDatum', array: $object->getObject());
+		$this->assertSame('Anna', $object->getObject()['naam']);
+		$this->assertArrayNotHasKey('uiterlijkeDatum', $object->getObject());
 
 	}//end testASchemaWithNoDeclarationsIsUntouched()
 }//end class

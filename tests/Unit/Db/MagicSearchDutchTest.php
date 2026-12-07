@@ -53,8 +53,25 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SearchTermRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermParser
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermNode
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
+ * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
+ * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class MagicSearchDutchTest extends TestCase {
 
@@ -89,8 +106,8 @@ final class MagicSearchDutchTest extends TestCase {
 	}
 
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'toelichting' => ['type' => 'string'],
 			'datum'       => ['type' => 'string', 'format' => 'date'],
 		]);

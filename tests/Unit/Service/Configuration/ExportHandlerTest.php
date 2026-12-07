@@ -232,11 +232,7 @@ class ExportHandlerTest extends TestCase {
 		$this->schemaMapper->method('getIdToSlugMap')->willReturn([]);
 		$this->registerMapper->method('getIdToSlugMap')->willReturn([]);
 
-		$mockObject = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
-		$mockObject->method('jsonSerialize')->willReturn([
-			'@self' => ['register' => 1, 'schema' => 5],
-			'name' => 'Test Object',
-		]);
+		$mockObject = new \OCA\OpenRegister\Db\ObjectEntity();
 		$this->objectEntityMapper->method('findAllInRegisterSchemaTable')
 			->willReturn([$mockObject]);
 

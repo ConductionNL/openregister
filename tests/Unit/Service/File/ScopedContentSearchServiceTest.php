@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Db\FileChunkSearch;
 use OCA\OpenRegister\Service\File\ScopedContentSearchService;

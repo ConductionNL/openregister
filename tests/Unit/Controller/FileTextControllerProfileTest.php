@@ -44,6 +44,14 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
+ * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
+ * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
  */
 class FileTextControllerProfileTest extends TestCase {
 

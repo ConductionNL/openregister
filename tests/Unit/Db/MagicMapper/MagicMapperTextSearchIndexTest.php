@@ -37,6 +37,7 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper::canBuildTextSearchIndex
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
+ * @uses   \OCA\OpenRegister\Db\MagicMapper
  */
 final class MagicMapperTextSearchIndexTest extends TestCase {
 
@@ -52,12 +53,12 @@ final class MagicMapperTextSearchIndexTest extends TestCase {
 	 * @return MagicMapper
 	 */
 	private function mapper(bool $postgres, int $extensions): MagicMapper {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn((string)$extensions);
-		$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+		$statement = $this->createMock(IPreparedStatement::class);
 		$statement->method('execute')->willReturn($result);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$platform = new MySQLPlatform();
 		if ($postgres === true) {
 			$platform = new PostgreSQLPlatform();
@@ -88,9 +89,9 @@ final class MagicMapperTextSearchIndexTest extends TestCase {
 	 * @return void
 	 */
 	public function testPostgresWithPgTrgmCanBuildATextSearchIndex(): void {
-		self::assertTrue(condition: $this->mapper(postgres: true, extensions: 1)->canBuildTextSearchIndex());
-		self::assertCount(expectedCount: 1, haystack: $this->prepared);
-		self::assertStringContainsString(needle: "extname = 'pg_trgm'", haystack: $this->prepared[0]);
+		self::assertTrue($this->mapper(postgres: true, extensions: 1)->canBuildTextSearchIndex());
+		self::assertCount(1, $this->prepared);
+		self::assertStringContainsString("extname = 'pg_trgm'", $this->prepared[0]);
 	}//end testPostgresWithPgTrgmCanBuildATextSearchIndex()
 
 	/**
@@ -99,7 +100,7 @@ final class MagicMapperTextSearchIndexTest extends TestCase {
 	 * @return void
 	 */
 	public function testPostgresWithoutPgTrgmCannot(): void {
-		self::assertFalse(condition: $this->mapper(postgres: true, extensions: 0)->canBuildTextSearchIndex());
+		self::assertFalse($this->mapper(postgres: true, extensions: 0)->canBuildTextSearchIndex());
 	}//end testPostgresWithoutPgTrgmCannot()
 
 	/**
@@ -108,7 +109,7 @@ final class MagicMapperTextSearchIndexTest extends TestCase {
 	 * @return void
 	 */
 	public function testMariaDbCannotAndDoesNotAskTheCatalogue(): void {
-		self::assertFalse(condition: $this->mapper(postgres: false, extensions: 1)->canBuildTextSearchIndex());
-		self::assertSame(expected: [], actual: $this->prepared);
+		self::assertFalse($this->mapper(postgres: false, extensions: 1)->canBuildTextSearchIndex());
+		self::assertSame([], $this->prepared);
 	}//end testMariaDbCannotAndDoesNotAskTheCatalogue()
 }//end class

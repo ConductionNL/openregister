@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\ApplicationsController;
@@ -163,7 +163,7 @@ class ApplicationsControllerGoldenTest extends TestCase {
 	}
 
 	public function testCreateFailure(): void {
-		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParams')->willReturn(['name' => 'App']);
 		$this->service->method('create')->willThrowException(new Exception('bad'));
 
 		$response = $this->controller->create();

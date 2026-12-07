@@ -78,7 +78,7 @@ class PermissionsDeclaringEvent extends Event {
 	 *
 	 * @var string
 	 */
-	public const VERB_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
+	public const VERB_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/D';
 
 	/**
 	 * The declarations collected so far, keyed by verb.

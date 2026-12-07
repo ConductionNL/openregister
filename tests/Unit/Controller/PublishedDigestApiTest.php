@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -59,6 +59,14 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(FilesController::class)]
 #[UsesClass(FileSession::class)]
 #[UsesClass(PublishedFileChangedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
 class PublishedDigestApiTest extends TestCase {
 
 	private const BLOCK = [

@@ -216,16 +216,12 @@ class OwnedWebhookValidator {
 		}
 
 		$register = $filters['register'] ?? null;
-		if ((is_string($register) === false && is_int($register) === false) || trim((string)$register) === '') {
+		if (self::isNamedId(value: $register) === false) {
 			return ['refusal' => self::refuse(field: 'filters.register', message: 'an owned webhook must name exactly one register')];
 		}
 
-		$schemas = $filters['schema'] ?? null;
-		if (is_string($schemas) === true || is_int($schemas) === true) {
-			$schemas = [$schemas];
-		}
-
-		if (is_array($schemas) === false || $schemas === []) {
+		$schemas = self::schemaList(value: $filters['schema'] ?? null);
+		if ($schemas === []) {
 			return ['refusal' => self::refuse(field: 'filters.schema', message: 'an owned webhook must name one or more schemas')];
 		}
 
@@ -235,21 +231,73 @@ class OwnedWebhookValidator {
 			return ['refusal' => self::refuse(field: 'filters.register', message: 'the register does not exist or you cannot read it')];
 		}
 
+		$schemaIds = $this->readableSchemaIds(schemas: $schemas, owner: $owner, registerId: $registerId);
+		if ($schemaIds === null) {
+			return ['refusal' => self::refuse(field: 'filters.schema', message: 'a schema does not exist or you cannot read it')];
+		}
+
+		$filters['register'] = $registerId;
+		$filters['schema']   = $schemaIds;
+
+		return ['filters' => $filters];
+	}//end scope()
+
+	/**
+	 * Whether a value names an id: a non-blank string or an integer.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNamedId(mixed $value): bool {
+		if (is_string($value) === false && is_int($value) === false) {
+			return false;
+		}
+
+		return trim((string)$value) !== '';
+	}//end isNamedId()
+
+	/**
+	 * The `filters.schema` value as a list: a single id wrapped, a list as given, anything else empty.
+	 *
+	 * @param mixed $value The `filters.schema` value.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function schemaList(mixed $value): array {
+		if (is_string($value) === true || is_int($value) === true) {
+			return [$value];
+		}
+
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return array_values($value);
+	}//end schemaList()
+
+	/**
+	 * The schemas' ids, unique and in order, or null when one does not exist or the owner may not read it.
+	 *
+	 * @param array<int, mixed> $schemas    The schema ids or slugs.
+	 * @param string            $owner      The owner's user id.
+	 * @param string            $registerId The register's id.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function readableSchemaIds(array $schemas, string $owner, string $registerId): ?array {
 		$schemaIds = [];
-		foreach (array_values($schemas) as $schema) {
+		foreach ($schemas as $schema) {
 			$schemaId = $this->readableSchemaId(schema: $schema, owner: $owner, registerId: $registerId);
 			if ($schemaId === null) {
-				return ['refusal' => self::refuse(field: 'filters.schema', message: 'a schema does not exist or you cannot read it')];
+				return null;
 			}
 
 			$schemaIds[] = $schemaId;
 		}
 
-		$filters['register'] = $registerId;
-		$filters['schema']   = array_values(array_unique($schemaIds));
-
-		return ['filters' => $filters];
-	}//end scope()
+		return array_values(array_unique($schemaIds));
+	}//end readableSchemaIds()
 
 	/**
 	 * The schema's id when it exists and the owner may read it in the register, else null.
@@ -261,7 +309,7 @@ class OwnedWebhookValidator {
 	 * @return string|null
 	 */
 	private function readableSchemaId(mixed $schema, string $owner, string $registerId): ?string {
-		if ((is_string($schema) === false && is_int($schema) === false) || trim((string)$schema) === '') {
+		if (self::isNamedId(value: $schema) === false) {
 			return null;
 		}
 

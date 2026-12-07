@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * The columns and object properties that hold a moved node's id.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentReferenceMap {
 
@@ -91,7 +91,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return list<array{table: string, column: string, kind: string, where: array<string, string>}>
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function columns(): array {
 		return self::COLUMNS;
@@ -102,7 +102,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return array<string, string> "table.column" => reason.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function notFileIds(): array {
 		return self::NOT_FILE_IDS;
@@ -116,7 +116,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isMapped(string $table, string $column): bool {
 		foreach (self::COLUMNS as $entry) {
@@ -140,7 +140,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return array<string, list<int>> Property name => the file ids it holds.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function objectFileIds(array $object, array $properties): array {
 		$found = [];
@@ -180,7 +180,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return array<string, mixed> The data, with ids not in `$moved` left as they are.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rewriteObject(array $object, array $properties, array $moved): array {
 		foreach ($properties as $property) {

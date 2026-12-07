@@ -146,7 +146,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @throws DbalConnectionException When the source cannot be connected.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function listTables(SourceInterface $source): array {
 		$schemaManager = $this->tools->connectionFactory->getConnection(source: $source)->createSchemaManager();
@@ -901,7 +901,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function toSchemaDefinition(array $record, bool $writable = false): array {
+	private function toSchemaDefinition(array $record, bool $writable): array {
 		return [
 			'title' => $record['title'],
 			'slug' => $record['slug'],

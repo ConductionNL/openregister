@@ -101,7 +101,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 		'Email'       => BaseColumn::TYPE_EMAIL,
 		'URL'         => BaseColumn::TYPE_URL,
 		'MultiSelect' => BaseColumn::TYPE_LIST,
-		'Attachment'  => BaseColumn::TYPE_LIST,
+		'Attachment'  => BaseColumn::TYPE_FILE,
 	];
 
 	/**
@@ -201,7 +201,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		$views = BaseTable::viewNames(views: self::views(raw: ($table['views'] ?? [])));
+		$views = BaseViewNames::of(views: self::views(raw: ($table['views'] ?? [])));
 
 		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows, views: $views);
 	}//end table()
@@ -309,7 +309,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 
 		return match ($type) {
 			'MultiSelect' => self::options(raw: $raw),
-			'Attachment' => array_map(static fn (mixed $file): string => (string) (((array) $file)['url'] ?? ''), (array) $raw),
+			'Attachment' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'title', 'size' => 'size', 'mime' => 'mimetype', 'url' => 'url']),
 			'Checkbox' => (bool) $raw,
 			'Number', 'Rating', 'Year' => self::number(raw: $raw, integer: true),
 			'Decimal', 'Currency', 'Percent', 'Duration' => self::number(raw: $raw, integer: false),

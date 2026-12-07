@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * hashes below are of ImageMagick's own decode of them, so the decoder is
  * checked against an independent implementation, not against itself.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(TiffCodec::class)]
 #[CoversClass(ImageBurner::class)]

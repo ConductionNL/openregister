@@ -64,6 +64,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Archival\AnnotatedRow
  * @uses \OCA\OpenRegister\Service\Archival\IndexedRule
  * @uses \OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
  */
 class ArchivalRetentionTaskGoldenTest extends TestCase
 {

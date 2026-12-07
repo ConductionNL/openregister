@@ -202,6 +202,7 @@ class UploadHandler {
 		try {
 			$response = $this->client->request('GET', $url);
 		} catch (GuzzleException $e) {
+			$this->logger->warning('[UploadHandler] Fetching an import from {url} failed', ['url' => $url, 'exception' => $e]);
 			$error = ['error' => 'Failed to do a GET api-call on url: ' . $url . ' ' . $e->getMessage()];
 			return new JSONResponse(data: $error, statusCode: 400);
 		}

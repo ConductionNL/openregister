@@ -35,12 +35,18 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInt
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ScheduledMessageSchedulerTest extends TestCase {
 
@@ -174,9 +180,7 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedMoments
-	 */
+	#[DataProvider('refusedMoments')]
 	public function testASendAtThatIsNotInTheFutureIsRefusedAndNothingIsStored(string $sendAt, string $message): void {
 		try {
 			$this->scheduler()->schedule(['channel' => 'sms', 'sendAt' => $sendAt], self::object(), new DateTimeImmutable(self::NOW));

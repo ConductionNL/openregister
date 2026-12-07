@@ -44,14 +44,14 @@ class UnreadablePropertyFilterTest extends TestCase {
 	 * @return RelatedRowQueryApplier The applier.
 	 */
 	private function applier(): RelatedRowQueryApplier {
-		$guard = $this->createMock(originalClassName: PropertyReadGuard::class);
+		$guard = $this->createMock(PropertyReadGuard::class);
 		$guard->method('mayRead')->willReturnCallback(static fn (Schema $schema, string $property): bool => $property !== 'snapshot');
 
 		return new RelatedRowQueryApplier(
-			lookups: new RelatedRowLookups(schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), tableHandler: $this->createMock(originalClassName: MagicTableHandler::class)),
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			lookups: new RelatedRowLookups(schemaMapper: $this->createMock(SchemaMapper::class), tableHandler: $this->createMock(MagicTableHandler::class)),
+			db: $this->createMock(IDBConnection::class),
 			logger: new NullLogger(),
-			access: new RelatedRowAccess(rbac: $this->createMock(originalClassName: MagicRbacHandler::class), logger: new NullLogger(), guard: $guard)
+			access: new RelatedRowAccess(rbac: $this->createMock(MagicRbacHandler::class), logger: new NullLogger(), guard: $guard)
 		);
 	}//end applier()
 
@@ -78,7 +78,7 @@ class UnreadablePropertyFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilterOnAnUnreadablePropertyIsRefused(): void {
-		$this->expectException(exception: ExplicitRevealQueryException::class);
+		$this->expectException(ExplicitRevealQueryException::class);
 
 		$this->applier()->refuseUnreadableFilterOrSort(query: ['snapshot' => ['like' => '%x%']], schema: $this->schema());
 	}//end testAFilterOnAnUnreadablePropertyIsRefused()
@@ -89,7 +89,7 @@ class UnreadablePropertyFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testASortOnAnUnreadablePropertyIsRefused(): void {
-		$this->expectException(exception: ExplicitRevealQueryException::class);
+		$this->expectException(ExplicitRevealQueryException::class);
 
 		$this->applier()->refuseUnreadableFilterOrSort(query: ['_order' => ['snapshot' => 'ASC']], schema: $this->schema());
 	}//end testASortOnAnUnreadablePropertyIsRefused()
@@ -105,7 +105,7 @@ class UnreadablePropertyFilterTest extends TestCase {
 		$applier->refuseUnreadableFilterOrSort(query: ['title' => 'a', '_order' => ['title' => 'DESC']], schema: $this->schema());
 		$applier->refuseUnreadableFilterOrSort(query: ['snapshot' => 'a', '_rbac' => false], schema: $this->schema());
 
-		$this->addToAssertionCount(count: 2);
+		$this->addToAssertionCount(2);
 	}//end testReadablePropertiesAndRbacOffPass()
 
 	/**
@@ -119,6 +119,6 @@ class UnreadablePropertyFilterTest extends TestCase {
 
 		SystemOperationContext::run(static fn () => $applier->refuseUnreadableFilterOrSort(query: ['snapshot' => 'a'], schema: $schema));
 
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testASystemOperationIsNotAsked()
 }//end class

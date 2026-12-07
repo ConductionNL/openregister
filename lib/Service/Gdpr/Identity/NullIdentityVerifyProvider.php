@@ -70,6 +70,9 @@ final class NullIdentityVerifyProvider implements IdentityVerifyProvider {
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) IdentityVerifyResult::needsMore is a named constructor — no DI alternative.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IdentityVerifyProvider::verify() declares both;
+	 *     the null provider answers without reading them.
 	 */
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
 		return IdentityVerifyResult::needsMore(

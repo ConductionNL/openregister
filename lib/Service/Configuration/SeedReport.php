@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface;
  *
  * STATUS_SUCCESS ("nothing failed") is inherited from SeedOutcomeInterface.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class SeedReport implements SeedOutcomeInterface {
 
@@ -105,7 +105,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return array<string, mixed> The file entry.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function fileFromResult(string $file, array $result): array {
 		$failures = [];
@@ -159,7 +159,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return array<string, mixed> The file entry.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function refusedFile(string $file, string $reason): array {
 		return [
@@ -178,7 +178,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return array<string, mixed> The file entry.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function failedFile(string $file, string $reason): array {
 		return [
@@ -194,8 +194,9 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return string One of the STATUS_ constants.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function status(): string {
 		if ($this->problems !== []) {
 			return self::STATUS_FAILED;
@@ -217,8 +218,9 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return list<array{file: string, entity: string, slug: string, reason: string}>
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function failures(): array {
 		$failures = [];
 		foreach ($this->files as $file) {
@@ -237,7 +239,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function total(string $column): int {
 		$total = 0;
@@ -255,7 +257,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -278,8 +280,9 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function summary(): string {
 		$line = sprintf(
 			'Seed %s: %d file(s), %d imported, %d skipped, %d failure(s)',

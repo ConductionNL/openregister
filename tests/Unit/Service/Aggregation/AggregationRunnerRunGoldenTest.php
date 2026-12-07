@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -343,8 +343,8 @@ class AggregationRunnerRunGoldenTest extends TestCase {
 	 * @param array<string, mixed> $row
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn($row);
+		$entity = new ObjectEntity();
+		$entity->setObject($row);
 		return $entity;
 	}//end entity()
 }//end class

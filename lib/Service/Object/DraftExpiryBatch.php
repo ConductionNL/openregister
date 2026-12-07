@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Object;
  * What one schema gives a sweep run: its expired drafts, how many more lie
  * beyond what one run reads, and how many delete attempts the run has left.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
  */
 final class DraftExpiryBatch {
 	/**

@@ -110,6 +110,8 @@ class ConceptLifecycle {
 	 * @return boolean True when the value may be put in front of someone.
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	public function isOfferable(array $concept, DateTimeInterface $at): bool {
 		return ($concept['deprecated'] ?? false) !== true && $this->isWithinWindow(concept: $concept, at: $at);
@@ -129,6 +131,8 @@ class ConceptLifecycle {
 	 * @return boolean True when `$at` is inside the window.
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	public function isWithinWindow(array $concept, DateTimeInterface $at): bool {
 		$from = $this->parseBound(value: ($concept[self::FIELD_VALID_FROM] ?? null));

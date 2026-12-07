@@ -188,6 +188,55 @@ class PartySearchServiceTest extends TestCase {
 	}//end testAQueryInsideTheCapAnswers()
 
 	/**
+	 * The term is counted and searched in every table of the party schema, and
+	 * the count carries it: a count without it counted every row in the table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-person-query-over-the-administered-cap-is-refused-req-prm-004
+	 */
+	public function testTheTermIsCountedAndSearchedInEveryPartyTable(): void {
+		$this->capIs(cap: 10);
+		$schema = new Schema();
+		$schema->setId(7);
+		$parties = $this->createMock(PartyService::class);
+		$parties->method('partySchemas')->willReturn(
+			[['schema' => $schema, 'definition' => new PartyDefinition(), 'tables' => [['register' => 3, 'schema' => 7], ['register' => 5, 'schema' => 7]]]]
+		);
+		$this->service = new PartySearchService($this->objects, $parties, $this->audit, $this->config);
+
+		$counted = [];
+		$this->objects->method('count')->willReturnCallback(
+			static function (array $config) use (&$counted): int {
+				$counted[] = $config['filters'];
+				return 1;
+			}
+		);
+		$searched = [];
+		$this->objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$searched): array {
+				$searched[] = [$config['filters'], $config['search']];
+				$party = new ObjectEntity();
+				$party->setUuid('party-in-' . $config['filters']['register']);
+				return [$party];
+			}
+		);
+
+		$found = $this->service->search(query: 'jansen');
+
+		$this->assertSame(2, $found['total']);
+		$this->assertCount(2, $found['results']);
+		$this->assertSame(
+			[['register' => 3, 'schema' => 7, '_search' => 'jansen'], ['register' => 5, 'schema' => 7, '_search' => 'jansen']],
+			$counted
+		);
+		$this->assertSame(
+			[[['register' => 3, 'schema' => 7], 'jansen'], [['register' => 5, 'schema' => 7], 'jansen']],
+			$searched
+		);
+	}//end testTheTermIsCountedAndSearchedInEveryPartyTable()
+
+	/**
 	 * An empty query is a 400: a cap is not a licence to enumerate the whole
 	 * register by asking for nothing.
 	 *

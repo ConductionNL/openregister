@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ManifestController;
 use OCA\OpenRegister\Service\ManifestService;
@@ -108,6 +108,15 @@ class ManifestControllerGoldenTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Manifest not found for app "My_App-1".'], $response->getData());
+	}
+
+	public function testAppIdWithALineEndingIsA400(): void {
+		$this->manifestService->expects($this->never())->method('getEnrichedManifest');
+
+		$response = $this->controller->index("host\n");
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'Invalid app ID.'], $response->getData());
 	}
 
 	public function testInvalidOrNonObjectJsonIsA404AndLogsAWarning(): void {

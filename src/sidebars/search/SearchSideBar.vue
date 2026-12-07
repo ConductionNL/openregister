@@ -24,7 +24,7 @@
 						<NcTextField
 							v-model="activeViewName"
 							:placeholder="t('openregister', 'View name')"
-							:label="t('openregister', 'View Name')"
+							:label="t('openregister', 'View name')"
 							class="activeViewNameInput">
 							<template #trailing-button-icon>
 								<Pencil :size="20" />
@@ -84,7 +84,7 @@
 					<NcTextField
 						v-model="viewName"
 						:placeholder="t('openregister', 'Enter view name...')"
-						:label="t('openregister', 'View Name')"
+						:label="t('openregister', 'View name')"
 						:required="true"
 						:error="viewName.trim() === '' && viewNameTouched"
 						:helperText="
@@ -130,7 +130,7 @@
 
 			<!-- Filter Section -->
 			<div class="filterSection">
-				<h3>{{ t('openregister', 'Filter Objects') }}</h3>
+				<h3>{{ t('openregister', 'Filter objects') }}</h3>
 				<div
 					v-for="picker in scopePickers"
 					:key="picker.id"
@@ -163,7 +163,7 @@
 			<!-- Unified Faceting Section -->
 			<div class="section">
 				<h3 class="sectionTitle">
-					{{ t('openregister', 'Advanced Filters') }}
+					{{ t('openregister', 'Advanced filters') }}
 				</h3>
 
 				<!-- Stage 1: Facet Discovery -->
@@ -178,7 +178,7 @@
 							<NcLoadingIcon v-if="facetsLoading" :size="20" />
 							<FilterIcon v-else :size="20" />
 						</template>
-						{{ t('openregister', 'Load Advanced Filters') }}
+						{{ t('openregister', 'Load advanced filters') }}
 					</NcButton>
 					<p class="facets-description">
 						{{
@@ -203,7 +203,7 @@
 				<!-- Available Facets (Stage 1 Complete) -->
 				<div v-else-if="facetableFields" class="available-facets-container">
 					<h4 class="available-facets-title">
-						{{ t('openregister', 'Available Filters') }}
+						{{ t('openregister', 'Available filters') }}
 					</h4>
 
 					<!-- Metadata and Object Field Facets -->
@@ -265,7 +265,7 @@
 					v-else-if="facetData && Object.keys(facetData).length > 0"
 					class="active-facets-container">
 					<h4 class="active-facets-title">
-						{{ t('openregister', 'Active Filters') }}
+						{{ t('openregister', 'Active filters') }}
 					</h4>
 
 					<!-- Metadata facets (@self) -->
@@ -309,7 +309,7 @@
 					<!-- Reset Facets Button -->
 					<div class="facets-reset-container">
 						<NcButton variant="secondary" @click="resetFacets">
-							{{ t('openregister', 'Reset Filters') }}
+							{{ t('openregister', 'Reset filters') }}
 						</NcButton>
 					</div>
 				</div>
@@ -327,7 +327,7 @@
 				</template>
 
 				<div class="viewsSection">
-					<h3>{{ t('openregister', 'Saved Views') }}</h3>
+					<h3>{{ t('openregister', 'Saved views') }}</h3>
 					<p class="viewsDescription">
 						{{
 							t(
@@ -342,7 +342,7 @@
 						<NcTextField
 							v-model="viewSearchQuery"
 							:placeholder="t('openregister', 'Search views...')"
-							:label="t('openregister', 'Search Views')">
+							:label="t('openregister', 'Search views')">
 							<template #icon>
 								<Magnify :size="20" />
 							</template>
@@ -378,7 +378,7 @@
 								<div class="viewRowTitle">
 									<strong>{{
 										view.name
-										|| t('openregister', 'Untitled View')
+										|| t('openregister', 'Untitled view')
 									}}</strong>
 									<span
 										v-if="view.isDefault"
@@ -661,7 +661,7 @@ function schemaPicker(sidebar) {
 function metadataFacetCategory(facetableFields) {
 	return {
 		key: '@self',
-		title: t('openregister', 'Metadata Filters'),
+		title: t('openregister', 'Metadata filters'),
 		entries: facetEntries(
 			facetableFields['@self'],
 			(fieldName) => [
@@ -682,7 +682,7 @@ function metadataFacetCategory(facetableFields) {
 function contentFacetCategory(facetableFields) {
 	return {
 		key: 'object_fields',
-		title: t('openregister', 'Content Filters'),
+		title: t('openregister', 'Content filters'),
 		entries: facetEntries(
 			facetableFields.object_fields,
 			(fieldName) => [fieldName, `facet-${fieldName}`],
@@ -1070,19 +1070,19 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
-			console.error('Error loading views:', error)
-		})
+		// Load views; the default view can only be found once they are in
+		viewsStore
+			.fetchViews()
+			.then(() => this.applyDefaultView())
+			.catch((error) => {
+				console.error('Error loading views:', error)
+			})
 
 		// Only load lists if they're empty
 		this.loadScopeLists()
 
-		// Load default view if available
-		const defaultView = viewsStore.getDefaultView
-		if (defaultView) {
-			this.applyViewConfiguration(defaultView)
-		}
+		// Views already loaded (an earlier visit): apply the default now
+		this.applyDefaultView()
 
 		// Initialize from query params after lists potentially load
 		this.applyQueryParamsFromRoute()
@@ -1763,6 +1763,22 @@ export default {
 			} catch (error) {
 				console.error('Error loading view:', error)
 			}
+		},
+
+		/**
+		 * Apply the default view once per mount, as soon as the view list holds
+		 * it, then let the route's own query win over it.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#the-default-view-is-applied-on-mount
+		 * @return {void}
+		 */
+		applyDefaultView() {
+			if (this.defaultViewApplied) return
+			const defaultView = viewsStore.getDefaultView
+			if (!defaultView) return
+			this.defaultViewApplied = true
+			this.applyViewConfiguration(defaultView)
+			this.applyQueryParamsFromRoute()
 		},
 
 		/**

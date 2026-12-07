@@ -22,12 +22,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ReversibilityAnnotationValidatorTest extends TestCase {
@@ -66,9 +67,8 @@ final class ReversibilityAnnotationValidatorTest extends TestCase {
 	 * @param string $kind The declared kind under test.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider irreversibleKinds
 	 */
+	#[DataProvider('irreversibleKinds')]
 	public function testAnIrreversibleKindCannotDeclareItselfReversible(string $kind): void {
 		$errors = $this->validate(
 			[
@@ -166,9 +166,8 @@ final class ReversibilityAnnotationValidatorTest extends TestCase {
 	 * @param mixed $window The declared window under test.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badWindows
 	 */
+	#[DataProvider('badWindows')]
 	public function testAWindowOutsideTheBoundsIsRefused(mixed $window): void {
 		$errors = $this->validate(
 			[

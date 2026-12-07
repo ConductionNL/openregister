@@ -43,7 +43,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 
 /**
  * NoteService wraps ICommentsManager for OpenRegister object notes.
@@ -135,7 +135,7 @@ class NoteService implements NoteServiceInterface {
 	 * @param NoteLockService|null               $lock            The lock rules of a note; built from these collaborators when omitted
 	 * @param IEventDispatcher|null              $events          Announces a saved note (ObjectNoteAddedEvent); none is announced without it
 	 * @param EntryClosureCheckInterface|null    $closures        Refuses a note on an object closed to new entries; none is refused without it
-	 * @param TimelineAudience|null              $audience        The reader's groups; without it a note for named groups is read by nobody
+	 * @param AudienceGroupCheckInterface|null   $audience        The reader's groups; without it a note for named groups is read by nobody
 	 *
 	 * @return void
 	 */
@@ -147,7 +147,7 @@ class NoteService implements NoteServiceInterface {
 		private readonly ?NoteLockService $lock = null,
 		private readonly ?IEventDispatcher $events = null,
 		private readonly ?EntryClosureCheckInterface $closures = null,
-		private readonly ?TimelineAudience $audience = null,
+		private readonly ?AudienceGroupCheckInterface $audience = null,
 	) {
 		$this->lockService = ($lock ?? new NoteLockService(commentsManager: $commentsManager, accounts: $accounts));
 	}//end __construct()
@@ -380,7 +380,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
 		if (trim($author->type) === '' || trim($author->id) === '') {
@@ -485,23 +485,9 @@ class NoteService implements NoteServiceInterface {
 			throw new Exception('Note not found', 404);
 		}
 
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
-		}
-
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($audience !== [] && $edit->visibility !== null
-			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
+		$this->assertMayEdit(comment: $comment, audience: $audience, edit: $edit, userId: $user->getUID(), noteId: $noteId);
 
 		if ($edit->message !== null) {
-			if ($comment->getActorId() !== $user->getUID() && $edit->mayManage === false) {
-				throw new NoteEditForbiddenException();
-			}
-
 			$this->versions->record(previous: $comment, editedBy: $user->getUID());
 
 			$comment->setMessage($edit->message);
@@ -517,6 +503,39 @@ class NoteService implements NoteServiceInterface {
 
 		return $notes[0];
 	}//end editNote()
+
+	/**
+	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
+	 * someone who neither wrote the note nor manages the object.
+	 *
+	 * @param IComment      $comment  The note.
+	 * @param array<string> $audience The note's audience groups.
+	 * @param NoteEdit      $edit     The edit.
+	 * @param string        $userId   The editor.
+	 * @param int           $noteId   The note id.
+	 *
+	 * @return void
+	 *
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
+	 */
+	private function assertMayEdit(IComment $comment, array $audience, NoteEdit $edit, string $userId, int $noteId): void {
+		if ($this->lockService->isLocked(comment: $comment) === true) {
+			throw new NoteLockedException(noteId: $noteId);
+		}
+
+		// A note for named groups stays internal: making it public would hand
+		// it to every reader the groups were named to keep out.
+		if ($audience !== [] && $edit->visibility !== null
+			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
+		) {
+			throw new NoteEditForbiddenException();
+		}
+
+		if ($edit->message !== null && $comment->getActorId() !== $userId && $edit->mayManage === false) {
+			throw new NoteEditForbiddenException();
+		}
+	}//end assertMayEdit()
 
 	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.

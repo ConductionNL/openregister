@@ -131,6 +131,8 @@ final class ObjectRelationsReachability {
 	 * @param array<int, array<string, mixed>> $edges The edges that remain.
 	 *
 	 * @return array<string, true> The reached uuids.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function reached(string $root, array $edges): array {
 		$reached = [$root => true];

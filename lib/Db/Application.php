@@ -547,7 +547,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 			// To be calculated from actual usage.
 			'users' => 0,
 			// Applications don't have direct users.
-			'groups' => count($groups ?? []),
+			'groups' => count($groups),
 		];
 	}//end getUsageData()
 }//end class

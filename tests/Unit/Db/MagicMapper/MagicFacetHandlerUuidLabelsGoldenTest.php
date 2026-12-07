@@ -96,7 +96,6 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 			$steps[] = [
 				'fieldLabelCache' => $this->property(handler: $handler, name: 'fieldLabelCache'),
 				'warmedFields' => $this->property(handler: $handler, name: 'warmedFields'),
-				'uuidLabelCache' => $this->property(handler: $handler, name: 'uuidLabelCache'),
 			];
 			$actual[$name] = $steps;
 		}
@@ -176,7 +175,6 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 			'logger' => $logger,
 			'distLabelCache' => $cache,
 			'cacheHandler' => $objectNames,
-			'cacheFactory' => null,
 			'container' => null,
 			'lazyResolved' => true,
 		];

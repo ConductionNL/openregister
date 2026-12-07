@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
+ * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
  */
 
 declare(strict_types=1);
@@ -92,7 +92,7 @@ class FlowGraphDiff {
 	 *
 	 * @return array{verdict: string, removedNodes: array<int, string>, removedEdges: array<int, string>, removedKeys: array<int, string>}
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function compare(array $published, array $candidate): array {
 		$before = $this->nodesById(graph: $published);
@@ -120,7 +120,7 @@ class FlowGraphDiff {
 	 *
 	 * @return string The summary, or '' when nothing was removed.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
 	 */
 	public function summarise(array $diff): string {
 		$parts = [];

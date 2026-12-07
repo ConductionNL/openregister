@@ -11,11 +11,11 @@
 				<strong>{{ countText }}</strong>
 			</p>
 			<p v-if="warning" class="warning-text">{{ warning }}</p>
-			<p><strong>This operation may take some time to complete.</strong></p>
+			<p><strong>{{ t('openregister', 'This operation may take some time to complete.') }}</strong></p>
 
 			<SettingsDialogActions
 				:busy="clearing"
-				:label="clearing ? 'Clearing...' : 'Confirm Clear All'"
+				:label="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear all')"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>
@@ -28,6 +28,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
 
@@ -50,6 +51,9 @@ export default {
 	},
 
 	emits: ['closing', 'confirm'],
+	methods: {
+		t,
+	},
 }
 </script>
 

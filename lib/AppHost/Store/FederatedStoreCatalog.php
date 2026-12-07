@@ -122,6 +122,31 @@ class FederatedStoreCatalog {
 	}//end ownedTypes()
 
 	/**
+	 * The display name of each owned type, keyed by type id.
+	 *
+	 * The store page labels its kind chips with these. It used to learn a
+	 * type's name only from a result card, so a type nobody has published yet
+	 * read as its raw id (`nldesign.theme`).
+	 *
+	 * @param array<int, string> $typeIds The type ids.
+	 *
+	 * @return array<string, string> Type id to display name, owned types only.
+	 *
+	 * @spec openspec/changes/federated-config-sharing
+	 */
+	public function typeNames(array $typeIds): array {
+		$names = [];
+		foreach ($typeIds as $typeId) {
+			$declared = $this->catalogue->declaredType(typeId: $typeId);
+			if ($declared !== null && $declared->typeName !== '') {
+				$names[$typeId] = $declared->typeName;
+			}
+		}
+
+		return $names;
+	}//end typeNames()
+
+	/**
 	 * Browse every declared type's published configuration.
 	 *
 	 * @param StoreDescriptor $descriptor The calling app's store parameters.

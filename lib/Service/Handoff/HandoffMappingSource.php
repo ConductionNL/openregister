@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Handoff;
  *
  * Built by {@see HandoffService} and read by every expression {@see HandoffMappingEvaluator} evaluates.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffMappingSource {
 
@@ -41,7 +41,7 @@ final class HandoffMappingSource {
 	 * @param array<string, mixed> $data       The source object's data.
 	 * @param array<string, mixed> $provenance The engine-filled source pointer `{app, register, schema, uuid}`.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly array $data,

@@ -35,6 +35,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Timer\RecordTypeCalendars
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 class RecordTypeCalendarsTest extends TestCase {
 
@@ -51,9 +55,9 @@ class RecordTypeCalendarsTest extends TestCase {
 	/**
 	 * @param array<string, mixed>|null $configuration
 	 */
-	private function schemaWith(?array $configuration): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+	private function schemaWith(?array $configuration): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}//end schemaWith()

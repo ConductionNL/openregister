@@ -47,6 +47,7 @@ use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
+use InvalidArgumentException;
 
 /**
  * Reads, writes and runs flows on behalf of a request.
@@ -742,7 +743,7 @@ class FlowService implements FlowServiceInterface {
 	private function applyCredentialIdentity(Flow $flow, mixed $value): void {
 		$value ??= Flow::CREDENTIAL_IDENTITY_RUNNER;
 		if ($value !== Flow::CREDENTIAL_IDENTITY_RUNNER && $value !== Flow::CREDENTIAL_IDENTITY_OWNER) {
-			throw new \InvalidArgumentException('credentialIdentity must be "runner" or "owner".');
+			throw new InvalidArgumentException('credentialIdentity must be "runner" or "owner".');
 		}
 
 		if ($value === $flow->effectiveCredentialIdentity()) {
@@ -1033,7 +1034,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow exists.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function runForAction(string $uuid, FlowRunOptions $options): FlowRun {
 		return $this->start(flow: $this->definitions->mapper->findByUuid($uuid), options: $options);

@@ -22,8 +22,8 @@ export const COUNTED_FORMS = ['first', 'last']
 export const MASK_FORM_TYPES = [
 	{ type: 'IBAN', label: 'IBANs', translate: true, forms: [PLACEHOLDER, 'first', 'last'] },
 	{ type: 'SSN', label: 'BSN', translate: false, forms: [PLACEHOLDER, 'first', 'last'] },
-	{ type: 'PHONE', label: 'Phone Numbers', translate: true, forms: [PLACEHOLDER, 'first', 'last'] },
-	{ type: 'EMAIL', label: 'Email Addresses', translate: true, forms: [PLACEHOLDER, 'email-local'] },
+	{ type: 'PHONE', label: 'Phone numbers', translate: true, forms: [PLACEHOLDER, 'first', 'last'] },
+	{ type: 'EMAIL', label: 'Email addresses', translate: true, forms: [PLACEHOLDER, 'email-local'] },
 	{ type: 'DATE', label: 'Dates', translate: true, forms: [PLACEHOLDER, 'generalise'] },
 	{ type: 'ADDRESS', label: 'Addresses', translate: true, forms: [PLACEHOLDER, 'generalise'] },
 ]

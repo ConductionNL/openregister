@@ -31,12 +31,25 @@ use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for {@see BaseImportPlanner}.
  */
 #[CoversClass(BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowCells::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 class BaseImportPlannerTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';
@@ -101,6 +114,21 @@ class BaseImportPlannerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAHistoryTableIsPlannedAsHistoryOfItsParentNotAsAType(): void {
+		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$document[0]['tables'][1]['name'] = 'Statushistorie';
+		$file = (string) tempnam(sys_get_temp_dir(), 'base');
+		file_put_contents($file, json_encode($document));
+
+		$plan = $this->planner()->plan(format: 'baserow', filePath: $file);
+		unlink($file);
+
+		self::assertSame(['Projecten'], array_keys($plan['proposal']['schemas']));
+		self::assertSame(['Projecten'], $plan['order']);
+		self::assertSame([], $plan['proposal']['relations']);
+		self::assertSame(['Statushistorie' => ['parent' => 'Projecten', 'rows' => count($document[0]['tables'][1]['rows'])]], $plan['history']);
+	}//end testAHistoryTableIsPlannedAsHistoryOfItsParentNotAsAType()
+
 	public function testAnUnknownFormatIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('readable formats: baserow, airtable, nocodb');

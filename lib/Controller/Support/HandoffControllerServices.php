@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the handoff API.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffControllerServices {
 	/**
@@ -37,7 +37,7 @@ final class HandoffControllerServices {
 	 * @param HandoffServiceInterface $handoffService The handoff engine.
 	 * @param LoggerInterface         $logger         Structured logging.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly HandoffServiceInterface $handoffService,

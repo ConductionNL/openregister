@@ -78,35 +78,35 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 			['table_name' => 'oc_openregister_table_25_663'],
 		];
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($tables) {
 				$this->sql[] = $sql;
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$rows = [];
 				if (str_contains(haystack: $sql, needle: 'information_schema.tables') === true) {
 					$rows = $tables;
 				}
 
 				$result->method('fetchAll')->willReturn($rows);
-				$stmt = $this->createMock(originalClassName: IPreparedStatement::class);
+				$stmt = $this->createMock(IPreparedStatement::class);
 				$stmt->method('execute')->willReturn($result);
 				return $stmt;
 			}
 		);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->fetchQueryBuilder());
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc_');
 
 		$reflection = new ReflectionClass(objectOrClass: MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		$values = [
 			'db'             => $db,
-			'logger'         => $this->createMock(originalClassName: LoggerInterface::class),
+			'logger'         => $this->createMock(LoggerInterface::class),
 			'config'         => $config,
-			'registerMapper' => $this->createMock(originalClassName: RegisterMapper::class),
-			'schemaMapper'   => $this->createMock(originalClassName: SchemaMapper::class),
+			'registerMapper' => $this->createMock(RegisterMapper::class),
+			'schemaMapper'   => $this->createMock(SchemaMapper::class),
 			'objectIndex'    => $index,
 		];
 		foreach ($values as $name => $value) {
@@ -123,8 +123,8 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 	 * @return IQueryBuilder&MockObject
 	 */
 	private function fetchQueryBuilder(): IQueryBuilder {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-		$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
 		$qb->method('from')->willReturnCallback(
 			function (string $table) use ($qb): IQueryBuilder {
 				$this->fetched[] = $table;
@@ -135,7 +135,7 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 			$qb->method($method)->willReturn($qb);
 		}
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn([]);
 		$qb->method('executeQuery')->willReturn($result);
 		return $qb;
@@ -150,7 +150,7 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 	 * @return ObjectIndexMapper&MockObject
 	 */
 	private function index(bool $readable, array|RuntimeException $located=[]): ObjectIndexMapper {
-		$index = $this->createMock(originalClassName: ObjectIndexMapper::class);
+		$index = $this->createMock(ObjectIndexMapper::class);
 		$index->method('isReadable')->willReturn($readable);
 		if ($located instanceof RuntimeException) {
 			$index->method('locateUuids')->willThrowException($located);
@@ -179,8 +179,8 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 		$index = $this->index(readable: true, located: ['openregister_table_23_172' => [self::UUID_A]]);
 		$this->makeMapper(index: $index)->findMultipleAcrossAllMagicTables(uuids: [self::UUID_A, self::UUID_B]);
 
-		$this->assertSame(expected: [], actual: $this->unions(), message: 'a complete index must not union every magic table');
-		$this->assertSame(expected: ['openregister_table_23_172'], actual: $this->fetched);
+		$this->assertSame([], $this->unions(), 'a complete index must not union every magic table');
+		$this->assertSame(['openregister_table_23_172'], $this->fetched);
 	}//end testACompleteIndexReadsOnlyTheTablesItNames()
 
 	/**
@@ -203,7 +203,7 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 			schemaIdScope: [165]
 		);
 
-		$this->assertSame(expected: [], actual: $this->fetched);
+		$this->assertSame([], $this->fetched);
 	}//end testTheScopesReachTheIndex()
 
 	/**
@@ -221,7 +221,7 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 		);
 		$this->makeMapper(index: $index)->findMultipleAcrossAllMagicTables(uuids: [self::UUID_A, self::UUID_B]);
 
-		$this->assertSame(expected: ['openregister_table_23_165'], actual: $this->fetched);
+		$this->assertSame(['openregister_table_23_165'], $this->fetched);
 	}//end testATableOutsideTheScanIsNotRead()
 
 	/**
@@ -236,8 +236,8 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 		$this->makeMapper(index: $index)->findMultipleAcrossAllMagicTables(uuids: [self::UUID_A]);
 
 		$union = $this->unions()[0] ?? '';
-		$this->assertStringContainsString(needle: 'oc_openregister_table_23_165', haystack: $union);
-		$this->assertStringContainsString(needle: 'oc_openregister_table_25_663', haystack: $union);
+		$this->assertStringContainsString('oc_openregister_table_23_165', $union);
+		$this->assertStringContainsString('oc_openregister_table_25_663', $union);
 	}//end testAnIncompleteIndexFallsBackToTheUnion()
 
 	/**
@@ -250,7 +250,7 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 
 		$this->makeMapper(index: $index)->findMultipleAcrossAllMagicTables(uuids: [self::UUID_A]);
 
-		$this->assertCount(expectedCount: 1, haystack: $this->unions());
+		$this->assertCount(1, $this->unions());
 	}//end testAFailedProbeFallsBackToTheUnion()
 
 	/**
@@ -261,6 +261,6 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 	public function testNoIndexScans(): void {
 		$this->makeMapper(index: null)->findMultipleAcrossAllMagicTables(uuids: [self::UUID_A]);
 
-		$this->assertCount(expectedCount: 1, haystack: $this->unions());
+		$this->assertCount(1, $this->unions());
 	}//end testNoIndexScans()
 }//end class

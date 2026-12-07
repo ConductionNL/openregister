@@ -54,6 +54,15 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\DraftService
  * @uses   \OCA\OpenRegister\Db\DraftVersion
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\RevertOptions
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses   \OCA\OpenRegister\Exception\HookStoppedException
  */
 final class DraftPromoterTest extends TestCase {
 

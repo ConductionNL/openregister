@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
@@ -78,7 +79,7 @@ final class FlowLocatorSubjectGoldenTest extends TestCase {
 				$this->createMock(FlowTriggerMapper::class),
 				$this->createMock(FlowVersionMapper::class)
 			),
-			$objects,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objects),
 			new NullLogger()
 		);
 	}//end locator()

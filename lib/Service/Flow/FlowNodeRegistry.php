@@ -95,6 +95,20 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	private bool $loaded = false;
 
 	/**
+	 * Whether a re-collection after a miss is running.
+	 *
+	 * @var boolean
+	 */
+	private bool $recollecting = false;
+
+	/**
+	 * The types a lookup missed, each re-collected for once.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $missed = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher $dispatcher Dispatches the contribution event.
@@ -155,7 +169,11 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		}
 
 		if (isset($this->nodes[$id]) === true) {
-			$this->warnDuplicate(node: $node);
+			// A re-collection hears every app again; the same node again is not a clash.
+			if ($this->recollecting === false || get_class($this->nodes[$id]) !== get_class($node)) {
+				$this->warnDuplicate(node: $node);
+			}
+
 			return;
 		}
 
@@ -471,6 +489,10 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		}
 
 		if (isset($this->nodes[$type]) === false) {
+			$this->recollectAfterMiss(type: $type);
+		}
+
+		if (isset($this->nodes[$type]) === false) {
 			throw new UnexpectedValueException(
 				sprintf('No app provides the flow node type "%s". Is the app that owns it installed and enabled?', $type)
 			);
@@ -613,4 +635,34 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		$this->dispatcher->dispatchTyped(new RegisterFlowNodesEvent(registry: $this));
 
 	}//end load()
+
+	/**
+	 * Ask the apps for their nodes again after a lookup missed, once per type.
+	 *
+	 * Contributions are collected once per process. An app enabled later in
+	 * that process (`occ app:enable a b`: the first app's install reads the
+	 * catalogue before the second app is loaded) was not listening then, so
+	 * its own register import found none of its nodes and dropped the schemas
+	 * whose actions name them.
+	 *
+	 * @param string $type The type the lookup missed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
+	 */
+	private function recollectAfterMiss(string $type): void {
+		if ($this->recollecting === true || isset($this->missed[$type]) === true) {
+			return;
+		}
+
+		$this->missed[$type] = true;
+		$this->recollecting  = true;
+		try {
+			$this->dispatcher->dispatchTyped(new RegisterFlowNodesEvent(registry: $this));
+		} finally {
+			$this->recollecting = false;
+		}
+
+	}//end recollectAfterMiss()
 }//end class

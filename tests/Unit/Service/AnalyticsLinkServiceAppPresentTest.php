@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 require_once __DIR__ . '/Fixtures/AnalyticsAppDoubles.php';
 
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Unit\Service\Fixtures\AnalyticsReportServiceDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\AnalyticsReportServiceDouble;
 
 /**
  * AnalyticsLinkServiceAppPresentTest.

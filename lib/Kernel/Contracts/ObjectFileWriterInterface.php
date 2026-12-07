@@ -27,7 +27,7 @@ use OCP\Files\File;
  * The caller scans the bytes first (UploadMalwareCheckInterface). File handling
  * implements it.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+ * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
  */
 interface ObjectFileWriterInterface {
 
@@ -43,7 +43,9 @@ interface ObjectFileWriterInterface {
 	 *
 	 * @throws \Exception When the write fails.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content, bool $share=false): File;
 }//end interface

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -151,12 +152,12 @@ class BrpPersonProviderResidentCountTest extends TestCase {
 	}//end settingsThatDoNotAllowTheCount()
 
 	/**
-	 * @dataProvider settingsThatDoNotAllowTheCount
 	 *
 	 * @param array<string, mixed> $configuration The source configuration.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('settingsThatDoNotAllowTheCount')]
 	public function testWithoutTheSettingTheRegistryIsNotAsked(array $configuration): void {
 		$this->router->method('sourceConfiguration')->willReturn($configuration);
 		$this->router->expects($this->never())->method('callWithMeta');

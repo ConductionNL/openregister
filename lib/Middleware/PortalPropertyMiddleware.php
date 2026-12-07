@@ -192,6 +192,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 * @throws Exception Every other exception, untouched.
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if (($exception instanceof PortalPropertyRefusedException) === false) {

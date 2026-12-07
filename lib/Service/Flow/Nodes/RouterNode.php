@@ -192,6 +192,8 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 * @param array $context Run-level metadata.
 	 *
 	 * @return array<int|string, array> One data document per item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function documentsFor(array $items, array $context): array {
 		$count = count($items);
@@ -216,6 +218,8 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 * @param array $outputs The output per input index, null for none.
 	 *
 	 * @return array The tagged items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function tagged(array $items, array $outputs): array {
 		$out = [];
@@ -241,6 +245,8 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 * @param array $data   The item's expression data.
 	 *
 	 * @return string|null The chosen output, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function outputFor(array $config, array $data): ?string {
 		foreach ($this->rulesOf(config: $config) as $rule) {
@@ -283,7 +289,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_GATEWAY;

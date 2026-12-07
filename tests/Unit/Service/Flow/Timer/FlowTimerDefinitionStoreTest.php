@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDefinitionStore
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class FlowTimerDefinitionStoreTest extends TestCase {
 
@@ -53,10 +54,10 @@ class FlowTimerDefinitionStoreTest extends TestCase {
 	}//end setUp()
 
 	public function testSeededObjectsAreReadBySlugFromTheRegister(): void {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn(['slug' => 'custom', 'hoursPerWorkingDay' => 6]);
-		$nameless = $this->createMock(ObjectEntity::class);
-		$nameless->method('getObject')->willReturn(['hoursPerWorkingDay' => 6]);
+		$entity = new ObjectEntity();
+		$entity->setObject(['slug' => 'custom', 'hoursPerWorkingDay' => 6]);
+		$nameless = new ObjectEntity();
+		$nameless->setObject(['hoursPerWorkingDay' => 6]);
 		$this->objects->expects(self::once())->method('searchObjectsBySlug')
 			->with($this->equalTo(new RegisterSchemaSlugs(register: 'flow-timers', schema: 'working-calendar')), [], false, false)
 			->willReturn([$entity, $nameless]);

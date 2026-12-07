@@ -167,6 +167,8 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 * @throws SchemaImportException When the type is unknown to the snapshot.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
 	 */
 	public function import(string $reference, ImportOptions $options): ImportedSchema {
 		$class = $this->snapshot->findClass($reference);

@@ -1,25 +1,24 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="show"
-		name="Clear Cache"
+		:name="t('openregister', 'Clear cache')"
 		size="small"
 		:closable="!clearing"
 		:loading="clearing"
 		:cancelDisabled="clearing"
-		closeLabel="Cancel"
-		:confirmLabel="clearing ? 'Clearing...' : 'Clear Cache'"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear cache')"
 		showConfirm
 		@cancel="$emit('close')"
 		@confirm="confirmClear">
 		<div class="dialog-content">
-			<h3>🗑️ Clear Cache</h3>
+			<h3>🗑️ {{ t('openregister', 'Clear cache') }}</h3>
 			<p class="warning-text">
-				Select the type of cache to clear. This action cannot be undone and
-				may temporarily impact performance.
+				{{ t('openregister', 'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.') }}
 			</p>
 
 			<div class="cache-type-selection">
-				<h4>Cache Type:</h4>
+				<h4>{{ t('openregister', 'Cache type:') }}</h4>
 				<div
 					v-for="(group, index) in cacheTypeGroups"
 					:key="index"
@@ -44,6 +43,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
@@ -53,14 +53,14 @@ import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
  */
 const CACHE_TYPE_GROUPS = [
 	[
-		{ value: 'all', label: 'Clear All Cache (Recommended)' },
-		{ value: 'object', label: 'Object Cache Only' },
+		{ value: 'all', label: t('openregister', 'Clear all cache (recommended)') },
+		{ value: 'object', label: t('openregister', 'Object cache only') },
 	],
 	[
-		{ value: 'schema', label: 'Schema Cache Only' },
-		{ value: 'facet', label: 'Facet Cache Only' },
+		{ value: 'schema', label: t('openregister', 'Schema cache only') },
+		{ value: 'facet', label: t('openregister', 'Facet cache only') },
 	],
-	[{ value: 'distributed', label: 'Distributed Cache Only' }],
+	[{ value: 'distributed', label: t('openregister', 'Distributed cache only') }],
 ]
 
 export default {
@@ -124,6 +124,7 @@ export default {
 	},
 
 	methods: {
+		t,
 		/**
 		 * @spec openspec/specs/platform-administration-modals/spec.md
 		 */

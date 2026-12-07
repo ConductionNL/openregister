@@ -20,7 +20,7 @@ declare(strict_types=1);
  * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -58,11 +58,8 @@ class MdtoMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	private function withSchemaConfiguration(array $configuration): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getConfiguration'])
-			->getMock();
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}
 
@@ -105,6 +102,28 @@ class MdtoMappingResolverTest extends TestCase {
 			[],
 			$this->resolver->unfilledMandatoryElements(object: $this->object([]))
 		);
+	}
+
+	/**
+	 * An object without a schema, or whose schema cannot be read (logged), has no mapping; an empty mapping is none.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReadableSchemaOrAMappingThereIsNone(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('Could not read the schema of obj-1, so its MDTO mapping is unknown: gone'));
+		$mapper = $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock();
+		$mapper->method('find')->willThrowException(new \RuntimeException('gone'));
+		$resolver = new MdtoMappingResolver(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($mapper, $logger), new MdtoElementCatalogue());
+
+		$this->assertNull($resolver->mappingFor(object: $this->object(['titel' => 'A'])));
+
+		$schemaless = $this->object(['titel' => 'A']);
+		$schemaless->setSchema(null);
+		$this->assertNull($resolver->mappingFor(object: $schemaless));
+
+		$this->withSchemaConfiguration(['x-openregister-mdto-mapping' => []]);
+		$this->assertNull($this->resolver->mappingFor(object: $this->object(['titel' => 'A'])));
 	}
 
 	public function testAMappingThatEveryRecordFieldSatisfiesLeavesNothingUnfilled(): void {

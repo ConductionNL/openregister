@@ -217,7 +217,7 @@ class VectorSearchFacadeTest extends TestCase {
 		$this->vectors->expects($this->once())->method('semanticSearch')
 			->with(
 				$this->callback(
-					callback: static fn (SemanticSearchRequest $r): bool => $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
+					static fn (SemanticSearchRequest $r): bool => $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
 				)
 			)
 			->willReturn(
@@ -231,8 +231,8 @@ class VectorSearchFacadeTest extends TestCase {
 		$rows = $this->facade->searchSemantic('plan', 10, [], [10, 10]);
 
 		$this->assertSame(
-			expected: [[10, 'file']],
-			actual: array_map(static fn (array $r): array => [$r['entity_id'], $r['entity_type']], $rows)
+			[[10, 'file']],
+			array_map(static fn (array $r): array => [$r['entity_id'], $r['entity_type']], $rows)
 		);
 	}
 
@@ -243,10 +243,10 @@ class VectorSearchFacadeTest extends TestCase {
 	 */
 	public function testWithoutAFileScopeTheStoreIsNotFiltered(): void {
 		$this->vectors->expects($this->once())->method('semanticSearch')
-			->with($this->callback(callback: static fn (SemanticSearchRequest $r): bool => $r->filters === []))
+			->with($this->callback(static fn (SemanticSearchRequest $r): bool => $r->filters === []))
 			->willReturn([]);
 
-		$this->assertSame(expected: [], actual: $this->facade->searchSemantic('plan', 10));
+		$this->assertSame([], $this->facade->searchSemantic('plan', 10));
 	}
 
 	/**
@@ -264,7 +264,7 @@ class VectorSearchFacadeTest extends TestCase {
 		$this->vectors->expects($this->once())->method('hybridSearch')
 			->with(
 				$this->callback(
-					callback: static fn (HybridSearchRequest $r): bool => array_column($r->keywordResults, 'entity_id') === ['10']
+					static fn (HybridSearchRequest $r): bool => array_column($r->keywordResults, 'entity_id') === ['10']
 						&& $r->filters() === ['entity_type' => 'file', 'entity_id' => ['10']]
 				)
 			)
@@ -279,7 +279,7 @@ class VectorSearchFacadeTest extends TestCase {
 
 		$rows = $this->facade->searchHybrid('plan', 10, [], [10]);
 
-		$this->assertSame(expected: ['10'], actual: array_column($rows, 'entity_id'));
+		$this->assertSame(['10'], array_column($rows, 'entity_id'));
 	}
 
 	public function testEmbedTextsReturnsOneVectorPerTextInOrder(): void {
