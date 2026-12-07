@@ -6,3 +6,6 @@
 - 2026-12-07T13:39:41Z PR nextcloud-vue#3246 kit part 1 (picker, remove dialog, catalog, cnPage v1) MERGE PLEASE queued; tasks 1.1-1.4 of hydra shared-page-editor-kit
 - 2026-12-07T13:42:56Z nextcloud-vue#3246 grew: picker sections/detail/preview/drag/Enter hook, remove dialog superset of launchpad's (children, Remove with N tiles)
 - 2026-12-07T13:42:56Z START launchpad-remove-dialog branch app-lane/widget-kit-1/widget-kit-launchpad (Views.vue uses CnRemoveWidgetDialog, own dialog deleted, e2e ids updated). WAITS: nextcloud-vue#3246 merged + next -dev, then npm i @conduction/nextcloud-vue@dev, vitest, e2e remove-widget-asks-first, PR, merge
+- 2026-12-07T13:46:31Z PR launchpad#3767 (remove dialog -> CnRemoveWidgetDialog): vitest 539 green against a local build of nextcloud-vue#3246; NOT merged, waits for #3246 in @dev + lockfile bump + e2e remove-widget-asks-first
+- 2026-12-07T13:46:31Z NOTE launchpad development: npm ci fails, package-lock out of sync (@noble/hashes 2.5.0 missing) after dependabot #3001
+- 2026-12-07T13:49:04Z nextcloud-vue#3246 now also holds CnWidgetSettingsModal (1.5) and picker badge/after-cards; kit tasks 1.1-1.5 ticked on hydra#824. Next: 1.6 CnPageEditor, then launchpad 2.1 picker onto the kit (assistant, tile form, Add at, tray as slots/config)
