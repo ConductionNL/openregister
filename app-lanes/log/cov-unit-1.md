@@ -134,3 +134,4 @@
 - 2026-12-07T13:46:18Z MERGED stackiq#2524 phpunit-stackiq-settings-failure-edges: SettingsService 95 -> 71 open lines, unit lines 98.22% -> 98.28% (38493/39165), .coverage-baseline 97.78
 - 2026-12-07T13:47:51Z START phpunit-stackiq-org-sync-failure-edges branch app-lane/cov-unit-1/phpunit-stackiq-org-sync-failure-edges
 - 2026-12-07T13:48:13Z MERGED stackiq#2525 phpunit-stackiq-org-sync-failure-edges: OrganizationSyncService 53 -> 36 open lines, unit lines 98.28% -> 98.33% (38510/39165), .coverage-baseline 97.83
+- 2026-12-07T13:50:08Z START phpunit-stackiq-cmdb-service-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-service-edges
