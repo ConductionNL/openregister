@@ -294,6 +294,8 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       (::storable, MAX_LENGTH; EmailLink::RFC_MESSAGE_ID_LENGTH stays as its alias).
       Then 183 -> 179: ExactMultipleOfKeywordParser::swapInto moved to the stateless ExactMultipleOfParsers (the four
       drafts of ExactDecimalSchemaParser make the swap through it).
+      Then 179 -> 176: BaseTable::viewNames moved off the value object to the stateless BaseViewNames::of (the
+      Airtable, Baserow and NocoDB readers fill BaseTable::$views through it).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
