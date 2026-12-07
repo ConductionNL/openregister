@@ -45,3 +45,4 @@
 - 2026-12-07T03:24:34Z MERGED openregister#13652 and #13656 (coordinator). Main merged into #13655, on into #13662 and #13664 (all with [skip ci], branch side of phpmd.xml/tasks.md kept); stack mergeable, MERGE PLEASE stands for #13655 -> #13662 -> #13664. [skip ci]
 - 2026-12-07T03:38:31Z RUN START or-x14 run 9; lease renewed 90. Open: #13655 -> #13662 -> #13664 (MERGE PLEASE). [skip ci]
 - 2026-12-07T03:43:39Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 3.2 branch app-lane/or-x14/legacy-quality-phpmd-20 (stacked on #13664): StaticAccess exception named constructors. Main merged into #13655/#13662/#13664 again; my merge of #13655 refused. [skip ci]
+- 2026-12-07T03:47:30Z PR openregister#13683 (branch app-lane/or-x14/legacy-quality-phpmd-20, stacked on #13664): StaticAccess 255 -> 214 (exception named constructors block + 11 value objects). MERGE PLEASE. [skip ci]
