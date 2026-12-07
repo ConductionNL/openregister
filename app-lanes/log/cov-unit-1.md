@@ -182,3 +182,4 @@
 - 2026-12-07T14:58:03Z START phpunit-stackiq-federation-edges branch app-lane/cov-unit-1/phpunit-stackiq-federation-edges
 - 2026-12-07T15:00:07Z MERGED stackiq#2550 phpunit-stackiq-federation-edges: pull without OpenCatalogi, peer without host
 - 2026-12-07T15:00:07Z MERGED stackiq#2551 phpunit-stackiq-federation-withdrawn-stale: withdrawn mirror stays stale, .coverage-baseline 98.51
+- 2026-12-07T15:00:40Z START phpunit-stackiq-archive-key-column branch app-lane/cov-unit-1/phpunit-stackiq-archive-key-column
