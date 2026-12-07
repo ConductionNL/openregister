@@ -616,7 +616,7 @@ class ConfigurationControllerTest extends TestCase {
 
 		$result = $this->controller->publishToGitHub(999);
 
-		$this->assertEquals(500, $result->getStatus());
+		$this->assertEquals(404, $result->getStatus());
 	}
 
 	public function testPublishToGitHubNonLocalConfigReturns400(): void {
