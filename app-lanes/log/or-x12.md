@@ -164,3 +164,4 @@
 - 2026-12-07T05:00:56Z PR openregister#13738 (branch app-lane/or-x12/schema-l10n-skip-meta-schemas): schema-l10n ratchet stops counting the manifest meta-schema; still red 877/569 (NOTE queued with per-register list). MERGE PLEASE. [skip ci]
 - 2026-12-07T05:04:54Z MERGED openregister#13741 (own call): 12 translation_glossary/flow_timer schema titles in en.js + 36 locales; parity, selfcheck x36, runtime nl green; schema-l10n uncovered 2181 -> 2169. #13736 extended with 36 sq stragglers (termdrift). [skip ci]
 - 2026-12-07T05:07:14Z MERGED openregister#13742 (own call): 12 report_templates schema titles in en.js + 36 locales; parity + selfcheck x36 green; schema-l10n uncovered 2169 -> 2157. [skip ci]
+- 2026-12-07T05:09:17Z MERGED openregister#13743 (own call): 11 forms_register schema titles in en.js + 36 locales; gates + selfcheck x36 green; schema-l10n uncovered 2157 -> 2146. [skip ci]
