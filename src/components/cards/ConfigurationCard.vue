@@ -299,7 +299,7 @@ export default {
 		discoveredActions() {
 			return [
 				{
-					label: 'Import',
+					label: t('openregister', 'Import'),
 					icon: CloudUpload,
 					run: () => this.$emit('import', this.configuration),
 				},
@@ -821,7 +821,7 @@ function checkVersionAction(card) {
  */
 function exportAction(card) {
 	return {
-		label: 'Export',
+		label: t('openregister', 'Export'),
 		icon: Download,
 		run: () => card.handleExport(),
 	}

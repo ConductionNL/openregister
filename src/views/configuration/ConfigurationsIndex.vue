@@ -317,7 +317,7 @@ export default {
 					},
 				},
 				{
-					label: 'Import configuration',
+					label: t('openregister', 'Import configuration'),
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
 				},
@@ -433,7 +433,7 @@ export default {
 					hidden: !this.hasUpdateAvailable(configuration),
 				},
 				{
-					label: 'Export',
+					label: t('openregister', 'Export'),
 					icon: Download,
 					run: () => this.handleExport(configuration),
 				},

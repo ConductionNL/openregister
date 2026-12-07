@@ -110,7 +110,7 @@
 </template>
 
 <script>
-import { getCanonicalLocale } from '@nextcloud/l10n'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import {
 	NcCheckboxRadioSwitch,
 	NcSelect,
@@ -175,7 +175,7 @@ const RETENTION_ROWS = [
 	{
 		id: 'retention-webhook-log',
 		option: 'webhookLogRetention',
-		label: 'Webhook logs',
+		label: t('openregister', 'Webhook logs'),
 		description: 'Retention period for webhook delivery logs and retry attempts',
 		placeholder: '2592000000',
 	},

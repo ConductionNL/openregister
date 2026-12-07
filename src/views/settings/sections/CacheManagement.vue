@@ -352,7 +352,7 @@
 </template>
 
 <script>
-import { getCanonicalLocale } from '@nextcloud/l10n'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
@@ -510,7 +510,7 @@ export default {
 		 */
 		warmupIntervalOptions() {
 			return [
-				{ label: 'Disabled', value: 0 },
+				{ label: t('openregister', 'Disabled'), value: 0 },
 				{ label: 'Every 15 minutes', value: 900 },
 				{ label: 'Every 30 minutes', value: 1800 },
 				{ label: 'Every hour', value: 3600 },

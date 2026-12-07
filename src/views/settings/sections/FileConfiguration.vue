@@ -1342,7 +1342,7 @@ const INITIAL_STATE = {
 		},
 		{
 			id: 'all',
-			label: 'All files',
+			label: t('openregister', 'All files'),
 			description: 'Extract text from all uploaded files in Nextcloud',
 		},
 		{
