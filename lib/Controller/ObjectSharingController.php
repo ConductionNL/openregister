@@ -138,6 +138,35 @@ class ObjectSharingController extends Controller {
 	}//end setScope()
 
 	/**
+	 * Replace one object's own deny list, as its owner or an administrator.
+	 *
+	 * @param string $register Register slug or id.
+	 * @param string $schema Schema slug or id.
+	 * @param string $id Object uuid.
+	 *
+	 * @return JSONResponse The deny list as stored, or an error.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-rule-may-deny-a-verb-and-a-deny-is-not-overridden-req-ppd-002
+	 */
+	#[NoAdminRequired]
+	public function setDeny(string $register, string $schema, string $id): JSONResponse {
+		$object = $this->resolved(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		$deny = $this->request->getParam('deny');
+		if (is_array($deny) === false || $this->services->denies === null) {
+			return new JSONResponse(['message' => 'A deny list is required: {"deny": {"read": ["group"]}}'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$store = fn (): array => ['deny' => $this->services->denies->setDeny(table: $this->currentTable(), object: $object, deny: $deny)];
+		return $this->endpoint->answerValidated(operation: $store, context: 'setDeny');
+	}//end setDeny()
+
+	/**
 	 * List the grants on one object.
 	 *
 	 * @param string $register Register slug or id.
@@ -482,13 +511,20 @@ class ObjectSharingController extends Controller {
 	 * @return array The stored authorization block.
 	 */
 	private function storeScope(ObjectEntity $object, string $scope): array {
-		$table = new RegisterSchema(
+		return $this->services->sharing->setScope(table: $this->currentTable(), change: new ScopeChange(object: $object, scope: $scope));
+	}//end storeScope()
+
+	/**
+	 * The register and schema the resolved object lives in.
+	 *
+	 * @return RegisterSchema The table.
+	 */
+	private function currentTable(): RegisterSchema {
+		return new RegisterSchema(
 			register: $this->services->catalog->registers()->find($this->services->objectService->getRegister()),
 			schema: $this->services->catalog->schemas()->find($this->services->objectService->getSchema())
 		);
-
-		return $this->services->sharing->setScope(table: $table, change: new ScopeChange(object: $object, scope: $scope));
-	}//end storeScope()
+	}//end currentTable()
 
 	/**
 	 * Create the link the request describes.
