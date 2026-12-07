@@ -1784,6 +1784,7 @@ components:
       - ".*/lib/Service/BulkJob/ReversalRequest[.]php"
       - ".*/lib/Service/BulkJob/ReversibilityAnnotationValidator[.]php"
       - ".*/lib/Service/BulkJob/ReversibilityAnnotationValidatorInterface[.]php"
+      - ".*/lib/Service/Calculation/AbsentOperand[.]php"
       - ".*/lib/Service/Calculation/AggregateReferenceResolver[.]php"
       - ".*/lib/Service/Calculation/AggregateReferenceResolverInterface[.]php"
       - ".*/lib/Service/Calculation/BandPosition[.]php"
