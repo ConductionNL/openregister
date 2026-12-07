@@ -155,7 +155,7 @@ describe('ExportRegister mounted', () => {
 	it('says Unknown for a missing register or schema', () => {
 		registerStore.registerItem = null
 		schemaStore.schemaItem = {}
-		expect(open().get('.formContainer p').text()).toContain('{"schema":"Unknown","register":"Unknown"}')
+		expect(open().get('.formContainer p').text()).toContain('{"schema":"t:Unknown","register":"t:Unknown"}')
 	})
 
 	it('refuses to export without both ids and shows why', async () => {

@@ -101,7 +101,7 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 	 *
 	 * @return FlowController
 	 */
-	private function controller(bool $signedIn = true, ?\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface $bpmn = null): FlowController {
+	private function controller(bool $signedIn = true, ?\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface $bpmn = null, ?FlowVersionService $versions = null): FlowController {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(IUser::class);
@@ -126,7 +126,7 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 				caller: new CallerContext(userSession: $this->userSession, groupManager: $groupManager),
 				actionAuth: $actionAuth
 			),
-			$this->createMock(FlowVersionService::class),
+			($versions ?? $this->createMock(FlowVersionService::class)),
 			bpmn: $bpmn
 		);
 	}//end controller()
@@ -210,6 +210,22 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 			$response->getData()
 		);
 	}//end testAnEditByANonOwnerAnswers403()
+
+	/**
+	 * A lifecycle step on a flow the caller may update but does not own answers 403 and changes no version.
+	 *
+	 * @return void
+	 */
+	public function testDeprecatingAFlowYouDoNotOwnAnswers403AndDeprecatesNothing(): void {
+		$this->flows->method('find')->willReturn(new \OCA\OpenRegister\Db\Flow());
+		$this->flows->method('assertEditable')->willThrowException(new FlowEditRefused('Not yours.'));
+		$versions = $this->createMock(FlowVersionService::class);
+		$versions->expects($this->never())->method('deprecate');
+
+		$response = $this->controller(versions: $versions)->deprecate(id: 'f-1');
+
+		$this->assertSame([403, ['error' => 'Not yours.']], [$response->getStatus(), $response->getData()]);
+	}//end testDeprecatingAFlowYouDoNotOwnAnswers403AndDeprecatesNothing()
 
 	/**
 	 * A delete that goes through answers an empty 200.
