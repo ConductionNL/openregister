@@ -131,3 +131,4 @@ DONE
 - 2026-12-07T00:17:09Z START OVERFLOW planninq/count-nouns-word-forms (PortfolioTimeline 'Left out because you cannot read them: {count} projects' reads '1 projects') branch app-lane/integriq-4/count-nouns-word-forms-planninq (lease overflow-planninq-count-nouns-word-forms)
 - 2026-12-07T00:19:45Z PR OVERFLOW planninq#1481 (count-nouns pass 4, PortfolioTimeline hidden-projects label; local l10n gates green; merge refused, MERGE PLEASE queued). planninq#1480 closed (own PR, opened against the stale #1473 branch name).
 - 2026-12-07T00:19:45Z START OVERFLOW buildiq/count-nouns-activity-summary (ApplicationDetailDashboard '{count} buckets, {sum} total events' reads '1 buckets, 1 total events') branch app-lane/integriq-4/count-nouns-activity-summary-buildiq (lease overflow-buildiq-count-nouns-activity-summary)
+- 2026-12-07T00:21:00Z PR OVERFLOW buildiq#2130 (count-nouns-activity-summary; local l10n gates green; merge refused, MERGE PLEASE queued)
