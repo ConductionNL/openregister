@@ -228,4 +228,14 @@ final class InstanceSetLoaderTest extends TestCase {
 		$this->assertContains(['kind' => 'object', 'item' => 'u-2', 'status' => 'loaded'], $rows);
 		$this->assertContains(['kind' => 'object', 'item' => 'u-3', 'status' => 'failed', 'error' => 'invalid'], $rows);
 	}
+
+	public function testAnObjectWithoutAnIdIsAFailedRowAndTheOthersStillLoad(): void {
+		$set = $this->set();
+		$set['registers']['school']['components']['objects'][] = ['@self' => [], 'naam' => 'Zonder id'];
+
+		$rows = $this->loader()->load($set);
+
+		$this->assertContains(['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'], $rows);
+		$this->assertContains(['kind' => 'object', 'item' => 'u-1', 'status' => 'loaded'], $rows);
+	}
 }

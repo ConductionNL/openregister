@@ -110,6 +110,8 @@ class HandoffServiceTest extends TestCase {
 
 	private HandoffService $service;
 
+	private LoggerInterface&MockObject $logger;
+
 	protected function setUp(): void {
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -123,6 +125,7 @@ class HandoffServiceTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->notificationManager = $this->createMock(INotificationManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturn(true);
@@ -154,7 +157,7 @@ class HandoffServiceTest extends TestCase {
 				auditTrailMapper: $this->auditTrailMapper,
 				queueMapper: $this->queueMapper,
 				db: $this->db,
-				logger: $this->createMock(LoggerInterface::class),
+				logger: $this->logger,
 			),
 			requesters: new HandoffRequesters(
 				userSession: $this->userSession,
@@ -1139,6 +1142,131 @@ class HandoffServiceTest extends TestCase {
 	 *
 	 * @return string The reported state.
 	 */
+	/**
+	 * A compensation that itself fails is logged loudly, once per half, and
+	 * never masks the error that triggered it.
+	 *
+	 * @return void
+	 */
+	public function testAFailedCompensationIsLoggedAndTheOriginalErrorStands(): void {
+		$this->wireSourceSchema();
+		$this->wireProvider();
+		$source = $this->sourceObject();
+		$this->objectService->method('find')->willReturn($source);
+
+		$target = $this->targetObject();
+		$sourceSaves = 0;
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use ($target, $source, &$sourceSaves) {
+				if ($options->uuid !== 'src-uuid') {
+					return $target;
+				}
+
+				$sourceSaves++;
+				if ($sourceSaves > 1) {
+					throw new \RuntimeException('restore refused');
+				}
+
+				return $source;
+			}
+		);
+
+		$rawEntities = [
+			'src-uuid' => $this->rawEntity('src-uuid'),
+			'tgt-uuid' => $this->rawEntity('tgt-uuid'),
+		];
+		$this->objectMapper->method('find')->willReturnCallback(
+			static fn ($identifier) => $rawEntities[$identifier]
+		);
+		$this->objectMapper->method('update')->willThrowException(new \RuntimeException('relations write failed'));
+		$this->objectMapper->method('delete')->willThrowException(new \RuntimeException('target delete refused'));
+
+		$errors = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$errors): void {
+				$errors[] = [(string)$message, $context];
+			}
+		);
+
+		try {
+			$this->service->execute(register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case');
+			$this->fail('Expected RuntimeException');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('relations write failed', $e->getMessage());
+		}
+
+		$this->assertSame(2, $sourceSaves, 'the source restore was attempted');
+		$this->assertCount(2, $errors);
+		$this->assertStringContainsString('could not remove the created target', $errors[0][0]);
+		$this->assertSame('tgt-uuid', $errors[0][1]['target']);
+		$this->assertSame('target delete refused', $errors[0][1]['error']);
+		$this->assertStringContainsString('could not restore the source object', $errors[1][0]);
+		$this->assertSame('src-uuid', $errors[1][1]['source']);
+		$this->assertSame('restore refused', $errors[1][1]['error']);
+
+	}//end testAFailedCompensationIsLoggedAndTheOriginalErrorStands()
+
+	/**
+	 * A drained entry whose dequeue audit row cannot be written still counts
+	 * as drained; the missing row is a warning, not a failure.
+	 *
+	 * @return void
+	 */
+	public function testADequeueAuditFailureIsOnlyAWarning(): void {
+		$this->wireSourceSchema(whenUnavailable: 'queue');
+		$this->wireProvider();
+		$source = $this->sourceObject();
+		$this->objectService->method('find')->willReturn($source);
+
+		$target = $this->targetObject();
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static fn (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) =>
+				($options->uuid === 'src-uuid') ? $source : $target
+		);
+
+		$rawEntities = [
+			'src-uuid' => $this->rawEntity('src-uuid'),
+			'tgt-uuid' => $this->rawEntity('tgt-uuid'),
+		];
+		$this->objectMapper->method('find')->willReturnCallback(
+			static fn ($identifier) => $rawEntities[$identifier]
+		);
+		$this->objectMapper->method('update')->willReturnArgument(0);
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+			static function (ObjectEntity $object, string $action) {
+				if ($action === HandoffService::AUDIT_DEQUEUED) {
+					throw new \RuntimeException('audit table locked');
+				}
+
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			}
+		));
+
+		$entry = $this->queueEntry();
+		$this->queueMapper->method('findParked')->willReturn([$entry]);
+		$this->queueMapper->method('update')->willReturnArgument(0);
+
+		$requester = $this->createMock(IUser::class);
+		$requester->method('getUID')->willReturn('alice');
+		$this->userManager->method('get')->with('alice')->willReturn($requester);
+
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$warnings): void {
+				$warnings[] = [(string)$message, $context];
+			}
+		);
+
+		$summary = $this->service->drainParked();
+
+		$this->assertSame(1, $summary['drained']);
+		$this->assertSame(HandoffQueueEntry::STATUS_EXECUTED, $entry->getStatus());
+		$dequeue = array_values(array_filter($warnings, static fn (array $w): bool => $w[0] === '[HandoffService] Could not write dequeue audit row'));
+		$this->assertCount(1, $dequeue);
+		$this->assertSame('audit table locked', $dequeue[0][1]['error']);
+
+	}//end testADequeueAuditFailureIsOnlyAWarning()
+
 	private function availabilityWithBinding(mixed $binding): string {
 		$this->wireSourceSchema();
 		$this->objectService->method('find')->willReturn($this->sourceObject());
