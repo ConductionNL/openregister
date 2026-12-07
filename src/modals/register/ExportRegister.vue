@@ -178,7 +178,7 @@ export default {
 		 */
 		registerTitle() {
 			const item = registerStore.registerItem
-			return item?.title || 'Unknown'
+			return item?.title || t('openregister', 'Unknown')
 		},
 
 		/**
@@ -186,7 +186,7 @@ export default {
 		 */
 		schemaTitle() {
 			const item = schemaStore.schemaItem
-			return item?.title || 'Unknown'
+			return item?.title || t('openregister', 'Unknown')
 		},
 	},
 

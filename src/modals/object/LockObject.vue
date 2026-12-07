@@ -108,7 +108,7 @@ export default {
 				this.error = null
 				this.closeModalTimeout = setTimeout(this.closeModal, 2000)
 			} catch (error) {
-				this.error = error.message || 'Failed to lock object'
+				this.error = error.message || t('openregister', 'Failed to lock object')
 			} finally {
 				this.loading = false
 			}

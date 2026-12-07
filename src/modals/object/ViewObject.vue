@@ -783,7 +783,7 @@ import {
 												</td>
 												<td class="tableColumnConstrained">
 													{{
-														attachment?.type || 'No type'
+														attachment?.type || t('openregister', 'No type')
 													}}
 												</td>
 												<td class="tableColumnConstrained">
@@ -1089,7 +1089,7 @@ import {
  * @return {string|number} The value or 'Not set'
  */
 function orNotSet(value) {
-	return value || 'Not set'
+	return value || t('openregister', 'Not set')
 }
 
 /**
@@ -2051,7 +2051,7 @@ export default {
 			const schemaName =
 				this.currentSchema?.title
 				|| this.currentSchema?.name
-				|| 'Unknown schema'
+				|| t('openregister', 'Unknown schema')
 
 			return `${name} (${schemaName})`
 		},
@@ -2062,8 +2062,8 @@ export default {
 		async loadTitles() {
 			// Only load titles if we have an existing object with @self data
 			if (!objectStore.objectItem || !objectStore.objectItem['@self']) {
-				this.registerTitle = 'Not set'
-				this.schemaTitle = 'Not set'
+				this.registerTitle = t('openregister', 'Not set')
+				this.schemaTitle = t('openregister', 'Not set')
 				return
 			}
 
@@ -2074,8 +2074,8 @@ export default {
 				objectStore.objectItem['@self'].schema,
 			)
 
-			this.registerTitle = register?.title || 'Not set'
-			this.schemaTitle = schema?.title || 'Not set'
+			this.registerTitle = register?.title || t('openregister', 'Not set')
+			this.schemaTitle = schema?.title || t('openregister', 'Not set')
 		},
 
 		/**
@@ -2241,7 +2241,7 @@ export default {
 		 */
 		async saveObject() {
 			if (!this.currentRegister || !this.currentSchema) {
-				this.error = 'Register and schema are required'
+				this.error = t('openregister', 'Register and schema are required')
 				return
 			}
 
@@ -2251,7 +2251,7 @@ export default {
 			try {
 				this.markSaved(await this.storeObject(this.objectPayload()))
 			} catch (e) {
-				this.error = e.message || 'Failed to save object'
+				this.error = e.message || t('openregister', 'Failed to save object')
 				this.success = false
 			} finally {
 				this.isSaving = false
@@ -2335,7 +2335,7 @@ export default {
 				const parsed = JSON.parse(this.jsonData)
 				this.formData = parsed
 			} catch {
-				this.error = 'Invalid JSON format'
+				this.error = t('openregister', 'Invalid JSON format')
 			} finally {
 				this.$nextTick(() => {
 					this.isInternalUpdate = false

@@ -25,7 +25,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					<div class="propertyItem">
 						<strong>{{ t('openregister', 'Type') }}:</strong>
 						<span>{{
-							configurationStore.configurationItem?.type || 'Unknown'
+							configurationStore.configurationItem?.type || t('openregister', 'Unknown')
 						}}</span>
 					</div>
 					<div

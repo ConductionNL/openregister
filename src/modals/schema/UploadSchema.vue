@@ -149,7 +149,7 @@ export default {
 					this.success = false
 					this.error =
 						error.message
-						|| 'An error occurred while uploading the schema'
+						|| t('openregister', 'An error occurred while uploading the schema')
 				})
 				.finally(() => {
 					this.loading = false
