@@ -7,7 +7,7 @@
 - tests/e2e/integrations-page.spec.ts:167:2 › Integrations over the connection registry › reads Configured once a registry URL is saved :: integriq not installed in the sandbox
 - tests/e2e/integrations-page.spec.ts:179:2 › Integrations over the connection registry › reads Error naming the host once a search cannot reach the store :: integriq not installed in the sandbox
 - tests/e2e/integrations-page.spec.ts:206:2 › Integrations over the connection registry › sends Add integration to integriq instead of offering a form :: integriq not installed in the sandbox
-- tests/e2e/main-bundle-after-first-paint.spec.ts:49:2 › the app loads only what the page draws, after the first paint › the Apps index loads no designer, tab or wizard code and the header paints fi :: not looked at yet
+- tests/e2e/main-bundle-after-first-paint.spec.ts:49:2 › the app loads only what the page draws, after the first paint › the Apps index loads no designer, tab or wizard code and the header paints fi :: FIXED buildiq#2171 (list opened with _search)
 - tests/e2e/organisation-scoped-apps.spec.ts:312:2 › operate-organisation-scoped-apps: an app kept to its organisation › a member of the organisation sees the app in the list and opens it :: FIXED buildiq#2170 (list opened with _search)
 - tests/e2e/page-codes.spec.ts:266:1 › a code that matches no record is said plainly and the list stays :: nc-vue CnIndexPage.applyScan keeps the scan filter on no match (NOTE queued, buildiq#2144)
 - tests/e2e/reports-download.spec.ts:95:3 › the reports download as CSV › reports/applications saves buildiq-applications-<date>.csv with the figures it shows :: FIXED buildiq#2157 (flaky tile read)
