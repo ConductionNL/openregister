@@ -1287,6 +1287,14 @@ last run and the last error after the detail rows are pruned.
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
 
+#### Scenario: a calculation over an absent operand says which one
+
+- **GIVEN** a calculation `dateAdd` over `{"prop": "ontvangstdatum"}` and an object without `ontvangstdatum`
+- **WHEN** the object is saved, or the rule is tried against it
+- **THEN** the verdict is `no_match` naming `ontvangstdatum`, and nothing is written: the stored value is kept rather than overwritten with null
+- **AND** the trial reports the same verdict and promises no write
+- `@e2e tests/e2e/ci/rules-engine-admin-ui.spec.ts` and AbsentOperandTest
+
 #### Scenario: a rule that has not fired for ninety days is visible
 
 - **GIVEN** a rule whose last run is older than the configured window
