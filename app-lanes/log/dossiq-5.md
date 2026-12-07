@@ -189,3 +189,4 @@ PHASE 1 BUILD
 - 2026-12-07T05:20:00Z run end (dossiq-5). dossiq scope unchanged (every open change waits on drains, releases, externals or other lanes). Open, MERGE PLEASE queued: nextcloud-vue#3189, dossiq#8763, dossiq#8764. Next run: once a -dev after #3189 is out (2.312.0-dev.58 does not carry it), bump dossiq branch app-lane/dossiq-5/casetype-choice-option-source (already has the test update), check:manifest + vitest, PR, merge. Leases released.
 - 2026-12-07T05:24:24Z nextcloud-vue#3189 MERGED (follows.when list in the schema). Next run: bump app-lane/dossiq-5/casetype-choice-option-source to the first -dev after 05:24Z, check:manifest + vitest, PR, merge.
 - 2026-12-07T05:24:41Z dossiq#8763 MERGED (deleted case type's field role rules leave the case schema).
+- 2026-12-07T05:24:49Z dossiq#8764 MERGED (Oordeel card offers the verdicts inline). HANDBACK app-dossiq: klacht-behandeling caseType object 1.14.0 re-imports on upgrade.
