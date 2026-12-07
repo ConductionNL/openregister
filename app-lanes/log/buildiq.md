@@ -48,3 +48,4 @@ DONE
 - 2026-12-07T01:33:38Z MERGED buildiq#2139 (851acc78, helper-buildiq-1): registration-form-leaf channel test green (OR main 404s a leaf under a missing host object; the test now creates a hello-message host). Live NC34+PG16: 3/3 twice. [skip ci]
 - 2026-12-07T01:37:44Z MERGED buildiq#2140 (475a20b4, helper-buildiq-1): page-designer-debug-log REQ-BQDM-001 green (403 stand-in now matches /api/v1/objects). Live NC34+PG16: 4/4 twice. [skip ci]
 - 2026-12-07T01:47:03Z MERGED buildiq#2141 (a6f0b637, helper-buildiq-1): iconUpload 7.5 red was environmental (OR 503 malware-scan-unavailable without files_antivirus); test now waits for the upload answer and names the refusal. Live: 3/3 twice with files_antivirus + clamd stand-in; fails with the 503 reason without it. [skip ci]
+- 2026-12-07T01:53:42Z MERGED buildiq#2143 (6afa8c0b, helper-buildiq-1): builder-host hello-message detail green (row is a cn-row-link; test clicks the link). Live: 3/3 twice. [skip ci]
