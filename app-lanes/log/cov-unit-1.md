@@ -72,3 +72,4 @@
 - 2026-12-07T12:08:49Z MERGED stackiq#2495 phpunit-stackiq-contract-outcome: decision outcome IDOR guard pinned, unit lines 97.50% -> 97.53% (38201/39168), .coverage-baseline 97.03
 - 2026-12-07T12:10:02Z START phpunit-stackiq-connection-share-edges branch app-lane/cov-unit-1/phpunit-stackiq-connection-share-edges
 - 2026-12-07T12:10:21Z MERGED stackiq#2496 phpunit-stackiq-connection-share-edges: ConnectionShareSync 100%, unit lines 97.53% -> 97.56% (38213/39168), .coverage-baseline 97.06
+- 2026-12-07T12:11:29Z START phpunit-stackiq-usage-provider-edges branch app-lane/cov-unit-1/phpunit-stackiq-usage-provider-edges
