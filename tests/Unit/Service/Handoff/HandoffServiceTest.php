@@ -1220,7 +1220,8 @@ class HandoffServiceTest extends TestCase {
 
 		$target = $this->targetObject();
 		$this->objectService->method('saveObject')->willReturnCallback(
-			static fn (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => ($options->uuid === 'src-uuid') ? $source : $target
+			static fn (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) =>
+				($options->uuid === 'src-uuid') ? $source : $target
 		);
 
 		$rawEntities = [
