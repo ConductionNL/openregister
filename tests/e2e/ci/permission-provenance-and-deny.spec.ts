@@ -75,6 +75,8 @@ async function setDenyMode(admin: APIRequestContext, mode: string): Promise<void
 const OWNER = 'e2e-owner'
 const OTHER = 'e2e-other'
 const PASS = 'E2e-Share-Pass-123'
+/** The seeded group e2e-other is in and e2e-owner is not (tests/e2e/ci/seed.sh). */
+const GRANTEES = 'e2e-grantees'
 
 /** Build an API context authenticated as one user. */
 async function contextFor(
@@ -207,6 +209,13 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 		).toBeTruthy()
 		deniedSchemaId = String((await denied.json()).id)
 
+		// The register holds both schemas, as a configured register does: the
+		// scopes read and a register's tables are found through that list.
+		const linked = await admin.patch(`/index.php/apps/openregister/api/registers/${registerId}`, {
+			data: { schemas: [Number(openSchemaId), Number(deniedSchemaId)] },
+		})
+		expect(linked.ok(), `linking the schemas failed: ${await linked.text()}`).toBeTruthy()
+
 		// Enforcement LAST, after every fixture is written. The save-time
 		// refusals apply in every mode, so the fixtures above are unaffected by
 		// the order; doing it here keeps the mode on for the shortest window.
@@ -254,19 +263,16 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 			'the object must start out readable, or the deny below proves nothing',
 		).toBeLessThan(300)
 
-		// Now the object denies the read to every signed-in caller. The owner
+		// Now the object denies the read to the other user's group (the e2e seed
+		// puts e2e-other, not the owner, in it: a deny reaching the owner is
+		// refused, the last manager is never denied). The owner
 		// writes it, not an administrator: a rule only an admin can write is a
 		// rule nobody uses.
+		// The object's own deny list has one write path, owner or administrator
+		// only (@self.authorization stays server-managed everywhere else).
 		const denied = await owner.put(
-			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${uuid}`,
-			{
-				data: {
-					key: `deny-subject-${RUN}`,
-					'@self': {
-						authorization: { deny: { read: ['authenticated'] } },
-					},
-				},
-			},
+			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${uuid}/deny`,
+			{ data: { deny: { read: [GRANTEES] } } },
 		)
 		expect(
 			denied.ok(),
@@ -312,16 +318,11 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 			'both fixtures should be listed before the deny',
 		).toBeGreaterThanOrEqual(2)
 
+		// The object's own deny list has one write path, owner or administrator
+		// only (@self.authorization stays server-managed everywhere else).
 		const denied = await owner.put(
-			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${hideUuid}`,
-			{
-				data: {
-					key: `deny-list-${RUN}-hide`,
-					'@self': {
-						authorization: { deny: { read: ['authenticated'] } },
-					},
-				},
-			},
+			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${hideUuid}/deny`,
+			{ data: { deny: { read: [GRANTEES] } } },
 		)
 		expect(
 			denied.ok(),
@@ -388,16 +389,11 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 		).toBeTruthy()
 		const hiddenUuid = uuidOf(await hidden.json())
 
+		// The object's own deny list has one write path, owner or administrator
+		// only (@self.authorization stays server-managed everywhere else).
 		const denied = await owner.put(
-			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${hiddenUuid}`,
-			{
-				data: {
-					key: `provenance-${RUN}-hide`,
-					'@self': {
-						authorization: { deny: { read: ['authenticated'] } },
-					},
-				},
-			},
+			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${hiddenUuid}/deny`,
+			{ data: { deny: { read: [GRANTEES] } } },
 		)
 		expect(
 			denied.ok(),
@@ -647,16 +643,11 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 		).toBeTruthy()
 		const uuid = uuidOf(await created.json())
 
+		// The object's own deny list has one write path, owner or administrator
+		// only (@self.authorization stays server-managed everywhere else).
 		const denied = await owner.put(
-			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${uuid}`,
-			{
-				data: {
-					key: `deny-staged-${RUN}`,
-					'@self': {
-						authorization: { deny: { read: ['authenticated'] } },
-					},
-				},
-			},
+			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${uuid}/deny`,
+			{ data: { deny: { read: [GRANTEES] } } },
 		)
 		expect(
 			denied.ok(),
@@ -668,10 +659,12 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 		const whenEnforcing = await other.get(
 			`/index.php/apps/openregister/api/objects/${registerId}/${openSchemaId}/${uuid}`,
 		)
+		// Refused, as REQ-PPD-002 says; the status is the store's not-found for a
+		// record the caller may not see, the same answer the first case accepts.
 		expect(
 			whenEnforcing.status(),
 			'the control failed: this row must be refused while enforcing, or the case below proves nothing',
-		).toBe(403)
+		).toBeGreaterThanOrEqual(400)
 
 		try {
 			await setDenyMode(admin, 'staging')
