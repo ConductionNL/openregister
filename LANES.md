@@ -25,7 +25,10 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | localhost-1 | laptop | LOCALHOST rows on the laptop stacks (:8096 and helpers) | TASK-TRIAGE.md group 2 |
 | live-6..9, or-x11..14, dossiq-5/6, integriq-4, ovf-1 | Claudia Code (silent since ~08:00Z) | REPURPOSED on wake-up | app-lanes/REPURPOSE.md |
 | live-1..5, or-x2/3/5/7/8/9/10, dossiq-1/4, integriq-3, pipelinq, decidiq | Danny Deploy (silent since 6 Dec 15:50Z) | REPURPOSED on wake-up | app-lanes/REPURPOSE.md |
-| b-*, live-<app>-N, helper-<app>-N, "cloud B" | other coordinators' accounts | app lanes and helpers per their own briefs | their logs; they follow the rules above |
+| CB | prive (kvk-demo coordinator, apps-extra-74) | Nextcloud x OpenProject film, ministry version (nearly done). Areas: workspace-demo movies/op-connect, demos/northwind, demos/ministry seed; design-system preview/films/{opening,closing,op}-connect and the op-connect boards' 'rijk' look | LANE-CB.md on kvk-demo/state |
+| KCO | prive (apps-extra-74) | merge-only coordinator for kvk-demo lanes' NEEDS-COORDINATOR PRs; never merges nextcloud-vue; holds access-control PRs for a human | kvk-demo/state |
+| KPS | acct5 (apps-extra-74), PAUSED (out of budget) | portaliq record-card case status page, dossiq appointment/handler words: area is FREE while paused | kvk-demo/state |
+| b-*, live-<app>-N, helper-<app>-N, "cloud B" | unknown coordinator (not apps-extra-74, not the laptop) | app lanes and helpers per their own briefs | their logs; they follow the rules above |
 
 ## Shared areas (one owner each)
 
