@@ -77,6 +77,10 @@ class FlowRunCommitTest extends TestCase {
 
 	private bool $stepInsertFails = false;
 
+	private bool $lockFails = false;
+
+	private int $rollbacks = 0;
+
 	/** @var FlowHopAudit&\PHPUnit\Framework\MockObject\MockObject */
 	private FlowHopAudit $hopAudit;
 
@@ -100,10 +104,19 @@ class FlowRunCommitTest extends TestCase {
 		$db->method('commit')->willReturnCallback(function (): void {
 			$this->commits++;
 		});
+		$db->method('rollBack')->willReturnCallback(function (): void {
+			$this->rollbacks++;
+		});
 
 		$runs = $this->createMock(FlowRunMapper::class);
 		// The LOCKED read: always the row as it stands NOW, never a copy taken earlier.
-		$runs->method('lockByUuid')->willReturnCallback(fn (): FlowRun => $this->row);
+		$runs->method('lockByUuid')->willReturnCallback(function (): FlowRun {
+			if ($this->lockFails === true) {
+				throw new RuntimeException('lock wait timeout');
+			}
+
+			return $this->row;
+		});
 		$runs->method('update')->willReturnCallback(fn (FlowRun $run): FlowRun => $run);
 
 		$streams = $this->createMock(FlowStreamMapper::class);
@@ -529,4 +542,37 @@ class FlowRunCommitTest extends TestCase {
 			$this->closeAndRead(parks: false, streamId: 'new')
 		);
 	}//end testEndingAStreamWithNoRowMintsItFromItsDescriptor()
+	public function testAClosedStreamThatCannotBeWrittenRollsBackAndRethrows(): void {
+		$this->stream('s1', '0001.0001', 'a');
+		$this->claim('a', 'me');
+		$this->lockFails = true;
+
+		try {
+			$this->closeAndRead(parks: true, streamId: 's1');
+			$this->fail('the failure was swallowed');
+		} catch (RuntimeException $e) {
+			$this->assertSame('lock wait timeout', $e->getMessage());
+		}
+
+		$this->assertSame([1, 0, 1], [$this->transactions, $this->commits, $this->rollbacks]);
+		$this->assertSame(FlowRun::STATUS_RUNNING, $this->streams['s1']->getStatus(), 'nothing was written');
+		$this->assertCount(1, $this->claims, 'the claim is still held');
+	}//end testAClosedStreamThatCannotBeWrittenRollsBackAndRethrows()
+
+	public function testAnEndingThatCannotBeWrittenRollsBackAndRethrows(): void {
+		$this->stream('s1', '0001', 'a');
+		$this->claim('a', 'me');
+		$this->lockFails = true;
+
+		try {
+			$this->commit->end(run: $this->row, ending: new FlowRunEnding(owner: 'me', enabled: false, forcedTerminal: FlowRun::STATUS_STOPPED, endedAt: new DateTime()));
+			$this->fail('the failure was swallowed');
+		} catch (RuntimeException $e) {
+			$this->assertSame('lock wait timeout', $e->getMessage());
+		}
+
+		$this->assertSame([1, 0, 1], [$this->transactions, $this->commits, $this->rollbacks]);
+		$this->assertSame(FlowRun::STATUS_RUNNING, $this->streams['s1']->getStatus());
+		$this->assertCount(1, $this->claims);
+	}//end testAnEndingThatCannotBeWrittenRollsBackAndRethrows()
 }//end class
