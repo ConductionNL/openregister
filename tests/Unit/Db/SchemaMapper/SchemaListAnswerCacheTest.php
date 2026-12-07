@@ -114,4 +114,45 @@ class SchemaListAnswerCacheTest extends TestCase {
 		$cache->forget();
 		$this->assertNotSame($after, $cache->key(variant: 'v', rows: self::ROWS));
 	}
+
+	/**
+	 * A cache whose every call fails, as a memory cache that went away mid-request does.
+	 */
+	private function failingCache(): SchemaListAnswerCache {
+		$local = $this->createMock(ICache::class);
+		$local->method('get')->willThrowException(new \RuntimeException('cache gone'));
+		$local->method('set')->willThrowException(new \RuntimeException('cache gone'));
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturn($local);
+
+		return new SchemaListAnswerCache(cacheFactory: $factory);
+	}
+
+	public function testACacheThatFailsMissesAndNeverThrows(): void {
+		$cache = $this->failingCache();
+
+		$this->assertTrue($cache->isAvailable());
+		$cache->put(key: 'k', encoded: 'x');
+		$cache->forget();
+		$this->assertNull($cache->get(key: 'k'));
+		$this->assertSame($this->cache()->key(variant: 'v', rows: self::ROWS), $cache->key(variant: 'v', rows: self::ROWS), 'without a readable generation the key is the one before the first write');
+	}
+
+	public function testAnEmptyOrNonStringEntryIsAMiss(): void {
+		$cache = $this->cache();
+		$this->stored['empty'] = '';
+		$this->stored['array'] = ['x'];
+
+		$this->assertNull($cache->get(key: 'empty'));
+		$this->assertNull($cache->get(key: 'array'));
+		$this->assertNull($cache->get(key: 'absent'));
+	}
+
+	public function testANonStringGenerationCountsAsNone(): void {
+		$before = $this->cache()->key(variant: 'v', rows: self::ROWS);
+		$this->stored['generation'] = 42;
+
+		$this->assertSame($before, $this->cache()->key(variant: 'v', rows: self::ROWS));
+	}
 }

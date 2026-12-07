@@ -1365,11 +1365,11 @@ export default {
 		 */
 		facetIntervalOptions() {
 			return [
-				{ value: 'day', label: 'Day' },
+				{ value: 'day', label: t('openregister', 'Day') },
 				{ value: 'week', label: 'Week' },
-				{ value: 'month', label: 'Month' },
+				{ value: 'month', label: t('openregister', 'Month') },
 				{ value: 'quarter', label: 'Quarter' },
-				{ value: 'year', label: 'Year' },
+				{ value: 'year', label: t('openregister', 'Year') },
 			]
 		},
 

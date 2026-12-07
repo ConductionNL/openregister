@@ -358,7 +358,7 @@ function searchFilterState() {
 	return {
 		activeTab: 'filters-tab',
 		selectedSuccessStatus: null,
-		selectedActivityPeriod: { value: 'daily', label: 'Daily' },
+		selectedActivityPeriod: { value: 'daily', label: t('openregister', 'Daily') },
 		searchTermFilter: '',
 		executionTimeFrom: '',
 		executionTimeTo: '',

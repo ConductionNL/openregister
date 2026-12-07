@@ -257,7 +257,7 @@ exports[`list page action menus golden card 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -306,7 +306,7 @@ exports[`list page action menus golden card 2`] = `
     "Edit",
   ],
   [
-    "Export",
+    "t:Export",
   ],
   [
     "Publish",
@@ -349,7 +349,7 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import</slot-default>
+<slot-default> t:Import</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -371,7 +371,7 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 exports[`list page action menus golden cardDiscovered 2`] = `
 [
   [
-    "Import",
+    "t:Import",
   ],
 ]
 `;
@@ -419,7 +419,7 @@ exports[`list page action menus golden cardRemote 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -466,7 +466,7 @@ exports[`list page action menus golden cardRemote 2`] = `
     "Edit",
   ],
   [
-    "Export",
+    "t:Export",
   ],
   [
     "Delete",
@@ -505,7 +505,7 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import configuration</slot-default>
+<slot-default> t:Import configuration</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -600,7 +600,7 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -671,7 +671,7 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Export</slot-default>
+<slot-default> t:Export</slot-default>
 <slot-icon>
 <x-download size="20">
 </x-download>
@@ -711,7 +711,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Import configuration",
+    "t:Import configuration",
     [
       "navigationStore.setModal",
       "importConfiguration",
@@ -746,7 +746,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Export",
+    "t:Export",
     [
       "configurationStore.setConfigurationItem",
       1,
@@ -804,7 +804,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Export",
+    "t:Export",
     [
       "configurationStore.setConfigurationItem",
       2,
