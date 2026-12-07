@@ -282,7 +282,11 @@ final class ODataServiceTest extends TestCase {
 	public function testARowArrayAnswersFromItsSelfBlockAndFallsBackToItsUuidThenItsId(): void {
 		$this->objects->method('searchObjectsPaginated')->willReturn([
 			'results' => [
-				['status' => 'nieuw', 'bsn' => '123456782', '@self' => ['id' => 'self-id', 'uuid' => 'self-uuid', 'created' => '2026-01-05T10:00:00+00:00', 'owner' => 'medewerker-2', 'organisation' => 'org-1']],
+				[
+					'status' => 'nieuw',
+					'bsn' => '123456782',
+					'@self' => ['id' => 'self-id', 'uuid' => 'self-uuid', 'created' => '2026-01-05T10:00:00+00:00', 'owner' => 'medewerker-2', 'organisation' => 'org-1'],
+				],
 				['status' => 'open', '@self' => ['uuid' => 'self-uuid-2']],
 				['id' => 'row-id', 'status' => 'gesloten', '@self' => 'not-a-block'],
 				'not-a-row',
@@ -294,7 +298,14 @@ final class ODataServiceTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['id' => 'self-id', 'status' => 'nieuw', 'created' => '2026-01-05T10:00:00+00:00', 'updated' => null, 'owner' => 'medewerker-2', 'organisation' => 'org-1'],
+				[
+					'id' => 'self-id',
+					'status' => 'nieuw',
+					'created' => '2026-01-05T10:00:00+00:00',
+					'updated' => null,
+					'owner' => 'medewerker-2',
+					'organisation' => 'org-1',
+				],
 				['id' => 'self-uuid-2', 'status' => 'open', 'created' => null, 'updated' => null, 'owner' => null, 'organisation' => null],
 				['id' => 'row-id', 'status' => 'gesloten', 'created' => null, 'updated' => null, 'owner' => null, 'organisation' => null],
 				['id' => '', 'created' => null, 'updated' => null, 'owner' => null, 'organisation' => null],

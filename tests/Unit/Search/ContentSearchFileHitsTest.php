@@ -203,7 +203,11 @@ final class ContentSearchFileHitsTest extends TestCase {
 		);
 		$files = $this->createMock(FileOwnerLookupInterface::class);
 		$files->method('findOwningObjectUuid')->willReturnCallback(static fn (int $fileId): ?string => ($owners[$fileId] ?? null));
-		$files->method('getFile')->willReturnCallback(static fn (int $fileId): array => ['fileid' => $fileId, 'name' => ($fileId === 99 ? '' : 'aanslag-'.$fileId.'.txt')]);
+		// File 99 has no name, so its hit is titled by its owner.
+		$names = [99 => ''];
+		$files->method('getFile')->willReturnCallback(
+			static fn (int $fileId): array => ['fileid' => $fileId, 'name' => ($names[$fileId] ?? 'aanslag-'.$fileId.'.txt')]
+		);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('findSilent')->willReturnCallback(
 			static function (string $identifier, $options = null, bool $_rbac = true, bool $_multitenancy = true) use ($readable): ObjectEntity {
