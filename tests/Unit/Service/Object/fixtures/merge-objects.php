@@ -76,7 +76,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -347,7 +347,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"same","count":2,"keep":1,"new":["x"]},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -641,7 +641,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -917,7 +917,7 @@ return array (
       5 => 'addFile ["tgt","b.pdf","bytes of b.pdf",false,[],null,null,null]',
       6 => 'deleteFile b.pdf from src',
       7 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      8 => 'findByRelation ["src","src",true]',
+      8 => 'findByRelation ["src"]',
       9 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -1206,7 +1206,7 @@ return array (
       6 => 'addFile ["tgt","b.pdf","bytes of b.pdf",false,[],null,null,null]',
       7 => 'deleteFile b.pdf from src',
       8 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      9 => 'findByRelation ["src","src",true]',
+      9 => 'findByRelation ["src"]',
       10 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -1493,7 +1493,7 @@ return array (
       2 => 'getFiles src',
       3 => 'addFile ["tgt","a.pdf","bytes of a.pdf",false,[],null,null,null]',
       4 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      5 => 'findByRelation ["src","src",true]',
+      5 => 'findByRelation ["src"]',
       6 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -1775,7 +1775,7 @@ return array (
       3 => 'addFile ["tgt","a.pdf","bytes of a.pdf",false,[],null,null,null]',
       4 => 'deleteFile a.pdf from src',
       5 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      6 => 'findByRelation ["src","src",true]',
+      6 => 'findByRelation ["src"]',
       7 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -2053,7 +2053,7 @@ return array (
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'getFiles src',
       3 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      4 => 'findByRelation ["src","src",true]',
+      4 => 'findByRelation ["src"]',
       5 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -2328,7 +2328,7 @@ return array (
       3 => 'deleteFile a.pdf from src',
       4 => 'deleteFile b.pdf from src',
       5 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      6 => 'findByRelation ["src","src",true]',
+      6 => 'findByRelation ["src"]',
       7 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -2614,7 +2614,7 @@ return array (
       3 => 'deleteFile a.pdf from src',
       4 => 'deleteFile b.pdf from src',
       5 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      6 => 'findByRelation ["src","src",true]',
+      6 => 'findByRelation ["src"]',
       7 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -2900,7 +2900,7 @@ return array (
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'getFiles src',
       3 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      4 => 'findByRelation ["src","src",true]',
+      4 => 'findByRelation ["src"]',
       5 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -3172,7 +3172,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -3443,7 +3443,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -3714,7 +3714,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r2","r9","r1",{"nested":"r3"}],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r1","r2",{"nested":"r3"}],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -4002,7 +4002,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r9"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":[],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -4272,7 +4272,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r9"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r1","r2"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -4546,7 +4546,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r1"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'report' => 
@@ -4818,7 +4818,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'findAcrossAllSources ["ref-1",false,false,false,null]',
       5 => 'update {"uuid":"ref-1","object":{"id":"ref-1","link":"tgt"},"relations":{"a":"tgt","b":["tgt","z"]},"deleted":[],"register":3,"schema":5}',
       6 => 'findAcrossAllSources ["ref-2",false,false,false,null]',
@@ -5380,7 +5380,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
     ),
     'exception' => 'Exception: No user logged in',
   ),
@@ -5401,7 +5401,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r0"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
     ),
     'exception' => 'Exception: update failed: src',
@@ -5413,7 +5413,7 @@ return array (
       0 => 'findAcrossAllSources ["src",false,false,false,null]',
       1 => 'findAcrossAllSources ["tgt",false,false,false,null]',
       2 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"tgt"},"relations":["r0"],"deleted":[],"register":3,"schema":5}',
-      3 => 'findByRelation ["src","src",true]',
+      3 => 'findByRelation ["src"]',
       4 => 'findAcrossAllSources ["ref-1",false,false,false,null]',
       5 => 'update {"uuid":"ref-1","object":{"id":"ref-1"},"relations":["tgt"],"deleted":[],"register":3,"schema":5}',
     ),
@@ -5429,7 +5429,7 @@ return array (
       3 => 'addFile ["tgt","a.pdf","bytes of a.pdf",false,[],null,null,null]',
       4 => 'deleteFile a.pdf from src',
       5 => 'update {"uuid":"tgt","object":{"id":"tgt","title":"merged"},"relations":["r1"],"deleted":[],"register":3,"schema":5}',
-      6 => 'findByRelation ["src","src",true]',
+      6 => 'findByRelation ["src"]',
       7 => 'findAcrossAllSources ["ref-1",false,false,false,null]',
       8 => 'update {"uuid":"ref-1","object":{"id":"ref-1","link":"tgt"},"relations":[],"deleted":[],"register":3,"schema":5}',
       9 => 'update {"uuid":"src","object":{"id":"src","title":"src"},"relations":["r1"],"deleted":{"deleted":"<time>","deletedAt":"<time>","deletedBy":"merger","deletedReason":"Merged into object tgt","retentionPeriod":30,"purgeDate":"<time>","destroyableFrom":"<time>"},"register":3,"schema":5}',
