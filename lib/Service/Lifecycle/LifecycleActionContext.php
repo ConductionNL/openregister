@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 
 /**
  * Which named transition is being performed on which object, right now.
@@ -53,7 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
  * engine would declare on one instance and the listeners would read an empty
  * one, and every named call would silently fall back to value matching.
  */
-class LifecycleActionContext implements LifecycleActionContextInterface, TransitionInFlightInterface {
+class LifecycleActionContext implements LifecycleActionContextInterface, TransitionInFlightInterface, DeclaredStateWritesInterface {
 
 	/**
 	 * Declared actions, a stack per object uuid.
