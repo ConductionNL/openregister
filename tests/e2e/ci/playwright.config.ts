@@ -180,6 +180,12 @@ export default defineConfig({
 		// request, writes included, is answered by `page.route()` and its body
 		// asserted; nothing reaches the database.
 		'spec-coverage/mdm-merge-ui-views.spec.ts',
+		// Admitted 2026-12-07. The MDM conflict-resolution modal: only the
+		// disagreeing attributes, save enabled by a choice, a persistent choice
+		// (trust rule + recompute), a one-off override, a refused save and the
+		// empty state. Every request is answered by `page.route()` and the
+		// write bodies are asserted; nothing reaches the database.
+		'spec-coverage/mdm-conflict-resolution-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
