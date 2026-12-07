@@ -5640,6 +5640,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
 			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
 				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
 				continue;
@@ -5665,6 +5666,31 @@ class MagicSearchHandler {
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * A party schema's address list, read as a declared full-text list when it declares no
+	 * match type itself: inbound mail resolves a party by searching its addresses, so the
+	 * party declaration already says that list is searched. Every other property as given.
+	 *
+	 * @param Schema $schema   The schema searched.
+	 * @param string $field    The property name.
+	 * @param mixed  $property The property definition.
+	 *
+	 * @return mixed The definition the free-text scan reads.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
+	 */
+	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
+		if (is_array($property) === false
+			|| self::isListProperty(property: $property) === false
+			|| array_key_exists('matchType', $property) === true
+			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
+		) {
+			return $property;
+		}
+
+		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+	}//end withPartyAddressMatch()
 
 	/**
 	 * Whether the plain free-text scan reads a list property: only when it declares an
