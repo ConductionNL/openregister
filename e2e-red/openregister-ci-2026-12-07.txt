@@ -93,3 +93,4 @@ ci/repeating-groups.spec.ts:277:6 › repeating groups and recorded corrections 
 ci/rules-engine-admin-ui.spec.ts:103:6 › rules-engine-operability admin ui › a trial names the operand that decided, not just the verdict 
 ci/rules-engine-operability.spec.ts:195:6 › rules-engine-operability › the vocabulary publishes the kinds, verdicts and actions 
 ci/records-table.spec.ts:104:6 › records table › a header sorts ascending, then descending, and the next page continues the order 
+# live-6 run 11 2026-12-07T05:14:18Z: run-10 red files re-run on main e49d8925 (workers=2): 228 passed, 10 failed, 5 skipped, 13 not run. Red: dashboard + flow-controls (green alone; parallel object counts / load), feature-toggles x2 (petstore absent, sandbox), load-shedding (no Redis, sandbox), repeating-groups (app gap, NOTE queued), rules-engine-admin-ui switch (fixed in #13746), organisation-from-property, parent-change-recomputes-children, published-file-digest
