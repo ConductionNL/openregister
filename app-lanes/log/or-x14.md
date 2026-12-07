@@ -55,3 +55,4 @@
 - 2026-12-07T04:06:11Z PR openregister#13696 (branch app-lane/or-x14/legacy-quality-phpmd-25, stacked on #13693): ExampleSetViewIds, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
 - 2026-12-07T04:07:16Z PR openregister#13697 (branch app-lane/or-x14/legacy-quality-phpmd-26, stacked on #13696): OoxmlPartNames, TooManyPublicMethods -1. MERGE PLEASE. [skip ci]
 - 2026-12-07T04:09:17Z MERGED openregister#13655 (coordinator, 8b12ddee). Main (bd2df127+) merged through the whole stack #13662 -> #13664 -> #13683 -> #13686 -> #13689 -> #13692 -> #13693 -> #13696 -> #13697 (branch side of phpmd.xml/tasks.md kept, superset); every branch merges clean into main; stack head re-verified (phpstan clean, 640 unit tests, 1 needs a booted Nextcloud). [skip ci]
+- 2026-12-07T04:12:24Z PR openregister#13704 (branch app-lane/or-x14/legacy-quality-phpmd-27, stacked on #13697): SearchFolding + RandomSequenceCode as VOs, StaticAccess 198 -> 194 (full scan). MERGE PLEASE. [skip ci]
