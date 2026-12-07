@@ -103,16 +103,7 @@ class InstanceFileCollector {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	public static function uuidOf(mixed $object): ?string {
-		if (is_array($object) === false || is_array($object['@self'] ?? null) === false) {
-			return null;
-		}
-
-		$uuid = ($object['@self']['id'] ?? $object['@self']['uuid'] ?? null);
-		if (is_string($uuid) === false || $uuid === '') {
-			return null;
-		}
-
-		return $uuid;
+		return ExportedObjectUuid::of(object: $object);
 	}//end uuidOf()
 
 	/**
