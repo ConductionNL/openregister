@@ -7,3 +7,4 @@
 - Not a red: GET /api/admin/org-navigation 410 on the admin page is the intended retired-endpoint pointer (api.js validateStatus 410).
 - Newman not rerun: no PHP change since 2fd0928c (256/256 stands).
 # Result: one console red fixed (#3692). Only open launchpad task (seed-work-packages-project LpDepartment) stays NEEDS-DEMO-HOST/BLOCKED-EXTERNAL.
+- Page sweep (admin, en, console+responses): /, store, flows, reports, reports/dashboards and the 13 admin tabs: 0 issues, except features-roadmap 503 on OR's /api/v1/github/issues proxy (sandbox has no GitHub token: SANDBOX, not an app red) and the intended org-navigation 410. Run end ~02:38Z.
