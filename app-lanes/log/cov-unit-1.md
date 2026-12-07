@@ -91,3 +91,13 @@
 - 2026-12-07T12:40:26Z MERGED stackiq#2503 phpunit-stackiq-access-review-failures: unit lines 97.75% -> 97.77% (38292/39165), .coverage-baseline 97.27
 - 2026-12-07T12:41:40Z START phpunit-stackiq-review-aggregate-failures branch app-lane/cov-unit-1/phpunit-stackiq-review-aggregate-failures
 - 2026-12-07T12:42:09Z MERGED stackiq#2505 phpunit-stackiq-review-aggregate-failures: ReviewAggregateService 100%, unit lines 97.77% -> 97.79% (38301/39165), .coverage-baseline 97.29
+- 2026-12-07T12:43:40Z START phpunit-stackiq-version-publication-edges branch app-lane/cov-unit-1/phpunit-stackiq-version-publication-edges
+- 2026-12-07T12:44:09Z MERGED stackiq#2506 phpunit-stackiq-version-publication-edges: ModuleVersionPublicationService 100%, unit lines 97.79% -> 97.81% (38309/39165), .coverage-baseline 97.31
+- 2026-12-07T12:45:36Z START phpunit-stackiq-entry-type-failures branch app-lane/cov-unit-1/phpunit-stackiq-entry-type-failures
+- 2026-12-07T12:46:13Z MERGED stackiq#2507 phpunit-stackiq-entry-type-failures: EntryTypeService 100%, unit lines 97.81% -> 97.83% (38317/39165), .coverage-baseline 97.33
+- 2026-12-07T12:47:33Z START phpunit-stackiq-itsm-exchange-failures branch app-lane/cov-unit-1/phpunit-stackiq-itsm-exchange-failures
+- 2026-12-07T12:47:56Z MERGED stackiq#2508 phpunit-stackiq-itsm-exchange-failures: ItsmExchangeService 100%, unit lines 97.83% -> 97.86% (38326/39165), .coverage-baseline 97.36
+- 2026-12-07T12:49:37Z START phpunit-stackiq-listener-failures branch app-lane/cov-unit-1/phpunit-stackiq-listener-failures
+- 2026-12-07T12:50:06Z MERGED stackiq#2509 phpunit-stackiq-listener-failures: 3 listeners 100%, unit lines 97.86% -> 97.91% (38346/39165), .coverage-baseline 97.41
+- 2026-12-07T12:51:15Z START phpunit-stackiq-decision-guard-shapes branch app-lane/cov-unit-1/phpunit-stackiq-decision-guard-shapes
+- 2026-12-07T12:51:45Z MERGED stackiq#2510 phpunit-stackiq-decision-guard-shapes: ArchitectureDecisionReviewGuard 100%, unit lines 97.91% -> 97.93% (38353/39165), .coverage-baseline 97.43
