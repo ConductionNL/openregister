@@ -165,3 +165,4 @@ DONE
 - 2026-12-07T02:34:32Z PR OVERFLOW shillinq#3658 (plural-lookup-keys: de fr es it pt nb da fi; local green; MERGE PLEASE queued). Still missing: bg el et ga hr hu is lt lv mt pl ro ru sq tr. Survey: pipelinq, humaniq, keepiq, hermiq complete; filinq de/es/fr/it miss 1 of 13; planninq has no lookup keys at all (check).
 - 2026-12-07T02:37:05Z PR OVERFLOW shillinq#3659 (plural-lookup-keys pass 2: et hu tr el sq, stacked on #3658; local green; MERGE PLEASE queued).
 - 2026-12-07T02:39:12Z PR OVERFLOW shillinq#3660 (plural-lookup-keys pass 3: ru pl hr, stacked on #3659; local green; MERGE PLEASE queued).
+- 2026-12-07T02:41:17Z PR OVERFLOW shillinq#3661 (plural-lookup-keys pass 4: bg is lt ro, stacked on #3660; local green; MERGE PLEASE queued).
