@@ -12,3 +12,4 @@
 - 2026-12-07T10:06:44Z MERGED dossiq#8853 phpunit-dossiq-email-archival: EmailArchivalService direct test 99%; lines 95.57% -> 95.64% (+83, coverage union), .coverage-baseline 95.14
 - 2026-12-07T10:06:44Z MERGED dossiq#8854 phpunit-dossiq-appointments: AppointmentService 100%; lines 95.64% -> 95.70% (108870/113761), .coverage-baseline 95.20
 - 2026-12-07T10:08:27Z MERGED dossiq#8856 phpunit-dossiq-small-zero: SupervisionClusterWords and AcknowledgementLetterFiling 0% -> 100%; lines 95.70% -> 95.75% (+60), .coverage-baseline 95.25
+- 2026-12-07T10:10:07Z MERGED dossiq#8857 phpunit-dossiq-intake-filing: IntakeFilingActs 23% -> 99%; lines 95.75% -> 95.81% (+61), .coverage-baseline 95.31
