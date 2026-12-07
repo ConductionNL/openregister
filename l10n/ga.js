@@ -2212,7 +2212,7 @@ OC.L10N.register(
     "Loading n8n configuration..." : "Cumraíocht n8n á lódáil...",
     "Loading object count…" : "Líon na réad á lódáil…",
     "Loading objects…" : "Réada á lódáil…",
-    "Loading organisations..." : "Eagraíochtaí á luchtú…",
+    "Loading organisations..." : "Ag luchtú eagraíochtaí...",
     "Loading permission matrix..." : "Maitrís ceadanna á lódáil...",
     "Loading preferences..." : "Sainroghanna á lódáil...",
     "Loading RBAC settings..." : "Socruithe RBAC á lódáil...",
