@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Schema\DeclaredActions;
 
 /**
  * Save-time survival of the hierarchy annotation and the department matrix.
@@ -510,7 +511,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		);
 		$schema->setAuthorization(['read' => ['behandelaars'], 'deny' => ['raed' => ['ingehuurd']]]);
 
-		$this->assertSame([], $schema->declaredActionNames(), 'a control key was accepted as a declared action');
+		$this->assertSame([], (new DeclaredActions())->names(configuration: $schema->getConfiguration()), 'a control key was accepted as a declared action');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageMatches('/names "raed", which no app declares/');
@@ -534,7 +535,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(['finish-request'], $schema->declaredActionNames());
+		$this->assertSame(['finish-request'], (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
 	}//end testACanonicalVerbIsNotADeclaredAction()
 
 	/**
