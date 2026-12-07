@@ -178,3 +178,4 @@
 - 2026-12-07T14:55:19Z START phpunit-stackiq-slug-tests-run branch app-lane/cov-unit-1/phpunit-stackiq-slug-tests-run
 - 2026-12-07T14:56:02Z MERGED stackiq#2548 phpunit-stackiq-slug-tests-run: 2 SearchSelection tests sat in a double's class and never ran; moved, .coverage-baseline 98.48
 - 2026-12-07T14:57:00Z START phpunit-stackiq-view-draft-edges branch app-lane/cov-unit-1/phpunit-stackiq-view-draft-edges
+- 2026-12-07T14:57:44Z MERGED stackiq#2549 phpunit-stackiq-view-draft-edges: ArchitectureViewDraftService 100%, .coverage-baseline 98.49
