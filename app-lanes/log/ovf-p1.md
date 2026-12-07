@@ -10,3 +10,5 @@
 - 2026-12-07T12:42:57Z openregister#13860 closed as superseded by #13907 (localhost-1 note on main).
 - 2026-12-07T12:51:58Z OVERFLOW run start
 - 2026-12-07T12:51:58Z START OVERFLOW openregister/features-roadmap-menu wording (Ruben 7 Dec 11:02Z decision: keep nc-vue 'Roadmap'/'Roadmap not yet configured', amend spec, anchor both scenarios) branch app-lane/ovf-p1/roadmap-wording
+- 2026-12-07T13:00:24Z PR OVERFLOW openregister#13914: roadmap wording decision built (spec amended, 2 scenarios anchored, 7/7 live green NC 34.0.6 + embedded PG16, mutation-checked). Merge refused -> MERGE PLEASE queued.
+- 2026-12-07T13:00:24Z OVERFLOW run end: openregister#13914 open (MERGE PLEASE). Lease released. Merges still refused for this lane's session.
