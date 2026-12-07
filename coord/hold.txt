@@ -34,3 +34,9 @@ decidiq#2770 held 2026-12-07T00:38:59Z: base main revert of the accidental #1296
 .github#1022 held 2026-12-07T02:01:13Z: base main of the dot-named workflow repo; COORDINATOR-LANE section 1 allows base main only for nextcloud-vue and design-system, so a local session merges it - cloud coordinator B
 .github#1025 held 2026-12-07T02:01:13Z: base main of the dot-named workflow repo; COORDINATOR-LANE section 1 allows base main only for nextcloud-vue and design-system, so a local session merges it - cloud coordinator B
 .github#1028 held 2026-12-07T02:01:13Z: base main of the dot-named workflow repo; COORDINATOR-LANE section 1 allows base main only for nextcloud-vue and design-system, so a local session merges it - cloud coordinator B
+openregister#13791 landed inside the merged #13803 squash (2f79ad3f, or-x12 stack #13789<-...<-#13803); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
+openregister#13794 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
+openregister#13795 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
+openregister#13796 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
+openregister#13800 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
+openregister#13801 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
