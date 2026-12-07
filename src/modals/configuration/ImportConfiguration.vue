@@ -695,7 +695,7 @@ export default {
 				this.branches = branches.map(branchOption)
 				await this.selectDefaultBranch(branches)
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to fetch branches')
+				this.error = error.message || t('openregister', 'Failed to load branches')
 			} finally {
 				this.loading = false
 			}
