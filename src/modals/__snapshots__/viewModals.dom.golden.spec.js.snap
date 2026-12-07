@@ -157,7 +157,7 @@ exports[`view modals DOM golden configuration, sparse, tab 0 1`] = `
           <h2>Bare</h2>
         </div>
         <div class="configurationProperties">
-          <div class="propertyItem"><strong>t:Type:</strong><span>Unknown</span></div>
+          <div class="propertyItem"><strong>t:Type:</strong><span>t:Unknown</span></div>
         </div>
       </div>
       <div class="tabContainer">
@@ -214,7 +214,7 @@ exports[`view modals DOM golden configuration, sparse, tab 1 1`] = `
           <h2>Bare</h2>
         </div>
         <div class="configurationProperties">
-          <div class="propertyItem"><strong>t:Type:</strong><span>Unknown</span></div>
+          <div class="propertyItem"><strong>t:Type:</strong><span>t:Unknown</span></div>
         </div>
       </div>
       <div class="tabContainer">
