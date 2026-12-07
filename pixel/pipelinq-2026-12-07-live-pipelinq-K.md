@@ -17,6 +17,8 @@ Stack: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main, pipelinq developmen
 - pipelinq#4764 PqSocialPost: Berichtgegevens drew the whole _extend'ed campaign object and the article uuid; now campaign name (new `objectName` formatter), article title, board order, dates "28 nov 2026, 09:00", status pill. Outcome chips translated (were always English).
 - pipelinq#4765 PqContactPerson: Correspondentietaal "Nederlands" (was "nl"), new `languageName` formatter.
 
+- e2e: full run 571 passed / 30 failed on development ed4e39a with the Zuiddrecht set (e2e-red/pipelinq-2026-12-07-live-pipelinq-K.txt); two spec reds fixed: pipelinq#4767 (client-retention toast, strict mode), pipelinq#4768 (keyboard walk finds its ticket via list search). The rest is sandbox- or seed-caused.
+
 ## Checked, no app change needed
 - PqTillShift, PqResource: match the board (data differs only).
 - PqContactMoment: is the ticket detail in simple mode, passed by live-pipelinq-1 (#4740, #4742).
