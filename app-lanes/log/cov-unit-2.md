@@ -80,3 +80,4 @@
 - 2026-12-07T14:58:05Z MERGED dossiq#8974 #8975 #8976 (16 new coverage test files, verified locally in a clean worktree of development, 0 risky)
 - 2026-12-07T14:59:52Z MERGED dossiq#8977 #8978 (verified locally). NOTE from helper: ZgwWriteMapping::updatedData PATCH path may drop the id set before ZgwPatchMerger rebuilds data (test assertion caught it, not encoded; unverified whether a later step restores it)
 - 2026-12-07T15:06:57Z MERGED dossiq#8979 #8980 #8981 #8982 #8983 #8984 #8986 #8988 #8989 #8990 #8991 #8992 (each verified locally on development, test-only)
+- 2026-12-07T15:24:21Z MERGED dossiq#8994 #8995 #8996 #8997 #8999 #9000 #9001 #9002 #9003 #9004 #9005 #9007 #9008 #9009 #9010 #9011 #9012 #9014 #9015 #9016 #9017 #9018 #9020 #9021 #9022 #9023 #9024 #9025 #9026 #9027 #9028 #9029 #9030 (each verified locally, test-only)
