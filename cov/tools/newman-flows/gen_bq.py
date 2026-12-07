@@ -203,6 +203,103 @@ folders.append({'name': '60 publish, unpublish and delete the app', 'item': [
     req('DELETE it again is 404', 'DELETE', AP2, status(404) + ERR('not_found')),
 ]})
 
+RS = 'newman-rules-{{run}}'
+RU = P + '/rules/' + RS
+ORB = '/index.php/apps/openregister/api/objects/buildiq'
+TABLE = {'hitPolicy': 'first', 'inputColumns': [{'name': 'age', 'type': 'number'}], 'outputColumns': [{'name': 'adult', 'type': 'boolean'}],
+         'rules': [{'conditions': {'age': '>= 18'}, 'values': {'adult': True}, 'label': 'Adult'}, {'conditions': {'age': '< 18'}, 'values': {'adult': False}}]}
+folders.append({'name': '70 decision-table rule set: author, evaluate, test, export', 'item': [
+    req('POST a draft rule set (OpenRegister)', 'POST', ORB + '/rule-set', status(201) + t(
+        'created', "pm.collectionVariables.set('rule_set_id', pm.response.json().id);"),
+        body='{"slug": "newman-rules-{{run}}", "name": "Newman rules", "ruleType": "decision-table", "status": "draft"}'),
+    req('GET rules/{slug}/schema: no columns yet', 'GET', RU + '/schema', status(200) + t(
+        'empty', "const b = pm.response.json();", "pm.expect(b.ruleType).to.eql('decision-table');",
+        "pm.expect(b.inputs).to.eql([]);", "pm.expect(b.outputs).to.eql([]);")),
+    req('PUT decision-table (non-admin) is refused', 'PUT', RU + '/decision-table', status(403) + ERR('forbidden'), who=USER, body=TABLE),
+    req('PUT decision-table (anonymous) is refused', 'PUT', RU + '/decision-table', REFUSED_ANON, who=None, body=TABLE),
+    req('PUT decision-table for an unknown rule set is 404', 'PUT', P + '/rules/newman-no-rules-{{run}}/decision-table', status(404) + ERR('not_found'), body=TABLE),
+    req('PUT decision-table stores age >= 18 -> adult', 'PUT', RU + '/decision-table', status(200) + t(
+        'stored as rules with input and output entries', "const tb = pm.response.json().table;",
+        "pm.expect(tb.hitPolicy).to.eql('FIRST');",
+        "pm.expect(tb.rules[0]).to.include({id: 'rule-0', label: 'Adult'});",
+        "pm.expect(tb.rules[0].inputEntries).to.eql(['>= 18']);", "pm.expect(tb.rules[0].outputEntries).to.eql([true]);",
+        "pm.expect(tb.rules[1].inputEntries).to.eql(['< 18']);", "pm.expect(tb.rules[1].outputEntries).to.eql([false]);"), body=TABLE),
+    req('GET rules/{slug}/schema shows the columns', 'GET', RU + '/schema', status(200) + t(
+        'age in, adult out', "const b = pm.response.json();",
+        "pm.expect(b.inputs).to.eql([{name: 'age', path: 'age', type: 'number'}]);",
+        "pm.expect(b.outputs).to.eql([{name: 'adult', type: 'boolean'}]);")),
+    req('POST evaluate age 20 -> adult', 'POST', RU + '/evaluate', status(200) + t(
+        'the first rule fired', "const b = pm.response.json();",
+        "pm.expect(b.result).to.eql({adult: true});", "pm.expect(b.triggeredRules).to.eql(['Adult']);", "pm.expect(b.errors).to.eql([]);"),
+        body={'payload': {'age': 20}}),
+    req('POST evaluate age 10 -> not adult', 'POST', RU + '/evaluate', status(200) + t(
+        'the second rule fired', "const b = pm.response.json();",
+        "pm.expect(b.result).to.eql({adult: false});", "pm.expect(b.triggeredRules).to.eql(['rule-1']);"),
+        body={'payload': {'age': 10}}),
+    req('POST evaluate refuses a payload that is not an object', 'POST', RU + '/evaluate', status(422) + ERR('invalid_payload'), body={'payload': 'x'}),
+    req('POST evaluate (anonymous) is refused', 'POST', RU + '/evaluate', REFUSED_ANON, who=None, body={'payload': {'age': 20}}),
+    req('POST a test case that holds (OpenRegister)', 'POST', ORB + '/rule-test-case', status(201) + t(
+        'created', "pm.collectionVariables.set('rule_case_ok', pm.response.json().id);"),
+        body='{"ruleSetId": "newman-rules-{{run}}", "name": "adult at 30", "inputPayload": {"age": 30}, "expectedResult": {"adult": true}}'),
+    req('POST a test case that does not hold (OpenRegister)', 'POST', ORB + '/rule-test-case', status(201) + t(
+        'created', "pm.collectionVariables.set('rule_case_bad', pm.response.json().id);"),
+        body='{"ruleSetId": "newman-rules-{{run}}", "name": "adult at 5", "inputPayload": {"age": 5}, "expectedResult": {"adult": true}}'),
+    req('POST test-all runs both cases', 'POST', RU + '/test-all', status(200) + t(
+        'one passes, the wrong expectation fails', "pm.expect(pm.response.json()).to.eql({total: 2, passed: 1, failed: 1, failures: ['adult at 5']});"), body={}),
+    req('POST test-all (anonymous) is refused', 'POST', RU + '/test-all', REFUSED_ANON, who=None, body={}),
+    req('GET rules/{slug}/export', 'GET', RU + '/export', status(200) + t(
+        'the export names the rule set', "const b = pm.response.json();",
+        "pm.expect(b.format).to.eql('buildiq.rule-set-export.v1');", "pm.expect(b.ruleSet.slug).to.eql('newman-rules-{{run}}'.replace('{{run}}', pm.collectionVariables.get('run')));")),
+    req('GET rules without callableBy is refused', 'GET', P + '/rules', status(400) + t(
+        'callableBy is named', "pm.expect(pm.response.json().detail).to.include('callableBy');")),
+    req('GET rules?callableBy=buildiq does not list a rule set nobody may call', 'GET', P + '/rules?callableBy=buildiq', status(200) + t(
+        'not listed', "pm.expect(pm.response.json().results.map(x => x.slug || x)).to.not.include('newman-rules-' + pm.collectionVariables.get('run'));")),
+    req('DELETE the passing test case', 'DELETE', ORB + '/rule-test-case/{{rule_case_ok}}', status(200, 204)),
+    req('DELETE the failing test case', 'DELETE', ORB + '/rule-test-case/{{rule_case_bad}}', status(200, 204)),
+    req('DELETE the rule set', 'DELETE', ORB + '/rule-set/{{rule_set_id}}', status(200, 204)),
+    req('POST evaluate the deleted rule set is 404', 'POST', RU + '/evaluate', status(404) + ERR('not_found'), body={'payload': {'age': 20}}),
+]})
+
+OV = P + '/app-overrides/newman-ovr-{{run}}'
+folders.append({'name': '80 per-user override on a hybrid app', 'item': [
+    req('PUT app-overrides/{appId} creates the hybrid app', 'PUT', OV, status(200) + t(
+        'an admin delta on a new hybrid app', "const b = pm.response.json();",
+        "pm.expect(b.updatedBy).to.eql('admin');", "pm.expect(b.applicationUuid).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.collectionVariables.set('hybrid_uuid', b.applicationUuid);"), body={'title': 'Newman admin override'}),
+    req('GET user override: not allowed yet', 'GET', OV + '/user', status(200) + t(
+        'allowed is false by default', "pm.expect(pm.response.json()).to.include({allowed: false, exists: false});"), who=USER),
+    req('PUT user override while the app does not allow it is refused', 'PUT', OV + '/user', status(403) + ERR('user_overrides_not_allowed'), who=USER, body={'title': 'Mine'}),
+    req('PATCH the hybrid app: allowUserOverrides (OpenRegister)', 'PATCH', '/index.php/apps/openregister/api/objects/buildiq/built-app/{{hybrid_uuid}}', status(200) + t(
+        'flag stored', "pm.expect(pm.response.json().allowUserOverrides).to.eql(true);"), body={'allowUserOverrides': True}),
+    req('PUT user override (anonymous) is refused', 'PUT', OV + '/user', REFUSED_ANON, who=None, body={'title': 'Anon'}),
+    req('PUT user override that blanks the app is refused', 'PUT', OV + '/user', status(422) + ERR('app_blanking_delta'), who=USER, body={'pages': []}),
+    req('PUT user override as the user', 'PUT', OV + '/user', status(200) + t(
+        'owned by the caller', "const b = pm.response.json();",
+        "pm.expect(b.owner).to.eql(pm.collectionVariables.get('user_name'));", "pm.expect(b.versionUuid).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.collectionVariables.set('user_delta_uuid', b.versionUuid);"), who=USER, body={'title': 'Mine'}),
+    req('GET user override as the user reads it back', 'GET', OV + '/user', status(200) + t(
+        'the delta as sent', "pm.expect(pm.response.json()).to.include({allowed: true, exists: true});",
+        "pm.expect(pm.response.json().manifestDelta).to.eql({title: 'Mine'});"), who=USER),
+    req('GET user override as admin does not see the user\'s delta', 'GET', OV + '/user', status(200) + t(
+        'owner-scoped', "pm.expect(pm.response.json().exists).to.eql(false);", "pm.expect(pm.response.json().manifestDelta).to.eql({});")),
+    req('GET user-deltas as admin lists the user, not the delta body', 'GET', OV + '/user-deltas', status(200) + t(
+        'one override, metadata only', "const b = pm.response.json();", "pm.expect(b.total).to.eql(1);",
+        "pm.expect(b.overrides[0].owner).to.eql(pm.collectionVariables.get('user_name'));",
+        "pm.expect(b.overrides[0].versionUuid).to.eql(pm.collectionVariables.get('user_delta_uuid'));",
+        "pm.expect(b.overrides[0]).to.not.have.property('manifestDelta');")),
+    req('GET user-deltas as the user is refused', 'GET', OV + '/user-deltas', status(403) + ERR('forbidden'), who=USER),
+    req('DELETE user override as the user', 'DELETE', OV + '/user', status(200) + t(
+        'cleared', "pm.expect(pm.response.json()).to.eql({appId: 'newman-ovr-' + pm.collectionVariables.get('run'), cleared: true});"), who=USER),
+    req('GET user override after the clear', 'GET', OV + '/user', status(200) + t(
+        'gone', "pm.expect(pm.response.json().exists).to.eql(false);"), who=USER),
+    req('GET user-deltas is empty again', 'GET', OV + '/user-deltas', status(200) + t(
+        'none', "pm.expect(pm.response.json().total).to.eql(0);")),
+    req('DELETE the admin override removes the hybrid app', 'DELETE', OV, status(200) + t(
+        'cleared', "pm.expect(pm.response.json().cleared).to.eql(true);")),
+    req('GET user override: no app any more', 'GET', OV + '/user', status(200) + t(
+        'not allowed', "pm.expect(pm.response.json()).to.include({allowed: false, exists: false});"), who=USER),
+]})
+
 coll = {
     'info': {
         'name': 'buildiq-api-flows',
@@ -210,11 +307,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app. Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared). Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
