@@ -124,3 +124,19 @@
 - 2026-12-07T13:34:13Z MERGED stackiq#2519 phpunit-stackiq-merge-unconfigured: MergeOrganisatieService 100%, unit lines 98.09% -> 98.13% (38433/39165), .coverage-baseline 97.63
 - 2026-12-07T13:36:19Z START phpunit-stackiq-contact-handler-dead-branches branch app-lane/cov-unit-1/phpunit-stackiq-contact-handler-dead-branches
 - 2026-12-07T13:37:24Z QUEUED stackiq#2520 phpunit-stackiq-contact-handler-dead-branches (merge refused by permission check, MERGE PLEASE queued): ContactPersonHandler 100%, unit lines 98.13% -> 98.17% (38429/39145), baseline 97.67 in that PR
+- 2026-12-07T13:39:38Z START phpunit-stackiq-compliance-no-object-service branch app-lane/cov-unit-1/phpunit-stackiq-compliance-no-object-service
+- 2026-12-07T13:40:27Z MERGED stackiq#2521 phpunit-stackiq-compliance-no-object-service: ModuleComplianceService 100%, unit lines 98.13% -> 98.16% (38446/39165), .coverage-baseline 97.66
+- 2026-12-07T13:41:11Z START phpunit-stackiq-portfolio-config branch app-lane/cov-unit-1/phpunit-stackiq-portfolio-config
+- 2026-12-07T13:42:08Z MERGED stackiq#2522 phpunit-stackiq-portfolio-config: PortfolioReportService 11/12 open lines, unit lines 98.16% -> 98.19% (38457/39165), .coverage-baseline 97.69
+- 2026-12-07T13:43:24Z START phpunit-stackiq-itsm-xlsx-cells branch app-lane/cov-unit-1/phpunit-stackiq-itsm-xlsx-cells
+- 2026-12-07T13:43:48Z MERGED stackiq#2523 phpunit-stackiq-itsm-xlsx-cells: ItsmFileImportService 24 -> 12 open lines, unit lines 98.19% -> 98.22% (38469/39165), .coverage-baseline 97.72
+- 2026-12-07T13:45:56Z START phpunit-stackiq-settings-failure-edges branch app-lane/cov-unit-1/phpunit-stackiq-settings-failure-edges
+- 2026-12-07T13:46:18Z MERGED stackiq#2524 phpunit-stackiq-settings-failure-edges: SettingsService 95 -> 71 open lines, unit lines 98.22% -> 98.28% (38493/39165), .coverage-baseline 97.78
+- 2026-12-07T13:47:51Z START phpunit-stackiq-org-sync-failure-edges branch app-lane/cov-unit-1/phpunit-stackiq-org-sync-failure-edges
+- 2026-12-07T13:48:13Z MERGED stackiq#2525 phpunit-stackiq-org-sync-failure-edges: OrganizationSyncService 53 -> 36 open lines, unit lines 98.28% -> 98.33% (38510/39165), .coverage-baseline 97.83
+- 2026-12-07T13:50:08Z START phpunit-stackiq-cmdb-service-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-service-edges
+- 2026-12-07T13:50:28Z MERGED stackiq#2526 phpunit-stackiq-cmdb-service-edges: CmdbExportImportService 46 -> 16 open lines, unit lines 98.33% -> 98.40% (38540/39165), .coverage-baseline 97.90
+- 2026-12-07T13:52:37Z START phpunit-stackiq-archimate-import-edges branch app-lane/cov-unit-1/phpunit-stackiq-archimate-import-edges
+- 2026-12-07T13:53:06Z MERGED stackiq#2527 phpunit-stackiq-archimate-import-edges: ArchiMateImportService 70 -> 53 open lines, unit lines 98.40% -> 98.48% (38568/39165), .coverage-baseline 97.98
+- 2026-12-07T13:55:01Z START phpunit-stackiq-archimate-export-nodes branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-nodes
+- 2026-12-07T13:55:25Z MERGED stackiq#2528 phpunit-stackiq-archimate-export-nodes: ArchiMateExportService 127 -> 96 open lines, unit lines 98.48% -> 98.55% (38599/39165), .coverage-baseline 98.05
