@@ -11,7 +11,7 @@ reads them back after every write, asserts refusals on the real objects, and cle
 - `gen_lq.py <repo>`: larpinq (staff invite redeemed/used-up/removed, revoked). Inspect/redeem are #[UserRateLimit]ed: locally empty oc_ratelimit_entries between repeated runs - cov-newman-1.
 - `gen_kq.py <repo>`: keepiq (folders, secret types, expiry policies, SIEM sink, applications + lease policy, dashboard settings, preferences; registrations wait out the per-IP AnonRateLimit 429) - cov-newman-2 run 8.
 - `gen_vq.py <repo>`: versioniq (webhook target, snapshot, pin/skip/policy/channel/follow on versioniq itself). Writes are #[PasswordConfirmationRequired]: they authenticate with the account password (app passwords are refused), reads with the app password - cov-newman-2 run 8.
-- `gen_lp.py <repo> <dir of flowlib.py>`: launchpad (embed token + tenant theme render/revoke/re-issue, kiosk playlist, per-user settings; tokens cleaned up via the OpenRegister objects API) - cov-newman-1 run 8.
+- `gen_lp.py <repo> <dir of flowlib.py>`: launchpad (embed token + tenant theme render/revoke/re-issue, kiosk playlist, per-user settings, scheduled export preview/run/Files delivery; tokens cleaned up via the OpenRegister objects API) - cov-newman-1 run 8.
 
 Setup/teardown items are copied from the app's `<app>-api-read` collection. Probe each flow with curl/python on a
 live NC34+PG16 first; budget exceptions: max of >=3 runs x1.6, in 100 ms-target units (`budgetMs = ceil(max*1.6/3/10)*10`),

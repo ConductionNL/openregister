@@ -251,17 +251,84 @@ s.append(req("the admin's summary mail is untouched", 'GET', A + '/api/summary-m
 s.append(req('summary mail anonymous -> 401', 'PUT', A + '/api/summary-mail/me', status(401), who=None, body={'frequency': 'weekly'}))
 s.append(req('the user turns the summary mail off', 'PUT', A + '/api/summary-mail/me', status(200) + t('off', "pm.expect(pm.response.json().frequency).to.eql('off');"), who=USER, body={'frequency': 'off'}))
 
+# ---- 13 scheduled export
+X = A + '/api/exports'
+DAV = '/remote.php/dav/files/{{adminUser}}/Apps/LaunchPad/Exports/{{export_id}}'
+EXP = {'name': 'Newman weekly', 'subjectType': 'dashboard', 'subjectId': '{{export_dash_uuid}}', 'renderTargets': [{'format': 'csv'}],
+       'recipients': [{'channel': 'nextcloudFiles', 'channelConfig': {'targetPath': 'Apps/LaunchPad/Exports'}}],
+       'recurrence': {'type': 'weekly', 'daysOfWeek': ['MO'], 'timeOfDay': '08:00'}, 'runTimezone': 'Europe/Amsterdam'}
+NOTFOUND = status(404) + t('not found for this caller', "pm.expect(pm.response.json().error).to.eql('Scheduled export not found');")
+x = []
+x.append(req('create the dashboard to export', 'POST', A + '/api/dashboard',
+    status(201) + t('a dashboard', "const d = pm.response.json().dashboard;", keep('export_dash_uuid', 'd.uuid'), keep('export_dash_id', 'd.id')),
+    body={'name': 'Newman export dashboard'}))
+x.append(req('an export with nothing in it -> 400 naming every missing part', 'POST', X,
+    status(400) + t('lists the reasons', "const m = pm.response.json().message;", "pm.expect(pm.response.json().error).to.eql('invalid_argument');",
+        "['The name is required', 'The subject type must be dashboard or widget', 'At least one render target', 'At least one recipient', 'The recurrence is required'].forEach(s => pm.expect(m).to.include(s));"),
+    body={}))
+x.append(req('an export with an unknown recurrence type -> 400', 'POST', X,
+    status(400) + t('names the types', "pm.expect(pm.response.json().message).to.include('weekly, monthly, daily or cron');"),
+    body=json.dumps(dict(EXP, recurrence={'type': 'yearly', 'timeOfDay': '08:00'}))))
+x.append(req('an export anonymous -> 401', 'POST', X, status(401), who=None, body=json.dumps(EXP)))
+x.append(req('create a weekly CSV export to Files -> 201', 'POST', X,
+    status(201) + t('stored, next run on Monday 08:00 Amsterdam', "const b = pm.response.json();", "pm.expect(b.name).to.eql('Newman weekly');",
+        "pm.expect(b.owner).to.eql(pm.collectionVariables.get('adminUser'));", "pm.expect(b.enabled).to.eql(true);",
+        "pm.expect(b.nextRunAt).to.match(/T08:00:00\\+0[12]:00$/);", "pm.expect(new Date(b.nextRunAt.slice(0, 10) + 'T12:00:00Z').getUTCDay()).to.eql(1);",
+        "pm.expect(new Date(b.nextRunAt) > new Date()).to.eql(true);", keep('export_id', 'b.id')),
+    body=json.dumps(EXP)))
+x.append(req('the owner reads it back', 'GET', X + '/{{export_id}}',
+    status(200) + t('as stored', "const b = pm.response.json();", "pm.expect(b.id).to.eql(pm.collectionVariables.get('export_id'));",
+        "pm.expect(b.recurrence).to.eql({type: 'weekly', daysOfWeek: ['MO'], timeOfDay: '08:00'});", "pm.expect(b.lastRunAt).to.eql(null);")))
+x.append(req('the owner lists it', 'GET', X, status(200) + t('listed', "pm.expect(pm.response.json().results.map(e => e.id)).to.include(pm.collectionVariables.get('export_id'));")))
+x.append(req('another user cannot read it -> 404', 'GET', X + '/{{export_id}}', NOTFOUND, who=USER))
+x.append(req("another user's list does not hold it", 'GET', X, status(200) + t('not listed', "pm.expect(pm.response.json().results.map(e => e.id)).to.not.include(pm.collectionVariables.get('export_id'));"), who=USER))
+x.append(req('another user cannot change it -> 404', 'PATCH', X + '/{{export_id}}', NOTFOUND, who=USER, body={'name': 'hijack'}))
+x.append(req('another user cannot run it -> 404', 'POST', X + '/{{export_id}}/run', NOTFOUND, who=USER))
+x.append(req('another user cannot delete it -> 404', 'DELETE', X + '/{{export_id}}', NOTFOUND, who=USER))
+x.append(req('a time zone that does not exist -> 400', 'PATCH', X + '/{{export_id}}',
+    status(400) + t('names the time zone', "pm.expect(pm.response.json().message).to.eql('The time zone is not a valid IANA time zone.');"), body={'runTimezone': 'Mars/Olympus'}))
+x.append(req('switch to daily 06:30: rescheduled', 'PATCH', X + '/{{export_id}}',
+    status(200) + t('next run moved to 06:30 within a day', "const b = pm.response.json();",
+        "pm.expect(b.recurrence).to.eql({type: 'daily', timeOfDay: '06:30'});", "pm.expect(b.runTimezone).to.eql('Europe/Amsterdam');",
+        "pm.expect(b.nextRunAt).to.match(/T06:30:00\\+0[12]:00$/);", "const h = (new Date(b.nextRunAt) - new Date()) / 3600000;", "pm.expect(h).to.be.within(0, 24);"),
+    body={'recurrence': {'type': 'daily', 'timeOfDay': '06:30'}}))
+x.append(req('preview renders the CSV without storing it', 'POST', X + '/{{export_id}}/preview',
+    status(200) + t('one CSV artefact, not stored', "const a = pm.response.json().artefacts;", "pm.expect(a).to.have.lengthOf(1);",
+        "pm.expect(a[0].format).to.eql('csv');", "pm.expect(a[0].mimeType).to.eql('text/csv');", "pm.expect(a[0].storagePath).to.eql(null);",
+        "pm.expect(a[0].sizeBytes).to.eql(atob(a[0].content).length);", keep('export_sha', 'a[0].sha256'), keep('export_file', 'a[0].filename'))))
+x.append(req('run it now -> 201, delivered to Files', 'POST', X + '/{{export_id}}/run',
+    status(201) + t('a successful manual run with the previewed file', "const b = pm.response.json();", "pm.expect(b.status).to.eql('success');",
+        "pm.expect(b.triggeredBy).to.eql('manual');", "pm.expect(b.triggeredByUser).to.eql(pm.collectionVariables.get('adminUser'));",
+        "pm.expect(b.renderArtefacts[0].sha256).to.eql(pm.collectionVariables.get('export_sha'));",
+        "pm.expect(b.deliveries.map(d => [d.channel, d.status])).to.eql([['nextcloudFiles', 'success']]);", keep('export_run_id', 'b.id'))))
+x.append(req('the delivered file is in the owner\'s Files', 'GET', DAV + '/{{export_file}}',
+    status(200) + t('the CSV', "pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');")))
+x.append(req('the run history holds the run', 'GET', X + '/{{export_id}}/runs',
+    status(200) + t('listed as success', "const r = pm.response.json().results.find(x => x.id === pm.collectionVariables.get('export_run_id'));",
+        "pm.expect(r, 'listed').to.be.an('object');", "pm.expect(r.status).to.eql('success');")))
+x.append(req('one run reads back', 'GET', X + '/{{export_id}}/runs/{{export_run_id}}',
+    status(200) + t('the run', "pm.expect(pm.response.json().exportId).to.eql(pm.collectionVariables.get('export_id'));")))
+x.append(req('the export knows its last run', 'GET', X + '/{{export_id}}',
+    status(200) + t('lastRunStatus success', "pm.expect(pm.response.json().lastRunStatus).to.eql('success');", "pm.expect(pm.response.json().lastRunAt).to.be.a('string');")))
+x.append(req('another user cannot read the run -> 404', 'GET', X + '/{{export_id}}/runs/{{export_run_id}}', NOTFOUND, who=USER))
+x.append(req('delete the export', 'DELETE', X + '/{{export_id}}', status(200) + t('deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")))
+x.append(req('the deleted export -> 404', 'GET', X + '/{{export_id}}', NOTFOUND))
+x.append(req('the deleted export is not listed', 'GET', X, status(200) + t('not listed', "pm.expect(pm.response.json().results.map(e => e.id)).to.not.include(pm.collectionVariables.get('export_id'));")))
+x.append(req('cleanup: remove the delivered files', 'DELETE', DAV, status(204)))
+x.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{export_dash_id}}', status(200, 204)))
+
 VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
-        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq']
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id']
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
              'name': 'LaunchPad API: seeded success paths',
-             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
     'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
              {'name': '11 seeded: kiosk playlist', 'item': k},
-             {'name': '12 seeded: per-user settings', 'item': s}, teardown],
+             {'name': '12 seeded: per-user settings', 'item': s},
+             {'name': '13 seeded: scheduled export', 'item': x}, teardown],
 }
 out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
 json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
