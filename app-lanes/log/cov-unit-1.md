@@ -196,3 +196,5 @@
 - 2026-12-07T15:58:56Z MERGED keepiq#2062 phpunit-keepiq-recovery-key-edges: RecoveryKeyService 100% (+11)
 - 2026-12-07T16:02:16Z MERGED keepiq#2064 phpunit-keepiq-application-lifecycle-refusals: ApplicationLifecycleService 121/122 (+13)
 - 2026-12-07T16:02:16Z MERGED keepiq#2065 phpunit-keepiq-secret-request-policy-edges: SecretRequestPolicy 100% (+12)
+- 2026-12-07T16:05:07Z MERGED keepiq#2066 phpunit-keepiq-certificate-reissue-guards: CertificateIssuanceService reissue guards (+11)
+- 2026-12-07T16:05:07Z MERGED keepiq#2068 phpunit-keepiq-team-folder-contribution-edges: TeamFolderContributionService (+14)
