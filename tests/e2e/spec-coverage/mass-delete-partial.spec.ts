@@ -67,7 +67,8 @@ async function remaining(): Promise<string[]> {
 }
 
 /**
- * Open the Tables page, tick every seeded row and open the delete dialog.
+ * Open the Tables page, tick every seeded row and open OpenRegister's
+ * bulk-delete dialog.
  *
  * @param page The page.
  */
@@ -78,10 +79,17 @@ async function openMassDelete(page: Page) {
 	for (const title of TITLES) {
 		await page.locator('table tbody tr', { hasText: title }).getByRole('checkbox').check({ force: true })
 	}
-	await page.getByRole('button', { name: `Mass actions (${TITLES.length})` }).click()
-	await page.getByRole('menuitem', { name: 'Delete' }).click()
+	await page.getByRole('button', { name: 'Delete selected' }).click()
+	// The list's own selection dialog comes first; its Delete hands the
+	// selection to OpenRegister's bulk-delete dialog.
+	const pick = page.getByRole('dialog').filter({ hasText: 'Delete items' })
+	await expect(pick).toBeVisible()
+	await pick.getByRole('button', { name: 'Delete', exact: true }).click()
 	const dialog = page.getByRole('dialog', { name: `Delete ${TITLES.length} objects` })
 	await expect(dialog).toBeVisible()
+	await expect(dialog.getByText('Confirm object deletion')).toBeVisible()
+	// The hand-off closes the first dialog; it used to stay with a spinning Delete.
+	await expect(pick).toBeHidden()
 	return dialog
 }
 
@@ -131,7 +139,7 @@ test.describe('mass delete reports what happened', () => {
 	test('a partly refused delete shows both counts and keeps the dialog open', async ({ page }) => {
 		await seedObjects()
 		const refused = new Set([uuids[TITLES[1]], uuids[TITLES[3]]])
-		await page.route(new RegExp(`/api/objects/${registerId}/${schemaId}/[^/?]+`), (route) => {
+		await page.route(new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}/[^/?]+`), (route) => {
 			const req = route.request()
 			const id = new URL(req.url()).pathname.split('/').pop() as string
 			if (req.method() === 'DELETE' && refused.has(id)) {
@@ -148,10 +156,12 @@ test.describe('mass delete reports what happened', () => {
 		// A full success closes at once; three seconds later this one is still there.
 		await page.waitForTimeout(3_000)
 		await expect(dialog).toBeVisible()
-		await expect(dialog.getByRole('button', { name: 'Close' })).toBeVisible()
+		// The footer's Close (the header's X carries the same name).
+		const close = dialog.getByRole('button', { name: 'Close' }).last()
+		await expect(close).toBeVisible()
 		expect(await remaining()).toEqual([TITLES[1], TITLES[3]].sort())
 
-		await dialog.getByRole('button', { name: 'Close' }).click()
+		await close.click()
 		await expect(dialog).toBeHidden()
 	})
 
