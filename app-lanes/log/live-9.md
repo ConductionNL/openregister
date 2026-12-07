@@ -8,3 +8,4 @@ DONE
 - 2026-12-07T01:46:08Z MERGED portaliq#3916 (456b25c4): six checklist token reads, mijn-kvk doneWhen state answered, change archived + requirement synced. PR thematiq#3092 (kvk tokens) merge refused by permission check -> MERGE PLEASE in COORDINATOR-QUEUE [skip ci]
 - 2026-12-07T01:46:35Z END live-9 run 2: merged portaliq#3916; thematiq#3092 waits in MERGE PLEASE. Scope otherwise unchanged and external/demo-host only (portaliq cosign T05, loopback T5, submit 4.3/5.5; launchpad seed-work-packages; pipelinq accessibility, website-forms, marketing-articles). Stack: NC34 + system PG16, OR main, portaliq/dossiq/thematiq development, kvk set, mijn-kvk; Fenna via POST /api/accounts/for-object on kvkCompany 90412736 + portalSubject on HR-2026-0412, two aanvullingsverzoek rows seeded for the measure.
 DONE
+- 2026-12-07T01:47:25Z START live-9 run 3 (live-9-20261207T014712-60480684): scanning portaliq launchpad pipelinq for live tasks new since run 2 [skip ci]
