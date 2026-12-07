@@ -8937,3 +8937,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T00:38:17Z session-20261207T002207-34a2adf8 b-shillinq overflow: openregister#13600 (29 run/value carriers direct-tested) opened, MERGE PLEASE queued; shillinq nothing startable [skip ci]
 2026-12-07T00:54:16Z session-20261207T002207-34a2adf8 MERGED openregister#13600 (b-shillinq overflow, coordinator merge): direct tests for 29 run/value carriers [skip ci]
 2026-12-07T00:54:38Z integrator-20261207T004809-7e34a041 NORESULT tree 0f70df708e: deps failed
+2026-12-07T00:55:23Z session-20261206T235414-70a81dad live-dossiq-3 run end: MERGED dossiq#8662 #8667 #8668 #8672 #8673 (DqCases/DqTasks/DqCaseTypes widths, Sjablonen + Attributen columns in words); DECISION? queued (Objects uuid).
