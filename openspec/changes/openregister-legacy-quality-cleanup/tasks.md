@@ -248,6 +248,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       static-state WriteCause and WritePhaseProbe) and vendor statics.
       Then 400 -> 359: fifteen value objects with a private constructor and only readonly state join the named-constructor
       list (BulkActionResult, BrokerIdentity, DraftOwner, the Odt font/logo, the reference/search/team declarations, ...).
+      Then 359 -> 297: 25 readonly value objects whose constructor takes only scalar/array readonly fields and whose
+      statics are named constructors or argument validators (ListQuery, the break-glass and relationship grant declarations,
+      RuleTrace, ...). Left out on purpose: ExpiryDeclaration (a static stamps an entity), the exception classes, and
+      static helpers that return a scalar (BaseTable, SearchProviderIdentity, MagicColumnSql).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
