@@ -539,3 +539,4 @@
 2026-12-07T13:23:53Z LEASE-HELD prs=- main=439a1fc39e integrator-cloud (lease held by integrator-20261207T124906-dafff65e until 16:49:07Z; this run took nothing)
 2026-12-07T17:49:14Z RED prs=10627,13883,13917,13968 main=8cf75fd983 integrator-cloud (tree 523cb3d8ec front=ok: 11 reds all main-only: SaveObjectSelfFolderGoldenTest x9 since #13922 (auditTrailMapper property removed) and RoutePostureTest x2 since #13956 (RemoteObjectGrantController::object unlisted); no PR touches them, NOT failed-solo; fix PR #13972 opened; first test attempt NORESULT from deps racing prepare)
 2026-12-07T17:55:23Z RED prs=13883,13917,13968 main=8cf75fd983 integrator-cloud (tree 101c5b1d5e: same main-only reds as 523cb3d8ec; fix #13972 held for review (access words), REVIEW PLEASE queued; NOT failed-solo)
+2026-12-07T18:22:28Z LEASE-HELD prs=- main=c29fb88f56 integrator-cloud (lease held by integrator-20261207T172420-aabf79b2 until 21:24:22Z; this run took nothing)
