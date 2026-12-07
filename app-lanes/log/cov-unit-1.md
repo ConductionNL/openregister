@@ -172,3 +172,4 @@
 - 2026-12-07T14:50:40Z START phpunit-stackiq-legacy-apply-edges branch app-lane/cov-unit-1/phpunit-stackiq-legacy-apply-edges
 - 2026-12-07T14:51:18Z MERGED stackiq#2544 phpunit-stackiq-legacy-apply-edges: LegacyCatalogueImportController 100%, .coverage-baseline 98.45
 - 2026-12-07T14:51:27Z START phpunit-stackiq-legacy-openregister-guards branch app-lane/cov-unit-1/phpunit-stackiq-legacy-openregister-guards
+- 2026-12-07T14:52:33Z MERGED stackiq#2546 phpunit-stackiq-legacy-openregister-guards: LegacyCatalogueOpenRegister 100%, .coverage-baseline 98.46
