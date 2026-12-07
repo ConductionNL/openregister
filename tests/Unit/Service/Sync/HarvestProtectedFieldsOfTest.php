@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Direct tests for HarvestPipelineService::protectedFieldsOf.
+ * Direct tests for HarvestSourceRules::protectedFieldsOf.
  *
  * The property names a harvest never writes, as the source declares them:
  * only non-empty strings count, in the order given, and a source that
@@ -21,11 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestPipelineService::protectedFieldsOf
+ * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::protectedFieldsOf
  */
 final class HarvestProtectedFieldsOfTest extends TestCase {
 
@@ -48,7 +48,7 @@ final class HarvestProtectedFieldsOfTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclaredNamesComeBackInOrder(): void {
-		$this->assertSame(['status', 'behandelaar', 'notities'], HarvestPipelineService::protectedFieldsOf($this->source(['status', 'behandelaar', 'notities'])));
+		$this->assertSame(['status', 'behandelaar', 'notities'], HarvestSourceRules::protectedFieldsOf($this->source(['status', 'behandelaar', 'notities'])));
 	}//end testTheDeclaredNamesComeBackInOrder()
 
 	/**
@@ -57,8 +57,8 @@ final class HarvestProtectedFieldsOfTest extends TestCase {
 	 * @return void
 	 */
 	public function testASourceWithoutProtectedFieldsProtectsNothing(): void {
-		$this->assertSame([], HarvestPipelineService::protectedFieldsOf($this->source(null)));
-		$this->assertSame([], HarvestPipelineService::protectedFieldsOf($this->source([])));
+		$this->assertSame([], HarvestSourceRules::protectedFieldsOf($this->source(null)));
+		$this->assertSame([], HarvestSourceRules::protectedFieldsOf($this->source([])));
 	}//end testASourceWithoutProtectedFieldsProtectsNothing()
 
 	/**
@@ -67,7 +67,7 @@ final class HarvestProtectedFieldsOfTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyNonEmptyStringsCount(): void {
-		$fields = HarvestPipelineService::protectedFieldsOf($this->source(['', 'status', 7, null, ['nested'], 'notities', true]));
+		$fields = HarvestSourceRules::protectedFieldsOf($this->source(['', 'status', 7, null, ['nested'], 'notities', true]));
 
 		$this->assertSame(['status', 'notities'], $fields);
 		$this->assertTrue(array_is_list($fields));

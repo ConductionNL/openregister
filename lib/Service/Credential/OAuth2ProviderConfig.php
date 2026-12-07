@@ -140,6 +140,6 @@ final readonly class OAuth2ProviderConfig {
 			return $endpoint;
 		}
 
-		return OAuth2InstanceHost::normalise(candidate: (string)$instanceBaseUrl) . '/' . ltrim($endpoint, '/');
+		return OAuth2InstanceOrigin::normalise(candidate: (string)$instanceBaseUrl) . '/' . ltrim($endpoint, '/');
 	}//end endpoint()
 }//end class
