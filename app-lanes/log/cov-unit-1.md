@@ -15,3 +15,5 @@
 - 2026-12-07T09:03:24Z START phpunit-stackiq-load-settings branch app-lane/cov-unit-1/phpunit-stackiq-load-settings
 - 2026-12-07T09:04:04Z MERGED stackiq#2468 phpunit-stackiq-load-settings: unit lines 95.59% -> 95.83%, .coverage-baseline 95.33
 - 2026-12-07T09:05:48Z START phpunit-stackiq-sbom-access branch app-lane/cov-unit-1/phpunit-stackiq-itsm-import (holds the SBOM access test; ITSM xlsx path skipped: needs OpenRegister's PhpSpreadsheet, absent in unit CI)
+- 2026-12-07T09:06:21Z MERGED stackiq#2469 phpunit-stackiq-sbom-access: unit lines 95.83% -> 95.87%, .coverage-baseline 95.37
+- 2026-12-07T09:06:21Z RUN END cov-unit-1 phpunit stackiq: unit lines 88.82% -> 95.87% (37571/39188), risky 128 -> 0, .coverage-baseline 45.00 -> 95.37, 9 PRs merged (#2461-#2469). Next run: biggest gaps SettingsService sendTestEmail success/createMailjetTransport, OrganizationSyncService processSpecificContactPerson (56), ArchiMateExportService (172, much of it debug logging), ContactpersoonService getBulkUserInfo; ITSM xlsx path and the 43 skipped tests need OpenRegister's vendor (PhpSpreadsheet), absent in unit CI.
