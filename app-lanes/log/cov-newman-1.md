@@ -9,3 +9,5 @@
 - 2026-12-07T10:01:47Z BEFORE portaliq: 327 API routes (/api + /portal/api), 0 hit (Newman on, only the status.php scaffold; gate-112 V4)
 - 2026-12-07T10:01:47Z START portaliq-newman-reach branch app-lane/cov-newman-1/portaliq-newman-reach
 - 2026-12-07T10:02:20Z MERGED portaliq#3940 (2354bd08) portaliq-newman-reach: portaliq-api-read + -write in tests/integration replace the status.php scaffold. AFTER: API routes hit by a CI-run collection 0 -> 327 of 327 (100%); gate-112 0 findings, 720 requests. Local NC34.0.6+PG16.16 (OR main, thematiq+integriq dev): read 336 req/1257 asserts, write 372/1349, 0 failed with 300 ms budget. portaliq newman axis DONE for route reach.
+- 2026-12-07T10:09:08Z BEFORE pipelinq: 491 API routes, 25 hit by a CI-run collection (Newman on, tests/newman, seed ci-seed.sh; gate-112: 3 V2 findings, 37 of 108 requests run)
+- 2026-12-07T10:09:08Z START pipelinq-newman-reach branch app-lane/cov-newman-1/pipelinq-newman-reach (bug fixed on it: /api/pos/staff/{id} 500 -> 404 on unknown id)
