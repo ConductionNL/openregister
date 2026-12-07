@@ -100,3 +100,4 @@
 - 2026-12-07T12:49:37Z START phpunit-stackiq-listener-failures branch app-lane/cov-unit-1/phpunit-stackiq-listener-failures
 - 2026-12-07T12:50:06Z MERGED stackiq#2509 phpunit-stackiq-listener-failures: 3 listeners 100%, unit lines 97.86% -> 97.91% (38346/39165), .coverage-baseline 97.41
 - 2026-12-07T12:51:15Z START phpunit-stackiq-decision-guard-shapes branch app-lane/cov-unit-1/phpunit-stackiq-decision-guard-shapes
+- 2026-12-07T12:51:45Z MERGED stackiq#2510 phpunit-stackiq-decision-guard-shapes: ArchitectureDecisionReviewGuard 100%, unit lines 97.91% -> 97.93% (38353/39165), .coverage-baseline 97.43
