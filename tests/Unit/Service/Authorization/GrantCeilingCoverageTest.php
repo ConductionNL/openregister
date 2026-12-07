@@ -88,6 +88,7 @@ class GrantCeilingCoverageTest extends TestCase {
 		'flowShare#updateShares' => 'shares a flow definition, owner only, no register or schema right',
 		'shareLinks#create' => 'a Nextcloud file share of an object\'s file; Nextcloud\'s share manager refuses a reshare beyond the sharer\'s file rights',
 		'objectSharing#setScope' => 'changes who reads one object; only its owner or an administrator may',
+		'objectSharing#setDeny' => 'replaces one object\'s deny list, which only takes rights away; only its owner or an administrator may (ObjectDenyWriter::requireOwnerOrAdmin)',
 		'personalTokenGrants#preview' => 'answers what a grant would allow, stores nothing',
 		'personalTokenGrants#resolve' => 'reads the grant a pasted token carries, stores nothing',
 		'machineCredentials#create' => 'administrator-only (route admin check and isAdministrator()), where the ceiling never binds',
