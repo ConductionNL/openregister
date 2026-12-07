@@ -27,3 +27,4 @@ PHASE 1 BUILD
 - 2026-12-07T14:09:31Z run end: leases help-stackiq-stackiq-uses-the-shared-organisation and app-or-p1 released.
 PHASE 1 BUILD
 - 2026-12-07T15:03:37Z START object-level-sharing-and-private-scope 7.2 (remote object access, Ruben DECISION 7 Dec 14:22:12Z) branch app-lane/or-p1/object-level-sharing-remote-object
+- 2026-12-07T15:37:08Z PR openregister#13956 object-level-sharing 7.2 remote object access (7.5 ticked; 7.2 stays open as LOCALHOST two-instance re-run); merge refused by permission check -> MERGE PLEASE queued
