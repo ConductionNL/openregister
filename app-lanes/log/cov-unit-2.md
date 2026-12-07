@@ -54,3 +54,4 @@
 - 2026-12-07T13:11:13Z MERGED dossiq#8931 phpunit-dossiq-filinq-redaction: FilinqRedactionClient 98->125/127 (2 lines unreachable with the AnonymizeOptions stub); mutant killed
 - 2026-12-07T13:13:14Z MERGED dossiq#8934 phpunit-dossiq-ai-controller: AiController 88->113/113; mutant killed
 - 2026-12-07T13:13:45Z MERGED dossiq#8935 phpunit-dossiq-terms-dates: CaseTermsService 146->180/180, CaseDateNormaliser 81->104/105 (line 563 unreachable); 2 mutants killed
+- 2026-12-07T13:14:17Z MERGED dossiq#8936 phpunit-dossiq-besluit-migration-access-purpose: BesluitMigrationService 121->149/150, CaseAccessPurposeService 122->148/149 (1 unreachable line each); 2 mutants killed
