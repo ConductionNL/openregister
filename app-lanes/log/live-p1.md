@@ -14,3 +14,4 @@
 - 2026-12-07T11:52:54Z PR openregister#13889 (MERGE PLEASE, coordinator): OR refuses a task completion outcome the task does not offer (found live during decidiq 3.1). [skip ci]
 - 2026-12-07T11:54:44Z START thematiq/kvk-detail-header-card L3 (CLOUD row): fix dossiq Meer/Weigeren on the kvk sole-proprietorship case header, re-measure with compdiff on the sandbox kvk stack. [skip ci]
 - 2026-12-07T11:58:36Z BLOCKED thematiq/kvk-detail-header-card L3: kvk theme needs an admin licence confirmation (not a lane's to give); NOTE queued. Stack now has dossiq (all packages) + thematiq on NC34+PG16. [skip ci]
+- 2026-12-07T12:04:18Z MERGED decidiq#2832 (2fbe877b): pinia 4 live pass (b-decidiq left #2800 for it). #2800 alone breaks build (required peer @vue/devtools-api missing; pinia 4 has exports-only, dir alias fails); added peer + file alias. build green, vitest 3428/0, 6 pages 0 console errors live. #2800 left open for its owner (superseded). [skip ci]
