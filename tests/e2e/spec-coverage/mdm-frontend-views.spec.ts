@@ -52,8 +52,9 @@ type Answers = {
 	failures?: object[]
 }
 
-const json = (route: Route, body: unknown) =>
-	route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+function json(route: Route, body: unknown) {
+	return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+}
 
 /** A lowest-quality page of `total` objects, `limit` 20, from `offset`. */
 function lowQualityPage(total: number, offset: number) {
