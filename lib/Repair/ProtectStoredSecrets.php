@@ -155,7 +155,7 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function hashFeedTokens(): int {
 		$hashed = 0;
 		$expiry = $this->defaultExpiry();
-		foreach ($this->rows(table: 'openregister_calendar_feed_tokens', columns: ['id', 'token', 'expires_at']) as $row) {
+		foreach ($this->rows(table: 'openregister_calendar_feeds', columns: ['id', 'token', 'expires_at']) as $row) {
 			$token = (string)$row['token'];
 			if (self::isStoredForm(token: $token) === true) {
 				continue;
@@ -166,7 +166,7 @@ class ProtectStoredSecrets implements IRepairStep {
 				$values['expires_at'] = $expiry;
 			}
 
-			$this->updateRow(table: 'openregister_calendar_feed_tokens', id: (int)$row['id'], values: $values);
+			$this->updateRow(table: 'openregister_calendar_feeds', id: (int)$row['id'], values: $values);
 			$hashed++;
 		}
 
