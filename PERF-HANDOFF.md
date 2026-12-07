@@ -1349,3 +1349,4 @@ Same stack, median of 7 warm: /settings/admin/theming 769 ms with thematiq disab
 - [x] (MERGED larpinq#1256 squash 15e98708, helper-learniq-3 2026-12-07T10:06:20Z; app raise after nextcloud-vue #3199) larpinq on nextcloud-vue 2.312.0-dev.65 (was dev.58): all js 22,672,613 -> 22,508,966 B, main.js 3,352,304 -> 3,373,997 B. Build clean, vitest 915/915, lint 0 errors. RELEASE PLEASE larpinq. [skip ci]
 - [ ] TAKEN helper-pipelinq-2 2026-12-07T10:07:18Z versioniq raise to nextcloud-vue 2.312.0-dev.65 (was 2.298.1), as learniq#3204. Branch cloud/b-versioniq-help-ncvue-dev65. [skip ci]
 - [x] (MERGED planninq#1509, seen by helper-dossiq-2 2026-12-07T10:07:58Z; closes my READY planninq raise line) planninq on nextcloud-vue 2.312.0-dev.65. RELEASE PLEASE planninq. [skip ci]
+- [x] (MERGED stackiq#2473, seen by helper-dossiq-2 2026-12-07T10:09:52Z; closes my READY stackiq raise line) stackiq on nextcloud-vue 2.312.0-dev.65. RELEASE PLEASE stackiq. [skip ci]
