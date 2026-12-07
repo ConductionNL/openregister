@@ -188,11 +188,41 @@ ev.append(req('the deleted event is gone from the list', 'GET', A + '/api/events
     status(200) + t('not listed', "pm.expect(pm.response.json().events.map(x => x.id)).to.not.include(pm.collectionVariables.get('event_id'));")))
 ev.append(req('publish the deleted event -> 404', 'PUT', A + '/api/events/{{event_id}}/publish', NOT_FOUND))
 
+# ---------- 13 preferences (per user) ----------
+pref = []
+P = A + '/api/preferences/newman-flow'
+pref.append(req('start clean: the other user has no value', 'PUT', P, status(200) + t('cleared', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER, body={'value': ''}))
+pref.append(req('admin stores a preference', 'PUT', P, status(200) + t('echoes the value', "pm.expect(pm.response.json().value).to.eql('admin-waarde');"), body={'value': 'admin-waarde'}))
+pref.append(req('admin reads it back', 'GET', P, status(200) + t('stored', "pm.expect(pm.response.json().value).to.eql('admin-waarde');")))
+pref.append(req('another user does not see it', 'GET', P, status(200) + t('null for the other user', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER))
+pref.append(req('the other user stores their own value', 'PUT', P, status(200) + t('echoes the value', "pm.expect(pm.response.json().value).to.eql('user-waarde');"), who=USER, body={'value': 'user-waarde'}))
+pref.append(req('the admin value is untouched', 'GET', P, status(200) + t('still the admin value', "pm.expect(pm.response.json().value).to.eql('admin-waarde');")))
+pref.append(req('a key with only invalid characters -> 400', 'GET', A + '/api/preferences/%21%21', status(400) + t('says Invalid key', "pm.expect(pm.response.json().message).to.eql('Invalid key');")))
+pref.append(req('anonymous read -> 401', 'GET', P, status(401) + t('no value', "pm.expect(pm.response.json()).to.not.have.property('value');"), who=None))
+pref.append(req('anonymous write -> 401', 'PUT', P, status(401), who=None, body={'value': 'anoniem'}))
+pref.append(req('admin clears with an empty value', 'PUT', P, status(200) + t('null after clearing', "pm.expect(pm.response.json().value).to.eql(null);"), body={'value': ''}))
+pref.append(req('admin reads null after clearing', 'GET', P, status(200) + t('cleared', "pm.expect(pm.response.json().value).to.eql(null);")))
+pref.append(req('the other user clears theirs', 'PUT', P, status(200) + t('null after clearing', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER, body={'value': ''}))
+pref.append(req('the other user reads null', 'GET', P, status(200) + t('cleared', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER))
+
+# ---------- 14 staff quiet hours (per user) ----------
+qh = []
+Q = A + '/api/staff/quiet-hours'
+qh.append(req('the default window', 'GET', Q, status(200) + t('22:00-07:00', "pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});"), who=USER))
+qh.append(req('set an own window -> 204', 'POST', Q, status(204), who=USER, body={'start': '21:30', 'end': '06:45'}))
+qh.append(req('read back the own window', 'GET', Q, status(200) + t('21:30-06:45', "pm.expect(pm.response.json()).to.eql({start: '21:30', end: '06:45'});"), who=USER))
+qh.append(req('another user keeps the default', 'GET', Q, status(200) + t('22:00-07:00', "pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});")))
+qh.append(req('an impossible time -> 400', 'POST', Q, status(400) + t('says invalid_request', "pm.expect(pm.response.json().error).to.eql('invalid_request');"), who=USER, body={'start': '25:00', 'end': '06:45'}))
+qh.append(req('the refused change left the window', 'GET', Q, status(200) + t('still 21:30-06:45', "pm.expect(pm.response.json()).to.eql({start: '21:30', end: '06:45'});"), who=USER))
+qh.append(req('anonymous change -> 401', 'POST', Q, status(401), who=None, body={'start': '20:00', 'end': '06:00'}))
+qh.append(req('restore the default window', 'POST', Q, status(204), who=USER, body={'start': '22:00', 'end': '07:00'}))
+qh.append(req('read back the default', 'GET', Q, status(200) + t('22:00-07:00', "pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});"), who=USER))
+
 col = {
     'info': {
         '_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'portaliq-api-flows')),
         'name': 'Portaliq API: seeded success paths',
-        'description': "Seeded flows over portaliq's admin API: each folder creates its own objects, reads them back after every write, asserts the business refusals (400/422) and the non-admin and anonymous refusals on the real objects, and deletes what it made so the collection reruns on the same instance. 10 article lifecycle (create, update, publish, archive, transitions), 11 news item + newsletter (create, update, publish, unpublish, preflight, refused send), 12 event (create, publish, list). 00 setup and 99 teardown are the same as portaliq-api-read's. Needs no demo data.",
+        'description': "Seeded flows over portaliq's admin API: each folder creates its own objects, reads them back after every write, asserts the business refusals (400/422) and the non-admin and anonymous refusals on the real objects, and deletes what it made so the collection reruns on the same instance. 10 article lifecycle (create, update, publish, archive, transitions), 11 news item + newsletter (create, update, publish, unpublish, preflight, refused send), 12 event (create, publish, list), 13 preferences and 14 staff quiet hours (stored per user, isolated, restored). 00 setup and 99 teardown are the same as portaliq-api-read's. Needs no demo data.",
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k, 'value': ''} for k in (
         'article_title', 'article_id', 'article_register', 'article_schema', 'article_published_at',
@@ -202,6 +232,8 @@ col = {
              {'name': '10 seeded: article lifecycle', 'item': art},
              {'name': '11 seeded: news item and newsletter', 'item': news},
              {'name': '12 seeded: event', 'item': ev},
+             {'name': '13 seeded: preferences per user', 'item': pref},
+             {'name': '14 seeded: staff quiet hours per user', 'item': qh},
              teardown],
 }
 out = f'{repo}/tests/integration/portaliq-api-flows.postman_collection.json'
