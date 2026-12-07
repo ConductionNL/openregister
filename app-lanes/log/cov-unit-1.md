@@ -123,3 +123,4 @@
 - 2026-12-07T13:33:48Z START phpunit-stackiq-merge-unconfigured branch app-lane/cov-unit-1/phpunit-stackiq-merge-unconfigured
 - 2026-12-07T13:34:13Z MERGED stackiq#2519 phpunit-stackiq-merge-unconfigured: MergeOrganisatieService 100%, unit lines 98.09% -> 98.13% (38433/39165), .coverage-baseline 97.63
 - 2026-12-07T13:36:19Z START phpunit-stackiq-contact-handler-dead-branches branch app-lane/cov-unit-1/phpunit-stackiq-contact-handler-dead-branches
+- 2026-12-07T13:37:24Z QUEUED stackiq#2520 phpunit-stackiq-contact-handler-dead-branches (merge refused by permission check, MERGE PLEASE queued): ContactPersonHandler 100%, unit lines 98.13% -> 98.17% (38429/39145), baseline 97.67 in that PR
