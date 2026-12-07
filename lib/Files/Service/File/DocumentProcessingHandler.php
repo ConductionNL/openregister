@@ -714,11 +714,17 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
 		$images = $this->redaction->images;
 		if ($images === null) {
 			return;
+		}
+
+		if ((string)$source->getMimeType() === 'application/pdf') {
+			// A scan with an OCR text layer takes the text path; its findings are placed on the page image here.
+			$images->locateTextFindings(file: $source);
 		}
 
 		$regions = $images->decidedRegions(file: $source);
