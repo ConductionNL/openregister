@@ -2181,6 +2181,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function searchAcrossMultipleTablesWithUnion(array $query, array $registerSchemaPairs): array {
 		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
@@ -2197,11 +2198,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
 
-		// One batch: the single-statement path, unchanged.
+		// One batch: the single-statement path, its page then read in full.
 		if (count($batches) <= 1) {
-			return $this->convertUnionRowsToEntities(
-				rows: $this->runUnionBatch(query: $query, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: true)
-			);
+			$rows = $this->runUnionBatch(query: $query, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: true, pageKeysOnly: true);
+			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
 		}
 
 		// Many batches: each one answers the same question over its own arms,
@@ -2215,7 +2215,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			}
 		}
 
-		$rows = $this->mergeUnionBatchRows(rows: $rows, query: $query, textColumns: $textColumns);
+		$rows = $this->unionPageInFull(
+			rows: $this->mergeUnionBatchRows(rows: $rows, query: $query, textColumns: $textColumns),
+			batches: $batches,
+			query: $query
+		);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Cross-batch union search merged',
@@ -2243,22 +2247,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
 	 * @param array<string> $textColumns The property columns that order as text.
 	 * @param bool $withTotal Also count every row the statement matches before paging (see unionRowTotal).
+	 * @param bool $pageKeysOnly Project only the metadata and the order's property columns; the caller reads the page in full (unionPageInFull()).
 	 *
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on its keys
 	 */
-	private function runUnionBatch(array $query, array $registerSchemaPairs, array $textColumns = [], bool $withTotal = false): array {
+	private function runUnionBatch(array $query, array $registerSchemaPairs, array $textColumns = [], bool $withTotal = false, bool $pageKeysOnly = false): array {
 		$qb = $this->db->getQueryBuilder();
 		$parts = [];
 
 		// Collect superset of all property columns across all schemas for UNION compatibility.
 		// Each SELECT must include the same columns; schemas that lack a column get NULL AS alias.
 		$allPropertyColumns = $this->unionPropertyColumns(registerSchemaPairs: $registerSchemaPairs);
+
+		// The batch orders on what it projects: a column of another batch is null in all of its rows.
+		$orderQuery = (new MagicUnionOrder(isPostgres: false))->orderable(query: $query, columns: ($allPropertyColumns ?? []));
+
+		// Picking the page needs only what it is ordered on; unionPageInFull() reads the page's rows in full.
+		$projectedColumns = null;
+		if ($pageKeysOnly === true && $allPropertyColumns !== null) {
+			$projectedColumns = $this->unionOrderColumns(query: $orderQuery, textColumns: $textColumns, columns: $allPropertyColumns);
+		}
 
 		foreach ($registerSchemaPairs as $pair) {
 			$tableName = $this->unionTableForPair(pair: $pair);
@@ -2270,15 +2285,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $pair['schema'], register: $pair['register']);
 			$arm->allPropertyColumns = ($allPropertyColumns ?? []);
 			$arm->metadataOnly = ($allPropertyColumns === null);
+			$arm->projectedColumns = $projectedColumns;
 			$parts[] = $this->buildUnionSelectPart(arm: $arm);
 		}
 
 		if (empty($parts) === true) {
 			return [];
 		}
-
-		// The batch orders on what it projects: a column of another batch is null in all of its rows.
-		$orderQuery = (new MagicUnionOrder(isPostgres: false))->orderable(query: $query, columns: ($allPropertyColumns ?? []));
 		// The arms are read as one derived table. PostgreSQL accepts only
 		// output column names in the ORDER BY of a bare UNION, and the order
 		// keys are expressions (LOWER(CAST(...)) for a case-insensitive sort),
@@ -2363,7 +2376,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
 		$rows = [];
 		foreach ($this->unionPage(query: $query)->batchSteps() as $step) {
-			$stepRows = $this->runUnionBatch(query: $step, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns);
+			$stepRows = $this->runUnionBatch(query: $step, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, pageKeysOnly: true);
 			$rows = array_merge($rows, $stepRows);
 			if (count($stepRows) < (int)($step['_limit'] ?? 0)) {
 				break;
@@ -2372,6 +2385,175 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $rows;
 	}//end unionBatchRows()
+
+	/**
+	 * The property columns a union orders on, keyed by column name.
+	 *
+	 * @param array                $query       Search parameters, already made orderable for the batch.
+	 * @param array<string>        $textColumns The property columns that order as text.
+	 * @param array<string, mixed> $columns     The batch's property superset.
+	 *
+	 * @return array<string, true> Column name => true.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
+	 */
+	private function unionOrderColumns(array $query, array $textColumns, array $columns): array {
+		$ordered = [];
+		foreach ((new MagicUnionOrder(isPostgres: false, textColumns: $textColumns))->keys(query: $query) as $key) {
+			if (array_key_exists($key['row'], $columns) === true) {
+				$ordered[$key['row']] = true;
+			}
+		}
+
+		return $ordered;
+	}//end unionOrderColumns()
+
+	/**
+	 * The page's rows as the wide union would have returned them.
+	 *
+	 * The page was picked on its keys (runUnionBatch() with pageKeysOnly).
+	 * Here each table of the page is read once more, for the page's ids only,
+	 * projecting the columns it has; every row is then rebuilt with its
+	 * batch's whole superset in the union's column order, a column the table
+	 * lacks as null, and the score the page was ordered on. A batch over the
+	 * column budget projected metadata only, so its rows are already whole.
+	 * A row gone since the page was picked is left out.
+	 *
+	 * @param array                    $rows    The page, in order, as picked.
+	 * @param array<int, array<int, array>> $batches The register+schema pairs of each batch.
+	 * @param array                    $query   Search parameters (the arms' WHERE).
+	 *
+	 * @return array The page in full.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 */
+	private function unionPageInFull(array $rows, array $batches, array $query): array {
+		$pairs = [];
+		foreach ($batches as $batch) {
+			$columns = $this->collectAllPropertyColumns(registerSchemaPairs: $batch);
+			if (count($columns) > self::UNION_PROPERTY_COLUMN_BUDGET) {
+				$columns = null;
+			}
+
+			foreach ($batch as $pair) {
+				if (($pair['register'] ?? null) === null || ($pair['schema'] ?? null) === null) {
+					continue;
+				}
+
+				$pairs[$this->unionPairKey(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $columns];
+			}
+		}
+
+		$idsByPair = [];
+		foreach ($rows as $row) {
+			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
+			if (isset($pairs[$key]) === true && $pairs[$key][1] !== null) {
+				$idsByPair[$key][] = (int) ($row['_id'] ?? 0);
+			}
+		}
+
+		$full = [];
+		foreach ($idsByPair as $key => $ids) {
+			$full[$key] = $this->unionRowsById(pair: $pairs[$key][0], columns: $pairs[$key][1], ids: $ids, query: $query);
+		}
+
+		$page = [];
+		foreach ($rows as $row) {
+			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
+			if (isset($full[$key]) === false) {
+				$page[] = $row;
+				continue;
+			}
+
+			$read = ($full[$key][(string) ($row['_id'] ?? '')] ?? null);
+			if ($read === null) {
+				continue;
+			}
+
+			$page[] = $this->unionRowInFull(read: $read, picked: $row, columns: $pairs[$key][1]);
+		}//end foreach
+
+		return $page;
+	}//end unionPageInFull()
+
+	/**
+	 * The key of one register+schema pair in a union page.
+	 *
+	 * @param mixed $registerId The register id.
+	 * @param mixed $schemaId   The schema id.
+	 *
+	 * @return string The key.
+	 */
+	private function unionPairKey(mixed $registerId, mixed $schemaId): string {
+		return (string) $registerId . ':' . (string) $schemaId;
+	}//end unionPairKey()
+
+	/**
+	 * One table's rows of a page, read with the union arm's own projection of the columns it has.
+	 *
+	 * @param array                $pair    The register+schema pair.
+	 * @param array<string, mixed> $columns The batch's property superset.
+	 * @param array<int, int>      $ids     The page's row ids in this table.
+	 * @param array                $query   Search parameters (the arm's WHERE).
+	 *
+	 * @return array<string, array> The rows by id.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 */
+	private function unionRowsById(array $pair, array $columns, array $ids, array $query): array {
+		$tableName = $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']);
+		$tableColumns = $this->tableColumnSet(tableName: $tableName);
+		$owned = [];
+		foreach (array_keys($columns) as $columnName) {
+			if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
+				$owned[(string) $columnName] = true;
+			}
+		}
+
+		$byId = [];
+		foreach (array_chunk(array_values(array_unique($ids)), self::CATALOGUE_PRIME_CHUNK) as $chunk) {
+			$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $pair['schema'], register: $pair['register']);
+			$arm->allPropertyColumns = $columns;
+			$arm->projectedColumns = $owned;
+			$arm->onlyIds = $chunk;
+
+			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare($this->buildUnionSelectPart(arm: $arm));
+			$stmt->execute();
+			foreach ($stmt->fetchAll() as $read) {
+				$byId[(string) ($read['_id'] ?? '')] = $read;
+			}
+		}
+
+		return $byId;
+	}//end unionRowsById()
+
+	/**
+	 * One row of a page as the wide union arm projected it.
+	 *
+	 * @param array                $read    The row as re-read from its table.
+	 * @param array                $picked  The row as picked for the page (its score).
+	 * @param array<string, mixed> $columns The batch's property superset.
+	 *
+	 * @return array The row: metadata, the superset in order, then the arm's register, schema and score.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicMetadataColumns::ALL is a constant list.
+	 */
+	private function unionRowInFull(array $read, array $picked, array $columns): array {
+		$row = [];
+		foreach (array_keys(MagicMetadataColumns::ALL) as $metaCol) {
+			$row[$metaCol] = ($read[$metaCol] ?? null);
+		}
+
+		foreach (array_keys($columns) as $columnName) {
+			$row[$columnName] = ($read[$columnName] ?? null);
+		}
+
+		$row['_union_register_id'] = ($picked['_union_register_id'] ?? null);
+		$row['_union_schema_id']   = ($picked['_union_schema_id'] ?? null);
+		$row['_search_score']      = ($picked['_search_score'] ?? null);
+
+		return $row;
+	}//end unionRowInFull()
 
 	/**
 	 * The property column superset every union arm projects, or null for a
@@ -2602,6 +2784,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$selectSql = 'SELECT ' . implode(', ', $selectColumns) . " FROM {$fullTableName}";
 
 		$whereClauses = $this->unionArmWhereClauses(arm: $arm);
+		if ($arm->onlyIds !== null) {
+			$whereClauses[] = '_id IN (' . implode(', ', array_map('intval', $arm->onlyIds)) . ')';
+		}
+
 		if (empty($whereClauses) === false) {
 			$selectSql .= ' WHERE ' . implode(' AND ', $whereClauses);
 		}
@@ -2653,12 +2839,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return [];
 		}
 
+		$tableColumns  = $this->tableColumnSet(tableName: $arm->tableName);
 		$selectColumns = [];
 		foreach (array_keys($arm->allPropertyColumns) as $columnName) {
-			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
-			if ($this->columnExistsInTable(tableName: $arm->tableName, columnName: $columnName) === true) {
-				$selectColumns[] = $arm->castAsText(column: $quotedCol);
+			$columnName = (string) $columnName;
+			$exists     = isset($tableColumns[strtolower($columnName)]);
+			if ($exists === true) {
 				$arm->existingColumns[] = $columnName;
+			}
+
+			if ($arm->projectedColumns !== null && isset($arm->projectedColumns[$columnName]) === false) {
+				continue;
+			}
+
+			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
+			if ($exists === true) {
+				$selectColumns[] = $arm->castAsText(column: $quotedCol);
 				continue;
 			}
 
@@ -2667,6 +2863,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $selectColumns;
 	}//end unionPropertySelect()
+
+	/**
+	 * The columns a table has, lower-cased, as a set; empty when the catalogue cannot be read.
+	 *
+	 * The same answer columnExistsInTable() gives per column, read once per
+	 * table: a union arm asks it for every column of a superset that can run
+	 * to hundreds of columns.
+	 *
+	 * @param string $tableName The table name (with or without the prefix).
+	 *
+	 * @return array<string, true> Column name => true.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.1
+	 */
+	private function tableColumnSet(string $tableName): array {
+		try {
+			return (self::$columnExistsCache[$this->loadTableColumnCache(tableName: $tableName)] ?? []);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to check column existence',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'tableName' => $tableName,
+					'error' => $e->getMessage(),
+				]
+			);
+			return [];
+		}
+	}//end tableColumnSet()
 
 	/**
 	 * The columns of the arm's own schema that its table has.
