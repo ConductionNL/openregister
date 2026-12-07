@@ -121,3 +121,4 @@
 - 2026-12-07T06:52:31Z MERGED dossiq#8795 (f6016f14): archived admin-privacy-breaches + instance-notice-texts (specs synced, @spec refs to openspec/specs, anchors checked)
 - 2026-12-07T06:55:21Z PR nextcloud-vue#3202 (MERGE PLEASE queued): manifest schema accepts Export header button menu/note (dossiq AvgIncidents CSV/Excel menu was refused by check:manifest)
 - 2026-12-07T06:57:50Z MERGED dossiq#8798 (632d967f): APP FIX a PATCH closing a case without its result answered 500 (RefusedException out of the CaseMoveStamp lifecycle action); now HookStoppedException with code+status -> live 422 'Pick a result before closing this case.', with resultType 200
+- 2026-12-07T07:02:03Z LIVE openregister ci/repeating-groups on main e9e53748 (with #13775 not-supplied column): 10 passed, 1 SANDBOX red (six files: uploads refused, no files_antivirus scanner on this stack). The run-11 @notSupplied app gap is closed.
