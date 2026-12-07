@@ -143,3 +143,4 @@
 - 2026-12-07T13:56:39Z START phpunit-stackiq-archimate-export-properties branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-properties
 - 2026-12-07T13:57:04Z MERGED stackiq#2529 phpunit-stackiq-archimate-export-properties: ArchiMateExportService 96 -> 62 open lines, unit lines 98.55% -> 98.64% (38633/39165), .coverage-baseline 98.14
 - 2026-12-07T13:58:39Z START phpunit-stackiq-archimate-export-view-helpers branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-view-helpers
+- 2026-12-07T13:59:03Z MERGED stackiq#2530 phpunit-stackiq-archimate-export-view-helpers: ArchiMateExportService 62 -> 38 open lines, unit lines 98.64% -> 98.70% (38657/39165), .coverage-baseline 98.20
