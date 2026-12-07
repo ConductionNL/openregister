@@ -108,3 +108,4 @@ PHASE 1 BUILD
 - 2026-12-07T01:35:09Z PR OVERFLOW launchpad/en-catalogue-gap batch 20: launchpad#3685 (6 help texts, independent; gap -> 82 once all land). MERGE PLEASE queued.
 - 2026-12-07T01:37:17Z PR OVERFLOW launchpad/en-catalogue-gap batch 21: launchpad#3686 (5 help texts, independent; gap -> 77 once all land). MERGE PLEASE queued.
 - 2026-12-07T01:39:04Z PR OVERFLOW launchpad/en-catalogue-gap batch 22: launchpad#3687 (4 help texts, independent; gap -> 73 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:41:10Z PR OVERFLOW launchpad/en-catalogue-gap batch 23: launchpad#3688 (4 help texts, independent; gap -> 69 once all land). MERGE PLEASE queued.
