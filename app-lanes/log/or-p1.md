@@ -13,3 +13,5 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-07T13:04:54Z MERGED openregister#13870 instance-hardening-controls (all tasks ticked; next: archive in PHASE 4)
 - 2026-12-07T13:04:54Z MERGED openregister#13871 virtual-schema-semantic-providers 5.2 code (5.2 stays open as LOCALHOST run)
+- 2026-12-07T13:06:29Z MERGED openregister#13901 (3f4c2097) functional-areas Core->Files, #13870 (f4d6e8f6) instance-hardening-controls 4.2, #13871 (7ecad4c0, main merged in, component-map.csv conflict resolved, tests/Unit/Command 535 green) virtual-schema-semantic-providers 5.2 code
+- 2026-12-07T13:06:29Z START functional-areas-depend-in-one-direction continued: Core->Compliance (FolderAccessDenial -> AuditTrail via event) branch app-lane/or-p1/functional-areas-depend-in-one-direction-2
