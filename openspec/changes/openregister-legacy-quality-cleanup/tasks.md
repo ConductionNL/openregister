@@ -221,6 +221,13 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `ensureTableForRegisterSchema($register, $schema)` plus `rebuildTableForRegisterSchema()` for the one forced caller
       (bulk-upsert recovery of a missing table).
       `deleteObjectsByUuids(..., $hardDelete)` takes the flag explicitly.
+      Then 14 -> 0 (or-x14, 7 Dec run 6; measured over every lib/*/ with a one-rule ruleset): `deleteObjectEntity($hardDelete,
+      $dispatchEvents)`, `insertObjectEntity($dispatchEvents, $failIfExists)` and `deleteObjectsBySchema($hardDelete)` take every
+      flag explicitly on MagicObjectDeletionInterface/MagicObjectWriterInterface and MagicMapper (the production callers already
+      did; 93 test calls now say the old defaults). `insert`, `ultraFastBulkSave` and `deleteObjects` keep their optional flags
+      with a reasoned suppression (they override QBMapper::insert / AbstractObjectMapper). The configuration import/export `$force`
+      and `$includeObjects`, `FlowServiceInterface::run($sync)` and `HandoffServiceInterface::execute($deferred)` carry the same
+      reasoned suppression their implementations have (published signatures, passed by name). BooleanArgumentFlag is zero over lib.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

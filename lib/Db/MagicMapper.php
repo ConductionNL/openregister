@@ -7561,8 +7561,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		ObjectEntity $entity,
 		Register $register,
 		Schema $schema,
-		bool $dispatchEvents = true,
-		bool $failIfExists = false,
+		bool $dispatchEvents,
+		bool $failIfExists,
 	): ObjectEntity {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		$insert = new MagicObjectInsert(entity: $entity, dispatchEvents: $dispatchEvents, failIfExists: $failIfExists);
@@ -8047,21 +8047,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param ObjectEntity $entity The object entity to delete.
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform hard delete (default: false for soft delete).
+	 * @param bool $hardDelete Whether to perform hard delete (false: soft delete).
 	 * @param bool $dispatchEvents Whether to dispatch events.
 	 *
 	 * @throws Exception If deletion fails.
 	 *
 	 * @return ObjectEntity The deleted object entity.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Hard delete toggle controls permanent vs soft delete
 	 */
 	public function deleteObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
 		Schema $schema,
-		bool $hardDelete = false,
-		bool $dispatchEvents = true,
+		bool $hardDelete,
+		bool $dispatchEvents,
 	): ObjectEntity {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		$delete = new MagicObjectDelete(entity: $entity, hardDelete: $hardDelete, dispatchEvents: $dispatchEvents);
@@ -8456,13 +8454,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws Exception If deletion fails.
 	 *
 	 * @return int The number of objects deleted.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Hard delete toggle controls permanent vs soft delete
 	 */
 	public function deleteObjectsBySchema(
 		Register $register,
 		Schema $schema,
-		bool $hardDelete = false,
+		bool $hardDelete,
 	): int {
 		return $this->deleteAllIn(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $hardDelete);
 	}//end deleteObjectsBySchema()
@@ -10602,7 +10598,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(entity: $entity, register: $register, schema: $schema, failIfExists: $failIfExists);
+		$insertedEntity = $this->insertObjectEntity(
+			entity: $entity,
+			register: $register,
+			schema: $schema,
+			dispatchEvents: true,
+			failIfExists: $failIfExists
+		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
 		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
@@ -10978,7 +10980,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				entity: $entity,
 				register: $register,
 				schema: $schema,
-				hardDelete: true
+				hardDelete: true,
+				dispatchEvents: true
 			),
 			table: fn (): string => $this->timedTableName(table: $table)
 		);
