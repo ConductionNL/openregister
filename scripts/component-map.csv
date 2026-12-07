@@ -5517,3 +5517,10 @@ Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
 Service/Rbac/ObjectGrants.php,,Service,,,,,Core
 Service/Rbac/GrantServices.php,,Service,,,,,Core
 Service/Search/TextSearchSql.php,,Service,,,,,Core
+Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
+Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
+Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
+Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
+Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
+Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
