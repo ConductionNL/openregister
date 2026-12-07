@@ -404,6 +404,7 @@ survives even where the priority moved.
       and eyeball the count before deleting anything, and scope the delete with
       an explicit `source` predicate.
       > blocked (or-x1, 5 Dec): the same rows as `object-write-sub-500ms` task 13; or-10's DECISION stands: production data on an instance the sandbox cannot reach, not purged from a lane.
+      > 7 Dec 2026 (ovf-p1, overflow): Ruben approved the purge (7 Dec, COORDINATOR-QUEUE.md). The command is already built and shipped in openconnector (now integriq): `occ integriq:events:purge-recursion` (`lib/Command/PurgeEventRecursion.php`, archived change `stop-cloudevent-recursion`). It is a dry run unless `--apply` is given, prints the event and orphan-message counts first, and deletes only rows whose `source` is one of the three `/objects/com.nextcloud.openregister.object.*` values, plus the messages whose event is gone. What is left is running it, a LOCALHOST step and then a production step: dry run on the local demo, log the count in COORDINATOR-QUEUE.md, `--apply`; then the same on production from a host that reaches it.
 
 ## Housekeeping surfaced by this work
 
