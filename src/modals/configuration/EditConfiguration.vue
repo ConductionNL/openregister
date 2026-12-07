@@ -1315,7 +1315,7 @@ export default {
 				)
 				this.closeModal()
 			} catch (error) {
-				this.error = error.message || 'Failed to save configuration'
+				this.error = error.message || t('openregister', 'Failed to save configuration')
 			} finally {
 				this.loading = false
 			}

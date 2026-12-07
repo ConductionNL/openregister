@@ -43,8 +43,13 @@ Hunt this first in any locale whose language collapses two of the app's nouns: g
 `tabs:` arrays and the paired empty states. A collision the user can see is a defect no
 amount of "both words are correct Catalan" excuses.
 
-Still open, same class: `es` and `pt` render `Logs` and `Registers` identically
-(`Registros` / `Registos`), and those two blocks appear together in `RegistersSideBar`.
+Same class, closed 7 Dec 2026: `es` and `pt` rendered `Logs` and `Registers` identically
+(`Registros` / `Registos`); `Logs` now carries a qualifier there too. The same pass found
+`ca.js` back on `Configuració` for Settings and `Registres` for Logs although `ca.json`
+still recorded both corrections: a recorded correction is not proof the value is on main.
+Re-check a few recorded keys against the bundle before trusting a locale's `corrections`.
+Other `ca` classes recorded in `ca.json` (TERM-REMOVE, SENSE-FALSEFRIEND, ...) show the
+same pre-audit values and still need redoing.
 
 ## Sandhi: ask the question, expect a different answer each time
 
