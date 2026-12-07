@@ -27,3 +27,4 @@
 - 2026-12-07T02:40:21Z LIVE OVERFLOW nextcloud-vue/index-scan-no-match: buildiq page-codes.spec 3/3 (NC34+PG16, OR main f050f168, buildiq dev 330c451 + patched nc-vue dist), control without fix 1 failed; nextcloud-vue#3166 MERGE PLEASE
 - 2026-12-07T02:55:13Z LIVE OVERFLOW buildiq copilot-assist.spec 0/2 -> 2/2 twice (NC34+PG16, OR main f050f168); buildiq#2152 MERGE PLEASE (own merge refused)
 - 2026-12-07T03:02:45Z LIVE OVERFLOW buildiq integrations-page.spec 4/4 once integriq development f28af1e is installed (0/4 without: sandbox, no app red)
+- 2026-12-07T03:08:40Z LIVE OVERFLOW buildiq index-views.spec 4/4 (REQ-PEC-010 board was red); buildiq#2155 MERGE PLEASE
