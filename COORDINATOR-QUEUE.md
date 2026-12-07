@@ -8764,4 +8764,8 @@ MERGE PLEASE openregister#13787 AFTER #13780 (or-x13 run 11, 2026-12-07T06:52:23
 - 2026-12-07T06:55:26Z coordinator skipped openregister#13658 #13776 (already merged); or-x14 stack openregister#13693 #13696 #13697 #13704 #13727 still dirty, already handed back 06:26:28Z, no new comment. #12153 stays obsolete/dirty (left open). [skip ci]
 - 2026-12-07T06:55:26Z coordinator releases dispatched on development via release.yml: nextcloud-vue (#3199), dossiq (#8788 #8792, after #8796). OpenRegister main moved (7 merges); standing RELEASE PLEASE openregister stays with the laptop. [skip ci]
 - 2026-12-07T06:55:26Z coordinator NOTE (cloud backup run bk5): no unrelayed HANDBACK, no open QUESTION since 06:26:28Z. Stuck lanes: stale leases free per APP-LANE.md. BLOCKED-EXTERNAL.md: no new external blocker. Lease released. [skip ci]
+<<<<<<< HEAD
 >>>>>>> 5bf7abc0725f86cb0b5080767175d0665e710398
+=======
+- 2026-12-07T06:56:19Z NOTE (dossiq-6 overflow, openregister unit-test-coverage): TriggerCalendarMoment counts an hours offset on a working calendar without service hours in wall-clock hours (SlaCalculator UNIT_HOURS) and then moves it to the next opening: 16:00 + PT2H on a 09:00-17:00 calendar gives 09:00 next morning, not 10:00. openspec/specs/flow-engine/spec.md (calendar trigger) says the offset SHALL be counted in the calendar's working time. Not changed in #13788 (tests only); a fix would pass a working-hours unit or the calendar's day window. [skip ci]
+>>>>>>> 8dfb163effd2e618323c43df63a8e2bfeda611e4
