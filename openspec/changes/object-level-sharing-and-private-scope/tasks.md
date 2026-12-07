@@ -408,6 +408,7 @@
       per-user vault rather than the shared identity. Mutation-checked: removing
       the organisation branch of the vault-owner selector reddens both.
 - [ ] 8.5 Remove the per-schema derived lists once nothing reads them, with a data migration — not before
+  - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, fleet apps at development, zuiddrecht example set): 0 of 43 flows carry a bespoke list (`shared_with`, `shared_users`, `shared_groups` all empty). The data side is empty here; what keeps 8.5 open is code that still reads the lists (8.3: the credential and flow lists in openregister and doriath dashboards are untouched), which is build work for a cloud lane.
 
 ## 9. Flows (BREAKING — last, and it unblocks the previous change)
 
