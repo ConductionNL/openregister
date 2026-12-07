@@ -8,3 +8,6 @@
 - 2026-12-07T10:00:54Z START phpunit-dossiq-survivor-signing branch app-lane/cov-unit-2/phpunit-dossiq-survivor-signing
 - 2026-12-07T10:03:45Z START phpunit-dossiq-email-archival branch app-lane/cov-unit-2/phpunit-dossiq-email-archival
 - 2026-12-07T10:03:45Z START phpunit-dossiq-appointments branch app-lane/cov-unit-2/phpunit-dossiq-appointments
+- 2026-12-07T10:06:44Z MERGED dossiq#8852 phpunit-dossiq-survivor-signing: PublicSurvivorView 0% -> 100%, DocumentSigningRequester 0% -> 97%; lines 95.49% -> 95.57% (108719/113761, full suite CI phpunit.xml + pcov), .coverage-baseline 94.99 -> 95.07
+- 2026-12-07T10:06:44Z MERGED dossiq#8853 phpunit-dossiq-email-archival: EmailArchivalService direct test 99%; lines 95.57% -> 95.64% (+83, coverage union), .coverage-baseline 95.14
+- 2026-12-07T10:06:44Z MERGED dossiq#8854 phpunit-dossiq-appointments: AppointmentService 100%; lines 95.64% -> 95.70% (108870/113761), .coverage-baseline 95.20
