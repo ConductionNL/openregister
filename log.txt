@@ -8932,3 +8932,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T00:25:46Z helper-learniq-2-20261207T002446-cfccb5b7 helper-learniq-2 run end: no PR, nothing startable (see builders-idle.md) [skip ci]
 2026-12-07T00:27:02Z session-20261206T235526-26db794d live-pipelinq-3: merged nextcloud-vue#3155 (CnFormDialog late-schema defaults; fixes pipelinq marketing.spec:738 Segment builder intermittent red). [skip ci]
 2026-12-07T00:30:56Z live-8-20261207T002614-c4852e68 live-8 firing live-8-20261207T002614-c4852e68 ended: lane lease app-live-8 held by live run live-8-20261206T232614-6ce77516 (active, last log 00:30Z, expires 01:43Z); no overlap started
+2026-12-07T00:31:13Z session-20261206T235526-26db794d live-pipelinq-3: merged pipelinq#4732 (report-periods 403 mid-suite: password confirmation >30 min) and #4733 (inbound-to-queue, same cause). [skip ci]
