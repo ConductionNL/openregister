@@ -125,6 +125,8 @@ class FlowStateHandle implements JsonSerializable {
 	 * @param mixed $value The value to store.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	public function set(string $key, mixed $value): void {
 		$this->values[$key] = $value;
@@ -167,6 +169,8 @@ class FlowStateHandle implements JsonSerializable {
 	 * The keys this handle set, still present in the state.
 	 *
 	 * @return array<int, string> The keys.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	public function writtenKeys(): array {
 		return array_values(
