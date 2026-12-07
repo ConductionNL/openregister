@@ -197,6 +197,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
@@ -229,7 +230,7 @@ const WARNING_ROWS = [
  * for a clearable resource, the suffix of its clearing flag and dialog.
  */
 const TOTAL_ROWS = [
-	{ label: 'Objects', count: 'totalObjects', size: 'totalSize' },
+	{ label: t('openregister', 'Objects'), count: 'totalObjects', size: 'totalSize' },
 	{
 		label: '└─ Blob Storage Objects',
 		count: 'totalBlobObjects',
@@ -240,15 +241,15 @@ const TOTAL_ROWS = [
 		count: 'totalMagicObjects',
 		size: 'totalMagicSize',
 	},
-	{ label: 'Configurations', count: 'totalConfigurations' },
-	{ label: 'Audit trails', count: 'totalAuditTrails', clear: 'AuditTrails' },
-	{ label: 'Search trails', count: 'totalSearchTrails', clear: 'SearchTrails' },
-	{ label: 'Webhook logs', count: 'totalWebhookLogs' },
+	{ label: t('openregister', 'Configurations'), count: 'totalConfigurations' },
+	{ label: t('openregister', 'Audit trails'), count: 'totalAuditTrails', clear: 'AuditTrails' },
+	{ label: t('openregister', 'Search trails'), count: 'totalSearchTrails', clear: 'SearchTrails' },
+	{ label: t('openregister', 'Webhook logs'), count: 'totalWebhookLogs' },
 	{ label: 'Deleted Objects', count: 'deletedObjects' },
-	{ label: 'Organisations', count: 'totalOrganisations' },
-	{ label: 'Registers', count: 'totalRegisters' },
-	{ label: 'Schemas', count: 'totalSchemas' },
-	{ label: 'Sources', count: 'totalSources' },
+	{ label: t('openregister', 'Organisations'), count: 'totalOrganisations' },
+	{ label: t('openregister', 'Registers'), count: 'totalRegisters' },
+	{ label: t('openregister', 'Schemas'), count: 'totalSchemas' },
+	{ label: t('openregister', 'Sources'), count: 'totalSources' },
 ]
 
 /**

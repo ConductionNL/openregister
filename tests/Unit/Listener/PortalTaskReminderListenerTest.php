@@ -331,4 +331,70 @@ class PortalTaskReminderListenerTest extends TestCase {
 			)
 		);
 	}//end testAPreBreachRungOnARealTimerRemindsTheParty()
+
+	/**
+	 * A postBreach rung on an event with no consequence getter is still an overdue delivery, with no consequence line.
+	 */
+	public function testAPostBreachRungWithoutAConsequenceGetterCarriesNoConsequence(): void {
+		$task = $this->externalTask();
+		$this->tasks->method('get')->with('t-1')->willReturn($task);
+
+		$this->delivery->expects($this->once())
+			->method('request')
+			->with(
+				$task,
+				PortalTaskDelivery::KIND_OVERDUE,
+				$this->callback(static fn (array $message): bool => array_key_exists('consequence', $message) === true && $message['consequence'] === null)
+			)
+			->willReturn([]);
+
+		$this->listener->handle(new FakeTimerFiredEvent('rung', 'postBreach:2:calendarDays', [$this->partyRecipient()], $this->timer()));
+	}//end testAPostBreachRungWithoutAConsequenceGetterCarriesNoConsequence()
+
+	/**
+	 * A blank consequence is no consequence: the party is not shown an empty "If you do not respond" line.
+	 */
+	public function testAPostBreachRungWithABlankConsequenceCarriesNone(): void {
+		$task = $this->externalTask();
+		$this->tasks->method('get')->with('t-1')->willReturn($task);
+		$timer = new \OCA\OpenRegister\Db\FlowTimer();
+		$timer->setSubjectType('task');
+		$timer->setSubjectUuid('t-1');
+
+		$this->delivery->expects($this->once())
+			->method('request')
+			->with($task, PortalTaskDelivery::KIND_OVERDUE, $this->callback(static fn (array $message): bool => $message['consequence'] === null))
+			->willReturn([]);
+
+		$this->listener->handle(
+			new \OCA\OpenRegister\Event\FlowTimerFiredEvent(
+				timer: $timer,
+				firing: new TimerFiring(kind: \OCA\OpenRegister\Event\FlowTimerFiredEvent::KIND_RUNG, transition: 'escalation:postBreach:2:calendarDays', rungKey: 'postBreach:2:calendarDays'),
+				notice: new EscalationNotice(recipients: [$this->partyRecipient()], priority: 'high', message: 'task.overdue', consequence: '   '),
+			)
+		);
+	}//end testAPostBreachRungWithABlankConsequenceCarriesNone()
+
+	/**
+	 * A recipient that is not a resolved recipient record never counts as the party, even when it spells the party.
+	 */
+	public function testARecipientThatIsNotARecordIsNotTheParty(): void {
+		$this->tasks->method('get')->with('t-1')->willReturn($this->externalTask());
+		$this->delivery->expects($this->never())->method('request');
+
+		$this->listener->handle(new FakeTimerFiredEvent('rung', 'preBreach:2:businessDays', ['party:bsn-1', new \ArrayObject($this->partyRecipient())], $this->timer()));
+	}//end testARecipientThatIsNotARecordIsNotTheParty()
+
+	/**
+	 * A task that can no longer be read is reminded about by nobody, and the fire does not fail.
+	 */
+	public function testATaskThatCannotBeReadIsNotReminded(): void {
+		$this->tasks->method('get')->with('t-1')->willThrowException(new DoesNotExistException('gone'));
+		$this->delivery->expects($this->never())->method('request');
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		(new PortalTaskReminderListener(delivery: $this->delivery, tasks: $this->tasks, logger: $logger))
+			->handle(new FakeTimerFiredEvent('rung', 'preBreach:2:businessDays', [$this->partyRecipient()], $this->timer()));
+	}//end testATaskThatCannotBeReadIsNotReminded()
 }//end class

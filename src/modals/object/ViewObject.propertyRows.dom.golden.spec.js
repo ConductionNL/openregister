@@ -275,7 +275,7 @@ describe('ViewObject property rows and relation tabs golden', () => {
 
 	it('renders the five relation tabs in order for a saved object', async () => {
 		const wrapper = await mountObject()
-		const titles = ['Emails', 'Events', 'Contacts', 'Deck', 'Relations']
+		const titles = ['Emails', 'Events', 'Contacts', 'Deck', 'Relations'].map((title) => `t:${title}`)
 		const tabs = tabsTitled(wrapper, titles)
 		expect(tabs).toHaveLength(5)
 		expect(

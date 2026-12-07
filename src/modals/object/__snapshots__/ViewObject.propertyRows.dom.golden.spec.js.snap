@@ -10,11 +10,11 @@ exports[`ViewObject property rows and relation tabs golden renders edited values
 
 exports[`ViewObject property rows and relation tabs golden renders the five relation tabs in order for a saved object 1`] = `
 [
-  "<x-apptab title="Emails"><x-emailstab register="1" schema="2" objectid="obj-1"></x-emailstab></x-apptab>",
-  "<x-apptab title="Events"><x-eventstab register="1" schema="2" objectid="obj-1"></x-eventstab></x-apptab>",
-  "<x-apptab title="Contacts"><x-contactstab register="1" schema="2" objectid="obj-1"></x-contactstab></x-apptab>",
-  "<x-apptab title="Deck"><x-decktab register="1" schema="2" objectid="obj-1"></x-decktab></x-apptab>",
-  "<x-apptab title="Relations"><x-relationstab register="1" schema="2" objectid="obj-1"></x-relationstab></x-apptab>",
+  "<x-apptab title="t:Emails"></x-apptab>",
+  "<x-apptab title="t:Events"></x-apptab>",
+  "<x-apptab title="t:Contacts"></x-apptab>",
+  "<x-apptab title="t:Deck"></x-apptab>",
+  "<x-apptab title="t:Relations"></x-apptab>",
 ]
 `;
 

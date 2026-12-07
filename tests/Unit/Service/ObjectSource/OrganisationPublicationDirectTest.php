@@ -1,15 +1,18 @@
 <?php
 
 /**
- * Direct tests for OrganisationPublication::publishedOrganisations and isPublished.
+ * Direct unit tests for OrganisationPublication (REQ-ORP-108).
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\ObjectSource
  *
- * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
  *
  * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
  */
@@ -22,12 +25,18 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationPublication;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
+ * isPublished and publishedOrganisations called by name: the caller's own
+ * organisations are left out, nothing to read skips the mapper, and a failing
+ * listener or mapper publishes nothing.
+ *
  * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationPublication
  * @uses   \OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent
  * @uses   \OCA\OpenRegister\Db\Organisation
@@ -35,123 +44,82 @@ use RuntimeException;
 final class OrganisationPublicationDirectTest extends TestCase {
 
 	/**
-	 * A listing asks for everything published, drops the caller's own and reads the rest by uuid.
+	 * The organisation mapper double.
+	 *
+	 * @var OrganisationMapperInterface&MockObject
+	 */
+	private $mapper;
+
+	/**
+	 * The logger double.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private $logger;
+
+	/**
+	 * The candidates each dispatched question carried.
+	 *
+	 * @var array<int, array<int, string>|null>
+	 */
+	private array $asked = [];
+
+	/**
+	 * Set up the doubles.
 	 *
 	 * @return void
 	 */
-	public function testAListingReadsThePublishedOnesTheCallerDoesNotAlreadyHave(): void {
-		$asked  = [];
-		$mapper = $this->createMock(OrganisationMapperInterface::class);
-		$mapper->expects($this->once())->method('findMultipleByUuid')->with(['pub-b'])->willReturn([5 => $this->organisation('pub-b')]);
-
-		$publication = new OrganisationPublication(
-			organisationMapper: $mapper,
-			eventDispatcher: $this->publishing(['own-a', 'pub-b'], $asked),
-			logger: $this->createMock(LoggerInterface::class)
-		);
-
-		$result = $publication->publishedOrganisations(own: [$this->organisation('own-a')]);
-
-		$this->assertSame([null], $asked, 'a listing asks with no candidates');
-		$this->assertSame([0], array_keys($result), 'the rows come back as a list');
-		$this->assertSame('pub-b', $result[0]->getUuid());
-	}//end testAListingReadsThePublishedOnesTheCallerDoesNotAlreadyHave()
+	protected function setUp(): void {
+		parent::setUp();
+		$this->mapper = $this->createMock(OrganisationMapperInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->asked  = [];
+	}//end setUp()
 
 	/**
-	 * Nothing published beyond the caller's own reads nothing.
+	 * A publication whose listeners publish the given uuids.
 	 *
-	 * @return void
+	 * @param array<int, string> $publishes The uuids the listeners publish.
+	 *
+	 * @return OrganisationPublication
 	 */
-	public function testNothingNewPublishedReadsNothing(): void {
-		$asked  = [];
-		$mapper = $this->createMock(OrganisationMapperInterface::class);
-		$mapper->expects($this->never())->method('findMultipleByUuid');
-
-		$publication = new OrganisationPublication(
-			organisationMapper: $mapper,
-			eventDispatcher: $this->publishing(['own-a'], $asked),
-			logger: $this->createMock(LoggerInterface::class)
-		);
-
-		$this->assertSame([], $publication->publishedOrganisations(own: [$this->organisation('own-a')]));
-	}//end testNothingNewPublishedReadsNothing()
-
-	/**
-	 * A mapper that cannot read the published rows publishes nothing and says so.
-	 *
-	 * @return void
-	 */
-	public function testAFailingReadPublishesNothing(): void {
-		$asked  = [];
-		$mapper = $this->createMock(OrganisationMapperInterface::class);
-		$mapper->method('findMultipleByUuid')->willThrowException(new RuntimeException('db down'));
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning')->with($this->stringContains('could not read published organisations: db down'));
-
-		$publication = new OrganisationPublication(organisationMapper: $mapper, eventDispatcher: $this->publishing(['pub-b'], $asked), logger: $logger);
-
-		$this->assertSame([], $publication->publishedOrganisations(own: []));
-	}//end testAFailingReadPublishesNothing()
-
-	/**
-	 * A listener that throws publishes nothing, so no row is read.
-	 *
-	 * @return void
-	 */
-	public function testAFailingListenerPublishesNothing(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
-		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('listener broke'));
-		$mapper = $this->createMock(OrganisationMapperInterface::class);
-		$mapper->expects($this->never())->method('findMultipleByUuid');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning')->with($this->stringContains('nothing published: listener broke'));
-
-		$publication = new OrganisationPublication(organisationMapper: $mapper, eventDispatcher: $dispatcher, logger: $logger);
-
-		$this->assertSame([], $publication->publishedOrganisations(own: []));
-	}//end testAFailingListenerPublishesNothing()
-
-	/**
-	 * A detail question asks about that one uuid only.
-	 *
-	 * @return void
-	 */
-	public function testADetailQuestionNamesTheOneCandidate(): void {
-		$asked       = [];
-		$publication = new OrganisationPublication(
-			organisationMapper: $this->createMock(OrganisationMapperInterface::class),
-			eventDispatcher: $this->publishing(['pub-b', 'other'], $asked),
-			logger: $this->createMock(LoggerInterface::class)
-		);
-
-		$this->assertTrue($publication->isPublished('pub-b'));
-		$this->assertFalse($publication->isPublished('hidden'));
-		$this->assertSame([['pub-b'], ['hidden']], $asked);
-	}//end testADetailQuestionNamesTheOneCandidate()
-
-	/**
-	 * A dispatcher whose listener publishes the given uuids and records each question's candidates.
-	 *
-	 * @param array<int, string>                    $uuids The uuids the listener publishes.
-	 * @param array<int, array<int, string>|null> $asked The candidates of every question asked.
-	 *
-	 * @return IEventDispatcher
-	 */
-	private function publishing(array $uuids, array &$asked): IEventDispatcher {
+	private function publication(array $publishes): OrganisationPublication {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			static function (OrganisationPublicationRequestedEvent $event) use ($uuids, &$asked): void {
-				$asked[] = $event->getCandidates();
-				foreach ($uuids as $uuid) {
+			function (Event $event) use ($publishes): void {
+				self::assertInstanceOf(OrganisationPublicationRequestedEvent::class, $event);
+				$this->asked[] = $event->getCandidates();
+				foreach ($publishes as $uuid) {
 					$event->publish($uuid);
 				}
 			}
 		);
-		return $dispatcher;
-	}//end publishing()
+
+		return new OrganisationPublication(
+			organisationMapper: $this->mapper,
+			eventDispatcher: $dispatcher,
+			logger: $this->logger
+		);
+	}//end publication()
 
 	/**
-	 * An organisation with the given uuid.
+	 * A publication whose dispatcher throws.
+	 *
+	 * @return OrganisationPublication
+	 */
+	private function failingPublication(): OrganisationPublication {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('listener broke'));
+
+		return new OrganisationPublication(
+			organisationMapper: $this->mapper,
+			eventDispatcher: $dispatcher,
+			logger: $this->logger
+		);
+	}//end failingPublication()
+
+	/**
+	 * A real organisation with this uuid.
 	 *
 	 * @param string $uuid The uuid.
 	 *
@@ -160,6 +128,89 @@ final class OrganisationPublicationDirectTest extends TestCase {
 	private function organisation(string $uuid): Organisation {
 		$organisation = new Organisation();
 		$organisation->setUuid($uuid);
+		$organisation->setName('Org ' . $uuid);
 		return $organisation;
 	}//end organisation()
+
+	/**
+	 * IsPublished asks about the one uuid and answers true when it is published.
+	 *
+	 * @return void
+	 */
+	public function testIsPublishedAsksAboutTheOneUuid(): void {
+		$publication = $this->publication(publishes: ['org-a']);
+
+		self::assertTrue($publication->isPublished('org-a'));
+		self::assertSame([['org-a']], $this->asked);
+	}//end testIsPublishedAsksAboutTheOneUuid()
+
+	/**
+	 * IsPublished answers false for a uuid nobody published, and false when
+	 * the question fails, logging the failure.
+	 *
+	 * @return void
+	 */
+	public function testIsPublishedFailsClosed(): void {
+		self::assertFalse($this->publication(publishes: ['org-a'])->isPublished('org-b'));
+
+		$this->logger->expects(self::once())->method('warning')
+			->with(self::stringContains('publication question failed, nothing published: listener broke'));
+		self::assertFalse($this->failingPublication()->isPublished('org-a'));
+	}//end testIsPublishedFailsClosed()
+
+	/**
+	 * PublishedOrganisations asks for every published uuid, leaves out the
+	 * caller's own and reads the rest in one mapper call, keyed from zero.
+	 *
+	 * @return void
+	 */
+	public function testPublishedOrganisationsLeavesOutTheCallersOwn(): void {
+		$b = $this->organisation(uuid: 'org-b');
+		$c = $this->organisation(uuid: 'org-c');
+		$this->mapper->expects(self::once())->method('findMultipleByUuid')
+			->with(['org-b', 'org-c'])
+			->willReturn([5 => $b, 9 => $c]);
+
+		$result = $this->publication(publishes: ['org-a', 'org-b', 'org-c'])
+			->publishedOrganisations([$this->organisation(uuid: 'org-a')]);
+
+		self::assertSame([$b, $c], $result);
+		self::assertSame([null], $this->asked);
+	}//end testPublishedOrganisationsLeavesOutTheCallersOwn()
+
+	/**
+	 * With nothing left to read the mapper is not asked.
+	 *
+	 * @return void
+	 */
+	public function testPublishedOrganisationsSkipsTheMapperWhenNothingIsLeft(): void {
+		$this->mapper->expects(self::never())->method('findMultipleByUuid');
+
+		self::assertSame([], $this->publication(publishes: ['org-a'])->publishedOrganisations([$this->organisation(uuid: 'org-a')]));
+		self::assertSame([], $this->publication(publishes: [])->publishedOrganisations([]));
+	}//end testPublishedOrganisationsSkipsTheMapperWhenNothingIsLeft()
+
+	/**
+	 * A mapper that cannot answer publishes nothing and logs why.
+	 *
+	 * @return void
+	 */
+	public function testPublishedOrganisationsFailsClosedOnAMapperError(): void {
+		$this->mapper->method('findMultipleByUuid')->willThrowException(new RuntimeException('db down'));
+		$this->logger->expects(self::once())->method('warning')
+			->with(self::stringContains('could not read published organisations: db down'));
+
+		self::assertSame([], $this->publication(publishes: ['org-b'])->publishedOrganisations([]));
+	}//end testPublishedOrganisationsFailsClosedOnAMapperError()
+
+	/**
+	 * A failing question publishes nothing and leaves the mapper alone.
+	 *
+	 * @return void
+	 */
+	public function testPublishedOrganisationsFailsClosedOnAFailingQuestion(): void {
+		$this->mapper->expects(self::never())->method('findMultipleByUuid');
+
+		self::assertSame([], $this->failingPublication()->publishedOrganisations([]));
+	}//end testPublishedOrganisationsFailsClosedOnAFailingQuestion()
 }//end class
