@@ -386,6 +386,18 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertSame([], $this->entries(provider: $provider, filters: ['term' => 'geheim']));
 	}//end testAFileOfAnUnreadableOrUnsearchableObjectIsNotAHit()
 
+	public function testAFileOfATrashedObjectIsNotAHit(): void {
+		$trashed = self::object(uuid: 'zaak-1', schema: 5);
+		$trashed->setDeleted(['deletedBy' => 'lars', 'deleted' => '2026-12-01T10:00:00+00:00']);
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 70, text: 'heffing'), self::chunk(fileId: 71, text: 'heffing')],
+			owners: [70 => 'zaak-1', 71 => 'zaak-2'],
+			readable: ['zaak-1' => $trashed, 'zaak-2' => self::object(uuid: 'zaak-2', schema: 6)]
+		);
+
+		$this->assertSame(['aanslag-71.txt'], array_column($this->entries(provider: $provider, filters: ['term' => 'heffing', 'scopes' => 'files']), 'title'));
+	}//end testAFileOfATrashedObjectIsNotAHit()
+
 	public function testTheFilesScopeKeepsOnlyFileHitsAndAPlaceScopeNarrowsThem(): void {
 		$provider = $this->provider(
 			chunks: [self::chunk(fileId: 70, text: 'heffing'), self::chunk(fileId: 71, text: 'heffing')],
