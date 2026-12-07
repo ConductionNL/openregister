@@ -45,6 +45,7 @@ use OCP\Search\IFilter;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResultEntry;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -87,6 +88,20 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 * @var list<array<string, mixed>>
 	 */
 	private array $fileRouteAsks = [];
+
+	/**
+	 * What the chunk table throws instead of answering, when set.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $chunkFailure = null;
+
+	/**
+	 * The error lines the provider logged.
+	 *
+	 * @var list<array{0: string, 1: array<string, mixed>}>
+	 */
+	private array $errors = [];
 
 	/**
 	 * The object with this uuid in this schema and register.
@@ -160,18 +175,35 @@ final class ContentSearchFileHitsTest extends TestCase {
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = new NullLogger();
+		$errors = &$this->errors;
+		$logger = new class ($errors) extends AbstractLogger {
+			/**
+			 * @param list<array{0: string, 1: array<string, mixed>}> $errors The error lines, by reference.
+			 */
+			public function __construct(private array &$errors) {
+			}
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				if ($level === 'error') {
+					$this->errors[] = [(string) $message, $context];
+				}
+			}
+		};
 
 		$chunkMapper = $this->createMock(ChunkMapperInterface::class);
 		$chunkMapper->method('searchByKeyword')->willReturnCallback(
 			function (KeywordChunkSearch $search) use ($chunks): array {
 				$this->chunkSearches[] = $search;
+				if ($this->chunkFailure !== null) {
+					throw $this->chunkFailure;
+				}
+
 				return $chunks;
 			}
 		);
 		$files = $this->createMock(FileOwnerLookupInterface::class);
 		$files->method('findOwningObjectUuid')->willReturnCallback(static fn (int $fileId): ?string => ($owners[$fileId] ?? null));
-		$files->method('getFile')->willReturnCallback(static fn (int $fileId): array => ['fileid' => $fileId, 'name' => 'aanslag-'.$fileId.'.txt']);
+		$files->method('getFile')->willReturnCallback(static fn (int $fileId): array => ['fileid' => $fileId, 'name' => ($fileId === 99 ? '' : 'aanslag-'.$fileId.'.txt')]);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('findSilent')->willReturnCallback(
 			static function (string $identifier, $options = null, bool $_rbac = true, bool $_multitenancy = true) use ($readable): ObjectEntity {
@@ -411,4 +443,31 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertSame('/apps/dossiq/zaken/zaak-2', $entries[1]['resourceUrl']);
 		$this->assertSame([['zaak-1', 70], ['zaak-2', 71]], $this->fileRouteAsks);
 	}//end testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles()
+
+	public function testAFailingFileArmIsLoggedAndTheObjectHitsStillAnswer(): void {
+		$this->chunkFailure = new RuntimeException('chunk table gone');
+		$provider = $this->provider(chunks: [], owners: [], readable: [], objectHits: [self::object(uuid: 'zaak-3')]);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'heffing']);
+
+		$this->assertSame(['Aanslag zaak-3'], array_column($entries, 'title'));
+		$this->assertCount(1, $this->chunkSearches);
+		$this->assertCount(1, $this->errors);
+		$this->assertSame('[ObjectsProvider] The file arm of the search failed; the object hits still answer: {error}', $this->errors[0][0]);
+		$this->assertSame('chunk table gone', $this->errors[0][1]['error']);
+		$this->assertSame($this->chunkFailure, $this->errors[0][1]['exception']);
+	}//end testAFailingFileArmIsLoggedAndTheObjectHitsStillAnswer()
+
+	public function testAFileWithoutANameIsTitledByItsOwningObject(): void {
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 99, text: 'heffing')],
+			owners: [99 => 'zaak-1'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1')]
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'heffing']);
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('Aanslag zaak-1', $entries[0]['title']);
+	}//end testAFileWithoutANameIsTitledByItsOwningObject()
 }//end class
