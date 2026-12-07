@@ -530,8 +530,8 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 			$rows = $this->batchAnswer(sql: $sql);
 		}
 
-		if (preg_match('/ _id IN \(([0-9, ]+)\)$/', $sql, $asked) === 1) {
-			$ids = array_map('intval', explode(',', $asked[1]));
+		if (preg_match_all('/ _id IN \(([0-9, ]+)\)/', $sql, $asked) > 0) {
+			$ids = array_map('intval', explode(',', implode(',', $asked[1])));
 			$this->pageReads[] = $ids;
 			$rows = array_values(array_filter($this->served, static fn (array $row): bool => in_array((int) $row['_id'], $ids, true)));
 		} elseif ($isColumns === false) {
@@ -807,4 +807,30 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertNull($method->invoke($mapper, 3, null));
 		$this->assertNull($method->invoke($mapper, null, 4));
 	}//end testABatchWithoutItsTotalLeavesTheTotalUnknown()
+
+	/**
+	 * A page spanning two tables is read again in one statement, one arm per table.
+	 *
+	 * @return void
+	 */
+	public function testAPageOverTwoTablesIsReadAgainInOneStatement(): void {
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-7', '_union_register_id' => '1', '_union_schema_id' => '2'],
+			['_id' => '9', '_uuid' => 'u-9', '_union_register_id' => '1', '_union_schema_id' => '3'],
+		];
+
+		$this->makeMapper(platform: 'mysql')->searchAcrossMultipleTables(
+			query: ['_search' => 'zaak'],
+			registerSchemaPairs: [$this->pair(name: 'a'), $this->pair(name: 'b')]
+		);
+
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$reads    = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, ' _id IN (')));
+		$this->assertCount(1, $reads);
+		$this->assertStringContainsString('FROM oc_openregister_table_1_2 WHERE', $reads[0]);
+		$this->assertStringContainsString(' UNION ALL SELECT ', $reads[0]);
+		$this->assertStringContainsString('FROM oc_openregister_table_1_3 WHERE', $reads[0]);
+		$this->assertSame([[7, 9]], $this->pageReads);
+		$this->assertSame(['u-7', 'u-9'], $this->converted);
+	}//end testAPageOverTwoTablesIsReadAgainInOneStatement()
 }//end class

@@ -2461,27 +2461,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * The page's rows as the wide union would have returned them.
 	 *
 	 * The page was picked on its keys (runUnionBatch() with pageKeysOnly).
-	 * Here each table of the page is read once more, for the page's ids only,
-	 * projecting the columns it has; every row is then rebuilt with its
-	 * batch's whole superset in the union's column order, a column the table
-	 * lacks as null, and the score the page was ordered on. A batch over the
-	 * column budget projected metadata only, so its rows are already whole.
-	 * A row gone since the page was picked is left out.
+	 * Here the page's rows are read once more, one UNION ALL per batch with
+	 * an arm per table of the page narrowed to the page's ids, projecting the
+	 * columns those tables have; every row is then rebuilt with its batch's
+	 * whole superset in the union's column order, a column its table lacks
+	 * as null, and the score the page was ordered on. A batch over the column
+	 * budget projected metadata only, so its rows are already whole. A row
+	 * gone since the page was picked is left out.
 	 *
-	 * @param array                    $rows    The page, in order, as picked.
+	 * @param array                         $rows    The page, in order, as picked.
 	 * @param array<int, array<int, array>> $batches The register+schema pairs of each batch.
-	 * @param array                    $query   Search parameters (the arms' WHERE).
+	 * @param array                         $query   Search parameters (the arms' WHERE).
 	 *
 	 * @return array The page in full.
 	 *
 	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function unionPageInFull(array $rows, array $batches, array $query): array {
-		$pairs = [];
-		foreach ($batches as $batch) {
-			$columns = $this->collectAllPropertyColumns(registerSchemaPairs: $batch);
-			if (count($columns) > self::UNION_PROPERTY_COLUMN_BUDGET) {
-				$columns = null;
+		$pairs   = [];
+		$columns = [];
+		foreach ($batches as $index => $batch) {
+			$columns[$index] = $this->collectAllPropertyColumns(registerSchemaPairs: $batch);
+			if (count($columns[$index]) > self::UNION_PROPERTY_COLUMN_BUDGET) {
+				$columns[$index] = null;
 			}
 
 			foreach ($batch as $pair) {
@@ -2489,27 +2491,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 					continue;
 				}
 
-				$pairs[$this->unionPairKey(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $columns];
+				$pairs[$this->unionPairKey(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $index];
 			}
 		}
 
-		$idsByPair = [];
+		$wanted = [];
 		foreach ($rows as $row) {
 			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
-			if (isset($pairs[$key]) === true && $pairs[$key][1] !== null) {
-				$idsByPair[$key][] = (int) ($row['_id'] ?? 0);
+			if (isset($pairs[$key]) === true && $columns[$pairs[$key][1]] !== null) {
+				$wanted[$pairs[$key][1]][$key][] = (int) ($row['_id'] ?? 0);
 			}
 		}
 
 		$full = [];
-		foreach ($idsByPair as $key => $ids) {
-			$full[$key] = $this->unionRowsById(pair: $pairs[$key][0], columns: $pairs[$key][1], ids: $ids, query: $query);
+		foreach ($wanted as $index => $idsByPair) {
+			$full += $this->unionRowsById(pairs: $pairs, idsByPair: $idsByPair, columns: $columns[$index], query: $query);
 		}
 
 		$page = [];
 		foreach ($rows as $row) {
 			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
-			if (isset($full[$key]) === false) {
+			if (isset($pairs[$key]) === false || $columns[$pairs[$key][1]] === null) {
 				$page[] = $row;
 				continue;
 			}
@@ -2519,7 +2521,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				continue;
 			}
 
-			$page[] = $this->unionRowInFull(read: $read, picked: $row, columns: $pairs[$key][1]);
+			$page[] = $this->unionRowInFull(read: $read, picked: $row, columns: $columns[$pairs[$key][1]]);
 		}//end foreach
 
 		return $page;
@@ -2538,42 +2540,61 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end unionPairKey()
 
 	/**
-	 * One table's rows of a page, read with the union arm's own projection of the columns it has.
+	 * One batch's rows of a page, read in one UNION ALL with an arm per table of the page.
 	 *
-	 * @param array                $pair    The register+schema pair.
-	 * @param array<string, mixed> $columns The batch's property superset.
-	 * @param array<int, int>      $ids     The page's row ids in this table.
-	 * @param array                $query   Search parameters (the arm's WHERE).
+	 * Every arm projects the columns any table of the page has (in the
+	 * batch's superset order), narrowed to that table's ids of the page; ids
+	 * past CATALOGUE_PRIME_CHUNK per table go in a further statement.
 	 *
-	 * @return array<string, array> The rows by id.
+	 * @param array<string, array{0: array, 1: int}> $pairs     Pair key => [register+schema pair, batch index].
+	 * @param array<string, array<int, int>>         $idsByPair Pair key => the page's row ids in its table.
+	 * @param array<string, mixed>                   $columns   The batch's property superset.
+	 * @param array                                  $query     Search parameters (the arms' WHERE).
+	 *
+	 * @return array<string, array<string, array>> Pair key => id => row.
 	 *
 	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
-	private function unionRowsById(array $pair, array $columns, array $ids, array $query): array {
-		$tableName = $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']);
-		$tableColumns = $this->tableColumnSet(tableName: $tableName);
-		$owned = [];
-		foreach (array_keys($columns) as $columnName) {
-			if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
-				$owned[(string) $columnName] = true;
+	private function unionRowsById(array $pairs, array $idsByPair, array $columns, array $query): array {
+		$tables = [];
+		$owned  = [];
+		$rounds = [];
+		foreach ($idsByPair as $key => $ids) {
+			$pair = $pairs[$key][0];
+			$tables[$key] = $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']);
+			$tableColumns = $this->tableColumnSet(tableName: $tables[$key]);
+			foreach (array_keys($columns) as $columnName) {
+				if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
+					$owned[(string) $columnName] = true;
+				}
+			}
+
+			foreach (array_chunk(array_values(array_unique($ids)), self::CATALOGUE_PRIME_CHUNK) as $round => $chunk) {
+				$rounds[$round][$key] = $chunk;
 			}
 		}
 
-		$byId = [];
-		foreach (array_chunk(array_values(array_unique($ids)), self::CATALOGUE_PRIME_CHUNK) as $chunk) {
-			$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $pair['schema'], register: $pair['register']);
-			$arm->allPropertyColumns = $columns;
-			$arm->projectedColumns = $owned;
-			$arm->onlyIds = $chunk;
+		$byPair = [];
+		foreach ($rounds as $round) {
+			$parts = [];
+			foreach ($round as $key => $chunk) {
+				$pair = $pairs[$key][0];
+				$arm  = new MagicUnionArm(tableName: $tables[$key], query: $query, schema: $pair['schema'], register: $pair['register']);
+				$arm->allPropertyColumns = $columns;
+				$arm->projectedColumns   = $owned;
+				$arm->onlyIds = $chunk;
+				$parts[]      = $this->buildUnionSelectPart(arm: $arm);
+			}
 
-			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare($this->buildUnionSelectPart(arm: $arm));
+			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare(implode(' UNION ALL ', $parts));
 			$stmt->execute();
 			foreach ($stmt->fetchAll() as $read) {
-				$byId[(string) ($read['_id'] ?? '')] = $read;
+				$key = $this->unionPairKey(registerId: $read['_union_register_id'] ?? null, schemaId: $read['_union_schema_id'] ?? null);
+				$byPair[$key][(string) ($read['_id'] ?? '')] = $read;
 			}
 		}
 
-		return $byId;
+		return $byPair;
 	}//end unionRowsById()
 
 	/**
