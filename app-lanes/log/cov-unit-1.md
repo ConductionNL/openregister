@@ -54,3 +54,4 @@
 - 2026-12-07T11:47:25Z MERGED stackiq#2486 phpunit-stackiq-view-attributes: fixes duplicate view attributes / stray unnamespaced type in the AMEF export, risky 2 -> 0, unit lines 96.92% -> 97.04% (38019/39180), .coverage-baseline 96.54
 - 2026-12-07T11:49:17Z START phpunit-stackiq-model-exists branch app-lane/cov-unit-1/phpunit-stackiq-model-exists
 - 2026-12-07T11:51:03Z MERGED stackiq#2487 phpunit-stackiq-model-exists: checkIfModelExists searched without a schema when model_schema was unset (=== false on ?int), fixed; unit lines 97.04% -> 97.15% (38064/39180), .coverage-baseline 96.65
+- 2026-12-07T11:52:34Z START phpunit-stackiq-manual-sync branch app-lane/cov-unit-1/phpunit-stackiq-manual-sync
