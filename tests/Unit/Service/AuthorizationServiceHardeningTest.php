@@ -79,15 +79,30 @@ class AuthorizationServiceHardeningTest extends TestCase {
 	private bool $passesCsrf = true;
 
 	/**
+	 * Whether the accounts the doubles hand out are enabled.
+	 *
+	 * @var bool
+	 */
+	private bool $accountsEnabled = true;
+
+	/**
+	 * Whether the user manager finds the account a credential names.
+	 *
+	 * @var bool
+	 */
+	private bool $accountsExist = true;
+
+	/**
 	 * The real service over doubles for Nextcloud.
 	 *
 	 * @return AuthorizationService
 	 */
 	private function service(): AuthorizationService {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturnCallback(fn (): bool => $this->accountsEnabled);
 		$user->method('getUID')->willReturn('api-user');
 		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->willReturn($user);
+		$users->method('get')->willReturnCallback(fn (): ?IUser => ($this->accountsExist === true) ? $user : null);
 		$users->method('checkPassword')->willReturnCallback(
 			fn (string $login, string $password) => ($password === 'secret') ? $this->userNamed($login) : false
 		);
@@ -158,6 +173,7 @@ class AuthorizationServiceHardeningTest extends TestCase {
 	 */
 	private function userNamed(string $uid): IUser {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturnCallback(fn (): bool => $this->accountsEnabled);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getEMailAddress')->willReturn(null);
 		return $user;
@@ -471,6 +487,95 @@ class AuthorizationServiceHardeningTest extends TestCase {
 		$this->assertSame('portaal', $service->getResolvedConsumer()?->name);
 		$this->assertCount(1, $this->volatileUsers);
 	}//end testAConsumerApiKeyAuthenticatesAndIsReadBack()
+
+	/**
+	 * A consumer API key does not act as a disabled account.
+	 */
+	public function testAConsumerApiKeyOfADisabledAccountIsRefused(): void {
+		$consumer = new Consumer();
+		$consumer->setUuid('c0ffee00-0000-4000-8000-000000000003');
+		$consumer->setName('portaal');
+		$consumer->setUserId('api-user');
+		$consumer->setAuthorizationType('apiKey');
+		$consumer->setAuthorizationConfiguration(['apiKey' => 'k-123']);
+		$this->consumers[] = $consumer;
+		$this->accountsEnabled = false;
+		$service = $this->service();
+
+		try {
+			$service->authorizeApiKey('k-123', []);
+			$this->fail('A disabled account must not authenticate.');
+		} catch (AuthenticationException $e) {
+			$this->assertSame('Invalid API key', $e->getMessage());
+			$this->assertSame([], $this->volatileUsers);
+			$this->assertNull($service->getResolvedConsumer());
+		}
+	}//end testAConsumerApiKeyOfADisabledAccountIsRefused()
+
+	/**
+	 * A consumer JWT does not act as a disabled account.
+	 */
+	public function testAJwtOfADisabledAccountIsRefused(): void {
+		$secret = str_repeat('k', 32);
+		$this->consumer('HS256', $secret);
+		$this->accountsEnabled = false;
+		$service = $this->service();
+
+		try {
+			$service->authorizeJwt('Bearer ' . $this->hmacToken('HS256', $secret));
+			$this->fail('A disabled account must not authenticate.');
+		} catch (AuthenticationException $e) {
+			$this->assertSame('Invalid token', $e->getMessage());
+			$this->assertSame([], $this->volatileUsers);
+			$this->assertNull($service->getResolvedConsumer());
+		}
+	}//end testAJwtOfADisabledAccountIsRefused()
+
+	/**
+	 * A consumer JWT whose account no longer exists is refused, not run as nobody.
+	 */
+	public function testAJwtOfAMissingAccountIsRefused(): void {
+		$secret = str_repeat('k', 32);
+		$this->consumer('HS256', $secret);
+		$this->accountsExist = false;
+
+		try {
+			$this->service()->authorizeJwt('Bearer ' . $this->hmacToken('HS256', $secret));
+			$this->fail('A credential naming a missing account must not authenticate.');
+		} catch (AuthenticationException $e) {
+			$this->assertSame([], $this->volatileUsers);
+		}
+	}//end testAJwtOfAMissingAccountIsRefused()
+
+	/**
+	 * A static API key does not act as a disabled account.
+	 */
+	public function testAStaticApiKeyOfADisabledAccountIsRefused(): void {
+		$this->accountsEnabled = false;
+
+		try {
+			$this->service()->authorizeApiKey('k-1', ['k-1' => 'api-user']);
+			$this->fail('A disabled account must not authenticate.');
+		} catch (AuthenticationException $e) {
+			$this->assertSame('Invalid API key', $e->getMessage());
+			$this->assertSame([], $this->volatileUsers);
+		}
+	}//end testAStaticApiKeyOfADisabledAccountIsRefused()
+
+	/**
+	 * Basic auth with a disabled account's correct password is refused.
+	 */
+	public function testBasicWithADisabledAccountIsRefused(): void {
+		$this->accountsEnabled = false;
+
+		try {
+			$this->service()->authorizeBasic('Basic ' . base64_encode('piet:secret'));
+			$this->fail('A disabled account must not authenticate.');
+		} catch (AuthenticationException $e) {
+			$this->assertSame('Invalid username or password', $e->getMessage());
+			$this->assertSame([], $this->volatileUsers);
+		}
+	}//end testBasicWithADisabledAccountIsRefused()
 
 	public function testAnUnknownApiKeyIsRefused(): void {
 		$this->expectException(AuthenticationException::class);
