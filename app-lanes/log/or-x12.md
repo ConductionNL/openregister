@@ -90,3 +90,4 @@
 - 2026-12-07T00:27:00Z MERGED openregister#13585 #13586 #13587 #13590 (coordinator). main merged into #13589 and #13591 (all 37 bundles conflicted with another lane's keys; resolved with bin/l10n-merge.js, both sides' values kept); parity, test:l10n, selfcheck all 36, full jest green. MERGE PLEASE #13589 then #13591 stands. [skip ci]
 - 2026-12-07T00:48:44Z RUN START or-x12 run 10. Open: openregister#13589 #13591 (MERGE PLEASE chain). Checking mergeability, then survey.
 - 2026-12-07T00:49:11Z MERGED openregister#13589 (coordinator). Open: #13591 (MERGE PLEASE). [skip ci]
+- 2026-12-07T00:50:06Z MERGED openregister#13589 (own call). #13591: main merged in clean, gates + related jest green, own merge refused -> MERGE PLEASE. [skip ci]
