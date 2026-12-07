@@ -300,6 +300,36 @@ folders.append({'name': '80 per-user override on a hybrid app', 'item': [
         'not allowed', "pm.expect(pm.response.json()).to.include({allowed: false, exists: false});"), who=USER),
 ]})
 
+PL = P + '/page-layouts'
+PLQ = PL + '?register=newman-reg-{{run}}&schema=newman-schema-{{run}}'
+LAYOUT = '{"targetApp": "buildiq", "register": "newman-reg-{{run}}", "schema": "newman-schema-{{run}}", "status": "draft", "name": "%s"%s}'
+folders.append({'name': '90 page layout: save, list, rename, re-cut refusals', 'item': [
+    req('GET page-layouts without a scope is refused', 'GET', PL, status(400) + ERR('missing_scope')),
+    req('GET page-layouts (non-admin) is refused', 'GET', PLQ, status(403), who=USER),
+    req('GET page-layouts: none for a new scope', 'GET', PLQ, status(200) + t(
+        'empty', "pm.expect(pm.response.json()).to.eql({items: [], total: 0});")),
+    req('PUT page-layouts without register and schema is refused', 'PUT', PL, status(422) + ERR('refused'), body={'targetApp': 'buildiq', 'status': 'draft'}),
+    req('PUT page-layouts (non-admin) is refused', 'PUT', PL, status(403), who=USER, body=LAYOUT % ('Nope', '')),
+    req('PUT page-layouts saves a whole layout and returns its id', 'PUT', PL, status(200) + t(
+        'stored with an id, no warnings', "const b = pm.response.json();",
+        "pm.expect(b.layout.name).to.eql('Newman layout');", "pm.expect(b.layout.id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.expect(b.warnings).to.eql([]);", "pm.collectionVariables.set('layout_id', b.layout.id);"), body=LAYOUT % ('Newman layout', '')),
+    req('GET page-layouts lists it under that id', 'GET', PLQ, status(200) + t(
+        'one layout', "const b = pm.response.json();", "pm.expect(b.total).to.eql(1);",
+        "pm.expect(b.items[0].id).to.eql(pm.collectionVariables.get('layout_id'));", "pm.expect(b.items[0].name).to.eql('Newman layout');")),
+    req('PUT page-layouts with the id renames it', 'PUT', PL, status(200) + t(
+        'same id', "pm.expect(pm.response.json().layout.id).to.eql(pm.collectionVariables.get('layout_id'));"),
+        body=LAYOUT % ('Newman layout renamed', ', "id": "{{layout_id}}"')),
+    req('GET page-layouts shows the new name, still one layout', 'GET', PLQ, status(200) + t(
+        'renamed in place', "const b = pm.response.json();", "pm.expect(b.total).to.eql(1);", "pm.expect(b.items[0].name).to.eql('Newman layout renamed');")),
+    req('POST recut of a whole layout is refused', 'POST', PL + '/{{layout_id}}/recut', status(422) + ERR('refused') + t(
+        'nothing to re-cut', "pm.expect(pm.response.json().message).to.include('not an override');"), body={}),
+    req('POST recut of an unknown layout is 404', 'POST', PL + '/00000000-0000-4000-8000-000000000000/recut', status(404) + ERR('not_found'), body={}),
+    req('POST recut (non-admin) is refused', 'POST', PL + '/{{layout_id}}/recut', status(403), who=USER, body={}),
+    req('DELETE the layout (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/pageLayout/{{layout_id}}', status(200, 204)),
+    req('GET page-layouts: gone', 'GET', PLQ, status(200) + t('empty again', "pm.expect(pm.response.json().total).to.eql(0);")),
+]})
+
 coll = {
     'info': {
         'name': 'buildiq-api-flows',
@@ -307,11 +337,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared). Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals. Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
