@@ -840,6 +840,34 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(403, $result->getStatus());
 	}
 
+	/**
+	 * Wiping the whole audit trail is admin-only: anonymous is 401, a member 403, and nothing is cleared.
+	 *
+	 * @return void
+	 */
+	public function testClearAllIsRefusedToAnonymousAndNonAdminWithoutClearing(): void {
+		$bob = $this->createMock(IUser::class);
+		$bob->method('getUID')->willReturn('bob');
+		$this->auditTrailMapper->expects($this->never())->method('clearAllLogs');
+
+		$this->assertSame(401, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
+		$this->assertSame(403, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+	}
+
+	/**
+	 * The chain's integrity status is admin-only too: anonymous is 401, a member 403, and the chain is not read.
+	 *
+	 * @return void
+	 */
+	public function testIntegrityIsRefusedToAnonymousAndNonAdminWithoutReadingTheChain(): void {
+		$bob = $this->createMock(IUser::class);
+		$bob->method('getUID')->willReturn('bob');
+		$this->auditHashService->expects($this->never())->method('getIntegrityStatus');
+
+		$this->assertSame(401, $this->makeControllerWithUser(null, false)->integrity()->getStatus());
+		$this->assertSame(403, $this->makeControllerWithUser($bob, false)->integrity()->getStatus());
+	}
+
 	public function testVerifyDoesNotInvokeServiceWhenForbidden(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
