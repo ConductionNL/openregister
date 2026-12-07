@@ -97,3 +97,7 @@
 - 2026-12-07T05:20:31Z START live-7 run 12 (session-20261207T052010-8ba4b4ad): rescan own scope (opencatalogi keepiq hermiq integriq), then overflow
 - 2026-12-07T05:22:15Z START live integriq e2e sweep (own scope; last full sweep 30 Nov), lease live-integriq-e2e-sweep
 - 2026-12-07T06:20:31Z SKIP live-7 run (session-20261207T062031-9b755633): lease app-live-7 held by session-20261207T052010-8ba4b4ad until 06:50Z, active (started 05:20Z, integriq e2e sweep under lease live-integriq-e2e-sweep until 09:21Z; last log 05:22Z, under the 60 min stale threshold); no work started
+- 2026-12-07T06:26:57Z LIVE integriq e2e sweep on NC 34.0.6 + PG16 (OR main 8effe0f0, integriq development 3d77b82, ci-seed.sh): chromium 384/9/33, regression 246/1/12; 2 real reds fixed, rest rig (6 php -S perf, 1 files_antivirus upload). Record: e2e-red/integriq-2026-12-07-live-7.txt
+- 2026-12-07T06:26:57Z MERGED integriq#4428 (73db1d48): catalog page walk waited for the old page's card after Next and skipped page 2 (PDOK dormant spec red every run); connector-catalog.spec 5/5 twice live
+- 2026-12-07T06:26:57Z MERGED integriq#4429 (ea71a83f): Test service fetch dialog's testid moved onto the CnDialog root (Run test sat outside it in the actions slot since #4379); service-fetches.spec red -> green live
+- 2026-12-07T06:26:57Z RUN END live-7 run 12: integriq#4428 #4429; own scope tasks unchanged (all external / demo-host / person-gated). Leases released.
