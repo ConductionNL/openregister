@@ -1,0 +1,1 @@
+- 2026-12-07T02:08:00Z START live-dossiq-1 run (NC34.0.6+PG16 :8095, OR main 685353b0, dossiq development baf7a39f, Contacts 8.5.0, ci-seed). contacts-domain: search hit green on development; Files x2 red = spec (tabs folded under More + hidden Overview duplicate) -> dossiq#8692 (MERGE PLEASE), 16/16.
