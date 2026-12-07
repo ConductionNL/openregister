@@ -25,8 +25,8 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				1,
 			)
 		"
-		:closeLabel="success === null ? 'Cancel' : 'Close'"
-		confirmLabel="Delete"
+		:closeLabel="success === null ? t('openregister', 'Cancel') : t('openregister', 'Close')"
+		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteObject()">
 		<p v-if="success === null">

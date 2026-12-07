@@ -41,7 +41,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="!success"
 				:disabled="loading || !schema || !validateJson(schema.json)"

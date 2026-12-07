@@ -28,8 +28,8 @@
 					</template>
 					{{
 						settingsStore.clearingAppStoreCache
-							? 'Clearing...'
-							: 'Clear App Store Cache'
+							? t('openregister', 'Clearing…')
+							: t('openregister', 'Clear app store cache')
 					}}
 				</NcButton>
 			</template>

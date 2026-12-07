@@ -36,7 +36,7 @@ import {
 				</template>
 				{{ t('openregister', 'Back to schema') }}
 			</NcButton>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="success === null"
 				:disabled="

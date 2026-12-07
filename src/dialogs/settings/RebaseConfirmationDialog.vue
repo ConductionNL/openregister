@@ -12,7 +12,7 @@
 
 			<SettingsDialogActions
 				:busy="rebasing"
-				:label="rebasing ? 'Rebasing...' : 'Confirm Rebase'"
+				:label="rebasing ? t('openregister', 'Rebasing…') : t('openregister', 'Confirm rebase')"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>
