@@ -8935,4 +8935,6 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T00:31:13Z session-20261206T235526-26db794d live-pipelinq-3: merged pipelinq#4732 (report-periods 403 mid-suite: password confirmation >30 min) and #4733 (inbound-to-queue, same cause). [skip ci]
 2026-12-07T00:32:27Z integrator-20261206T204805-c32c6704 GREEN tree e32558ee34 on dev e865617f44 prs 1 front=skip: Tests: 78690, Assertions: 299079, Failures: 1, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 38.
 2026-12-07T00:38:17Z session-20261207T002207-34a2adf8 b-shillinq overflow: openregister#13600 (29 run/value carriers direct-tested) opened, MERGE PLEASE queued; shillinq nothing startable [skip ci]
+2026-12-07T00:54:16Z session-20261207T002207-34a2adf8 MERGED openregister#13600 (b-shillinq overflow, coordinator merge): direct tests for 29 run/value carriers [skip ci]
 2026-12-07T00:54:38Z integrator-20261207T004809-7e34a041 NORESULT tree 0f70df708e: deps failed
+2026-12-07T00:55:23Z session-20261206T235414-70a81dad live-dossiq-3 run end: MERGED dossiq#8662 #8667 #8668 #8672 #8673 (DqCases/DqTasks/DqCaseTypes widths, Sjablonen + Attributen columns in words); DECISION? queued (Objects uuid).
