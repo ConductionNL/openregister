@@ -43,3 +43,6 @@
 - 2026-12-07T10:27:27Z TAKEOVER lease cov-phpunit-stackiq from cov-unit-1-20261207T092706-5bf2ddcd (same lane, that run logged RUN END 10:08Z)
 - 2026-12-07T10:27:27Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T102716-fe02db2e), continuing from 96.52%
 - 2026-12-07T10:31:29Z START phpunit-stackiq-event-user-creation branch app-lane/cov-unit-1/phpunit-stackiq-event-user-creation
+- 2026-12-07T10:32:21Z MERGED stackiq#2484 phpunit-stackiq-event-user-creation: 6 tests on OrganizationSyncService::processSpecificContactPerson (account write-back/join/owner, failure paths), 5/5 mutants killed; coverage NOT measured, .coverage-baseline unchanged 96.02
+- 2026-12-07T10:32:21Z BLOCKER cov-unit-1: no pcov/xdebug in this cloud image and building pcov (phpize, even into the scratchpad with -d extension=) was refused by the session permission check; lane cannot measure before/after. Needs a coverage driver in the environment setup or a permission allow.
+- 2026-12-07T10:32:21Z RUN END cov-unit-1 phpunit stackiq: 1 PR merged (#2484), unmeasured; lease cov-phpunit-stackiq kept. Next: ArchiMateExportService, SettingsService, ArchiMateImportService, CmdbExportImportService gaps.
