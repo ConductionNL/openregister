@@ -93,3 +93,4 @@ DONE
 - 2026-12-07T06:13:39Z OVERFLOW run end (dossiq-6). Open, MERGE PLEASE: openregister#13732 (fourth pass, main merged in this run) and openregister#13773 (fifth pass). Leases ...service-statements-4-dossiq-6 and ...service-statements-5-dossiq-6 renewed 240 until they land. Next unmeasured-elsewhere candidates: BpmnSchemaValidator 21/101, ActivityFeedReader 20/34 (or-x9 named it), FlowRunService 50/472, MergeService 53/658 (check tests outside tests/Unit/Service first).
 - 2026-12-07T06:13:48Z MERGED OVERFLOW openregister#13732 (merged by the coordinator): unit-test-coverage fourth lib/Service pass. Its lease is released. Still open: openregister#13773 (MERGE PLEASE), lease ...service-statements-5-dossiq-6 held 240.
 - 2026-12-07T06:23:48Z MERGED OVERFLOW openregister#13773 (merged by the coordinator): unit-test-coverage fifth lib/Service pass. Lease released; no PRs open, no leases held by this lane.
+- 2026-12-07T06:42:31Z OVERFLOW run start (dossiq-6).
