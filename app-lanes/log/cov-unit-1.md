@@ -1,0 +1,48 @@
+- 2026-12-07T08:42:32Z START phpunit-stackiq-uses-metadata branch app-lane/cov-unit-1/phpunit-stackiq-uses-metadata (stackiq unit lines before 88.82%)
+- 2026-12-07T08:43:18Z MERGED stackiq#2461 phpunit-stackiq-uses-metadata: unit lines 88.82% -> 93.60%, risky 128 -> 0, .coverage-baseline 45.00 -> 93.10
+- 2026-12-07T08:46:27Z START phpunit-stackiq-settings-org-sync branch app-lane/cov-unit-1/phpunit-stackiq-settings-org-sync
+- 2026-12-07T08:47:02Z MERGED stackiq#2462 phpunit-stackiq-settings-org-sync: unit lines 93.60% -> 94.48%, .coverage-baseline 93.98
+- 2026-12-07T08:49:06Z START phpunit-stackiq-settings-email-import branch app-lane/cov-unit-1/phpunit-stackiq-settings-email-import
+- 2026-12-07T08:49:36Z MERGED stackiq#2463 phpunit-stackiq-settings-email-import: unit lines 94.48% -> 94.92%, .coverage-baseline 94.42
+- 2026-12-07T08:52:27Z START phpunit-stackiq-org-sync-service branch app-lane/cov-unit-1/phpunit-stackiq-org-sync-service
+- 2026-12-07T08:52:53Z MERGED stackiq#2464 phpunit-stackiq-org-sync-service: unit lines 94.92% -> 95.12%, .coverage-baseline 94.62
+- 2026-12-07T08:55:00Z START phpunit-stackiq-nested-contacts branch app-lane/cov-unit-1/phpunit-stackiq-nested-contacts
+- 2026-12-07T08:55:32Z MERGED stackiq#2465 phpunit-stackiq-nested-contacts: unit lines 95.12% -> 95.28%, .coverage-baseline 94.78
+- 2026-12-07T08:57:36Z START phpunit-stackiq-application branch app-lane/cov-unit-1/phpunit-stackiq-application
+- 2026-12-07T08:58:23Z MERGED stackiq#2466 phpunit-stackiq-application: Application 4% -> 84%, unit lines 95.28% -> 95.47%, .coverage-baseline 94.97
+- 2026-12-07T09:00:37Z START phpunit-stackiq-contactpersoon branch app-lane/cov-unit-1/phpunit-stackiq-contactpersoon
+- 2026-12-07T09:01:19Z MERGED stackiq#2467 phpunit-stackiq-contactpersoon: unit lines 95.47% -> 95.59%, .coverage-baseline 95.09
+- 2026-12-07T09:03:24Z START phpunit-stackiq-load-settings branch app-lane/cov-unit-1/phpunit-stackiq-load-settings
+- 2026-12-07T09:04:04Z MERGED stackiq#2468 phpunit-stackiq-load-settings: unit lines 95.59% -> 95.83%, .coverage-baseline 95.33
+- 2026-12-07T09:05:48Z START phpunit-stackiq-sbom-access branch app-lane/cov-unit-1/phpunit-stackiq-itsm-import (holds the SBOM access test; ITSM xlsx path skipped: needs OpenRegister's PhpSpreadsheet, absent in unit CI)
+- 2026-12-07T09:06:21Z MERGED stackiq#2469 phpunit-stackiq-sbom-access: unit lines 95.83% -> 95.87%, .coverage-baseline 95.37
+- 2026-12-07T09:06:21Z RUN END cov-unit-1 phpunit stackiq: unit lines 88.82% -> 95.87% (37571/39188), risky 128 -> 0, .coverage-baseline 45.00 -> 95.37, 9 PRs merged (#2461-#2469). Next run: biggest gaps SettingsService sendTestEmail success/createMailjetTransport, OrganizationSyncService processSpecificContactPerson (56), ArchiMateExportService (172, much of it debug logging), ContactpersoonService getBulkUserInfo; ITSM xlsx path and the 43 skipped tests need OpenRegister's vendor (PhpSpreadsheet), absent in unit CI.
+- 2026-12-07T09:08:09Z START phpunit-stackiq-contactpersoon-failures branch app-lane/cov-unit-1/phpunit-stackiq-bulk-user-info
+- 2026-12-07T09:08:34Z MERGED stackiq#2470 phpunit-stackiq-contactpersoon-failures: unit lines 95.87% -> 95.93%, .coverage-baseline 95.43
+- 2026-12-07T09:08:34Z RUN END (final) cov-unit-1 phpunit stackiq: 88.82% -> 95.93% (37593/39188), 10 PRs merged #2461-#2470, lease cov-phpunit-stackiq kept for the next run.
+- 2026-12-07T09:27:23Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T092706-5bf2ddcd), continuing from 95.93%
+- 2026-12-07T09:49:14Z START phpunit-stackiq-view-failures branch app-lane/cov-unit-1/phpunit-stackiq-view-failures
+- 2026-12-07T09:49:58Z MERGED stackiq#2471 phpunit-stackiq-view-failures: AppConfigJson 0% -> 100%, unit lines 95.93% -> 96.12%, .coverage-baseline 95.62
+- 2026-12-07T09:51:50Z START phpunit-stackiq-facet-failures branch app-lane/cov-unit-1/phpunit-stackiq-facet-failures
+- 2026-12-07T09:52:20Z MERGED stackiq#2472 phpunit-stackiq-facet-failures: unit lines 96.12% -> 96.18%, .coverage-baseline 95.68
+- 2026-12-07T09:53:55Z START phpunit-stackiq-test-email branch app-lane/cov-unit-1/phpunit-stackiq-test-email
+- 2026-12-07T09:54:15Z MERGED stackiq#2475 phpunit-stackiq-test-email: unit lines 96.18% -> 96.25%, .coverage-baseline 95.75
+- 2026-12-07T09:56:01Z START phpunit-stackiq-archimate-round-trip branch app-lane/cov-unit-1/phpunit-stackiq-archimate-round-trip
+- 2026-12-07T09:56:22Z MERGED stackiq#2476 phpunit-stackiq-archimate-round-trip: unit lines 96.25% -> 96.26%, .coverage-baseline 95.76
+- 2026-12-07T09:58:44Z START phpunit-stackiq-afnemer-paging branch app-lane/cov-unit-1/phpunit-stackiq-afnemer-paging
+- 2026-12-07T09:59:05Z MERGED stackiq#2477 phpunit-stackiq-afnemer-paging: unit lines 96.26% -> 96.28%, .coverage-baseline 95.78
+- 2026-12-07T10:00:28Z START phpunit-stackiq-deelnemers branch app-lane/cov-unit-1/phpunit-stackiq-deelnemers
+- 2026-12-07T10:00:51Z MERGED stackiq#2478 phpunit-stackiq-deelnemers: unit lines 96.28% -> 96.35%, .coverage-baseline 95.85
+- 2026-12-07T10:03:33Z START phpunit-stackiq-gebruik-sync-failures branch app-lane/cov-unit-1/phpunit-stackiq-gebruik-sync-failures
+- 2026-12-07T10:03:55Z MERGED stackiq#2479 phpunit-stackiq-gebruik-sync-failures: unit lines 96.35% -> 96.41%, .coverage-baseline 95.91
+- 2026-12-07T10:06:04Z START phpunit-stackiq-group-handler branch app-lane/cov-unit-1/phpunit-stackiq-group-handler
+- 2026-12-07T10:06:38Z MERGED stackiq#2480 phpunit-stackiq-group-handler: GroupHandler::validateGroups preg_match===true bug fixed (no caller), unit lines 96.41% -> 96.47%, .coverage-baseline 95.97
+- 2026-12-07T10:08:32Z START phpunit-stackiq-contact-search branch app-lane/cov-unit-1/phpunit-stackiq-contact-search
+- 2026-12-07T10:08:55Z MERGED stackiq#2481 phpunit-stackiq-contact-search: unit lines 96.47% -> 96.52%, .coverage-baseline 96.02
+- 2026-12-07T10:08:55Z RUN END cov-unit-1 phpunit stackiq: unit lines 95.93% -> 96.52% (37826/39188), 9 PRs merged #2471 #2472 #2475-#2481 (#2480 also fixes GroupHandler::validateGroups preg_match===true, no caller), .coverage-baseline 95.43 -> 96.02; lease cov-phpunit-stackiq kept. Env note: composer install needs the phpstan/phpstan dist zip seeded into the composer cache from a git fetch (api.github.com zipballs 403 through the proxy; other packages fall back to source). Next run: ArchiMateExportService (172, much debug logging), SettingsService (170), OrganizationSyncService (168), ArchiMateImportService (130), CmdbExportImportService (46); ArchiMateService status catch is unreachable, mergeAllModules dead (NOTE in COORDINATOR-QUEUE).
+- 2026-12-07T10:27:27Z TAKEOVER lease cov-phpunit-stackiq from cov-unit-1-20261207T092706-5bf2ddcd (same lane, that run logged RUN END 10:08Z)
+- 2026-12-07T10:27:27Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T102716-fe02db2e), continuing from 96.52%
+- 2026-12-07T10:31:29Z START phpunit-stackiq-event-user-creation branch app-lane/cov-unit-1/phpunit-stackiq-event-user-creation
+- 2026-12-07T10:32:21Z MERGED stackiq#2484 phpunit-stackiq-event-user-creation: 6 tests on OrganizationSyncService::processSpecificContactPerson (account write-back/join/owner, failure paths), 5/5 mutants killed; coverage NOT measured, .coverage-baseline unchanged 96.02
+- 2026-12-07T10:32:21Z BLOCKER cov-unit-1: no pcov/xdebug in this cloud image and building pcov (phpize, even into the scratchpad with -d extension=) was refused by the session permission check; lane cannot measure before/after. Needs a coverage driver in the environment setup or a permission allow.
+- 2026-12-07T10:32:21Z RUN END cov-unit-1 phpunit stackiq: 1 PR merged (#2484), unmeasured; lease cov-phpunit-stackiq kept. Next: ArchiMateExportService, SettingsService, ArchiMateImportService, CmdbExportImportService gaps.

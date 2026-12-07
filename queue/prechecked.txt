@@ -2179,3 +2179,5 @@
 13700 e48b08dfd072b391404884aac045848d647584c4 GREEN 2026-12-07T05:36:21Z or-fix-0: earlier RED was main's own GrantCeilingCoverage red (setDeny), fixed on main a10bf77fe9; re-run merged with a10bf77fe9 green, only main's PdfTextLayerWords Architecture edge red
 13750 c8ea25db24b3c0bc8e445195006a43706c0d5ed7 GREEN 2026-12-07T05:44:53Z
 13685 078acfbcb10af5d93205ebf3e2d83165ca9fb074 GREEN 2026-12-07T06:42:03Z or-fix-5: merged w/ main a588afa715 Db 8700 green, phpstan OrganisationMapper clean; Architecture 4 reds identical on plain main (Resilience/BreakerKeys component rows)
+13802 97288e9715f03c8ff6e4fef7d5aeae9d5cafab0b RED 2026-12-07T09:11:31Z
+12322 32c874dba11193af89d584df65275b92f97fe0c8 RED 2026-12-07T09:19:42Z
