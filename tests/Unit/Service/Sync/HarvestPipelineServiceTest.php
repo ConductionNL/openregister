@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Sync\HarvestHttpClient;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\IBatchSourceFetcher;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
@@ -451,11 +452,11 @@ class HarvestPipelineServiceTest extends TestCase {
 
 	public function testMaxItemsPerRunDefaultsAndIsBounded(): void {
 		$source = $this->makeSource();
-		$this->assertSame(1000, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(1000, HarvestSourceRules::maxItemsPerRun($source));
 		$source->setMaxItemsPerRun(50000);
-		$this->assertSame(10000, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(10000, HarvestSourceRules::maxItemsPerRun($source));
 		$source->setMaxItemsPerRun(0);
-		$this->assertSame(1, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(1, HarvestSourceRules::maxItemsPerRun($source));
 	}
 
 	public function testAnIdNamedInErrorsIsSeenAndTheRunStaysComplete(): void {

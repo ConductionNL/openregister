@@ -274,6 +274,9 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       the stateless TextSearchSql with every caller (SearchIndexStore, MagicSearchHandler, MagicTableIndexer, the GIN
       migration); three method-level StaticAccess suppressions dropped, and TextSearchConfiguration goes from 11 to 7
       public methods (TooManyPublicMethods 28 -> 27).
+      Then 200 -> 198: HarvestPipelineService's pure source reads (maxItemsPerRun, guarded, protectedFieldsOf) moved
+      to the stateless HarvestSourceRules; HarvestPipelineService 13 -> 10 public methods (TooManyPublicMethods 27 -> 26).
+      Cost: SyncRecordResolver's coupling 18 -> 19 (it was already over 13).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
