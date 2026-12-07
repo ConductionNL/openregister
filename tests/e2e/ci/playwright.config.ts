@@ -157,6 +157,11 @@ export default defineConfig({
 		// against the default as its control. Its only write is that key,
 		// deleted again in `finally`; the proxy is stubbed with `page.route()`.
 		'spec-coverage/features-roadmap-opt-out.spec.ts',
+		// Admitted 2026-12-07. Where the Features & roadmap entry sits (above
+		// the settings rows) and what its panels are called in English, with
+		// Dutch as the control. Its only write is the admin's own language,
+		// put back in `finally`; the proxy is stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-chrome.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
