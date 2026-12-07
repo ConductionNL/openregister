@@ -115,6 +115,41 @@ final class ObjectDenyWriterTest extends TestCase {
 		$this->writer(caller: 'anna')->setDeny(table: $this->table(), object: $this->object(block: []), deny: ['read' => 'waarnemers']);
 	}//end testAListThatIsNoListIsRefused()
 
+	public function testAVerbThatIsNoVerbIsRefusedBeforeAnythingIsWritten(): void {
+		foreach ([['read' => ['waarnemers'], 0 => ['stagiairs']], ['lees mee' => ['waarnemers']]] as $deny) {
+			try {
+				$this->writer(caller: 'anna')->setDeny(table: $this->table(), object: $this->object(block: []), deny: $deny);
+				$this->fail('A deny without a verb was written.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame('A deny names a verb such as "read" for each list of principals', $e->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testAVerbThatIsNoVerbIsRefusedBeforeAnythingIsWritten()
+
+	public function testAPrincipalThatIsNoNameIsRefused(): void {
+		foreach ([['waarnemers', '  '], ['waarnemers', 7]] as $principals) {
+			try {
+				$this->writer(caller: 'anna')->setDeny(table: $this->table(), object: $this->object(block: []), deny: ['read' => $principals]);
+				$this->fail('A deny naming no principal was written.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame('The deny of "read" names a principal that is not a name', $e->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testAPrincipalThatIsNoNameIsRefused()
+
+	public function testAStoredDenyThatIsNoListCountsAsNoneAndIsReplaced(): void {
+		$object = $this->object(block: ['scope' => 'organisation', 'deny' => 'waarnemers']);
+
+		$this->writer(caller: 'anna')->setDeny(table: $this->table(), object: $object, deny: ['read' => ['waarnemers']]);
+
+		$this->assertSame([['scope' => 'organisation', 'deny' => ['read' => ['waarnemers']]]], $this->written);
+		$this->assertSame([[[], ['read' => ['waarnemers']]]], $this->audited);
+	}//end testAStoredDenyThatIsNoListCountsAsNoneAndIsReplaced()
+
 	public function testAGrantAndADenyOfOneVerbForOnePrincipalIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
