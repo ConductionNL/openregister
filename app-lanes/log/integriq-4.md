@@ -174,3 +174,4 @@ DONE
 - 2026-12-07T03:01:13Z MERGED (coordinator) learniq#3188 (8dafa56), carrying #3185..#3188; closed #3185 #3186 #3187 as landed through it. learniq now has the 45 n() lookup keys in every locale but ga mt. Every PR of this run is merged or landed; nothing open.
 - 2026-12-07T03:04:17Z OVERFLOW run start
 - 2026-12-07T03:11:12Z START OVERFLOW keepiq/emergency-access-filler (14 values + 2 n() entries equal to English in all 35 locales: emergency access, rotation abort, passphrase options) branch app-lane/integriq-4/emergency-access-filler-keepiq (lease overflow-keepiq-emergency-access-filler). Survey this run: no open fleet change startable (all external, drains, decision-held or leased); planninq n() keys complete, no blank plural index anywhere in 18 repos.
+- 2026-12-07T03:19:56Z PR OVERFLOW keepiq#2046 (emergency-access-filler: 31 locales, local green; merge refused, MERGE PLEASE queued). Left: ga lb mt rm (about 28 English-filler values each).
