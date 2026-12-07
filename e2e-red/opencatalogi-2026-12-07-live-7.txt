@@ -1,0 +1,17 @@
+# opencatalogi live e2e, live-7 run 11, 2026-12-07 03:40-05:00Z
+# NC 34.0.6 + PG 16 (embedded), php -S (8 workers), OR main 05381878 (+ #13706 after it merged), opencatalogi development 18592e9, CI seed (ci-seed.sh), no integriq/hermiq.
+# Full run: 315 passed / 21 failed / 15 skipped / 8 did not run (35.7m, globalTimeout lifted).
+FIXED + MERGED this run (each red before, green after, live):
+harvest-feed.spec.ts:415 :: OR FlowNodePreflight refused the runAsDeclaredBy stamp FlowTriggerValidator writes -> 503 on every delegated trigger save; openregister#13706
+officer-keyboard.spec.ts:234 + officer-screen-reader.spec.ts:249 :: attachment dialog focused CnDialog's corner X since #3581; opencatalogi#3615
+publications-merge-and-migrate.spec.ts:163 :: corner X did nothing on 13 CnDialogs passing NcDialog's canClose; opencatalogi#3616
+RIG, not app (green once the rig is right):
+harvest-observability.spec.ts:224 :: needs background jobs (cron loop) -> 5/5 harvest green
+spec-coverage/hermiq-ai-tooling.spec.ts x4 :: MCP sessions live in the distributed cache; no memcache -> 'Invalid or expired session'; 4/4 with Redis
+publication-detail-for-the-portal:167, publication-translations:111 :: green alone (order)
+SANDBOX, not taken:
+instance-staging-mode:49, woo-national-output-assurance:74 :: shared-instance guard on :8080 (green on another port per 30 Nov)
+integrations-page :88/:115/:166 :: integriq not installed
+performance.js Dashboard/Search/Catalogs/Directory/Flows :: php -S, not the reference stack
+OPEN, not fixed:
+officer-accessibility Dashboard axe scrollable-region-focusable :: only after repeated runs add data (green in the full run, red in a later partial run); a scrolling dashboard region has no keyboard access
