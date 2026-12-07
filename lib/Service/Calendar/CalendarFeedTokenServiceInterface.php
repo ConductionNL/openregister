@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Calendar;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\CalendarFeedToken;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 
 /**
  * The calendar feed tokens the calendar feed endpoints mint, resolve and revoke.
@@ -37,14 +38,14 @@ interface CalendarFeedTokenServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const DEFAULT_TTL_KEY = 'calendar_feed_token_ttl_seconds';
+	public const DEFAULT_TTL_KEY = ProcessSettingKeysInterface::FEED_TOKEN_TTL_KEY;
 
 	/**
 	 * The lifetime of a token minted without one, when the app config does not set it: 365 days.
 	 *
 	 * @var int
 	 */
-	public const DEFAULT_TTL_SECONDS = 31536000;
+	public const DEFAULT_TTL_SECONDS = ProcessSettingKeysInterface::FEED_TOKEN_TTL_SECONDS;
 
 
 	/**
