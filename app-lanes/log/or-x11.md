@@ -69,3 +69,4 @@ PHASE 1 BUILD
 - 2026-12-06T23:53:27Z MERGED openregister#13574 (by coordinator): organisation-public-read 2.1 ticked. Still MERGE PLEASE: stackiq#2449.
 - 2026-12-07T00:30:29Z run start (or-x11): stackiq#2449 conflicting with development; TAKEOVER own lease overflow-stackiq-stackiq-uses-the-shared-organisation from session-20261206T233100-fc68c1ed (that run ended 23:44Z); merging development into it
 - 2026-12-07T00:37:45Z PR stackiq#2449 conflicted: helper-stackiq-2 landed steps 10-11 via #2450 meanwhile. Merged development in, kept only step 12 (ItsmExchangeService fallback, tasks.md note); head 7b16a38d, unit 4611 OK, mutation killed; merge refused, MERGE PLEASE updated
+- 2026-12-07T00:39:39Z START OVERFLOW openregister/unit-test-coverage (lib/Db mapper methods with no counted run, third pass) branch app-lane/or-x11/unit-test-coverage-db-mappers-3 (lease overflow-openregister-unit-test-coverage-db-mappers-3-or-x11)
