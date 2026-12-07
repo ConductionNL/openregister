@@ -56,3 +56,4 @@
 - 2026-12-07T02:14:53Z MERGED openregister#13618 (418a8971, coordinator): JSONL listing, destroy refusals, export fail-closed and more controller branches. or-x13 has no open PRs, no leases. [skip ci]
 - 2026-12-07T02:15:03Z MERGED openregister#13618 (418a8971, own merge this run). or-x13 run 7 start (session-20261207T021454-33009fb4). No DONE line, no open START. PHASE 1 BUILD
 - 2026-12-07T02:15:03Z START OVERFLOW openregister/unit-test-coverage (ObjectsController remaining gaps, SchemasController, DeletedController) branch app-lane/or-x13/utc-pcov-controller-5 [skip ci]
+- 2026-12-07T02:24:55Z PR openregister#13640 (branch app-lane/or-x13/utc-pcov-controller-5): redaction policy layers (no test before), config URL loopback/unreachable remote, batched reads + default read controllers, schema identity warnings, NocoDB base proposal. Controller gaps measured 376 at start on 418a8971 (pcov, strict coverage metadata off). [skip ci]
