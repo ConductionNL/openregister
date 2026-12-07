@@ -187,6 +187,7 @@ import {
 	termColumns,
 } from './dashboardWidgets.js'
 import { rangeFor, storedRange, storeRange } from './kpiRange.js'
+import { takeDashboardReads } from './dashboardPreload.js'
 
 /**
  * Trailing debounce for live-event-driven widget refetches (ms). A bulk
@@ -500,19 +501,23 @@ export default {
 	async mounted() {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
-		// The page and its sidebar show the System Totals, the Orphaned Items
-		// and the charts: a totals-only read, not every register's entry with
-		// its full schemas (megabytes on an install with hundreds of schemas).
-		dashboardStore.preloadRegisters()
-		dashboardStore.fetchAllPanels()
-		dashboardStore.fetchAllChartData()
+		// The route started these reads while this chunk loaded; else send them now.
+		const early = takeDashboardReads()
+		if (early === null) {
+			// The page and its sidebar show the System Totals, the Orphaned Items
+			// and the charts: a totals-only read, not every register's entry with
+			// its full schemas (megabytes on an install with hundreds of schemas).
+			dashboardStore.preloadRegisters()
+			dashboardStore.fetchAllPanels()
+			dashboardStore.fetchAllChartData()
+		}
 		registerStore.refreshRegisterList()
 		schemaStore.refreshSchemaList()
 		// Fetch the range-driven audit-trail chart for the active range so the
 		// Events KPI can sum it (no-op for "all time", which uses log totals).
 		dashboardStore.setDateRange(this.kpiRange.from, this.kpiRange.till)
 		try {
-			await this.loadSearchTrailData()
+			await this.loadSearchTrailData(early?.searchTrail ?? null)
 		} catch (error) {
 			console.warn('Search trail data not available:', error)
 			this.setEmptySearchTrailData()
@@ -640,16 +645,17 @@ export default {
 		 * back to the empty defaults, so a late answer cannot overwrite them.
 		 *
 		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {Promise<Array<object>>|null} [started] The two reads' settled outcomes when the route already started them.
 		 * @return {Promise<void>}
 		 */
-		async loadSearchTrailData() {
-			const outcomes = await Promise.allSettled([
+		async loadSearchTrailData(started = null) {
+			const outcomes = await (started ?? Promise.allSettled([
 				searchTrailStore.fetchStatistics({
 					from: this.kpiRange.from,
 					to: this.kpiRange.till,
 				}),
 				searchTrailStore.fetchPopularTerms(),
-			])
+			]))
 			const failed = outcomes.find((outcome) => outcome.status === 'rejected')
 			if (failed) {
 				console.error('Error loading search trail data:', failed.reason)
