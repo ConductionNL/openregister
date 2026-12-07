@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener\Registrar;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -30,6 +31,7 @@ use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
 use OCA\OpenRegister\Listener\ArchivalNominationListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
+use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
 use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
@@ -84,6 +86,8 @@ final class ComplianceListenerRegistrarTest extends TestCase {
 		foreach ([SchemaCreatedEvent::class, SchemaUpdatedEvent::class, SchemaDeletedEvent::class, RegisterCreatedEvent::class, RegisterUpdatedEvent::class, RegisterDeletedEvent::class, OrganisationCreatedEvent::class, OrganisationUpdatedEvent::class, OrganisationDeletedEvent::class] as $event) {
 			$expected[] = [$event, EntityEditAuditListener::class];
 		}
+
+		$expected[] = [FolderAccessDeniedEvent::class, FolderAccessDeniedAuditListener::class];
 
 		$context = new RecordingRegistrationContext();
 		ComplianceListenerRegistrar::authorizationAudit(context: $context);
