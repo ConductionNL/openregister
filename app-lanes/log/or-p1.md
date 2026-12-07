@@ -33,3 +33,4 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-07T16:05:41Z MERGED openregister#13959 (SETUP B rows + archive of three changes). openregister#13956: main merged in (component-map.csv conflict, both sides kept; 30 tests incl. ComponentDefinition/DependencyRules green), head 49fc5ca0, MERGE PLEASE stands
 - 2026-12-07T16:08:26Z MERGED openregister#13922 (3210a884) functional-areas 3.2 Core->Compliance; #13959 (cfe2f850) SETUP B + three archives; #13956 (d6e8ae58) object-level-sharing 7.5 (7.2 = LOCALHOST two-instance re-run by localhost-1)
+- 2026-12-07T16:08:31Z MERGED openregister#13956 object-level-sharing remote object access (7.5); 7.2 stays open for localhost-1's two-instance re-run
