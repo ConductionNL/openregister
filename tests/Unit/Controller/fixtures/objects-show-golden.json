@@ -173,7 +173,7 @@
     "does not exist": {
         "status": 404,
         "data": {
-            "error": "Not Found"
+            "error": "Object with id object-1 not found"
         },
         "calls": [
             {
