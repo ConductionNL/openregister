@@ -15,3 +15,6 @@ PHASE 1 BUILD
 - 2026-12-07T13:04:54Z MERGED openregister#13871 virtual-schema-semantic-providers 5.2 code (5.2 stays open as LOCALHOST run)
 - 2026-12-07T13:06:29Z MERGED openregister#13901 (3f4c2097) functional-areas Core->Files, #13870 (f4d6e8f6) instance-hardening-controls 4.2, #13871 (7ecad4c0, main merged in, component-map.csv conflict resolved, tests/Unit/Command 535 green) virtual-schema-semantic-providers 5.2 code
 - 2026-12-07T13:06:29Z START functional-areas-depend-in-one-direction continued: Core->Compliance (FolderAccessDenial -> AuditTrail via event) branch app-lane/or-p1/functional-areas-depend-in-one-direction-2
+- 2026-12-07T13:24:26Z MERGED openregister#13920 (891391e8) archive instance-hardening-controls (spec synced to specs/instance-hardening)
+- 2026-12-07T13:24:26Z PR openregister#13922 functional-areas 3.2: FolderAccessDenial -> AuditTrail gone via Kernel FolderAccessDeniedEvent + Compliance FolderAccessDeniedAuditListener; 22->21 against the order; File 1496 green, ComponentDependencyRules green; full Architecture shard running before merge
+- 2026-12-07T13:24:26Z SKIPPED rbac-default-authenticated 3/4: flip waits on a person's call on operators linking users (dossiq#8505, integriq#4380); not a lane decision (outage risk)
