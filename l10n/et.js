@@ -502,7 +502,7 @@ OC.L10N.register(
     "Broken link" : "Katkine link",
     "Browser notification client is still loading. Please try again in a moment." : "Brauseriteavituste klient alles laeb. Proovi hetke pärast uuesti.",
     "Browser notifications" : "Brauseriteavitused",
-    "Browser web push (VAPID)" : "Brauseri Web Push (VAPID)",
+    "Browser web push (VAPID)" : "Brauseri web push (VAPID)",
     "Browser web push is configured" : "Brauseri push-teavitused on seadistatud",
     "Browser web push is not configured" : "Brauseri push-teavitused ei ole seadistatud",
     "Bucket" : "Bucket",
