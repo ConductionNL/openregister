@@ -11,3 +11,5 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-07T13:03:17Z MERGED openregister#13901 functional-areas-depend-in-one-direction step (Core->Files 0, 22 against the order); change stays open (3.1, 3.2, 3.4, 5.x, 6.1, 6.2, 7.3); next step in the NEXT line above
 PHASE 1 BUILD
+- 2026-12-07T13:04:54Z MERGED openregister#13870 instance-hardening-controls (all tasks ticked; next: archive in PHASE 4)
+- 2026-12-07T13:04:54Z MERGED openregister#13871 virtual-schema-semantic-providers 5.2 code (5.2 stays open as LOCALHOST run)
