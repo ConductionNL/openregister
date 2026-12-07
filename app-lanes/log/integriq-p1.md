@@ -14,3 +14,5 @@
 - 2026-12-07T11:36:01Z run start (session-20261207T113601-b640da52); integriq CLOUD rows and Ruben 7 Dec decisions (4431 4432) merged and ticked; messaging-intake-routing-rules L68 left = Ruben's manual Outlook check; flow-native-synchronization archived
 - 2026-12-07T11:36:01Z MERGED openregister#13863 (c63216ac) and #13862 (796ec762) myself
 - 2026-12-07T11:36:01Z TAKEOVER own lease overflow-openregister-decision-table-dmn-interchange from session-20261207T103611-9433747c (previous run of this lane, ended 10:56Z); continuing 1.2
+- 2026-12-07T11:53:02Z MERGED OVERFLOW openregister/decision-table-dmn-interchange openregister#13890 (a3ca5cad): 1.1-1.3, 2.1-2.4, 4.2 (DMN export+import, GET /api/decision-tables/{id}/dmn, POST /api/decision-tables/import/dmn, DMN 1.3 XSD vendored in tests, docs). Found: evaluator reads sets only as in(...), DMN lists now translated. Open: 3.1/3.2 CMMN export, 4.1 live e2e. Continuing 3.x on branch app-lane/integriq-p1/decision-table-dmn-interchange-cmmn
+- 2026-12-07T11:53:02Z START OVERFLOW openregister/decision-table-dmn-interchange (CMMN 3.x) branch app-lane/integriq-p1/decision-table-dmn-interchange-cmmn
