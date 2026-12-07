@@ -55,3 +55,4 @@
 - 2026-12-07T17:19:13Z RUN START (renewed lease cov-playwright-openregister)
 - 2026-12-07T17:22:47Z START openregister kanban-calendar-views branch app-lane/cov-pw-1/kanban-calendar-views
 - 2026-12-07T17:40:25Z PR openregister#13970 kanban-calendar-views (merge refused in session, MERGE PLEASE queued): FIXED illegal board move snapped back without showing the server's reason. New tests/e2e/ci/saved-search-views-presentations.spec.ts, 8 scenarios, 7/7 live green, illegal-drag test red on main. gate-19 covered 314 -> 322 of 10957
+- 2026-12-07T17:43:23Z PR openregister#13971 register-descriptors-panel (MERGE PLEASE queued): 9 register-descriptor-admin scenarios (real decision-tables behind/re-import + page.route for absent/failed/replaced-authorization), 6/6 live green. gate-19 covered 314 -> 323 on main (+8 more from #13970)
