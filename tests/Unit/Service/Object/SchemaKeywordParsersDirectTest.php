@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword;
 use OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser;
+use OCA\OpenRegister\Service\Object\ExactMultipleOfParsers;
 use OCA\OpenRegister\Service\Object\RefLoopGuard;
 use OCA\OpenRegister\Service\Object\RefLoopGuardParser;
 use Opis\JsonSchema\Info\SchemaInfo;
@@ -42,7 +43,7 @@ class SchemaKeywordParsersDirectTest extends TestCase {
 
 	public function testSwapIntoReplacesOnlyTheMultipleOfParser(): void {
 		$other = new RefLoopGuardParser('$ref');
-		$swapped = ExactMultipleOfKeywordParser::swapInto([$other, new \Opis\JsonSchema\Parsers\Keywords\MultipleOfKeywordParser('multipleOf')]);
+		$swapped = ExactMultipleOfParsers::swapInto([$other, new \Opis\JsonSchema\Parsers\Keywords\MultipleOfKeywordParser('multipleOf')]);
 
 		$this->assertSame($other, $swapped[0]);
 		$this->assertInstanceOf(ExactMultipleOfKeywordParser::class, $swapped[1]);
