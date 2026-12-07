@@ -60,6 +60,18 @@ interface ObjectWriterInterface {
 	public function save(array $data, ObjectSaveOptions $options): ObjectEntity;
 
 	/**
+	 * Save an object through the full save path without the RBAC and multitenancy checks, for system work (sweeps, jobs).
+	 *
+	 * @param array<string, mixed> $data    The object data.
+	 * @param ObjectSaveOptions    $options Register, schema, uuid and save flags.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity;
+
+	/**
 	 * Validate object data against a schema.
 	 *
 	 * @param array<string, mixed>    $object The object data.
