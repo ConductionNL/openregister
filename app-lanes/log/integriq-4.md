@@ -141,3 +141,4 @@ DONE
 - 2026-12-07T00:26:29Z MERGED (coordinator) shillinq#3654. filinq#2702 open, MERGE PLEASE stands.
 - 2026-12-07T01:04:24Z OVERFLOW run start (session-20261207T010424-182cb7f6)
 - 2026-12-07T01:11:16Z START OVERFLOW integriq/plural-lookup-keys-in-translated-locales (the 28 '_<singular>_::_<plural>_' keys exist only in en and nl, so every n() line renders English in de, fr, es, it, pt, sv, da, nb, ...) branch app-lane/integriq-4/de-ui-strings-integriq (lease overflow-integriq-de-ui-strings)
+- 2026-12-07T01:12:20Z PR OVERFLOW integriq#4418 (n() lookup keys in de fr es it pt sv da nb; local green; merge refused, MERGE PLEASE queued). Not taken: pl cs ru (header nplurals=2 vs getPlural 3 forms; a 2-form array renders blank at index 2).
