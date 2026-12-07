@@ -25,3 +25,4 @@
 - 2026-12-07T11:39:55Z MERGED openregister#13875 mdm-merge-ui-views (merge wizard, merge operations reverse window, route-scoped selector; 13 scenarios, all MDM requests stubbed and bodies asserted; 5/5 live green; gate-19 covered 253 -> 266)
 - 2026-12-07T11:41:38Z MERGED openregister#13876 mdm-conflict-resolution-views (6 scenarios; 4/4 live green; gate-19 covered 266 -> 272)
 - 2026-12-07T11:44:15Z MERGED openregister#13879 dsar-case-detail-views (deadline/tier, transitions per state, regulator-reference guard; 6 scenarios; 3/3 live green; gate-19 covered 272 -> 278)
+- 2026-12-07T11:47:46Z MERGED openregister#13886 dsar-case-detail-views-2 (evidence/harvest, single bundle download, identity + escalation seams, denial composer grounds/citation/template, redaction; 9 scenarios; 8/8 live green; gate-19 covered 278 -> 287; dsar-case-detail-actions now fully covered)
