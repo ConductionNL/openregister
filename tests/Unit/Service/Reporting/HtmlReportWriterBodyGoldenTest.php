@@ -82,4 +82,18 @@ class HtmlReportWriterBodyGoldenTest extends TestCase {
 
 		$this->assertStringContainsString('widget-error', $html);
 	}//end testUnresolvedDataRendersTheError()
+
+	/**
+	 * Data with nothing to show says so: a column table without rows, a stats block without metrics, a kpi without a value.
+	 *
+	 * @return void
+	 */
+	public function testEmptyDataSaysThereIsNothingToShow(): void {
+		$table = $this->render(['type' => 'table'], ['table' => ['columns' => ['Jaar', 'Verzoeken'], 'rows' => []]]);
+		$this->assertStringContainsString('<p class="widget-empty">No rows</p>', $table);
+		$this->assertStringNotContainsString('<table class="widget-table">', $table);
+
+		$this->assertStringContainsString('<p class="widget-empty">No metric values</p>', $this->render(['type' => 'stats'], ['count' => null]));
+		$this->assertStringContainsString('<div class="widget-headline">—</div>', $this->render([], ['other' => 5]));
+	}//end testEmptyDataSaysThereIsNothingToShow()
 }//end class

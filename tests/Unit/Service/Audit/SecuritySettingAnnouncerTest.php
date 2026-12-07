@@ -178,6 +178,18 @@ final class SecuritySettingAnnouncerTest extends TestCase {
 		self::assertFalse($registry->isSecret('rbac.enabled'));
 	}//end testACredentialMissingItsFlagIsStillNotQuoted()
 
+	public function testTheStoredApiKeyIsReadFromItsSectionAndIsASecret(): void {
+		// The LLM blob nests the key one section down; the snapshot follows the path.
+		$registry = new SecuritySettingRegistry($this->appConfig());
+		self::assertSame('', $registry->snapshot()['llm.openaiConfig.apiKey']);
+
+		$this->stored['llm'] = (string)json_encode(['openaiConfig' => ['apiKey' => 'sk-test']]);
+
+		self::assertSame('sk-test', $registry->snapshot()['llm.openaiConfig.apiKey']);
+		self::assertTrue($registry->isSecret('llm.openaiConfig.apiKey'));
+		self::assertSame('OpenAI API key', $registry->label('llm.openaiConfig.apiKey'));
+	}//end testTheStoredApiKeyIsReadFromItsSectionAndIsASecret()
+
 	public function testSavingTheDefaultOverAnUnsetValueIsNotAChange(): void {
 		// First visit to the settings page, click save: nobody changed anything.
 		$announcer = $this->announcer();

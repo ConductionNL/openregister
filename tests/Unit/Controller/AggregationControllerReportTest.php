@@ -360,4 +360,76 @@ class AggregationControllerReportTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->makeController()->compare()->getStatus());
 	}//end testCompareRefusedForOnePeriodIsA403()
+
+	public function testAFilterOnASchemaThatCannotBeFoundIsA404AndNeverRuns(): void {
+		$this->stubParams(['groupBy' => 'status', 'filter' => ['status' => 'nieuw']]);
+		$this->runner->method('findSchema')->willThrowException(new \RuntimeException('Schema not found'));
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->report('r', 'onbekend');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $response->getData());
+	}//end testAFilterOnASchemaThatCannotBeFoundIsA404AndNeverRuns()
+
+	public function testAnUnknownRegisterOrSchemaAtRunTimeIsA404(): void {
+		$this->stubParams(['groupBy' => 'status']);
+		$this->runner->method('runAdhocByRef')->willThrowException(new \RuntimeException('Register not found'));
+
+		$response = $this->makeController()->report('onbekend', 's');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Register not found'], $response->getData());
+	}//end testAnUnknownRegisterOrSchemaAtRunTimeIsA404()
+
+	public function testACreatedValueTheCallerSentIsKeptBesideTheRange(): void {
+		$schema = new Schema();
+		$schema->setProperties(['status' => ['type' => 'string']]);
+		$this->runner->method('findSchema')->willReturn($schema);
+		$this->stubParams(['groupBy' => 'status', 'from' => '2026-01-01', 'to' => '2026-03-31', 'filter' => ['_created' => '2026-02-01']]);
+		$captured = null;
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function (string $reg, string $sch, AggregationQuery $query) use (&$captured) {
+				$captured = $query;
+				return ['groups' => []];
+			}
+		);
+
+		$this->makeController()->report('r', 's');
+
+		$this->assertSame(['eq' => '2026-02-01', 'gte' => '2026-01-01', 'lt' => '2026-04-01'], $captured->filter['_created']);
+	}//end testACreatedValueTheCallerSentIsKeptBesideTheRange()
+
+	public function testCompareOnASchemaThatCannotBeFoundIsA404(): void {
+		$this->stubParams(
+			[
+				'register' => 'r', 'schema' => 'onbekend', 'filter' => ['status' => 'nieuw'],
+				'period1_from' => '2026-01-01', 'period1_to' => '2026-01-31',
+				'period2_from' => '2025-01-01', 'period2_to' => '2025-01-31',
+			]
+		);
+		$this->runner->method('findSchema')->willThrowException(new \RuntimeException('Schema not found'));
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->compare();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $response->getData());
+	}//end testCompareOnASchemaThatCannotBeFoundIsA404()
+
+	public function testCompareWithAnUnknownMetricIsA400AndNeverRuns(): void {
+		$this->stubParams(
+			[
+				'register' => 'r', 'schema' => 's', 'metric' => 'median', 'field' => 'bedrag',
+				'period1_from' => '2026-01-01', 'period1_to' => '2026-01-31',
+				'period2_from' => '2025-01-01', 'period2_to' => '2025-01-31',
+			]
+		);
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->compare();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertArrayHasKey('error', $response->getData());
+	}//end testCompareWithAnUnknownMetricIsA400AndNeverRuns()
 }//end class
