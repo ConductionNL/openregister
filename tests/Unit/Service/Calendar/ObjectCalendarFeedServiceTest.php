@@ -274,6 +274,46 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 		$this->assertStringNotContainsString('BEGIN:VEVENT', $body);
 	}
 
+	public function testAFeedWhoseRenderFailsAnswersNothing(): void {
+		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
+		$this->schemas->method('find')->willReturn($this->calendarSchema(['beslistermijn' => ['kind' => 'deadline']]));
+		$this->objectsToReturn = [$this->anObject()];
+		$this->eventBuilder->method('build')->willThrowException(new \RuntimeException('template broken'));
+
+		$this->assertNull($this->service->render(token: $this->token()), 'a failed render answers nothing, never half a calendar');
+	}
+
+	public function testASchemaWithoutATitleIsNamedOpenRegister(): void {
+		$schema = $this->calendarSchema(['beslistermijn' => ['kind' => 'deadline']]);
+		$schema->setTitle('   ');
+
+		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
+		$this->schemas->method('find')->willReturn($schema);
+		$this->objectsToReturn = [];
+
+		$body = $this->service->render(token: $this->token());
+
+		$this->assertStringContainsString('X-WR-CALNAME:OpenRegister', (string)$body);
+	}
+
+	public function testAViewObjectWhoseSchemaCannotBeReadAddsNoEvents(): void {
+		$view = new View();
+		$view->setUuid('view-uuid');
+		$view->setName('Mijn zaken');
+
+		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
+		$this->views->method('find')->willReturn($view);
+		$this->schemas->method('find')->willThrowException(new \RuntimeException('schema 9 gone'));
+		$this->objectsToReturn = [$this->anObject()];
+		$this->eventBuilder->expects($this->never())->method('build');
+
+		$body = $this->service->render(token: $this->token(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: 'view-uuid'));
+
+		$this->assertNotNull($body, 'the view still answers, its other objects would still show');
+		$this->assertStringNotContainsString('BEGIN:VEVENT', $body);
+		$this->assertStringContainsString('X-WR-CALNAME:Mijn zaken', $body);
+	}
+
 	public function testAScopeThatNoLongerExistsAnswersNothing(): void {
 		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
 		$this->schemas->method('find')->willThrowException(new \RuntimeException('gone'));
