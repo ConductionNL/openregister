@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Flow\ClaimPass;
 use OCA\OpenRegister\Service\Flow\FiringClaim;
 use OCA\OpenRegister\Service\Flow\FlowPlaceClaims;
 use OCA\OpenRegister\Service\Flow\FlowRunCommit;
+use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use OCA\OpenRegister\Service\Flow\FlowStreamHalt;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
@@ -112,7 +113,7 @@ class FlowStreamWalkTest extends TestCase {
 		$walk = $this->walk();
 		$walk->begin(marking: ['start' => 1]);
 
-		$root = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: FlowStream::ROOT_PATH);
+		$root = FlowRunValues::streamIdFor(runUuid: 'run-1', path: FlowStream::ROOT_PATH);
 		$this->assertSame($root, $walk->nextStream());
 		$this->assertSame('start', $walk->placeOf(id: $root));
 		$this->assertSame(FlowStream::ROOT_PATH, $walk->pathOf(id: $root));
@@ -126,8 +127,8 @@ class FlowStreamWalkTest extends TestCase {
 		$walk = $this->walk();
 		$walk->begin(marking: ['zeta' => 1, 'alpha' => 1]);
 
-		$root = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001');
-		$child = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0002');
+		$root = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001');
+		$child = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0002');
 		$this->assertSame('alpha', $walk->placeOf(id: $root));
 		$this->assertSame('zeta', $walk->placeOf(id: $child));
 		$this->assertSame('0001.0002', $walk->pathOf(id: $child));

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Organisation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 
 /**
  * Reads and refuses `x-openregister-organisation`.
@@ -131,7 +132,7 @@ final class OrganisationAnnotation {
 	 * @return bool True when it can.
 	 */
 	private static function carriesAnOrganisation(mixed $property): bool {
-		if (RelationAnnotationValidator::isReferenceProperty(property: $property) === true) {
+		if (RelationPropertyShape::isReferenceProperty(property: $property) === true) {
 			return true;
 		}
 

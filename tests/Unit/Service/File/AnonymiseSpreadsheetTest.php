@@ -81,6 +81,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
  */
 class AnonymiseSpreadsheetTest extends TestCase {
 

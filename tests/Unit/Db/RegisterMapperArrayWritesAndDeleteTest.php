@@ -46,6 +46,20 @@ use Psr\Log\NullLogger;
  * The real RegisterMapper with only the database, the stored row and the access checks stood in for.
  *
  * @covers \OCA\OpenRegister\Db\RegisterMapper
+ * @uses   \OCA\OpenRegister\Db\EntityChangeDetector
+ * @uses   \OCA\OpenRegister\Db\IdentifierArms
+ * @uses   \OCA\OpenRegister\Db\RegisterLookup
+ * @uses   \OCA\OpenRegister\Db\Register\RegisterJson
+ * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Event\RegisterUpdatedEvent
+ * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses   \OCA\OpenRegister\Db\Register\ExactKeyHydration
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses   \OCA\OpenRegister\Event\AbstractRegisterEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
  * @uses   \OCA\OpenRegister\Db\RegisterMapperHelper

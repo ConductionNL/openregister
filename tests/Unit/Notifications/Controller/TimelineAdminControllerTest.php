@@ -343,4 +343,32 @@ class TimelineAdminControllerTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['body' => 'required'], $response->getData()['errors']);
 	}
+
+	public function testAnAdministratorDeclaresAPattern(): void {
+		$this->signIn(true);
+		$this->request->method('getParams')->willReturn(['slug' => 'zaaknummer', 'pattern' => 'Z-\\d{4}']);
+		$pattern = new ReferencePattern();
+		$pattern->setSlug('zaaknummer');
+		$this->references->expects($this->once())->method('declarePattern')
+			->with(['slug' => 'zaaknummer', 'pattern' => 'Z-\\d{4}'])->willReturn($pattern);
+
+		$response = $this->controller->declarePattern();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('zaaknummer', $response->getData()['slug']);
+	}
+
+	public function testWithdrawingAPatternSaysSo(): void {
+		$this->signIn(true);
+		$this->references->expects($this->once())->method('withdrawPattern')->with('zaaknummer')->willReturn(true);
+
+		$this->assertSame(['withdrawn' => true], $this->controller->withdrawPattern('zaaknummer')->getData());
+	}
+
+	public function testWithdrawingATextBlockSaysSo(): void {
+		$this->signIn(true);
+		$this->blocks->expects($this->once())->method('withdrawBlock')->with('ontvangst')->willReturn(true);
+
+		$this->assertSame(['withdrawn' => true], $this->controller->withdrawTextBlock('ontvangst')->getData());
+	}
 }

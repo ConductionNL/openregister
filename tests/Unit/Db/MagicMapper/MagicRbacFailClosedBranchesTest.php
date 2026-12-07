@@ -62,6 +62,8 @@ use Psr\Log\NullLogger;
  * session is anonymous and not the trusted system.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\TokenCeiling
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport

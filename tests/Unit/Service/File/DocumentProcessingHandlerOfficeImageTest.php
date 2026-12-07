@@ -86,6 +86,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 

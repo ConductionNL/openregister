@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCA\OpenRegister\Service\Object\DraftListLens;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\PreservedListing;
@@ -2286,8 +2287,6 @@ class MagicSearchHandler {
 	 *
 	 * @return array<int, string> The conditions; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedLeafConditions(SearchLeaf $leaf): array {
@@ -2296,11 +2295,11 @@ class MagicSearchHandler {
 			return [];
 		}
 
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
-		$conditions = [TextSearchConfiguration::metadataVector(config: $config) . ' @@ ' . $query];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
+		$conditions = [TextSearchSql::metadataVector(config: $config) . ' @@ ' . $query];
 		foreach (array_keys($this->searchableProperties(scope: $leaf->scope)) as $propName) {
 			$column       = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-			$conditions[] = TextSearchConfiguration::vector(config: $config, column: $column) . ' @@ ' . $query;
+			$conditions[] = TextSearchSql::vector(config: $config, column: $column) . ' @@ ' . $query;
 		}
 
 		return $conditions;
@@ -5870,8 +5869,6 @@ class MagicSearchHandler {
 	 *
 	 * @return list<string|\Stringable> The predicates; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedSearchPredicates(SearchTermRun $run, IParameter|string $termParam): array {
@@ -5881,15 +5878,15 @@ class MagicSearchHandler {
 		}
 
 		$qb         = $run->qb();
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: (string)$termParam);
-		$predicates = [$qb->createFunction(TextSearchConfiguration::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
+		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$predicates[] = $qb->createFunction(TextSearchConfiguration::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
+			$predicates[] = $qb->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
 		}
 
 		return $predicates;

@@ -318,6 +318,20 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$this->assertSame([['View', $expected]], $this->actionLinks);
 	}//end testARouteNamingAPropertyIsFilledFromTheObject()
 
+	public function testTheSameObjectIsReadOncePerNotifier(): void {
+		$object = new ObjectEntity();
+		$object->setObject(['project' => 'p-42']);
+		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects->expects($this->once())->method('findAcrossAllSources')
+			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
+
+		$notifier = $this->makeNotifier($this->makePropertyRouteRegistry(), $objects);
+		$notifier->prepare($this->makeNotification($this->taskParams()), 'en');
+		$notifier->prepare($this->makeNotification($this->taskParams()), 'en');
+
+		$this->assertSame(self::BASE . '/apps/planninq/projects/p-42?task=t-1', $this->notificationLink);
+	}//end testTheSameObjectIsReadOncePerNotifier()
+
 	public function testAnUnreadableObjectFallsBackToTheObjectViewNotALiteralPlaceholder(): void {
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
 		$objects->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));

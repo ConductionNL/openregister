@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -341,8 +341,6 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration::metadataIndexSql() is a pure SQL builder.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createStemmedMetadataIndex(MagicTableIndexRun $run): void {
@@ -352,7 +350,7 @@ final class MagicTableIndexer {
 
 		try {
 			$this->db->executeStatement(
-				TextSearchConfiguration::metadataIndexSql(
+				TextSearchSql::metadataIndexSql(
 					config: $this->textSearchConfig,
 					tableName: $run->tableName,
 					fullTableName: $run->fullTableName

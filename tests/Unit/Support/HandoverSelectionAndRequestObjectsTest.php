@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Object\RenderPath
  * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
+ * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobSelection
  */
 final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 

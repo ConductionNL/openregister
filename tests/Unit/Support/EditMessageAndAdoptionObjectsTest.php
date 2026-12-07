@@ -53,6 +53,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
  * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowReader
+ * @uses \OCA\OpenRegister\Event\WriteVetoState
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
  */
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 

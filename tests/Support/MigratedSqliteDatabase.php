@@ -56,7 +56,7 @@ class MigratedSqliteDatabase {
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
 		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct', 'addSelect', 'values',
-		'getColumnName',
+		'getColumnName', 'getTableName',
 	];
 
 	/**
@@ -156,12 +156,15 @@ class MigratedSqliteDatabase {
 	 * @return IDBConnection
 	 */
 	public function idbConnection(): IDBConnection {
-		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists']);
+		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists', 'executeStatement', 'executeQuery']);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
 		// Only the tables this database was created with exist.
 		$db->method('tableExists')->willReturnCallback(fn (string $table): bool => $this->connection->createSchemaManager()->tablesExist([self::unprefix($table)]));
 		// The SQLite platform, so platform-aware SQL (LikeOperator) is built as on a server.
 		$db->method('getDatabasePlatform')->willReturnCallback(fn (): object => $this->connection->getDatabasePlatform());
+		// Raw SQL with positional parameters, as a multi-row INSERT and its id read-back send it.
+		$db->method('executeStatement')->willReturnCallback(fn (string $sql, array $params = [], array $types = []): int => (int) $this->connection->executeStatement(self::unprefix($sql), $params, $types));
+		$db->method('executeQuery')->willReturnCallback(fn (string $sql, array $params = [], array $types = []): IResult => $this->result(rows: $this->connection->fetchAllAssociative(self::unprefix($sql), $params, $types)));
 		// As Nextcloud's Connection::escapeLikeParameter().
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $param): string => addcslashes($param, '\\_%'));
 
@@ -342,6 +345,8 @@ class MigratedSqliteDatabase {
 			fn ($value, $type = IQueryBuilder::PARAM_STR) => self::parameter($inner->createNamedParameter($value, $type))
 		);
 		$qb->method('createFunction')->willReturnCallback(fn (string $call) => self::func($call));
+		// The test tables carry no prefix, so a table's name is the name itself.
+		$qb->method('getTableName')->willReturnCallback(fn (string $table) => $table);
 		$qb->method('getColumnName')->willReturnCallback(fn (string $column, string $tableAlias = '') => ($tableAlias === '' ? '' : $tableAlias . '.') . $column);
 		$qb->method('getSQL')->willReturnCallback(fn () => self::unprefix($inner->getSQL()));
 		// An INSERT, as QBMapper::insert() builds one: only the columns the

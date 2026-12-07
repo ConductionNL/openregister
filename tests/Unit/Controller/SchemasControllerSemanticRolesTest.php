@@ -47,6 +47,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -61,8 +62,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
  * @uses \OCA\OpenRegister\Controller\Support\SchemaServices
  * @uses \OCA\OpenRegister\Controller\Support\SchemasControllerServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
@@ -213,6 +216,52 @@ class SchemasControllerSemanticRolesTest extends TestCase {
 
 		$this->assertSame(201, $this->controller(roles: new SemanticRoleHandler())->create()->getStatus());
 	}//end testRolesDeclaredOnceAreAccepted()
+
+	/**
+	 * The language a read is answered in: the explicit parameter, else the
+	 * first tag of Accept-Language, else Dutch.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}> The cases.
+	 */
+	public static function languages(): array {
+		return [
+			'an explicit parameter wins over the header' => ['en', 'de-DE,fr;q=0.8', 'en'],
+			'the header is read when no parameter is given' => ['', 'de-DE,fr;q=0.8', 'de-DE'],
+			'the quality value is dropped' => ['', 'fr;q=0.8', 'fr'],
+			'no parameter and no header is Dutch' => ['', '', 'nl'],
+			'a header of only a quality value is Dutch' => ['', ';q=0.8', 'nl'],
+			'a blank parameter is not a language' => ['   ', '', 'nl'],
+		];
+	}//end languages()
+
+	/**
+	 * A read says which language its help texts are in.
+	 *
+	 * @param string $parameter The `language` request parameter.
+	 * @param string $header    The Accept-Language header.
+	 * @param string $expected  The tag the answer declares.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('languages')]
+	public function testAReadDeclaresTheNegotiatedLanguage(string $parameter, string $header, string $expected): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default=null): mixed => ($key === 'language' ? $parameter : $default)
+		);
+		$this->request->method('getHeader')->willReturnCallback(
+			static fn (string $key): string => ($key === 'Accept-Language' ? $header : '')
+		);
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setProperties(['naam' => ['type' => 'string', 'x-openregister-role' => 'title']]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('findExtendedBy')->willReturn([]);
+
+		$data = $this->controller(roles: new SemanticRoleHandler())->show(7)->getData();
+
+		$this->assertSame($expected, $data['@self']['language']);
+		$this->assertSame(['title' => 'naam'], $data['@self']['roles']);
+	}//end testAReadDeclaresTheNegotiatedLanguage()
 
 	/**
 	 * Without the semantic-role service the roles are not checked.

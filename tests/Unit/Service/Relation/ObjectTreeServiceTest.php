@@ -76,6 +76,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
  * @uses \OCA\OpenRegister\Service\Relation\TreeDescentRun
  * @uses \OCA\OpenRegister\Service\Party\PartyParent
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ObjectTreeServiceTest extends TestCase {
 
@@ -106,6 +108,13 @@ class ObjectTreeServiceTest extends TestCase {
 	 * @var boolean
 	 */
 	private bool $unnamed = false;
+
+	/**
+	 * Whether the register of the root can no longer be read (deleted, or the catalog fails).
+	 *
+	 * @var boolean
+	 */
+	private bool $registerGone = false;
 
 	/**
 	 * An organisation schema fragment, as a register file declares it.
@@ -221,7 +230,11 @@ class ObjectTreeServiceTest extends TestCase {
 		$register = new Register();
 		$register->setId(1);
 		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('find')->willReturn($register);
+		if ($this->registerGone === true) {
+			$registerMapper->method('find')->willThrowException(new \RuntimeException('Register 1 no longer exists'));
+		} else {
+			$registerMapper->method('find')->willReturn($register);
+		}
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($this->schema(fragment: ($fragment ?? self::fragment())));
@@ -526,6 +539,22 @@ class ObjectTreeServiceTest extends TestCase {
 		$this->assertNull($tree['parentProperty']);
 		$this->assertFalse($tree['truncated']);
 	}//end testASchemaWithoutAParentAnswersWithTheRootAlone()
+
+	/**
+	 * A root whose register can no longer be read answers with the root alone, never an error.
+	 *
+	 * @return void
+	 */
+	public function testARootWhoseRegisterCannotBeReadAnswersWithTheRootAlone(): void {
+		$this->registerGone = true;
+
+		$tree = $this->service(parentOf: self::group())->tree(query: new ObjectTreeQuery(root: $this->organisation(uuid: 'holding', parent: null)));
+
+		$this->assertSame(['holding' => 0], self::levels(tree: $tree));
+		$this->assertNull($tree['parentProperty']);
+		$this->assertFalse($tree['truncated']);
+		$this->assertSame([], $this->askedLimits);
+	}//end testARootWhoseRegisterCannotBeReadAnswersWithTheRootAlone()
 
 	/**
 	 * The hierarchy declaration is read the same way and wins over the party one.
