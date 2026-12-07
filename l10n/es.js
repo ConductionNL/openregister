@@ -2248,7 +2248,7 @@ OC.L10N.register(
     "Log integrity" : "Integridad del registro",
     "Logged-in users who are not in a specific group yet" : "Usuarios con sesión iniciada que aún no están en un grupo concreto",
     "Login successful" : "Inicio de sesión exitoso",
-    "Logs" : "Registros",
+    "Logs" : "Registros de actividad",
     "Longest wait before a trial call (seconds)" : "Espera más larga antes de una llamada de prueba (segundos)",
     "Lookup table" : "Tabla de búsqueda",
     "Lookup table, values: {count}, {unmapped}" : "Tabla de búsqueda, valores: {count}, {unmapped}",
