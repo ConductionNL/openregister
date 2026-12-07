@@ -281,6 +281,24 @@
             "message": "x-openregister-lifecycle.states.\"open\" must be an object."
         }
     ],
+    "states: state name list": [],
+    "states: state name list outside enum": [
+        {
+            "code": "lifecycle-state-unknown",
+            "message": "x-openregister-lifecycle.states declares state \"gone\" which is not in the field's enum."
+        }
+    ],
+    "states: state name list with a non-name": [
+        {
+            "code": "lifecycle-state-unknown",
+            "message": "x-openregister-lifecycle.states declares state \"0\" which is not in the field's enum."
+        },
+        {
+            "code": "lifecycle-state-unknown",
+            "message": "x-openregister-lifecycle.states declares state \"1\" which is not in the field's enum."
+        }
+    ],
+    "states: state name list without enum set": [],
     "states: state outside enum": [
         {
             "code": "lifecycle-state-unknown",

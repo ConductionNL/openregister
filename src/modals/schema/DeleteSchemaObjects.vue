@@ -9,8 +9,8 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
 		:name="t('openregister', 'Delete objects')"
 		:loading="loading"
-		:closeLabel="success ? 'Close' : 'Cancel'"
-		confirmLabel="Delete All Objects"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete objects')"
 		:showConfirm="!success && !loading && !error && objectCount > 0"
 		@cancel="closeDialog"
 		@confirm="confirmDeletion()">
@@ -220,7 +220,7 @@ export default {
 				// Refresh schema stats after successful deletion
 				await schemaStore.getSchemaStats(schemaStore.schemaItem.id)
 			} catch (err) {
-				this.error = err.message || 'An error occurred during deletion'
+				this.error = err.message || t('openregister', 'An error occurred during deletion')
 				console.error('Deletion error:', err)
 			} finally {
 				this.loading = false

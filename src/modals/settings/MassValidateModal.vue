@@ -260,7 +260,7 @@
 							name="validate_mode"
 							value="serial"
 							type="radio">
-							{{ t('openregister', 'Serial Mode (Safer, slower)') }}
+							{{ t('openregister', 'Serial mode (safer, slower)') }}
 						</NcCheckboxRadioSwitch>
 						<NcCheckboxRadioSwitch
 							v-model="localConfig.mode"
@@ -270,7 +270,7 @@
 							{{
 								t(
 									'openregister',
-									'Parallel Mode (Faster, more resource intensive)',
+									'Parallel mode (faster, more resource intensive)',
 								)
 							}}
 						</NcCheckboxRadioSwitch>
@@ -390,7 +390,7 @@
 					<div class="form-row">
 						<label class="form-label" for="mass-validate-max-objects">
 							<strong>{{
-								t('openregister', 'Max Objects (0 = all)')
+								t('openregister', 'Max objects (0 = all)')
 							}}</strong>
 							<p class="form-description">
 								{{ t('openregister', 'Maximum number of objects to process. 0 means all objects.') }}

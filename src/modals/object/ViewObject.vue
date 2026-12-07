@@ -675,10 +675,14 @@ import {
 														:title="
 															selectedAttachments.length
 															=== 0
-																? 'Select one or more files to use mass actions'
-																: `Mass actions (${selectedAttachments.length} selected)`
+																? t('openregister', 'Select one or more files to use mass actions')
+																: t('openregister', '{count} selected', { count: selectedAttachments.length })
 														"
-														:menuName="`Mass Actions (${selectedAttachments.length})`">
+														:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedAttachments.length,
+						})
+					">
 														<template #icon>
 															<FormatListChecks
 																:size="20" />
@@ -783,7 +787,7 @@ import {
 												</td>
 												<td class="tableColumnConstrained">
 													{{
-														attachment?.type || 'No type'
+														attachment?.type || t('openregister', 'No type')
 													}}
 												</td>
 												<td class="tableColumnConstrained">
@@ -925,8 +929,8 @@ import {
 									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
-											? 'Save the object first to attach files'
-											: 'No files have been attached to this object'
+											? t('openregister', 'Save the object first to attach files')
+											: t('openregister', 'No files have been attached to this object')
 									">
 									<template #icon>
 										<FileOutline :size="64" />
@@ -1089,7 +1093,7 @@ import {
  * @return {string|number} The value or 'Not set'
  */
 function orNotSet(value) {
-	return value || 'Not set'
+	return value || t('openregister', 'Not set')
 }
 
 /**
@@ -1483,11 +1487,11 @@ const INLINE_TYPES = ['string', 'number', 'integer', 'boolean']
  * object's register, schema and id.
  */
 const RELATION_TABS = [
-	{ title: 'Emails', component: 'EmailsTab' },
-	{ title: 'Events', component: 'EventsTab' },
-	{ title: 'Contacts', component: 'ContactsTab' },
-	{ title: 'Deck', component: 'DeckTab' },
-	{ title: 'Relations', component: 'RelationsTab' },
+	{ title: t('openregister', 'Emails'), component: 'EmailsTab' },
+	{ title: t('openregister', 'Events'), component: 'EventsTab' },
+	{ title: t('openregister', 'Contacts'), component: 'ContactsTab' },
+	{ title: t('openregister', 'Deck'), component: 'DeckTab' },
+	{ title: t('openregister', 'Relations'), component: 'RelationsTab' },
 ]
 
 /**
@@ -2051,7 +2055,7 @@ export default {
 			const schemaName =
 				this.currentSchema?.title
 				|| this.currentSchema?.name
-				|| 'Unknown schema'
+				|| t('openregister', 'Unknown schema')
 
 			return `${name} (${schemaName})`
 		},
@@ -2062,8 +2066,8 @@ export default {
 		async loadTitles() {
 			// Only load titles if we have an existing object with @self data
 			if (!objectStore.objectItem || !objectStore.objectItem['@self']) {
-				this.registerTitle = 'Not set'
-				this.schemaTitle = 'Not set'
+				this.registerTitle = t('openregister', 'Not set')
+				this.schemaTitle = t('openregister', 'Not set')
 				return
 			}
 
@@ -2074,8 +2078,8 @@ export default {
 				objectStore.objectItem['@self'].schema,
 			)
 
-			this.registerTitle = register?.title || 'Not set'
-			this.schemaTitle = schema?.title || 'Not set'
+			this.registerTitle = register?.title || t('openregister', 'Not set')
+			this.schemaTitle = schema?.title || t('openregister', 'Not set')
 		},
 
 		/**
@@ -2241,7 +2245,7 @@ export default {
 		 */
 		async saveObject() {
 			if (!this.currentRegister || !this.currentSchema) {
-				this.error = 'Register and schema are required'
+				this.error = t('openregister', 'Register and schema are required')
 				return
 			}
 
@@ -2251,7 +2255,7 @@ export default {
 			try {
 				this.markSaved(await this.storeObject(this.objectPayload()))
 			} catch (e) {
-				this.error = e.message || 'Failed to save object'
+				this.error = e.message || t('openregister', 'Failed to save object')
 				this.success = false
 			} finally {
 				this.isSaving = false
@@ -2335,7 +2339,7 @@ export default {
 				const parsed = JSON.parse(this.jsonData)
 				this.formData = parsed
 			} catch {
-				this.error = 'Invalid JSON format'
+				this.error = t('openregister', 'Invalid JSON format')
 			} finally {
 				this.$nextTick(() => {
 					this.isInternalUpdate = false

@@ -171,4 +171,48 @@ class AggregateReportPeriodsTest extends TestCase {
 			$rows
 		);
 	}//end testTrendCarriesThePreviousBucketAndTheChange()
+
+	public function testAMinuteBucketIsLabelledToTheMinute(): void {
+		$this->assertSame('2026-01-05T09:41', AggregateReportPeriods::label(key: '2026-01-05T09:41:00Z', gap: 'minute'));
+	}//end testAMinuteBucketIsLabelledToTheMinute()
+
+	public function testAnUnparseableEndIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`to` MUST be an ISO-8601 date or datetime');
+
+		AggregateReportPeriods::createdRange(from: '2026-01-01', to: 'end of the quarter');
+	}//end testAnUnparseableEndIsRefused()
+
+	public function testAPeriodGivenAsMomentsIsLabelledAsTheInterval(): void {
+		$this->assertSame(
+			'2026-01-01T00:00:00Z/2026-03-31T23:59:59Z',
+			AggregateReportPeriods::periodLabel(from: '2026-01-01T00:00:00Z', to: '2026-03-31T23:59:59Z')
+		);
+		$this->assertSame('soon/later', AggregateReportPeriods::periodLabel(from: 'soon', to: 'later'));
+	}//end testAPeriodGivenAsMomentsIsLabelledAsTheInterval()
+
+	public function testARangeThatDoesNotParseLeavesTheGroupsAsTheyAre(): void {
+		$groups = [['key' => '2026-01-01T00:00:00Z', 'value' => 3]];
+
+		$this->assertSame($groups, AggregateReportPeriods::fillGaps(groups: $groups, gap: 'month', range: ['from' => 'not-a-date', 'to' => '2026-03-01T00:00:00Z'], metric: 'count'));
+		$this->assertSame($groups, AggregateReportPeriods::fillGaps(groups: $groups, gap: 'month', range: ['from' => '2026-01-01T00:00:00Z', 'to' => 'not-a-date'], metric: 'count'));
+	}//end testARangeThatDoesNotParseLeavesTheGroupsAsTheyAre()
+
+	public function testHourBucketsStartOnTheHourAndStepByOneHour(): void {
+		$filled = AggregateReportPeriods::fillGaps(
+			groups: [['key' => '2026-01-05T10:00:00Z', 'value' => 4]],
+			gap: 'hour',
+			range: ['from' => '2026-01-05T09:30:00Z', 'to' => '2026-01-05T12:00:00Z'],
+			metric: 'count'
+		);
+
+		$this->assertSame(
+			[
+				['key' => '2026-01-05T09:00:00Z', 'value' => 0],
+				['key' => '2026-01-05T10:00:00Z', 'value' => 4],
+				['key' => '2026-01-05T11:00:00Z', 'value' => 0],
+			],
+			$filled
+		);
+	}//end testHourBucketsStartOnTheHourAndStepByOneHour()
 }//end class

@@ -280,7 +280,7 @@
 
 			<!-- AI Features -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '✨ AI Features') }}</h3>
+				<h3>{{ t('openregister', '✨ AI features') }}</h3>
 				<div class="features-grid">
 					<NcCheckboxRadioSwitch
 						v-for="feature in aiFeatures"
@@ -382,6 +382,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
@@ -833,7 +834,7 @@ export default {
 		 */
 		clearAnswered(data) {
 			if (!data.success) {
-				this.clearFailed(data.error || 'Unknown error')
+				this.clearFailed(data.error || t('openregister', 'Unknown error'))
 				return
 			}
 			showSuccess(

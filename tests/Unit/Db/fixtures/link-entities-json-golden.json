@@ -13,6 +13,8 @@
             "dtstart": "datetime",
             "dtend": "datetime",
             "location": "string",
+            "publicSummary": "string",
+            "publicLocation": "string",
             "linkedBy": "string",
             "linkedAt": "datetime",
             "taggedWithXor": "boolean"
@@ -51,6 +53,8 @@
             "dtstart": "datetime",
             "dtend": "datetime",
             "location": "string",
+            "publicSummary": "string",
+            "publicLocation": "string",
             "linkedBy": "string",
             "linkedAt": "datetime",
             "taggedWithXor": "boolean"
@@ -89,6 +93,8 @@
             "dtstart": "datetime",
             "dtend": "datetime",
             "location": "string",
+            "publicSummary": "string",
+            "publicLocation": "string",
             "linkedBy": "string",
             "linkedAt": "datetime",
             "taggedWithXor": "boolean"

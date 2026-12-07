@@ -87,6 +87,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 	 */
 	private function reader(bool $withFiles = true): AccessLinkReader {
 		$this->objects = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->objects->method('find')->willReturn(self::object());
 
 		$this->files = $this->createMock(FileServiceInterface::class);

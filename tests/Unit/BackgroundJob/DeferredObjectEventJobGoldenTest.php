@@ -360,4 +360,30 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 			$this->calls
 		);
 	}//end testDeletedEventCarriesTheKeptObjectWithoutAReRead()
+
+	/**
+	 * A delete whose kept state is gone dispatches nothing and says which snapshot was missing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testADeleteWithoutItsKeptStateDispatchesNothing(): void {
+		$this->runJob(['uuid' => 'u-3', 'action' => 'deleted', 'snapshot' => 77, 'user' => 'alice']);
+
+		$this->assertSame(
+			[
+				['getUser', 'alice'],
+				['setUser', 'alice'],
+				['take', 77],
+				[
+					'warning',
+					'[DeferredObjectEventJob] Could not dispatch deferred event for u-3: the deleted object is not kept (snapshot 77)',
+					['uuid' => 'u-3'],
+				],
+				['setUser', null],
+			],
+			$this->calls
+		);
+	}//end testADeleteWithoutItsKeptStateDispatchesNothing()
 }//end class

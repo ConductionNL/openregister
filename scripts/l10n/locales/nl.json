@@ -2,10 +2,12 @@
 	"registerNotMeasured": "This file is a cognate record created for the n() plural conversion, not an nl pass. The register verdict in docs/l10n-workflow.md §7.2 lists nl as informal, but nothing was measured here and there is no detectors/nl.js, so selfcheck must not report a register result for nl. Measuring it belongs to the Tier 1 re-audit.",
 	"scopeNote": "COGNATE RECORD for nl. Every value in l10n/nl.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in nl means a new judgement, not an existing licence.",
 	"cognates": {
+		"Week": "Dutch uses the same word: 'week' is the native Dutch noun for a seven-day period.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
 		"AVG / Verwerkingsregister": "The source string is already Dutch: AVG is the Dutch name for the GDPR and Verwerkingsregister the statutory register. Translating it would produce the same text.",
 		"Account": "Established English loan in Dutch UI language; core nl keeps it.",
+		"Postcode": "Postcode is the Dutch word for the postal code (PostNL, BAG); the English key borrows it. or-x12 7 Dec 2026.",
 		"App": "Established English loan in Dutch; core nl renders it identically.",
 		"Avatar": "International term, unchanged in Dutch; Nextcloud core nl renders it identically.",
 		"Beschrijving": "The source string is already Dutch (Description).",
@@ -89,7 +91,6 @@
 		"Webhooks": "Same loan; the Dutch plural is also 'webhooks'.",
 		"Workflows": "Established loan; the Dutch plural is also 'workflows'.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal HTTP header example shown verbatim; header names are protocol tokens and are never translated.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal HTTP header example with an escaped newline, shown verbatim; header names are protocol tokens.",
 		"_register_::_registers_": "Plural key for the bare 'register' / 'registers' count label. Both forms are the Dutch words, for the reasons already recorded against 'Register' and 'Registers'.",
 		"chunk": "Retrieval/embedding term, used unchanged in Dutch AI language.",
 		"chunks": "Retrieval/embedding term, used unchanged in Dutch AI language.",
@@ -102,7 +103,6 @@
 		"https://example.com/webhook": "A literal example URL shown verbatim; not prose.",
 		"in {register}": "'in' is the same preposition in Dutch; the remainder is a placeholder.",
 		"object": "The same Dutch noun, in the lowercase form the source uses.",
-		"objectType: object\\naction: created": "Literal CloudEvents payload example shown verbatim; the field names are protocol tokens.",
 		"org-...": "A literal organisation-id prefix example shown verbatim; not prose.",
 		"pgvector ANN sidecar": "Component and product name; nothing translatable.",
 		"register(s)": "Dutch noun 'register'. CAVEAT: the source's '(s)' happens to read correctly here because the Dutch plural is 'registers', unlike the 'schema(s)' entry below.",
@@ -132,7 +132,11 @@
 		"Audit": "Menu section label for the audit area. 'Audit' is the established Dutch term (used for audits and audit trails), spelled the same as the English.",
 		"Open Registers": "Tour task. Dutch imperative 'Open' plus the Dutch menu label 'Registers' (nl.js renders the Registers menu item as 'Registers'); the Dutch sentence is spelled the same as the English.",
 		"Flow": "Page title for one flow. Dutch uses the loan 'flow' (nl.js: 'Flows', 'Nieuwe flow'), spelled the same as the English.",
-		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established Dutch plural loan for downloads, spelled the same as the English."
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established Dutch plural loan for downloads, spelled the same as the English.",
+		"_object_::_objects_": "Plural key: 'object' / 'objecten'. Dutch 'object' (Van Dale), as recorded for 'Object'; the plural is Dutch. or-x12 7 Dec 2026.",
+		"_schema_::_schemas_": "Plural key: 'schema' / \"schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'; the plural is Dutch. or-x12 7 Dec 2026.",
+		"_{count} object_::_{count} objects_": "Plural key: '{count} object' / '{count} objecten'. Dutch 'object' (Van Dale), as recorded for 'Object'. or-x12 7 Dec 2026.",
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / \"{count} schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"An error occurred while clearing audit trails": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",
@@ -304,7 +308,6 @@
 		"You need an AI agent to start a conversation.": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",
 		"Your Fireworks AI API key. Get one at": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",
 		"Your OpenAI API key. Get one at": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",
-		"This will permanently delete ALL embeddings (vectors) from the database. You will need to re-vectorize all objects and files. This action cannot be undone.\\n\\nAre you sure you want to continue?": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",
 		"Retrieve all objects for this schema": "Was half English ('Retrieve all objecten for this schema'); only the noun had been translated.",
 		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026.",
 		"An entry with no hash is one the chain cannot vouch for. A background job sweeps these every five minutes and seals the oldest first, so a backlog after heavy write activity is normal and drains on its own. A backlog that never shrinks is not. It means sealing is failing on both the write path and the sweep.": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026.",
@@ -317,6 +320,21 @@
 		"On by default. Oversight checks contributed by apps can stop a running flow. Turning this off applies to every flow that has not chosen for itself.": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026.",
 		"Realtime push not available: the notify_push app is not installed": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026.",
 		"This has two possible causes and they are not equally serious: the entry was altered after it was written, or it was sealed before the seal lock existed and chained onto the wrong predecessor. Read the entry before deciding. Repair is a deliberate operator action. It rewrites stored hashes, which is exactly the event this chain exists to make visible, so it is only available as a command:": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026.",
-		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026."
+		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: house style bans em-dashes in user-facing text; rewritten with a colon, full stop or comma, meaning unchanged (one 'u' to 'je'). or-x12, 6 Dec 2026.",
+		"Clear filtered audit trails": "ENGLISH-LEFTOVER: the value was the English 'Clear Filtered Audittrails'. Now 'Gefilterde audittrails wissen', after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"GitHub personal access token": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"GitLab personal access token": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Audit trail changes": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Audit trail details": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Audit trail management": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Audit trail statistics": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Search trail details": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Search trail management": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Search trail statistics": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Total audit trails": "ENGLISH-LEFTOVER: the value was still half English ('Audittrail Details', 'Zoektrail Statistics', 'Total Audittrails'). Now Dutch, after the bundle's own 'Audittrails wissen'. or-x12 7 Dec 2026.",
+		"Filter audit trails": "TITLE-CASE + BUTTON FORM: 'Filter Audittrails' carried the old Title Case; now the infinitive the bundle uses for actions ('Audittrails wissen'). or-x12 7 Dec 2026.",
+		"Filter search trails": "TITLE-CASE + BUTTON FORM: 'Filter Audittrails' carried the old Title Case; now the infinitive the bundle uses for actions ('Audittrails wissen'). or-x12 7 Dec 2026.",
+		"Active organisation:": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"GDPR / AVG processing register": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
 	}
 }

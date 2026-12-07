@@ -5,8 +5,8 @@
 		size="small"
 		:error="error"
 		:loading="loading"
-		closeLabel="Cancel"
-		confirmLabel="Delete"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		showConfirm
 		@cancel="closeModal"
 		@confirm="deleteConfiguration">
@@ -70,7 +70,7 @@ export default {
 				)
 				this.closeModal()
 			} catch (error) {
-				this.error = error.message || 'Failed to delete configuration'
+				this.error = error.message || t('openregister', 'Failed to delete configuration')
 			} finally {
 				this.loading = false
 			}

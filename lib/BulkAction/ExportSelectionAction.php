@@ -53,7 +53,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
-class ExportSelectionAction implements StepBulkActionInterface {
+class ExportSelectionAction implements SelectionExportActionInterface {
 
 	/**
 	 * The action id.
@@ -202,7 +202,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 		}
 
 		$schema = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $step->actor->getUID());
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $step->actor->getUID(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}

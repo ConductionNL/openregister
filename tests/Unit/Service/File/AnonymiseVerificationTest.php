@@ -75,6 +75,16 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Files\Service\File\DocxTextMatch
+ * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
  */
 class AnonymiseVerificationTest extends TestCase {
 

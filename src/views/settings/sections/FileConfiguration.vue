@@ -1265,11 +1265,11 @@ const INITIAL_STATE = {
 	fileSettings: {
 		extractionScope: {
 			id: 'objects',
-			label: 'Files attached to objects',
+			label: t('openregister', 'Files attached to objects'),
 		},
 
 		textExtractor: { id: 'llphant', label: 'LLPhant' },
-		extractionMode: { id: 'background', label: 'Background job' },
+		extractionMode: { id: 'background', label: t('openregister', 'Background job') },
 		includeInSearch: true,
 		maxFileSize: 100,
 		chunkSize: 1000,
@@ -1312,7 +1312,7 @@ const INITIAL_STATE = {
 	// Persistent per-backend test outcomes: { [method]: 'success' | 'error' }.
 	backendTestResults: {},
 	objectSettings: {
-		extractionMode: { id: 'background', label: 'Background job' },
+		extractionMode: { id: 'background', label: t('openregister', 'Background job') },
 	},
 
 	fileTypes: FILE_TYPE_ROWS.map(toFileType),
@@ -1337,50 +1337,46 @@ const INITIAL_STATE = {
 	extractionScopes: [
 		{
 			id: 'none',
-			label: 'None (disabled)',
-			description: 'Do not extract text automatically',
+			label: t('openregister', 'None (disabled)'),
+			description: t('openregister', 'Do not extract text automatically'),
 		},
 		{
 			id: 'all',
-			label: 'All files',
-			description: 'Extract text from all uploaded files in Nextcloud',
+			label: t('openregister', 'All files'),
+			description: t('openregister', 'Extract text from every file uploaded to Nextcloud'),
 		},
 		{
 			id: 'folders',
-			label: 'Files in specific folders',
-			description: 'Extract text from files in designated folders only',
+			label: t('openregister', 'Files in specific folders'),
+			description: t('openregister', 'Extract text only from files in chosen folders'),
 		},
 		{
 			id: 'objects',
-			label: 'Files attached to objects',
-			description:
-				'Extract text only from files attached to OpenRegister objects (recommended)',
+			label: t('openregister', 'Files attached to objects'),
+			description: t('openregister', 'Extract text only from files attached to objects (recommended)'),
 		},
 	],
 
 	extractionModes: [
 		{
 			id: 'immediate',
-			label: 'Immediate',
-			description:
-				'Process during upload - direct link between file upload and parsing logic',
+			label: t('openregister', 'Immediate'),
+			description: t('openregister', 'Extract while the file is uploaded'),
 		},
 		{
 			id: 'background',
-			label: 'Background job',
-			description:
-				'Delayed extraction action on the job stack - process files asynchronously after upload',
+			label: t('openregister', 'Background job'),
+			description: t('openregister', 'Extract shortly after upload, in a background job'),
 		},
 		{
 			id: 'cron',
-			label: 'Cron job',
-			description:
-				'Repeating action handling files - periodic batch processing via scheduled jobs',
+			label: t('openregister', 'Cron job'),
+			description: t('openregister', 'Extract in batches on a schedule'),
 		},
 		{
 			id: 'manual',
-			label: 'Manual only',
-			description: 'Only extract when manually triggered via Actions menu',
+			label: t('openregister', 'Manual only'),
+			description: t('openregister', 'Extract only when started from the Actions menu'),
 		},
 	],
 
@@ -1410,29 +1406,25 @@ const INITIAL_STATE = {
 			id: 'regex',
 			label: 'Regex',
 			icon: '🔤',
-			description:
-				'Local pattern matching - Fast, privacy-friendly, detects emails, phones, IBANs',
+			description: t('openregister', 'Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs'),
 		},
 		{
 			id: 'presidio',
 			label: 'Presidio',
 			icon: '🛡️',
-			description:
-				'Microsoft Presidio - Accurate NER for names, organizations, locations (English)',
+			description: t('openregister', 'Microsoft Presidio. Accurate for names, organisations and places in English text'),
 		},
 		{
 			id: 'openanonymiser',
 			label: 'OpenAnonymiser',
 			icon: '🇳🇱',
-			description:
-				'Dutch-focused PII detection - Best for Dutch names, BSN, addresses',
+			description: t('openregister', 'Built for Dutch text. Best for Dutch names, BSN and addresses'),
 		},
 		{
 			id: 'hybrid',
-			label: 'Hybrid',
+			label: t('openregister', 'Hybrid'),
 			icon: '⚡',
-			description:
-				'Combines regex with external services for maximum coverage',
+			description: t('openregister', 'Combines regex with external services for the widest coverage'),
 		},
 	],
 }

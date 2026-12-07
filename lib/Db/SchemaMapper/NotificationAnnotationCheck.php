@@ -27,11 +27,24 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationE
 use Psr\Log\LoggerInterface;
 
 /**
- * Warns about a faulty notification annotation and refuses an unlinkable url action.
+ * Warns about a faulty notification annotation and refuses the faults written wrong:
+ * an unlinkable url action, a malformed watchers block, an outbound transport without a handler.
  *
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class NotificationAnnotationCheck {
+
+	/**
+	 * The faults refused at save: an unlinkable url action, a malformed watchers
+	 * block and an outbound transport without a handler. The rest are warnings.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REFUSED_CODES = [
+		NotificationContentValidator::BAD_HREF,
+		'notification-recipient-watchers-not-true',
+		'notification-transport-no-handler',
+	];
 
 	/**
 	 * Constructor
@@ -53,21 +66,24 @@ final class NotificationAnnotationCheck {
 	 * spec (e.g. the older `onCreate`/`onStatusChange` shape without a
 	 * trigger.type) is simply inert.
 	 *
-	 * One fault is refused: a `url` action the dispatcher would drop. Such a
-	 * button is never inert by accident, and its author would not learn why it
-	 * is missing. A configuration import uses {@see warn()} instead.
+	 * Three faults are refused, because each is written wrong rather than
+	 * merely inert and its author would not learn why nothing happens: a `url`
+	 * action the dispatcher would drop, a watchers block that is not exactly
+	 * `{"watchers": true}`, and an outbound transport that names no handler.
+	 * An unknown recipient role stays a warning: the assignment may live on
+	 * the register. A configuration import uses {@see warn()} instead.
 	 *
 	 * @param Schema $schema Schema to validate.
 	 *
 	 * @return void
 	 *
-	 * @throws NotificationDeclarationException When a url action cannot be linked to.
+	 * @throws NotificationDeclarationException When a declaration is refused.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function check(Schema $schema): void {
 		$errors = $this->errors(schema: $schema);
-		$this->refuseUnlinkableActions(errors: $errors);
+		$this->refuseBlocking(errors: $errors);
 		$this->warnAbout(schema: $schema, errors: $errors);
 	}//end check()
 
@@ -123,23 +139,23 @@ final class NotificationAnnotationCheck {
 	}//end warnAbout()
 
 	/**
-	 * Refuse when one of the errors is a url action that cannot be linked to.
+	 * Refuse when one of the errors is a blocking fault.
 	 *
 	 * @param array<int, array{code: string, message: string}> $errors The validation errors.
 	 *
 	 * @return void
 	 *
-	 * @throws NotificationDeclarationException When a url action cannot be linked to.
+	 * @throws NotificationDeclarationException When one of them is refused at save.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function refuseUnlinkableActions(array $errors): void {
+	private function refuseBlocking(array $errors): void {
 		$refused = array_filter(
 			$errors,
-			static fn (array $error): bool => $error['code'] === NotificationContentValidator::BAD_HREF
+			static fn (array $error): bool => in_array($error['code'], self::REFUSED_CODES, true)
 		);
 		if ($refused !== []) {
 			throw new NotificationDeclarationException(errors: array_values($refused));
 		}
-	}//end refuseUnlinkableActions()
+	}//end refuseBlocking()
 }//end class

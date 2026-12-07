@@ -10,7 +10,7 @@
  * as production, the same organisation never promotes to itself),
  * CascadeItem::hasOnlyEmptyId, CalendarFeedTokenService::storedForm,
  * RedactionVerdictStore::publicForm (published only when clean AND allowed)
- * and ReportRowReader::metadataColumn.
+ * and ReportRowFields::metadataColumn.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape;
-use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
  * @covers \OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRowReader
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException
  */
@@ -192,7 +192,7 @@ final class ShapeAndOrderHelpersTest extends TestCase {
 			'self.created' => null, '@selfcreated' => null, '' => null,
 		];
 		foreach ($cases as $name => $expected) {
-			$this->assertSame($expected, ReportRowReader::metadataColumn($name), $name);
+			$this->assertSame($expected, ReportRowFields::metadataColumn($name), $name);
 		}
 	}
 }

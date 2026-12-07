@@ -37,6 +37,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IUserManager;
 
 /**
  * Golden test for ObjectService::deleteObjects().
@@ -345,8 +347,7 @@ class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
 			objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
 		));
 		$inject('logger', $logger);
-		$inject('userSession', $session);
-		$inject('groupManager', $groups);
+		$inject('caller', new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $groups));
 		if (($case['current'] ?? false) === true) {
 			$currentRegister = new Register();
 			$currentRegister->setId(1001);

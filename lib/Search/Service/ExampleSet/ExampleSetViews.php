@@ -246,7 +246,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 		$app = $row->app;
 		$key = $row->key;
 		$data = $row->data;
-		$uuid = self::uuidFor(app: $app, key: $key);
+		$uuid = ExampleSetViewIds::uuidFor(app: $app, key: $key);
 		if ($this->exists(uuid: $uuid) === true) {
 			return $this->update(entry: ['uuid' => $uuid], row: $row);
 		}
@@ -330,30 +330,6 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 			alert: $this->optional(data: $data, field: 'alert')
 		);
 	}//end viewEdit()
-
-	/**
-	 * The uuid a seeded view has: the same for the same app and key, on every instance and every install.
-	 *
-	 * @param string $app The app that ships the fragment.
-	 * @param string $key The view's key in the fragment.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
-	 */
-	public static function uuidFor(string $app, string $key): string {
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
-		$hash = md5('openregister-example-set-view:'.$app.'/'.$key);
-
-		return sprintf(
-			'%s-%s-4%s-8%s-%s',
-			substr($hash, 0, 8),
-			substr($hash, 8, 4),
-			substr($hash, 13, 3),
-			substr($hash, 17, 3),
-			substr($hash, 20, 12)
-		);
-	}//end uuidFor()
 
 	/**
 	 * Whether a view with this uuid exists.

@@ -63,6 +63,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Files\Db\EntityMention
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  */
 class EntityRecognitionThresholdTest extends TestCase {
 

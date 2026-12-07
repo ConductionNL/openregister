@@ -26,7 +26,7 @@ exports[`vectorization settings modals golden file: disabled 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic file vectorization</slot-default>
@@ -193,7 +193,7 @@ exports[`vectorization settings modals golden file: loads nothing 2`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic file vectorization</slot-default>
@@ -201,7 +201,7 @@ exports[`vectorization settings modals golden file: loads nothing 2`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>⚡ Batch Processing</h3>
+        <h3>⚡ Batch processing</h3>
         <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -238,7 +238,7 @@ exports[`vectorization settings modals golden file: open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic file vectorization</slot-default>
@@ -309,7 +309,7 @@ exports[`vectorization settings modals golden file: saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic file vectorization</slot-default>
@@ -351,7 +351,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic object vectorization</slot-default>
@@ -372,7 +372,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>💰 View Selection (Cost Optimization)</h3>
+        <h3>💰 View selection (cost optimization)</h3>
         <p class="section-description">Control which object views should be vectorized to reduce API costs. Only vectorize views that benefit from semantic search.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -381,7 +381,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>📄 Object Serialization</h3>
+        <h3>📄 Object serialization</h3>
         <p class="section-description">Configure how objects are converted to text before vectorization. These settings affect search quality and context.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -396,7 +396,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>⚡ Batch Processing</h3>
+        <h3>⚡ Batch processing</h3>
         <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -450,7 +450,7 @@ exports[`vectorization settings modals golden object: disabled 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic object vectorization</slot-default>
@@ -761,7 +761,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic object vectorization</slot-default>
@@ -782,7 +782,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>💰 View Selection (Cost Optimization)</h3>
+        <h3>💰 View selection (cost optimization)</h3>
         <p class="section-description">Control which object views should be vectorized to reduce API costs. Only vectorize views that benefit from semantic search.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -791,7 +791,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>📄 Object Serialization</h3>
+        <h3>📄 Object serialization</h3>
         <p class="section-description">Configure how objects are converted to text before vectorization. These settings affect search quality and context.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -806,7 +806,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>⚡ Batch Processing</h3>
+        <h3>⚡ Batch processing</h3>
         <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -858,7 +858,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic object vectorization</slot-default>
@@ -879,7 +879,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>💰 View Selection (Cost Optimization)</h3>
+        <h3>💰 View selection (cost optimization)</h3>
         <p class="section-description">Control which object views should be vectorized to reduce API costs. Only vectorize views that benefit from semantic search.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
@@ -904,7 +904,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>📄 Object Serialization</h3>
+        <h3>📄 Object serialization</h3>
         <p class="section-description">Configure how objects are converted to text before vectorization. These settings affect search quality and context.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -919,7 +919,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>⚡ Batch Processing</h3>
+        <h3>⚡ Batch processing</h3>
         <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -971,7 +971,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic object vectorization</slot-default>
@@ -992,7 +992,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>💰 View Selection (Cost Optimization)</h3>
+        <h3>💰 View selection (cost optimization)</h3>
         <p class="section-description">Control which object views should be vectorized to reduce API costs. Only vectorize views that benefit from semantic search.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
@@ -1025,7 +1025,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>📄 Object Serialization</h3>
+        <h3>📄 Object serialization</h3>
         <p class="section-description">Configure how objects are converted to text before vectorization. These settings affect search quality and context.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -1040,7 +1040,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>⚡ Batch Processing</h3>
+        <h3>⚡ Batch processing</h3>
         <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -1160,7 +1160,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>🔢 Vectorization Settings</h3>
+        <h3>🔢 Vectorization settings</h3>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Enable automatic object vectorization</slot-default>
@@ -1181,7 +1181,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>💰 View Selection (Cost Optimization)</h3>
+        <h3>💰 View selection (cost optimization)</h3>
         <p class="section-description">Control which object views should be vectorized to reduce API costs. Only vectorize views that benefit from semantic search.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
@@ -1214,7 +1214,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>📄 Object Serialization</h3>
+        <h3>📄 Object serialization</h3>
         <p class="section-description">Configure how objects are converted to text before vectorization. These settings affect search quality and context.</p>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
@@ -1229,7 +1229,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>⚡ Batch Processing</h3>
+        <h3>⚡ Batch processing</h3>
         <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">

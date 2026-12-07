@@ -134,6 +134,25 @@ final class AuditCategoryRetentionTest extends TestCase {
 	}
 
 	/**
+	 * A duration of the right shape whose number no interval can hold is refused the same way, the cause kept.
+	 *
+	 * @return void
+	 */
+	public function testADurationTooLargeForAnIntervalIsRefused(): void {
+		$retention = new AdministrativeRetention(appConfig: $this->appConfig());
+
+		try {
+			$retention->store(period: 'P99999999999999999999Y');
+			$this->fail('Stored an out-of-range duration');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('ISO 8601 duration such as P10Y, got "P99999999999999999999Y"', $e->getMessage());
+			$this->assertInstanceOf(\Throwable::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], $this->stored);
+	}
+
+	/**
 	 * An app config over $this->stored.
 	 *
 	 * @return IAppConfig

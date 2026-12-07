@@ -111,7 +111,7 @@ class OasServiceCreateOasGoldenTest extends TestCase {
 		}
 
 		try {
-			$service->createOas('1', true);
+			$service->createStrictOas('1');
 			$actual['strict'] = 'returned';
 		} catch (OasValidationException $e) {
 			$actual['strict'] = $e->getMessage();

@@ -295,6 +295,29 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertSame([], $this->live);
 	}//end testAnAccountWithoutAnOwnerIsRefused()
 
+	public function testACredentialWithoutAGrantCreatesNothing(): void {
+		$params = self::supplier();
+		$params['grant'] = 'read everything';
+
+		$response = $this->controller('admin', true, $params)->create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('A machine credential needs a grant', $response->getData()['error']);
+		$this->assertSame([], $this->users);
+		$this->assertSame([], $this->live);
+	}//end testACredentialWithoutAGrantCreatesNothing()
+
+	public function testANameThatIsNotTextIsNoNameAndIsRefused(): void {
+		$params = self::supplier();
+		$params['name'] = ['leverancier-scan'];
+
+		$response = $this->controller('admin', true, $params)->create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame([], $this->users);
+		$this->assertSame([], $this->live);
+	}//end testANameThatIsNotTextIsNoNameAndIsRefused()
+
 	public function testRevokingAnOrdinaryUserIs404(): void {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller('admin', true)->destroy('alice')->getStatus());
 		$this->assertSame([], $this->audit);

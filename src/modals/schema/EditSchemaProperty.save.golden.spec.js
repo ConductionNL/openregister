@@ -263,7 +263,7 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		await save(ctx)
 		expect(schemaStore.saveSchema).not.toHaveBeenCalled()
 		expect([ctx.loading, ctx.success, ctx.error, schemaStore.schemaItem.properties]).toEqual([
-			false, false, 'Schema item could not be created, missing schema id', {},
+			false, false, 'The property could not be created because the schema has no id', {},
 		])
 	})
 

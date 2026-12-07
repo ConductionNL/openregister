@@ -66,11 +66,6 @@ parameters:
 			path: lib/Service/OasService.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$userManager is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
 			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VTODO\\.$#"
 			count: 2
 			path: lib/Service/TaskVtodoDocument.php

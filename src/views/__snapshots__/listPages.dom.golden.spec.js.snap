@@ -146,7 +146,7 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View details</slot-default>
+<slot-default> t:View details</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
@@ -217,7 +217,7 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
     ],
   ],
   [
-    "View details",
+    "t:View details",
     [
       "viewEntity",
       1,

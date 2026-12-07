@@ -217,9 +217,17 @@ final class RecordAnnotationsConfidentialityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMirrorIsLoggedAndLeftOut(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-confidentiality' => self::BESLUIT]);
-		$schema->method('getProperties')->willThrowException(new \RuntimeException('properties unreadable'));
+		$schema = new class extends Schema {
+			/**
+			 * The pinned property declarations.
+			 *
+			 * @return array
+			 */
+			public function getProperties(): array {
+				throw new \RuntimeException('properties unreadable');
+			}
+		};
+		$schema->setConfiguration(['x-openregister-confidentiality' => self::BESLUIT]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('debug')->with(self::stringContains('confidentiality mirror failed'));
 

@@ -33,9 +33,38 @@ namespace OCA\OpenRegister\BulkAction;
  */
 interface BulkActionOutcomeInterface {
 	/**
+	 * The action would apply, or did apply, to this object.
+	 *
+	 * @var string
+	 */
+	public const OUTCOME_APPLIED = 'applied';
+
+	/**
+	 * The action does not apply to this object, and says why (D-3).
+	 *
+	 * @var string
+	 */
+	public const OUTCOME_SKIPPED = 'skipped';
+
+	/**
+	 * The actor may not write this object, and the rule that refused it is
+	 * named. A refusal is never reported as a skip (D-3).
+	 *
+	 * @var string
+	 */
+	public const OUTCOME_REFUSED = 'refused';
+
+	/**
+	 * The write threw, and the message is kept.
+	 *
+	 * @var string
+	 */
+	public const OUTCOME_FAILED = 'failed';
+
+	/**
 	 * The outcome name.
 	 *
-	 * @return string One of the BulkJobMember::OUTCOME_* constants.
+	 * @return string One of the OUTCOME_* constants.
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */

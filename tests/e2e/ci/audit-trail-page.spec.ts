@@ -63,7 +63,12 @@ test.describe('audit-trail-page', () => {
 
 	/** Open the filtered page and wait for the filtered list request. */
 	async function openFiltered(page: Page): Promise<number> {
-		const listed = page.waitForResponse((resp) => resp.url().includes('/api/audit-trails?') && resp.url().includes(`schema=${meldingSchema}`))
+		// The versioned route (`/api/v1/...`) or the unversioned one. The page may
+		// ask once before every filter from the address is applied; the filtered
+		// request is the one carrying the register as well as the schema.
+		const listed = page.waitForResponse((resp) => /\/api\/(v1\/)?audit-trails\?/.test(resp.url())
+			&& resp.url().includes(`schema=${meldingSchema}`)
+			&& resp.url().includes(`register=${registerId}`))
 		await page.goto(filteredPage(), { waitUntil: 'domcontentloaded' })
 		const resp = await listed
 		expect(resp.status(), 'the filtered list answers').toBe(200)
@@ -138,7 +143,7 @@ test.describe('audit-trail-page', () => {
 		const total = await openFiltered(page)
 		await expect(page.locator('tbody tr')).toHaveCount(total, { timeout: 30_000 })
 
-		const exported = page.waitForResponse((resp) => resp.url().includes('/api/audit-trails/export'))
+		const exported = page.waitForResponse((resp) => /\/api\/(v1\/)?audit-trails\/export/.test(resp.url()))
 		const download = page.waitForEvent('download')
 		await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
 		await page.getByRole('menuitem', { name: 'Export' }).click()

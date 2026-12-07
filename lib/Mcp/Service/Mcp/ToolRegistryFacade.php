@@ -164,7 +164,7 @@ class ToolRegistryFacade {
 	public function listTools(array $toolWhitelist = []): array {
 		$descriptors = [];
 
-		foreach ($this->resolveRegisteredTools(toolWhitelist: []) as $registryId => $tool) {
+		foreach ($this->resolveRegisteredTools() as $registryId => $tool) {
 			foreach ($tool->getFunctions() as $function) {
 				// An empty whitelist admits everything (ADR-035 Decision 4).
 				if ($toolWhitelist !== []
@@ -214,7 +214,7 @@ class ToolRegistryFacade {
 	public function describeTools(): array {
 		$described = [];
 
-		foreach ($this->resolveRegisteredTools(toolWhitelist: []) as $registryId => $tool) {
+		foreach ($this->resolveRegisteredTools() as $registryId => $tool) {
 			array_push($described, ...$this->describeTool(registryId: (string)$registryId, tool: $tool));
 		}
 
@@ -445,18 +445,12 @@ class ToolRegistryFacade {
 	}//end errorEnvelope()
 
 	/**
-	 * Resolve the registered ToolInterface instances, optionally whitelisted.
-	 *
-	 * @param array<int,string> $toolWhitelist Registry ids to keep (empty = all).
+	 * Resolve every registered ToolInterface instance.
 	 *
 	 * @return array<string,ToolInterface> Map of registry id to tool instance.
 	 */
-	private function resolveRegisteredTools(array $toolWhitelist): array {
+	private function resolveRegisteredTools(): array {
 		$registryIds = array_keys($this->toolRegistry->getAllTools());
-
-		if ($toolWhitelist !== []) {
-			$registryIds = array_values(array_intersect($registryIds, $toolWhitelist));
-		}
 
 		$tools = [];
 		foreach ($registryIds as $registryId) {
@@ -485,7 +479,7 @@ class ToolRegistryFacade {
 	 * @return ToolInterface|null The owning tool, or null when no descriptor matches.
 	 */
 	private function findOwningTool(string $toolId): ?ToolInterface {
-		foreach ($this->resolveRegisteredTools(toolWhitelist: []) as $tool) {
+		foreach ($this->resolveRegisteredTools() as $tool) {
 			foreach ($tool->getFunctions() as $function) {
 				$matchesName = (($function['name'] ?? '') === $toolId);
 				$matchesMcpId = (($function['mcpId'] ?? '') === $toolId);

@@ -167,7 +167,7 @@ export default {
 				this.success = false
 				this.error =
 					error.message
-					|| 'An error occurred while deleting the organisation'
+					|| t('openregister', 'An error occurred while deleting the organisation')
 			} finally {
 				this.loading = false
 			}

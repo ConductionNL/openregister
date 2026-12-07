@@ -535,11 +535,15 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$bytes = '';
 		}
 
-		$result = (new RedactionIrreversibilityVerifier())->verify(
+		$verifier = new RedactionIrreversibilityVerifier();
+		$result   = $verifier->verify(
 			bytes: $bytes,
 			redactedValues: array_map('strval', array_keys($replacements)),
 			outputMode: RedactionOutputMode::forFileName(fileName: (string)$output->getName())
 		);
+		// Values the writer saw left in its own output (an OCR text layer the
+		// byte scan cannot read) make the copy leaking, whatever the scan said.
+		$result = $verifier->withResiduals(result: $result, residualCount: count($this->lastResidualEntities));
 		$this->lastVerification = RedactionVerdictStore::publicForm(verification: $result);
 		$this->redaction->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
 	}//end verifyWrittenCopy()
@@ -710,11 +714,17 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
 		$images = $this->redaction->images;
 		if ($images === null) {
 			return;
+		}
+
+		if ((string)$source->getMimeType() === 'application/pdf') {
+			// A scan with an OCR text layer takes the text path; its findings are placed on the page image here.
+			$images->locateTextFindings(file: $source);
 		}
 
 		$regions = $images->decidedRegions(file: $source);

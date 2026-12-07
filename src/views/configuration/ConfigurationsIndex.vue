@@ -309,7 +309,7 @@ export default {
 		headerActions() {
 			return [
 				{
-					label: 'Create configuration',
+					label: t('openregister', 'Create configuration'),
 					icon: Plus,
 					run: () => {
 						configurationStore.setConfigurationItem(null)
@@ -317,7 +317,7 @@ export default {
 					},
 				},
 				{
-					label: 'Import configuration',
+					label: t('openregister', 'Import configuration'),
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
 				},
@@ -421,19 +421,19 @@ export default {
 				viewAction(() => this.handleView(configuration)),
 				editAction(() => this.handleEdit(configuration)),
 				{
-					label: 'Check version',
+					label: t('openregister', 'Check version'),
 					icon: Sync,
 					run: () => this.checkVersion(configuration),
 					hidden: !this.isRemoteConfiguration(configuration),
 				},
 				{
-					label: 'Preview update',
+					label: t('openregister', 'Preview update'),
 					icon: EyeOutline,
 					run: () => this.previewUpdate(configuration),
 					hidden: !this.hasUpdateAvailable(configuration),
 				},
 				{
-					label: 'Export',
+					label: t('openregister', 'Export'),
 					icon: Download,
 					run: () => this.handleExport(configuration),
 				},

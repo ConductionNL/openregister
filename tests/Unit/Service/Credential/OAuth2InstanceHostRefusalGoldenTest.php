@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden characterisation test for the refusals of OAuth2InstanceHost::normalise().
+ * Golden characterisation test for the refusals of OAuth2InstanceOrigin::normalise().
  *
  * Pins, on the code before the origin-shape and public-host checks were split into
  * named steps, the exact refusal message for each unsafe instance base URL — which
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
+use OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin;
 use PHPUnit\Framework\TestCase;
 
 final class OAuth2InstanceHostRefusalGoldenTest extends TestCase {
@@ -65,7 +65,7 @@ final class OAuth2InstanceHostRefusalGoldenTest extends TestCase {
 		$outcomes = [];
 		foreach (self::CANDIDATES as $candidate) {
 			try {
-				$outcomes[$candidate] = 'allowed: ' . OAuth2InstanceHost::normalise(candidate: $candidate);
+				$outcomes[$candidate] = 'allowed: ' . OAuth2InstanceOrigin::normalise(candidate: $candidate);
 			} catch (InvalidArgumentException $e) {
 				$outcomes[$candidate] = 'refused: ' . $e->getMessage();
 			}

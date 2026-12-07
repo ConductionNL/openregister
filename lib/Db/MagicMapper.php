@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
+use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -1381,17 +1382,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @param Register $register The register context for the table
 	 * @param Schema $schema The schema to create/update table for
-	 * @param bool $force Whether to force recreation even if table exists
 	 *
 	 * @throws Exception If table creation/update fails
 	 *
 	 * @return bool True if table was created/updated successfully
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag allows table recreation
 	 */
-	public function ensureTableForRegisterSchema(Register $register, Schema $schema, bool $force = false): bool {
-		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: $force);
+	public function ensureTableForRegisterSchema(Register $register, Schema $schema): bool {
+		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: false);
 	}//end ensureTableForRegisterSchema()
+
+	/**
+	 * Create or update the table for a register+schema combination, also when the table already exists.
+	 *
+	 * @param Register $register The register context for the table
+	 * @param Schema $schema The schema to create/update table for
+	 *
+	 * @throws Exception If table creation/update fails
+	 *
+	 * @return bool True if table was created/updated successfully
+	 */
+	public function rebuildTableForRegisterSchema(Register $register, Schema $schema): bool {
+		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: true);
+	}//end rebuildTableForRegisterSchema()
 
 	/**
 	 * Get table name for a specific register+schema combination
@@ -3416,6 +3428,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$write->row = $this->prepareObjectDataForTable(
 			objectData: $write->objectData,
 			table: new RegisterSchema(register: $write->register, schema: $write->schema)
+		);
+		$write->row = (new MagicNotSuppliedColumn())->withColumn(
+			row: $write->row,
+			objectData: $write->objectData,
+			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
 		);
 		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
 		$write->row[self::METADATA_PREFIX . 'uuid'] = $this->rowUuid(write: $write);
@@ -6624,6 +6641,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end deletedItemsAcross()
 
 	/**
+	 * The register and schema of one magic table, for hydrating its trash rows in full; null when either does not resolve.
+	 *
+	 * @param array $table The table's registerId and schemaId.
+	 *
+	 * @return RegisterSchema|null The pair.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function deletedTableContext(array $table): ?RegisterSchema {
+		try {
+			return new RegisterSchema(
+				register: $this->registerMapper->find((int)$table['registerId'], _multitenancy: false, _rbac: false),
+				schema: $this->schemaMapper->find((int)$table['schemaId'], _multitenancy: false, _rbac: false)
+			);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end deletedTableContext()
+
+	/**
+	 * One trash row as an entity carrying its metadata, the deletion record above all.
+	 *
+	 * The partial hydration keeps only the uuid, register, schema and name, so a
+	 * trash row read that way had no `deleted` record and the listing could not
+	 * name its recovery window.
+	 *
+	 * @param array               $row     The database row.
+	 * @param RegisterSchema|null $context The table's register and schema, when they resolve.
+	 *
+	 * @return ObjectEntity|null The entity.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function deletedRowEntity(array $row, ?RegisterSchema $context): ?ObjectEntity {
+		if ($context !== null) {
+			$entity = $this->convertRowToObjectEntity(row: $row, _register: $context->register, _schema: $context->schema);
+			if ($entity !== null) {
+				return $entity;
+			}
+		}
+
+		return $this->rowToObjectEntity(row: $row);
+	}//end deletedRowEntity()
+
+	/**
 	 * The deleted rows of one magic table as entities with their raw `_updated` sort key.
 	 *
 	 * @param array $rows  The rows.
@@ -6634,10 +6696,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function deletedItems(array $rows, array $table): array {
 		$updatedCol = self::METADATA_PREFIX . 'updated';
 		$items = [];
+		$context = $this->deletedTableContext(table: $table);
 		foreach ($rows as $row) {
 			$row['_register'] = (string)$table['registerId'];
 			$row['_schema'] = (string)$table['schemaId'];
-			$entity = $this->rowToObjectEntity(row: $row);
+			$entity = $this->deletedRowEntity(row: $row, context: $context);
 			if ($entity !== null) {
 				$entity->setSource('orm');
 				$items[] = ['entity' => $entity, 'sortKey' => (string)($row[$updatedCol] ?? '')];
@@ -7550,8 +7613,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		ObjectEntity $entity,
 		Register $register,
 		Schema $schema,
-		bool $dispatchEvents = true,
-		bool $failIfExists = false,
+		bool $dispatchEvents,
+		bool $failIfExists,
 	): ObjectEntity {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		$insert = new MagicObjectInsert(entity: $entity, dispatchEvents: $dispatchEvents, failIfExists: $failIfExists);
@@ -8036,21 +8099,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param ObjectEntity $entity The object entity to delete.
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform hard delete (default: false for soft delete).
+	 * @param bool $hardDelete Whether to perform hard delete (false: soft delete).
 	 * @param bool $dispatchEvents Whether to dispatch events.
 	 *
 	 * @throws Exception If deletion fails.
 	 *
 	 * @return ObjectEntity The deleted object entity.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Hard delete toggle controls permanent vs soft delete
 	 */
 	public function deleteObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
 		Schema $schema,
-		bool $hardDelete = false,
-		bool $dispatchEvents = true,
+		bool $hardDelete,
+		bool $dispatchEvents,
 	): ObjectEntity {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		$delete = new MagicObjectDelete(entity: $entity, hardDelete: $hardDelete, dispatchEvents: $dispatchEvents);
@@ -8445,13 +8506,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws Exception If deletion fails.
 	 *
 	 * @return int The number of objects deleted.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Hard delete toggle controls permanent vs soft delete
 	 */
 	public function deleteObjectsBySchema(
 		Register $register,
 		Schema $schema,
-		bool $hardDelete = false,
+		bool $hardDelete,
 	): int {
 		return $this->deleteAllIn(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $hardDelete);
 	}//end deleteObjectsBySchema()
@@ -8589,17 +8648,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
 	 * @param array $uuids Array of object UUIDs to delete.
-	 * @param bool $hardDelete Whether to hard delete (default: soft delete).
+	 * @param bool $hardDelete Whether to hard delete instead of soft delete.
 	 *
 	 * @return int Number of objects deleted.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
 	public function deleteObjectsByUuids(
 		Register $register,
 		Schema $schema,
 		array $uuids,
-		bool $hardDelete = false,
+		bool $hardDelete,
 	): int {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		if ($hardDelete === true) {
@@ -8901,8 +8958,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		ObjectEntity $entity,
 		Register $register,
 		Schema $schema,
-		?string $runUuid = null,
-		bool $break = false,
+		?string $runUuid,
+		bool $break,
 	): ObjectEntity {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		return $this->unlockIn(table: $table, unlock: new MagicObjectUnlock(entity: $entity, runUuid: $runUuid, break: $break));
@@ -9053,7 +9110,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			throw $error;
 		}
 
-		$this->ensureTableForRegisterSchema(register: $target->register, schema: $target->schema, force: true);
+		$this->rebuildTableForRegisterSchema(register: $target->register, schema: $target->schema);
 	}//end createMissingBulkTable()
 
 	/**
@@ -9081,14 +9138,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * For other databases, it uses LIKE on all columns.
 	 *
 	 * @param string $uuid The UUID to search for
-	 * @param string|null $_search Optional search filter
-	 * @param bool $_partialMatch Whether to use partial matching
 	 *
 	 * @return ObjectEntity[] Array of objects that contain the UUID
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
-	public function findByRelation(string $uuid, ?string $_search = null, bool $_partialMatch = false): array {
+	public function findByRelation(string $uuid): array {
 		return $this->findRelatedTo(uuid: $uuid);
 	}//end findByRelation()
 
@@ -10595,10 +10650,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(entity: $entity, register: $register, schema: $schema, failIfExists: $failIfExists);
+		$insertedEntity = $this->insertObjectEntity(
+			entity: $entity,
+			register: $register,
+			schema: $schema,
+			dispatchEvents: true,
+			failIfExists: $failIfExists
+		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
 		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
@@ -10971,7 +11036,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				entity: $entity,
 				register: $register,
 				schema: $schema,
-				hardDelete: true
+				hardDelete: true,
+				dispatchEvents: true
 			),
 			table: fn (): string => $this->timedTableName(table: $table)
 		);
@@ -11032,7 +11098,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$register = $result['register'];
 		$schema = $result['schema'];
 
-		$this->unlockObjectEntity(entity: $entity, register: $register, schema: $schema);
+		$this->unlockObjectEntity(entity: $entity, register: $register, schema: $schema, runUuid: null, break: false);
 
 		return true;
 	}//end unlockObject()

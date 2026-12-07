@@ -7,6 +7,8 @@
  * @copyright 2026 Conduction B.V.
  */
 
+import { translate as t } from '@nextcloud/l10n'
+
 export const EMBEDDING_PROVIDERS = [
 	{
 		id: 'openai',
@@ -209,37 +211,37 @@ export const FIREWORKS_CHAT_MODELS = [
 export const AI_FEATURES = [
 	{
 		id: 'text_generation',
-		label: 'Text generation',
+		label: t('openregister', 'Text generation'),
 		icon: '✍️',
 		enabled: true,
 	},
 	{
 		id: 'summarization',
-		label: 'Document summarization',
+		label: t('openregister', 'Document summarization'),
 		icon: '📋',
 		enabled: true,
 	},
 	{
 		id: 'semantic_search',
-		label: 'Semantic search',
+		label: t('openregister', 'Semantic search'),
 		icon: '🔍',
 		enabled: true,
 	},
 	{
 		id: 'embedding',
-		label: 'Text embeddings',
+		label: t('openregister', 'Text embeddings'),
 		icon: '🧮',
 		enabled: true,
 	},
 	{
 		id: 'translation',
-		label: 'Translation',
+		label: t('openregister', 'Translation'),
 		icon: '🌍',
 		enabled: false,
 	},
 	{
 		id: 'classification',
-		label: 'Content classification',
+		label: t('openregister', 'Content classification'),
 		icon: '🏷️',
 		enabled: false,
 	},

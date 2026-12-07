@@ -7,7 +7,7 @@ import { objectName } from './objectName.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.dialog === 'copyObject'"
-		:name="'Copy ' + (objectName(objectStore.objectItem) || 'Object')"
+		:name="t('openregister', 'Copy {name}', { name: objectName(objectStore.objectItem) || t('openregister', 'Object') })"
 		size="normal"
 		noClose>
 		<div v-if="success === null">
@@ -34,7 +34,7 @@ import { objectName } from './objectName.js'
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success === null ? 'Cancel' : 'Close'" @click="closeDialog" />
+			<CloseCancelButton :success="success !== null" @click="closeDialog" />
 			<NcButton
 				v-if="success === null"
 				:disabled="loading || !copyName.trim()"
@@ -152,7 +152,7 @@ export default {
 		 */
 		refusedEmptyName() {
 			if (!this.copyName.trim()) {
-				this.error = 'Please provide a name for the copy'
+				this.error = t('openregister', 'Please provide a name for the copy')
 				return true
 			}
 			return false
@@ -195,7 +195,7 @@ export default {
 		showCopyFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while copying the object'
+				error.message || t('openregister', 'An error occurred while copying the object')
 		},
 
 		/**

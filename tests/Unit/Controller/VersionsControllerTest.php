@@ -296,6 +296,27 @@ class VersionsControllerTest extends TestCase {
 	}//end testPromoteRefusalsKeepTheirStatus()
 
 	/**
+	 * A promotion a change gate holds for approval is a 202 naming the pending change, not a refusal.
+	 *
+	 * @return void
+	 */
+	public function testAPromotionHeldForApprovalIsAccepted(): void {
+		$controller = $this->controller();
+		$this->drafts->method('find')->willReturn(self::draft('a'));
+		$this->promoter->method('promote')->willThrowException(
+			new HookStoppedException(
+				message: 'Wacht op goedkeuring.',
+				errors: ['code' => \OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes::PENDING, 'pendingChange' => 'pc-7']
+			)
+		);
+
+		$response = $controller->promote('r', 's', 'melding-1', 'a');
+
+		$this->assertSame(202, $response->getStatus());
+		$this->assertSame(['message' => 'Wacht op goedkeuring.', 'pendingChange' => 'pc-7'], $response->getData());
+	}//end testAPromotionHeldForApprovalIsAccepted()
+
+	/**
 	 * A preview link is read-only over this draft, expires in 24 hours by default, and fills the schema's template.
 	 *
 	 * @return void

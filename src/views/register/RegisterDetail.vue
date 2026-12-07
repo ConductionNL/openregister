@@ -160,8 +160,9 @@ import {
 								<span
 									v-if="managingConfiguration"
 									:title="
-										'Managed by configuration: '
-										+ managingConfiguration.title
+										t('openregister', 'Managed by configuration: {name}', {
+											name: managingConfiguration.title,
+										})
 									"
 									class="managedBadge">
 									<Database :size="16" />
@@ -263,9 +264,9 @@ import RegisterModelDiagram from './RegisterModelDiagram.vue'
 import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
 import { findActiveRegister, isNumericId } from './activeRegister.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from './detailChartOptions.js'
 import { getTheme } from '@/services/getTheme.js'
 
@@ -379,7 +380,7 @@ export default {
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData.auditTrailActions?.labels || [],
 				getTheme(),
 			)
@@ -404,7 +405,7 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData.objectsBySize?.labels || [],
 			)
 		},

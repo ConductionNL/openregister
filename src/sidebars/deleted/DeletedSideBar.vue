@@ -71,7 +71,7 @@ import {
 						:label="t('openregister', 'Deleted this week')" />
 					<SidebarStatCard
 						:value="deletedStore.statistics.oldestDays"
-						:label="t('openregister', 'Oldest Item (days)')" />
+						:label="t('openregister', 'Oldest item (days)')" />
 				</div>
 			</div>
 

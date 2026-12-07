@@ -154,7 +154,7 @@ BulkAction/ApplyRuleAction.php,121,BulkAction,Flows,Flows/BulkAction/ApplyRuleAc
 BulkAction/AssignAction.php,45,BulkAction,Flows,Flows/BulkAction/AssignAction.php,0,,Processes
 BulkAction/BulkActionInterface.php,15,BulkAction,Flows,Flows/BulkAction/BulkActionInterface.php,16,489,Kernel
 BulkAction/BulkActionInvoker.php,,BulkAction,,,,,Processes
-BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Processes
+BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Kernel
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
@@ -162,7 +162,7 @@ BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
 BulkAction/ReversibleBulkActionInterface.php,10,BulkAction,Flows,Flows/BulkAction/ReversibleBulkActionInterface.php,0,,Processes
-BulkAction/StepBulkActionInterface.php,,BulkAction,,,,,Processes
+BulkAction/StepBulkActionInterface.php,,BulkAction,,,,,Kernel
 BulkAction/RunActionAction.php,83,BulkAction,Flows,Flows/BulkAction/RunActionAction.php,0,,Processes
 BulkAction/SetPropertiesAction.php,40,BulkAction,Flows,Flows/BulkAction/SetPropertiesAction.php,0,,Processes
 BulkAction/TransitionAction.php,102,BulkAction,Flows,Flows/BulkAction/TransitionAction.php,0,,Processes
@@ -2069,6 +2069,7 @@ Service/BulkTranslationService.php,131,Service,Flows,Flows/Service/BulkTranslati
 Service/Calculation/AggregateReferenceResolver.php,98,Service,Flows,Flows/Service/Calculation/AggregateReferenceResolver.php,0,,Processes
 Service/Calculation/CalculationAnnotationValidator.php,322,Service,Flows,Flows/Service/Calculation/CalculationAnnotationValidator.php,1,44,Processes
 Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Core
+Service/Calculation/AbsentOperand.php,,Service,,,,,Processes
 Service/Calculation/CalculationEvaluator.php,909,Service,Flows,Flows/Service/Calculation/CalculationEvaluator.php,1,10,Processes
 Service/Calculation/CalculationEvaluatorInterface.php,8,Service,Flows,Flows/Service/Calculation/CalculationEvaluatorInterface.php,0,,Processes
 Service/Calculation/CalculationPayloadBuilder.php,95,Service,Flows,Flows/Service/Calculation/CalculationPayloadBuilder.php,0,,Processes
@@ -3272,6 +3273,7 @@ Service/Rbac/MetadataConditionFindings.php,115,Service,Service,Service/Rbac/Meta
 Service/Rbac/ObjectAccessHistory.php,89,Service,Access,Access/Service/Rbac/ObjectAccessHistory.php,0,,Core
 Service/Rbac/ObjectAccessReport.php,82,Service,Access,Access/Service/Rbac/ObjectAccessReport.php,0,,Core
 Service/Rbac/ObjectAuthorizationWriter.php,38,Service,Access,Access/Service/Rbac/ObjectAuthorizationWriter.php,0,,Core
+Service/Rbac/ObjectDenyWriter.php,,Service,,,,,Core
 Service/Rbac/ObjectClassification.php,89,Service,Access,Access/Service/Rbac/ObjectClassification.php,0,,Core
 Service/Rbac/ObjectGrantResolver.php,191,Service,Access,Access/Service/Rbac/ObjectGrantResolver.php,4,128,Core
 Service/Rbac/ObjectGrantsReport.php,198,Service,Access,Access/Service/Rbac/ObjectGrantsReport.php,0,,Core
@@ -3876,7 +3878,7 @@ BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Core
 BackgroundJob/TransferAttemptRun.php,,BackgroundJob,,,,,Compliance
 BulkAction/ApplyRuleActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/AssignActionInterface.php,,BulkAction,,,,,Processes
-BulkAction/BulkActionOutcomeInterface.php,,BulkAction,,,,,Processes
+BulkAction/BulkActionOutcomeInterface.php,,BulkAction,,,,,Kernel
 BulkAction/BulkActionRegistrar.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionWiring.php,,BulkAction,,,,,Processes
 BulkAction/BulkObjectAccess.php,,BulkAction,,,,,Processes
@@ -4621,6 +4623,8 @@ Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Core
 Service/File/OcrWordLocator.php,,Service,,,,,Files
 Service/File/OcrWords.php,,Service,,,,,Core
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
+Service/File/PdfScanPage.php,,Service,,,,,Files
+Service/File/PdfTextLayerWords.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Core
 Service/File/PdfPageBlanker.php,,Service,,,,,Core
 Service/File/TiffCodec.php,,Service,,,,,Core
@@ -5250,6 +5254,7 @@ Kernel/Contracts/RemoteRecipientDenialInterface.php,,Kernel,,,,,Kernel
 Service/ProcessesServiceBindings.php,,Service,,,,,Processes
 Service/ProcessesServiceRegistrar.php,,Service,,,,,Processes
 Service/Object/PermissionAsk.php,,Service,,,,,Kernel
+Service/Object/DenialQuestion.php,,Service,,,,,Kernel
 Kernel/Contracts/DraftPreviewInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/BusinessCalendarInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/BusinessTimeInterface.php,,Kernel,,,,,Kernel
@@ -5494,3 +5499,13 @@ Service/Rbac/ReadPurposeCheck.php,,Service,,,,,Core
 Search/Service/PrivateViewCreator.php,,Search,,,,,Search
 Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
+BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
+Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Service/Search/TextSearchSql.php,,Service,,,,,Core
+Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
+Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
+Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
+Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
+Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
+Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations

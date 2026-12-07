@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
+
 /**
  * The service bundles of the flow API.
  *
@@ -31,14 +33,17 @@ final class FlowControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FlowCatalogue   $catalogue   The catalogue bundle.
-	 * @param FlowDefinitions $definitions The definitions bundle.
+	 * @param FlowCatalogue             $catalogue   The catalogue bundle.
+	 * @param FlowDefinitions           $definitions The definitions bundle.
+	 * @param FlowRunSummaryReader|null $runSummary  The run summary a list answer carries on request.
 	 *
 	 * @spec openspec/changes/visual-flow-builder/specs/flow-builder/spec.md
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	public function __construct(
 		public readonly FlowCatalogue $catalogue,
 		public readonly FlowDefinitions $definitions,
+		public readonly ?FlowRunSummaryReader $runSummary = null,
 	) {
 	}//end __construct()
 }//end class

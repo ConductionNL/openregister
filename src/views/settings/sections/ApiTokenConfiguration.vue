@@ -296,7 +296,7 @@ async function postTokenTest(provider, body) {
  * @return {string} The reason
  */
 function failureMessage(error) {
-	return error.response?.data?.message || error.message || 'Unknown error'
+	return error.response?.data?.message || error.message || t('openregister', 'Unknown error')
 }
 
 /**

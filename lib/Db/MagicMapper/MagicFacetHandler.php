@@ -186,13 +186,6 @@ class MagicFacetHandler {
 	private ?ICache $distLabelCache = null;
 
 	/**
-	 * Whether the distributed label cache has been opened (or its opening tried).
-	 *
-	 * @var boolean
-	 */
-	private bool $labelCacheOpened = false;
-
-	/**
 	 * Whether lazy dependencies have been resolved.
 	 *
 	 * @var boolean
@@ -205,13 +198,6 @@ class MagicFacetHandler {
 	 * @var \OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface|null
 	 */
 	private ?\OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface $cacheHandler = null;
-
-	/**
-	 * The cache factory, resolved from the container on first use.
-	 *
-	 * @var ICacheFactory|null
-	 */
-	private ?ICacheFactory $cacheFactory = null;
 
 	/**
 	 * The table prefix, read from the system config on first use.
@@ -243,35 +229,17 @@ class MagicFacetHandler {
 	/**
 	 * The distributed facet label cache, opened on first use.
 	 *
+	 * Resolves the lazy dependencies first: a request whose first label lookup
+	 * comes before anything else resolved them would otherwise skip the cache
+	 * and look up every label again.
+	 *
 	 * @return ICache|null The cache, or null when there is none.
 	 */
 	private function labelCache(): ?ICache {
-		if ($this->labelCacheOpened === false && $this->cacheFactory !== null) {
-			$this->labelCacheOpened = true;
-			$this->distLabelCache = $this->createLabelCache(cacheFactory: $this->cacheFactory);
-		}
+		$this->resolveLazyDependencies();
 
 		return $this->distLabelCache;
 	}//end labelCache()
-
-	/**
-	 * Create the distributed facet label cache; a failure is logged.
-	 *
-	 * @param ICacheFactory $cacheFactory The cache factory.
-	 *
-	 * @return ICache|null The cache, or null when it could not be created.
-	 */
-	private function createLabelCache(ICacheFactory $cacheFactory): ?ICache {
-		try {
-			return $cacheFactory->createDistributed('openregister_facet_labels');
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicFacetHandler] Failed to create distributed facet label cache: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-	}//end createLabelCache()
 
 	/**
 	 * Get the configured database table prefix.
@@ -344,10 +312,7 @@ class MagicFacetHandler {
 	 */
 	private function resolveCacheFactory(): void {
 		try {
-			$cacheFactory = $this->container->get(ICacheFactory::class);
-			$this->cacheFactory = $cacheFactory;
-			$this->labelCacheOpened = true;
-			$this->distLabelCache = $cacheFactory->createDistributed('openregister_facet_labels');
+			$this->distLabelCache = $this->container->get(ICacheFactory::class)->createDistributed('openregister_facet_labels');
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[MagicFacetHandler] ICacheFactory not available: ' . $e->getMessage(),
@@ -1917,9 +1882,8 @@ class MagicFacetHandler {
 	 * @return IQueryBuilder The query, grouped per value.
 	 */
 	private function tableTermsQuery(TableTermsFacet $facet): IQueryBuilder {
-		$queryBuilder = $this->unscopedTermsQuery(facet: $facet);
 		if ($this->searchHandler === null) {
-			return $queryBuilder;
+			return $this->unscopedTermsQuery(facet: $facet);
 		}
 
 		return $this->scopedTermsQuery(facet: $facet);
@@ -2572,18 +2536,9 @@ class MagicFacetHandler {
 		// NOTE: Even though MagicMapper's applyFuzzySearch() includes trigram % operator,
 		// in practice it seems to only use ILIKE. We match the actual behavior for consistency.
 		$platform = $this->db->getDatabasePlatform();
-		// The same accent folding as the search behind the facet, so a facet
-		// count stays equal to the number of results it narrows to.
-		$folding = $this->searchHandler?->searchFolding(query: $facet->baseQuery);
 
 		foreach ($searchableColumns as $column) {
 			if ($this->columnExists(tableName: $facet->tableName, columnName: $column) === false) {
-				continue;
-			}
-
-			if ($folding !== null) {
-				$pattern = (string)$queryBuilder->createNamedParameter('%' . $searchTerm . '%');
-				$orConditions->add($queryBuilder->createFunction($folding->match(quotedColumn: $column, quotedPattern: $pattern, nullSafe: false)));
 				continue;
 			}
 

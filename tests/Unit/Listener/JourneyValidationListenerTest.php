@@ -180,4 +180,61 @@ class JourneyValidationListenerTest extends TestCase {
 
 		$this->assertTrue($event->isPropagationStopped());
 	}//end testAnUnreadableRegisterRefusesTheSave()
+
+	/**
+	 * A schema that no longer exists is no journey: the save is left to the rest of the save path, not refused here.
+	 *
+	 * @return void
+	 */
+	public function testASchemaThatDoesNotExistIsNotAJourney(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema 7'));
+		$register = new Register();
+		$register->setSlug('forms');
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willReturn($register);
+		$validator = $this->getMockBuilder(JourneyAuthoringValidator::class)->disableOriginalConstructor()->getMock();
+		$validator->expects($this->never())->method('validate');
+
+		$event = new ObjectCreatingEvent($this->row(data: ['steps' => 'nonsense']));
+		(new JourneyValidationListener(schemas: $schemas, registers: $registers, validator: $validator))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testASchemaThatDoesNotExistIsNotAJourney()
+
+	/**
+	 * An object naming no schema is no journey, and no schema is looked up for it.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsNotLookedUp(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->never())->method('find');
+		$validator = $this->getMockBuilder(JourneyAuthoringValidator::class)->disableOriginalConstructor()->getMock();
+		$validator->expects($this->never())->method('validate');
+		$object = $this->row(data: ['steps' => 'nonsense']);
+		$object->setSchema('');
+
+		$event = new ObjectCreatingEvent($object);
+		(new JourneyValidationListener(schemas: $schemas, registers: $this->createMock(RegisterMapperInterface::class), validator: $validator))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testAnObjectWithoutASchemaIsNotLookedUp()
+
+	/**
+	 * A journey written without any body is validated as an empty one, and refused for what it lacks.
+	 *
+	 * @return void
+	 */
+	public function testAJourneyWithoutABodyIsRefusedForWhatItLacks(): void {
+		$object = $this->row(data: []);
+		$object->setObject(null);
+		$event = new ObjectCreatingEvent($object);
+		$this->listener(schemaSlug: 'journey')->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame(JourneyValidationListener::ERROR_CODE, $event->getErrors()['code']);
+		$this->assertContains(JourneyAuthoringValidator::ACCESS_MISSING, array_column($event->getErrors()['findings'], 'code'));
+	}//end testAJourneyWithoutABodyIsRefusedForWhatItLacks()
 }//end class

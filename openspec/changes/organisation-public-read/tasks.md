@@ -12,6 +12,6 @@
 ## 2. Consumers
 
 - [x] 2.1 stackiq listens and publishes the organisations whose profile carries a publication date (stackiq-uses-the-shared-organisation 4.3, stackiq lane or overflow).
-  - stackiq#2448 (636b92b, development): `OrganisationPublicationListener` publishes, per candidate (or all for a listing), the organisations whose profile carries a publication date at or before now, through `OrganisationProfileReader::publishedOrganisations()`; registered in `Application.php`.
+  - ConductionNL/stackiq#2448 (636b92b8, development): `OrganisationPublicationListener` publishes each shared organisation whose `catalogOrganization` profile is published (publicationDate come, depublicationDate not); `OrganisationPublicationListenerTest`, `OrganisationProfileReaderTest`.
 - [ ] 2.2 Live: an anonymous read of a published organisation through a consumer's public page on Nextcloud 34 + PostgreSQL 16 (once 2.1 lands).
-  - Open (6 Dec 2026, dossiq-6): no consumer page reads `nc-organisation` yet. stackiq's public pages still read its own `organization` schema; repointing them is stackiq-uses-the-shared-organisation 4.3 (readers, manifest pages), leased by the stackiq lane. Run this once that lands.
+  - Open (or-x11, 6 Dec): stackiq's public pages still read its own `organization` schema; they move onto the shared organisation in stackiq-uses-the-shared-organisation 4.3 (the manifest pages need the profile joined on, since `nc-organisation` has no status or website). This check runs once that lands.

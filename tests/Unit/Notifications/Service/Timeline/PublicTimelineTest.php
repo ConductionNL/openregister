@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
+ * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  */
 class PublicTimelineTest extends TestCase {
 
