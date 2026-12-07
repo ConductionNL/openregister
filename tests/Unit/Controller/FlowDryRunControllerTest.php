@@ -41,7 +41,7 @@ class FlowDryRunControllerTest extends TestCase {
 	}
 
 	private function controller(): FlowDryRunController {
-		return new FlowDryRunController(request: $this->request, access: $this->access, service: $this->service);
+		return new FlowDryRunController(request: $this->request, access: $this->access, service: $this->service, logger: new \Psr\Log\NullLogger());
 	}
 
 	private function signedIn(bool $mayUpdate): void {
@@ -129,6 +129,27 @@ class FlowDryRunControllerTest extends TestCase {
 		$this->service->method('dryRunPayload')->willThrowException(new DoesNotExistException('No such flow'));
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->dryRun('f1')->getStatus());
+	}
+
+	public function testAnyOtherFailureIsAGeneric500WithoutTheMessage(): void {
+		$this->signedIn(mayUpdate: true);
+		$this->service->method('dryRun')->willThrowException(new \Exception('SQLSTATE[42P01]: relation oc_secret does not exist'));
+
+		$response = $this->controller()->dryRun('f1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The dry run could not be completed.'], $response->getData());
+	}
+
+	public function testAFailingPayloadRunIsAGeneric500WithoutTheMessage(): void {
+		$this->signedIn(mayUpdate: true);
+		$this->bodyIs(['payload' => ['amount' => 5000]]);
+		$this->service->method('dryRunPayload')->willThrowException(new \RuntimeException('engine internals: /var/www/secret'));
+
+		$response = $this->controller()->dryRun('f1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The dry run could not be completed.'], $response->getData());
 	}
 
 	/**
