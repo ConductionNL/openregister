@@ -62,3 +62,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T23:50:23Z OVERFLOW run end (ovf-1): one PR, dossiq#8656 open (MERGE PLEASE); lease overflow-dossiq-review-row-patch kept until it lands.
 - 2026-12-06T23:53:57Z MERGED (coordinator) dossiq#8656. Lease overflow-dossiq-review-row-patch released; no ovf-1 PRs or leases open.
 - 2026-12-07T00:34:17Z OVERFLOW run start (ovf-1)
+- 2026-12-07T00:35:52Z START OVERFLOW buildiq/schema-designer-breaking-409 (b-buildiq NOTE 00:21Z APP RED: schema designer shows 'Could not save the schema.' and no confirm on OR's breaking-change 409) branch app-lane/ovf-1/schema-designer-breaking-409 (lease overflow-buildiq-schema-designer-breaking-409)
