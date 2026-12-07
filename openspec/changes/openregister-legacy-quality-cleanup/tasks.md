@@ -221,6 +221,13 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `ensureTableForRegisterSchema($register, $schema)` plus `rebuildTableForRegisterSchema()` for the one forced caller
       (bulk-upsert recovery of a missing table).
       `deleteObjectsByUuids(..., $hardDelete)` takes the flag explicitly.
+      Then 14 -> 0 (or-x14, 7 Dec run 6; measured over every lib/*/ with a one-rule ruleset): `deleteObjectEntity($hardDelete,
+      $dispatchEvents)`, `insertObjectEntity($dispatchEvents, $failIfExists)` and `deleteObjectsBySchema($hardDelete)` take every
+      flag explicitly on MagicObjectDeletionInterface/MagicObjectWriterInterface and MagicMapper (the production callers already
+      did; 93 test calls now say the old defaults). `insert`, `ultraFastBulkSave` and `deleteObjects` keep their optional flags
+      with a reasoned suppression (they override QBMapper::insert / AbstractObjectMapper). The configuration import/export `$force`
+      and `$includeObjects`, `FlowServiceInterface::run($sync)` and `HandoffServiceInterface::execute($deferred)` carry the same
+      reasoned suppression their implementations have (published signatures, passed by name). BooleanArgumentFlag is zero over lib.
       Then (or-x14, 7 Dec run 6; full phpmd.xml over every lib/*/ on main af9713c4: StaticAccess 926, CouplingBetweenObjects 269,
       ExcessiveClassComplexity 144, TooManyMethods 113, TooManyPublicMethods 28, ExcessiveClassLength 20, BooleanArgumentFlag 14,
       LongVariable 13, TooManyFields 2, CyclomaticComplexity 1): CyclomaticComplexity 1 -> 0
