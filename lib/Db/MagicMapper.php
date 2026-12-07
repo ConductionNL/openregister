@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
+use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -3427,6 +3428,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$write->row = $this->prepareObjectDataForTable(
 			objectData: $write->objectData,
 			table: new RegisterSchema(register: $write->register, schema: $write->schema)
+		);
+		$write->row = (new MagicNotSuppliedColumn())->withColumn(
+			row: $write->row,
+			objectData: $write->objectData,
+			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
 		);
 		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
 		$write->row[self::METADATA_PREFIX . 'uuid'] = $this->rowUuid(write: $write);
