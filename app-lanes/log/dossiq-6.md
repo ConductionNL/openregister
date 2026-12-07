@@ -95,3 +95,4 @@ DONE
 - 2026-12-07T06:23:48Z MERGED OVERFLOW openregister#13773 (merged by the coordinator): unit-test-coverage fifth lib/Service pass. Lease released; no PRs open, no leases held by this lane.
 - 2026-12-07T06:42:31Z OVERFLOW run start (dossiq-6).
 - 2026-12-07T06:43:30Z START OVERFLOW openregister/unit-test-coverage (sixth lib/Service statement-level pass: BpmnSchemaValidator, FlowRunService, MergeService) branch app-lane/dossiq-6/unit-test-coverage-service-statements-6 (lease overflow-openregister-unit-test-coverage-service-statements-6-dossiq-6)
+- 2026-12-07T06:52:21Z PR OVERFLOW openregister#13788 (unit-test-coverage sixth pass, tests only): BpmnSchemaValidator 21->13, MergeService 53->16, FlowRunService 50->31. Merge refused by the permission check, MERGE PLEASE queued; lease kept. Note: FlowMessagingServiceExternalRecipientsTest fails 11 cases on main 81b1c2a2 in the sandbox (untouched).
