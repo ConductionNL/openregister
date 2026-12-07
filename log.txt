@@ -8931,3 +8931,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T00:23:08Z integrator-20261206T204805-c32c6704 GREEN tree 5db4a53465 on dev a315052fab prs 4 front=skip: Tests: 78664, Assertions: 298990, Failures: 1, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 38.
 2026-12-07T00:25:46Z helper-learniq-2-20261207T002446-cfccb5b7 helper-learniq-2 run end: no PR, nothing startable (see builders-idle.md) [skip ci]
 2026-12-07T00:27:02Z session-20261206T235526-26db794d live-pipelinq-3: merged nextcloud-vue#3155 (CnFormDialog late-schema defaults; fixes pipelinq marketing.spec:738 Segment builder intermittent red). [skip ci]
+2026-12-07T00:30:56Z live-8-20261207T002614-c4852e68 live-8 firing live-8-20261207T002614-c4852e68 ended: lane lease app-live-8 held by live run live-8-20261206T232614-6ce77516 (active, last log 00:30Z, expires 01:43Z); no overlap started
