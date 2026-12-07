@@ -335,6 +335,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       ExampleSetTaskClaim's call is no longer a finding. New test pins that the future is measured from the passed moment.
       Then (helper-learniq-3, 7 Dec) 132 -> 131: ExampleSetConfigValue listed as a readonly VO (readonly properties, a ctor of
       an ExampleSetConfigKey and scalars, pure ::kindOf, no static state); ExampleSetInstaller's kindOf call is no longer a finding.
+      Then (b-shillinq, 7 Dec, openregister#13932 open) 131 -> 127: BagStoredAddress (bag register, schema, withdrawn
+      status and the address-part normalisers) listed; BagAddressLookup aliases them, BagBulkLoader coupling stays 12.
+      Then (b-shillinq, 7 Dec) 127 -> 123: SurveyRecords::placeIn moved to the stateless SurveyRegisterProbe::in (placeIn
+      stays as its alias); SurveyResults and SurveyInvitations ask the probe.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

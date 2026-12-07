@@ -215,7 +215,8 @@ class SurveyRecords {
 	}//end answerSets()
 
 	/**
-	 * A stand-in object placed in a register, for reading the survey records of that register.
+	 * A stand-in object placed in a register, for reading the survey records of that register
+	 * (an alias of SurveyRegisterProbe::in).
 	 *
 	 * @param string $register The register id, uuid or slug.
 	 *
@@ -224,10 +225,7 @@ class SurveyRecords {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public static function placeIn(string $register): ObjectEntity {
-		$probe = new ObjectEntity();
-		$probe->setRegister($register);
-
-		return $probe;
+		return SurveyRegisterProbe::in(register: $register);
 	}//end placeIn()
 
 	/**
