@@ -31,3 +31,4 @@
 - 2026-12-07T09:56:22Z MERGED stackiq#2476 phpunit-stackiq-archimate-round-trip: unit lines 96.25% -> 96.26%, .coverage-baseline 95.76
 - 2026-12-07T09:58:44Z START phpunit-stackiq-afnemer-paging branch app-lane/cov-unit-1/phpunit-stackiq-afnemer-paging
 - 2026-12-07T09:59:05Z MERGED stackiq#2477 phpunit-stackiq-afnemer-paging: unit lines 96.26% -> 96.28%, .coverage-baseline 95.78
+- 2026-12-07T10:00:28Z START phpunit-stackiq-deelnemers branch app-lane/cov-unit-1/phpunit-stackiq-deelnemers
