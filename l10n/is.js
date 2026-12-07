@@ -2212,7 +2212,7 @@ OC.L10N.register(
     "Loading n8n configuration..." : "Hleð n8n stillingu...",
     "Loading object count…" : "Hleð inn fjölda hluta…",
     "Loading objects…" : "Hleð hlutum…",
-    "Loading organisations..." : "Hleð inn skipulagsheildum…",
+    "Loading organisations..." : "Hleð skipulagsheildir...",
     "Loading permission matrix..." : "Hleð leyfismatrix...",
     "Loading preferences..." : "Hleð kjörstillingar...",
     "Loading RBAC settings..." : "Hleð RBAC stillingar...",

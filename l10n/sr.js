@@ -189,7 +189,7 @@ OC.L10N.register(
     "Add role group" : "Додај групу улога",
     "Add schema" : "Додај шему",
     "Add schema titles, descriptions, and register information to provide richer context for search" : "Додајте наслове и описе шема и информације о регистру да бисте пружили богатији контекст за претрагу",
-    "Add source" : "Додај извор",
+    "Add source" : "Додај Извор",
     "Add task" : "Додај задатак",
     "Add to favorites" : "Додај у омиљене",
     "Add to object" : "Додај у објекат",
