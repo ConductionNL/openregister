@@ -280,9 +280,28 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 				$this->trace[] = ['recordChange', $change->action, $change->marks, $change->old?->getObject(), $change->new?->getObject()];
 			}
 
-			$log = $this->createMock(AuditTrail::class);
-			$log->method('jsonSerialize')->willReturn(['log' => ($plain === true ? 1 : 2)]);
-			return $log;
+			$logId = 2;
+			if ($plain === true) {
+				$logId = 1;
+			}
+
+			return new class(['log' => $logId]) extends AuditTrail {
+				/**
+				 * @param array<string, mixed> $serializedForm The serialized form.
+				 */
+				public function __construct(private readonly array $serializedForm) {
+					parent::__construct();
+				}
+
+				/**
+				 * The serialized form this double stands for.
+				 *
+				 * @return array
+				 */
+				public function jsonSerialize(): array {
+					return $this->serializedForm;
+				}
+			};
 		});
 		$files = $this->createMock(FilePropertyHandler::class);
 		$files->method('isFileInSchema')->willReturnCallback(static fn ($schema, $propertyName): bool => $propertyName === 'doc');
