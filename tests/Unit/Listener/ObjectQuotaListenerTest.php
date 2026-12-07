@@ -242,6 +242,21 @@ class ObjectQuotaListenerTest extends TestCase {
 		$this->assertSame([], $this->counts);
 	}//end testAnObjectWithoutAnOrganisationIsNotCounted()
 
+	/**
+	 * A create naming a schema that cannot be read has no quota to read: it is not counted and not refused here
+	 * (the save path refuses an unknown schema itself).
+	 */
+	public function testASchemaThatCannotBeReadIsNotCountedOrRefused(): void {
+		$this->schemas->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema 42'));
+		$this->existing = 50;
+
+		$event = $this->create();
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+		$this->assertSame([], $this->counts);
+	}//end testASchemaThatCannotBeReadIsNotCountedOrRefused()
+
 	public function testAnUpdateNeverCounts(): void {
 		$this->schemaWith(['x-openregister-quota' => ['perOrganisation' => 1]]);
 		$this->existing = 50;

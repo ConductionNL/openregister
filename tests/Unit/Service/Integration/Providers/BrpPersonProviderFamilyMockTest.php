@@ -78,7 +78,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 		$this->router->expects($this->never())->method('callWithMeta');
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertSame(2, $answer['total']);
 		$this->assertSame(['Nina Overvaart', 'Roos Janssen'], array_column($answer['results'], 'name'));
@@ -98,7 +98,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	public function testAMockReferenceResolvesBackToTheChild(): void {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 		$provider = $this->provider();
-		$reference = $provider->lookupFamily(bsn: self::RESIDENT)['results'][1]['reference'];
+		$reference = $provider->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)['results'][1]['reference'];
 
 		$this->assertSame('999995145', $provider->resolveFamilyReference(bsn: self::RESIDENT, reference: $reference));
 		$this->assertNull($provider->resolveFamilyReference(bsn: '999993653', reference: $reference));
@@ -112,7 +112,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	public function testOnlyTheAskedRelationsAreAnswered(): void {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner']);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner'], sameAddressOnly: false);
 
 		$this->assertSame(0, $answer['total']);
 		$this->assertNull($answer['relativesMeta']);
@@ -128,7 +128,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => false]);
 		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => []]);
 
-		$this->assertSame(0, $this->provider()->lookupFamily(bsn: self::RESIDENT)['total']);
+		$this->assertSame(0, $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)['total']);
 		$this->assertSame([], $this->asked);
 	}//end testARealSourceIsCalledUpstream()
 
@@ -141,7 +141,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willThrowException(new ProviderUnavailableException('brp', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN));
 		$this->router->method('callWithMeta')->willThrowException(new ProviderUnavailableException('brp', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN));
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertTrue($answer['unavailable']);
 		$this->assertSame([], $this->asked);
