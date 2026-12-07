@@ -1143,3 +1143,9 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: 'lib/Service/Audit/X.php -> lib/Db/MagicMapper/...Interface.php (Compliance -> Core)'; after a first fix also '(Compliance -> Core)' on lib/Kernel/Contracts/Core/... and '(Remainder -> Core)' on the new implementer.
 - Cause: sigrid.components.yaml gives lib/Kernel/Contracts/<Area>/ to THAT area (only root lib/Kernel/Contracts/*.php is Kernel), and Core lists its files one by one, so a new lib file is Remainder until it has a component-map.csv row.
 - Fix: put the port at root lib/Kernel/Contracts/<Name>Interface.php, implement it in a Core file (e.g. Service/Object/), bind it in CoreServiceBindings, add both rows to scripts/component-map.csv (Kernel / Core), run python3 scripts/component-patterns.py and --check (see #13731 0aa98fa5).
+
+## Binding moved to an area map, main's newer C<N>InterfaceBindingsTest still reads the old union (or-fix-2, 7 Dec)
+- Symptom: after merging main, C<N>InterfaceBindingsTest::testTheInterfaceIsBound fails 'array has the key <X>Interface' for classes the PR moved (e.g. #13802 Handoff validators -> IntegrationWiring); green at the PR head.
+- Cause: main changed that test after the branch started (its union of ContractBindings + Core/Compliance/Processes maps), so the PR's own sweep of binding tests missed it.
+- Fix: add <Area>Wiring::BINDINGS (or the area's *ServiceBindings) to all three unions in that test plus its import; run every test grepping ContractBindings::BINDINGS.
+- Test env trap: never symlink vendor/ into a git worktree; composer's classmap then autoloads the other checkout's lib/ and the PR's new methods look undefined. Run composer-cloud.sh per worktree.
