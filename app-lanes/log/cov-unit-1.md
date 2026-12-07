@@ -219,3 +219,6 @@
 - 2026-12-07T16:38:59Z MERGED integriq#4454 phpunit-integriq-softwarecatalog: SoftwareCatalogueService 0->223/226, ScriptRunnerClient + OpenFormulierenDrain 100%, SoftwareCatalogEventListener 20/60 (+~320)
 - 2026-12-07T16:40:47Z MERGED integriq#4456 phpunit-integriq-security-mint: VerifiedCredentialMinter, BrokerMintCall, ConnectionHandoverEventHandler, ActiveSourceLookup, BrokeredCallService to 100% (+~200)
 - 2026-12-07T16:40:47Z MERGED integriq#4457 phpunit-integriq-fileparts-chat: FilePartRules, StreamConnectionRecords, TalkSearchHits, TalkMessageSource, RetiredFlowRunCloser, RegistrationRefusal, ZgwCaseLookup to 100% (+~280)
+- 2026-12-07T16:42:35Z MERGED integriq#4455 #4458 phpunit-integriq-synchronization(-2): SynchronizationService 4556 -> ~5006/5274 (+~450)
+- 2026-12-07T16:42:35Z MERGED integriq#4459 phpunit-integriq-consumer-creds: ConsumerCredentialUse/List, CertificatePinMatcher, PemCertificateParser, ConsumerKeySourceResolver, IntegriqConsumerSource to 100% (+~180)
+- 2026-12-07T16:42:35Z MERGED integriq#4460 phpunit-integriq-endpoint-service: EndpointService 1991 -> 2199/2269 (+208)
