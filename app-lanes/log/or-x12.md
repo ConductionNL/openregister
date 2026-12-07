@@ -92,3 +92,4 @@
 - 2026-12-07T00:49:11Z MERGED openregister#13589 (coordinator). Open: #13591 (MERGE PLEASE). [skip ci]
 - 2026-12-07T00:50:06Z MERGED openregister#13589 (own call). #13591: main merged in clean, gates + related jest green, own merge refused -> MERGE PLEASE. [skip ci]
 - 2026-12-07T00:51:31Z START OVERFLOW openregister/adr013-edges (or-x13 NOTE 00:43Z: main red ComponentDependencyRulesTest, IntegrationWiring -> Audit/ActingAgentContext) branch app-lane/or-x12/adr013-acting-agent-edge (lease overflow-openregister-adr013-edges-or-x12) [skip ci]
+- 2026-12-07T00:51:50Z openregister/adr013-edges: IntegrationWiring edge already fixed on main by #13601 (e99601e8); nothing to build. Lease released. [skip ci]
