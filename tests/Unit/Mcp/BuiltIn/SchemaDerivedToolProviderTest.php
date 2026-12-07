@@ -531,6 +531,33 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testUpdateStripsIdFromPayloadAndPassesUuid()
 
+	public function testUpdateMergesTheGivenPropertiesOverTheStoredObject(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		// The inputSchema requires only `id`: a call that names one property
+		// must keep the rest, or the save fails on every required property.
+		$this->objectService->expects($this->once())
+			->method('findSilent')
+			->with('uuid-4')
+			->willReturn($this->mockObject(['name' => 'Kept', 'status' => 'open']));
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured) {
+				$captured = [$object, $options->uuid];
+				return $this->mockObject(['id' => 'uuid-4', 'name' => 'Kept', 'status' => 'won']);
+			});
+
+		$provider->invokeTool('pipelinq.lead.update', ['id' => 'uuid-4', 'status' => 'won']);
+
+		$this->assertSame('Kept', $captured[0]['name']);
+		$this->assertSame('won', $captured[0]['status']);
+		$this->assertSame('uuid-4', $captured[1]);
+
+	}//end testUpdateMergesTheGivenPropertiesOverTheStoredObject()
+
 	// ── invokeTool: delete + RBAC ────────────────────────────────────
 
 	public function testDeleteCallsDeleteObjectAndReturnsConfirmation(): void {
