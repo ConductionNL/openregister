@@ -57,3 +57,5 @@
 - 2026-12-06T22:33:30Z NOTE hermiq-ai-tooling 'openspec validate --strict' (CLI 2.3.0 works via npm i in a scratch dir): 0 errors, fails on 4 warnings (preamble above ## ADDED; REQ-007/009/011 text > 500 chars); left for a spec pass (splitting normative text), code review + CI-way psalm (PHP 8.3.6 < 8.3.16) still open
 - 2026-12-06T22:33:30Z RUN END live-7 run 7: openregister#13539 (MAIN RED fix), #13542 + opencatalogi#3599 (double audit row fixed, live), hermiq#2240 ('No tools' label), opencatalogi#3600 (manual acceptance ticked). Leases released.
 - 2026-12-06T23:20:32Z START live-7 run 8 (session-20261206T232013-fd58ddab): rescan own scope (opencatalogi keepiq hermiq integriq), archive fully ticked, live tasks, then overflow
+- 2026-12-07T00:20:39Z TAKEOVER stale lease app-live-7 from session-20261206T232013-fd58ddab (silent since 23:20Z)
+- 2026-12-07T00:20:39Z START live-7 run 9 (session-20261207T002027-2909dd4d): rescan own scope (opencatalogi keepiq hermiq integriq), archive fully ticked, live tasks, then overflow
