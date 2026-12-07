@@ -182,4 +182,5 @@
 - 2026-12-07T05:50:22Z MERGED openregister#13748 (coordinator). [skip ci]
 - 2026-12-07T05:51:12Z #13750 dirty after #13748 (every catalogue adjacent): main merged in, the 9 keys re-added with l10n-ai on main's catalogues; parity, selfcheck x36, browser-en green; pushed. MERGE PLEASE stands. [skip ci]
 - 2026-12-07T05:51:43Z MERGED openregister#13747 #13748 (own calls). #13750 dirty after #13748: main merged in (per-key 3-way, +9 keys x37 exactly), gates green; own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T05:53:54Z MERGED openregister#13750 (coordinator). All run-14 PRs merged; nothing of or-x12 open. [skip ci]
 - 2026-12-07T05:53:44Z START OVERFLOW openregister/schema-l10n-flow-titles branch app-lane/or-x12/schema-l10n-flow-titles [skip ci]
