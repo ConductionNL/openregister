@@ -5535,3 +5535,9 @@ Service/ApiVersion/ApiVersions.php,,Service,,,,,Core
 Service/View/ViewAlertDeclarations.php,,Service,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewOwner.php,,Search,,,,,Configuration
 Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
+Db/AuditTrail/ExportOutcome.php,,Db,,,,,Core
+Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
+Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
+Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
+Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
+Service/Calculation/CalculationPayload.php,,Service,,,,,Core
