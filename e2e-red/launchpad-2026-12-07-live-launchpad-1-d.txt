@@ -1,0 +1,9 @@
+# live-launchpad-1, 7 Dec 2026 ~04:15Z-04:32Z. Own rig: NC 34.0.6 + PostgreSQL 16, php -S :8080 (8 workers, pcov off, router), brute force off; OR main 88172a02, launchpad development f1b08581 (#3699 l10n t()/n() gate + 14 plural strings, #3701 tr/rm plural arrays, #3703 duplicate keys dropped from locale .js, since the 03:55Z run on 103b6176); tests/e2e/seed.sh + tests/integration/seed.sh, cron once. Playwright 1.65.1.
+# Scope: the diff is l10n catalogues + tests/l10n/check-l10n.js only.
+- npm run test:l10n: OK, 2345 used keys all in en.json. 37 locale .js files: parse 0 bad, 0 duplicate keys, every plural array length = nplurals, .js/.json key counts equal (en.js holds plurals only, as before).
+- console-clean-start, app-chrome, dashboard-language-content{,-ui}, announcement-texts-per-language, dashboard-bulk-operations-ui: 49 passed, 0 red; admin-drawn-tabs, admin-settings-page, admin-settings-ui, admin-section-cards, admin-footer-card: 29 passed, 0 red (--workers=1).
+- Page sweep tr/rm/nl/de/lv/en (start + admin page, console + responses): no page errors; only the intended GET /api/admin/org-navigation 410.
+- Runtime plurals: tr resolves index 0 (both forms identical, correct for Turkish); nl correct.
+- NOTE (not an app red): stock NC 34.0.6 does not offer lv or rm (findAvailableLanguages: 55, no lv/rm; languageExists false). A user forced to lv/rm gets <html lang="en">, so @nextcloud/l10n picks the English plural rule over launchpad's lv/rm arrays (lv "1 minūšu"). The lv/rm catalogues are dormant until core ships those languages. rm.json also carries the same text in both plural slots ("%n minutas") - translation content, not runtime.
+- Newman not rerun: no PHP change since 2fd0928c (256/256 on 103b6176).
+# Result: no app reds, no spec reds on f1b08581. No PR needed. Only open launchpad task (seed-work-packages-project: Measure LpDepartment on zuiddrecht-baarn) stays NEEDS-DEMO-HOST.
