@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Exception\UnknownMaskFormException;
  * A mask that would show the whole value, or more than half of it, is not
  * produced: the caller then emits the placeholder.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 final class MaskForm {
 
@@ -95,7 +95,7 @@ final class MaskForm {
 	 *
 	 * @throws UnknownMaskFormException When the value is not a map, a form is unknown, or n is below 1.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public static function normalise(mixed $maskForms): array {
 		if (is_array($maskForms) === false) {
@@ -212,7 +212,7 @@ final class MaskForm {
 	 *
 	 * @return string|null The masked value, or null.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public static function apply(string $value, ?array $form): ?string {
 		if ($form === null || $value === '') {
