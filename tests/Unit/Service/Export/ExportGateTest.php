@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
 use OCA\OpenRegister\Service\Export\ExportGate;
@@ -216,5 +217,33 @@ final class ExportGateTest extends TestCase {
 		$this->assertTrue($seen, 'the gate decided without asking the right service');
 		$this->assertNotNull($response);
 		$this->assertSame(403, $response->getStatus());
+	}
+
+	/**
+	 * The object an export names reaches the right service, so a row grant is
+	 * evaluated against it; an export that names none passes null.
+	 *
+	 * @spec openspec/changes/export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheNamedObjectReachesTheRightService(): void {
+		$passed = [];
+		$rights = $this->createMock(ExportRightService::class);
+		$rights->method('refusalFor')->willReturnCallback(
+			static function (?Schema $schema, ?ObjectEntity $object = null) use (&$passed): ?ExportRefusedException {
+				$passed[] = $object;
+
+				return null;
+			}
+		);
+		$gate = new ExportGate($rights, $this->createMock(ExportAuditRecorder::class));
+
+		$project = new ObjectEntity();
+		$project->setUuid('22222222-2222-4222-8222-222222222222');
+
+		$this->assertNull($gate->refusalFor($this->schema(7), 'planninq-project-export', 3, $project));
+		$this->assertNull($gate->refusalFor($this->schema(7), 'tmlo-single', 3));
+		$this->assertSame([$project, null], $passed);
 	}
 }

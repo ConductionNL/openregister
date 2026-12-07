@@ -1070,19 +1070,19 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
-			console.error('Error loading views:', error)
-		})
+		// Load views; the default view can only be found once they are in
+		viewsStore
+			.fetchViews()
+			.then(() => this.applyDefaultView())
+			.catch((error) => {
+				console.error('Error loading views:', error)
+			})
 
 		// Only load lists if they're empty
 		this.loadScopeLists()
 
-		// Load default view if available
-		const defaultView = viewsStore.getDefaultView
-		if (defaultView) {
-			this.applyViewConfiguration(defaultView)
-		}
+		// Views already loaded (an earlier visit): apply the default now
+		this.applyDefaultView()
 
 		// Initialize from query params after lists potentially load
 		this.applyQueryParamsFromRoute()
@@ -1763,6 +1763,22 @@ export default {
 			} catch (error) {
 				console.error('Error loading view:', error)
 			}
+		},
+
+		/**
+		 * Apply the default view once per mount, as soon as the view list holds
+		 * it, then let the route's own query win over it.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#the-default-view-is-applied-on-mount
+		 * @return {void}
+		 */
+		applyDefaultView() {
+			if (this.defaultViewApplied) return
+			const defaultView = viewsStore.getDefaultView
+			if (!defaultView) return
+			this.defaultViewApplied = true
+			this.applyViewConfiguration(defaultView)
+			this.applyQueryParamsFromRoute()
 		},
 
 		/**
