@@ -3,3 +3,9 @@
 MERGED: dossiq#8683 contacts-domain (live-dossiq-1 NOT TAKEN x3): Files tab via More + visible-row assertions; 13/3 -> 16/16 x2. Search-hit red was OpenRegister: openregister#13632 merged (fuzzy jsonb similarity failed the schema chunk on PG).
 SWEEP i*-r* (40 files, 226 tests, 24.9 min, --retries=0): 198 passed, 16 skipped, 12 failed, every red SANDBOX: integrations-page x9 (integriq/app_connection 404: integriq not installed), one-date-write-path (decision app not installed), pause-reason-with-chasing x2 (integriq messaging 503; the second depends on the first). No app or spec red in i-r.
 SANDBOX NOTE: with the zuiddrecht example set installed, its default 'Woonplaats Zuiddrecht' contacts lens hides every e2e contact, and a Dutch admin breaks English label lookups; run e2e without the set and with admin lang unset.
+
+# run 2, session 333500c7, 03:54Z-07:12Z: own NC 34.0.6 + PG16 (php -S :8080/:8095), OR main bd2df127, dossiq development, opencatalogi development, Zuiddrecht set.
+- complaint-patterns-read-complaint-cases 3.1 live green, change archived: dossiq#8748.
+- e2e dwell-time-clock + what-a-status-declares + app-chrome 19 passed 1 skipped (app-chrome footer needs menu_structure=full, ci-seed baseline); analytics-dashboards-one-grid + page-shells + reporting-endpoints-refuse + widget-roles-declared + dwell-time-clock 21/21 on dev.59.
+- MERGED dossiq#8748 #8752 #8757 #8762 #8769 #8777 #8797 #8806; nextcloud-vue#3188 #3193 #3197 #3198.
+- development red, not this lane: vitest caseSearchDeclarations ('governanceBody' has no search control) since ~06:40Z.
