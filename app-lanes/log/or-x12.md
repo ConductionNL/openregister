@@ -80,3 +80,4 @@
 - 2026-12-06T23:57:20Z PR openregister#13583 (branch app-lane/or-x12/translate-option-labels-new-keys, stacked on #13581): 13 new keys x 36 locales; gates + full jest green. MERGE PLEASE. Next: statistics overview strings. [skip ci]
 - 2026-12-07T00:01:02Z MERGED openregister#13581 (coordinator). main merged into #13583 (CacheManagement + spec conflict, branch side kept) and #13585. [skip ci]
 - 2026-12-07T00:01:02Z PR openregister#13585 (branch app-lane/or-x12/translate-statistics-overview, stacked on #13583): statistics overview 13 keys x 36 locales; gates + full jest green. MERGE PLEASE. [skip ci]
+- 2026-12-07T00:04:32Z PR openregister#13586 (branch app-lane/or-x12/translate-retention-rows, stacked on #13585): retention 15 keys x 36; green. MERGE PLEASE. [skip ci]
