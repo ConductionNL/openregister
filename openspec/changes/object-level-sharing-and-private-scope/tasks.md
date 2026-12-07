@@ -356,6 +356,9 @@
       his files on B gain the object's folder (empty). Revoking both: 204 each, carol 404, bob's
       folder PROPFIND 404. A remote grant still conveys only the folder; open on the product call:
       restate as folder sharing or design an object read for a remote principal.
+      BUILT 7 Dec 2026 (or-p1, Ruben DECISION 7 Dec 14:22Z: build remote object access): see 7.5.
+      7.2 stays open for the two-instance re-run on the laptop demo host (localhost-1) after the
+      merge: bob on B lists and reads the object through `GET /api/shared-with-me/remote-objects`.
 - [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
       Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
       on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's
@@ -369,6 +372,18 @@
       into the other would give the grant a SECOND decision path — what D4 forbids — and put
       object-level RBAC behind a token designed to authorise a whole register. They stay distinct,
       for the same reason file shares do (8.2). See design D5
+
+- [x] 7.5 Build remote object access: an OCM recipient on another Nextcloud reads the object itself.
+      The origin serves `GET /api/federated/grants/object` to the holder of the grant's OCM share
+      token (header `X-OpenRegister-Share-Token`; core gives that token only to the receiving
+      instance, which mounts the folder with it): a live `remote`/`remote_group` share with read,
+      on the folder stored for its object, opens the account-less projection of the object
+      (`AccessLinkReaderInterface::publish`); every refusal is one throttled 404
+      (`RemoteGrantObjectReader`, `RemoteObjectGrantController::object`). The receiving instance
+      lists the user's accepted incoming shares named by an object uuid and asks each origin
+      (`RemoteSharedObjects`, `GET /api/shared-with-me/remote-objects[/{shareId}]`), so a revoked
+      grant drops out at once. Unit: RemoteGrantObjectReaderTest (11), RemoteSharedObjectsTest (6),
+      RemoteObjectGrantControllerTest (5).
 
 ## 8. Fleet-wide consolidation
 

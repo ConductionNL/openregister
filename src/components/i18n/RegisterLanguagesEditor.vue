@@ -167,6 +167,11 @@ export default {
 		},
 	},
 
+	// Declared so a parent's @input listens to this component only. Undeclared,
+	// Vue 3 lets the listener fall through to the root element, where the add
+	// field's native input events reach it and replace the list with an Event.
+	emits: ['input'],
+
 	data() {
 		return {
 			draft: '',
