@@ -151,7 +151,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 		$ownership = $this->caller->ownership();
 		if ($ownership['owner'] === null || $ownership['organisation'] === null) {
 			throw new DoesNotExistException(
-				'Installing a flow needs a signed-in owner and an active organisation; '
+				'Installing a flow needs a logged-in owner and an active organisation; '
 				.'refusing to store one that belongs to nobody — it could never be seen again.'
 			);
 		}

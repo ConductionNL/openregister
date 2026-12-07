@@ -50,7 +50,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 * @param TaskServiceInterface             $tasks    Imports a task through the engine's trusted path.
 	 * @param TaskMapper                       $mapper   Reads, completes and deletes task rows.
 	 * @param TaskAuditMapperInterface         $audit    Appends the claim to a task's audit.
-	 * @param TaskCalendarCopyRemoverInterface $calendar Removes a task's copy in its assignee's calendar.
+	 * @param TaskCalendarCopyRemoverInterface $calendar Removes the copy of a task in a user's calendar.
 	 * @param FlowRunSeeds                     $runs     Puts a new task in the slot of the run that waits on it.
 	 *
 	 * @return void

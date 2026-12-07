@@ -77,7 +77,7 @@ interface TaskSeedInterface {
 	public function recordClaim(string $taskUuid, string $actor, ?DateTimeInterface $claimedAt = null): void;
 
 	/**
-	 * Delete a seeded task and its copy in its assignee's calendar.
+	 * Delete a seeded task and the copy of it in a user's calendar.
 	 *
 	 * @param string $uuid The task uuid.
 	 *
