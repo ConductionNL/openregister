@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -227,9 +228,7 @@ class ShellBootReadsTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider roadmapFlagValues
-	 */
+	#[DataProvider('roadmapFlagValues')]
 	public function testTheRoadmapOptOutIsCarriedAsGetValueBoolWouldReadIt(string $stored, bool $disabled): void {
 		$this->signIn('pieter', false);
 		$this->roadmapFlag($stored);
