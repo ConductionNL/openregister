@@ -36,14 +36,38 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/specs/flow-run-summary/spec.md
+ * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
  */
 class FlowRunSummaryReaderTest extends TestCase {
 
+	/**
+	 * Test double.
+	 *
+	 * @var FlowRunMapperInterface&MockObject
+	 */
 	private FlowRunMapperInterface&MockObject $mapper;
+
+	/**
+	 * Test double.
+	 *
+	 * @var IUserSession&MockObject
+	 */
 	private IUserSession&MockObject $userSession;
+
+	/**
+	 * Test double.
+	 *
+	 * @var IGroupManager&MockObject
+	 */
 	private IGroupManager&MockObject $groupManager;
+
+	/**
+	 * Test double.
+	 *
+	 * @var FlowCaller&MockObject
+	 */
 	private FlowCaller&MockObject $owner;
+
 
 	protected function setUp(): void {
 		parent::setUp();

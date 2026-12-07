@@ -38,7 +38,7 @@ final class FlowControllerServices {
 	 * @param FlowRunSummaryReader|null $runSummary  The run summary a list answer carries on request.
 	 *
 	 * @spec openspec/changes/visual-flow-builder/specs/flow-builder/spec.md
-	 * @spec openspec/specs/flow-run-summary/spec.md
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	public function __construct(
 		public readonly FlowCatalogue $catalogue,

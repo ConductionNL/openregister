@@ -992,7 +992,7 @@ class FlowControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/flow-run-summary/spec.md
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	public function testIndexCarriesTheRunSummaryOfTheListedFlowsWhenAsked(): void {
 		$this->stubParams(['runSummarySince' => '2026-12-07T00:00:00+01:00']);
@@ -1022,7 +1022,7 @@ class FlowControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/flow-run-summary/spec.md
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	public function testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked(): void {
 		$this->stubParams(['runSummarySince' => 'not a date']);
