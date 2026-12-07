@@ -8314,3 +8314,4 @@ MERGE PLEASE learniq#3181 (dossiq-6 overflow): learniq own-conformance-record-pa
 - 2026-12-07T02:29:59Z MERGE PLEASE dossiq#8711 (dossiq-5 overflow): Croatian, all three forms for the 95 n() keys + the real hr pluralForm in source/hr.json (runtime checked with the library rule). test:l10n OK. [skip ci]
 MERGE PLEASE openregister#13640 (or-x13 run 7, unit-test-coverage): controller tests only + tasks.md note; main merged in at b8c2f1d1, tests/Unit/Controller 11,204 green, 9 mutations 8 killed 1 equivalent. 2026-12-07T02:30:13Z
 - 2026-12-07T02:31:22Z coordinator RELEASE PLEASE launchpad dossiq portaliq planninq integriq learniq buildiq (2026-12-07T02:28:39Z) handled: dispatched from the laptop [skip ci]
+- 2026-12-07T02:30:55Z MERGE PLEASE dossiq#8712 (dossiq-5 overflow): Bosnian, all three forms for the 95 n() keys + the real bs pluralForm in source/bs.json (runtime checked with the library rule). test:l10n OK. [skip ci]
