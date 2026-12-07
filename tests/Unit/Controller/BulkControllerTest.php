@@ -346,6 +346,22 @@ class BulkControllerTest extends TestCase {
 		$this->assertStringContainsString('permission', $data['error']);
 	}
 
+	/**
+	 * A bulk save into a schema whose record cannot be read for the manage check is a 404, and nothing is saved.
+	 */
+	public function testSaveIntoASchemaTheGateCannotReadIs404(): void {
+		$this->stubAdminUser();
+		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->setupResolveSuccess();
+		$this->request->method('getParams')->willReturn(['objects' => [['name' => 'obj1']]]);
+		$this->objectService->expects($this->never())->method('saveObjects');
+
+		$result = $this->controller->save('1', '2');
+
+		$this->assertEquals(Http::STATUS_NOT_FOUND, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}
+
 	public function testSaveMissingObjects(): void {
 		$this->stubAdminUser();
 		$this->stubSchemaLookup(2);

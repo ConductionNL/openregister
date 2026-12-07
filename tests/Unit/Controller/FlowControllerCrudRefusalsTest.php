@@ -96,11 +96,12 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 	/**
 	 * The controller, with an administrator signed in unless told otherwise.
 	 *
-	 * @param bool $signedIn Whether a user is signed in.
+	 * @param bool                                                              $signedIn Whether a user is signed in.
+	 * @param \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface|null $bpmn     The BPMN interchange; null for the real one.
 	 *
 	 * @return FlowController
 	 */
-	private function controller(bool $signedIn = true): FlowController {
+	private function controller(bool $signedIn = true, ?\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface $bpmn = null): FlowController {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(IUser::class);
@@ -125,7 +126,8 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 				caller: new CallerContext(userSession: $this->userSession, groupManager: $groupManager),
 				actionAuth: $actionAuth
 			),
-			$this->createMock(FlowVersionService::class)
+			$this->createMock(FlowVersionService::class),
+			bpmn: $bpmn
 		);
 	}//end controller()
 
@@ -288,4 +290,104 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 		$this->assertSame(['step-2'], $response->getData()['nodes']);
 		$this->assertNotSame('', $response->getData()['error']);
 	}//end testRunningADeadEndFlowNamesTheNodes()
+
+	/**
+	 * A node refusing its own config is the author's mistake: 400 with the node's message, not a 500.
+	 *
+	 * @return void
+	 */
+	public function testANodeRefusingItsConfigIsA400(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Nightly']);
+		$this->flows->method('save')->willThrowException(new \InvalidArgumentException('The schedule trigger needs a cron expression.'));
+
+		$response = $this->controller()->create();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'The schedule trigger needs a cron expression.'], $response->getData());
+	}//end testANodeRefusingItsConfigIsA400()
+
+	/**
+	 * Saving over a published version is the flow's state refusing, a 409 with the reason; the same on update.
+	 *
+	 * @return void
+	 */
+	public function testSavingOverAPublishedVersionIsA409(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Nightly']);
+		$this->flows->method('find')->willReturn(new \OCA\OpenRegister\Db\Flow());
+		$this->flows->method('save')->willThrowException(
+			new FlowLifecycleRefused(reason: FlowLifecycleRefused::REASON_IMMUTABLE, flowId: 'f-1', state: 'published')
+		);
+		$controller = $this->controller();
+
+		foreach ([$controller->create(), $controller->update(id: 'f-1')] as $response) {
+			$this->assertSame(409, $response->getStatus());
+			$this->assertSame(FlowLifecycleRefused::REASON_IMMUTABLE, $response->getData()['reason']);
+		}
+	}//end testSavingOverAPublishedVersionIsA409()
+
+	/**
+	 * A strict import that does not map everything is refused with the report, and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAStrictImportThatLosesSomethingIsRefusedWithTheReport(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'xml' => '<bpmn:definitions/>',
+				'strict' => 'yes',
+				default => $default,
+			}
+		);
+		$bpmn = $this->createMock(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface::class);
+		$bpmn->expects($this->never())->method('import');
+		$bpmn->method('importStrictly')->willThrowException(
+			new \OCA\OpenRegister\Exception\BpmnImportRefused('Two constructs do not map.', new \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport())
+		);
+		$this->flows->expects($this->never())->method('save');
+
+		$response = $this->controller(bpmn: $bpmn)->importBpmn();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame('Two constructs do not map.', $response->getData()['error']);
+		$this->assertFalse($response->getData()['malformed']);
+		$this->assertArrayHasKey('report', $response->getData());
+	}//end testAStrictImportThatLosesSomethingIsRefusedWithTheReport()
+
+	/**
+	 * A document that maps but cannot be stored is a 422 saying so, with the report.
+	 *
+	 * @return void
+	 */
+	public function testAnImportThatCannotBeStoredSaysSoWithTheReport(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($key === 'xml' ? '<bpmn:definitions/>' : $default)
+		);
+		$bpmn = $this->createMock(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface::class);
+		$bpmn->method('import')->willReturn(['flow' => ['name' => 'Bezwaar'], 'report' => new \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport()]);
+		$this->flows->method('save')->willThrowException(new \RuntimeException('duplicate trigger'));
+
+		$response = $this->controller(bpmn: $bpmn)->importBpmn();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame('The file was read but the flow could not be stored: duplicate trigger', $response->getData()['error']);
+		$this->assertArrayHasKey('report', $response->getData());
+	}//end testAnImportThatCannotBeStoredSaysSoWithTheReport()
+
+	/**
+	 * Our own export failing the BPMN schema is a server error naming the element and line.
+	 *
+	 * @return void
+	 */
+	public function testAnExportOurSchemaRefusesIsA500NamingTheElement(): void {
+		$this->flows->method('find')->willReturn(new \OCA\OpenRegister\Db\Flow());
+		$bpmn = $this->createMock(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface::class);
+		$bpmn->method('export')->willThrowException(
+			new \OCA\OpenRegister\Exception\BpmnSchemaInvalid('Element not allowed here.', violationLine: 12, element: 'bpmn:task')
+		);
+
+		$response = $this->controller(bpmn: $bpmn)->exportBpmn('f-1');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Element not allowed here.', 'element' => 'bpmn:task', 'line' => 12], $response->getData());
+	}//end testAnExportOurSchemaRefusesIsA500NamingTheElement()
 }//end class
