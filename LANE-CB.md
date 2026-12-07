@@ -38,3 +38,14 @@ Work, in order. Land each step as its own small PR. Merge your own verified PRs 
    - then `DONE` as the LAST line.
 
 Hard rules: BUILD-BRIEF.md applies. Never add Co-Authored-By or Signed-off-by. Kill processes by PID only; never pkill by name. Generic code is named by what it does. Use real logos only from the brands' files in design-system `brand/assets/` and `screens-src/openproject/logos/`.
+
+## Round 2: the ministry (Ruben, 7 Dec ~13:30, via the movie session's AskUserQuestion: "ministry people and a ministry story")
+Both op-connect versions (EN and NL) move from Northwind to the Ministerie van Voorbeeldzaken in rijkshuisstijl. The Northwind versions stay online until the ministry versions replace them.
+- **Base:** demos/ministry, with rijkshuisstijl through thematiq (the ministry pin, 7875f205 or newer), the ministry's own users (see movies/ministry/movie.json: Wouter Dijkstra, Daan Mulder, Hans Koster, ...), and the ministry's login page and dashboards. Reuse the ministry image; it pushes to ghcr fine, unlike northwind, whose push was "registry: denied".
+- **Story (same structure):** a mail, linked to an OpenProject work package, a Deck card from the mail, the work package in OpenProject showing the mail and the card, the card moved to Done, and the work package reflecting it.
+  - Ministerial subject: the Wdto implementation (the ministry film's theme). A mail from a colleague or the Kamer liaison about a deadline in the implementation plan; the work package "Implementatieplan Wdto, fase 2".
+  - Pick the cast from the ministry's people; the actor who works in OpenProject may be a project lead.
+- **The /stage/ OpenProject boards in rijkshuisstijl:** Rijksoverheid colours and logo bar, square corners (buttons and fields 4px; dialogs and menus keep their radius), no tapering accent borders, ministerial data. The DESIGN of these boards is being done by a Fable design agent on design-system branch feat/op-connect-rijkshuisstijl. Wait for its board PR before you wire the stage to it; meanwhile build everything else (demo base, users, seed mail, Deck board, movie.js on the ministry flow).
+- **Keep** the Nextcloud x Conduction x OpenProject intro and the Connect closing (EN, and the NL line "Mail, Deck en OpenProject in één draad").
+- **Same recorder rules:** no URL jumps, nothing loading on camera, visible mouse travel. Captions in sentence case, no full stop, no em-dashes. Rewrite captions.en.json and captions.nl.json for the ministry story.
+- **Deliver:** `FOR workspace-demo: op-connect EN ...` and `FOR workspace-demo: op-connect NL ...` with full SHAs and the exact dispatch flags (demo=ministry, or whatever the demo is called), then DONE as the LAST line.
