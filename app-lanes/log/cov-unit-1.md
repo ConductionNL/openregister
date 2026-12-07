@@ -82,3 +82,4 @@
 - 2026-12-07T12:31:15Z START phpunit-stackiq-relation-refs-review-person branch app-lane/cov-unit-1/phpunit-stackiq-relation-refs-review-person
 - 2026-12-07T12:32:04Z MERGED stackiq#2499 phpunit-stackiq-relation-refs-review-person: RelationRefs 0% -> 100%, dead catch in DashboardController::index removed, unit lines 97.60% -> 97.67% (38251/39165), .coverage-baseline 97.17
 - 2026-12-07T12:33:30Z START phpunit-stackiq-claimed-usage-edges branch app-lane/cov-unit-1/phpunit-stackiq-claimed-usage-edges
+- 2026-12-07T12:33:58Z MERGED stackiq#2500 phpunit-stackiq-claimed-usage-edges: ClaimedUsageService 100%, unit lines 97.67% -> 97.70% (38263/39165), .coverage-baseline 97.20
