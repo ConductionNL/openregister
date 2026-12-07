@@ -288,4 +288,38 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 		$this->assertSame(['step-2'], $response->getData()['nodes']);
 		$this->assertNotSame('', $response->getData()['error']);
 	}//end testRunningADeadEndFlowNamesTheNodes()
+
+	/**
+	 * A node refusing its own config is the author's mistake: 400 with the node's message, not a 500.
+	 *
+	 * @return void
+	 */
+	public function testANodeRefusingItsConfigIsA400(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Nightly']);
+		$this->flows->method('save')->willThrowException(new \InvalidArgumentException('The schedule trigger needs a cron expression.'));
+
+		$response = $this->controller()->create();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'The schedule trigger needs a cron expression.'], $response->getData());
+	}//end testANodeRefusingItsConfigIsA400()
+
+	/**
+	 * Saving over a published version is the flow's state refusing, a 409 with the reason; the same on update.
+	 *
+	 * @return void
+	 */
+	public function testSavingOverAPublishedVersionIsA409(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Nightly']);
+		$this->flows->method('find')->willReturn(new \OCA\OpenRegister\Db\Flow());
+		$this->flows->method('save')->willThrowException(
+			new FlowLifecycleRefused(reason: FlowLifecycleRefused::REASON_IMMUTABLE, flowId: 'f-1', state: 'published')
+		);
+		$controller = $this->controller();
+
+		foreach ([$controller->create(), $controller->update(id: 'f-1')] as $response) {
+			$this->assertSame(409, $response->getStatus());
+			$this->assertSame(FlowLifecycleRefused::REASON_IMMUTABLE, $response->getData()['reason']);
+		}
+	}//end testSavingOverAPublishedVersionIsA409()
 }//end class
