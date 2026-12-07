@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -86,14 +86,14 @@ class FolderManagementHandler {
 	 * @param IUserSession $userSession User session for user context.
 	 * @param IGroupManager $groupManager Group manager for group operations.
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Mapper for writing forensic audit-trail entries on folder-access denials.
+	 * @param IEventDispatcher $eventDispatcher Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
 	 * @param IUserMountCache $mountCache Mount cache, used to recognise a folder OpenRegister manages
 	 *                                    without setting up the owning user's mounts.
 	 * @param RegisterFolderRecordsInterface $folderRecorder Records a register's folder id as bookkeeping, so a
 	 *                                                       first upload needs no register-update permission.
-	 * @param FileHandlerSupportInterface|null $fileService File service facade for cross-handler coordination
-	 *                                      (injected lazily to avoid circular dependency).
-	 * @param ContainerInterface|null $container Resolves the facade on first use when nothing
+	 * @param FileAccountInterface|null $fileService The openregister file account (FileService hands itself in;
+	 *                                               injected lazily to avoid a circular dependency).
+	 * @param ContainerInterface|null $container Resolves the file account on first use when nothing
 	 *                                           has injected it yet (see fileService()).
 	 * @param DocumentStore|null $documentStore The document store, when one is wired.
 	 *
@@ -106,10 +106,10 @@ class FolderManagementHandler {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly IEventDispatcher $eventDispatcher,
 		private readonly IUserMountCache $mountCache,
 		private readonly RegisterFolderRecordsInterface $folderRecorder,
-		private ?FileHandlerSupportInterface $fileService = null,
+		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
 	) {
@@ -133,52 +133,50 @@ class FolderManagementHandler {
 	}//end documentRoot()
 
 	/**
-	 * Set the FileService facade for cross-handler coordination.
+	 * Set the openregister file account the handler reads the system account from.
 	 *
-	 * This allows accessing other handlers (ownership, sharing) through the facade.
-	 * Called by FileService after construction to avoid circular dependencies.
+	 * Called by FileService after construction to avoid circular dependencies. Only
+	 * getUser() is asked, so the handler names the Core port, not the Files facade.
 	 *
-	 * @param FileHandlerSupportInterface $fileService The file service facade.
+	 * @param FileAccountInterface $fileService The file account (FileService itself, or the ownership handler).
 	 *
 	 * @return void
 	 *
 	 * @psalm-return   void
 	 * @phpstan-return void
 	 */
-	public function setFileService(FileHandlerSupportInterface $fileService): void {
+	public function setFileService(FileAccountInterface $fileService): void {
 		$this->fileService = $fileService;
 	}//end setFileService()
 
 	/**
-	 * The FileService facade, resolved on first use when nobody injected it.
+	 * The file account, resolved on first use when nobody injected it.
 	 *
-	 * The facade is handed in by FileService's own constructor, so it is only
-	 * set in a request that happened to build FileService first. A request
-	 * that reaches this handler another way (ObjectSharingService granting a
-	 * share or minting a link) found it null, and every system-account lookup
-	 * failed with "The OpenRegister account is not available". Resolving
-	 * FileService here builds it, and its constructor wires itself back in.
+	 * FileService hands itself in from its own constructor, so it is only set
+	 * in a request that happened to build FileService first. A request that
+	 * reaches this handler another way (ObjectSharingService granting a share
+	 * or minting a link) found it null, and every system-account lookup failed
+	 * with "The OpenRegister account is not available". The container answers
+	 * the port with the ownership handler, whose getUser() FileService itself
+	 * delegates to, so the account is the same either way.
 	 *
-	 * @return FileHandlerSupportInterface|null The facade, or null when it cannot be resolved.
+	 * @return FileAccountInterface|null The file account, or null when it cannot be resolved.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function fileService(): ?FileHandlerSupportInterface {
+	private function fileService(): ?FileAccountInterface {
 		if ($this->fileService !== null || $this->container === null) {
 			return $this->fileService;
 		}
 
 		try {
-			$resolved = $this->container->get(FileHandlerSupportInterface::class);
-			// Building FileService has normally wired it in already; setting the
-			// same instance again is harmless and covers a container that hands
-			// back an already-built one.
-			if (($resolved instanceof FileHandlerSupportInterface) === true) {
+			$resolved = $this->container->get(FileAccountInterface::class);
+			if (($resolved instanceof FileAccountInterface) === true) {
 				$this->setFileService(fileService: $resolved);
 			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				message: '[FolderManagementHandler] FileService could not be resolved: '.$e->getMessage(),
+				message: '[FolderManagementHandler] The file account could not be resolved: '.$e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
@@ -1545,9 +1543,9 @@ class FolderManagementHandler {
 	}//end isRegisterFolderPath()
 
 	/**
-	 * Write a `folder_access_denied` entry to the audit trail.
+	 * Announce a refused bind, so Compliance writes its `folder_access_denied` audit entry.
 	 *
-	 * Best-effort: a mapper failure is logged at warning level but MUST NOT
+	 * Best-effort: a failure is logged at warning level but MUST NOT
 	 * suppress the denial — `assertFolderIsAccessible()` always throws
 	 * `FolderAccessDeniedException` after this returns. Per the spec, denial
 	 * is authoritative; audit is forensic.
@@ -1567,7 +1565,7 @@ class FolderManagementHandler {
 		$denial = new FolderAccessDenial(bind: $bind, reason: $reason);
 
 		try {
-			$this->auditTrailMapper->insert(entity: $denial->auditEntry());
+			$this->eventDispatcher->dispatchTyped($denial->event());
 		} catch (Exception $e) {
 			// Audit is best-effort — log a warning and let the denial proceed.
 			$this->warnDenialAuditFailed(denial: $denial, error: $e);

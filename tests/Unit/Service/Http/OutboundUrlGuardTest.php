@@ -74,6 +74,7 @@ class OutboundUrlGuardTest extends TestCase {
 			'carrier-grade nat' => ['http://100.64.0.1/', 'resolves to a blocked IP range (reserved)'],
 			'ftp scheme' => ['ftp://feed.example/', 'must use http or https scheme; got "ftp"'],
 			'no host' => ['http:///path', 'is not parseable'],
+			'scheme without a host' => ['http:/internal/path', 'is missing a host'],
 			'unresolvable' => ['https://nowhere.invalid/', 'host could not be resolved'],
 		];
 	}

@@ -731,6 +731,11 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 * @return mixed The VEVENT component.
 	 */
 	private function veventOf(Document $document): mixed {
-		return $document->VEVENT;
+		$events = $document->select('VEVENT');
+		if ($events === []) {
+			return null;
+		}
+
+		return current($events);
 	}//end veventOf()
 }//end class

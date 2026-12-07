@@ -31,6 +31,11 @@ const PACK = {
 	jurisdiction: 'default',
 	statusLabels: { received: 'Ontvangen', verifying: 'In verificatie', 'denial-drafted': 'Weigering opgesteld', refused: 'Geweigerd' },
 	escalationTiers: [{ tier: 'Herinnering' }, { tier: 'Escalatie' }, { tier: 'Termijn verstreken' }],
+	denialGrounds: [
+		{ key: 'manifestly-unfounded', label: 'Kennelijk ongegrond', citation: 'AVG art. 12 lid 5' },
+		{ key: 'rights-of-others', label: 'Rechten van anderen', citation: 'AVG art. 15 lid 4' },
+	],
+	templates: { denial: 'template:dsar-denial-letter-nl' },
 }
 
 type CaseRow = Record<string, unknown> & { uuid: string, status: string }
@@ -187,5 +192,188 @@ test.describe('dsar-case-detail-actions — the case detail', () => {
 			{ method: 'PUT', path: '/objects/data-subject-requests/dataSubjectRequest/case-denial', body: { regulatorReference: 'AP-2026-0042' } },
 			{ method: 'POST', path: '/gdpr/cases/case-denial/transition', body: { action: 'finaliseDenial' } },
 		])
+	})
+})
+
+test.describe('dsar-case-detail-actions — evidence, export and the seams', () => {
+	test.use({ storageState: STORAGE_STATE, actionTimeout: 15_000 })
+	test.setTimeout(120_000)
+
+	const kase = (): CaseRow => ({
+		uuid: 'case-evidence',
+		subjectId: 'Inzageverzoek P. Visser',
+		status: 'evidence-collection',
+		daysRemaining: 12,
+		escalationTier: 'on-track',
+		evidence: [{ sourceId: 'zaken/zaak-17', status: 'pending' }],
+	})
+
+	/**
+	 * @e2e dsar-case-detail-actions::evidence-items-show-source-and-collection-status
+	 * @e2e dsar-case-detail-actions::triggering-a-harvest-updates-item-status
+	 */
+	test('the evidence panel lists source and status, and a harvest shows the returned statuses', async ({ page }) => {
+		const row = kase()
+		const seen = await stubCase(page, row, {})
+		await page.route(`**${API}/gdpr/cases/case-evidence/evidence`, async (route) => {
+			seen.push({ method: route.request().method(), path: '/gdpr/cases/case-evidence/evidence', body: null })
+			row.evidence = [
+				{ sourceId: 'zaken/zaak-17', status: 'collected' },
+				{ sourceId: 'contacten/contact-4', status: 'failed' },
+			]
+			return json(route, { collected: 1, failed: 1 })
+		})
+		const detail = await openCase(page, 'Inzageverzoek P. Visser')
+
+		const evidence = detail.locator('.caseCard', { has: page.getByRole('heading', { name: 'Evidence' }) })
+		await expect(evidence.locator('tbody tr')).toHaveCount(1)
+		await expect(evidence.locator('tbody tr').first().locator('td')).toHaveText(['zaken/zaak-17', 'pending'])
+
+		await evidence.getByRole('button', { name: 'Collect evidence' }).click()
+		await expect(evidence.locator('tbody tr')).toHaveCount(2)
+		await expect(evidence.locator('tbody tr').nth(0).locator('td')).toHaveText(['zaken/zaak-17', 'collected'])
+		await expect(evidence.locator('tbody tr').nth(1).locator('td')).toHaveText(['contacten/contact-4', 'failed'])
+		expect(writes(seen)).toEqual([{ method: 'POST', path: '/gdpr/cases/case-evidence/evidence', body: null }])
+	})
+
+	/**
+	 * @e2e dsar-case-detail-actions::generating-a-bundle-yields-a-single-download
+	 */
+	test('generating the export bundle gives exactly one download of the one-time token', async ({ page }) => {
+		const seen = await stubCase(page, kase(), {})
+		await page.route(`**${API}/gdpr/cases/case-evidence/bundle`, (route) => {
+			seen.push({ method: route.request().method(), path: '/gdpr/cases/case-evidence/bundle', body: null })
+			return json(route, { downloadToken: 'one-time-token-1' })
+		})
+		await page.route(`**${API}/gdpr/cases/case-evidence/bundle/download**`, (route) => {
+			const url = new URL(route.request().url())
+			seen.push({ method: route.request().method(), path: `/gdpr/cases/case-evidence/bundle/download${url.search}`, body: null })
+			return route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.4 e2e bundle' })
+		})
+		const detail = await openCase(page, 'Inzageverzoek P. Visser')
+
+		const downloads: string[] = []
+		page.on('download', (download) => downloads.push(download.suggestedFilename()))
+		const download = page.waitForEvent('download')
+		await detail.getByRole('button', { name: 'Generate export bundle' }).click()
+		expect((await download).suggestedFilename()).toBe('dsar-case-case-evidence.pdf')
+		// The detail reloads after the download; give a second download the chance to appear.
+		await expect(detail.locator('.caseDetailHeader h2')).toHaveText('Inzageverzoek P. Visser')
+		await page.waitForLoadState('networkidle')
+		expect(downloads).toHaveLength(1)
+		const bundleCalls = seen.filter((s) => s.path.startsWith('/gdpr/cases/case-evidence/bundle'))
+		expect(bundleCalls).toEqual([
+			{ method: 'POST', path: '/gdpr/cases/case-evidence/bundle', body: null },
+			{ method: 'GET', path: '/gdpr/cases/case-evidence/bundle/download?token=one-time-token-1', body: null },
+		])
+	})
+
+	/**
+	 * @e2e dsar-case-detail-actions::identity-verification-renders-the-real-result
+	 * @e2e dsar-case-detail-actions::regulator-escalation-renders-performed-or-refused
+	 */
+	test('identity verification and regulator escalation show what the seam returned', async ({ page }) => {
+		await stubCase(page, kase(), {})
+		const answers = {
+			identity: [{ status: 'needs-more', message: 'Upload a copy of an ID document' }, { status: 'verified' }],
+			escalate: [{ status: 'refused', message: 'No regulator connection configured' }, { status: 'escalated', reference: 'AP-ESC-9' }],
+		}
+		await page.route(`**${API}/gdpr/cases/case-evidence/verify-identity`, (route) => json(route, answers.identity.shift()))
+		await page.route(`**${API}/gdpr/cases/case-evidence/escalate`, (route) => json(route, answers.escalate.shift()))
+		const detail = await openCase(page, 'Inzageverzoek P. Visser')
+		const card = detail.locator('.caseCard', { has: page.getByRole('heading', { name: 'Export & escalation' }) })
+
+		await card.getByRole('button', { name: 'Verify identity' }).click()
+		await expect(card.getByText('Identity verification: needs-more — Upload a copy of an ID document')).toBeVisible()
+		await card.getByRole('button', { name: 'Verify identity' }).click()
+		await expect(card.getByText('Identity verification: verified', { exact: true })).toBeVisible()
+
+		await card.getByRole('button', { name: 'Escalate to regulator' }).click()
+		await expect(card.getByText('Regulator escalation: refused — No regulator connection configured')).toBeVisible()
+		await card.getByRole('button', { name: 'Escalate to regulator' }).click()
+		await expect(card.getByText('Regulator escalation: escalated — AP-ESC-9')).toBeVisible()
+	})
+})
+
+test.describe('dsar-case-detail-actions — denial composer and redaction', () => {
+	test.use({ storageState: STORAGE_STATE, actionTimeout: 15_000 })
+	test.setTimeout(120_000)
+
+	/**
+	 * @e2e dsar-case-detail-actions::ground-options-come-from-the-pack-with-label-and-citation
+	 * @e2e dsar-case-detail-actions::selecting-a-ground-records-it-on-the-case
+	 * @e2e dsar-case-detail-actions::a-denial-letter-is-rendered-from-a-template-reference
+	 */
+	test('the composer offers the pack\'s grounds with citation and template, and drafting records the ground', async ({ page }) => {
+		const seen = await stubCase(page, {
+			uuid: 'case-compose',
+			subjectId: 'Inzageverzoek L. Mulder',
+			status: 'verifying',
+			daysRemaining: 9,
+			escalationTier: 'on-track',
+		}, { draftDenial: 'denial-drafted' })
+		const detail = await openCase(page, 'Inzageverzoek L. Mulder')
+
+		await detail.getByRole('button', { name: 'Compose denial' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Compose denial' })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('.denialTemplate code')).toHaveText('template:dsar-denial-letter-nl')
+		const submit = dialog.getByRole('button', { name: 'Draft denial' })
+		await expect(submit).toBeDisabled()
+
+		await dialog.getByRole('combobox', { name: 'Denial ground' }).click()
+		const options = page.getByRole('option')
+		await expect(options).toHaveCount(2)
+		await expect(options.nth(0)).toContainText('Kennelijk ongegrond')
+		await expect(options.nth(1)).toContainText('Rechten van anderen')
+		await options.filter({ hasText: 'Rechten van anderen' }).click()
+		await expect(dialog.locator('.denialCitation')).toContainText('AVG art. 15 lid 4')
+
+		await submit.click()
+		await expect(dialog).toBeHidden()
+		expect(writes(seen)).toEqual([
+			{ method: 'PUT', path: '/objects/data-subject-requests/dataSubjectRequest/case-compose', body: { denialGround: 'rights-of-others' } },
+			{ method: 'POST', path: '/gdpr/cases/case-compose/transition', body: { action: 'draftDenial' } },
+		])
+		await expect(fact(detail, 'Recorded ground')).toHaveText('Rechten van anderen')
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Weigering opgesteld')
+	})
+
+	/**
+	 * @e2e dsar-case-detail-actions::applying-a-redaction-records-it-on-the-case
+	 */
+	test('a field-level redaction with a ground is posted and listed on the case', async ({ page }) => {
+		const row: CaseRow = {
+			uuid: 'case-redact',
+			subjectId: 'Inzageverzoek M. de Boer',
+			status: 'in-progress',
+			daysRemaining: 15,
+			escalationTier: 'on-track',
+		}
+		const seen = await stubCase(page, row, {})
+		await page.route(`**${API}/gdpr/cases/case-redact/redactions`, async (route) => {
+			const body = route.request().postDataJSON()
+			seen.push({ method: route.request().method(), path: '/gdpr/cases/case-redact/redactions', body })
+			row.redactions = [{ field: body.field, ground: body.ground }]
+			return json(route, { recorded: true }, 201)
+		})
+		const detail = await openCase(page, 'Inzageverzoek M. de Boer')
+		const card = detail.locator('.caseCard', { has: page.getByRole('heading', { name: 'Redactions' }) })
+		await expect(card.getByText('No redactions applied.')).toBeVisible()
+
+		await card.getByRole('button', { name: 'Apply redaction' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Apply redaction' })
+		const submit = dialog.getByRole('button', { name: 'Apply redaction' })
+		await dialog.getByRole('textbox', { name: 'Field to redact *' }).fill('burgerservicenummer')
+		await expect(submit).toBeDisabled()
+		await dialog.getByRole('combobox', { name: 'Redaction ground' }).click()
+		await page.getByRole('option').filter({ hasText: 'Rechten van anderen' }).click()
+		await submit.click()
+		await expect(dialog).toBeHidden()
+
+		expect(writes(seen)).toEqual([
+			{ method: 'POST', path: '/gdpr/cases/case-redact/redactions', body: { field: 'burgerservicenummer', after: '', ground: 'rights-of-others' } },
+		])
+		await expect(card.locator('tbody tr').first().locator('td')).toHaveText(['burgerservicenummer', 'Rechten van anderen'])
 	})
 })
