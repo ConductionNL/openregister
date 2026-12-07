@@ -176,6 +176,17 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->assertSame([['debug', '[ImportHandler] Schema not found in map for Pass 2 - skipping cross-reference resolution']], $this->logged);
 	}
 
+	public function testAPassTwoSchemaThatFailsIsLoggedAndKeepsItsPassOneVersion(): void {
+		$passOne = self::schema(5, 'dossiq');
+		$this->class->getProperty('schemasMap')->setValue($this->handler, ['case' => $passOne]);
+		$this->throwOn = '[ImportHandler] Resolving cross-references for schema (Pass 2)';
+
+		$this->call('resolveSchemaComponentReferences', new ImportRun(data: [], configuration: new Configuration()), new ImportComponent(key: 'case', data: ['title' => 'Zaak']));
+
+		$this->assertSame([['error', '[ImportHandler] Failed to resolve cross-references for schema (Pass 2)']], $this->logged);
+		$this->assertSame($passOne, $this->class->getProperty('schemasMap')->getValue($this->handler)['case']);
+	}
+
 	public function testASeedImportThatThrowsKeepsWhatWasImportedAndSaysSo(): void {
 		$seed          = ['seedData' => ['objects' => ['case' => [['slug' => 'x', 'title' => 'x']]]]];
 		$run           = new ImportRun(data: ['x-openregister' => $seed], configuration: new Configuration());
