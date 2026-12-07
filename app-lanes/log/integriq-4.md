@@ -153,3 +153,4 @@ DONE
 - 2026-12-07T01:39:55Z CLOSED (coordinator) filinq#2702: duplicate of filinq#2701 (dossiq-5, merged 8edf02c2), which fixed the same template-import line through n(). Nothing of this run left open; no leases held.
 - 2026-12-07T02:04:22Z OVERFLOW run start
 - 2026-12-07T02:06:23Z START OVERFLOW integriq/plural-lookup-keys-rest (the 28 '_<singular>_::_<plural>_' keys still missing in ga is lb lv mk mt rm sl sq, left by #4418) branch app-lane/integriq-4/plural-lookup-keys-rest-integriq (lease overflow-integriq-plural-lookup-keys-rest)
+- 2026-12-07T02:10:55Z PR OVERFLOW integriq#4420 (plural-lookup-keys-rest: sq lb mk is lv sl, local l10n gates green; merge refused, MERGE PLEASE queued). Not taken: ga mt (counted-noun rules) and rm (library returns form 0 at every count).
