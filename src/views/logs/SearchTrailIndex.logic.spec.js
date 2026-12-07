@@ -1,3 +1,4 @@
+import { showError, showInfo, showSuccess } from '@nextcloud/dialogs'
 import SearchTrailIndex from './SearchTrailIndex.vue'
 /**
  * The search trail page's own logic: the header and row menus, filter and
@@ -10,7 +11,12 @@ import SearchTrailIndex from './SearchTrailIndex.vue'
  */
 import eventBus from '../../eventBus.js'
 import { navigationStore, searchTrailStore } from '../../store/store.js'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
+beforeEach(() => {
+	showError.mockClear()
+	showInfo.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		vars ? text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m)) : text,
@@ -67,7 +73,6 @@ beforeEach(() => {
 	searchTrailStore.searchTrailFilters = {}
 	searchTrailStore.searchTrailList = []
 	global.OC = {
-		Notification: { showTemporary: jest.fn() },
 		dialogs: { info: jest.fn() },
 	}
 	consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
@@ -191,11 +196,11 @@ describe('store and dialog calls', () => {
 	it('loads the list and reports a failure as an error notice', async () => {
 		await page().loadSearchTrails()
 		expect(searchTrailStore.refreshSearchTrailList).toHaveBeenCalledTimes(1)
-		expect(OC.Notification.showTemporary).not.toHaveBeenCalled()
+		expect(showError).not.toHaveBeenCalled()
 
 		searchTrailStore.refreshSearchTrailList.mockRejectedValueOnce(new Error('down'))
 		await page().loadSearchTrails()
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('Error loading search trails', { type: 'error' })
+		expect(showError).toHaveBeenCalledWith('Error loading search trails')
 	})
 
 	it('stores new filters and reloads', () => {
@@ -295,7 +300,7 @@ describe('rerunSearch', () => {
 			name: 'search',
 			query: { q: 'tax', register: 1, schema: 9, page: 3 },
 		})
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('Rerunning search: tax', { type: 'info' })
+		expect(showInfo).toHaveBeenCalledWith('Rerunning search: tax')
 	})
 
 	it('merges object parameters and ignores unreadable ones', () => {
@@ -353,9 +358,9 @@ describe('filters and cleanup result', () => {
 		await methods.cleanedUp.call(ctx, { deletedCount: 12 })
 		await methods.cleanedUp.call(ctx, {})
 
-		expect(OC.Notification.showTemporary.mock.calls).toEqual([
-			['Cleanup completed successfully. Deleted 12 entries.', { type: 'success' }],
-			['Cleanup completed successfully. Deleted 0 entries.', { type: 'success' }],
+		expect(showSuccess.mock.calls).toEqual([
+			['Cleanup completed successfully. Deleted 12 entries.'],
+			['Cleanup completed successfully. Deleted 0 entries.'],
 		])
 		expect(ctx.loadSearchTrails).toHaveBeenCalledTimes(2)
 	})
