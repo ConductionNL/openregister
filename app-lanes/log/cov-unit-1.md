@@ -217,3 +217,5 @@
 - 2026-12-07T16:37:45Z MERGED integriq#4452 phpunit-integriq-openapi: SwaggerOperationConverter, VendorOperationCopy, OpenApiDocumentReader, OpenApiCredentialShapes, OpenApiPublishService to 100% (+~200). NOTE OpenApiPublishService::registerAnswer ignores endpoint-string fallback (item vs page) when endpointArray missing
 - 2026-12-07T16:38:59Z MERGED integriq#4453 phpunit-integriq-apidesign: lib/Service/ApiDesign/** to 100% except ApiDesignRuleService:119 (glob false) (+~130)
 - 2026-12-07T16:38:59Z MERGED integriq#4454 phpunit-integriq-softwarecatalog: SoftwareCatalogueService 0->223/226, ScriptRunnerClient + OpenFormulierenDrain 100%, SoftwareCatalogEventListener 20/60 (+~320)
+- 2026-12-07T16:40:47Z MERGED integriq#4456 phpunit-integriq-security-mint: VerifiedCredentialMinter, BrokerMintCall, ConnectionHandoverEventHandler, ActiveSourceLookup, BrokeredCallService to 100% (+~200)
+- 2026-12-07T16:40:47Z MERGED integriq#4457 phpunit-integriq-fileparts-chat: FilePartRules, StreamConnectionRecords, TalkSearchHits, TalkMessageSource, RetiredFlowRunCloser, RegistrationRefusal, ZgwCaseLookup to 100% (+~280)
