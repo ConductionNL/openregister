@@ -26,3 +26,4 @@
 - 2026-12-07T13:35:40Z MERGED openregister#13909 (7584593f) myself: decision-table-dmn-interchange archived, or-flow-engine 4.4 ticked
 - 2026-12-07T13:35:40Z DONE integriq scope (CLOUD rows + Ruben 7 Dec decisions all merged)
 - 2026-12-07T13:35:40Z OVERFLOW run start
+- 2026-12-07T13:35:48Z MERGED openregister#13909 (7584593f) by the coordinator: decision-table-dmn-interchange archived, or-flow-engine 4.4 ticked, DMN import 500 + rule-id fixes on main.
