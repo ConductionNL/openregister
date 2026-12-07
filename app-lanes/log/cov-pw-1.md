@@ -15,3 +15,4 @@
 - 2026-12-07T10:19:07Z RUN START (renewed lease cov-playwright-openregister)
 - 2026-12-07T10:26:23Z MERGED openregister#13854 roadmap-image-policy (nc-vue dev.66; external-image-is-stripped + data-url-image-is-stripped; 8/8 live green; gate-19 covered 231 -> 233)
 - 2026-12-07T10:26:34Z START openregister roadmap-admin-opt-out branch app-lane/cov-pw-1/roadmap-admin-opt-out (features_roadmap_enabled=false never reached the UI: no initial state, nav entry not gated)
+- 2026-12-07T10:52:40Z MERGED openregister#13861 roadmap-admin-opt-out: FIXED features_roadmap_enabled=false never reached the UI (ShellBootReads carries features_roadmap_disabled, nav entry visibleIf). e2e admin-disables-the-feature red on main, green after; unit 22 green. gate-19 covered 233 -> 234
