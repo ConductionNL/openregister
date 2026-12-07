@@ -112,6 +112,30 @@ const ALWAYS_HOLDS = { '!!': { var: 'transition.to' } }
  */
 const NEVER_HOLDS = { '!!': { var: 'object.nooit' } }
 
+/**
+ * Create an object (it starts in `nieuw`) and walk it to `status` along that
+ * state's declared entry move, with `fields` written in the same save.
+ */
+async function createAt(
+	request: APIRequestContext,
+	registerId: number,
+	schemaId: number,
+	status: string,
+	fields: Record<string, unknown> = {},
+): Promise<string> {
+	const created = await createObject(request, registerId, schemaId, {
+		status: 'nieuw',
+		...fields,
+	})
+	const uuid = objectId(created) as string
+	const placed = await updateObject(request, registerId, schemaId, uuid, {
+		status,
+		...fields,
+	})
+	expect(placed.status, `the object is placed in ${status}`).toBe(status)
+	return uuid
+}
+
 /** Every lifecycle value used across the scenarios below, kept in one enum. */
 const PROPERTIES = {
 	status: {
@@ -148,6 +172,21 @@ const LIFECYCLE = {
 	initial: 'nieuw',
 	transitions: {
 		// Group 1: a direct save's own response carries a sync automatic move.
+		// Entry moves without autoWhen: a new object starts in `nieuw`
+		// (lifecycle-invalid-initial refuses any other create state), so each
+		// group's start state is reached by a declared move from there.
+		openen: {
+			from: ['nieuw'],
+			to: 'in-behandeling',
+		},
+		opstellen: {
+			from: ['nieuw'],
+			to: 'concept',
+		},
+		ontvangen: {
+			from: ['nieuw'],
+			to: 'binnengekomen',
+		},
 		beslissen: {
 			from: ['in-behandeling'],
 			to: 'besloten',
@@ -240,10 +279,12 @@ test.describe('lifecycle autoWhen automatic transitions', () => {
 	}) => {
 		// GIVEN an object in `in-behandeling` without a `motivering` — the
 		// `beslissen` autoWhen does not hold yet, so create fires nothing.
-		const created = await createObject(request, register.id, schema.id, {
-			status: 'in-behandeling',
-		})
-		const uuid = objectId(created) as string
+		const uuid = await createAt(
+			request,
+			register.id,
+			schema.id,
+			'in-behandeling',
+		)
 		createdIds.push(uuid)
 		expect(uuid, 'created object has an id').toBeTruthy()
 
@@ -280,10 +321,7 @@ test.describe('lifecycle autoWhen automatic transitions', () => {
 		// transition() opens the automatic-transition boundary around the
 		// WHOLE call, not just its own save — so the automatic follow-on move
 		// is applied before this endpoint answers.
-		const created = await createObject(request, register.id, schema.id, {
-			status: 'concept',
-		})
-		const uuid = objectId(created) as string
+		const uuid = await createAt(request, register.id, schema.id, 'concept')
 		createdIds.push(uuid)
 
 		const resp = await request.post(`${API}/objects/${uuid}/transition`, {
@@ -317,11 +355,9 @@ test.describe('lifecycle autoWhen automatic transitions', () => {
 		// `keuren`'s autoWhen always holds, but its condition never does. The
 		// refusal is caught inside AutoTransitionRunner::fire() and logged; it
 		// must not fail — or partially undo — the triggering save.
-		const created = await createObject(request, register.id, schema.id, {
-			status: 'binnengekomen',
+		const uuid = await createAt(request, register.id, schema.id, 'binnengekomen', {
 			notitie: 'origineel',
 		})
-		const uuid = objectId(created) as string
 		createdIds.push(uuid)
 
 		const after = await updateObject(request, register.id, schema.id, uuid, {
