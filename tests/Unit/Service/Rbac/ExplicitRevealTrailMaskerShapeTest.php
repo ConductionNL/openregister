@@ -63,11 +63,6 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 	}//end testUnreadableSchemaMasksEverythingAndIsLookedUpOnce()
 
 	/**
-	 * A serialisable entry is read through jsonSerialize(); with no schema named everything is masked.
-	 *
-	 * @return void
-	 */
-	/**
 	 * The schemas the entries name are preloaded once, each id once, and not again once read.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
@@ -90,8 +85,13 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 		$masker->mask(entries: [['schema' => 9, 'changed' => []], ['schema' => 7, 'changed' => []]]);
 
 		$this->assertSame([[9, 4], [7]], $preload);
-	}
+	}//end testTheEntriesSchemasArePreloadedOnceBeforeTheyAreRead()
 
+	/**
+	 * A serialisable entry is read through jsonSerialize(); with no schema named everything is masked.
+	 *
+	 * @return void
+	 */
 	public function testSerialisableEntryWithoutSchemaIsMasked(): void {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->expects($this->never())->method('find');

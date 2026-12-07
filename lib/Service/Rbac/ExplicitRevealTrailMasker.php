@@ -28,9 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use JsonSerializable;
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
 use Throwable;
 
 /**
@@ -94,7 +94,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 		$ids = [];
 		foreach ($entries as $entry) {
 			$schemaId = null;
-			if ($entry instanceof AuditTrail) {
+			if ($entry instanceof AuditRecordInterface) {
 				$schemaId = $entry->getSchema();
 			} else if (is_array($entry) === true) {
 				$schemaId = ($entry['schema'] ?? null);
