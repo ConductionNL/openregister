@@ -13,11 +13,14 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main, pipelinq development, Z
 - pipelinq#4742 PqContactMoments: callback outcome reads "Terugbellen afgesproken", was "Terugbelverzoek", which broke mid-word.
 - pipelinq#4743 e2e: openDetailTab retries the whole step (the contact-moment-draft:131 flake where a More item detached mid-click).
 
+- pipelinq#4750: nextcloud-vue dev.52 -> dev.53 (also brings live-pipelinq-2's filtersMenu).
+- OWN REGRESSION fixed: #3162 and #3167 changed the v2 schema under an unchanged 2.240.0, so nextcloud-vue's schema-version test went red. nextcloud-vue#3171 moves the schema to 2.241.0, records its hash, and lets non-link actions take placement "menu". Full nextcloud-vue jest: 24893/24893.
+
 ## Checked, no app change
 - Lead source free text: board PqLeads writes the stored text as is ("doorverwijzing", "beurs", "e-mail", "telefoon"). The only differences are casing and spelling variants in the seed data ("Doorverwijzing", "email").
 - PqProduct pill order: the board puts status before type, the library always draws type, then status. Only this board differs, so it was left as is.
 
-- nextcloud-vue#3167 + pipelinq My work PR (merged after dev.53; see log.txt): New ticket, New contact and Pagina indelen are items of Acties (`placement: "menu"`, `layoutPanelPlacement: "menu"`). REQ-MW-100 now reads "in its header's Actions menu". The header reads Downloaden · ⟳ · Acties, plus Meldingen when there are unread notifications.
+- nextcloud-vue#3167 + #3171 + pipelinq#4752 (see log.txt for the merge): New ticket, New contact and Pagina indelen are items of Acties (`placement: "menu"`, `layoutPanelPlacement: "menu"`). REQ-MW-100 now reads "in its header's Actions menu". The header reads Downloaden · ⟳ · Acties, plus Meldingen when there are unread notifications.
 
 ## Open
 - PqMyWork: the refresh icon button stays, because REQ-MW-190 asks for a header button that spins while it reads and the Actions menu's Refresh does not spin. Removing it needs that spec changed or a spinning menu Refresh in the library. The Prioriteit/Pijplijn filters belong to live-pipelinq-2 (filtersMenu).
