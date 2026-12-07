@@ -269,4 +269,62 @@ final class SecuritySettingAnnouncerTest extends TestCase {
 
 		self::assertSame('system', $this->sent[0]['parameters']['actor']);
 	}//end testAChangeWithNoSessionIsAttributedToTheSystem()
+	private function announcerWith(IUserSession $session, ?IGroupManager $groups = null, ?LoggerInterface $logger = null): SecuritySettingAnnouncer {
+		if ($groups === null) {
+			$admins = $this->createMock(IGroup::class);
+			$admins->method('getUsers')->willReturn([$this->user('beheer1', 'Beheer 1')]);
+			$groups = $this->createMock(IGroupManager::class);
+			$groups->method('get')->willReturn($admins);
+		}
+
+		return new SecuritySettingAnnouncer(
+			new SecuritySettingRegistry($this->appConfig()),
+			new AnnouncementRecipients($this->notificationManager(), $groups),
+			$session,
+			($logger ?? $this->createMock(LoggerInterface::class))
+		);
+	}//end announcerWith()
+
+	public function testAnAdministratorLookupThatFailsIsLoggedAndTheSaveStands(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('get')->willThrowException(new \RuntimeException('group backend down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'[SecuritySettingAnnouncer] Could not find the administrators to tell: group backend down',
+			['app' => 'openregister']
+		);
+
+		$sent = $this->announcerWith($this->createMock(IUserSession::class), $groups, $logger)
+			->announce(['rbac.enabled' => true], ['rbac.enabled' => false]);
+
+		self::assertSame(0, $sent);
+		self::assertSame([], $this->sent);
+	}//end testAnAdministratorLookupThatFailsIsLoggedAndTheSaveStands()
+
+	public function testAnUnavailableSessionIsAttributedToTheSystem(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willThrowException(new \RuntimeException('no session in cron'));
+
+		$this->announcerWith($session)->announce(['rbac.enabled' => true], ['rbac.enabled' => false]);
+
+		self::assertSame('system', $this->sent[0]['parameters']['actor']);
+	}//end testAnUnavailableSessionIsAttributedToTheSystem()
+
+	public function testAnActorWithoutADisplayNameIsNamedByUid(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->user('jjansen', '   '));
+
+		$this->announcerWith($session)->announce(['rbac.enabled' => true], ['rbac.enabled' => false]);
+
+		self::assertSame('jjansen', $this->sent[0]['parameters']['actor']);
+	}//end testAnActorWithoutADisplayNameIsNamedByUid()
+
+	public function testAnUnreadableSnapshotReadsAsEmpty(): void {
+		$registry = $this->createMock(SecuritySettingRegistry::class);
+		$registry->method('snapshot')->willThrowException(new \RuntimeException('appconfig offline'));
+
+		$announcer = $this->announcer(null, $registry);
+
+		self::assertSame([], $announcer->snapshot());
+	}//end testAnUnreadableSnapshotReadsAsEmpty()
 }//end class
