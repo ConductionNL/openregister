@@ -13,6 +13,7 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 8979f3cd, pipelinq devel
 - pipelinq#4817 "(optional)" keeps its space after field labels (CtiDisposition, Letter, NewContactIntake). It read "Contactpersoon(optioneel)" because the compiler strips a leading space; a guard test now catches the pattern.
 - nextcloud-vue#3216: CnWalkthrough's step title ("Step 1 of 8: Welkom bij Pipelinq" in a Dutch tour), Skip, Continue and "Continue in {app}" in en + nl. Needs pipelinq's next @dev bump.
 - nextcloud-vue#3217 PqMobile: rows in group cards keep a 14px inset. On a phone, Mijn werk's titles and dates sat against the card border. Needs pipelinq's next @dev bump.
+- pipelinq#4824 e2e client-letter opens the header's More menu (Make a letter). With filinq + the Zuiddrecht templates: 3/3, including download and timeline (it was 2 failed and 1 always skipped).
 - openregister#13840 (open, MERGE PLEASE queued): the action list's unavailable reasons in Dutch. The ticket More menu read "Aan mij toewijzen — This object is already assigned.".
 
 ## Checked, no app change
@@ -34,3 +35,8 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 8979f3cd, pipelinq devel
 - PqCallOutcome (CtiDispositionModal): the board has Categorie*, Opvolgen op, Samenvatting*, Gekoppelde zaak, Klanttevredenheid 1-5, the "Velden met * zijn verplicht…" footer and "Snel afronden"; live has subject, outcome, escalation queue and notes. Build work (cti-screenpop-adapter / customer-satisfaction).
 - PqSendMessage: the board shows both channels' consent lines plus the "Bij sms is de toestemming nooit vastgelegd…" hint, and a WhatsApp photo attachment; live shows only the chosen channel. PqSendMessageConsent's record-consent block shows live only for an opted-out channel, not an unknown one (the send-message spec allows sending while unknown).
 - PqCustomer "Bereikbaar via": always the mail icon. The facts widget has no per-value icon.
+
+## e2e (development c37c066, full menu, admin en, 10 specs touching this run's changes)
+record-lock, appointment-booking, client-letter, client-management, contact-channel-details, ticket-decisions-tab, ticket-handover-history, phone-history, correspondence-language, request-management: 44 passed, 3 failed, 1 skipped.
+- client-letter x2: fixed by #4824.
+- request-management:136 "channel column": stack residue. The newest rows are record-lock's own e2e tickets with channel `phone`, which the spec's regex (/web|telefoon|email|balie/) does not list. It also shows that the full-menu Tickets list prints the channel code as stored ("phone"); the ticket page names it through valueLabels. Open: give the Tickets index's channel column the enumText formatter (check the simple layout's override first).
