@@ -83,7 +83,9 @@ final class CredentialBrokerObjectGrantTest extends TestCase {
 		?ObjectGrantResolver $grants,
 		array $credential = [],
 		bool $inTenant = true,
-		string $uuid = 'cred-uuid'
+		string $uuid = 'cred-uuid',
+		?LoggerInterface $logger = null,
+		?\Throwable $lookupFails = null
 	): CredentialBrokerService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
@@ -97,7 +99,11 @@ final class CredentialBrokerObjectGrantTest extends TestCase {
 		$entity->setObject(array_merge(['provider' => 'github', 'owner' => 'bob', 'allowedApps' => ['hermiq']], $credential));
 
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('find')->willReturn($entity);
+		if ($lookupFails !== null) {
+			$objects->method('find')->willThrowException($lookupFails);
+		} else {
+			$objects->method('find')->willReturn($entity);
+		}
 
 		$catalogue = $this->createMock(ProviderCatalogue::class);
 		$catalogue->method('get')->willReturn(
@@ -132,7 +138,7 @@ final class CredentialBrokerObjectGrantTest extends TestCase {
 		return new CredentialBrokerService(
 			sources: new CredentialSources(objectService: $objects, credentialStore: $store, catalogue: $catalogue),
 			principals: new CredentialPrincipals(userSession: $session, organisationService: $organisations, groupManager: null, userManager: null),
-			outbound: new CredentialOutbound(clientService: $clients, logger: $this->createMock(LoggerInterface::class), oauth2Refresh: null),
+			outbound: new CredentialOutbound(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class)), oauth2Refresh: null),
 			objectGrants: $grants
 		);
 	}//end broker()
@@ -172,4 +178,29 @@ final class CredentialBrokerObjectGrantTest extends TestCase {
 
 		self::assertSame(1, $this->sent);
 	}//end testAGrantInsideTheCredentialsOrganisationAdmits()
+	public function testALookupThatThrowsIsLoggedWithItsReasonAndStillDenies(): void {
+		$warnings = [];
+		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$warnings): void {
+				$warnings[(string)$message] = $context;
+			}
+		);
+
+		$broker = $this->broker(null, [], true, 'cred-uuid', $logger, new \RuntimeException('magic table locked'));
+
+		try {
+			$broker->request(credentialId: 'cred-1', appId: 'hermiq', method: 'GET', path: '/user');
+			self::fail('the call must be refused');
+		} catch (CredentialAccessDeniedException $e) {
+			self::assertSame('Request not permitted', $e->getMessage(), 'the caller learns nothing about why');
+			self::assertSame(0, $this->sent);
+		}
+
+		$context = ($warnings['[CredentialBrokerService] the credential lookup threw; treating as not found'] ?? null);
+		self::assertNotNull($context, 'the reason the lookup failed is logged, not collapsed into not found');
+		self::assertSame('cred-1', $context['credential']);
+		self::assertSame('magic table locked', $context['reason']);
+		self::assertSame(\RuntimeException::class, $context['class']);
+	}//end testALookupThatThrowsIsLoggedWithItsReasonAndStillDenies()
 }//end class
