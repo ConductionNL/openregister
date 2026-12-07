@@ -2,46 +2,6 @@
 
 components: board 5, live 7, paired 5, flagged 5
 
-## dialog-card: Maintenance notice  [title]  flags 9, crop mismatch 7.6%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 279 | 262.4 | -16.6 | FLAG size |
-| rect.h | 84.4 | 99.5 | 15.1 |  |
-| props.padding.top | 12 | 12 | 0 |  |
-| props.padding.right | 14 | 12 | -2 |  |
-| props.padding.bottom | 12 | 12 | 0 |  |
-| props.padding.left | 14 | 12 | -2 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 2 | 1 | FLAG border |
-| props.border.right | 1 | 2 | 1 | FLAG border |
-| props.border.bottom | 1 | 2 | 1 | FLAG border |
-| props.border.left | 1 | 2 | 1 | FLAG border |
-| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
-| props.borderRadius | 10 | 12 | 2 |  |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 10 | 4 | -6 |  |
-| header.fontSize | 15 | 15 | 0 |  |
-| header.fontWeight | 600 | 700 | 100 | FLAG weight |
-| header.lineHeight | 18 | 22.5 | 4.5 | FLAG spacing |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 45 | 14 | -31 | FLAG spacing |
-| header.titleInsetTop | 13 | 16 | 3 | FLAG spacing |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-| content.firstRowInsetLeft |  | 14 |  |  |
-| content.minInsetLeft |  | 14 |  |  |
-| content.gapBelowTitle |  | 8.5 |  |  |
-| content.insetTop |  |  |  |  |
-
 ## dialog-card: dialog-card@856,190  [position]  flags 9, crop mismatch 11.2%
 
 | property | board | live | delta | flag |
@@ -84,45 +44,41 @@ components: board 5, live 7, paired 5, flagged 5
 | header.actions |  | 0 |  |  |
 | header.separator |  | 0 |  |  |
 
-## dialog-card: News  [title]  flags 5, crop mismatch 5.1%
+## dialog-card: News  [title]  flags 5, crop mismatch 2.8%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
 | rect.w | 279 | 262.4 | -16.6 | FLAG size |
-| rect.h | 84.4 | 99.5 | 15.1 |  |
+| rect.h | 84.4 | 82.4 | -2 |  |
 | props.padding.top | 12 | 12 | 0 |  |
-| props.padding.right | 14 | 12 | -2 |  |
+| props.padding.right | 14 | 14 | 0 |  |
 | props.padding.bottom | 12 | 12 | 0 |  |
-| props.padding.left | 14 | 12 | -2 |  |
+| props.padding.left | 14 | 14 | 0 |  |
 | props.margin.top | 0 | 0 | 0 |  |
 | props.margin.right | 0 | 0 | 0 |  |
 | props.margin.bottom | 0 | 0 | 0 |  |
 | props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 2 | 2 | 0 |  |
-| props.border.right | 2 | 2 | 0 |  |
-| props.border.bottom | 2 | 2 | 0 |  |
-| props.border.left | 2 | 2 | 0 |  |
+| props.border.top | 2 | 1 | -1 | FLAG border |
+| props.border.right | 2 | 1 | -1 | FLAG border |
+| props.border.bottom | 2 | 1 | -1 | FLAG border |
+| props.border.left | 2 | 1 | -1 | FLAG border |
 | props.borderColor | rgb(54, 105, 165) | rgb(54, 105, 165) |  |  |
 | props.borderRadius | 10 | 12 | 2 |  |
-| props.background | rgb(234, 240, 247) | rgb(255, 255, 255) |  | FLAG color |
+| props.background | rgb(234, 240, 247) | rgb(234, 240, 247) |  |  |
 | props.boxShadow | none | none |  |  |
-| props.gap | 10 | 4 | -6 |  |
+| props.gap | 10 | 10 | 0 |  |
 | header.fontSize | 15 | 15 | 0 |  |
-| header.fontWeight | 600 | 700 | 100 | FLAG weight |
-| header.lineHeight | 18 | 22.5 | 4.5 | FLAG spacing |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 18 | 18 | 0 |  |
 | header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
 | header.letterSpacing | 0 | 0 | 0 |  |
 | header.textTransform | none | none |  |  |
 | header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 46 | 14 | -32 | FLAG spacing |
-| header.titleInsetTop | 14 | 16 | 2 |  |
+| header.titleInsetLeft | 46 | 45 | -1 |  |
+| header.titleInsetTop | 14 | 13 | -1 |  |
 | header.rowBorderBottom | 0 | 0 | 0 |  |
 | header.actions | 0 | 0 | 0 |  |
 | header.separator | 0 | 0 | 0 |  |
-| content.firstRowInsetLeft |  | 14 |  |  |
-| content.minInsetLeft |  | 14 |  |  |
-| content.gapBelowTitle |  | 8.5 |  |  |
-| content.insetTop |  |  |  |  |
 
 ## dialog-card: Language of the texts  [title]  flags 5, crop mismatch 11%
 
@@ -164,12 +120,12 @@ components: board 5, live 7, paired 5, flagged 5
 | content.gapBelowTitle | 30 | 35 | 5 | FLAG spacing |
 | content.insetTop |  |  |  |  |
 
-## dialog: Edit announcement  [title]  flags 1, crop mismatch 6.5%
+## dialog: Edit announcement  [title]  flags 1, crop mismatch 6.4%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
 | rect.w | 960 | 960 | 0 |  |
-| rect.h | 1221.9 | 1161 | -60.9 |  |
+| rect.h | 1221.9 | 1143.9 | -78 |  |
 | props.padding.top | 22 | 0 | -22 |  |
 | props.padding.bottom | 16 | 0 | -16 |  |
 | props.padding.left | 24 | 0 | -24 |  |
@@ -204,6 +160,42 @@ components: board 5, live 7, paired 5, flagged 5
 | content.gapBelowTitle | 22 | 203 | 181 | FLAG spacing |
 | content.insetTop |  |  |  |  |
 | buttons | 10 | 14 | 4 |  |
+
+## dialog-card: Maintenance notice  [title]  flags 1, crop mismatch 5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 279 | 262.4 | -16.6 | FLAG size |
+| rect.h | 84.4 | 82.4 | -2 |  |
+| props.padding.top | 12 | 12 | 0 |  |
+| props.padding.right | 14 | 14 | 0 |  |
+| props.padding.bottom | 12 | 12 | 0 |  |
+| props.padding.left | 14 | 14 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 10 | 12 | 2 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| header.fontSize | 15 | 15 | 0 |  |
+| header.fontWeight | 600 | 600 | 0 |  |
+| header.lineHeight | 18 | 18 | 0 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 45 | 45 | 0 |  |
+| header.titleInsetTop | 13 | 13 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
 
 ## Extra on live
 
