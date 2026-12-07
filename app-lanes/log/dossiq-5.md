@@ -142,3 +142,12 @@ PHASE 1 BUILD
 - 2026-12-07T02:20:12Z START OVERFLOW dossiq/plural-forms-lb branch app-lane/dossiq-5/plural-forms-lb (lease overflow-dossiq-plural-forms-lb)
 - 2026-12-07T02:20:27Z plural-forms-lb dropped before any edit (Luxembourgish quality not good enough to ship unreviewed); lease released. Next: three-form locales need their real pluralForm in the source catalogue first.
 - 2026-12-07T02:21:08Z START OVERFLOW dossiq/plural-forms-pl branch app-lane/dossiq-5/plural-forms-pl (lease overflow-dossiq-plural-forms-pl). Read @nextcloud/l10n 3.4.1 (dossiq's lock): NC registers getPlural(n, language) as the bundle's plural function, so the .js header never picks the form; pl takes 3 forms (n==1 ? 0 : n%10 in 2..4 and n%100 not 12..14 ? 1 : 2).
+- 2026-12-07T02:22:19Z PR OVERFLOW dossiq/plural-forms-pl: dossiq#8705 (3 forms + pluralForm). MERGE PLEASE queued. Lease released.
+- 2026-12-07T02:22:34Z START OVERFLOW dossiq/plural-forms-cs branch app-lane/dossiq-5/plural-forms-cs (lease overflow-dossiq-plural-forms-cs)
+- 2026-12-07T02:23:57Z PR OVERFLOW dossiq/plural-forms-cs: dossiq#8706 (3 forms + pluralForm). MERGE PLEASE queued. Lease released. START OVERFLOW dossiq/plural-forms-ru branch app-lane/dossiq-5/plural-forms-ru (lease overflow-dossiq-plural-forms-ru)
+- 2026-12-07T02:25:12Z PR OVERFLOW dossiq/plural-forms-ru: dossiq#8707 (3 forms + pluralForm). MERGE PLEASE queued. Lease released.
+- 2026-12-07T02:26:00Z START OVERFLOW dossiq/plural-forms-uk branch app-lane/dossiq-5/plural-forms-uk (lease overflow-dossiq-plural-forms-uk)
+- 2026-12-07T02:26:25Z PR OVERFLOW dossiq/plural-forms-uk: dossiq#8708 (3 forms + pluralForm). MERGE PLEASE queued. Lease released.
+- 2026-12-07T02:27:17Z START OVERFLOW dossiq/plural-forms-sk branch app-lane/dossiq-5/plural-forms-sk (lease overflow-dossiq-plural-forms-sk)
+- 2026-12-07T02:27:35Z PR OVERFLOW dossiq/plural-forms-sk: dossiq#8709 (3 forms + pluralForm). MERGE PLEASE queued. Lease released.
+- 2026-12-07T02:28:12Z START OVERFLOW dossiq/plural-forms-ro branch app-lane/dossiq-5/plural-forms-ro (lease overflow-dossiq-plural-forms-ro)
