@@ -56,6 +56,7 @@ class MigratedSqliteDatabase {
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
 		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct', 'addSelect', 'values',
+		'getColumnName',
 	];
 
 	/**
@@ -66,7 +67,7 @@ class MigratedSqliteDatabase {
 	/**
 	 * Function-builder methods rendered as SQL. Everything else throws.
 	 */
-	private const BRIDGED_FUNC = ['lower', 'min', 'max', 'count'];
+	private const BRIDGED_FUNC = ['lower', 'min', 'max', 'sum', 'count'];
 
 	private Connection $connection;
 
@@ -332,6 +333,7 @@ class MigratedSqliteDatabase {
 		$func->method('lower')->willReturnCallback(fn ($x) => self::func(call: 'LOWER(' . self::sql(value: $x) . ')'));
 		$func->method('min')->willReturnCallback(fn ($x) => self::func(call: 'MIN(' . self::sql(value: $x) . ')'));
 		$func->method('max')->willReturnCallback(fn ($x) => self::func(call: 'MAX(' . self::sql(value: $x) . ')'));
+		$func->method('sum')->willReturnCallback(fn ($x) => self::func(call: 'SUM(' . self::sql(value: $x) . ')'));
 		$func->method('count')->willReturnCallback(
 			fn ($count = '', $alias = '') => self::func(call: 'COUNT(' . ((string) self::sql(value: $count) === '' ? '*' : self::sql(value: $count)) . ')' . ($alias === '' ? '' : ' AS ' . $alias))
 		);
@@ -340,6 +342,7 @@ class MigratedSqliteDatabase {
 			fn ($value, $type = IQueryBuilder::PARAM_STR) => self::parameter($inner->createNamedParameter($value, $type))
 		);
 		$qb->method('createFunction')->willReturnCallback(fn (string $call) => self::func($call));
+		$qb->method('getColumnName')->willReturnCallback(fn (string $column, string $tableAlias = '') => ($tableAlias === '' ? '' : $tableAlias . '.') . $column);
 		$qb->method('getSQL')->willReturnCallback(fn () => self::unprefix($inner->getSQL()));
 		// An INSERT, as QBMapper::insert() builds one: only the columns the
 		// entity's setters touched are written, so a NOT NULL column the caller
