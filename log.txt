@@ -9133,3 +9133,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T08:59:45Z precheck-20261207T085902-d377920d CONFLICT-DEV #11622 808ec08e
 2026-12-07T09:00:01Z session-live-pipelinq-5 live-pipelinq-5 MERGED pipelinq#4794 (5970de80): PqNewRequest Prioriteit 'Normaal' (was 'normal': NcSelect ignores getOptionLabel on bare strings; value/label options + reduce); e2e request-management + my-work-quick-actions 14/14 [skip ci]
 2026-12-07T09:00:28Z session-20261207T080344-c99e448d helper-dossiq-5 MERGED dossiq#8838 advisory bodies (archived)
+2026-12-07T09:01:03Z session-20261207T075434-c1d79e9b live-dossiq-3 HANDOFF openregister: notification-preferences empty for users in another organisation than the schemas' (tenant-filtered findAll); note in COORDINATOR-QUEUE [skip ci]
