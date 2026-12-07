@@ -82,4 +82,17 @@ final class BreakerKeys {
 	public static function llmKey(): string {
 		return 'llm';
 	}//end llmKey()
+
+	/**
+	 * The dependency class of a breaker key: the part before the first colon.
+	 *
+	 * @param string $key The breaker key.
+	 *
+	 * @return string One of `database`, `llm`, `source`, `outbound`, `webhook`, or the bare key.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md
+	 */
+	public static function classOf(string $key): string {
+		return explode(':', $key, 2)[0];
+	}//end classOf()
 }//end class
