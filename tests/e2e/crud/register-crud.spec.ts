@@ -102,13 +102,20 @@ test.describe('register-crud — full create→read→update→delete with persi
 		await expect(submit).toBeVisible({ timeout: 10_000 })
 		await submit.click()
 
-		// Dialog closes on success (the form-dialog content unmounts).
-		await expect(dialog).toBeHidden({ timeout: 15_000 })
+		// The dialog answers on its result phase (confirm, then result) and
+		// closes when the user dismisses it.
+		const result = page.locator(
+			'[data-testid-modal="cn-form-dialog"][data-testid-phase="result"]',
+		)
+		await expect(result).toContainText(/saved successfully/i, {
+			timeout: 15_000,
+		})
 		await page
 			.locator('.modal-container')
-			.getByRole('button', { name: /^(Create|Save)$/ })
-			.waitFor({ state: 'hidden', timeout: 15_000 })
-			.catch(() => {})
+			.getByRole('button', { name: /^Close$/ })
+			.last()
+			.click()
+		await expect(dialog).toHaveCount(0, { timeout: 15_000 })
 
 		// PERSISTENCE: the register must now exist in the backend with our values.
 		await expect

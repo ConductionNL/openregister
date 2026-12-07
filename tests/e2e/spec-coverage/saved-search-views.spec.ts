@@ -649,10 +649,11 @@ test.describe('saved-search-views — the-default-view-is-applied-on-mount', () 
 			.locator('.saveViewForm')
 			.getByRole('checkbox', { name: /default/i })
 			.first()
-		if (await defaultCheckbox.isVisible({ timeout: 2_000 }).catch(() => false)) {
-			if (!(await defaultCheckbox.isChecked())) {
-				await defaultCheckbox.click()
-			}
+		const markedInForm = await defaultCheckbox
+			.isVisible({ timeout: 2_000 })
+			.catch(() => false)
+		if (markedInForm && !(await defaultCheckbox.isChecked())) {
+			await defaultCheckbox.click()
 		}
 
 		// Capture POST response to get the new view id.
@@ -704,6 +705,19 @@ test.describe('saved-search-views — the-default-view-is-applied-on-mount', () 
 			// Backend did not persist the view — the fix may not yet be deployed.
 			test.skip(true, 'View was not persisted (organisation fix not active?)')
 			return
+		}
+
+		// The save form has no default toggle: mark the view default through
+		// the views API, since the scenario is what happens on mount.
+		if (!markedInForm) {
+			const patch = await request.patch(
+				`/index.php/apps/openregister/api/views/${viewId}`,
+				{
+					headers: { 'Content-Type': 'application/json' },
+					data: { isDefault: true },
+				},
+			)
+			expect(patch.ok(), 'PATCH /api/views/{id} isDefault').toBe(true)
 		}
 
 		// Step 3: Reload the page (simulates a fresh mount).
