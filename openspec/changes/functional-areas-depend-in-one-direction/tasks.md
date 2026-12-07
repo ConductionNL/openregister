@@ -1,7 +1,8 @@
 # Tasks: functional-areas-depend-in-one-direction
 
 ## 0. The measure is a test
-- [ ] 0.1 hydra ADR-119 (revised 2026-11-18) accepted
+- [x] 0.1 hydra ADR-119 (revised 2026-11-18) accepted
+  - accepted by Ruben on 7 Dec 2026, merged in hydra#820 (coordinator DECISION 2026-12-07T08:18Z)
   - blocked (or-04, 5 Dec): accepting ADR-119 is Ruben's call in hydra; sections 1 to 7 are a staged migration of about 1,500 cross-area references that waits on it, too large for one app-lane run, and today's main already fails four Architecture tests (component map rows, D1 bindings, ContractIsALeaf) that the migration would move.
 - [x] 0.1b `scripts/component-map.csv`: every contract in `lib/Kernel/Contracts/<Area>/` assigned to its owning area, so a call through it counts as a line to its owner
 - [x] 0.2 `tools/sig/modularity_check.py --check` and `--write-baseline`: exposed lines per area, Kernel size and violation degree in the functional view, no lizard needed
@@ -12,23 +13,26 @@
 - [x] 0.7 Unit tests for the check, the baseline writer and the rank rules
 
 ## 1. Wiring stays with its area
-- [ ] 1.1 Bindings of other areas out of `Db/DbRegistrar.php` into each area's own registrar
-- [ ] 1.2 The other registrars that bind classes of another area (183 references in total)
+- [x] 1.1 Bindings of other areas out of `Db/DbRegistrar.php` into each area's own registrar
+  - measured with `tools/sig/modularity_check.py` on main 8979f3cd plus this PR: 25 references against the order, none from a registrar (`Db/*MapperRegistrar.php` per area)
+- [x] 1.2 The other registrars that bind classes of another area (183 references in total)
+  - same measurement: 0 of the 25 come from a registrar
 
 ## 2. Kernel does not refer upward
 - [ ] 2.1 `Db/Schema`, `Db/Register`, `Db/ObjectEntity`: references to Core, Processes and Configuration replaced by Kernel types or ids (80 + 17 + 7)
-- [ ] 2.2 Events naming Integrations and Platform classes (`RegisterLeafProvidersEvent`, `ToolRegistrationEvent`, `CircularReferenceException`) carry ids or Kernel contracts
+- [x] 2.2 Events naming Integrations and Platform classes (`RegisterLeafProvidersEvent`, `ToolRegistrationEvent`, `CircularReferenceException`) carry ids or Kernel contracts
 
 ## 3. Core does not refer upward
 - [ ] 3.1 Core to Processes (317): schema declaration validators and task references through contracts Core defines
 - [ ] 3.2 Core to Compliance (244): audit and transfer through Core events
-- [ ] 3.3 Core to Integrations (236): webhooks and sources through Core events and contracts
+- [x] 3.3 Core to Integrations (236): webhooks and sources through Core events and contracts
 - [ ] 3.4 Core to Configuration (143), Search (92), Files (60), Platform (57), Notifications (27)
 
 ## 4. One direction per pair
-- [ ] 4.1 Integrations to Processes (82), and the other pairs inside one level
-- [ ] 4.2 The remaining references to Platform and Configuration from lower areas
-- [ ] 4.3 Milestone: violation degree at most 0.0375 (entanglement 4.5)
+- [x] 4.1 Integrations to Processes (82), and the other pairs inside one level
+- [x] 4.2 The remaining references to Platform and Configuration from lower areas
+- [x] 4.3 Milestone: violation degree at most 0.0375 (entanglement 4.5)
+  - violation degree 0.0043 (was 0.0063 in the baseline); the 25 left: Core to Search 13, Kernel to Core 7 (`Db/Schema.php`, U01), Core to Compliance 3 (the `AuditTrail` entity, U06/U08), Core to Processes 1 (`ConfigurationValueRules`, U07), Core to Files 1 (U02). 2.2, 3.3, 4.1 and 4.2 have none left.
 
 ## 5. A narrow contract set per area
 - [ ] 5.1 Contract set per area in `lib/Kernel/Contracts/<Area>/`, callers outside the area typed against it, starting with Core and Processes

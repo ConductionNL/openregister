@@ -5254,6 +5254,7 @@ Kernel/Contracts/RemoteRecipientDenialInterface.php,,Kernel,,,,,Kernel
 Service/ProcessesServiceBindings.php,,Service,,,,,Processes
 Service/ProcessesServiceRegistrar.php,,Service,,,,,Processes
 Service/Object/PermissionAsk.php,,Service,,,,,Kernel
+Service/Object/DenialQuestion.php,,Service,,,,,Kernel
 Kernel/Contracts/DraftPreviewInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/BusinessCalendarInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/BusinessTimeInterface.php,,Kernel,,,,,Kernel
@@ -5532,4 +5533,5 @@ Kernel/Contracts/Core/ProblemDetailsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ViewAlertsInterface.php,,Kernel,,,,,Core
 Service/ApiVersion/ApiVersions.php,,Service,,,,,Core
 Service/View/ViewAlertDeclarations.php,,Service,,,,,Core
+Search/Service/ExampleSet/ExampleSetViewOwner.php,,Search,,,,,Configuration
 Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
