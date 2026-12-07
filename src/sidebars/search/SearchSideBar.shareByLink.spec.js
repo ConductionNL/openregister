@@ -11,6 +11,7 @@ import ViewAccessLinksModal from '../../modals/view/ViewAccessLinksModal.vue'
 import SearchSideBar from './SearchSideBar.vue'
 import { viewsStore } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
