@@ -644,12 +644,53 @@ v.append(req('the restore is recorded as a new version', 'GET', VD,
         "pm.expect(x.versionNumber).to.be.above(Number(pm.collectionVariables.get('ver_no')));")))
 v.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{ver_dash_id}}', status(200, 204)))
 
+# ---- 18 fork a shared dashboard (cov-newman-1 run 9)
+FK = A + '/api/dashboards/{{fork_src_uuid}}/fork'
+f = []
+f.append(req('remember the personal-dashboards setting', 'GET', A + '/api/admin/settings',
+    status(200) + t('a boolean', "const s = pm.response.json().settings || pm.response.json();", "pm.expect(s.allowUserDashboards).to.be.a('boolean');",
+        keep('fork_allow_was', 's.allowUserDashboards'))))
+f.append(req('switch personal dashboards off', 'PUT', A + '/api/admin/settings', status(200), body={'allowUserDashboards': False}))
+f.append(req('create a dashboard to fork', 'POST', A + '/api/dashboard',
+    status(201) + t('a dashboard', "const d = pm.response.json().dashboard;", keep('fork_src_uuid', 'd.uuid'), keep('fork_src_id', 'd.id')),
+    body={'name': 'Newman fork source'}))
+f.append(req('add a text widget', 'POST', A + '/api/dashboard/{{fork_src_id}}/widgets', status(201),
+    body={'widgetId': 'launchpad_text', 'gridX': 0, 'gridY': 0, 'gridWidth': 4, 'gridHeight': 2}))
+f.append(req('fork while personal dashboards are off -> 403', 'POST', FK,
+    status(403) + t('personal_dashboards_disabled', "pm.expect(pm.response.json().error).to.eql('personal_dashboards_disabled');"), who=USER, body={}))
+f.append(req('the setting as non-admin -> 403', 'PUT', A + '/api/admin/settings', NOT_ADMIN, who=USER, body={'allowUserDashboards': True}))
+f.append(req('switch personal dashboards on', 'PUT', A + '/api/admin/settings', status(200) + t('ok', "pm.expect(pm.response.json().status).to.eql('ok');"),
+    body={'allowUserDashboards': True}))
+f.append(req('fork a dashboard the user cannot see -> 404', 'POST', FK,
+    status(404) + t('not_found', "pm.expect(pm.response.json().error).to.eql('not_found');"), who=USER, body={}))
+f.append(req('fork anonymous -> 401', 'POST', FK, status(401), who=None, body={}))
+f.append(req('publish the source', 'POST', A + '/api/dashboards/{{fork_src_uuid}}/publish', status(200)))
+f.append(req('share it view-only with the user', 'POST', A + '/api/dashboard/{{fork_src_id}}/shares', status(201),
+    body={'shareType': 'user', 'shareWith': '{{reach_user}}', 'permissionLevel': 'view_only'}))
+f.append(req('the user forks it as a personal copy -> 201', 'POST', FK,
+    status(201) + t('their own full-access copy with the name', "const d = pm.response.json().dashboard;", "pm.expect(d.name).to.eql('Newman my copy');",
+        "pm.expect(d.userId).to.eql(pm.collectionVariables.get('reach_user'));", "pm.expect(d.permissionLevel).to.eql('full');",
+        "pm.expect(d.uuid).to.not.eql(pm.collectionVariables.get('fork_src_uuid'));", keep('fork_copy_id', 'd.id')),
+    who=USER, body={'name': 'Newman my copy'}))
+f.append(req('the copy carries the text widget', 'GET', A + '/api/dashboard/{{fork_copy_id}}',
+    status(200) + t('the widget was copied', "pm.expect(pm.response.json().placements.map(w => w.widgetId)).to.include('launchpad_text');"), who=USER))
+f.append(req('the source owner cannot open the copy -> 403', 'GET', A + '/api/dashboard/{{fork_copy_id}}', status(403)))
+f.append(req('the user renames their copy', 'PUT', A + '/api/dashboard/{{fork_copy_id}}',
+    status(200) + t('renamed', "pm.expect(pm.response.json().dashboard.name).to.eql('Newman my copy 2');"), who=USER, body={'name': 'Newman my copy 2'}))
+f.append(req('the source keeps its name', 'GET', A + '/api/dashboard/{{fork_src_id}}',
+    status(200) + t('unchanged', "pm.expect(pm.response.json().dashboard.name).to.eql('Newman fork source');")))
+f.append(req('the user deletes their copy', 'DELETE', A + '/api/dashboard/{{fork_copy_id}}', status(200), who=USER))
+f.append(req('the copy is gone', 'GET', A + '/api/dashboard/{{fork_copy_id}}', status(404), who=USER))
+f.append(req('cleanup: delete the source', 'DELETE', A + '/api/dashboard/{{fork_src_id}}', status(200, 204)))
+f.append(req('cleanup: put the setting back', 'PUT', A + '/api/admin/settings', status(200),
+    body='{"allowUserDashboards": {{fork_allow_was}}}'))
+
 VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
-        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row', 'ann_expiry', 'ann_uuid', 'ver_dash_uuid', 'ver_dash_id', 'ver_text', 'ver_no']
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row', 'ann_expiry', 'ann_uuid', 'ver_dash_uuid', 'ver_dash_id', 'ver_text', 'ver_no', 'fork_allow_was', 'fork_src_uuid', 'fork_src_id', 'fork_copy_id']
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
              'name': 'LaunchPad API: seeded success paths',
-             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. (16) a news item is a draft readers cannot see until published; a reader marks it seen, comments, likes (once, taken back), confirms reading and follows its category; the manager's counts and receipts follow; after the admin closes comments a comment is 403; deleted it is 404 with its comments and likes. (17) a saved version keeps a widget's place; after a move, restoring it puts the widget back and records the restore as a newer version. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. (16) a news item is a draft readers cannot see until published; a reader marks it seen, comments, likes (once, taken back), confirms reading and follows its category; the manager's counts and receipts follow; after the admin closes comments a comment is 403; deleted it is 404 with its comments and likes. (17) a saved version keeps a widget's place; after a move, restoring it puts the widget back and records the restore as a newer version. (18) with personal dashboards off a fork is 403; switched on, a user forks a dashboard shared with them into their own copy (with its widgets) the source owner cannot open, renames and deletes it while the source stays as it was; the setting is put back. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
     'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
@@ -659,7 +700,8 @@ col = {
              {'name': '14 seeded: app catalogue and requests', 'item': c},
              {'name': '15 seeded: public link, screen link, favourite and personal layer', 'item': p},
              {'name': '16 seeded: announcement', 'item': n},
-             {'name': '17 seeded: dashboard versions', 'item': v}, teardown],
+             {'name': '17 seeded: dashboard versions', 'item': v},
+             {'name': '18 seeded: fork a shared dashboard', 'item': f}, teardown],
 }
 out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
 json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
