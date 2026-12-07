@@ -85,6 +85,13 @@ class SchemasControllerTest extends TestCase {
 
 	private ?\OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface $formCheck = null;
 
+	/**
+	 * The identity breach counter the container hands out, or null for none.
+	 *
+	 * @var \OCA\OpenRegister\Service\Schemas\IdentityBreachCounter|null
+	 */
+	private ?\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter $identityCounter = null;
+
 	private \OCA\OpenRegister\Service\SchemaDeletionService&MockObject $schemaDeletionService;
 
 	/**
@@ -175,6 +182,10 @@ class SchemasControllerTest extends TestCase {
 
 				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class) {
 					return $this->renameCheck;
+				}
+
+				if ($id === \OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class) {
+					return $this->identityCounter;
 				}
 
 				return null;
@@ -990,6 +1001,59 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 		$this->assertSame(array_merge($schema->jsonSerialize(), ['warnings' => []]), $result->getData());
 	}//end testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore()
+
+	/**
+	 * A newly declared identity that existing objects break comes back as an identity warning beside the schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 */
+	public function testAnUpdateListsTheIdentityBreachWarning(): void {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
+		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
+		$warning = ['identity' => 'number', 'breaches' => 3, 'capped' => false, 'message' => '3 objects share a number.'];
+		$counter = $this->createMock(\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class);
+		$counter->expects($this->once())->method('warningFor')->with($schema, $this->anything())->willReturn($warning);
+		$this->identityCounter = $counter;
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame([$warning], $result->getData()['identityWarnings']);
+	}//end testAnUpdateListsTheIdentityBreachWarning()
+
+	/**
+	 * A failing identity check never fails the save: it is logged and the schema comes back without a warning.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 */
+	public function testAFailingIdentityCheckIsLoggedAndTheSaveStands(): void {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
+		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
+		$counter = $this->createMock(\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class);
+		$counter->method('warningFor')->willThrowException(new \RuntimeException('table missing'));
+		$this->identityCounter = $counter;
+		$logged = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, ($context['error'] ?? null)];
+			}
+		);
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertArrayNotHasKey('identityWarnings', $result->getData());
+		$this->assertContains(
+			['[SchemasController] The new identity could not be checked against the existing objects', 'table missing'],
+			$logged
+		);
+	}//end testAFailingIdentityCheckIsLoggedAndTheSaveStands()
 
 	/**
 	 * An update lists the advisory annotations its save ignored, read right after the save.
