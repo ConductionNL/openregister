@@ -34,7 +34,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use DateTime;
-use OCA\OpenRegister\Db\Support\SealedSecret;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -112,7 +111,7 @@ class ProtectStoredSecrets implements IRepairStep {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_webhooks', columns: ['id', 'secret']) as $row) {
 			$secret = $row['secret'];
-			if (is_string($secret) === false || $secret === '' || SealedSecret::isSealed(value: $secret) === true) {
+			if (is_string($secret) === false || $secret === '' || str_starts_with($secret, SecretAtRest::PREFIX) === true) {
 				continue;
 			}
 

@@ -38,7 +38,6 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
@@ -565,7 +564,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	public function recordToPdf(ObjectEntity $object, Schema $schema, ?IUser $currentUser): string {
 		$this->assertPdfAvailable();
 
-		$this->maskedColumns = array_fill_keys(ExplicitRevealRules::explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 		$data = $object->getObject();
 		$table = (new RecordPdfRows())->table(
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
@@ -1417,7 +1416,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null): array {
 		// The export's explicit-reveal columns read masked, as on every other route.
-		$this->maskedColumns = array_fill_keys(ExplicitRevealRules::explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 
 		// Start with id as the first column.
 		// Will contain the uuid.
@@ -1579,7 +1578,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 				$value = $objectData[$header] ?? null;
 				if (isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '') {
-					return ExplicitRevealRules::mask(value: $value);
+					return ExplicitReveal::mask(value: $value);
 				}
 
 				return $this->convertValueToString(value: $value);
