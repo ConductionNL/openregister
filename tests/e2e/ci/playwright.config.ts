@@ -131,12 +131,48 @@ export default defineConfig({
 		// a single test's `finally`. Its outbound GitHub call is stubbed with
 		// `page.route()`, so admitting it adds no external network dependency.
 		'spec-coverage/features-roadmap-surface.spec.ts',
+		// Admitted 2026-12-07. The modal host builds no modal on a page load
+		// (entity-management-modals), with an open/close control on the same
+		// page. Read-only: Add source is opened and cancelled, nothing saved.
+		'spec-coverage/modal-host-on-demand.spec.ts',
+		// Admitted 2026-12-07. Delete dialogs that decide before they delete
+		// (entity-management-modals): the delete-schema usage check with an
+		// unused-schema control, and a refused application delete retried.
+		// Seeds and removes its own register, schemas, object and application
+		// in try/finally; one stubbed 500 on the first DELETE only.
+		'spec-coverage/entity-modals-delete-checks.spec.ts',
+		// Admitted 2026-12-07. A source's edit and delete modals
+		// (entity-management-modals). Each test seeds its own source over the
+		// API and afterAll removes them; the one refused save is a stubbed 500
+		// on that single PUT. No `test.skip`, no conditional-assert guards.
+		'spec-coverage/entity-modals-source.spec.ts',
 		// Admitted 2026-12-07. What the Roadmap tab draws from the issues the
 		// proxy returns (order, markdown, sanitiser, label blocklist and
 		// colours). Read-only: no writes at all, and the proxy is stubbed with
 		// `page.route()`, so no external network call. No `test.skip`, no
 		// conditional-assert guards. 6/6 green against NC34 + PostgreSQL 16.
 		'spec-coverage/features-roadmap-items.spec.ts',
+		// Admitted 2026-12-07. The admin opt-out for Features & roadmap: the
+		// entry, the route and the proxy with `features_roadmap_enabled` off,
+		// against the default as its control. Its only write is that key,
+		// deleted again in `finally`; the proxy is stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-opt-out.spec.ts',
+		// Admitted 2026-12-07. Where the Features & roadmap entry sits (above
+		// the settings rows) and what its panels are called in English, with
+		// Dutch as the control. Its only write is the admin's own language,
+		// put back in `finally`; the proxy is stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-chrome.spec.ts',
+		// Admitted 2026-12-07. The route without its features initial state:
+		// the test strips that state from the intercepted HTML itself, so it
+		// does not depend on what the server carries. Read-only; the proxy is
+		// stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-missing-state.spec.ts',
+		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
+		// register and schema cards, and an Audit trails row. Writes one
+		// register, three schemas and one object in beforeAll, removed in
+		// afterAll. No `test.skip`, no conditional-assert guards (the only
+		// branch steps the list pager until the seeded card is on screen).
+		'spec-coverage/admin-list-views-actions.spec.ts',
 		// Admitted 2026-08-16. The first specs here to take criterion 2's SECOND
 		// branch — they write, and they clean up after themselves. Until now the
 		// CI floor could not fail on a create, an update or a delete at all: the
