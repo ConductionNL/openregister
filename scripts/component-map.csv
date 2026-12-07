@@ -250,6 +250,7 @@ Controller/CalculationsController.php,115,Controller,Flows,Flows/Controller/Calc
 Controller/RecomputeController.php,,Controller,,,,,Processes
 Controller/CalendarEventsController.php,186,Controller,Work,Work/Controller/CalendarEventsController.php,0,,Processes
 Controller/CalendarFeedController.php,164,Controller,Work,Work/Controller/CalendarFeedController.php,0,,Processes
+Controller/CaseCmmnController.php,40,Controller,Work,Work/Controller/CaseCmmnController.php,0,,Processes
 Controller/CaseController.php,173,Controller,Work,Work/Controller/CaseController.php,0,,Processes
 Controller/CaseTokenController.php,47,Controller,Integrations,Integrations/Controller/CaseTokenController.php,0,,Integrations
 Controller/ChatController.php,524,Controller,Platform,Platform/Controller/ChatController.php,0,,Platform
@@ -2105,6 +2106,7 @@ Service/Capability/ToolGrantResolver.php,308,Service,Configuration,Configuration
 Service/Capability/ToolGrantSet.php,135,Service,Configuration,Configuration/Service/Capability/ToolGrantSet.php,7,,Integrations
 Service/Capability/ToolReachResolver.php,64,Service,Configuration,Configuration/Service/Capability/ToolReachResolver.php,115,347,Integrations
 Service/CardDraft.php,49,Service,Integrations,Integrations/Service/CardDraft.php,0,,Integrations
+Service/Case/Interchange/CmmnExport.php,,Service,,,,,Processes
 Service/Case/CaseAnchorReader.php,53,Service,Work,Work/Service/Case/CaseAnchorReader.php,0,,Processes
 Service/Case/CaseBusinessStateWriter.php,56,Service,Work,Work/Service/Case/CaseBusinessStateWriter.php,0,,Processes
 Service/Case/CasePlanAuthorizationService.php,117,Service,Work,Work/Service/Case/CasePlanAuthorizationService.php,0,,Processes

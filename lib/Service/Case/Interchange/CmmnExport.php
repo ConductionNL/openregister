@@ -106,7 +106,8 @@ final class CmmnExport {
 		$model->setAttribute('id', self::identifier(value: 'plan-' . $anchor));
 		$model->setAttribute('name', $name);
 
-		$this->writeStage(doc: $doc, stage: $model, children: $this->childrenOf(items: (array)($plan['items'] ?? []), parent: null), items: (array)($plan['items'] ?? []));
+		$items = (array)($plan['items'] ?? []);
+		$this->writeStage(doc: $doc, stage: $model, children: $this->childrenOf(items: $items, parent: null), items: $items);
 
 		return (string)$doc->saveXML();
 	}//end export()
@@ -162,18 +163,9 @@ final class CmmnExport {
 		$node->setAttribute('name', (string)($item['name'] ?? $item['key'] ?? ''));
 		$node->setAttribute('definitionRef', 'def-' . $ref);
 
-		$criteria = array_filter(
-			['entryCriteria' => ($item['entryCriteria'] ?? []), 'exitCriteria' => ($item['exitCriteria'] ?? [])],
-			static fn (mixed $value): bool => $value !== [] && $value !== null
-		);
-		if ($criteria !== []) {
-			$extension = $this->element(doc: $doc, name: 'extensionElements', parent: $node);
-			$copy      = $doc->createElementNS(self::NS_EXTENSION, 'openregister:criteria');
-			$copy->appendChild($doc->createTextNode((string)json_encode($criteria, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
-			$extension->appendChild($copy);
-		}
+		$this->writeCriteria(doc: $doc, node: $node, item: $item);
 
-		$repeats  = isset($item['repetition']) === true && $item['repetition'] !== [] && $item['repetition'] !== null;
+		$repeats  = isset($item['repetition']) === true && $item['repetition'] !== [];
 		$required = (($item['required'] ?? true) === true && ($item['discretionary'] ?? false) !== true);
 		if ($repeats === true || $required === true) {
 			$control = $this->element(doc: $doc, name: 'itemControl', parent: $node);
@@ -187,6 +179,30 @@ final class CmmnExport {
 			}
 		}
 	}//end writeItem()
+
+	/**
+	 * The item's entry and exit criteria, as our own JSON in `extensionElements`.
+	 *
+	 * @param DOMDocument          $doc  The document.
+	 * @param DOMElement           $node The plan or discretionary item.
+	 * @param array<string, mixed> $item The plan item.
+	 *
+	 * @return void
+	 */
+	private function writeCriteria(DOMDocument $doc, DOMElement $node, array $item): void {
+		$criteria = array_filter(
+			['entryCriteria' => ($item['entryCriteria'] ?? []), 'exitCriteria' => ($item['exitCriteria'] ?? [])],
+			static fn (mixed $value): bool => empty($value) === false
+		);
+		if ($criteria === []) {
+			return;
+		}
+
+		$extension = $this->element(doc: $doc, name: 'extensionElements', parent: $node);
+		$copy      = $doc->createElementNS(self::NS_EXTENSION, 'openregister:criteria');
+		$copy->appendChild($doc->createTextNode((string)json_encode($criteria, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
+		$extension->appendChild($copy);
+	}//end writeCriteria()
 
 	/**
 	 * The plan item definition: a stage (with its own content), a task or a milestone.
