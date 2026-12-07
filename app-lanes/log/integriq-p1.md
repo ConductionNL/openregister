@@ -94,3 +94,4 @@
 - 2026-12-07T17:10:35Z MERGED shillinq#3687 (by the coordinator): shillinq English source em-dash free. [skip ci]
 - 2026-12-07T17:10:39Z MERGED hermiq#2256 (English em-dash keys, first batch of 17) by the coordinator.
 - 2026-12-07T17:11:41Z MERGED portaliq#3993 (by the coordinator): portaliq English source em-dash free. [skip ci]
+- 2026-12-07T17:15:22Z MERGED buildiq#2286 (by the coordinator): buildiq English source em-dash free. [skip ci]
