@@ -207,6 +207,9 @@ test.describe('a flow built on the canvas', () => {
 		const mailForm = await editNode(page, mail, 'Send an email')
 		await mailForm.getByRole('textbox', { name: 'Who to mail' }).fill(ADMIN)
 		await mailForm.getByRole('textbox', { name: 'Subject' }).fill(`New melding ${RUN}`)
+		// The body is required: publishing refuses a send-email step without one
+		// ("An email needs a body"), so the flow would stay a draft.
+		await mailForm.getByRole('textbox', { name: 'Body' }).fill(`A new melding came in (${RUN}).`)
 		await press(mailForm.getByRole('button', { name: 'Done' }))
 		await expect(mailForm).toBeHidden()
 

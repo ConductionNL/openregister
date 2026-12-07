@@ -330,7 +330,7 @@ export default {
 		showUploadFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while uploading the object'
+				error.message || t('openregister', 'An error occurred while uploading the object')
 		},
 
 		/**

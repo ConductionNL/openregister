@@ -93,7 +93,7 @@ exports[`upload files golden known type 1`] = `
 
 exports[`upload files golden no object 1`] = `
 {
-  "error": "Missing object context",
+  "error": "No object selected",
   "loading": false,
   "log": [],
   "statuses": [],
@@ -103,7 +103,7 @@ exports[`upload files golden no object 1`] = `
 
 exports[`upload files golden no register 1`] = `
 {
-  "error": "Missing object context",
+  "error": "No object selected",
   "loading": false,
   "log": [],
   "statuses": [],
@@ -113,7 +113,7 @@ exports[`upload files golden no register 1`] = `
 
 exports[`upload files golden no schema 1`] = `
 {
-  "error": "Missing object context",
+  "error": "No object selected",
   "loading": false,
   "log": [],
   "statuses": [],
