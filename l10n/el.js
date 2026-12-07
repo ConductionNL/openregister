@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Οποιαδήποτε ετυμηγορία",
     "API key" : "Κλειδί API",
     "API page" : "Σελίδα API",
-    "API Request Quota (requests/day)" : "Όριο αιτημάτων API (αιτήματα/ημέρα)",
+    "API request quota (requests/day)" : "Όριο αιτημάτων API (αιτήματα/ημέρα)",
     "API token configuration" : "Διαμόρφωση διακριτικού API",
     "API tokens" : "Διακριτικά API",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "Τα διακριτικά API επιτρέπουν στο OpenRegister να εντοπίζει, να εισάγει και να δημοσιεύει διαμορφώσεις στο GitHub και στο GitLab. Με τα σωστά δικαιώματα διακριτικού αναζητά διαμορφώσεις που δημοσίευσε η κοινότητα, τις εισάγει και δημοσιεύει διαμορφώσεις πίσω σε αποθετήριο για κοινή χρήση και έλεγχο εκδόσεων.",

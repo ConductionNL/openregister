@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Qualsevoglia verdict",
     "API key" : "Clav API",
     "API page" : "Pagina da l'API",
-    "API Request Quota (requests/day)" : "Contingent da dumondas API (dumondas/di)",
+    "API request quota (requests/day)" : "Contingent da dumondas API (dumondas/di)",
     "API token configuration" : "Configuraziun dals tokens API",
     "API tokens" : "Tokens API",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "Ils tokens d'API permettan ad OpenRegister da chattar, importar e publitgar configuraziuns sin GitHub e GitLab. Cun ils dretgs da token adattads tschertga el configuraziuns publitgadas da la communitad, las importa e publitgescha configuraziuns enavos en in repository per las parter e per la controlla da versiuns.",

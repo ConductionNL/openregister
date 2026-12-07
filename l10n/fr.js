@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "N'importe quel verdict",
     "API key" : "Clé API",
     "API page" : "Page de l'API",
-    "API Request Quota (requests/day)" : "Quota de requêtes d'API (requêtes/jour)",
+    "API request quota (requests/day)" : "Quota de requêtes d'API (requêtes/jour)",
     "API token configuration" : "Configuration des jetons d'API",
     "API tokens" : "Jetons d'API",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "Les jetons d'API permettent à OpenRegister de découvrir, d'importer et de publier des configurations sur GitHub et GitLab. Avec les bonnes portées de jeton, il recherche les configurations publiées par la communauté, les importe et publie des configurations dans un dépôt pour le partage et la gestion des versions.",

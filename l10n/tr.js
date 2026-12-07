@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Herhangi bir hüküm",
     "API key" : "API anahtarı",
     "API page" : "API sayfası",
-    "API Request Quota (requests/day)" : "API İstek Kotası (istek/gün)",
+    "API request quota (requests/day)" : "API İstek Kotası (istek/gün)",
     "API token configuration" : "API token yapılandırması",
     "API tokens" : "API token'ları",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "API belirteçleri, OpenRegister'ın GitHub ve GitLab'de yapılandırmaları keşfetmesini, içe aktarmasını ve yayımlamasını sağlar. Doğru belirteç kapsamlarıyla topluluğun yayımladığı yapılandırmaları arar, içe aktarır ve paylaşım ile sürüm denetimi için yapılandırmaları bir depoya geri yayımlar.",

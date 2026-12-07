@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Mikä tahansa ratkaisu",
     "API key" : "API-avain",
     "API page" : "API-sivu",
-    "API Request Quota (requests/day)" : "API-pyyntökiintiö (pyyntöä/päivä)",
+    "API request quota (requests/day)" : "API-pyyntökiintiö (pyyntöä/päivä)",
     "API token configuration" : "API-tunnuksen määritys",
     "API tokens" : "API-tunnukset",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "API-tunnusten avulla OpenRegister löytää, tuo ja julkaisee määrityksiä GitHubissa ja GitLabissa. Oikeilla tunnuksen oikeuksilla se hakee yhteisön julkaisemia määrityksiä, tuo ne ja julkaisee määrityksiä takaisin tietovarastoon jakamista ja versionhallintaa varten.",

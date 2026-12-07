@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Kwalunkwe verdett",
     "API key" : "Ċavetta tal-API",
     "API page" : "Paġna tal-API",
-    "API Request Quota (requests/day)" : "Kwota ta' Talbiet tal-API (talbiet/jum)",
+    "API request quota (requests/day)" : "Kwota ta' Talbiet tal-API (talbiet/jum)",
     "API token configuration" : "Konfigurazzjoni tat-Token tal-API",
     "API tokens" : "Tokens tal-API",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "It-Tokens tal-API jħallu lil OpenRegister isib, jimporta u jippubblika konfigurazzjonijiet fuq GitHub u GitLab. Bil-permessi t-tajba tat-token, ifittex konfigurazzjonijiet li ppubblikat il-komunità, jimportahom u jippubblika konfigurazzjonijiet lura f'repository għall-qsim u l-kontroll tal-verżjonijiet.",

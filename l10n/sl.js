@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Katera koli razsodba",
     "API key" : "API ključ",
     "API page" : "Stran API",
-    "API Request Quota (requests/day)" : "Kvota API zahteva (zahteva/dan)",
+    "API request quota (requests/day)" : "Kvota API zahteva (zahteva/dan)",
     "API token configuration" : "Konfiguracija API tokena",
     "API tokens" : "API tokeni",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "Žetoni API omogočajo OpenRegistru iskanje, uvoz in objavo konfiguracij na GitHubu in GitLabu. S pravimi pravicami žetona išče konfiguracije, ki jih je objavila skupnost, jih uvozi in objavi konfiguracije nazaj v repozitorij za deljenje in nadzor različic.",

@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Aon bhreithiúnas",
     "API key" : "Eochair API",
     "API page" : "Leathanach an API",
-    "API Request Quota (requests/day)" : "Cuóta Iarratas API (iarratais/lá)",
+    "API request quota (requests/day)" : "Cuóta Iarratas API (iarratais/lá)",
     "API token configuration" : "Cumraíocht comhartha API",
     "API tokens" : "Comharthaí API",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "Ligeann comharthaí API do OpenRegister cumraíochtaí a aimsiú, a allmhairiú agus a fhoilsiú ar GitHub agus GitLab. Leis na ceadanna comhartha cearta, cuardaíonn sé cumraíochtaí a d'fhoilsigh an pobal, allmhairíonn sé iad agus foilsíonn sé cumraíochtaí ar ais chuig stór le comhroinnt agus le rialú leaganacha.",

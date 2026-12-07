@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Jebkurš spriedums",
     "API key" : "API atslēga",
     "API page" : "API lapa",
-    "API Request Quota (requests/day)" : "API pieprasījumu kvota (pieprasījumi dienā)",
+    "API request quota (requests/day)" : "API pieprasījumu kvota (pieprasījumi dienā)",
     "API token configuration" : "API marķiera konfigurācija",
     "API tokens" : "API marķieri",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "Ar API marķieriem OpenRegister atrod, importē un publicē konfigurācijas GitHub un GitLab. Ar pareizām marķiera atļaujām tas meklē kopienas publicētas konfigurācijas, importē tās un publicē konfigurācijas atpakaļ repozitorijā kopīgošanai un versiju pārvaldībai.",

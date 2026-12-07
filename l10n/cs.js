@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Jakýkoli verdikt",
     "API key" : "API klíč",
     "API page" : "Stránka API",
-    "API Request Quota (requests/day)" : "Kvóta API požadavků (požadavků/den)",
+    "API request quota (requests/day)" : "Kvóta API požadavků (požadavků/den)",
     "API token configuration" : "Konfigurace API tokenu",
     "API tokens" : "API tokeny",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "API tokeny umožňují OpenRegister vyhledávat, importovat a publikovat konfigurace na GitHubu a GitLabu. Se správnými oprávněními tokenu prohledává konfigurace publikované komunitou, importuje je a publikuje konfigurace zpět do repozitáře ke sdílení a správě verzí.",

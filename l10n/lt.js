@@ -332,7 +332,7 @@ OC.L10N.register(
     "Any verdict" : "Bet koks verdiktas",
     "API key" : "API raktas",
     "API page" : "API puslapis",
-    "API Request Quota (requests/day)" : "API užklausų kvota (užklausų per dieną)",
+    "API request quota (requests/day)" : "API užklausų kvota (užklausų per dieną)",
     "API token configuration" : "API prieigos rakto konfigūracija",
     "API tokens" : "API prieigos raktai",
     "API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control." : "API prieigos raktai leidžia OpenRegister rasti, importuoti ir skelbti konfigūracijas GitHub ir GitLab. Su tinkamomis rakto teisėmis jis ieško bendruomenės paskelbtų konfigūracijų, jas importuoja ir skelbia konfigūracijas atgal į saugyklą bendrinimui ir versijų valdymui.",
