@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCP\IAppConfig;
 use OCP\IUser;
 use Throwable;
@@ -134,6 +135,42 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 
 		$this->assertHolds(user: $user, document: $document, stored: $stored);
 	}//end assertCallerMayAuthor()
+
+	/**
+	 * Refuse unless the signed-in caller may author the new or changed inline steps of the declared actions.
+	 *
+	 * Each action's `steps` is compared with the same action in the stored
+	 * configuration; a changed one is judged with its stored steps, as a flow
+	 * edit is judged with its stored graph.
+	 *
+	 * @param array<string, mixed> $configuration The configuration being saved.
+	 * @param array<string, mixed> $stored        The stored configuration, or [] on create.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowNodeRightRefused For the first step whose right the caller lacks.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionDefinition::declarations() is a stateless reader.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function assertCallerMayDeclareActionSteps(array $configuration, array $stored=[]): void {
+		$before = ObjectActionDefinition::declarations(configuration: $stored);
+		foreach (ObjectActionDefinition::declarations(configuration: $configuration) as $key => $definition) {
+			$steps = ($definition[ObjectActionDefinition::KIND_STEPS] ?? null);
+			$was   = ($before[$key][ObjectActionDefinition::KIND_STEPS] ?? null);
+			if (is_array($steps) === false || $steps === $was) {
+				continue;
+			}
+
+			$storedSteps = null;
+			if (is_array($was) === true) {
+				$storedSteps = ['nodes' => array_values($was)];
+			}
+
+			$this->assertCallerMayAuthor(document: ['nodes' => array_values($steps)], stored: $storedSteps);
+		}
+	}//end assertCallerMayDeclareActionSteps()
 
 	/**
 	 * Refuse unless the user holds the right of every step; no user holds none.
