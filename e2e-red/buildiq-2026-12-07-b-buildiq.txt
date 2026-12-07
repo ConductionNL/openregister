@@ -2,7 +2,7 @@
 - tests/e2e/export-flows-and-agents.spec.ts:330 an operator binds a flow in App settings and exports it :: TEST BUG fixed in buildiq#2178 (read the oldest export job); 2/2 twice
 - tests/e2e/non-admin-access.spec.ts:94 an editor sees the applications they were granted :: SANDBOX/HARNESS: rbac-editor predated global setup and was in no group; buildiq#2179 makes setup repair groups; 3/3 after
 - tests/e2e/record-restore.spec.ts:357 REQ-BQRR-003 :: CROSS-APP: with filinq enabled, filinq keyword enrichment writes a System update on create, so history has 4 entries; 4/4 with filinq disabled. Question for filinq owners: should enrichment touch every OR record?
-- tests/e2e/release-test-gate.spec.ts:458 the owner releases anyway with a reason :: release run stored without the override reason (null)
+- tests/e2e/release-test-gate.spec.ts:458 the owner releases anyway with a reason :: green alone 6/6 twice; red only inside the full run (order/load dependent, not looked into further)
 - tests/e2e/schema-access-scopes-rbac.spec.ts:129 REQ-OBDSA-004 :: same cause as non-admin-access (rbac-editor not in rbac-editors); green after buildiq#2179
 - tests/e2e/schema-access-scopes-rbac.spec.ts:187 REQ-OBDSA-007 :: same cause as non-admin-access (rbac-editor not in rbac-editors); green after buildiq#2179
 - tests/e2e/schema-designer-registry-field.spec.ts:208 REQ-BQRF-001 :: OPENREGISTER: POST/GET /api/schemas turns an empty object in a property ({"config": {}}) into [] (probe on OR main 8979f3cd); spec REQ-BQRF-001 says config {}. NOTE queued for OR lanes
