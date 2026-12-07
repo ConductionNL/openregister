@@ -220,7 +220,7 @@ export default {
 				// Refresh schema stats after successful deletion
 				await schemaStore.getSchemaStats(schemaStore.schemaItem.id)
 			} catch (err) {
-				this.error = err.message || 'An error occurred during deletion'
+				this.error = err.message || t('openregister', 'An error occurred during deletion')
 				console.error('Deletion error:', err)
 			} finally {
 				this.loading = false

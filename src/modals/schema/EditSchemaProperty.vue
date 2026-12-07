@@ -2315,7 +2315,7 @@ export default {
 
 			if (!newSchemaItem?.id) {
 				this.success = false
-				this.error = 'Schema item could not be created, missing schema id'
+				this.error = t('openregister', 'The property could not be created because the schema has no id')
 				this.loading = false
 				return
 			}
