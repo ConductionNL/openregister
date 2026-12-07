@@ -502,7 +502,7 @@ OC.L10N.register(
     "Broken link" : "Rikkinäinen linkki",
     "Browser notification client is still loading. Please try again in a moment." : "Selaimen ilmoitusasiakas latautuu vielä. Yritä hetken kuluttua uudelleen.",
     "Browser notifications" : "Selainilmoitukset",
-    "Browser web push (VAPID)" : "Selaimen Web Push (VAPID)",
+    "Browser web push (VAPID)" : "Selaimen web push (VAPID)",
     "Browser web push is configured" : "Selaimen web push on määritetty",
     "Browser web push is not configured" : "Selaimen web pushia ei ole määritetty",
     "Bucket" : "Säilö",
