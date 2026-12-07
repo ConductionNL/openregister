@@ -10,3 +10,4 @@
 - 2026-12-07T00:13:12Z MERGED learniq#3175 (73e8aae3)
 - 2026-12-07T00:28:49Z LIVE learniq/own-conformance-record-passes-wcag-aa 2.4.5: CnAppNav page search (nextcloud-vue#3151, nav.pageSearch) checked live as learner with #3151's build in the bundle: 'time' 2 pages found, click navigates and clears, 'zzzz' No page found; learniq sets nav.pageSearch on the raise
 - 2026-12-07T00:28:49Z MERGED learniq#3177 (c8f5f163)
+- 2026-12-07T00:30:45Z MERGED thematiq#3091 (6ffb4ed2): blocker line under 20 restricted-set measure tasks (rijkshuisstijl ministry, baarn); BLOCKED-EXTERNAL row added. thematiq kvk-* are runner jobs (lane PX), frankendesk already NEEDS-DEMO-HOST
