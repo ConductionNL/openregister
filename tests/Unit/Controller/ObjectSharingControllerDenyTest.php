@@ -153,6 +153,10 @@ final class ObjectSharingControllerDenyTest extends TestCase {
 		$registers->method('find')->willReturn(new Register());
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn(new Schema());
+		$denies = null;
+		if ($withDeny === true) {
+			$denies = $this->denyWriter($caller);
+		}
 
 		return new ObjectSharingController(
 			request: $request,
@@ -161,7 +165,7 @@ final class ObjectSharingControllerDenyTest extends TestCase {
 				catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas),
 				sharing: $this->createMock(ObjectSharingService::class),
 				logger: new NullLogger(),
-				denies: ($withDeny === true ? $this->denyWriter($caller) : null)
+				denies: $denies
 			)
 		);
 	}
