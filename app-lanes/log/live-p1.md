@@ -1,0 +1,1 @@
+- 2026-12-07T10:44:41Z START live-p1 run (cloud). Scope: CLOUD rows for opencatalogi hermiq shillinq filinq thematiq decidiq + Ruben 7 Dec decisions. Taken: decidiq retire-the-stage-approval-engine (leases live-/b-decidiq-retire-the-stage-approval-engine; b-decidiq released at 10:24Z). shillinq leges renderer held by b-shillinq to 14:24Z, skipped. [skip ci]
