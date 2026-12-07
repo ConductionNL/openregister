@@ -382,23 +382,6 @@ interface SchemaInterface extends JsonSerializable {
 	public function setIcon(?string $icon): void;
 
 	/**
-	 * The names an upsert may use as its key.
-	 *
-	 * These are the schema's uniqueness constraints with action `refuse`,
-	 * the legacy `unique` key included and named by its properties joined
-	 * with `+`. A `report` constraint allows duplicates on purpose, so it
-	 * never identifies one record.
-	 *
-	 * @return array<int, string> The constraint names, in declaration order.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 *
-	 * @deprecated Ask the Core `UniqueConstraintEvaluator::upsertKeys()` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function getUpsertKeys(): array;
-
-	/**
 	 * Get the configuration for the schema
 	 *
 	 * Ensures that configuration is always returned as an array,
@@ -554,34 +537,6 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return array<int, string>
 	 */
 	public function consumeDroppedAnnotationKeys(): array;
-
-	/**
-	 * The roles a person can hold on an object of this schema, [] when the schema declares none.
-	 *
-	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
-	 *
-	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
-	 *
-	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `linkRoles` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function getLinkRoles(): array;
-
-	/**
-	 * The kinds of party an object of this schema accepts, [] when it declares none.
-	 *
-	 * A schema that declares none keeps its reference properties and behaves
-	 * as it did before the party model: the picker offers everything and the
-	 * validator refuses nothing.
-	 *
-	 * @return array<int, array{key: string, label: string, description?: string, roles?: array<int, string>}> The vocabulary.
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
-	 *
-	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `partyKinds` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function getPartyKinds(): array;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.

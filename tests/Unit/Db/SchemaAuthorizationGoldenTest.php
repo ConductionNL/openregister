@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use OCA\OpenRegister\Db\Schema\DeclaredActions;
 
 /**
  * Pins every allowed and refused outcome of the entity's authorization methods.
@@ -64,7 +65,7 @@ class SchemaAuthorizationGoldenTest extends TestCase {
 		foreach ($this->declaredActionCases() as $name => $configuration) {
 			$schema = new Schema();
 			$schema->setConfiguration($configuration);
-			$actual['declared '.$name] = $schema->declaredActionNames();
+			$actual['declared '.$name] = (new DeclaredActions())->names(configuration: $schema->getConfiguration());
 		}
 
 		foreach (['read', 'update', 'missing'] as $action) {

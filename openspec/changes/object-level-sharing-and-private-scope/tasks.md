@@ -348,6 +348,14 @@
       principal is admitted at the granted permission" has no read path to be admitted on. Open:
       either restate the requirement as "a remote grant shares the object's folder over OCM" or
       build an object read for a remote principal (a security design, not a test). NOTE queued.
+      7 Dec 2026, laptop demo host (localhost-1), two NC 34 instances (34.0.6, each on its own
+      PostgreSQL 16, OCM over http), OpenRegister main 0d2c3b72: still does not hold. Both grants
+      201 (`type: user` carol, `type: remote` bob@http://nc-b), bob accepted on B (200), both in
+      `GET .../grants`. carol: object 200, list and `_search` find it, `shared-with-me` lists it.
+      bob: on A 401 (also as the cloud id); on B object 404, `shared-with-me` empty, search empty;
+      his files on B gain the object's folder (empty). Revoking both: 204 each, carol 404, bob's
+      folder PROPFIND 404. A remote grant still conveys only the folder; open on the product call:
+      restate as folder sharing or design an object read for a remote principal.
 - [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
       Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
       on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's
@@ -400,6 +408,7 @@
       per-user vault rather than the shared identity. Mutation-checked: removing
       the organisation branch of the vault-owner selector reddens both.
 - [ ] 8.5 Remove the per-schema derived lists once nothing reads them, with a data migration — not before
+  - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, fleet apps at development, zuiddrecht example set): 0 of 43 flows carry a bespoke list (`shared_with`, `shared_users`, `shared_groups` all empty). The data side is empty here; what keeps 8.5 open is code that still reads the lists (8.3: the credential and flow lists in openregister and doriath dashboards are untouched), which is build work for a cloud lane.
 
 ## 9. Flows (BREAKING — last, and it unblocks the previous change)
 
