@@ -49,3 +49,23 @@ Both op-connect versions (EN and NL) move from Northwind to the Ministerie van V
 - **Keep** the Nextcloud x Conduction x OpenProject intro and the Connect closing (EN, and the NL line "Mail, Deck en OpenProject in één draad").
 - **Same recorder rules:** no URL jumps, nothing loading on camera, visible mouse travel. Captions in sentence case, no full stop, no em-dashes. Rewrite captions.en.json and captions.nl.json for the ministry story.
 - **Deliver:** `FOR workspace-demo: op-connect EN ...` and `FOR workspace-demo: op-connect NL ...` with full SHAs and the exact dispatch flags (demo=ministry, or whatever the demo is called), then DONE as the LAST line.
+
+## Round 3: a background music bed (Ruben, 7 Dec ~17:40, AskUserQuestion). Do this BEFORE the final EN and NL handover.
+Today the demo movies have no music under the body: `movies/lib/cut.js` lays "the clicks over silence" between the opening and the closing. Only the opening, the closing and the product films have a bed, synthesised by design-system `scripts/films/score.mjs` (128 BPM; chords, bass and drum parts per bar; -14 LUFS; no licensed music, per the film bible's Sound section).
+
+Ruben's choices:
+- **Character:** CALM. A pad and a soft bass only, no drums (no kick, hats or claps). Same key and tempo as the Connect intro (read `preview/films/opening-connect` C1's music and chords in design-system), so the intro flows into the body and the bed resolves into the Connect closing.
+- **Scope:** a REUSABLE option for every demo movie, switched on only for op-connect now. The published films (KvK, ministry, Zuiddrecht, Baarn, La Frankendesk) stay byte-for-byte unchanged until Ruben asks for one.
+- **Timing:** music first, then the final EN and NL takes. **HOLD your FOR lines** until the takes have the bed.
+
+Build:
+1. **workspace-demo `movies/lib/cut.js`:** an optional `music` block in `movie.json`, for example `{"music": {"chords": [...], "bass": [...], "bpm": 128, "gain": -18}}`, or a named preset `"music": "connect-calm"`.
+   - When present, cut.js writes a cues.json for the BODY length (after tightening): pad and bass only, a slow fade in after the opening and a fade into the closing. It renders it with score.mjs from the design-system checkout, the same way render.sh finds it, and mixes it under the body.
+   - It ducks under every click, and goes about 15 dB down under any voice, per the bible.
+   - Without `music`, the output is unchanged. Add a test that proves an existing movie's cut is identical.
+2. **Loudness:** the whole movie is still normalised once to -14 LUFS with the true peak under -1.5 dBTP. The bed must sit well under the clicks: the viewer should notice the clicks, not the bed.
+3. **op-connect `movie.json`:** switch the bed on.
+4. **docs/MOVIES.md:** a short section on the music option.
+5. **Record** a test take, listen to it with a loudness and spectrum check (`ebur128`; score.mjs `--spectrum`), and look at the waveform at the seams: opening to body, body to closing. No jump in level, no click at the joins. Then record the final EN and NL takes and write the FOR lines with full SHAs, then DONE as the LAST line.
+
+Small PRs, merged by yourself ([skip ci]) after verifying. A change in design-system score.mjs, if one is needed, gets its own PR; NEEDS-COORDINATOR if refused. Check LANES.md on sig-pipeline/state before touching shared files (cut.js is shared by every movie: keep the default path identical).
