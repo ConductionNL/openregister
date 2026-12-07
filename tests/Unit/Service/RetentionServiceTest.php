@@ -257,7 +257,7 @@ class RetentionServiceTest extends TestCase {
 
 		$related = new ObjectEntity();
 		$related->setObject(['ingangsdatum' => '2020-03-01']);
-		$this->objectMapper->method('find')->willReturn($related);
+		$this->objectMapper->method('findOne')->willReturn($related);
 
 		$schema = new Schema();
 		$schema->setArchive([
@@ -285,7 +285,7 @@ class RetentionServiceTest extends TestCase {
 		$related = new ObjectEntity();
 		$related->setObject(['startdatum' => '2021-06-15']);
 		$this->objectMapper->expects($this->once())
-			->method('find')
+			->method('findOne')
 			->with('first-uuid')
 			->willReturn($related);
 
@@ -314,7 +314,7 @@ class RetentionServiceTest extends TestCase {
 		$object->setObject(['besluit' => 'missing-uuid']);
 		$object->setCreated(new \DateTime('2019-01-01'));
 
-		$this->objectMapper->method('find')->willThrowException(new \Exception('not found'));
+		$this->objectMapper->method('findOne')->willThrowException(new \Exception('not found'));
 
 		$schema = new Schema();
 		$schema->setArchive([
@@ -805,7 +805,7 @@ class RetentionServiceTest extends TestCase {
 
 		$newClient = new ObjectEntity();
 		$newClient->setObject(['relationshipEndedAt' => '2027-03-01']);
-		$this->objectMapper->method('find')->with('client-b')->willReturn($newClient);
+		$this->objectMapper->method('findOne')->with('client-b')->willReturn($newClient);
 
 		$contact = $this->client(data: ['client' => 'client-b'], date: '2028-10-01');
 

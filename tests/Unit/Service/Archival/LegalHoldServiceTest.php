@@ -16,7 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LegalHoldRecords;
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * Test class for LegalHoldService
  */
 class LegalHoldServiceTest extends TestCase {
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectWriterInterface&MockObject $objectMapper;
 	private AuditTrailMapper&MockObject $auditTrailMapper;
 	private IUserSession&MockObject $userSession;
 	private IJobList&MockObject $jobList;
@@ -43,10 +43,7 @@ class LegalHoldServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectMapper = $this->getMockBuilder(MagicMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['update'])
-			->getMock();
+		$this->objectMapper = $this->createMock(ObjectWriterInterface::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->jobList = $this->createMock(IJobList::class);

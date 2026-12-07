@@ -36,12 +36,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -129,11 +130,18 @@ class RetentionRowScanner {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Magic-table resolver and row hydrator.
+	 * Magic-table resolver.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectTablesInterface
 	 */
-	private readonly MagicMapperInterface $objectMapper;
+	private readonly ObjectTablesInterface $objectTables;
+
+	/**
+	 * Row hydrator.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	private readonly ObjectReaderInterface $objectReader;
 
 	/**
 	 * Constructor.
@@ -148,7 +156,8 @@ class RetentionRowScanner {
 		$this->db = $stores->db;
 		$this->registerMapper = $stores->catalog->registers();
 		$this->schemaMapper = $stores->catalog->schemas();
-		$this->objectMapper = $stores->catalog->tables();
+		$this->objectTables = $stores->catalog->tables();
+		$this->objectReader = $stores->objects;
 	}//end __construct()
 
 	/**
@@ -372,11 +381,11 @@ class RetentionRowScanner {
 		try {
 			$schema = $this->schemaMapper->find((int)$schemaId);
 
-			if ($this->objectMapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
+			if ($this->objectTables->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
 				return null;
 			}
 
-			$table = $this->objectMapper->getTableNameForRegisterSchema(register: $register, schema: $schema);
+			$table = $this->objectTables->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		} catch (Exception $e) {
 			$this->skipPair(pair: new RegisterSchemaRef(register: (string)$register->getId(), schema: $schemaId), error: $e);
 			return null;
@@ -552,7 +561,10 @@ class RetentionRowScanner {
 				return ObjectEntity::fromRow($row);
 			}
 
-			return $this->objectMapper->find($row[$source['idColumn']], $source['register'], $source['schema'], false, false, false);
+			return $this->objectReader->findUnscoped(
+				identifier: $row[$source['idColumn']],
+				table: new RegisterSchema(register: $source['register'], schema: $source['schema'])
+			);
 		} catch (Exception $e) {
 			return null;
 		}

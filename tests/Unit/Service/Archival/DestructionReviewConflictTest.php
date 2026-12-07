@@ -34,11 +34,11 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
@@ -96,14 +96,14 @@ class DestructionReviewConflictTest extends TestCase {
 
 	private LinkedRetentionConflictFinder&MockObject $finder;
 
-	private MagicMapperInterface&MockObject $records;
+	private ObjectReaderInterface&MockObject $records;
 
 	private DestructionReviewService $reviews;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->finder  = $this->createMock(LinkedRetentionConflictFinder::class);
-		$this->records = $this->createMock(MagicMapperInterface::class);
+		$this->records = $this->createMock(ObjectReaderInterface::class);
 		$this->records->method('findMultiple')->willReturnCallback(fn (array $uuids): array => array_map(fn (string $uuid): ObjectEntity => $this->record(uuid: $uuid), $uuids));
 
 		$schemas = $this->createMock(SchemaMapperInterface::class);
@@ -186,7 +186,7 @@ class DestructionReviewConflictTest extends TestCase {
 	}
 
 	public function testARecordThatCannotBeReadCountsAsPartial(): void {
-		$records = $this->createMock(MagicMapperInterface::class);
+		$records = $this->createMock(ObjectReaderInterface::class);
 		$records->method('findMultiple')->willThrowException(new \RuntimeException('table gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($this->stringContains('table gone'));

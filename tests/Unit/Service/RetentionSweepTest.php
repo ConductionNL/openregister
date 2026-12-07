@@ -106,16 +106,16 @@ class RetentionSweepTest extends TestCase {
 			fn (): IQueryBuilder => $this->makeQueryBuilder()
 		);
 
-		$this->objectMapper->method('find')->willReturnCallback(
-			function (string|int $identifier): ObjectEntity {
-				$object = ($this->magicObjects[(int)$identifier] ?? null);
-				if ($object === null) {
-					throw new \RuntimeException('no such object: ' . (string)$identifier);
-				}
-
-				return $object;
+		$lookup = function (string|int $identifier): ObjectEntity {
+			$object = ($this->magicObjects[(int)$identifier] ?? null);
+			if ($object === null) {
+				throw new \RuntimeException('no such object: ' . (string)$identifier);
 			}
-		);
+
+			return $object;
+		};
+		$this->objectMapper->method('findUnscoped')->willReturnCallback($lookup);
+		$this->objectMapper->method('findOne')->willReturnCallback($lookup);
 
 		$this->service = new RetentionService(
 			new RetentionStores(
@@ -129,7 +129,7 @@ class RetentionSweepTest extends TestCase {
 				// walked and how, and a mocked scanner would assert only that this
 				// service called something.
 				new RetentionRowScanner(
-					new RetentionScanStores(db: $this->db, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper)),
+					new RetentionScanStores(db: $this->db, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), objects: $this->objectMapper),
 					$this->logger
 				),
 				new ArchiveActionDateCalculator($this->objectMapper, $this->logger),
@@ -563,7 +563,7 @@ class RetentionSweepTest extends TestCase {
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->objectMapper->method('tableExistsForRegisterSchema')->willReturn($tableExists);
+		$this->objectMapper->method('existsTableForRegisterSchema')->willReturn($tableExists);
 		$this->objectMapper->method('getTableNameForRegisterSchema')->willReturn(self::MAGIC_TABLE);
 	}//end givenARegisterWithAMagicTable()
 

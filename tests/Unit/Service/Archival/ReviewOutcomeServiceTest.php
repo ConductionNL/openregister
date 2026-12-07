@@ -22,8 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeService;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
@@ -37,17 +38,16 @@ use RuntimeException;
  */
 class ReviewOutcomeServiceTest extends TestCase {
 
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectReaderInterface&MockObject $objectMapper;
+	private ObjectWriterInterface&MockObject $objectWriter;
 	private TransferListService&MockObject $transferListService;
 	private ReviewOutcomeService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectMapper = $this->getMockBuilder(MagicMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['find', 'update'])
-			->getMock();
+		$this->objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$this->objectWriter = $this->createMock(ObjectWriterInterface::class);
 
 		$this->transferListService = $this->getMockBuilder(TransferListService::class)
 			->disableOriginalConstructor()
@@ -56,6 +56,7 @@ class ReviewOutcomeServiceTest extends TestCase {
 
 		$this->service = new ReviewOutcomeService(
 			$this->objectMapper,
+			$this->objectWriter,
 			$this->transferListService
 		);
 	}
@@ -76,8 +77,8 @@ class ReviewOutcomeServiceTest extends TestCase {
 	}
 
 	public function testDestroyingTouchesTheRecordNotAtAll(): void {
-		$this->objectMapper->expects($this->never())->method('find');
-		$this->objectMapper->expects($this->never())->method('update');
+		$this->objectMapper->expects($this->never())->method('findUnscoped');
+		$this->objectWriter->expects($this->never())->method('update');
 
 		$this->assertNull(
 			$this->service->apply(
@@ -88,8 +89,8 @@ class ReviewOutcomeServiceTest extends TestCase {
 	}
 
 	public function testAnonymisingTouchesTheRecordNotAtAllAndHandsNothingOn(): void {
-		$this->objectMapper->expects($this->never())->method('find');
-		$this->objectMapper->expects($this->never())->method('update');
+		$this->objectMapper->expects($this->never())->method('findUnscoped');
+		$this->objectWriter->expects($this->never())->method('update');
 		$this->transferListService->expects($this->never())->method($this->anything());
 
 		$this->assertNull(
@@ -102,10 +103,10 @@ class ReviewOutcomeServiceTest extends TestCase {
 
 	public function testRetainingMovesTheDateAndSaysWhy(): void {
 		$object = $this->object();
-		$this->objectMapper->method('find')->willReturn($object);
+		$this->objectMapper->method('findUnscoped')->willReturn($object);
 
 		$saved = null;
-		$this->objectMapper->expects($this->once())
+		$this->objectWriter->expects($this->once())
 			->method('update')
 			->willReturnCallback(static function (ObjectEntity $entity) use (&$saved): ObjectEntity {
 				$saved = $entity;
@@ -135,10 +136,10 @@ class ReviewOutcomeServiceTest extends TestCase {
 				],
 			]
 		);
-		$this->objectMapper->method('find')->willReturn($object);
+		$this->objectMapper->method('findUnscoped')->willReturn($object);
 
 		$saved = null;
-		$this->objectMapper->method('update')
+		$this->objectWriter->method('update')
 			->willReturnCallback(static function (ObjectEntity $entity) use (&$saved): ObjectEntity {
 				$saved = $entity;
 				return $entity;
@@ -155,7 +156,7 @@ class ReviewOutcomeServiceTest extends TestCase {
 
 	public function testTransferHandsTheRecordToTheTransferPathAndNamesTheList(): void {
 		$object = $this->object();
-		$this->objectMapper->method('find')->willReturn($object);
+		$this->objectMapper->method('findUnscoped')->willReturn($object);
 
 		$this->transferListService->expects($this->once())
 			->method('createTransferList')
@@ -172,7 +173,7 @@ class ReviewOutcomeServiceTest extends TestCase {
 	}
 
 	public function testATransferThatCannotBeMadeRefusesRatherThanReportingSuccess(): void {
-		$this->objectMapper->method('find')->willReturn($this->object());
+		$this->objectMapper->method('findUnscoped')->willReturn($this->object());
 		$this->transferListService->method('createTransferList')
 			->willThrowException(new RuntimeException('e-Depot not configured'));
 
@@ -186,7 +187,7 @@ class ReviewOutcomeServiceTest extends TestCase {
 	}
 
 	public function testATransferListWithNoUuidIsRefused(): void {
-		$this->objectMapper->method('find')->willReturn($this->object());
+		$this->objectMapper->method('findUnscoped')->willReturn($this->object());
 		$this->transferListService->method('createTransferList')->willReturn(['status' => 'in_review']);
 
 		$this->expectException(RuntimeException::class);
@@ -199,7 +200,7 @@ class ReviewOutcomeServiceTest extends TestCase {
 	}
 
 	public function testARecordThatCannotBeReadRefusesTheAnswer(): void {
-		$this->objectMapper->method('find')->willThrowException(new RuntimeException('gone'));
+		$this->objectMapper->method('findUnscoped')->willThrowException(new RuntimeException('gone'));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessageMatches('/the record could not be read/');

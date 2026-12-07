@@ -21,6 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use Exception;
 use OCA\OpenRegister\Service\Archival\RetentionScanStores;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -94,21 +96,23 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		);
 
 		$objectMapper = $this->createMock(MagicMapperInterface::class);
-		$objectMapper->method('tableExistsForRegisterSchema')->willReturnCallback(
+		$objectMapper->method('existsTableForRegisterSchema')->willReturnCallback(
 			static fn (Register $register, Schema $schema): bool => $schema->getId() !== 3
 		);
 		$objectMapper->method('getTableNameForRegisterSchema')->willReturnCallback(
 			static fn (Register $register, Schema $schema): string => 'magic_' . min($schema->getId(), 4)
 		);
-		$objectMapper->method('find')->willReturnCallback(
-			function ($id, $register, $schema, ...$flags): ObjectEntity {
-				$this->assertSame([false, false, false], $flags);
+		// The row is hydrated without RBAC or multitenancy (findUnscoped), in its own table.
+		$objectReader = $this->createMock(ObjectReaderInterface::class);
+		$objectReader->method('findUnscoped')->willReturnCallback(
+			function ($id, ?RegisterSchema $table): ObjectEntity {
+				$this->assertNotNull($table);
 				if ((int)$id % 7 === 0) {
 					throw new Exception('unreadable');
 				}
 
 				$object = new ObjectEntity();
-				$object->setUuid('m' . $schema->getId() . '-' . $id);
+				$object->setUuid('m' . $table->schema->getId() . '-' . $id);
 				return $object;
 			}
 		);
@@ -123,7 +127,7 @@ class RetentionRowScannerGoldenTest extends TestCase {
 			);
 		}
 
-		return new RetentionRowScanner(stores: new RetentionScanStores(db: $db, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper)), logger: $logger);
+		return new RetentionRowScanner(stores: new RetentionScanStores(db: $db, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), objects: $objectReader), logger: $logger);
 	}//end scanner()
 
 	/**

@@ -48,6 +48,7 @@ use OCA\OpenRegister\Controller\RetentionController;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
@@ -107,6 +108,7 @@ class RetentionControllerApprovalCountTest extends TestCase {
 
 		$objectMapper = $this->createMock(MagicMapper::class);
 		$objectMapper->method('find')->willReturn($this->listObject);
+		$objectMapper->method('findOne')->willReturn($this->listObject);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn([]);
@@ -122,7 +124,7 @@ class RetentionControllerApprovalCountTest extends TestCase {
 			$this->createMock(SchemaMapper::class),
 			$this->auditMapper,
 			new DestructionService(
-				infrastructure: new DestructionInfrastructure(objectMapper: $objectMapper, appConfig: $this->createMock(IAppConfig::class), jobList: $this->createMock(IJobList::class)),
+				infrastructure: new DestructionInfrastructure(objectReader: $objectMapper, objectWriter: $this->createMock(ObjectWriterInterface::class), appConfig: $this->createMock(IAppConfig::class), jobList: $this->createMock(IJobList::class)),
 				userSession: $session,
 				logger: new NullLogger(),
 			),

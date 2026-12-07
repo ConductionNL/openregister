@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -51,13 +51,13 @@ class DestructionListConflictRefresh {
 	 * Constructor.
 	 *
 	 * @param DestructionListLinkConflicts $linkConflicts Finds the conflicts of a set of records.
-	 * @param MagicMapperInterface         $objects       Loads the entries' records by uuid.
+	 * @param ObjectReaderInterface        $objects       Loads the entries' records by uuid.
 	 * @param LoggerInterface              $logger        For a record set that could not be read.
 	 * @param ITimeFactory|null            $clock         Tells the moment of the check; the system clock when null.
 	 */
 	public function __construct(
 		private readonly DestructionListLinkConflicts $linkConflicts,
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly LoggerInterface $logger,
 		private readonly ?ITimeFactory $clock = null,
 	) {
