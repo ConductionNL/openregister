@@ -98,3 +98,4 @@ DONE
 - 2026-12-07T06:22:35Z START OVERFLOW openregister/unit-test-coverage: statement-level pcov over lib/Controller (branches no unit test executes), branch app-lane/shillinq/unit-test-coverage-controller-statements, lease overflow-openregister-unit-test-coverage-controller-statements-b-shillinq [skip ci]
 - 2026-12-07T06:23:06Z DROPPED OVERFLOW lib/Controller statements (b-shillinq): already done on main a588afa7 (#13767), as helper-shillinq-3 found 06:21Z. Lease released. [skip ci]
 - 2026-12-07T06:33:40Z OVERFLOW run end (b-shillinq builder): nothing taken, see builders-idle.md 2026-12-07T06:33:40Z. Leases released, nothing unpushed. [skip ci]
+- 2026-12-07T07:46:31Z helper-shillinq-2 MERGED shillinq#3665 (mcp-action-tool-surface scenario 3 approved half live; submitReturn via submit transition; XbrlInstance required fix) and #3666 (change ARCHIVED, spec synced)
