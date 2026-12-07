@@ -5500,3 +5500,11 @@ Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Kernel/Contracts/Core/ObjectReaderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectTablesInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectWriterInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectDraftsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
+Service/Object/ObjectWrites.php,,Service,,,,,Core
