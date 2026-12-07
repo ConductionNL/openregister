@@ -2,3 +2,4 @@
 - 2026-12-07T11:30:32Z START competitor-parity-2026-09 branch app-lane/dossiq-p1/competitor-parity-2026-09 (CLOUD rows 14, 21, 22)
 - 2026-12-07T11:30:32Z PR dossiq#8886 (tasks 14/21/22 done, change archived, citations repointed; vitest 128/128) and market-intelligence#209 (task 22 corrections). Own merge refused by the permission check: MERGE PLEASE queued.
 - 2026-12-07T11:32:24Z START procedures-are-configuration-dossiq (T05 evidence tick) branch app-lane/dossiq-p1/procedures-are-configuration-dossiq
+- 2026-12-07T11:33:13Z PR dossiq#8888 (procedures-are-configuration-dossiq T05 ticked on measured evidence: BRP/KvK/BAG clients retired, integriq property sources serve them, LibreSign via filinq). Merge refused: MERGE PLEASE queued.
