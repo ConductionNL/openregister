@@ -7075,3 +7075,6 @@
 13862 c1a543c89e87aa714f16277430c43efd13b8cdd0 APPROVE cloud-or-reviewer: docs only; or-flow-engine 4.2 ticked with a note on the integriq-side relocation
 13840 4c1f984cb67f0aae398359d40ae3dbae3db95b33 APPROVE cloud-or-reviewer: four Dutch values in backend l10n/nl.json for reasons PHP passes through IL10N (ObjectActionList/Gate); file stays valid JSON, no new duplicate keys, frontend catalogue untouched
 12198 71afbfa2a8dc91cf88197aef3dc63ea2b6b16d8b APPROVE cloud-or-reviewer: spec-only; @e2e markers point at tests/e2e/ci/api-client-libraries.spec.ts and api-surface.spec.ts, both on main and covering the named scenarios
+12123 fbd7f8cd1f22d6c87f088767818409f2879cedd7 APPROVE cloud-or-reviewer: fast path from APPROVE at a4674b48; diff vs main is @spec tag retargets to openspec/specs/rbac-scopes/spec.md (on main) only, no code lines changed
+13853 d5658a1ec105546afb2228f823e8391f30c14d3e APPROVE cloud-or-reviewer: archives anonymisation-placeholder-id-scope (39/39 tasks ticked; code on main under lib/Files) and syncs its deltas into the two main specs; docs only
+13863 5191159c892089da5ac0f6de6e8cc6cf330543ea APPROVE cloud-or-reviewer: docs only; new openspec change decision-table-dmn-interchange (proposal/design/spec/tasks, all unticked) and a pointer from or-flow-engine 4.4
