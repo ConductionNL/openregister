@@ -135,4 +135,50 @@ class DecisionTableStoreTest extends TestCase {
 		$this->expectExceptionMessage('could not be read');
 		$this->store([], unreadable: true)->find('parcel-carrier');
 	}
+
+	public function testFindReadableReadsWithTheCallersRightsNotAsTheSystem(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$entity  = new ObjectEntity();
+		$entity->setUuid('u-1');
+		$entity->setObject(self::shippingTable());
+		$objects->expects($this->once())->method('searchObjectsBySlug')
+			->with($this->anything(), [], true, true)
+			->willReturn([$entity]);
+		$store = new DecisionTableStore($objects, new DecisionTableValidator(), new DecisionTableEvaluator());
+
+		$this->assertSame('Parcel carrier', $store->findReadable('parcel-carrier')['name']);
+	}
+
+	public function testFindSystemReadSkipsRbacAndMultitenancy(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$entity  = new ObjectEntity();
+		$entity->setUuid('u-1');
+		$entity->setObject(self::shippingTable());
+		$objects->expects($this->once())->method('searchObjectsBySlug')
+			->with($this->anything(), [], false, false)
+			->willReturn([$entity]);
+		$store = new DecisionTableStore($objects, new DecisionTableValidator(), new DecisionTableEvaluator());
+
+		$this->assertSame('Parcel carrier', $store->find('parcel-carrier')['name']);
+	}
+
+	public function testFindReadableAnswersNullForATableTheCallerCannotSee(): void {
+		$store = $this->store([['u-1', self::shippingTable()]]);
+		$this->assertNull($store->findReadable('other-table'));
+		$this->assertNull($store->findReadable('  '));
+	}
+
+	public function testFindReadableExportsAStoredTableEvenWhenItCannotRun(): void {
+		$broken = self::shippingTable();
+		$broken['hitPolicy'] = 'NOT-A-POLICY';
+		$store = $this->store([['u-1', $broken]]);
+
+		$this->assertSame('NOT-A-POLICY', $store->findReadable('u-1')['hitPolicy']);
+	}
+
+	public function testFindReadableRefusesTwoReadableTablesWithOneKey(): void {
+		$store = $this->store([['u-1', self::shippingTable()], ['u-2', self::shippingTable()]]);
+		$this->expectException(UnexpectedValueException::class);
+		$store->findReadable('parcel-carrier');
+	}
 }

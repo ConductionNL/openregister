@@ -38,11 +38,11 @@ use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
-use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -249,9 +249,9 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	/**
 	 * Container for lazy loading services to break circular dependencies
 	 *
-	 * @var IAppContainer|null
+	 * @var ContainerInterface|null
 	 */
-	private ?IAppContainer $container = null;
+	private ?ContainerInterface $container = null;
 
 	/**
 	 * Constructor for SettingsService
@@ -259,7 +259,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @param IConfig $config Configuration service
 	 * @param LoggerInterface $logger Logger
 	 * @param IDBConnection $db Database connection
-	 * @param IAppContainer|null $container Container for lazy loading (optional)
+	 * @param ContainerInterface|null $container Container for lazy loading (optional)
 	 * @param ValidationOperationsHandler|null $validOpsHandler Validation operations handler
 	 * @param SearchBackendHandler|null $searchBackendHandler Search backend handler
 	 * @param LlmSettingsHandler|null $llmSettingsHandler LLM settings handler
@@ -277,7 +277,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		IConfig $config,
 		LoggerInterface $logger,
 		IDBConnection $db,
-		?IAppContainer $container = null,
+		?ContainerInterface $container = null,
 		?ValidationOperationsHandler $validOpsHandler = null,
 		?SearchBackendHandler $searchBackendHandler = null,
 		?LlmSettingsHandler $llmSettingsHandler = null,
