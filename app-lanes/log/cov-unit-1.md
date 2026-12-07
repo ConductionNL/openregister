@@ -80,3 +80,4 @@
 - 2026-12-07T12:27:13Z TAKEOVER lease cov-phpunit-stackiq from cov-unit-1-20261207T112709-e34b4c9b (same lane, that run logged RUN END 12:13Z)
 - 2026-12-07T12:27:13Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T122713-b58c4890), continuing from 97.60%
 - 2026-12-07T12:31:15Z START phpunit-stackiq-relation-refs-review-person branch app-lane/cov-unit-1/phpunit-stackiq-relation-refs-review-person
+- 2026-12-07T12:32:04Z MERGED stackiq#2499 phpunit-stackiq-relation-refs-review-person: RelationRefs 0% -> 100%, dead catch in DashboardController::index removed, unit lines 97.60% -> 97.67% (38251/39165), .coverage-baseline 97.17
