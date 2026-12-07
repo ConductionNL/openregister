@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
@@ -53,7 +54,7 @@ use OCA\OpenRegister\Support\OrderParameter;
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
-class ExplicitReveal implements ExplicitRevealInterface {
+class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	use MagicColumnNameTrait;
 
 

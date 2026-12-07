@@ -5508,3 +5508,11 @@ Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
 Service/Object/ObjectWrites.php,,Service,,,,,Core
+Kernel/Contracts/Core/ObjectAccessInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/PropertyAccessInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectGrantsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ViewerReachInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RevealInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
+Service/Rbac/ObjectGrants.php,,Service,,,,,Core
+Service/Rbac/GrantServices.php,,Service,,,,,Core

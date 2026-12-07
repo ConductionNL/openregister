@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
 use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\IUserManager;
@@ -44,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/specs/saved-search-views/spec.md
  */
-class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface {
+class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface, ViewerReachInterface {
 
 	/**
 	 * The stateless resolver that reads a view's own share block, made on first use.

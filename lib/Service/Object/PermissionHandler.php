@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
@@ -137,7 +138,7 @@ use Throwable;
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class PermissionHandler implements PermissionHandlerInterface {
+class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInterface {
 
 	/**
 	 * The verbs that change a stored object, refused on shipped configuration read from another organisation.
