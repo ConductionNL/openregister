@@ -126,3 +126,4 @@
 - 2026-12-07T03:15:18Z START OVERFLOW openregister/l10n-stale-escaped-keys (two unused keys with a literal backslash-n) branch app-lane/or-x12/l10n-stale-escaped-keys [skip ci]
 - 2026-12-07T03:16:18Z PR openregister#13665 (branch app-lane/or-x12/l10n-stale-escaped-keys): 3 stale escaped-newline keys removed; gates + selfcheck x36 green. Merge refused -> MERGE PLEASE. Lease released. [skip ci]
 - 2026-12-07T03:17:52Z START OVERFLOW openregister/sentence-case-two-labels ('Orphaned Items'/'Default Organisation' label keys; data comparisons untouched) branch app-lane/or-x12/sentence-case-two-labels [skip ci]
+- 2026-12-07T03:19:08Z MERGED openregister#13666 (own call, ee9a6c02): 'Orphaned items'/'Default organisation' label keys to sentence case (rename keeps translations; data comparisons untouched); jest 3124 green. Own merge of #13665 refused right after -> stays MERGE PLEASE. [skip ci]
