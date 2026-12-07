@@ -236,3 +236,4 @@
 - 2026-12-07T17:01:12Z MERGED integriq#4470 phpunit-integriq-misc-a: 10 classes to 100%, ReverseDnsResolver 4 left (real DNS), AuthenticationService 11 unit-unreachable (+~140)
 - 2026-12-07T17:03:48Z MERGED integriq#4471 phpunit-integriq-misc-b: 13 of 16 classes to 100% (EudiIssuerKeyService/CallReplayService unit-unreachable rest, MappingRuntime getFileContents buggy) (+~150)
 - 2026-12-07T17:04:21Z MERGED integriq#4472 phpunit-integriq-misc-c: 9 of 14 classes to 100%, rest unit-unreachable (openssl missing, class_exists, subprocess) (+~120)
+- 2026-12-07T17:08:50Z MERGED integriq#4473 phpunit-integriq-call-event-tail: CallService 1135 -> 1168/1173, EventService 1292 -> 1298/1299 (+~40)
