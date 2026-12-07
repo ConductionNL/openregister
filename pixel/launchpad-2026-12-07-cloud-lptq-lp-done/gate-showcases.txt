@@ -1,0 +1,20 @@
+| board | high / medium | baseline |
+|---|---|---|
+| LpDemoCaseHandler | 7 / 1 | - |
+| LpDemoCaseHandler1440 | 7 / 1 | - |
+| LpDemoDeBron | 8 / 0 | - |
+| LpDemoDeBron1440 | 8 / 1 | - |
+| LpDemoDeLinden | 6 / 1 | - |
+| LpDemoDeLinden1440 | 6 / 2 | - |
+| LpDemoDrilldown | 9 / 2 | - |
+| LpDemoDrilldown1440 | 9 / 2 | - |
+| LpDemoGemeenteDuin | 24 / 9 | - |
+| LpDemoGemeenteDuin1440 | 24 / 9 | - |
+| LpDemoHorizonLabs | 5 / 0 | - |
+| LpDemoHorizonLabs1440 | 5 / 1 | - |
+| LpDemoKcc | 5 / 2 | - |
+| LpDemoKcc1440 | 5 / 2 | - |
+| LpDemoVanDerBerg | 6 / 1 | - |
+| LpDemoVanDerBerg1440 | 6 / 2 | - |
+
+high: components flagged, missing or extra on live. medium: elements (buttons, fields, chips, rows) flagged, missing or extra.
