@@ -102,3 +102,4 @@
 - 2026-12-07T04:40:28Z MERGED openregister#13721: trash rows hydrated in full (deletionWindow was null on every row), a read of a deleted object answers OBJECT_DELETED with its window (DoesNotExist path skipped absentObject); delete-window 1 failed + 6 not run -> 7/7
 - 2026-12-07T04:40:28Z NOTE queued: repeating-groups @notSupplied not persisted (needs a _not_supplied metadata column), rules-engine unevaluable calculation (DECISION)
 - 2026-12-07T04:46:44Z MERGED openregister#13724: dashboard KPI cards polled, range waits on /api/v1/dashboard/panels; dashboard 2 red -> 2/2
+- 2026-12-07T04:47:49Z MERGED openregister#13725: gallery-view accepts /api/v1/views and /api/v1/objects cover URL; 1 failed -> 1/1
