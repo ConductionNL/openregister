@@ -2884,7 +2884,7 @@ components:
     include:
       - ".*/lib/Kernel/Contracts/Files/.*"
       - ".*/lib/BackgroundJob/(OriginalRetentionJob|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php"
-      - ".*/lib/Controller/(ChunkedUploadController|FileDisclosuresController|RedactionCustodyController|RedactionReviewMarkController)[.]php"
+      - ".*/lib/Controller/(ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php"
       - ".*/lib/Db/(DecisionMetadataChange|EntityRelationMapper|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php"
       - ".*/lib/Event/(AbstractObjectFileEvent|FileAddedEvent|FileCopiedEvent|FileLockedEvent|FileMovedEvent|FileRenamedEvent|FileRestrictionAdmitEvent|FileUnlockedEvent|FileVersionRestoredEvent)[.]php"
       - ".*/lib/Exception/(ChunkMatcherException|EmlParseException|ManualEntityException|ObjectFileAccessDeniedException|ObjectFolderConflictException|OfficeOpenRefusedException|PdfAnonymisationException|SanitizationException)[.]php"
@@ -2949,6 +2949,7 @@ components:
       - ".*/lib/Files/Service/File/Pdf/[^/]*"
       - ".*/lib/Files/Service/File/Pdf/Fallback/[^/]*"
       - ".*/lib/Files/Service/File/Sanitizer/[^/]*"
+      - ".*/lib/Files/Service/InboundMessage/[^/]*"
       - ".*/lib/Files/Service/Integration/[^/]*"
       - ".*/lib/Files/Service/Sharing/[^/]*"
       - ".*/lib/Files/Service/TextExtraction/AddressListSplitter[.]php"
