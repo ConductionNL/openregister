@@ -23,7 +23,7 @@ final class MappingsControllerFactory {
 	 * @param IAppConfig $config Constructor argument.
 	 * @param MappingMapper $mappingMapper Constructor argument.
 	 * @param MappingService $mappingService Constructor argument.
-	 * @param OrganisationService $organisationService Constructor argument.
+	 * @param TenancyInterface $organisationService Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 *
 	 * @return array<int, mixed>
@@ -34,7 +34,7 @@ final class MappingsControllerFactory {
 		\OCP\IAppConfig $config,
 		\OCA\OpenRegister\Db\MappingMapper $mappingMapper,
 		\OCA\OpenRegister\Service\MappingService $mappingService,
-		\OCA\OpenRegister\Service\OrganisationService $organisationService,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface $organisationService,
 		\Psr\Log\LoggerInterface $logger,
 	): array {
 		return [

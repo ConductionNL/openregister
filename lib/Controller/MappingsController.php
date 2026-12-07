@@ -32,7 +32,7 @@ use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -89,9 +89,9 @@ class MappingsController extends Controller {
 	/**
 	 * Organisation service for multi-tenancy
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Constructor

@@ -28,10 +28,10 @@ use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -120,7 +120,7 @@ final class IntegrationControllersWiring {
 			),
 			access: new ObjectIntegrationsAccess(
 				visibility: $container->get(TimelineVisibilityServiceInterface::class),
-				permissions: $container->get(PermissionHandlerInterface::class)
+				permissions: $container->get(ObjectAccessInterface::class)
 			),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			idempotency: $container->get(IntegrationCreateIdempotency::class)

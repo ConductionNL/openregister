@@ -542,7 +542,7 @@ Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Contro
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
 Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
-Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Core
+Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
 Controller/Support/ObjectStore.php,16,Controller,Service,Service/Controller/Support/ObjectStore.php,0,,Core
 Controller/Support/ObjectTransfer.php,16,Controller,Service,Service/Controller/Support/ObjectTransfer.php,0,,Core
@@ -5557,3 +5557,5 @@ Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
 Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
+Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
+Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
