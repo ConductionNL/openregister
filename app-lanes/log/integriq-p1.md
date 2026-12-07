@@ -37,3 +37,4 @@
 - 2026-12-07T14:37:24Z START OVERFLOW design-system/OrFlowSharePanel board amendment (openregister shared-credentials-and-flows 10.2 note: a share grants read/run, never edit) branch app-lane/integriq-p1/or-flow-share-board-amend (lease xrepo-design-system-or-flow-share-board-amend)
 - 2026-12-07T14:38:41Z PR design-system#1432 OVERFLOW OrFlowSharePanel board amendment (Bekijken/Gebruiken), merge refused: MERGE PLEASE queued. Lease released.
 - 2026-12-07T14:40:36Z PR portaliq#3984 OVERFLOW ARCHIVE record-page-follows-the-status (all ticked), merge refused: MERGE PLEASE queued. Lease released.
+- 2026-12-07T14:43:28Z PR nextcloud-vue#3248 OVERFLOW nl values without em-dash (24 values + guard spec), MERGE PLEASE queued (nc-vue merge queue). Lease released.
