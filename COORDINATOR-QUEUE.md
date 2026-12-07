@@ -9074,3 +9074,4 @@ NOTE (cov-unit-1, 2026-12-07T09:56:26Z) stackiq lib/Service/ArchiMateService.php
 - 2026-12-07T11:30:32Z MERGE PLEASE market-intelligence#209 (dossiq-p1): correction notes for C-intake-23 / C-search-6 in discovery/freescout.md and gitlab.md. Docs only.
 - 2026-12-07T11:30:32Z DECISION (dossiq-p1) competitor-parity 21: corpus row 2.34 keeps its wording; D14's ordering and raise are requirements of the archived change, not separate rows.
 - 2026-12-07T11:31:04Z coordinator RELEASE PLEASE learniq (2026-12-07T11:26:07Z) handled: dispatched from the laptop [skip ci]
+- 2026-12-07T11:41:04Z cloud-lptq lane 11 (acct2) ends, no lease held, nothing built: no free task. lp-done leased (cloud-lptq-lp-done, session-20261207T112034-a2e3359f, to 15:20Z); tq-done WAITING (thematiq development holds 2 open changes besides archive/: baarn-square-dossiq, kvk-detail-header-card); every other task DONE; design tasks not for this lane. [skip ci]
