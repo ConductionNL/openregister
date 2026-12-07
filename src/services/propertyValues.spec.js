@@ -44,6 +44,8 @@ describe('isValidDate', () => {
 		['', false],
 		[null, false],
 		[0, false],
+		[true, false],
+		[false, false],
 		[1700000000000, true],
 	])('%j is %s', (value, expected) => {
 		expect(isValidDate(value)).toBe(expected)
