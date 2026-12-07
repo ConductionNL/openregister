@@ -7050,3 +7050,4 @@
 12003 04585797997c5223e914491061ab1c4c51803fc8 OBSOLETE b-dossiq (orfix): merged main; W.1 collection already on main (tests/integration token-row-condition), PR now only adds an unregistered duplicate
 12153 afe011fe0840bf407e5378e12e7dabcbff280725 OBSOLETE b-dossiq (orfix): merged main; 15/16 files already on main, Settings.spec.js passes 7/7 on main without the remaining mock
 11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 OBSOLETE b-dossiq (orfix): its eslint errors are gone from main; main's 5 current errors are elsewhere
+11622 808ec08e753bacb0ef835179cebbb58be02cedd1 OBSOLETE b-dossiq (orfix): same fix landed as #11623 (d1ca56ec)
