@@ -225,4 +225,22 @@ class ReferenceServiceTest extends TestCase {
 		$this->assertCount(1, $matches);
 		$this->assertSame('zaaknummer', $matches[0]['patternSlug']);
 	}
+
+	public function testThePatternListPassesTheEnabledOnlyNarrowing(): void {
+		$pattern = $this->zaakPattern();
+		$this->patterns->expects($this->exactly(2))->method('findAll')
+			->willReturnCallback(static fn (bool $enabledOnly): array => ($enabledOnly === true ? [$pattern] : []));
+
+		$this->assertSame([$pattern], $this->service->listPatterns(enabledOnly: true));
+		$this->assertSame([], $this->service->listPatterns());
+	}
+
+	public function testAnEntrysReferencesAreReadAndForgottenByItsUuid(): void {
+		$reference = new EntryReference();
+		$this->references->expects($this->once())->method('findForEntry')->with('entry-1')->willReturn([$reference]);
+		$this->references->expects($this->once())->method('deleteForEntry')->with('entry-1')->willReturn(3);
+
+		$this->assertSame([$reference], $this->service->forEntry('entry-1'));
+		$this->assertSame(3, $this->service->forget('entry-1'));
+	}
 }
