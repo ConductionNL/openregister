@@ -3088,3 +3088,5 @@ opencatalogi#3607 coordinator merged cloud 2026-12-07T00:56:54Z
 opencatalogi#3608 coordinator merged cloud 2026-12-07T00:56:54Z
 dossiq#8670 coordinator merged cloud 2026-12-07T00:56:54Z
 decidiq#2786 coordinator merged cloud 2026-12-07T00:56:54Z
+portaliq#3909
+decidiq#2787
