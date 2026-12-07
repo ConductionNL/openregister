@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -81,7 +82,7 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
-			auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapperInterface::class), $this->logger),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
 			fileService: $fileService,
