@@ -119,6 +119,14 @@ class ReferencedCalculationRefresherTest extends TestCase {
 				array_combine($ids, $ids)
 			)
 		);
+		$schemas->method('findAllWithConfigurationKey')->willReturnCallback(
+			callback: static fn (string $key): array => array_values(
+				array_filter(
+					[self::caseTypeSchema(), self::caseSchema()],
+					static fn (Schema $schema): bool => array_key_exists($key, ($schema->getConfiguration() ?? []))
+				)
+			)
+		);
 
 		$case = new ObjectEntity();
 		$case->setUuid('case-1');
