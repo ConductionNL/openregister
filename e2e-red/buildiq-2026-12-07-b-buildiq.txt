@@ -1,0 +1,10 @@
+# buildiq e2e full run, b-buildiq, 2026-12-07 10:00-11:40Z: development 6c2e954a, OR main 8979f3cd, nc-vue 2.312.0-dev.63, NC 34.0.6 (git) + PG16 php -S, cron loop every 15 s, integriq + filinq development installed, ratelimit.protection.enabled=false (restart php -S after setting it: opcache keeps the old config), no files_antivirus. First pass had ~90 reds, 42+ of them ensureApp 429 (rate limit on; global setup cannot switch it off without a container). After the switch, the failed set re-ran: 309 passed / 10 failed / 64 skipped / 123 did not run (serial describes after a red, and --last-failed scope).
+- tests/e2e/export-flows-and-agents.spec.ts:330 an operator binds a flow in App settings and exports it :: exported ZIP holds no lib/Settings/flows/<uuid>.json for the bound flow (not looked at yet)
+- tests/e2e/non-admin-access.spec.ts:94 an editor sees the applications they were granted :: pw-verchain missing from the editor's list (got rbac-automations-app, pw-form-field-kinds, pw-form-smart-paste); maybe run-order residue
+- tests/e2e/record-restore.spec.ts:357 REQ-BQRR-003 :: history shows 4 rows, test expects 3 (create + two updates)
+- tests/e2e/release-test-gate.spec.ts:458 the owner releases anyway with a reason :: release run stored without the override reason (null)
+- tests/e2e/schema-access-scopes-rbac.spec.ts:129 REQ-OBDSA-004 :: member editor still sees the lock-out warning (count 1, expected 0)
+- tests/e2e/schema-access-scopes-rbac.spec.ts:187 REQ-OBDSA-007 :: disabled Access tab element not found
+- tests/e2e/schema-designer-registry-field.spec.ts:208 REQ-BQRF-001 :: stored property declaration differs by one key
+- tests/e2e/screen-override-drift.spec.ts:37 layout answer layers :: not looked at yet
+- tests/e2e/iconUpload.spec.ts:226 + tests/e2e/spec-coverage/app-icon-management.spec.ts:213 :: SANDBOX: OR refuses uploads (503) without files_antivirus
