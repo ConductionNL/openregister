@@ -304,6 +304,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       an ini value, so it is not a pure function); DetectionPatternRunner takes the validator in its constructor.
       Then 167 -> 165: SecretAtRest::isSealed moved to the stateless Db\Support\SealedSecret (with PREFIX; SecretAtRest::PREFIX
       stays as its alias): the webhook delivery and the sealing repair ask it without the crypto service.
+      Then (or-x14 run 11) 165 -> 152 (StaticAccess-only scan over lib), then -8 more after it: ObjectActionDefinition and
+      ExpiryDeclaration listed as value objects (private ctor, readonly, no static state); ExplicitReveal's pure readers
+      moved to the stateless ExplicitRevealRules (ExplicitReveal keeps the grants and the trusted scope and delegates);
+      ExplicitRevealChangeMask listed; InstanceFileCollector::uuidOf to ExportedObjectUuid::of; ObjectSharingEndpoint::notFound
+      to HiddenObjectAnswer; BaseImportFiles::declared to BaseAttachments::declaredIn. Left: FormsAppRows (reads the clock
+      and the database), OoxmlPackage::read and BaseExportDocuments::read (read a file), TransferContext::now (the clock).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
