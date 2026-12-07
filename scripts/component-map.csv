@@ -5284,6 +5284,7 @@ Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
 Service/Dmn/UnaryTestValue.php,,Service,,,,,Kernel
 Service/Dmn/ResolvedInputs.php,,Service,,,,,Kernel
 Service/Dmn/RuleMatch.php,,Service,,,,,Kernel
+Service/Dmn/Interchange/DmnExport.php,,Service,,,,,Processes
 Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel

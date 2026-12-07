@@ -3762,6 +3762,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Dmn/TableValidationRun[.]php$'
         - type: directory
+          value: 'lib/Service/Dmn/Interchange/[^/]*$'
+        - type: directory
           value: 'lib/Service/Flow/[^/]*$'
         - type: directory
           value: 'lib/Service/Flow/Bpmn/[^/]*$'
