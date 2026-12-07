@@ -15,3 +15,5 @@ DONE
 RUNNING 2026-12-07T10:42Z
 - 2026-12-07T10:57Z item 2 cause: handle is the assignee's only (Ruben 5 Dec, option b) and the portal intake files the move case with its team (kvk-registratie) but no assignee, so nobody may handle it: /lifecycle 403, moves never take. Building opt-in case-type switch handling.teamHandlesUnclaimed (team handles + reads grants while the case has no assignee) on dossiq fix/handling-team-takes-unclaimed-cases, switched on in handelsregister-mutaties; portaliq kvk set grants portal.review-proposal to kvk-registratie (the /api/proposals 403).
 RUNNING 2026-12-07T10:57Z
+- 2026-12-07T11:05Z MERGED portaliq#3964 as 1b49a7bf352995440a5fdb2d652902a445a4317d (kvk set: portal.review-proposal for kvk-registratie; the /api/proposals 403). dossiq fix/handling-team-takes-unclaimed-cases 632f2133 pushed: PermissionHandler test (anna handles unclaimed ct-permit cases of an opted-in type, assigned case stays dirk's, non-opted-in team and non-member refused) green, mutation fails it; full unit suite running.
+RUNNING 2026-12-07T11:05Z
