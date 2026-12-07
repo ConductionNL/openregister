@@ -1,0 +1,32 @@
+# pipelinq pixel pass, live-pipelinq-5, 2026-12-07
+
+Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq development, ci-seed.sh + Zuiddrecht example set, menu simple, measured as daan.verbeek (KCC) in Dutch, 1440px; admin boards as admin. Boards from design-system main c057b15, rebuilt with build.py --only, compared with compdiff and screenshots. Claims in log.txt 07:59:55Z and 08:33Z.
+
+## Fixed and merged
+- pipelinq#4791 PqAdminConnections: providers and templates intros, xWiki card (xWiki-koppeling, Standaard xWiki-ruimte, Cacheduur) in Dutch as the board. (CTI wording landed in live-pipelinq-K's #4790 at the same time; K keeps PqAdminConnections/Marketing/PointOfSale.)
+- pipelinq#4793 PqAdmin Verzoekkanalen: words (Telefoon, E-mail, Website, Balie, Brief), were the stored codes phone/email/counter/post/website.
+- openregister#13831 (OPEN, MERGE PLEASE queued, base main): notification-preferences list was empty for a reader whose active organisation does not own the app's schemas, so PqPersonal's Meldingen said "Deze app stuurt geen meldingen" for the KCC agent; findAll with multitenancy off, RBAC on. Live 0 -> 21 entries.
+- nextcloud-vue#3205 + pipelinq#4798 (dev.65): settings dialog navigation follows the pane; Meldingen first (lazy notifications pane registered last).
+- pipelinq#4796 PqPersonal/PqSynchronisation: Contacten and E-mail en agenda facts as compact start-aligned rows (server.css dt/dd padding 12px, dt 130px right-aligned leaked in).
+- pipelinq#4794 PqNewRequest: Prioriteit "Normaal" (was "normal"; NcSelect 9 ignores getOptionLabel on bare strings; value/label options + reduce).
+- pipelinq#4795 PqEditTicket: labels Type, Behandelaar, Ontvangen, Termijn, Zaak, Geldend contract (were Soort ticket, Toegewezen aan, Gebeurd op, SLA-deadline, Zaakverwijzing, Beheersend contract).
+- pipelinq#4797 PqTicketReply: "De vraag, 3 december telefonisch" (was "De vraag"); keys in 6 locales.
+- pipelinq#4800 PqTicketLogContact: "Hoort bij ticket PQ-..., titel" (flex gap stood before the comma); Wanneer date/time no longer run under Duur (time width lost on specificity).
+- pipelinq#4802 PqNewCustomer: list create button "Nieuwe klant" (was "Klant toevoegen").
+
+## Open (build work or larger)
+- PqAdmin Algemeen: board draws Relatietypen, Eigen klantvelden, Taak-/Verzoek-/Notitiesjablonen, Schattingsschalen, SLA-beleid, Feestdagenkalender, Offertes, Waarschuwingsdrempels and Scorecriteria in Leadbeheer; none is built. Live has Pipelines and Prognoseconfiguratie here, the board does not.
+- PqAdminConnections: webhook log drawn inside the CTI card (live: separate card at the foot).
+- PqPersonal: notification groups in schema order (board: Lead, Klant, Taak, Ticket, ...); "Als pushbericht" column from the platform; "Weergaven in mijn menu" cut in the nav; Timer section extra.
+- PqNewRequest: Sjabloon select (needs request templates); deadline note generic instead of "binnen 2 werkdagen, dus uiterlijk 9 oktober ... bij dit verzoek".
+- PqEditTicket: Kanaal, Categorie, Fase, Benodigde vaardigheid are free text (board: selects in words). Channel values mix vocabularies (phone/telefoon, counter/balie, post/brief), so normalise before making Kanaal a select. "(niet verplicht)" and info toggles on every field; Pijplijn field missing.
+- PqTicketReply: delivery line "Komt in Mijn Zuiddrecht en in de mailbox van de klant"; team saved-replies table (sandbox has none).
+- PqTicketLogContact: Doorverbonden (Ja/Nee), Toelichting, Resultaat, running timer not on the live dialog.
+- PqNewCustomer: KVK lookup, Accounteigenaar, paste a signature; no Type preselected.
+- Other <dl>s without the server.css reset (not measured): IncomingCallCard, ResidentViewSection, ClientOtherDetails, ProductSupplyWidget, BookingDetailSection, ClientSatisfactionSection, BrpContactPanel, WebFormPublishModal, LetterFromTemplateModal, BlastMonitor, portal booking pages.
+
+## Not measured here
+- PqCompany: KvK set and stack (KvK lanes). PqProject: needs planninq. PqPortalQuestion: Zuiddrecht citizens' portal, out of PORTAL SCOPE. PqConvertTicket: needs dossiq.
+
+## Noted for live-pipelinq-K
+- pipelinq development vitest red since #4792: simpleTicketPage.spec.js:465 and ticketDecisionsTab.spec.js (queue NOTE 09:06Z).
