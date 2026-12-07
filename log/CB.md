@@ -17,3 +17,4 @@
 - 2026-12-07T09:18Z workspace-demo #208 merged as 3d56edf2c3715de3666efbb1457a86f8e3e5195c. MEASURING northwind run 47788523140 (image.yml demo=northwind push=false screenshots=false: proves build, seed, smoke). Next run: read it; fix if red; then step 5. design-system #1416 still NEEDS-COORDINATOR MERGE (CodeQL green).
 - 2026-12-07T09:18Z design-system #1416 merged as ff4e37901fc44caa7137eb5ffe1972263f3a43ce (SCRIPT.md staging section). Step 4 merged; waiting only on Image run 47788523140. Lease released.
 - RUNNING 2026-12-07T09:52Z
+- 2026-12-07T09:53Z Image run 47788523140 red: base/snapshot.sh deleted from oc_openregister_tenant_keys, absent in Northwind. Fixed: workspace-demo #214 merged as 202664a683ee61c7ff8148821c66114fcd991739 (to_regclass guard, neutral for other demos). MEASURING northwind run 47794571771. Starting step 5 movies/op-connect.
