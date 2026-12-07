@@ -139,7 +139,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\Integration\Providers\EmailProvider' => [
 			'OCA\OpenRegister\Notifications\Service\EmailServiceInterface',
 			'OCA\OpenRegister\Service\EmailLinkService',
-			'OCP\App\IAppManager',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\ActivityProvider' => [
@@ -287,7 +286,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
 			'OCP\IUserSession',
 			'Psr\Log\LoggerInterface',
 		],
@@ -295,7 +293,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
 			'OCA\OpenRegister\Service\Object\ValidateObject',
 		],
 		'OCA\OpenRegister\Service\Schema\SchemaMigrationService' => [
@@ -303,7 +300,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
 		],
 		'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider' => [
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface',
@@ -320,7 +316,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 	 */
 	private function registeredFactories(): array {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -341,11 +337,11 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 	 */
 	private function build(callable $factory): array {
 		$reads     = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$reads): object {
 				$reads[] = $id;
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
@@ -364,10 +360,10 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		$actual    = [];
 		foreach ($factories as $name => $factory) {
 			[$service, $reads] = $this->build(factory: $factory);
-			$this->assertInstanceOf(expected: $name, actual: $service);
+			$this->assertInstanceOf($name, $service);
 			$actual[$name] = $reads;
 		}
 
-		$this->assertSame(expected: self::EXPECTED, actual: $actual);
+		$this->assertSame(self::EXPECTED, $actual);
 	}//end testEveryFactoryBuildsItsServiceFromTheExpectedEntries()
 }//end class

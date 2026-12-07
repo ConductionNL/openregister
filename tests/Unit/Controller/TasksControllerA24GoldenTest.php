@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -170,10 +171,10 @@ class TasksControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider objectVerbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectVerbs')]
 	public function testAbsentObjectIsRefused(callable $verb): void {
 		$this->objectService->expects($this->once())->method('setRegister')->with('r');
 		$this->objectService->expects($this->once())->method('setSchema')->with('s');
@@ -191,10 +192,10 @@ class TasksControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider objectVerbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectVerbs')]
 	public function testMissingObjectIsRefused(callable $verb): void {
 		$this->objectService->method('getObject')->willThrowException(new DoesNotExistException('no'));
 		$this->expectNoTaskTouched();

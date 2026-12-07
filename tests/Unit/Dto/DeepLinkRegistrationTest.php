@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Dto;
+namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use PHPUnit\Framework\TestCase;
@@ -205,9 +205,9 @@ class DeepLinkRegistrationTest extends TestCase {
 
 		$url = $reg->resolveFileUrl(fileData: ['fileId' => 70, 'objectUuid' => 'dos/1', 'register' => 3, 'schema' => 12]);
 
-		$this->assertSame(expected: '/apps/filinq/r/3/s/12/dos%2F1/my-documents?file=70', actual: $url);
-		$this->assertNull(actual: $base->fileUrlTemplate());
-		$this->assertSame(expected: '/apps/filinq/dossiers/{uuid}', actual: $reg->urlTemplate);
+		$this->assertSame('/apps/filinq/r/3/s/12/dos%2F1/my-documents?file=70', $url);
+		$this->assertNull($base->fileUrlTemplate());
+		$this->assertSame('/apps/filinq/dossiers/{uuid}', $reg->urlTemplate);
 	}//end testFileUrlTemplateFillsTheFilePlaceholdersEncoded()
 
 	/**
@@ -222,10 +222,10 @@ class DeepLinkRegistrationTest extends TestCase {
 		$blank = $none->withFileUrlTemplate(fileUrlTemplate: ' ');
 		$set   = $none->withFileUrlTemplate(fileUrlTemplate: '/apps/procest/files/{fileId}');
 
-		$this->assertNull(actual: $none->resolveFileUrl(fileData: ['fileId' => 7]));
-		$this->assertNull(actual: $blank->resolveFileUrl(fileData: ['fileId' => 7]));
-		$this->assertNull(actual: $set->resolveFileUrl(fileData: ['fileId' => 0]));
-		$this->assertNull(actual: $set->resolveFileUrl(fileData: []));
-		$this->assertSame(expected: '/apps/procest/files/7', actual: $set->resolveFileUrl(fileData: ['fileId' => '7']));
+		$this->assertNull($none->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull($blank->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull($set->resolveFileUrl(fileData: ['fileId' => 0]));
+		$this->assertNull($set->resolveFileUrl(fileData: []));
+		$this->assertSame('/apps/procest/files/7', $set->resolveFileUrl(fileData: ['fileId' => '7']));
 	}//end testNoBlankOrFilelessFileRouteResolvesToNull()
 }

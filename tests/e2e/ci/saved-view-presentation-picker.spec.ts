@@ -97,6 +97,10 @@ async function openSwitch(page: Page, type: string) {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('a saved view shown as a board or a calendar', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,
@@ -151,7 +155,7 @@ test.describe('a saved view shown as a board or a calendar', () => {
 		await page.getByRole('button', { name: 'Save current search as view' }).click()
 		const form = page.locator('.saveViewForm')
 		await form.getByText('Board', { exact: true }).click()
-		await form.getByLabel('View Name').fill(VIEW_NAME)
+		await form.getByLabel('View name').fill(VIEW_NAME)
 		await form.getByRole('button', { name: 'Save' }).click()
 		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
 		const listed = await api.get(`${API}/views`)

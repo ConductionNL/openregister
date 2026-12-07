@@ -77,19 +77,19 @@ class RegisterSerializerWarmCacheTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemasTheCallerReadAreNotReadAgain(): void {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->expects($this->once())->method('findMultipleOptimized')->with([3])->willReturn([3 => $this->schema(id: 3)]);
 		$mapper->expects($this->never())->method('find');
 
-		$serializer = new RegisterSerializer(schemaMapper: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$serializer = new RegisterSerializer(schemaMapper: $mapper, logger: $this->createMock(LoggerInterface::class));
 
 		$out = $serializer->serializePage(
 			[$this->register(id: 10, schemaIds: [1, 2]), $this->register(id: 11, schemaIds: [2, 3])],
 			new RegisterListExtension(extend: ['schemas'], schemasById: [1 => $this->schema(id: 1), 2 => $this->schema(id: 2)])
 		);
 
-		$this->assertSame(expected: ['Schema 1', 'Schema 2'], actual: array_column($out[0]['schemas'], 'title'));
-		$this->assertSame(expected: ['Schema 2', 'Schema 3'], actual: array_column($out[1]['schemas'], 'title'));
+		$this->assertSame(['Schema 1', 'Schema 2'], array_column($out[0]['schemas'], 'title'));
+		$this->assertSame(['Schema 2', 'Schema 3'], array_column($out[1]['schemas'], 'title'));
 	}//end testSchemasTheCallerReadAreNotReadAgain()
 
 	/**
@@ -100,17 +100,17 @@ class RegisterSerializerWarmCacheTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPageTheCallerReadWhollyReadsNothing(): void {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->expects($this->never())->method('findMultipleOptimized');
 		$mapper->expects($this->never())->method('find');
 
-		$serializer = new RegisterSerializer(schemaMapper: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$serializer = new RegisterSerializer(schemaMapper: $mapper, logger: $this->createMock(LoggerInterface::class));
 		$out = $serializer->serializePage(
 			[$this->register(id: 10, schemaIds: [1])],
 			new RegisterListExtension(extend: ['schemas'], schemasById: [1 => $this->schema(id: 1)])
 		);
 
-		$this->assertSame(expected: ['Schema 1'], actual: array_column($out[0]['schemas'], 'title'));
+		$this->assertSame(['Schema 1'], array_column($out[0]['schemas'], 'title'));
 	}//end testAPageTheCallerReadWhollyReadsNothing()
 
 	/**

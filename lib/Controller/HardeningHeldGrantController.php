@@ -25,16 +25,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
+use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
-use OCA\OpenRegister\Service\RegisterService;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
+use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -64,11 +63,11 @@ class HardeningHeldGrantController extends Controller {
 	 * @param GrantHold                        $holds          The held grants.
 	 * @param ElevationServiceInterface        $elevation      Guards the writes with a fresh sign-in.
 	 * @param IUserSession                     $userSession    The administrator.
-	 * @param RegisterService                  $registers      Applies a register grant.
-	 * @param SchemaMapper                     $schemas        Applies a schema grant.
+	 * @param RegisterServiceInterface         $registers      Applies a register grant.
+	 * @param SchemaMapperInterface            $schemas        Applies a schema grant.
 	 * @param RegisterCacheHandlerInterface    $registerCache  Dropped after a register grant.
-	 * @param RegisterAccessChangeLogInterface $registerLog    Records an applied register grant.
-	 * @param SchemaAccessChangeLogInterface   $schemaLog      Records an applied schema grant.
+	 * @param AuthorizationAuditService        $registerLog    Records an applied register grant.
+	 * @param AuthorizationAuditService        $schemaLog      Records an applied schema grant.
 	 * @param LoggerInterface                  $logger         Records a log row that could not be written.
 	 *
 	 * @return void
@@ -80,11 +79,11 @@ class HardeningHeldGrantController extends Controller {
 		private readonly GrantHold $holds,
 		private readonly ElevationServiceInterface $elevation,
 		private readonly IUserSession $userSession,
-		private readonly RegisterService $registers,
-		private readonly SchemaMapper $schemas,
+		private readonly RegisterServiceInterface $registers,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterCacheHandlerInterface $registerCache,
-		private readonly RegisterAccessChangeLogInterface $registerLog,
-		private readonly SchemaAccessChangeLogInterface $schemaLog,
+		private readonly AuthorizationAuditService $registerLog,
+		private readonly AuthorizationAuditService $schemaLog,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

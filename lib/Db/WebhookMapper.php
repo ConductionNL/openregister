@@ -354,7 +354,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	/**
 	 * Insert a new webhook
 	 *
-	 * @param Entity $entity Webhook entity to insert
+	 * @param Webhook $entity Webhook entity to insert
 	 *
 	 * @return Webhook The inserted webhook
 	 * @throws \Exception
@@ -392,7 +392,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	/**
 	 * Update an existing webhook
 	 *
-	 * @param Entity $entity Webhook entity to update
+	 * @param Webhook $entity Webhook entity to update
 	 *
 	 * @return Webhook The updated webhook
 	 * @throws \Exception
@@ -469,7 +469,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	/**
 	 * Delete a webhook
 	 *
-	 * @param Entity $entity Webhook entity to delete
+	 * @param Webhook $entity Webhook entity to delete
 	 *
 	 * @return Webhook The deleted webhook
 	 * @throws \Exception

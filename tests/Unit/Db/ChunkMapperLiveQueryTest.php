@@ -172,6 +172,12 @@ class ChunkMapperLiveQueryTest extends TestCase {
 			. 'every live assertion below would be vacuous.'
 		);
 
+		// A reachable Nextcloud without OpenRegister installed has no chunk table:
+		// that is the run's setup, not a defect, so skip as for an unreachable one.
+		if ($this->db->tableExists('openregister_chunks') === false) {
+			$this->markTestSkipped('ChunkMapperLiveQueryTest needs OpenRegister installed (no openregister_chunks table on this Nextcloud).');
+		}
+
 		$this->mapper = new ChunkMapper($this->db, new NullLogger());
 
 		$this->deleteProbeChunks();
@@ -301,7 +307,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 				query: self::PROBE_TERM,
 				limit: 25,
 				filters: ['source_type' => self::PROBE_SOURCE_TYPE],
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 
@@ -343,7 +349,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 				query: self::PROBE_TERM,
 				limit: 25,
 				filters: ['source_type' => self::PROBE_SOURCE_TYPE],
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 
@@ -367,7 +373,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 			search: new KeywordChunkSearch(
 				query: self::PROBE_TERM,
 				limit: 25,
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 		$unfilteredIds = array_column($unfiltered, 'entity_id');
@@ -379,7 +385,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 				query: self::PROBE_TERM,
 				limit: 25,
 				filters: ['source_type' => self::PROBE_OTHER_SOURCE_TYPE],
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 		$filteredIds = array_column($filtered, 'entity_id');

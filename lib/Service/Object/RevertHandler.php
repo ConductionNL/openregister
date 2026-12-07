@@ -221,7 +221,7 @@ class RevertHandler implements RevertHandlerInterface {
 			options: new ObjectUpdateOptions(
 				oldObject: clone $stored,
 				origin: 'revert',
-				marks: self::revertMarks(point: $point, reverted: $reverted)
+				marks: self::revertMarks(point: $point)
 			)
 		);
 	}//end saveReverted()
@@ -230,14 +230,13 @@ class RevertHandler implements RevertHandlerInterface {
 	 * The markers the `revert` audit row carries: the point restored to as the
 	 * request named it, and the version restored to when the point is a version.
 	 *
-	 * @param RevertPoint  $point    The point restored to.
-	 * @param ObjectEntity $reverted The restored state.
+	 * @param RevertPoint $point The point restored to.
 	 *
 	 * @return array{revertedTo: string, revertedToVersion?: string} The markers.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
-	private static function revertMarks(RevertPoint $point, ObjectEntity $reverted): array {
+	private static function revertMarks(RevertPoint $point): array {
 		$until = $point->until;
 		if ($until instanceof \DateTimeInterface) {
 			return ['revertedTo' => $until->format(\DateTimeInterface::ATOM)];

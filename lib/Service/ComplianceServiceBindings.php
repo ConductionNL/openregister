@@ -22,8 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Contract\ActingAgentContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
 use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
+use OCA\OpenRegister\Kernel\Contracts\PrincipalBarReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
@@ -71,6 +74,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstImportService;
 use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstReferenceResolver;
 use OCA\OpenRegister\Service\Archival\SelectielijstReferenceResolverInterface;
+use OCA\OpenRegister\Service\Audit\ActingAgentContext;
 use OCA\OpenRegister\Service\Audit\AuditAggregationService;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
 use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
@@ -154,12 +158,14 @@ use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use OCA\OpenRegister\Service\Hardening\AllowedOriginsInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationService;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
+use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
+use OCA\OpenRegister\Service\Hardening\PrincipalBars;
 use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCA\OpenRegister\Service\Hardening\StatementServiceInterface;
 use OCA\OpenRegister\Service\Object\CorrectionService;
@@ -182,6 +188,7 @@ final class ComplianceServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		ActingAgentContextInterface::class             => ActingAgentContext::class,
 		AuthRateLimitCeilingInterface::class           => HardeningPolicy::class,
 		CascadeRetentionCheckInterface::class          => ArchivalRetentionGuard::class,
 		DetectorRecordInterface::class                 => DetectorRecord::class,
@@ -254,6 +261,8 @@ final class ComplianceServiceBindings {
 		HardeningReportServiceInterface::class         => HardeningReportService::class,
 		HardeningSettingsServiceInterface::class       => HardeningSettingsService::class,
 		StatementServiceInterface::class               => StatementService::class,
+		GrantHoldInterface::class                      => GrantHold::class,
+		PrincipalBarReaderInterface::class             => PrincipalBars::class,
 		AuditAggregationServiceInterface::class        => AuditAggregationService::class,
 		OrganisationContextAttributionInterface::class => OrganisationContextAttribution::class,
 		PurposeAttributionInterface::class             => PurposeAttribution::class,

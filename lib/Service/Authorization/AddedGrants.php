@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Service\Authorization;
  * so with the definitions given each assigned group counts as an entry of every
  * action of its role; adding a group to a role grants that role's actions.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 final class AddedGrants {
 
@@ -51,7 +51,7 @@ final class AddedGrants {
 	 *
 	 * @return array<int, string> The granted actions, each once, in the order of the new block.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function between(mixed $old, mixed $new, array $definitions=[]): array {
 		$before = $this->rules(block: $old, definitions: $definitions);
@@ -113,7 +113,7 @@ final class AddedGrants {
 	 *
 	 * @return array<string, array<int, string>> Per role name, the actions it gained.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function roleActionsAdded(mixed $old, mixed $new): array {
 		$before = $this->roleActions(definitions: $old);

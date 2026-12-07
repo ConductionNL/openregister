@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Gdpr\Erasure;
+namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Erasure;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -206,4 +206,31 @@ final class ErasurePreviewStoreTest extends TestCase {
 		self::assertTrue($consumed->getOutcome()['complete']);
 		self::assertFalse($consumed->isRunnable());
 	}//end testConsumingStampsTheRunAndKeepsWhatItDid()
+	public function testAStampThatCannotBeSavedIsLoggedAndThePreviewStillReadsConsumed(): void {
+		$mapper = $this->createMock(ErasurePreviewMapper::class);
+		$mapper->method('save')->willThrowException(new \RuntimeException('database gone away'));
+
+		$logger = new class extends \Psr\Log\AbstractLogger {
+			/** @var array<int, array{string, array}> */
+			public array $errors = [];
+
+			public function log($level, string|\Stringable $message, array $context = []): void {
+				if ($level === 'error') {
+					$this->errors[] = [(string)$message, $context];
+				}
+			}
+		};
+
+		$groups = $this->createMock(IGroupManager::class);
+		$store  = new ErasurePreviewStore($mapper, new GdprCallerMembership($this->session('handler'), $groups, $logger));
+		$row    = $this->preview(ErasurePreview::STATUS_APPROVED);
+
+		$consumed = $store->consume($row, ['erased' => 3]);
+
+		self::assertSame(ErasurePreview::STATUS_CONSUMED, $consumed->getStatus(), 'the run happened; the row in hand says so');
+		self::assertSame(['erased' => 3], $consumed->getOutcome());
+		self::assertCount(1, $logger->errors, 'a lost stamp is loud, never swallowed');
+		self::assertStringContainsString('Could not stamp the preview as consumed', $logger->errors[0][0]);
+		self::assertSame('database gone away', $logger->errors[0][1]['error']);
+	}//end testAStampThatCannotBeSavedIsLoggedAndThePreviewStillReadsConsumed()
 }//end class

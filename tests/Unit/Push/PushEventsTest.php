@@ -6,7 +6,7 @@
  * Unit tests for the PushEvents constants class.
  *
  * @category Test
- * @package  Unit\Push
+ * @package  OCA\OpenRegister\Tests\Unit\Push
  *
  * @author    Conduction Development Team <dev@conductio.nl>
  * @copyright 2024 Conduction B.V.
@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Push;
+namespace OCA\OpenRegister\Tests\Unit\Push;
 
 use OCA\OpenRegister\Push\PushEvents;
 use PHPUnit\Framework\TestCase;

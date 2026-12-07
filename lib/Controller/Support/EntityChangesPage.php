@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use InvalidArgumentException;
 
 /**
  * One page of a schema's or register's edit rows, newest first.
@@ -34,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * `action` filters, so no new query path is added. One row more than the
  * page is fetched to tell whether another page follows.
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
  */
 final class EntityChangesPage {
 	/**
@@ -79,11 +80,11 @@ final class EntityChangesPage {
 	 *
 	 * @throws \InvalidArgumentException When the kind has no edit history.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
 	 */
 	public function read(string $kind, int $id, array $params): array {
 		if (in_array($kind, self::KINDS, true) === false) {
-			throw new \InvalidArgumentException('No edit history for ' . $kind);
+			throw new InvalidArgumentException('No edit history for ' . $kind);
 		}
 
 		$limit = min(self::MAX_LIMIT, max(1, (int) ($params['_limit'] ?? self::DEFAULT_LIMIT)));

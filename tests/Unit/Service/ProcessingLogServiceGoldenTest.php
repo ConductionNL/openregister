@@ -50,8 +50,42 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
+ * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  */
 final class ProcessingLogServiceGoldenTest extends TestCase {
+
+	/**
+	 * The runtime's CLI flag before the test, when a real Nextcloud is loaded.
+	 *
+	 * @var boolean|null
+	 */
+	private ?bool $wasCli = null;
+
+	/**
+	 * Record web reads: under a loaded Nextcloud, phpunit itself runs with \OC::$CLI true.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		if (class_exists('\OC', false) === true) {
+			$this->wasCli = \OC::$CLI;
+			\OC::$CLI    = false;
+		}
+	}//end setUp()
+
+	/**
+	 * Restore the runtime's CLI flag.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		if ($this->wasCli !== null) {
+			\OC::$CLI = $this->wasCli;
+		}
+
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * Schema configuration by schema id.
@@ -136,14 +170,14 @@ final class ProcessingLogServiceGoldenTest extends TestCase {
 
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$schemaMapper->method('find')->willReturnCallback(function ($id) {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getConfiguration')->willReturn($this->schemaConfigs[(string) $id] ?? null);
+			$schema = new Schema();
+			$schema->setConfiguration($this->schemaConfigs[(string) $id] ?? null);
 			return $schema;
 		});
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$registerMapper->method('find')->willReturnCallback(function ($id) {
-			$register = $this->createMock(Register::class);
-			$register->method('getConfiguration')->willReturn($this->registerConfigs[(string) $id] ?? []);
+			$register = new Register();
+			$register->setConfiguration($this->registerConfigs[(string) $id] ?? []);
 			return $register;
 		});
 

@@ -222,6 +222,19 @@ interface SearchTrailMapperInterface {
 	public function clearAllLogs(): bool;
 
 	/**
+	 * Delete one search trail.
+	 *
+	 * @param \OCP\AppFramework\Db\Entity $entity The search trail to delete
+	 *
+	 * @return \OCP\AppFramework\Db\Entity The deleted search trail
+	 *
+	 * @throws \OCP\DB\Exception Database operation exceptions
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 */
+	public function delete(\OCP\AppFramework\Db\Entity $entity): \OCP\AppFramework\Db\Entity;
+
+	/**
 	 * Set expiry dates for search trails based on retention period in milliseconds
 	 *
 	 * Updates the expires column for search trails based on their creation date plus the retention period.

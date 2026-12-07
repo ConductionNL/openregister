@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
@@ -46,6 +46,14 @@ class DeletedControllerGapTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -53,10 +61,10 @@ class DeletedControllerGapTest extends TestCase {
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
 
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
@@ -70,7 +78,7 @@ class DeletedControllerGapTest extends TestCase {
 			$this->objectMapper,
 			$this->registerMapper,
 			$this->userSession,
-			$this->createMock(originalClassName: AuditTrailMapper::class),
+			$this->createMock(AuditTrailMapper::class),
 			$deletion,
 			$authorizer,
 			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class)

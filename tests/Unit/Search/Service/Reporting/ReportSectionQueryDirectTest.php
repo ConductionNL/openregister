@@ -1,0 +1,121 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
+use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * ReportSectionQuery::data, called directly: the query each section type sends and how
+ * the answer becomes the section's groups.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md
+ */
+final class ReportSectionQueryDirectTest extends TestCase {
+
+	/** @var list<array{0: string, 1: string, 2: AggregationQuery}> */
+	private array $sent = [];
+
+	private function query(array $answer): ReportSectionQuery {
+		$this->sent = [];
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(function (string $registerRef, string $schemaRef, AggregationQuery $query) use ($answer): array {
+			$this->sent[] = [$registerRef, $schemaRef, $query];
+			return $answer;
+		});
+		return new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)));
+	}//end query()
+
+	private static function source(array $section = []): ReportSectionSource {
+		return new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case'], 'dateField' => 'ingediend'], $section);
+	}//end source()
+
+	private static function period(): ReportPeriod {
+		return new ReportPeriod('2026-01-01', '2026-03-31');
+	}//end period()
+
+	public function testATotalIsOneNumberUnderItsTitleCountedInThePeriod(): void {
+		$section = ['type' => 'total', 'title' => 'Open zaken'];
+		$data = $this->query(['count' => 12])->data(self::source(), $section, self::period());
+
+		$this->assertSame(['groups' => [['key' => 'Open zaken', 'value' => 12]]], $data);
+		[$register, $schema, $sent] = $this->sent[0];
+		$this->assertSame(['zaken', 'case'], [$register, $schema]);
+		$this->assertSame(AggregationQuery::METRIC_COUNT, $sent->metric);
+		$this->assertNull($sent->field);
+		$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $sent->filter);
+		$this->assertNull($sent->groupBy);
+	}//end testATotalIsOneNumberUnderItsTitleCountedInThePeriod()
+
+	public function testATotalWithoutTitleIsTotalAndAStringAnswerIsANumber(): void {
+		$data = $this->query(['value' => '3.5'])->data(self::source(), ['type' => 'total', 'metric' => 'sum', 'field' => 'bedrag'], self::period());
+		$this->assertSame(['groups' => [['key' => 'Total', 'value' => 3.5]]], $data);
+		$this->assertSame('sum', $this->sent[0][2]->metric);
+		$this->assertSame('bedrag', $this->sent[0][2]->field);
+	}//end testATotalWithoutTitleIsTotalAndAStringAnswerIsANumber()
+
+	public function testANoAnswerTotalIsZeroACountIgnoresAFieldAndASumNeedsANamedOne(): void {
+		$data = $this->query([])->data(self::source(), ['type' => 'total', 'field' => 'bedrag'], self::period());
+		$this->assertSame(0, $data['groups'][0]['value']);
+		$this->assertNull($this->sent[0][2]->field, 'COUNT reads no field');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('aggregation metric "sum" MUST specify a field');
+		$this->query([])->data(self::source(), ['type' => 'total', 'metric' => 'sum', 'field' => ['not', 'a', 'name']], self::period());
+	}//end testANoAnswerTotalIsZeroACountIgnoresAFieldAndASumNeedsANamedOne()
+
+	public function testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows(): void {
+		$data = $this->query(['groups' => [['key' => 'open', 'value' => 2]]])->data(
+			self::source(),
+			['groupBy' => 'status', 'rows' => ['open', 'gesloten']],
+			self::period()
+		);
+
+		$this->assertSame(['field' => 'status'], $this->sent[0][2]->groupBy);
+		$this->assertSame(['open', 'gesloten'], array_column($data['groups'], 'key'));
+		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
+
+	public function testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit(): void {
+		$data = $this->query(['count' => 3])->data(
+			self::source(),
+			['type' => 'metric', 'key' => 'share', 'expression' => 'COUNT(*) / 7', 'decimals' => 2, 'unit' => '%'],
+			self::period()
+		);
+
+		$this->assertSame([['key' => 'share', 'value' => 0.43]], $data['groups']);
+		$this->assertSame(2, $data['metric']['decimals']);
+		$this->assertSame('%', $data['metric']['unit']);
+		$titled = $this->query(['count' => 3])->data(self::source(), ['type' => 'metric', 'key' => 'share', 'title' => 'Aandeel', 'expression' => 'COUNT(*)'], self::period());
+		$this->assertSame('Aandeel', $titled['groups'][0]['key'], 'a title wins over the key');
+	}//end testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit()
+
+	public function testMetricDecimalsAreClampedToZeroToSix(): void {
+		$high = $this->query(['count' => 1])->data(self::source(), ['type' => 'metric', 'expression' => 'COUNT(*) / 3', 'decimals' => 9], self::period());
+		$this->assertSame(6, $high['metric']['decimals']);
+		$this->assertSame(0.333333, $high['metric']['value']);
+		$this->assertSame('Metric', $high['groups'][0]['key']);
+		$low = $this->query(['count' => 2])->data(self::source(), ['type' => 'metric', 'expression' => 'COUNT(*) / 3', 'decimals' => -2], self::period());
+		$this->assertSame(0, $low['metric']['decimals']);
+		$this->assertEquals(1.0, $low['metric']['value']);
+	}//end testMetricDecimalsAreClampedToZeroToSix()
+
+	public function testADateDifferenceWithoutTheDateReaderIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('DATEDIFF is not available here');
+		$this->query([])->data(self::source(), ['type' => 'metric', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')"], self::period());
+	}//end testADateDifferenceWithoutTheDateReaderIsRefused()
+}//end class

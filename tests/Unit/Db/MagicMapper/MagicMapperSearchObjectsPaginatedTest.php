@@ -116,7 +116,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testSearchTakesTheRecordedRoute(array $case, array $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(case: $case));
+		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testSearchTakesTheRecordedRoute()
 
 	/**
@@ -230,7 +230,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/search-objects-paginated.php';
-		$this->assertSame(expected: array_keys(self::cases()), actual: array_keys($expected));
+		$this->assertSame(array_keys(self::cases()), array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -303,7 +303,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	 * @return MagicMapper
 	 */
 	private function mapper(array $case, AbstractLogger $logger): MagicMapper {
-		$mapper = $this->getMockBuilder(className: MagicMapper::class)
+		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(
 				methods: [
@@ -360,9 +360,9 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			)
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no database'));
-		$rbac = $this->createMock(originalClassName: MagicRbacHandler::class);
+		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn(true);
 
 		$collaborators = [
@@ -388,11 +388,11 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $refused): ContainerInterface {
-		$guard = $this->createMock(originalClassName: PurposeGuard::class);
+		$guard = $this->createMock(PurposeGuard::class);
 		$guard->method('allows')->willReturnCallback(
 			static fn ($register, $schema): bool => in_array($schema->getId(), $refused, true) === false
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id) => ($id === ReadPurposeGuardInterface::class) ? $guard : null);
 
 		return $container;
@@ -487,7 +487,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	 * @return RegisterMapper
 	 */
 	private function registerMapper(): RegisterMapper {
-		$mapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$mapper = $this->createMock(RegisterMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			function (...$args): Register {
 				$this->calls[] = 'register find '.json_encode($args);
@@ -514,7 +514,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	 * @return SchemaMapper
 	 */
 	private function schemaMapper(): SchemaMapper {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			function (...$args): Schema {
 				$this->calls[] = 'schema find '.json_encode($args);

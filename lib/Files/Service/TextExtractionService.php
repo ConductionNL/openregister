@@ -241,6 +241,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * The extraction ceiling the file settings state; the default when they cannot be read.
 	 *
 	 * @return ExtractionCeiling
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExtractionCeiling::fromSettings is a pure named constructor.
 	 */
 	private function extractionCeiling(): ExtractionCeiling {
 		try {
@@ -263,7 +265,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
 	private function persistSkippedFile(int $fileId, array $ncFile, ExtractionCeiling $ceiling): void {
 		$payload = [
@@ -299,7 +301,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function extractFromProvidedText(ProvidedTextRequest $request): void {
 		$ncFile = $this->sources->storage->fileMapper->getFile($request->fileId);
@@ -364,8 +366,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, ?array $entityTypes, array $policyContext=[]): void {
 		$ncFile = $source->sourceMeta;
@@ -681,7 +683,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @throws NotFoundException If the file does not exist.
 	 * @throws Exception If the extraction fails.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function reextractFile(int $fileId): void {
 		$this->extractFile(fileId: $fileId, options: new FileExtractionOptions(forceReExtract: true));
@@ -1176,7 +1178,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return array<string,mixed> The position reference.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	private function metadataPositionReference(array $payload): array {
 		$reference = ['type' => 'metadata'];

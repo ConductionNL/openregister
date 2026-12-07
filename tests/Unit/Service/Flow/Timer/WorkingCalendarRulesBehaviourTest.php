@@ -57,6 +57,7 @@ class WorkingCalendarRulesBehaviourTest extends TestCase {
 			'flat shift without days' => [['rules' => [['kind' => 'observedShift', 'month' => 4, 'day' => 27, 'whenWeekday' => 'sunday']]], 'an observed shift requires whenWeekday and an integer days.'],
 			'exceptions not a list' => [['rules' => [self::NEW_YEAR], 'exceptions' => 'none'], "Working calendar 'office' exceptions must be an array."],
 			'exception not a date' => [['rules' => [self::NEW_YEAR], 'exceptions' => ['05-10-2026']], "Working calendar 'office' has an exception that is not a Y-m-d date: ''05-10-2026''."],
+			'exception with a trailing newline' => [['rules' => [self::NEW_YEAR], 'exceptions' => ["2026-12-24\n"]], "has an exception that is not a Y-m-d date: '"],
 			'exception map without date' => [['rules' => [self::NEW_YEAR], 'exceptions' => [['name' => 'x']]], "has an exception that is not a Y-m-d date: 'NULL'."],
 		];
 	}//end refused()

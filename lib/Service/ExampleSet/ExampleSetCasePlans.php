@@ -98,6 +98,9 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 * @return string
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The example-set row contract passes the users;
+	 *     this row kind refuses on the data alone.
 	 */
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();

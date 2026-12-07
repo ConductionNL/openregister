@@ -13,7 +13,6 @@ use DateTime;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler;
-use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
@@ -81,7 +80,6 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
         		$this->messageMapper,
         	),
         	$this->settings,
-        	$this->createMock(ResponseGenerationHandler::class),
         	$this->logger,
         );
     }
@@ -246,7 +244,7 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
             'ollama no url'  => [['chatProvider' => 'ollama'], 'Ollama URL not configured'],
             'openai no key'  => [['chatProvider' => 'openai', 'openaiConfig' => ['apiKey' => '']], 'OpenAI API key not configured'],
             'fireworks no key' => [['chatProvider' => 'fireworks'], 'Fireworks AI API key not configured'],
-            'fireworks call' => [['chatProvider' => 'fireworks', 'fireworksConfig' => ['apiKey' => 'k']], 'callFireworksChatAPI'],
+            'fireworks call' => [['chatProvider' => 'fireworks', 'fireworksConfig' => ['apiKey' => 'k', 'baseUrl' => 'http://127.0.0.1:1']], ''],
             'ollama call'    => [['chatProvider' => 'ollama', 'ollamaConfig' => ['url' => 'http://127.0.0.1:1']], ''],
         ];
     }

@@ -52,6 +52,15 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ObjectSharingService
  * @covers \OCA\OpenRegister\Service\Rbac\GrantTerms
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class ObjectSharingServiceGrantNoteTest extends TestCase {
 

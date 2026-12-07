@@ -64,7 +64,7 @@ function mockLibrary() {
  */
 function mountWith(params) {
 	return mount(IntegrationsView, {
-		global: { mocks: { $route: { params }, t: (app, text) => text } },
+		global: { mocks: { $route: { params }, t: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)) } },
 	})
 }
 
@@ -80,7 +80,7 @@ describe('IntegrationsView', () => {
 	it('asks for all three params when one is missing', () => {
 		mockIntegrations.value = [{ id: 'mail' }]
 		const wrapper = mountWith({ register: 'r', schema: 's' })
-		expect(wrapper.find('.integrations-view__empty').text()).toContain('Provide all three params')
+		expect(wrapper.find('.integrations-view__empty').text()).toContain('The URL needs a register, a schema and an object')
 	})
 
 	it('renders the widget for the object with the provider count', () => {
@@ -91,7 +91,7 @@ describe('IntegrationsView', () => {
 		expect(widget.attributes('schema')).toBe('6')
 		expect(widget.attributes('objectid')).toBe('abc')
 		expect(widget.attributes('surface')).toBe('detail-page')
-		expect(wrapper.find('.integrations-view__subtitle').text()).toContain('2 providers')
+		expect(wrapper.find('.integrations-view__subtitle').text()).toContain('Providers: 2')
 	})
 
 	it('treats a null registry list as empty', () => {

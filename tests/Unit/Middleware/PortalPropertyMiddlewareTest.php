@@ -78,12 +78,12 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$stored = new ObjectEntity();
 		$stored->setObject(self::STORED);
 		$this->objects->method('getObject')->willReturn($stored);
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id !== ObjectOperationsInterface::class) {
@@ -105,7 +105,7 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	 */
 	private function middleware(string $header, array $params = []): PortalPropertyMiddleware {
 		$params += ['register' => 'gemeente', 'schema' => 'case'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => (['X-Portal-Subject' => $header][$name] ?? ''));
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$request->method('getParams')->willReturn($params);
@@ -118,7 +118,7 @@ class PortalPropertyMiddlewareTest extends TestCase {
 				'internalNote' => ['type' => 'string'],
 			]
 		);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
 		return new PortalPropertyMiddleware(request: $request, schemas: $schemas, container: $this->container, policy: new PortalPropertyPolicy());
@@ -130,7 +130,7 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	 * @return ObjectsController The controller double.
 	 */
 	private function objectsController(): ObjectsController {
-		return $this->createMock(originalClassName: ObjectsController::class);
+		return $this->createMock(ObjectsController::class);
 	}//end objectsController()
 
 	/**
@@ -144,15 +144,15 @@ class PortalPropertyMiddlewareTest extends TestCase {
 
 		$shown = $middleware->afterController(controller: $this->objectsController(), methodName: 'show', response: new JSONResponse($case));
 		$this->assertSame(
-			expected: ['id' => 'case-1', 'subject' => 'Bin not collected', 'phone' => '0612345678', '@self' => ['id' => 'case-1']],
-			actual: $shown->getData()
+			['id' => 'case-1', 'subject' => 'Bin not collected', 'phone' => '0612345678', '@self' => ['id' => 'case-1']],
+			$shown->getData()
 		);
 
 		$list   = new JSONResponse(['results' => [$case], 'total' => 1]);
 		$listed = $middleware->afterController(controller: $this->objectsController(), methodName: 'index', response: $list);
 		$row    = $listed->getData()['results'][0];
-		$this->assertSame(expected: ['subject', 'phone'], actual: array_values(array_diff(array_keys($row), ['id', '@self'])));
-		$this->assertSame(expected: 1, actual: $listed->getData()['total']);
+		$this->assertSame(['subject', 'phone'], array_values(array_diff(array_keys($row), ['id', '@self'])));
+		$this->assertSame(1, $listed->getData()['total']);
 	}//end testAPortalReadLeavesOutWhatThePortalMayNotSee()
 
 	/**
@@ -167,8 +167,8 @@ class PortalPropertyMiddlewareTest extends TestCase {
 			response: new JSONResponse(self::STORED)
 		);
 
-		$this->assertArrayNotHasKey(key: 'internalNote', array: $answer->getData());
-		$this->assertArrayHasKey(key: 'phone', array: $answer->getData());
+		$this->assertArrayNotHasKey('internalNote', $answer->getData());
+		$this->assertArrayHasKey('phone', $answer->getData());
 	}//end testAPortalWriteAnswersWithoutWhatThePortalMayNotSee()
 
 	/**
@@ -180,7 +180,7 @@ class PortalPropertyMiddlewareTest extends TestCase {
 		$middleware = $this->middleware(header: '', params: ['id' => 'case-1', 'subject' => 'changed by staff']);
 
 		$shown = $middleware->afterController(controller: $this->objectsController(), methodName: 'show', response: new JSONResponse(self::STORED));
-		$this->assertSame(expected: self::STORED, actual: $shown->getData());
+		$this->assertSame(self::STORED, $shown->getData());
 
 		$this->objects->expects($this->never())->method('setObject');
 		$middleware->beforeController(controller: $this->objectsController(), methodName: 'patch');
@@ -198,9 +198,9 @@ class PortalPropertyMiddlewareTest extends TestCase {
 		try {
 			$this->middleware(header: 'assertion', params: ['id' => 'case-1', 'subject' => 'changed'])
 				->beforeController(controller: $this->objectsController(), methodName: 'patch');
-			$this->fail(message: 'A change to subject must be refused.');
+			$this->fail('A change to subject must be refused.');
 		} catch (PortalPropertyRefusedException $refused) {
-			$this->assertSame(expected: ['subject'], actual: $refused->getProperties());
+			$this->assertSame(['subject'], $refused->getProperties());
 		}
 	}//end testAPortalWriteToAReadPropertyIsRefusedNamingIt()
 
@@ -210,8 +210,8 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPortalReplaceThatDropsReadPropertiesIsRefused(): void {
-		$this->expectException(exception: PortalPropertyRefusedException::class);
-		$this->expectExceptionMessage(message: 'subject, internalNote');
+		$this->expectException(PortalPropertyRefusedException::class);
+		$this->expectExceptionMessage('subject, internalNote');
 
 		$this->middleware(header: 'assertion', params: ['id' => 'case-1', 'phone' => '1'])
 			->beforeController(controller: $this->objectsController(), methodName: 'update');
@@ -225,7 +225,7 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	public function testAnUnreadableObjectIsJudgedAsACreate(): void {
 		$this->objects->method('setObject')->willThrowException(new DoesNotExistException('not found'));
 
-		$this->expectException(exception: PortalPropertyRefusedException::class);
+		$this->expectException(PortalPropertyRefusedException::class);
 		$this->middleware(header: 'assertion', params: ['id' => 'case-1', 'subject' => 'Bin not collected'])
 			->beforeController(controller: $this->objectsController(), methodName: 'patch');
 	}//end testAnUnreadableObjectIsJudgedAsACreate()
@@ -243,11 +243,11 @@ class PortalPropertyMiddlewareTest extends TestCase {
 			exception: new PortalPropertyRefusedException(properties: ['subject'])
 		);
 
-		$this->assertSame(expected: 403, actual: $answer->getStatus());
-		$this->assertSame(expected: ['subject'], actual: $answer->getData()['properties']);
-		$this->assertStringContainsString(needle: 'subject', haystack: $answer->getData()['message']);
+		$this->assertSame(403, $answer->getStatus());
+		$this->assertSame(['subject'], $answer->getData()['properties']);
+		$this->assertStringContainsString('subject', $answer->getData()['message']);
 
-		$this->expectException(exception: RuntimeException::class);
+		$this->expectException(RuntimeException::class);
 		$middleware->afterException(controller: $this->objectsController(), methodName: 'patch', exception: new RuntimeException('boom'));
 	}//end testARefusalIsAnswered403AndOtherExceptionsPassThrough()
 
@@ -262,10 +262,10 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	 */
 	public function testTheObjectServiceIsResolvedOnlyForAPortalWriteOfAStoredObject(): void {
 		$resolved = 0;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$resolved): object {
-				$this->assertSame(expected: ObjectOperationsInterface::class, actual: $id);
+				$this->assertSame(ObjectOperationsInterface::class, $id);
 				$resolved++;
 				return $this->objects;
 			}
@@ -278,11 +278,11 @@ class PortalPropertyMiddlewareTest extends TestCase {
 			->afterController(controller: $this->objectsController(), methodName: 'show', response: new JSONResponse(self::STORED));
 		$this->middleware(header: 'assertion', params: ['phone' => '0699999999'])
 			->beforeController(controller: $this->objectsController(), methodName: 'create');
-		$this->assertSame(expected: 0, actual: $resolved, message: 'no portal write of a stored object, so no object service');
+		$this->assertSame(0, $resolved, 'no portal write of a stored object, so no object service');
 
 		$this->middleware(header: 'assertion', params: ['id' => 'case-1', 'phone' => '0699999999'])
 			->beforeController(controller: $this->objectsController(), methodName: 'patch');
-		$this->assertSame(expected: 1, actual: $resolved);
+		$this->assertSame(1, $resolved);
 	}//end testTheObjectServiceIsResolvedOnlyForAPortalWriteOfAStoredObject()
 
 	/**
@@ -291,9 +291,9 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherControllerIsNotTouched(): void {
-		$other  = $this->createMock(originalClassName: Controller::class);
+		$other  = $this->createMock(Controller::class);
 		$answer = $this->middleware(header: 'assertion')->afterController(controller: $other, methodName: 'show', response: new JSONResponse(self::STORED));
 
-		$this->assertSame(expected: self::STORED, actual: $answer->getData());
+		$this->assertSame(self::STORED, $answer->getData());
 	}//end testAnotherControllerIsNotTouched()
 }//end class

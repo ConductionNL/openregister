@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogue;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,9 +75,8 @@ class ArithmeticAliasesTest extends TestCase {
 	 * @param array<int, mixed> $operands The operands.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider aliases
 	 */
+	#[DataProvider('aliases')]
 	public function testAWordEvaluatesAsItsSymbol(string $word, string $symbol, array $operands): void {
 		$object = ['price' => 10, 'quantity' => 3];
 		$evaluator = $this->evaluator();

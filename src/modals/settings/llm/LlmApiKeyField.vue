@@ -8,7 +8,7 @@
 -->
 <template>
 	<div class="form-group">
-		<label :for="id">{{ t('openregister', 'API Key') }}</label>
+		<label :for="id">{{ t('openregister', 'API key') }}</label>
 		<input
 			:id="id"
 			v-model="model"

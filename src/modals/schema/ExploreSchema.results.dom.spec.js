@@ -149,10 +149,10 @@ describe('ExploreSchema existing property details', () => {
 			item.find('.issue-badge').text(),
 			item.find('.issue-description').text(),
 		])).toEqual([
-			[['issue-badge', 'issue-type'], 't:Type Issue', 't:Data type does not match observed values'],
-			[['issue-badge', 'issue-constraint'], 't:Constraint Issue', 't:Maximum length constraint is missing'],
-			[['issue-badge', 'issue-enum'], 't:Enum Issue', 't:Enum constraint is missing'],
-			[['issue-badge', 'issue-general'], 't:General Issue', 't:Property can be improved'],
+			[['issue-badge', 'issue-type'], 't:Type issue', 't:Data type does not match observed values'],
+			[['issue-badge', 'issue-constraint'], 't:Constraint issue', 't:Maximum length constraint is missing'],
+			[['issue-badge', 'issue-enum'], 't:Enum issue', 't:Enum constraint is missing'],
+			[['issue-badge', 'issue-general'], 't:General issue', 't:Property can be improved'],
 		])
 	})
 
@@ -313,7 +313,7 @@ describe('ExploreSchema selection footer', () => {
 		await flushPromises()
 		const titleConfig = wrapper.vm.selectedPropertiesConfig.title
 		delete wrapper.vm.selectedPropertiesConfig.name
-		button(wrapper, 'Select All').vm.$attrs.onClick()
+		button(wrapper, 'Select all').vm.$attrs.onClick()
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual(['title', 'name'])
 		expect(wrapper.vm.selectedPropertiesConfig.title).toBe(titleConfig)
@@ -330,7 +330,7 @@ describe('ExploreSchema selection footer', () => {
 		const wrapper = await dialog()
 		wrapper.vm.togglePropertySelection('title')
 		await flushPromises()
-		button(wrapper, 'Clear Selection').vm.$attrs.onClick()
+		button(wrapper, 'Clear selection').vm.$attrs.onClick()
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual([])
 		expect(wrapper.vm.selectedPropertiesConfig).toEqual({})
@@ -347,7 +347,7 @@ describe('ExploreSchema selection footer', () => {
 				ok: true,
 				json: () => Promise.resolve({ schema: { id: 7, title: 'Updated' } }),
 			}))
-			const apply = button(wrapper, 'Apply Changes')
+			const apply = button(wrapper, 'Apply changes')
 			expect(apply.vm.$attrs.disabled).toBe(false)
 			await apply.vm.$attrs.onClick()
 			await flushPromises()
@@ -369,7 +369,7 @@ describe('ExploreSchema selection footer', () => {
 			const { navigationStore, schemaStore } = jest.requireMock('../../store/store.js')
 			expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 7, title: 'Updated' })
 			expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
-			expect(wrapper.text()).toContain('Schema successfully updated with 1 properties')
+			expect(wrapper.text()).toContain('Schema successfully updated. t:Properties: 1')
 			expect(navigationStore.setDialog).not.toHaveBeenCalled()
 			jest.advanceTimersByTime(2000)
 			expect(navigationStore.setDialog).toHaveBeenCalledWith(false)

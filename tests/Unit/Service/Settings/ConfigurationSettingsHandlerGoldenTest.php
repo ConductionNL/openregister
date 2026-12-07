@@ -32,6 +32,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,6 +43,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsSectionDefaults
  * @uses \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsDirectory
+ * @uses \OCA\OpenRegister\Service\Audit\ReadEventVisibility
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
  */
 class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 
@@ -120,9 +123,7 @@ class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 		return $out;
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSettingsGolden(string $store, string $call, ?array $argument): void {
 		$log = [];
 		$values = self::stores()[$store];

@@ -28,8 +28,8 @@
 					</template>
 					{{
 						settingsStore.clearingAppStoreCache
-							? 'Clearing...'
-							: 'Clear App Store Cache'
+							? t('openregister', 'Clearing…')
+							: t('openregister', 'Clear app store cache')
 					}}
 				</NcButton>
 			</template>
@@ -241,6 +241,10 @@ export default {
 		} catch (error) {
 			console.error('❌ Failed to load settings data:', error)
 		}
+	},
+
+	methods: {
+		t,
 	},
 }
 </script>

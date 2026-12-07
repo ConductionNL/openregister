@@ -31,7 +31,8 @@ use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
  *
  * The using service provides `$this->runMapper` (SchemaRunMapper),
  * `$this->runEntryMapper` (SchemaRunEntryMapper) and
- * `$this->objectService` (ObjectOperationsInterface).
+ * `$this->runs` (SchemaPopulationRuns, whose objects() resolves the object
+ * service on first use).
  */
 trait SchemaRunPopulation {
 
@@ -81,7 +82,7 @@ trait SchemaRunPopulation {
 	 * @return ObjectEntity[] The objects.
 	 */
 	private function loadBatch(SchemaRun $run, int $batchSize): array {
-		$result = $this->objectService->findAll(config: $this->batchQuery(run: $run, batchSize: $batchSize), _rbac: false, _multitenancy: false);
+		$result = $this->runs->objects()->findAll(config: $this->batchQuery(run: $run, batchSize: $batchSize), _rbac: false, _multitenancy: false);
 
 		return array_values(array_filter($result, static fn ($candidate) => $candidate instanceof ObjectEntity));
 	}//end loadBatch()
@@ -116,7 +117,7 @@ trait SchemaRunPopulation {
 	 */
 	private function countPopulation(int $schemaId, int $registerId): int {
 		try {
-			return $this->objectService->count(
+			return $this->runs->objects()->count(
 				config: [
 					'filters' => [
 						'register' => $registerId,

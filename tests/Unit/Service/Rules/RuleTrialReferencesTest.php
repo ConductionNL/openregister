@@ -69,6 +69,25 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RuleTargets::class)]
 #[UsesClass(RuleTrialRequest::class)]
 #[UsesClass(SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PayloadBuildRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\ReferringObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionJudgement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleInventoryOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrialRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\AbsentOperand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
 class RuleTrialReferencesTest extends TestCase {
 
 	/**
@@ -184,6 +203,22 @@ class RuleTrialReferencesTest extends TestCase {
 		$this->assertSame(RuleVocabulary::VERDICT_ERROR, $result['trace']['verdict']);
 		$this->assertSame('Reference caseType could not be resolved; the stored value was kept.', $result['trace']['message']);
 	}//end testAnUnresolvedReferenceTheCalculationReadsKeepsTheStoredValue()
+
+	public function testACalculationOverAnAbsentPropertyPromisesNoWrite(): void {
+		$rule = new RuleDescriptor(
+			origin: new RuleOrigin(kind: RuleVocabulary::KIND_CALCULATION, schemaSlug: 'case', key: 'statutoryTerm', source: 'schema'),
+			label: 'statutoryTerm',
+			effect: new RuleEffect(actions: [RuleVocabulary::ACTION_SET_VALUE], condition: ['prop' => 'extendedTerm'])
+		);
+		$trials = $this->trials(outcome: ['refs' => ['caseType' => ['term' => 'P6W']], 'unresolved' => []], rule: $rule);
+
+		$result = $trials->tryObject(new RuleTrialRequest($this->schema(), 'calculation:case:statutoryTerm'), new ObjectRef('dossiq', '3', 'case-1'));
+
+		$this->assertSame(RuleVocabulary::VERDICT_NO_MATCH, $result['trace']['verdict']);
+		$this->assertSame('extendedTerm', $result['trace']['operand']);
+		$this->assertSame('null', $result['trace']['operandValue']);
+		$this->assertSame([], $result['writes']);
+	}//end testACalculationOverAnAbsentPropertyPromisesNoWrite()
 
 	public function testAConditionOnAStoredObjectReadsTheObjectAsStored(): void {
 		$references = $this->createMock(ReferenceResolver::class);

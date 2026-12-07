@@ -116,4 +116,23 @@ class VeventComponentsTest extends TestCase {
 		$this->assertSame([], $this->components->components([$one, $two], ['UID'], 'u-3'));
 		$this->assertSame([], $this->components->components([$one, $two], ['X-FILENAME'], 'u-1'));
 	}
+	/**
+	 * A component answers ArrayAccess by property name, as AppCalendar reads it, and by index as sabre does.
+	 *
+	 * @return void
+	 */
+	public function testComponentsAnswerArrayAccessByNameAndIndex(): void {
+		$one = $this->shape->toSearchResult(['BEGIN:VEVENT', 'UID:u-1', 'DTSTART:20261020T090000Z', 'END:VEVENT'], 'k');
+		$this->assertNotNull($one);
+		$event = $this->components->components([$one], [], '')[0];
+
+		$this->assertTrue($event->offsetExists('UID'));
+		$this->assertTrue(isset($event['DTSTART']));
+		$this->assertFalse(isset($event['LOCATION']));
+		$this->assertSame('u-1', (string)$event->offsetGet('UID'));
+		$this->assertNull($event->offsetGet('LOCATION'));
+		$this->assertTrue(isset($event[0]));
+		$this->assertFalse(isset($event[1]));
+		$this->assertSame($event, $event[0]);
+	}
 }

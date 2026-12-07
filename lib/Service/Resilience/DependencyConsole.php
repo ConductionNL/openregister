@@ -129,7 +129,7 @@ class DependencyConsole implements DependencyConsoleInterface {
 			$this->audit->record(
 				action: self::RESET_ACTION,
 				changed: [
-					'dependency' => DependencyUnavailableException::classOf(key: $key),
+					'dependency' => BreakerKeys::classOf(key: $key),
 					'key' => $key,
 					'state' => ['old' => $before, 'new' => 'closed'],
 				]

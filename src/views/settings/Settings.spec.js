@@ -146,12 +146,12 @@ describe('Settings', () => {
 		const clear = jest.spyOn(store, 'clearAppStoreCache').mockImplementation(() => {})
 		const wrapper = await mountIt()
 		const button = wrapper.find('.stub-NcButton')
-		expect(button.text()).toBe('Clear App Store Cache')
+		expect(button.text()).toBe('Clear app store cache')
 		await button.trigger('click')
 		expect(clear).toHaveBeenCalledWith('all')
 		store.clearingAppStoreCache = true
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing...')
+		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing…')
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
 

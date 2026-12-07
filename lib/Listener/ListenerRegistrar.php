@@ -625,6 +625,9 @@ final class ListenerRegistrar {
 		// every path that dispatches the deleting event.
 		$context->registerEventListener(ObjectDeletingEvent::class, FrozenObjectDeleteGuardListener::class);
 		CoreListenerRegistrar::objectStateDeleteGuard(context: $context);
+		// A lifecycle state that declares `refusesDelete: true` refuses the delete
+		// of an object standing in it, for everyone (a signed decision is evidence).
+		CoreListenerRegistrar::stateDeleteGuard(context: $context);
 
 		self::registerLeavingGuards(context: $context);
 
@@ -700,6 +703,7 @@ final class ListenerRegistrar {
 	private static function registerLeavingGuards(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectLeavingEvent::class, WorkingCalendarDeleteGuardListener::class);
 		CoreListenerRegistrar::conceptLeavingGuard(context: $context);
+		CoreListenerRegistrar::stateLeavingGuard(context: $context);
 	}//end registerLeavingGuards()
 
 	/**
@@ -1024,5 +1028,11 @@ final class ListenerRegistrar {
 	 */
 	private static function registerAutomationRecordListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleActionRecordListener::class);
+
+		// A plain save that moved the object along a declared transition
+		// announces it as ObjectTransitionedEvent, as the engine does for its
+		// own moves (which this listener skips, so they fire once). After the
+		// action records, so a post-move listener reads them written.
+		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleMoveAnnounceListener::class);
 	}//end registerAutomationRecordListeners()
 }//end class

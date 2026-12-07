@@ -24,12 +24,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * The page images of a PDF are burned in place, in their own colour space.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfImageBurner::class)]
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
 final class PdfImageBurnerTest extends TestCase {
 
 	private static function region(?int $page = 1, float $x = 0.0, float $y = 0.0): ImageRegion {
@@ -54,6 +55,31 @@ final class PdfImageBurnerTest extends TestCase {
 		$this->assertTrue(PdfImageBurner::handles('application/pdf'));
 		$this->assertFalse(PdfImageBurner::handles('image/png'));
 	}//end testOnlyAPdfIsHandled()
+
+	public function testThePageImageIsReadAsPngOfTheImageItself(): void {
+		$pdf   = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1));
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($pdf, 'scan.pdf');
+
+		$this->assertSame([], $pages['skipped']);
+		$png = imagecreatefromstring($pages['images'][1]);
+		$this->assertSame([PdfImageFixture::SIZE, PdfImageFixture::SIZE], [imagesx($png), imagesy($png)]);
+	}//end testThePageImageIsReadAsPngOfTheImageItself()
+
+	public function testAPageWithoutAnImageIsSkippedWithItsReason(): void {
+		$pdf = PdfImageFixture::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>',
+				PdfImageFixture::stream('', 'q Q'),
+			]
+		);
+
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($pdf, 'text.pdf');
+
+		$this->assertSame([], $pages['images']);
+		$this->assertSame([1 => 'page 1 holds 0 images, so the region\'s box addresses no single image.'], $pages['skipped']);
+	}//end testAPageWithoutAnImageIsSkippedWithItsReason()
 
 	public function testAJpegPageImageIsReplacedByAFlateRasterWithTheRegionFilled(): void {
 		$source = PdfImageFixture::onePage(PdfImageFixture::jpegImage());

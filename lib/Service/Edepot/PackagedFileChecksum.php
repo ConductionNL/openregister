@@ -89,8 +89,13 @@ class PackagedFileChecksum {
 	 * @return bool True on a fixity failure.
 	 */
 	private static function contradicts(mixed $stored, string $checksum): bool {
-		return is_string($stored) === true
-			&& preg_match('/^[0-9a-fA-F]{64}$/', $stored) === 1
+		if (is_string($stored) === false) {
+			return false;
+		}
+
+		// Surrounding whitespace (a stored line ending) does not stop the comparison.
+		$stored = trim($stored);
+		return preg_match('/^[0-9a-fA-F]{64}$/D', $stored) === 1
 			&& hash_equals(strtolower($stored), $checksum) === false;
 	}//end contradicts()
 }//end class

@@ -103,6 +103,15 @@ final class AuditReportFileTest extends TestCase {
 		$this->assertSame("'=HYPERLINK(\"x\")", $lines[2][3]);
 	}
 
+	public function testALeadingTabStaysText(): void {
+		$report = self::report();
+		$report['entries'][1]['objectName'] = "\t=1+1";
+		$written = (new AuditReportFile())->write(report: $report, format: 'csv');
+		$lines = array_map('str_getcsv', array_filter(explode("\n", $written['bytes'])));
+
+		$this->assertSame("'\t=1+1", $lines[2][3], 'A tab some spreadsheets skip before a formula is neutralised too.');
+	}
+
 	public function testAnUnknownFormatIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Unsupported audit report format "pdf"; use xlsx, ods, csv.');

@@ -21,6 +21,7 @@ use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -94,9 +95,8 @@ final class TypeMappingGoldenTest extends TestCase {
 	 * @param string               $input    The input type's name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider properties
 	 */
+	#[DataProvider('properties')]
 	public function testMapping(array $property, string $output, string $input): void {
 		$handler = $this->handler();
 		$this->assertSame($output, $this->printed($handler->mapPropertyToGraphQLType(property: $property)));

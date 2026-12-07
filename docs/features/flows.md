@@ -804,8 +804,10 @@ can answer by key instead of run id:
 
 Who may answer: when the step recorded an `assignee`, only that user (or a
 member of that group) may answer. A step with no `assignee` can be answered by
-anyone who may resume the run. Resuming also requires the run's flow to be yours,
-or the `flow.update` right, or administrator rights.
+anyone who may resume the run. Whoever answers must also be allowed to run the
+flow: its owner, someone it is shared with to `run`, or an administrator. An
+assignee without that share gets "no such flow", so share the flow with the
+approver (or their group) to run before you assign them.
 
 A POST without a `decision` is a nudge, not an answer: the step goes back to
 waiting. That makes a double click harmless.
@@ -880,21 +882,25 @@ why it cannot run.
 ### Retry and resume
 
 - **Retry** (`POST /api/flow-runs/{uuid}/retry`) works on a finished run only. It
-  queues a **new** run for the same flow, subject and trigger, from the start.
-  The old run is left as it was. Steps that already wrote or sent will do so
-  again.
+  queues a **new** run for the same flow and subject, from the start, with
+  trigger `retry`. The old run is left as it was. Steps that already wrote or
+  sent will do so again. A retry is a real run, so a flow with no published
+  version refuses it (409 with the reason), even when the original was a test
+  run of the draft.
 - **Resume** (`POST /api/flow-runs/{uuid}/resume`) works on a `suspended` run
   only. It delivers an answer (see [Approvals](#approvals)) and the worker
   continues from where the run paused.
 
-Both are allowed to the flow's owner, users with `flow.update`, and
-administrators.
+Both are allowed to whoever may run the flow: its owner, someone it is shared
+with to `run`, and administrators. A retry acts as the person who retries it,
+not as whoever started the original run.
 
 ### Limits
 
 A run may take `limits.maxRuntimeMinutes` (or the instance setting, default 60)
 of worker time before it is stopped at the next step; 0 means no limit. A run
-fires at most 1000 steps. A run left in `running` by a worker that died is
+fires at most 1000 steps; one that reaches the cap, for example a loop with no
+way out, fails with "Flow did not settle within 1000 transitions". A run left in `running` by a worker that died is
 failed by the reaper, not restarted, because restarting would repeat its side
 effects. A run still `queued` after 24 hours is expired as `failed`.
 
@@ -913,7 +919,7 @@ What exists today:
 - **Switch one flow off.** Set `enabled` to false. Triggers and the scheduler
   no longer start it. Runs already queued or suspended are not ended by this.
 - **The kill switch (whole instance).** An administrator turns on
-  **Kill switch — stop all flow execution now** in the flow settings (app
+  **Kill switch: stop all flow execution now** in the flow settings (app
   config `flow_kill_switch`). Every run, on every flow, ends as `stopped` at its next
   step, and the run log names the check that stopped it. It is checked before every
   step, so a run that resumes after a wait is caught too. Nothing can exempt a

@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Handoff availability + execution endpoints.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: Handoff REST surface)
  */
 class HandoffController extends Controller {
@@ -116,7 +116,7 @@ class HandoffController extends Controller {
 	 *
 	 * @return JSONResponse `{handoffs: [...]}` or a typed error payload.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Availability endpoint with provider present)
 	 */
 	#[NoAdminRequired]
@@ -164,7 +164,7 @@ class HandoffController extends Controller {
 	 *
 	 * @return JSONResponse The execution result or typed error payload.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	#[NoAdminRequired]

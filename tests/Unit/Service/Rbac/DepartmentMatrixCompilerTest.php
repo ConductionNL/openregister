@@ -39,7 +39,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
@@ -252,6 +252,31 @@ class DepartmentMatrixCompilerTest extends TestCase {
 		$this->assertSame('update', $this->compiler->resolveAction('handle', []));
 		$this->assertSame('read', $this->compiler->resolveAction('read', []));
 	}//end testHandleFallsBackToUpdate()
+
+	/**
+	 * A schema that declares `handle` itself keeps it: a row granting it compiles to `handle`.
+	 *
+	 * The schema's block then answers `handle` under its own key (dossiq's case
+	 * schema: the assignee), and a matrix row that names the verb is one more way
+	 * in. Folded to `update` it could never admit anyone to `handle`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-matrix-handle-for-schemas-that-declare-it/specs/rbac-scopes/spec.md
+	 */
+	public function testHandleStaysHandleWhenTheSchemaDeclaresIt(): void {
+		$compiler = new DepartmentMatrixCompiler(declaredActions: ['handle']);
+		$compiled = $compiler->compile(
+			matrix: $this->matrix(
+				[['value' => 'VTH', 'group' => 'handlers', 'actions' => ['update', 'handle']]]
+			),
+			ownValues: []
+		);
+
+		$this->assertArrayHasKey('handle', $compiled);
+		$this->assertArrayHasKey('update', $compiled);
+		$this->assertSame('handlers', $compiled['handle'][0]['group']);
+	}//end testHandleStaysHandleWhenTheSchemaDeclaresIt()
 
 	/**
 	 * An unknown action contributes nothing at compile time.

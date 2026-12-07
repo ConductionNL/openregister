@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -105,6 +105,8 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ExplicitRevealTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -187,10 +189,10 @@ class ExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMaskOfAShortValueShowsNoCharacter(): void {
-		$this->assertSame(expected: '*****', actual: ExplicitReveal::mask(value: '1234'));
-		$this->assertSame(expected: '*****', actual: ExplicitReveal::mask(value: '12345'));
-		$this->assertSame(expected: '*****', actual: ExplicitReveal::mask(value: '12345678'));
-		$this->assertSame(expected: '*****6789', actual: ExplicitReveal::mask(value: '123456789'));
+		$this->assertSame('*****', ExplicitReveal::mask(value: '1234'));
+		$this->assertSame('*****', ExplicitReveal::mask(value: '12345'));
+		$this->assertSame('*****', ExplicitReveal::mask(value: '12345678'));
+		$this->assertSame('*****6789', ExplicitReveal::mask(value: '123456789'));
 	}//end testTheMaskOfAShortValueShowsNoCharacter()
 
 	/**
@@ -233,6 +235,50 @@ class ExplicitRevealTest extends TestCase {
 			$this->assertSame(1, $reveals->count());
 		}
 	}//end testAGrantRevealsThatObjectOnlyAndIsRecorded()
+
+	/**
+	 * An empty or absent value has nothing to mask: it is returned as it is and not listed as masked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyValueIsNotMasked(): void {
+		$masker = $this->masker(['sensitive'], new ExplicitReveal(), new RevealCollector());
+
+		foreach (['', null] as $empty) {
+			[$out, $masked] = $masker->maskObject(schema: $this->schema(), object: ['id' => '11111111-1111-4111-8111-111111111111', 'citizenServiceNumber' => $empty]);
+			$this->assertSame($empty, $out['citizenServiceNumber']);
+			$this->assertSame([], $masked);
+		}
+
+		[$out, $masked] = $masker->maskObject(schema: $this->schema(), object: ['id' => '11111111-1111-4111-8111-111111111111']);
+		$this->assertArrayNotHasKey('citizenServiceNumber', $out);
+		$this->assertSame([], $masked);
+	}//end testAnEmptyValueIsNotMasked()
+
+	/**
+	 * A granted reveal that cannot be recorded still shows the value, and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testARevealThatCannotBeRecordedLeavesTheReadUnaffected(): void {
+		$reveal = new ExplicitReveal();
+		$reveal->grantFor(objectId: '11111111-1111-4111-8111-111111111111', reveal: 'citizenServiceNumber');
+		[$handler, $session] = $this->rules(groups: ['sensitive'], reveals: new RevealCollector());
+		$broken = $this->createMock(RevealCollector::class);
+		$broken->method('isAudited')->willReturn(true);
+		$broken->method('recordReveal')->willThrowException(new \RuntimeException('audit table locked'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[ExplicitRevealMasker] Could not record a reveal; the read is unaffected',
+			$this->callback(static fn (array $context): bool => $context['property'] === 'citizenServiceNumber' && $context['error'] === 'audit table locked')
+		);
+		$masker = new ExplicitRevealMasker($reveal, $handler, $session, new RevealRecording($logger, $broken));
+
+		[$out, $masked] = $masker->maskObject(schema: $this->schema(), object: ['id' => '11111111-1111-4111-8111-111111111111', 'citizenServiceNumber' => self::BSN]);
+
+		$this->assertSame(self::BSN, $out['citizenServiceNumber']);
+		$this->assertSame([], $masked);
+	}//end testARevealThatCannotBeRecordedLeavesTheReadUnaffected()
 
 	/**
 	 * A grant gives nothing to a reader without read rights: the check runs first.

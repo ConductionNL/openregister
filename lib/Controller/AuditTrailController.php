@@ -65,6 +65,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
 
 /**
  * Class AuditTrailController
@@ -442,16 +445,16 @@ class AuditTrailController extends Controller {
 	 */
 	private static function periodBound(string $value, bool $endOfDay): string {
 		try {
-			$date = new \DateTimeImmutable($value);
+			$date = new DateTimeImmutable($value);
 		} catch (\Exception) {
-			throw new \InvalidArgumentException(sprintf('"%s" is not a date.', $value));
+			throw new InvalidArgumentException(sprintf('"%s" is not a date.', $value));
 		}
 
 		if ($endOfDay === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
 			$date = $date->setTime(23, 59, 59);
 		}
 
-		return $date->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+		return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 	}//end periodBound()
 
 	/**
@@ -473,7 +476,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return array<string, mixed> The filters for AuditTrailPageQuery.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private function pageFilters(): array {
@@ -513,7 +516,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return string|null The category, or null when the request names an unknown one.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	private function requestedCategory(): ?string {
 		$asked = $this->request->getParam('category');
@@ -533,7 +536,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The rows, newest first, and the cursor of the next page.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	private function cursorPage(): JSONResponse {
 		$params = $this->request->getParams();
@@ -657,8 +660,9 @@ class AuditTrailController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 * @no-admin-idor-exempt Guarded in-body and downstream: the lister reads every row's object
-	 *     through ObjectHistoryForReaders::readerEntries(), which is ObjectReadAccess::readable()
-	 *     (ObjectService::find with _rbac and _multitenancy on, as the object GET) for the SESSION's
+	 *     through ObjectHistoryForReaders::readerEntries(), which is ObjectReadAccess::readableUnlogged()
+	 *     (ObjectService::find with _rbac and _multitenancy on, as the object GET, without the `read`
+	 *     audit entry) for the SESSION's
 	 *     user, and takes no object identifier from the request that could name somebody else's row.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
@@ -1059,7 +1063,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return bool False without a session user.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function inAdminGroup(): bool {
 		$user = $this->userSession->getUser();
@@ -1366,7 +1370,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The file, a 202 for a queued export, or a refusal.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function exportPage(string $format, bool $includeChanges): JSONResponse {
 		$filters = $this->pageFilters();

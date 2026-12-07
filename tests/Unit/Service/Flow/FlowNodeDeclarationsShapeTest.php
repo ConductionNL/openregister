@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
+ * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
  */
 class FlowNodeDeclarationsShapeTest extends TestCase {
 

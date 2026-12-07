@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -133,10 +134,10 @@ class CalendarLinkServiceWriteGoldenTest extends TestCase {
 	 * @param array  $args The event data, or [calendarUri, eventUid].
 	 * @param array  $s    Scenario settings.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testWriteMatchesGolden(string $kind, array $args, array $s): void {
 		$service = $this->service($s);
 		try {

@@ -213,7 +213,7 @@ class ValidationHandler {
 		$run = new ValidationRun(registerId: (int)$revalidation->table->register, schemaId: (int)$revalidation->table->schema);
 		$loaded = $this->loadSchemaAndRegister(registerId: $run->registerId, schemaId: $run->schemaId);
 		if ($loaded === null) {
-			return ['processed' => 0, 'updated' => 0, 'failed' => 0, 'errors' => [['error' => 'Failed to load schema or register']]];
+			return ['processed' => 0, 'updated' => 0, 'failed' => 0, 'total' => 0, 'errors' => [['error' => 'Failed to load schema or register']]];
 		}
 
 		$run->saveCallback = $revalidation->saveCallback;

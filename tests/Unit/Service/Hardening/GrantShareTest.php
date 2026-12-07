@@ -13,10 +13,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Hardening\GrantShare;
 use PHPUnit\Framework\TestCase;
@@ -51,21 +50,21 @@ class GrantShareTest extends TestCase {
 		$empty = new Register();
 		$empty->setId(2);
 
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturn([1, 2]);
 		$registers->method('find')->willReturnCallback(static fn (int|string $id): Register => ((int) $id === 1) ? $full : $empty);
 		$registers->method('getSchemasOfRegister')->willReturnCallback(
 			fn (Register $register): array => ($register->getId() === 1) ? [$this->schema(7), $this->schema(8)] : [$this->schema(7)]
 		);
 
-		$objects = $this->createMock(originalClassName: MagicMapper::class);
-		$objects->method('countIn')->willReturnCallback(
-			static function (RegisterSchema $table, array $query): int {
-				if ($table->register->getId() === 2) {
+		$objects = $this->createMock(MagicTableRowReaderInterface::class);
+		$objects->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
+			static function (array $query, Register $register, Schema $schema): int {
+				if ($register->getId() === 2) {
 					return 0;
 				}
 
-				return ($table->schema->getId() === 7) ? 40 : 60;
+				return ($schema->getId() === 7) ? 40 : 60;
 			}
 		);
 

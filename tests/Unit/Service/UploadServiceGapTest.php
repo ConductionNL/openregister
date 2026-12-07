@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -84,14 +84,13 @@ class UploadServiceGapTest extends TestCase {
 	}
 
 	/**
-	 * Test getUploadedJson with file key (covers file upload branch - throws exception).
+	 * A `file` that is text rather than an uploaded file is refused with a 400.
 	 */
-	public function testGetUploadedJsonWithFileThrowsException(): void {
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('File upload handling is not yet implemented');
+	public function testGetUploadedJsonRefusesAFileThatIsNotAnUpload(): void {
+		$result = $this->uploadService->getUploadedJson(['file' => 'some-file-data']);
 
-		$data = ['file' => 'some-file-data'];
-		$this->uploadService->getUploadedJson($data);
+		$this->assertInstanceOf(JSONResponse::class, $result);
+		$this->assertSame(400, $result->getStatus());
 	}
 
 	/**

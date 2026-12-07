@@ -145,6 +145,8 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
 	 *   (Requirement: Detection configuration lives in the DSAR policy pack)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function activePackForCase(array $case, bool $systemContext = false): ?array {
 		if ($systemContext === false) {

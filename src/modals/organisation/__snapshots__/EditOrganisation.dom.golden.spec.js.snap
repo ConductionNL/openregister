@@ -31,7 +31,7 @@ exports[`EditOrganisation leaving and creating another clears the form after a s
 `;
 
 exports[`EditOrganisation markup renders a stored organisation 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -60,8 +60,8 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
                   <x-nctextfield modelvalue="Org" disabled="false" label="Name *" error="false" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="org" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="d" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -86,11 +86,11 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -105,7 +105,7 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
                       <slot-icon>
                         <x-accountplus size="20"></x-accountplus>
                       </slot-icon>
-                      <slot-default> Add User</slot-default>
+                      <slot-default> Add user</slot-default>
                     </x-ncbutton>
                   </div>
                   <div class="users-list">
@@ -174,7 +174,7 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
                             <x-rbactable entitytype="application" authorization="{&quot;register&quot;:{&quot;read&quot;:[&quot;admin&quot;]},&quot;object_publish&quot;:[&quot;admin&quot;,&quot;gone&quot;],&quot;agent_use&quot;:&quot;odd&quot;}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[&quot;admin&quot;,&quot;gone&quot;]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -229,7 +229,7 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
 `;
 
 exports[`EditOrganisation markup renders an error 1`] = `
-"<x-ncdialog name="Create Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Create organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-nccheckboxradioswitch modelvalue="false" class="create-another-checkbox" disabled="false" data-on="onUpdate:modelValue">
       <slot-default>Create another</slot-default>
@@ -266,8 +266,8 @@ exports[`EditOrganisation markup renders an error 1`] = `
                   <x-nctextfield modelvalue="" disabled="false" label="Name *" error="true" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -287,11 +287,11 @@ exports[`EditOrganisation markup renders an error 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -358,7 +358,7 @@ exports[`EditOrganisation markup renders an error 1`] = `
                             <x-rbactable entitytype="application" authorization="{}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -413,7 +413,7 @@ exports[`EditOrganisation markup renders an error 1`] = `
 `;
 
 exports[`EditOrganisation markup renders create another 1`] = `
-"<x-ncdialog name="Create Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Create organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-nccheckboxradioswitch modelvalue="true" class="create-another-checkbox" disabled="false" data-on="onUpdate:modelValue">
       <slot-default>Create another</slot-default>
@@ -450,8 +450,8 @@ exports[`EditOrganisation markup renders create another 1`] = `
                   <x-nctextfield modelvalue="" disabled="false" label="Name *" error="true" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -471,11 +471,11 @@ exports[`EditOrganisation markup renders create another 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -542,7 +542,7 @@ exports[`EditOrganisation markup renders create another 1`] = `
                             <x-rbactable entitytype="application" authorization="{}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -597,7 +597,7 @@ exports[`EditOrganisation markup renders create another 1`] = `
 `;
 
 exports[`EditOrganisation markup renders loading 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -626,8 +626,8 @@ exports[`EditOrganisation markup renders loading 1`] = `
                   <x-nctextfield modelvalue="Org" disabled="true" label="Name *" error="false" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="org" disabled="true" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="d" disabled="true" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Selected Groups" disabled="true" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Nextcloud groups" disabled="true" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -652,11 +652,11 @@ exports[`EditOrganisation markup renders loading 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="true" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="true" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="true" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="true" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="true" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -671,7 +671,7 @@ exports[`EditOrganisation markup renders loading 1`] = `
                       <slot-icon>
                         <x-accountplus size="20"></x-accountplus>
                       </slot-icon>
-                      <slot-default> Add User</slot-default>
+                      <slot-default> Add user</slot-default>
                     </x-ncbutton>
                   </div>
                   <div class="users-list">
@@ -740,7 +740,7 @@ exports[`EditOrganisation markup renders loading 1`] = `
                             <x-rbactable entitytype="application" authorization="{&quot;register&quot;:{&quot;read&quot;:[&quot;admin&quot;]},&quot;object_publish&quot;:[&quot;admin&quot;,&quot;gone&quot;],&quot;agent_use&quot;:&quot;odd&quot;}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[&quot;admin&quot;,&quot;gone&quot;]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -795,7 +795,7 @@ exports[`EditOrganisation markup renders loading 1`] = `
 `;
 
 exports[`EditOrganisation markup renders loading groups 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -824,8 +824,8 @@ exports[`EditOrganisation markup renders loading groups 1`] = `
                   <x-nctextfield modelvalue="Org" disabled="false" label="Name *" error="false" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="org" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="d" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Selected Groups" disabled="true" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Nextcloud groups" disabled="true" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -850,11 +850,11 @@ exports[`EditOrganisation markup renders loading groups 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -869,7 +869,7 @@ exports[`EditOrganisation markup renders loading groups 1`] = `
                       <slot-icon>
                         <x-accountplus size="20"></x-accountplus>
                       </slot-icon>
-                      <slot-default> Add User</slot-default>
+                      <slot-default> Add user</slot-default>
                     </x-ncbutton>
                   </div>
                   <div class="users-list">
@@ -915,7 +915,7 @@ exports[`EditOrganisation markup renders loading groups 1`] = `
 `;
 
 exports[`EditOrganisation markup renders loading users 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -944,8 +944,8 @@ exports[`EditOrganisation markup renders loading users 1`] = `
                   <x-nctextfield modelvalue="Org" disabled="false" label="Name *" error="false" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="org" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="d" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -970,11 +970,11 @@ exports[`EditOrganisation markup renders loading users 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -989,7 +989,7 @@ exports[`EditOrganisation markup renders loading users 1`] = `
                       <slot-icon>
                         <x-accountplus size="20"></x-accountplus>
                       </slot-icon>
-                      <slot-default> Add User</slot-default>
+                      <slot-default> Add user</slot-default>
                     </x-ncbutton>
                   </div>
                   <div class="loading-users">
@@ -1041,7 +1041,7 @@ exports[`EditOrganisation markup renders loading users 1`] = `
                             <x-rbactable entitytype="application" authorization="{&quot;register&quot;:{&quot;read&quot;:[&quot;admin&quot;]},&quot;object_publish&quot;:[&quot;admin&quot;,&quot;gone&quot;],&quot;agent_use&quot;:&quot;odd&quot;}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[&quot;admin&quot;,&quot;gone&quot;]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -1096,7 +1096,7 @@ exports[`EditOrganisation markup renders loading users 1`] = `
 `;
 
 exports[`EditOrganisation markup renders no members 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -1125,8 +1125,8 @@ exports[`EditOrganisation markup renders no members 1`] = `
                   <x-nctextfield modelvalue="Org" disabled="false" label="Name *" error="false" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -1146,11 +1146,11 @@ exports[`EditOrganisation markup renders no members 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -1165,7 +1165,7 @@ exports[`EditOrganisation markup renders no members 1`] = `
                       <slot-icon>
                         <x-accountplus size="20"></x-accountplus>
                       </slot-icon>
-                      <slot-default> Add User</slot-default>
+                      <slot-default> Add user</slot-default>
                     </x-ncbutton>
                   </div>
                   <div class="no-users">
@@ -1218,7 +1218,7 @@ exports[`EditOrganisation markup renders no members 1`] = `
                             <x-rbactable entitytype="application" authorization="{}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -1273,7 +1273,7 @@ exports[`EditOrganisation markup renders no members 1`] = `
 `;
 
 exports[`EditOrganisation markup renders removing a user 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -1302,8 +1302,8 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
                   <x-nctextfield modelvalue="Org" disabled="false" label="Name *" error="false" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="org" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="d" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;gone&quot;,&quot;name&quot;:&quot;gone&quot;,&quot;userCount&quot;:0}]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -1328,11 +1328,11 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -1347,7 +1347,7 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
                       <slot-icon>
                         <x-accountplus size="20"></x-accountplus>
                       </slot-icon>
-                      <slot-default> Add User</slot-default>
+                      <slot-default> Add user</slot-default>
                     </x-ncbutton>
                   </div>
                   <div class="users-list">
@@ -1416,7 +1416,7 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
                             <x-rbactable entitytype="application" authorization="{&quot;register&quot;:{&quot;read&quot;:[&quot;admin&quot;]},&quot;object_publish&quot;:[&quot;admin&quot;,&quot;gone&quot;],&quot;agent_use&quot;:&quot;odd&quot;}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[&quot;admin&quot;,&quot;gone&quot;]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>
@@ -1471,7 +1471,7 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
 `;
 
 exports[`EditOrganisation markup renders success on create 1`] = `
-"<x-ncdialog name="Create Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Create organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-nccheckboxradioswitch modelvalue="false" class="create-another-checkbox" disabled="false" data-on="onUpdate:modelValue">
       <slot-default>Create another</slot-default>
@@ -1495,7 +1495,7 @@ exports[`EditOrganisation markup renders success on create 1`] = `
 `;
 
 exports[`EditOrganisation markup renders success on edit 1`] = `
-"<x-ncdialog name="Edit Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Edit organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -1516,7 +1516,7 @@ exports[`EditOrganisation markup renders success on edit 1`] = `
 `;
 
 exports[`EditOrganisation markup renders the empty create form 1`] = `
-"<x-ncdialog name="Create Organisation" size="large" data-on="onUpdate:open">
+"<x-ncdialog name="Create organisation" size="large" data-on="onUpdate:open">
   <slot-actions>
     <x-nccheckboxradioswitch modelvalue="false" class="create-another-checkbox" disabled="false" data-on="onUpdate:modelValue">
       <slot-default>Create another</slot-default>
@@ -1548,8 +1548,8 @@ exports[`EditOrganisation markup renders the empty create form 1`] = `
                   <x-nctextfield modelvalue="" disabled="false" label="Name *" error="true" placeholder="Enter organisation name" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield modelvalue="" disabled="false" label="Slug" placeholder="Optional URL-friendly identifier" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextarea modelvalue="" disabled="false" label="Description" placeholder="Enter organisation description (optional)" rows="4" data-on="onUpdate:modelValue"></x-nctextarea>
-                  <div class="groups-select-container"><label class="groups-label">Nextcloud Groups</label>
-                    <x-ncselect modelvalue="[]" inputlabel="Selected Groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
+                  <div class="groups-select-container"><label class="groups-label">Nextcloud groups</label>
+                    <x-ncselect modelvalue="[]" inputlabel="Nextcloud groups" disabled="false" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups..." data-on="onUpdate:modelValue onSearchChange">
                       <slot-option>
                         <div class="group-option"><span class="group-name"></span></div>
                       </slot-option>
@@ -1569,11 +1569,11 @@ exports[`EditOrganisation markup renders the empty create form 1`] = `
               </slot-title>
               <slot-default>
                 <div class="form-editor">
-                  <x-nctextfield disabled="false" label="Storage Quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Bandwidth Quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="User Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="Group Quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
             </x-apptab>
@@ -1640,7 +1640,7 @@ exports[`EditOrganisation markup renders the empty create form 1`] = `
                             <x-rbactable entitytype="application" authorization="{}" availablegroups="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" organisationgroups="[]" data-on="onUpdate"></x-rbactable>
                           </slot-default>
                         </x-apptab>
-                        <x-apptab title="Special Rights">
+                        <x-apptab title="Special rights">
                           <slot-default>
                             <div class="special-rights-container">
                               <p class="rbac-description">Grant additional permissions beyond standard CRUD operations</p>

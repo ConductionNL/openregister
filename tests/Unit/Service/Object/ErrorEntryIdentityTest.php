@@ -30,11 +30,16 @@ use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationErrorMessages;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
+ * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses \OCA\OpenRegister\Service\Object\ValidateObject
+ * @uses \OCA\OpenRegister\Service\Object\ValidationErrorMessages
+ * @uses   \OCA\OpenRegister\Exception\ValidationException
  */
 class ErrorEntryIdentityTest extends TestCase {
 
@@ -84,11 +89,11 @@ class ErrorEntryIdentityTest extends TestCase {
 	}//end failures()
 
 	/**
-	 * @dataProvider failures
 	 *
 	 * @param array<string, mixed>                                 $data     The object data.
 	 * @param array{keyword: string, property: string|null} $expected The keyword and property.
 	 */
+	#[DataProvider('failures')]
 	public function testTheEntryNamesTheFailedRuleAndProperty(array $data, array $expected): void {
 		$this->assertSame($expected, (new ErrorEntryIdentity())->of($this->error($data)));
 	}//end testTheEntryNamesTheFailedRuleAndProperty()

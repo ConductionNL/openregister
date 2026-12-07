@@ -1,7 +1,7 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'File Vectorization')"
+		:name="t('openregister', 'File vectorization')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="file-config-content">
@@ -9,7 +9,7 @@
 			<div class="info-box">
 				<InformationOutline :size="20" />
 				<div>
-					<h4>{{ t('openregister', 'Using Pre-Generated Chunks') }}</h4>
+					<h4>{{ t('openregister', 'Using pre-generated chunks') }}</h4>
 					<p>
 						{{
 							t(
@@ -31,7 +31,7 @@
 
 			<!-- Vectorization Settings -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '🔢 Vectorization Settings') }}</h3>
+				<h3>{{ t('openregister', '🔢 Vectorization settings') }}</h3>
 
 				<VectorizationSwitchField
 					v-model="config.vectorizationEnabled"
@@ -57,13 +57,13 @@
 				@cancel="$emit('closing')"
 				@save="saveConfiguration" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcDialog } from '@nextcloud/vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 import SettingsSaveActions from './SettingsSaveActions.vue'
 import VectorizationBatchSection from './vectorization/VectorizationBatchSection.vue'
@@ -77,7 +77,7 @@ export default {
 	name: 'FileManagementModal',
 
 	components: {
-		NcDialog,
+		CnDialog,
 		InformationOutline,
 		VectorizationBatchSection,
 		SettingsSaveActions,
@@ -104,18 +104,57 @@ export default {
 		chunkBatchSizeHint,
 	},
 
+	watch: {
+		show: {
+			immediate: true,
+			/**
+			 * Read the stored settings each time the dialog opens.
+			 *
+			 * @param {boolean} open Whether the dialog is open
+			 */
+			handler(open) {
+				if (open) {
+					this.loadConfiguration()
+				}
+			},
+		},
+	},
+
 	methods: {
 		/**
-		 * @spec exclude Modal save plumbing — posts file-vectorization config to the settings endpoint.
+		 * The stored file vectorization switch and batch size, from the file settings.
+		 *
+		 * @spec exclude Modal load plumbing — reads the file settings the save below writes.
+		 */
+		async loadConfiguration() {
+			try {
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/v1/settings/files'),
+				)
+				if (typeof data?.vectorizationEnabled === 'boolean') {
+					this.config = {
+						...this.config,
+						vectorizationEnabled: data.vectorizationEnabled,
+						batchSize: data.batchSize ?? this.config.batchSize,
+					}
+				}
+			} catch {
+				// Unreadable settings leave the dialog's defaults in place.
+			}
+		},
+
+		/**
+		 * @spec exclude Modal save plumbing — patches the two file settings this dialog edits.
 		 */
 		saveConfiguration() {
 			return saveSettings(this, {
 				send: () =>
-					axios.post(
-						generateUrl(
-							'/apps/openregister/api/v1/settings/file-vectorization',
-						),
-						this.config,
+					axios.patch(
+						generateUrl('/apps/openregister/api/v1/settings/files'),
+						{
+							vectorizationEnabled: this.config.vectorizationEnabled,
+							batchSize: this.config.batchSize,
+						},
 					),
 				done: this.t(
 					'openregister',

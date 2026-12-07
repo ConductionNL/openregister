@@ -19,6 +19,8 @@ return array (
     'dtstart' => 'datetime',
     'dtend' => 'datetime',
     'location' => 'string',
+    'publicSummary' => 'string',
+    'publicLocation' => 'string',
     'linkedBy' => 'string',
     'linkedAt' => 'datetime',
     'taggedWithXor' => 'boolean',
@@ -81,9 +83,11 @@ return array (
     9 => 'dtstart',
     10 => 'dtend',
     11 => 'location',
-    12 => 'linkedBy',
-    13 => 'linkedAt',
-    14 => 'taggedWithXor',
+    12 => 'publicSummary',
+    13 => 'publicLocation',
+    14 => 'linkedBy',
+    15 => 'linkedAt',
+    16 => 'taggedWithXor',
   ),
   'refused' => 
   array (

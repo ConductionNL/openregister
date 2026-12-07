@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
  */
 
 declare(strict_types=1);
@@ -30,6 +30,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FileSettingsHandler::class)]
 #[CoversClass(OfficialsSource::class)]
 #[UsesClass(CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
 class CapacityPolicySettingTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

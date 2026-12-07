@@ -84,10 +84,10 @@ final class ObjectSharingEndpoint {
 		$this->objectService->setRegister((string)$ref->register);
 		$this->objectService->setSchema((string)$ref->schema);
 		if ($this->aimAt(id: $ref->id) === false) {
-			return self::notFound();
+			return HiddenObjectAnswer::notFound();
 		}
 
-		return ($this->current() ?? self::notFound());
+		return ($this->current() ?? HiddenObjectAnswer::notFound());
 	}//end resolve()
 
 	/**
@@ -101,7 +101,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @return bool True when the service is aimed at a row.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	private function aimAt(string $id): bool {
 		try {
@@ -131,17 +131,6 @@ final class ObjectSharingEndpoint {
 
 		return $object;
 	}//end current()
-
-	/**
-	 * The one answer for an object the caller cannot read.
-	 *
-	 * @return JSONResponse A 404.
-	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
-	 */
-	public static function notFound(): JSONResponse {
-		return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
-	}//end notFound()
 
 	/**
 	 * Run the operation and answer its result as JSON (200), or the refusal; a rejected input is a 500.

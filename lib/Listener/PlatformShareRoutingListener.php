@@ -37,6 +37,7 @@ use OCP\Files\Folder;
 use OCP\IRequest;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\Share\IShare;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -90,25 +91,50 @@ final class PlatformShareRoutingListener implements IEventListener {
 	private readonly PlatformSharePermissions $permissions;
 
 	/**
+	 * The schema's opt-in, resolved on the first platform share it judges.
+	 *
+	 * @var PlatformShareGate|null
+	 */
+	private ?PlatformShareGate $gate = null;
+
+	/**
 	 * Constructor.
+	 *
+	 * The gate comes from the container on first use, not here: Nextcloud
+	 * builds this listener for EVERY share created on the instance, and the
+	 * gate's graph is ~13 ms of construction, while only a share created
+	 * through OpenRegister's own share API reaches it.
 	 *
 	 * @param IRequest                      $request     The request the share is created in.
 	 * @param MagicMapperInterface          $objects     Finds the object a folder belongs to.
 	 * @param SchemaMapperInterface         $schemas     Loads the object's schema.
-	 * @param PlatformShareGate             $gate        The schema's opt-in.
+	 * @param ContainerInterface            $container   Resolves the schema's opt-in.
 	 * @param LoggerInterface               $logger      Where an unreadable folder is reported.
 	 * @param PlatformSharePermissions|null $permissions The permission mapping; the default one when null.
+	 *
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly MagicMapperInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly PlatformShareGate $gate,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		?PlatformSharePermissions $permissions = null,
 	) {
 		$this->permissions = ($permissions ?? new PlatformSharePermissions());
 	}//end __construct()
+
+	/**
+	 * The schema's opt-in.
+	 *
+	 * @return PlatformShareGate The gate.
+	 *
+	 * @spec openspec/specs/platform-share-provider/spec.md
+	 */
+	private function gate(): PlatformShareGate {
+		return $this->gate ??= $this->container->get(PlatformShareGate::class);
+	}//end gate()
 
 	/**
 	 * Refuse a platform share of an object folder the gate does not admit.
@@ -178,7 +204,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 */
 	public function refusal(ObjectEntity $object, int $permissions): ?string {
 		$schema = $this->schemaOf(object: $object);
-		if ($schema === null || $this->gate->isOffered(schema: $schema) === false) {
+		if ($schema === null || $this->gate()->isOffered(schema: $schema) === false) {
 			return self::NOT_OFFERED;
 		}
 

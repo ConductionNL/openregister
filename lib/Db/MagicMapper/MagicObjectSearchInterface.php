@@ -46,6 +46,8 @@ interface MagicObjectSearchInterface {
 	 * @return list<ObjectEntity>|int
 	 *
 	 * @psalm-suppress                              LessSpecificImplementedReturnType
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function searchObjects(
 		array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true, ?array $ids = null,
@@ -63,6 +65,8 @@ interface MagicObjectSearchInterface {
 	 * @param string|null $uses Uses filter
 	 *
 	 * @return int Object count
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function countSearchObjects(
 		array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true, ?array $ids = null,
@@ -83,6 +87,8 @@ interface MagicObjectSearchInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function searchObjectsPaginated(
 		array $searchQuery = [], array $countQuery = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true,

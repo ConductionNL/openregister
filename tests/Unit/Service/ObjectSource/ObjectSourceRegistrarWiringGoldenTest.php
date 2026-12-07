@@ -51,6 +51,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge
  * @uses \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
  * @uses \OCA\OpenRegister\Service\ObjectSource\TablesProviderParts
+ * @uses \OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider
  */
 class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 
@@ -75,7 +76,7 @@ class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testEveryFactoryWiresTheRecordedServices()
 
 	/**
@@ -88,7 +89,7 @@ class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 	private function wiringOf(callable $factory): array {
 		$asked     = [];
 		$byObject  = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$asked, &$byObject) {
 				$asked[] = $id;
@@ -132,7 +133,7 @@ class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 			return $this->finalWithDoubles(class: $class);
 		}
 
-		return $this->createMock(originalClassName: $id);
+		return $this->createMock($id);
 	}//end doubleFor()
 
 	/**
@@ -146,7 +147,7 @@ class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 		$args = [];
 		foreach (($class->getConstructor()?->getParameters() ?? []) as $param) {
 			$type   = new ReflectionClass(objectOrClass: (string) $param->getType()?->getName());
-			$args[] = ($type->isFinal() === true) ? $this->finalWithDoubles(class: $type) : $this->createMock(originalClassName: $type->getName());
+			$args[] = ($type->isFinal() === true) ? $this->finalWithDoubles(class: $type) : $this->createMock($type->getName());
 		}
 
 		return $class->newInstanceArgs($args);

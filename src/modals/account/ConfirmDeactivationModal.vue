@@ -1,7 +1,6 @@
 <template>
-	<NcModal @close="$emit('close')">
+	<CnDialog :name="t('openregister', 'Confirm account deactivation')" @closing="$emit('close')">
 		<div class="account-section__modal">
-			<h3>{{ t('openregister', 'Confirm Account Deactivation') }}</h3>
 			<p>
 				{{
 					t(
@@ -31,23 +30,26 @@
 					:label="t('openregister', 'Username')"
 					@update:modelValue="$emit('update:confirmUsername', $event)" />
 			</div>
+		</div>
+		<template #actions>
 			<NcButton
 				variant="error"
 				:disabled="confirmUsername !== username"
 				@click="$emit('confirm')">
 				{{ t('openregister', 'Confirm deactivation') }}
 			</NcButton>
-		</div>
-	</NcModal>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'ConfirmDeactivationModal',
-	components: { NcButton, NcModal, NcTextField },
+	components: { CnDialog, NcButton, NcTextField },
 	props: {
 		username: { type: String, required: true },
 		reason: { type: String, default: '' },

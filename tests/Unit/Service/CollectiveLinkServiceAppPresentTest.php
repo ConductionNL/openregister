@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 require_once __DIR__ . '/Fixtures/CollectivesAppDoubles.php';
 
@@ -39,9 +39,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Unit\Service\Fixtures\CollectiveServiceDouble;
-use Unit\Service\Fixtures\CollectivesEntityDouble;
-use Unit\Service\Fixtures\PageServiceDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\CollectiveServiceDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\CollectivesEntityDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\PageServiceDouble;
 
 /**
  * CollectiveLinkServiceAppPresentTest.

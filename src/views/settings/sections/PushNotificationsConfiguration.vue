@@ -1,7 +1,7 @@
 <template>
 	<SettingsSection
 		id="push-notifications"
-		:name="t('openregister', 'Push Notifications')"
+		:name="t('openregister', 'Push notifications')"
 		:description="
 			t('openregister', 'Real-time push notification status via notify_push')
 		">
@@ -10,7 +10,7 @@
 			<PushStatus
 				v-if="pushStatus === 'not_installed'"
 				tone="error"
-				:label="t('openregister', 'Realtime push not available — the notify_push app is not installed')">
+				:label="t('openregister', 'Realtime push not available: the notify_push app is not installed')">
 				<p class="push-status__hint">
 					{{
 						t(
@@ -68,7 +68,7 @@
 			<!-- Browser Web Push (VAPID) status -->
 			<div class="push-vapid-section">
 				<h4 class="push-vapid-section__title">
-					{{ t('openregister', 'Browser Web Push (VAPID)') }}
+					{{ t('openregister', 'Browser web push (VAPID)') }}
 				</h4>
 
 				<!-- configured -->
@@ -110,9 +110,11 @@
 						}}
 					</p>
 					<p class="push-status__hint">
+						<!-- eslint-disable vue/no-bare-strings-in-template -- a shell command, not prose -->
 						<code class="push-vapid-section__command"
 							>occ openregister:web-push:generate-vapid</code
 						>
+						<!-- eslint-enable vue/no-bare-strings-in-template -->
 					</p>
 				</PushStatus>
 

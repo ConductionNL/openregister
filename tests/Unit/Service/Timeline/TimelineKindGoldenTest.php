@@ -18,7 +18,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Timeline;
+namespace OCA\OpenRegister\Tests\Unit\Service\Timeline;
 
 use OCA\OpenRegister\Notifications\Db\TextBlock;
 use OCA\OpenRegister\Notifications\Db\TextBlockMapper;

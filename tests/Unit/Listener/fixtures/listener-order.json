@@ -133,11 +133,13 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\FrozenObjectDeleteGuardListener",
-		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener"
+		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener",
+		"OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLeavingEvent": [
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
-		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener"
+		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener",
+		"OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLockedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
@@ -193,7 +195,8 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\LifecycleActionRecordListener"
+		"OCA\\OpenRegister\\Listener\\LifecycleActionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleMoveAnnounceListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectUpdatingEvent": [
 		"OCA\\OpenRegister\\Listener\\PartyTreeGuardListener",

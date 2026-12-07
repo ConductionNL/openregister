@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 namespace OCA\OpenRegister\Exception;
@@ -48,7 +48,7 @@ class PropertyWriteNotAuthorizedException extends Exception {
 	 * @param array<int, int|string> $properties The refused property names.
 	 * @param Throwable|null          $previous   The underlying error, if any.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function __construct(
 		private readonly array $properties,
@@ -66,7 +66,7 @@ class PropertyWriteNotAuthorizedException extends Exception {
 	 *
 	 * @return array<int, int|string> The property names.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function getProperties(): array {
 		return $this->properties;
@@ -77,7 +77,7 @@ class PropertyWriteNotAuthorizedException extends Exception {
 	 *
 	 * @return integer Always 403.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function getHttpStatusCode(): int {
 		return self::HTTP_STATUS;

@@ -92,7 +92,7 @@ describe('StatisticsOverview behaviour', () => {
 		expect(ctx.totalRow({ label: 'Objects', count: 'totalObjects', size: 'totalSize' })).toEqual({
 			label: 'Objects', count: 5, size: ctx.formatBytes(2048), clearing: false, clear: null,
 		})
-		const audit = ctx.totalRow({ label: 'Audit Trails', count: 'totalAuditTrails', clear: 'AuditTrails' })
+		const audit = ctx.totalRow({ label: 'Audit trails', count: 'totalAuditTrails', clear: 'AuditTrails' })
 		expect(audit.count).toBe(9)
 		expect(audit.size).toBe('-')
 		expect(audit.clearing).toBe(true)

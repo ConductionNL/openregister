@@ -221,7 +221,7 @@ class MagicMapperPrepareObjectDataTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testObjectPreparesTheRecordedColumns(array $case, array $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(case: $case));
+		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testObjectPreparesTheRecordedColumns()
 
 	/**
@@ -231,7 +231,7 @@ class MagicMapperPrepareObjectDataTest extends TestCase {
 	 */
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/prepare-object-data.php';
-		$this->assertSame(expected: array_keys(self::cases()), actual: array_keys($expected));
+		$this->assertSame(array_keys(self::cases()), array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -265,9 +265,9 @@ class MagicMapperPrepareObjectDataTest extends TestCase {
 			}//end log()
 		};
 
-		$schema = $this->getMockBuilder(className: Schema::class)->onlyMethods(methods: ['getLinkedTypes'])->getMock();
-		$schema->method('getLinkedTypes')->willReturn($case['linkedTypes'] ?? []);
+		$schema = new Schema();
 		$schema->setId(7);
+		$schema->setConfiguration(['linkedTypes' => ($case['linkedTypes'] ?? [])]);
 		$properties = self::PROPERTIES;
 		if (array_key_exists('properties', $case) === true) {
 			$properties = $case['properties'];
@@ -322,14 +322,14 @@ class MagicMapperPrepareObjectDataTest extends TestCase {
 	 * @return MagicMapper
 	 */
 	private function mapper(AbstractLogger $logger): MagicMapper {
-		$config = $this->createMock(originalClassName: IConfig::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$config = $this->createMock(IConfig::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([[DateTimeNormalizerInterface::class, new DateTimeNormalizer(logger: $logger)]]);
 
 		$reflection = new ReflectionClass(objectOrClass: MagicMapper::class);
 		$mapper     = $reflection->newInstanceWithoutConstructor();
 		$collaborators = [
-			'db'        => $this->createMock(originalClassName: IDBConnection::class),
+			'db'        => $this->createMock(IDBConnection::class),
 			'config'    => $config,
 			'logger'    => $logger,
 			'container' => $container,

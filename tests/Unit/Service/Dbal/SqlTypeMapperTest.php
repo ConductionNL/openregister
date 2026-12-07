@@ -31,6 +31,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -97,10 +98,10 @@ class SqlTypeMapperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider mappingTable
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[DataProvider('mappingTable')]
 	public function testMappingTableRow(string $dbalType, string $jsonType, ?string $format): void {
 		$mapper = new SqlTypeMapper(logger: new NullLogger());
 		$property = $mapper->mapColumn(column: $this->column(typeName: $dbalType));

@@ -76,6 +76,12 @@ use OCA\OpenRegister\Service\AuthorizationChange;
  * @uses \OCA\OpenRegister\Service\AuthorizationChange
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Exception\DatabaseConstraintMessages
+ * @uses \OCA\OpenRegister\Controller\Support\HeldGrantAnswer
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
+ * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
+ * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
  */
 class RegistersControllerWritesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-writes-golden.json';

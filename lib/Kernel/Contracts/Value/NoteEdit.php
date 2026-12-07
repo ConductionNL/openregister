@@ -38,6 +38,8 @@ final class NoteEdit {
 	 * @param bool        $mayManage  Whether the editor may rewrite another user's note.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?string $message = null,

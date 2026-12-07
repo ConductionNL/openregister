@@ -261,3 +261,88 @@ test.describe('the whole-base screen follows its board', () => {
 		expect(again.status()).toBe(400)
 	})
 })
+
+/**
+ * Attachments in a base become files on the imported objects (REQ-WBB-001, tasks 2.1 and 2.2).
+ * The fixture is a Baserow export zip: one project carries a small text file the archive holds,
+ * the other a 200 MB video the export only declares, which is skipped as too large.
+ * The instance needs files_antivirus with a working scanner (tests/integration/ci/files-antivirus.sh).
+ */
+test.describe('attachments in a base become files', () => {
+	test.use({ storageState: join(__dirname, '..', '.auth', 'admin.json'), viewport: { width: 1440, height: 1100 } })
+
+	const ZIP = readFileSync(join(__dirname, '../../Fixtures/import/baserow-dossiers-bijlagen.zip'))
+	let admin: APIRequestContext
+	let written: { register: number | null, schemas: Record<string, number> } = { register: null, schemas: {} }
+
+	test.beforeAll(async () => {
+		admin = await contextFor(ADMIN, ADMIN_PASS)
+	})
+
+	test.afterAll(async () => {
+		for (const schemaId of Object.values(written.schemas)) {
+			if (written.register === null) {
+				continue
+			}
+			const listing = await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=200`)
+			if (listing.ok()) {
+				for (const object of ((await listing.json()).results ?? []) as Array<Record<string, any>>) {
+					const uuid = String(object['@self']?.id ?? object.id)
+					await admin.delete(`${API}/objects/${written.register}/${schemaId}/${uuid}`)
+					await admin.delete(`${API}/deleted/${uuid}?force=true`)
+				}
+			}
+			await admin.delete(`${API}/schemas/${schemaId}`)
+		}
+		if (written.register !== null) {
+			await admin.delete(`${API}/registers/${written.register}`)
+		}
+		await admin.dispose()
+	})
+
+	test('step 2 names the attachments, the task names the files, the object holds them', async ({ page }) => {
+		test.setTimeout(180_000)
+		await page.goto('/index.php/apps/openregister/registers', { waitUntil: 'domcontentloaded' })
+		await page.getByRole('button', { name: /^Actions$/ }).first().click()
+		await page.getByRole('menuitem', { name: 'Import' }).click()
+		await page.getByText('Import a whole base', { exact: true }).click()
+		await page.locator('[data-test="base-product-baserow"]').click()
+		await page.locator('[data-test="base-file"]').setInputFiles({ name: 'dossierbeheer.zip', mimeType: 'application/zip', buffer: ZIP })
+		await page.locator('[data-test="base-read"]').click()
+
+		await expect(page.locator('[data-test="base-attachments-Projectdossiers"]')).toHaveText(/attachments become files \(200(\.0)? MB\)/)
+		await expect(page.locator('[data-test="base-attachments-Dossiertaken"]')).toHaveCount(0)
+		await page.screenshot({ path: test.info().outputPath('whole-base-attachments-step-2.png') })
+
+		const confirmed = page.waitForResponse((response) => response.url().includes('/import-previews/base/confirm'))
+		await page.locator('[data-test="base-confirm"]').click()
+		const job = await (await confirmed).json()
+		const deadline = Date.now() + 120_000
+		while (Date.now() < deadline && !(await page.locator('[data-test="base-progress"]').innerText()).includes('Completed')) {
+			await admin.get('/cron.php')
+			await page.waitForTimeout(2_000)
+		}
+		await expect(page.locator('[data-test="base-progress"]')).toContainText('Completed')
+		const outcome = page.locator('[data-test="base-outcome-Projectdossiers"]')
+		await expect(outcome).toContainText('2 records')
+		await expect(outcome).toContainText('1 file')
+		await expect(outcome).toContainText('1 attachment too large (skipped)')
+		await page.screenshot({ path: test.info().outputPath('whole-base-attachments-task.png') })
+
+		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
+		written = { register: done.report.register, schemas: done.report.schemas }
+		const projects = done.report.tables.find((table: Record<string, any>) => table.table === 'Projectdossiers' && table.pass === 'rows')
+		expect(projects).toMatchObject({ files: 1, fileBytes: 24, filesSkipped: 1, filesTooLarge: 1 })
+		expect(projects.fileSkips[0]).toMatchObject({ file: 'film.mp4', reason: 'too-large' })
+
+		// The file is in the object's folder and the object keeps the file names.
+		const listing = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Projectdossiers}?_limit=50`)).json()
+		const withFile = (listing.results as Array<Record<string, any>>).find((object) => object.naam === 'Riolering')
+		expect(withFile?.bijlagen).toEqual(['begroting.txt'])
+		const uuid = String(withFile?.['@self']?.id ?? withFile?.id)
+		const files = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Projectdossiers}/${uuid}/files`)).json()
+		const stored = (files.results ?? files) as Array<Record<string, any>>
+		expect(stored.map((file) => file.title)).toEqual(['begroting.txt'])
+		expect(stored[0].size).toBe(24)
+	})
+})

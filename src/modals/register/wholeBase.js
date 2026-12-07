@@ -5,19 +5,21 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
 /**
  * The product tiles of the board, in its order. `reads` says whether a base
- * from that product can be read today; the file tile goes to the one-file import.
+ * from that product can be read today, `connects` that it can also be read over
+ * its connection with a base id and a personal token; the file tile goes to the
+ * one-file import.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 export const BASE_PRODUCTS = [
 	{ id: 'airtable', label: 'Airtable', reads: true },
 	{ id: 'baserow', label: 'Baserow', reads: true },
-	{ id: 'nocodb', label: 'NocoDB', reads: true },
+	{ id: 'nocodb', label: 'NocoDB', reads: true, connects: true },
 	{ id: 'nextcloud-tables', label: 'Nextcloud Tables', reads: false },
 	{ id: 'microsoft-lists', label: 'Microsoft Lists', reads: false },
 ]
@@ -40,10 +42,10 @@ export function policyFor(updateExisting) {
 
 /**
  * One row per source table for step 2: the type it becomes, its rows and
- * the remarks (each link field becomes a relation).
+ * the remarks (each link field becomes a relation, attachments become files).
  *
  * @param {object} plan The plan proposeBase answered
- * @return {Array<{table: string, type: string, isNew: boolean, rows: number, links: Array<string>}>} The rows, in load order
+ * @return {Array<{table: string, type: string, isNew: boolean, rows: number, links: Array<string>, attachments: {count: number, bytes: number}}>} The rows, in load order
  */
 export function planRows(plan) {
 	const schemas = plan?.proposal?.schemas || {}
@@ -62,13 +64,26 @@ export function planRows(plan) {
 		links[table] = [...(links[table] || []), column]
 	}
 	const order = plan?.order || Object.keys(schemas)
-	return order.map((table) => ({
+	const history = Object.entries(plan?.history || {}).map(([table, entry]) => ({
+		table,
+		type: '',
+		isNew: false,
+		rows: entry.rows || 0,
+		links: [],
+		attachments: { count: 0, bytes: 0 },
+		historyOf: schemas[entry.parent]?.title || entry.parent,
+	}))
+	return [...order.map((table) => ({
 		table,
 		type: schemas[table]?.title || table,
 		isNew: true,
 		rows: plan?.tables?.[table] || 0,
 		links: links[table] || [],
-	}))
+		attachments: {
+			count: plan?.attachments?.[table]?.count || 0,
+			bytes: plan?.attachments?.[table]?.bytes || 0,
+		},
+	})), ...history]
 }
 
 /**
@@ -77,7 +92,7 @@ export function planRows(plan) {
  *
  * @param {object} plan The plan the job was confirmed from
  * @param {object} job The bulk job as /api/bulk-jobs/{id} answers it
- * @return {Array<{table: string, status: string, records: number, failed: number}>} One row per table
+ * @return {Array<{table: string, status: string, records: number, failed: number, files: number, filesTooLarge: number, filesNotWritten: number}>} One row per table
  */
 export function jobTables(plan, job) {
 	const done = {}
@@ -91,11 +106,43 @@ export function jobTables(plan, job) {
 	return (plan?.order || []).map((table) => {
 		const row = done[table]
 		if (row !== undefined) {
-			return { table, status: 'done', records: row.created + row.updated, failed: row.refused + row.failed }
+			return {
+				table,
+				status: 'done',
+				records: row.created + row.updated,
+				failed: row.refused + row.failed,
+				files: row.files,
+				filesTooLarge: row.filesTooLarge,
+				filesNotWritten: row.filesSkipped - row.filesTooLarge,
+			}
 		}
 		const status = runningGiven ? 'waiting' : 'running'
 		runningGiven = true
-		return { table, status, records: 0, failed: 0 }
+		return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
+	}).concat(historyOutcomes(plan, job, runningGiven))
+}
+
+/**
+ * The outcome of each history table: its rows become audit trail entries on the parent's records.
+ *
+ * @param {object|null} plan The plan.
+ * @param {object|null} job The job.
+ * @param {boolean} anyRunning Whether a table before it is still running.
+ * @return {Array<object>} One row per history table
+ */
+function historyOutcomes(plan, job, anyRunning) {
+	const schemas = plan?.proposal?.schemas || {}
+	const written = {}
+	for (const row of job?.report?.history || []) {
+		written[row.table] = row
+	}
+	return Object.entries(plan?.history || {}).map(([table, entry]) => {
+		const row = written[table]
+		const historyOf = schemas[entry.parent]?.title || entry.parent
+		if (row === undefined) {
+			return { table, status: isFinished(job) || anyRunning ? 'waiting' : 'running', records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
+		}
+		return { table, status: 'done', records: row.entries ?? 0, failed: row.skipped ?? 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
 	})
 }
 
@@ -157,7 +204,28 @@ export function tableOutcomes(job) {
 		skipped: table.skipped ?? 0,
 		refused: table.refused ?? 0,
 		failed: table.failed ?? 0,
+		files: table.files ?? 0,
+		filesSkipped: table.filesSkipped ?? 0,
+		filesTooLarge: table.filesTooLarge ?? 0,
 	}))
+}
+
+/**
+ * A size in bytes as people read it: B, KB, MB or GB, one decimal from MB up.
+ *
+ * @param {number} bytes The size
+ * @return {string} The size with its unit
+ */
+export function readableSize(bytes) {
+	const units = ['B', 'KB', 'MB', 'GB']
+	let size = Math.max(0, Number(bytes) || 0)
+	let unit = 0
+	while (size >= 1024 && unit < units.length - 1) {
+		size = size / 1024
+		unit++
+	}
+	const digits = unit >= 2 ? 1 : 0
+	return size.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ' + units[unit]
 }
 
 /**

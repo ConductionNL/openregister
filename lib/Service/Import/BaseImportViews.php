@@ -15,17 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use OCA\OpenRegister\Search\Service\ViewAudience;
-use OCA\OpenRegister\Search\Service\ViewDefinition;
-use OCA\OpenRegister\Search\Service\ViewEdit;
-use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -38,18 +35,18 @@ use Throwable;
  * are not carried over: the products describe them in their own terms, and a
  * view that shows all records is safer than one that silently drops some.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 class BaseImportViews {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ViewService     $views  Saves the views.
-	 * @param LoggerInterface $logger Notes a view that could not be saved.
+	 * @param PrivateViewCreatorInterface $views  Saves the views.
+	 * @param LoggerInterface             $logger Notes a view that could not be saved.
 	 */
 	public function __construct(
-		private readonly ViewService $views,
+		private readonly PrivateViewCreatorInterface $views,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -64,7 +61,7 @@ class BaseImportViews {
 	 *
 	 * @return array{saved: int, failed: int, ids: array<int, int>} How many views were saved, how many were not, and the ids saved.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function save(BaseSet $set, int $registerId, array $schemaIds, string $owner): array {
 		$result = ['saved' => 0, 'failed' => 0, 'ids' => []];
@@ -76,25 +73,21 @@ class BaseImportViews {
 
 			foreach ($table->views as $name) {
 				try {
-					$view = $this->views->create(
-						edit: new ViewEdit(
-							definition: new ViewDefinition(
-								name: $name,
-								description: $table->name,
-								query: [
-									'registers'     => [$registerId],
-									'schemas'       => [(int) $schemaId],
-									'source'        => 'auto',
-									'searchTerms'   => [],
-									'facetFilters'  => [],
-									'enabledFacets' => [],
-								]
-							),
-							audience: new ViewAudience(owner: $owner)
-						)
+					$viewId = $this->views->createPrivateView(
+						name: $name,
+						description: $table->name,
+						query: [
+							'registers'     => [$registerId],
+							'schemas'       => [(int) $schemaId],
+							'source'        => 'auto',
+							'searchTerms'   => [],
+							'facetFilters'  => [],
+							'enabledFacets' => [],
+						],
+						owner: $owner
 					);
 					$result['saved']++;
-					$result['ids'][] = (int) $view->getId();
+					$result['ids'][] = $viewId;
 				} catch (Throwable $error) {
 					$result['failed']++;
 					$this->logger->warning(

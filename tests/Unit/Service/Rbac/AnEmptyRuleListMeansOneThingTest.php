@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
  * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class AnEmptyRuleListMeansOneThingTest extends TestCase {
 

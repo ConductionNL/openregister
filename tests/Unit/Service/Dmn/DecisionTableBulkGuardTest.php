@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Dmn\DecisionTableBulkGuard
  * @covers \OCA\OpenRegister\Listener\DecisionTableValidationListener
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
@@ -68,6 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
+ * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
  */
 class DecisionTableBulkGuardTest extends TestCase {
 

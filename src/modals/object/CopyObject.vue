@@ -5,19 +5,18 @@ import { objectName } from './objectName.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.dialog === 'copyObject'"
-		:name="'Copy ' + (objectName(objectStore.objectItem) || 'Object')"
+		:name="t('openregister', 'Copy {name}', { name: objectName(objectStore.objectItem) || t('openregister', 'Object') })"
 		size="normal"
 		noClose>
 		<div v-if="success === null">
 			<p>
-				Create a copy of
-				<b>{{ objectName(objectStore.objectItem) }}</b>
+				{{ t('openregister', 'Create a copy of {name}', { name: objectName(objectStore.objectItem) }) }}
 			</p>
 
 			<div class="form-group">
-				<label for="copyName">Name for the copy:</label>
+				<label for="copyName">{{ t('openregister', 'Name for the copy:') }}</label>
 				<NcTextField
 					id="copyName"
 					v-model="copyName"
@@ -28,14 +27,14 @@ import { objectName } from './objectName.js'
 		</div>
 
 		<NcNoteCard v-if="success" type="success">
-			<p>Object successfully copied as "{{ copyName }}"</p>
+			<p>{{ t('openregister', 'Object successfully copied as "{name}"', { name: copyName }) }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success === null ? 'Cancel' : 'Close'" @click="closeDialog" />
+			<CloseCancelButton :success="success !== null" @click="closeDialog" />
 			<NcButton
 				v-if="success === null"
 				:disabled="loading || !copyName.trim()"
@@ -45,16 +44,16 @@ import { objectName } from './objectName.js'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<ContentCopy v-if="!loading" :size="20" />
 				</template>
-				Copy
+				{{ t('openregister', 'Copy') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -70,7 +69,7 @@ import {
 export default {
 	name: 'CopyObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -153,7 +152,7 @@ export default {
 		 */
 		refusedEmptyName() {
 			if (!this.copyName.trim()) {
-				this.error = 'Please provide a name for the copy'
+				this.error = t('openregister', 'Please provide a name for the copy')
 				return true
 			}
 			return false
@@ -196,7 +195,7 @@ export default {
 		showCopyFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while copying the object'
+				error.message || t('openregister', 'An error occurred while copying the object')
 		},
 
 		/**

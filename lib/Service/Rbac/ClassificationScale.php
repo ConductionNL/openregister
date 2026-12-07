@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\Schema;
  * this scale cannot place ranks at the most restrictive index: an unlabelled
  * object is maximally protected, never maximally exposed.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md
+ * @spec openspec/specs/classification-clearance/spec.md
  */
 final class ClassificationScale {
 
@@ -68,6 +68,8 @@ final class ClassificationScale {
 	 * @param array<int, array{group: string, level: string}> $clearances Group to level mappings.
 	 * @param string|null                                     $default    The level of a principal no mapping names.
 	 * @param bool                                            $bindsAdmin Whether an administrator is cleared from the mappings.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		private readonly string $property,
@@ -85,7 +87,7 @@ final class ClassificationScale {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public static function fromBlock(array $block): self {
@@ -119,7 +121,7 @@ final class ClassificationScale {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function property(): string {
 		return $this->property;
@@ -130,7 +132,7 @@ final class ClassificationScale {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function levels(): array {
 		return $this->levels;
@@ -141,7 +143,7 @@ final class ClassificationScale {
 	 *
 	 * @return array<int, array{group: string, level: string}>
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function clearances(): array {
 		return $this->clearances;
@@ -152,7 +154,7 @@ final class ClassificationScale {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function defaultClearance(): string {
 		if ($this->default !== null && $this->isKnown(label: $this->default) === true) {
@@ -167,7 +169,7 @@ final class ClassificationScale {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function highest(): string {
 		return $this->levels[count($this->levels) - 1];
@@ -180,7 +182,7 @@ final class ClassificationScale {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
 	 */
 	public function isKnown(mixed $label): bool {
 		return is_string($label) === true && in_array($label, $this->levels, true) === true;
@@ -193,7 +195,7 @@ final class ClassificationScale {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
 	 */
 	public function rankOf(mixed $label): int {
 		if ($this->isKnown(label: $label) === false) {
@@ -211,7 +213,7 @@ final class ClassificationScale {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function admits(string $clearance, mixed $label): bool {
 		return $this->rankOf(label: $label) <= $this->clearanceRank(clearance: $clearance);
@@ -228,7 +230,7 @@ final class ClassificationScale {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function admittedLabels(string $clearance): array {
 		return array_slice($this->levels, 0, $this->clearanceRank(clearance: $clearance) + 1);

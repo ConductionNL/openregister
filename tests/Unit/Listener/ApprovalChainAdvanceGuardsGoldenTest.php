@@ -81,7 +81,7 @@ final class ApprovalChainAdvanceGuardsGoldenTest extends TestCase {
 					throw new RuntimeException('guard refused');
 				}
 
-				return $this->createMock(ObjectEntity::class);
+				return new ObjectEntity();
 			}
 		);
 		$logger = $this->createMock(LoggerInterface::class);

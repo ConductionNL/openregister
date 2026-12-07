@@ -50,6 +50,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -113,6 +114,15 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  */
 class UnknownMetadataConditionFailsClosedTest extends TestCase {
 
@@ -311,9 +321,8 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 	 * @param array<string, mixed> $match The condition.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider conditionsANullSatisfies
 	 */
+	#[DataProvider('conditionsANullSatisfies')]
 	public function testAnUnknownMetadataConditionIsNeverMet(array $match): void {
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: $this->record()->getMatchEnvelope(), match: $match));
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: ['title' => 'x'], match: $match));

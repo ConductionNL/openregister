@@ -410,7 +410,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @throws Exception When a schema declares `elevate`.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function refuseElevation(array $configData): void {
 		$schemas = ($configData['components']['schemas'] ?? []);
@@ -435,20 +435,33 @@ class SyncConfigurationsJob extends TimedJob {
 				continue;
 			}
 
-			$declared = ($schemaConfiguration[self::ACTION_BLOCK] ?? null);
-			if (is_array($declared) === false) {
-				continue;
-			}
-
-			foreach ($declared as $key => $definition) {
-				if (is_array($definition) === true && array_key_exists('elevate', $definition) === true) {
-					throw new Exception(
-						sprintf('Schema "%s", action "%s" declares "elevate"; a synced configuration may not, import it as an administrator.', $slug, $key)
-					);
-				}
-			}
+			self::refuseElevatedActions(slug: (string)$slug, declared: ($schemaConfiguration[self::ACTION_BLOCK] ?? null));
 		}
 	}//end refuseElevation()
+
+	/**
+	 * Refuse a schema's declared actions when one declares `elevate`.
+	 *
+	 * @param string $slug     The schema's key in the document.
+	 * @param mixed  $declared The schema's action block.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When an action declares `elevate`.
+	 */
+	private static function refuseElevatedActions(string $slug, mixed $declared): void {
+		if (is_array($declared) === false) {
+			return;
+		}
+
+		foreach ($declared as $key => $definition) {
+			if (is_array($definition) === true && array_key_exists('elevate', $definition) === true) {
+				throw new Exception(
+					sprintf('Schema "%s", action "%s" declares "elevate"; a synced configuration may not, import it as an administrator.', $slug, $key)
+				);
+			}
+		}
+	}//end refuseElevatedActions()
 
 	/**
 	 * Record a successful sync of a configuration now.

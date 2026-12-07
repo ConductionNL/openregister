@@ -16,8 +16,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, and never throws: a table that cannot be altered is logged and
  * the sweep continues, because one table must not abort an app upgrade.
+ *
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 class AddObjectStateColumns implements IRepairStep {
 
@@ -71,7 +73,7 @@ class AddObjectStateColumns implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function getName(): string {
 		return 'Add the archive, freeze and lifecycle status columns to existing object tables';

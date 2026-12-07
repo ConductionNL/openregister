@@ -130,7 +130,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return bool Whether it may register.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	private function renderSurfaceCanRender(LeafDescriptor $descriptor): bool {
 		$providingApp = self::renderSurfaceApp(descriptor: $descriptor);
@@ -385,8 +385,6 @@ class LeafRegistry implements LeafRegistryInterface {
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
 	 */
 	private function collectLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): void {
-		$id = $descriptor->getId();
-
 		$refusal = $this->refusalForLeaf(descriptor: $descriptor, provider: $provider);
 		if ($refusal !== null) {
 			$this->logger->warning($refusal);
@@ -458,7 +456,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	private static function identityRefusal(LeafDescriptor $descriptor): ?string {
 		$id = $descriptor->getId();
 
-		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $id) === 0) {
+		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $id) === 0) {
 			return sprintf('[LeafRegistry] leaf id "%s" is not kebab-case — skipping', $id);
 		}
 

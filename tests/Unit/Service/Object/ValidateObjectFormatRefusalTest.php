@@ -45,6 +45,13 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Object\ValidationErrorMessages
  * @uses   \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses   \OCA\OpenRegister\Service\Object\ValidationSchemaSource
+ * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses   \OCA\OpenRegister\Formats\EmailFormat
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
+ * @uses   \OCA\OpenRegister\Formats\NlPhoneFormat
+ * @uses   \OCA\OpenRegister\Formats\WebsiteFormat
  */
 class ValidateObjectFormatRefusalTest extends TestCase {
 

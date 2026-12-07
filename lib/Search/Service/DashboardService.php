@@ -153,6 +153,7 @@ class DashboardService {
 	 * @return array{total: int, size: int}
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The keep-everything filter takes the register and schema sumAuditPairs() passes to every filter.
 	 */
 	private function auditTotals(AuditStatisticsScope $scope): array {
 		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {
@@ -360,19 +361,30 @@ class DashboardService {
 	/**
 	 * Get all registers with their schemas and statistics
 	 *
-	 * @param int|null $registerId The register ID to filter by
-	 * @param int|null $schemaId The schema ID to filter by
+	 * With $schemaStatsOnly each schema in a register entry is only its `id` and
+	 * `stats`: the caller puts the schema objects back from the schema list it
+	 * reads anyway, so the answer does not carry every schema a second time.
+	 *
+	 * @param int|null $registerId      The register ID to filter by
+	 * @param int|null $schemaId        The schema ID to filter by
+	 * @param bool     $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @throws \Exception If there is an error getting the registers with schemas
 	 *
 	 * @return array Registers with their schemas and statistics for dashboard display.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request's `_schemas=stats`, passed through.
 	 */
-	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null): array {
+	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null, bool $schemaStatsOnly = false): array {
 		return $this->answer(
 			what: 'registers with schemas',
-			work: fn (): array => $this->dashboardEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId))
+			work: fn (): array => $this->dashboardEntries(
+				scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId),
+				schemaStatsOnly: $schemaStatsOnly
+			)
 		);
 	}//end getRegistersWithSchemas()
 
@@ -465,18 +477,21 @@ class DashboardService {
 	/**
 	 * The system totals, each register in scope, then the orphaned items.
 	 *
-	 * @param DashboardScope $scope The register and schema to narrow to.
+	 * @param DashboardScope $scope           The register and schema to narrow to.
+	 * @param bool           $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @return array<int, array<string, mixed>> The dashboard entries.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function dashboardEntries(DashboardScope $scope): array {
+	private function dashboardEntries(DashboardScope $scope, bool $schemaStatsOnly): array {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
 
 		$this->readAuditPairTotals(registers: $registers);
 
 		$result = [$this->totalsEntry(scope: $scope)];
 		foreach ($registers as $register) {
-			$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId);
+			$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId, schemaStatsOnly: $schemaStatsOnly);
 		}
 
 		$result[] = $this->orphanedEntry();
@@ -541,14 +556,17 @@ class DashboardService {
 	 * schema-format conflict, openregister#2087) must degrade to a flagged
 	 * entry, not blank the whole dashboard for every register and every user.
 	 *
-	 * @param \OCA\OpenRegister\Db\Register $register The register.
-	 * @param int|null $schemaId Restrict to one schema, or null for all.
+	 * @param \OCA\OpenRegister\Db\Register $register        The register.
+	 * @param int|null                      $schemaId        Restrict to one schema, or null for all.
+	 * @param bool                          $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @return array<string, mixed> The register entry.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, ?int $schemaId): array {
+	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
 		try {
-			return $this->buildRegisterEntry(register: $register, schemaId: $schemaId);
+			return $this->buildRegisterEntry(register: $register, schemaId: $schemaId, schemaStatsOnly: $schemaStatsOnly);
 		} catch (Throwable $registerError) {
 			$this->logger->warning(
 				message: '[DashboardService] Skipping a register whose schemas could not be loaded: ' . $registerError->getMessage(),
@@ -571,14 +589,16 @@ class DashboardService {
 	 * (a schema-hydration conflict, a stats query error) is the caller's to
 	 * turn into a flagged entry.
 	 *
-	 * @param \OCA\OpenRegister\Db\Register $register The register.
-	 * @param int|null $schemaId Restrict to one schema, or null for all.
+	 * @param \OCA\OpenRegister\Db\Register $register        The register.
+	 * @param int|null                      $schemaId        Restrict to one schema, or null for all.
+	 * @param bool                          $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @return array<string, mixed> The register entry, with `stats` and `schemas`.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, ?int $schemaId): array {
+	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
 		$schemas = $this->mappers->catalog->registers()->getSchemasOfRegister(register: $register);
 
 		$registerArray = $register->jsonSerialize();
@@ -586,7 +606,7 @@ class DashboardService {
 		$registerArray['schemas'] = [];
 		foreach ($schemas as $schema) {
 			if ($schemaId === null || $schema->getId() === $schemaId) {
-				$registerArray['schemas'][] = $this->schemaEntry(schema: $schema, registerId: $register->getId());
+				$registerArray['schemas'][] = $this->schemaEntry(schema: $schema, registerId: $register->getId(), statsOnly: $schemaStatsOnly);
 			}
 		}
 
@@ -596,14 +616,22 @@ class DashboardService {
 	/**
 	 * One schema's dashboard entry within a register.
 	 *
-	 * @param \OCA\OpenRegister\Db\Schema $schema The schema.
-	 * @param int $registerId The register it is listed under.
+	 * @param \OCA\OpenRegister\Db\Schema $schema     The schema.
+	 * @param int                         $registerId The register it is listed under.
+	 * @param bool                        $statsOnly  Whether the entry is only the schema's id and statistics.
 	 *
 	 * @return array<string, mixed> The schema entry, with `stats`.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function schemaEntry(\OCA\OpenRegister\Db\Schema $schema, int $registerId): array {
+	private function schemaEntry(\OCA\OpenRegister\Db\Schema $schema, int $registerId, bool $statsOnly): array {
+		$stats = $this->getStats(registerId: $registerId, schemaId: $schema->getId());
+		if ($statsOnly === true) {
+			return ['id' => $schema->getId(), 'stats' => $stats];
+		}
+
 		$schemaArray = $schema->jsonSerialize();
-		$schemaArray['stats'] = $this->getStats(registerId: $registerId, schemaId: $schema->getId());
+		$schemaArray['stats'] = $stats;
 
 		return $schemaArray;
 	}//end schemaEntry()

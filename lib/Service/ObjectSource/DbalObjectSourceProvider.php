@@ -979,6 +979,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @param array<string, mixed> $config The object-source config block.
 	 *
 	 * @return string The FROM expression (quoted table, or aliased sub-select).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function fromExpression(Connection $connection, array $config): string {
 		if ($this->isQueryBacked(config: $config) === true) {
@@ -1635,6 +1637,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return DbalWriteException The sanitized exception (never contains SQL or secrets).
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DbalWriteException is built through its named constructor.
 	 */
 	private function translateWriteError(DbalException $exception): DbalWriteException {
 		// Doctrine's typed constraint exceptions are platform-independent

@@ -313,7 +313,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * Automatically generates UUID if not set, sets timestamps, and applies organisation.
 	 * Dispatches ApplicationCreatedEvent after successful insertion.
 	 *
-	 * @param Entity $entity Application entity to insert
+	 * @param Application $entity Application entity to insert
 	 *
 	 * @return Application The inserted application with updated ID and timestamps
 	 *
@@ -356,7 +356,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * Verifies user has access to the application's organisation.
 	 * Updates timestamp and dispatches ApplicationUpdatedEvent with old and new state.
 	 *
-	 * @param Entity $entity Application entity to update
+	 * @param Application $entity Application entity to update
 	 *
 	 * @return Application The updated application entity
 	 *
@@ -395,7 +395,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * Verifies user has access to the application's organisation.
 	 * Dispatches ApplicationDeletedEvent after successful deletion.
 	 *
-	 * @param Entity $entity Application entity to delete
+	 * @param Application $entity Application entity to delete
 	 *
 	 * @return Application The deleted application entity
 	 *

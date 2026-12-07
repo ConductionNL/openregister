@@ -261,7 +261,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult What happened, or what would happen.
 	 */
 	private function exportRow(WholeSetExportRun $run): BulkActionResult {
-		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID());
+		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID(), object: $run->step->object);
 		if ($refusal !== null) {
 			return $this->refuse(run: $run, refusal: $refusal);
 		}
@@ -356,7 +356,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException When the export folder is not a folder.
+	 * @throws RuntimeException When the export folder is not a folder, or the file is not a writable file.
 	 * @throws \OCP\Files\NotPermittedException When the Files folder refuses the write.
 	 */
 	private function append(ExportProfile $profile, ?int $schemaId, IUser $actor, string $line): void {
@@ -381,9 +381,11 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			$folder->newFile(path: $filename, content: $this->writer->csvOpeningFor(profile: $profile));
 		}
 
+		// A target that is not a file, or cannot be opened, fails the row: a
+		// silent return would report a row as written that the extract lacks.
 		$file = $folder->get(path: $filename);
 		if ($file instanceof File === false) {
-			return;
+			throw new RuntimeException('The path ' . self::FOLDER . '/' . $filename . ' is not a file.');
 		}
 
 		// Append rather than rewrite. A whole-set extract rewriting the file it
@@ -391,7 +393,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 		// one shape a datawarehouse extract cannot afford.
 		$handle = $file->fopen('a');
 		if (is_resource($handle) === false) {
-			return;
+			throw new RuntimeException('The file ' . $filename . ' could not be opened for writing.');
 		}
 
 		fwrite($handle, $line);

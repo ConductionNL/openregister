@@ -2271,7 +2271,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return bool True when the schema declares `x-openregister-archive` with
 	 *              `enabled: true`.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isArchivingEnabled(): bool {
 		$configuration = ($this->getConfiguration() ?? []);
@@ -2400,13 +2400,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setFacets(array|string|null $facets): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($facets) === true) {
-			try {
-				$this->facets = json_decode($facets, true);
-				if (json_last_error() !== JSON_ERROR_NONE) {
-					// Invalid JSON, set to null.
-					$this->facets = null;
-				}
-			} catch (Exception $e) {
+			// Without JSON_THROW_ON_ERROR json_decode does not throw; invalid JSON leaves null.
+			$this->facets = json_decode($facets, true);
+			if (json_last_error() !== JSON_ERROR_NONE) {
 				$this->facets = null;
 			}
 

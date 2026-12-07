@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * A response-declaring webhook flow must run synchronously, and its declaration
  * is checked when the flow is saved.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
  */
 class FlowWebhookResponseTest extends TestCase {
 
@@ -58,6 +58,13 @@ class FlowWebhookResponseTest extends TestCase {
 
 		FlowWebhookResponse::check(response: ['headers' => ['Set-Cookie' => 'a=b']]);
 	}//end testAReservedHeaderIsRefused()
+
+	public function testAHeaderNameWithATrailingNewlineIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('must be an object of header names to text values');
+
+		FlowWebhookResponse::check(response: ['headers' => ["X-Case\n" => 'zaak-1']]);
+	}//end testAHeaderNameWithATrailingNewlineIsRefused()
 
 	public function testAStatusOutsideTheRangeIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
