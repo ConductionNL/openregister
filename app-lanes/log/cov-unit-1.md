@@ -63,3 +63,4 @@
 - 2026-12-07T12:00:07Z START phpunit-stackiq-aanbod-paging branch app-lane/cov-unit-1/phpunit-stackiq-aanbod-paging
 - 2026-12-07T12:00:29Z MERGED stackiq#2491 phpunit-stackiq-aanbod-paging: getAanbod paged twice (page 2+ skipped objects), fixed; unit lines 97.34% -> 97.38% (38142/39168), .coverage-baseline 96.88
 - 2026-12-07T12:01:50Z START phpunit-stackiq-attestation-recount branch app-lane/cov-unit-1/phpunit-stackiq-attestation-recount
+- 2026-12-07T12:02:37Z MERGED stackiq#2492 phpunit-stackiq-attestation-recount: unit lines 97.38% -> 97.40% (38148/39168), .coverage-baseline 96.90
