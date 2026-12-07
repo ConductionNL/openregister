@@ -25,13 +25,13 @@
 
 ## 3. Core does not refer upward
 - [ ] 3.1 Core to Processes (317): schema declaration validators and task references through contracts Core defines
-  - measured 7 Dec 2026 on main 549b888c with `modularity_check.py`: 23 references against the order in total, violation degree 0.0041 (Kernel to Core 5, Core to Search 13, Core to Compliance 3, Core to Processes 1, Core to Files 1). Each kept reference, why no allowed move fits yet and what lets it go, is in `remaining/U01.md` to `remaining/U07.md`.
+  - measured 7 Dec 2026 on main 549b888c with `modularity_check.py`: 23 references against the order in total, violation degree 0.0041 (Kernel to Core 5, Core to Search 13, Core to Compliance 3, Core to Processes 1, Core to Files 1); 22 after this branch (Core to Files 0). Each kept reference, why no allowed move fits yet and what lets it go, is in `remaining/U01.md` to `remaining/U07.md`.
   - 1 left: `Db/Schema/ConfigurationValueRules.php` to `Service/Calendar/CalendarDateDeclarationCheck.php` (U07: goes when `Schema::setConfiguration()` validation moves to the Core write path)
 - [ ] 3.2 Core to Compliance (244): audit and transfer through Core events
   - 7 Dec, main 549b888c: 3 left, all to `Db/AuditTrail.php`: `Db/AuditTrailMapperInterface.php`, `Service/File/FolderAccessDenial.php`, `Service/Object/SaveObject.php` (U06, U01)
 - [x] 3.3 Core to Integrations (236): webhooks and sources through Core events and contracts
 - [ ] 3.4 Core to Configuration (143), Search (92), Files (60), Platform (57), Notifications (27)
-  - 7 Dec, main 549b888c: Configuration, Platform and Notifications 0; Files 1 (`FolderManagementHandler` to `FileHandlerSupportInterface`, U02); Search 13 (the geo endpoints of `ObjectsController` and `GeoServices`, U07; `Service/Aggregation` and `GraphQL/ListAggregations` to `Search/Service/Aggregation`, U03)
+  - 7 Dec, main 549b888c: Configuration, Platform and Notifications 0; Files 0 (the last one, `FolderManagementHandler` to `FileHandlerSupportInterface`, goes with U02's option (b): the handler takes the Core port `FileAccountInterface`, which `FileService` now also implements); Search 13 (the geo endpoints of `ObjectsController` and `GeoServices`, U07; `Service/Aggregation` and `GraphQL/ListAggregations` to `Search/Service/Aggregation`, U03)
 
 ## 4. One direction per pair
 - [x] 4.1 Integrations to Processes (82), and the other pairs inside one level
