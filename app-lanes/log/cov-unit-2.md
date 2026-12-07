@@ -1,1 +1,4 @@
 - 2026-12-07T09:03:04Z START phpunit-dossiq-transitions branch app-lane/cov-unit-2/phpunit-dossiq-transitions (dossiq unit lines before 95.14% (108221/113746), .coverage-baseline 69.00; 28 pre-existing failures on development 84faed27)
+- 2026-12-07T09:25:39Z MERGED dossiq#8845 phpunit-dossiq-transitions: stale @covers (removed StatusTransitionService) re-pointed; GuardedMove/MoveOutcome/CaseStatusPanel/FreeFormMove 0% -> 100%; move-input mutation now caught
+- 2026-12-07T09:25:39Z MERGED dossiq#8848 phpunit-dossiq-strict-uses: CI's phpunit.xml is strict about coverage metadata and discarded 2440 risky tests; @uses added in 830 classes; CI-config lines 74.28% -> 95.29%, risky 2440 -> 0, .coverage-baseline 69.00 -> 94.79
+- 2026-12-07T09:25:39Z START phpunit-dossiq-zero-classes branch app-lane/cov-unit-2/phpunit-dossiq-zero-classes
