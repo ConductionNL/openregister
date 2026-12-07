@@ -308,7 +308,7 @@ class RecordImportController extends Controller {
 		}
 
 		try {
-			$format = RecordFileReader::formatOf(fileName: (string)($file['name'] ?? ''));
+			$format = $this->reader->formatOf(fileName: (string)($file['name'] ?? ''));
 		} catch (InvalidArgumentException $notARecordFile) {
 			return self::error(message: $notARecordFile->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}

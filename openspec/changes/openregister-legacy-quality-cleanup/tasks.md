@@ -315,6 +315,7 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       its alias); the grants controller and the grant binder name the token without the config-backed store.
       Then 146 -> 145: ProcessDeclarationValidators builds ExpressionDefaultDeclarations itself (what the static
       ExpressionDefaultResolver::validateDeclarations did) instead of reaching it through the evaluator-backed resolver.
+      Then 145 -> 144: RecordFileReader::formatOf is an instance method; RecordImportController asks the reader it holds.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
