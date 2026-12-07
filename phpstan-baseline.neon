@@ -1,44 +1,9 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Parameter \\$container of class OCA\\\\OpenRegister\\\\Service\\\\SettingsService constructor expects OCP\\\\AppFramework\\\\IAppContainer\\|null, OCP\\\\IContainer given\\.$#"
-			count: 1
-			path: lib/Service/Configuration/ConfigurationServiceRegistrar.php
-
-		-
-			message: "#^Parameter \\$container of class OCA\\\\OpenRegister\\\\Service\\\\Settings\\\\ValidationOperationsHandler constructor expects OCP\\\\AppFramework\\\\IAppContainer, OCP\\\\IContainer given\\.$#"
-			count: 1
-			path: lib/Service/Configuration/ConfigurationServiceRegistrar.php
-
-		-
-			message: "#^Type int in generic type OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<int, array\\<string, mixed\\>, array\\> in PHPDoc tag @return is not subtype of template type S of int of class OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\.$#"
-			count: 1
-			path: lib/Controller/EndpointsController.php
-
-		-
 			message: "#^Dead catch \\- OCA\\\\OpenRegister\\\\Exception\\\\NotAuthorizedException is never thrown in the try block\\.$#"
 			count: 1
 			path: lib/Controller/MergeController.php
-
-		-
-			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
-			count: 1
-			path: lib/Db/Register.php
-
-		-
-			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
-			count: 1
-			path: lib/Db/Schema.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\EventDispatcher\\\\Event\\:\\:getObject\\(\\)\\.$#"
-			count: 1
-			path: lib/Listener/FlowTriggerListener.php
-
-		-
-			message: "#^Dead catch \\- Throwable is never thrown in the try block\\.$#"
-			count: 1
-			path: lib/Mcp/AttributeToolScanner.php
 
 		-
 			message: "#^Instantiated class OC\\\\AppFramework\\\\Middleware\\\\Security\\\\Exceptions\\\\SecurityException not found\\.$#"
@@ -51,21 +16,6 @@ parameters:
 			path: lib/Service/AuthorizationService.php
 
 		-
-			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VEVENT\\.$#"
-			count: 1
-			path: lib/Service/CalendarEventService.php
-
-		-
-			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VEVENT\\.$#"
-			count: 2
-			path: lib/Service/CalendarLinkService.php
-
-		-
 			message: "#^Empty array passed to foreach\\.$#"
 			count: 1
 			path: lib/Service/OasService.php
-
-		-
-			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VTODO\\.$#"
-			count: 2
-			path: lib/Service/TaskVtodoDocument.php
