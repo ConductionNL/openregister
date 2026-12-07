@@ -36,9 +36,7 @@ use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
-use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
@@ -1075,7 +1073,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
 	 *             {@see \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::validate()},
 	 *             built with {@see \OCA\OpenRegister\Db\Schema\DeclaredActions::names()}
-	 *             of the schema's configuration, instead; no openregister code calls this method.
+	 *             of the schema's configuration, instead; only `hydrate()` calls it, until the
+	 *             authorization block is validated in the Core write path.
 	 *             The method keeps working, with the same result, until no
 	 *             app calls it; it is removed in a later, separate change.
 	 */
@@ -1085,28 +1084,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			properties: $this->properties
 		);
 	}//end validateAuthorization()
-
-	/**
-	 * The extra action names this schema declares.
-	 *
-	 * Read from `configuration['x-openregister-action']`, a map of action key →
-	 * `{name, description}`. A malformed or absent block contributes nothing, so
-	 * the vocabulary falls back to CRUD rather than opening up — failing closed
-	 * is the only safe direction for a permission vocabulary.
-	 *
-	 * @return array<int, string> Declared action keys.
-	 *
-	 * @spec openspec/specs/declared-actions/spec.md
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\DeclaredActions::names()} with
-	 *             the schema's configuration instead; every openregister caller
-	 *             does. The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function declaredActionNames(): array {
-		return (new DeclaredActions())->names(configuration: $this->configuration);
-	}//end declaredActionNames()
 
 	/**
 	 * Check if a user group has permission for a specific CRUD action
@@ -1604,28 +1581,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end setIcon()
 
 	/**
-	 * The names an upsert may use as its key.
-	 *
-	 * These are the schema's uniqueness constraints with action `refuse`,
-	 * the legacy `unique` key included and named by its properties joined
-	 * with `+`. A `report` constraint allows duplicates on purpose, so it
-	 * never identifies one record.
-	 *
-	 * @return array<int, string> The constraint names, in declaration order.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::upsertKeys()}
-	 *             with the schema's configuration instead; every openregister caller does.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function getUpsertKeys(): array {
-		return (new UniqueConstraintEvaluator())->upsertKeys(configuration: $this->getConfiguration());
-	}//end getUpsertKeys()
-
-	/**
 	 * Get the configuration for the schema
 	 *
 	 * Ensures that configuration is always returned as an array,
@@ -2076,44 +2031,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @var array<int, string>
 	 */
 	public const ANNOTATION_VOCABULARY = AnnotationVocabulary::KEYS;
-
-	/**
-	 * The roles a person can hold on an object of this schema, [] when the schema declares none.
-	 *
-	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
-	 *
-	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\VocabularyEntries::configuredVocabulary()}
-	 *             with the schema's configuration and `linkRoles` instead; every openregister caller does.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function getLinkRoles(): array {
-		return (new VocabularyEntries())->configuredVocabulary(configuration: $this->configuration, config: 'linkRoles');
-	}//end getLinkRoles()
-
-	/**
-	 * The kinds of party an object of this schema accepts, [] when it declares none.
-	 *
-	 * A schema that declares none keeps its reference properties and behaves
-	 * as it did before the party model: the picker offers everything and the
-	 * validator refuses nothing.
-	 *
-	 * @return array<int, array{key: string, label: string, description?: string, roles?: array<int, string>}> The vocabulary.
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\VocabularyEntries::configuredVocabulary()}
-	 *             with the schema's configuration and `partyKinds` instead; every openregister caller does.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function getPartyKinds(): array {
-		return (new VocabularyEntries())->configuredVocabulary(configuration: $this->configuration, config: 'partyKinds');
-	}//end getPartyKinds()
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.

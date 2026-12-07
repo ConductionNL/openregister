@@ -20,6 +20,7 @@
 
 ## 2. Kernel does not refer upward
 - [ ] 2.1 `Db/Schema`, `Db/Register`, `Db/ObjectEntity`: references to Core, Processes and Configuration replaced by Kernel types or ids (80 + 17 + 7)
+  - 7 Dec: `getUpsertKeys()`, `getLinkRoles()`, `getPartyKinds()` and `declaredActionNames()` removed from `Schema` (and the first three from `SchemaInterface`); no openregister or fleet caller (GitHub code search), tests ask the Core helpers. Kernel to Core 7 -> 5: `VocabularyEntries` and `UniqueConstraintEvaluator` gone. Left: `validateAuthorization()` (called by `hydrate()`, so it moves with the `ConfigurationValidator` package), `PropertyAuthorization`, `SchemaGrantEvaluator`; see `remaining/U01.md`.
 - [x] 2.2 Events naming Integrations and Platform classes (`RegisterLeafProvidersEvent`, `ToolRegistrationEvent`, `CircularReferenceException`) carry ids or Kernel contracts
 
 ## 3. Core does not refer upward

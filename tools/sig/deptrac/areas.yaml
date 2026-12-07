@@ -143,6 +143,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/DeletionOptions[.]php$'
             - type: directory
+              value: 'lib/Service/Object/DenialQuestion[.]php$'
+            - type: directory
               value: 'lib/Service/Object/FileWriteGuardInterface[.]php$'
             - type: directory
               value: 'lib/Service/Object/PermissionAsk[.]php$'
@@ -1633,8 +1635,6 @@ deptrac:
           value: 'lib/Service/Object/DeletionRun[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionTarget[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/DenialQuestion[.]php$'
         - type: directory
           value: 'lib/Service/Object/DiscardDraftRequest[.]php$'
         - type: directory

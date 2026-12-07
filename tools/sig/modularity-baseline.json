@@ -11,8 +11,6 @@
   "lib/Db/Schema.php -> lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema.php -> lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema.php -> lib/Db/Schema/SchemaGrantEvaluator.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/VocabularyEntries.php",
-  "lib/Db/Schema.php -> lib/Service/Schemas/UniqueConstraintEvaluator.php",
   "lib/Db/Schema/ConfigurationValueRules.php -> lib/Service/Calendar/CalendarDateDeclarationCheck.php",
   "lib/Service/Aggregation/AdhocAggregationRun.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
   "lib/Service/Aggregation/AggregationRunner.php -> lib/Search/Service/Aggregation/AggregationCacheInterface.php",
@@ -1532,7 +1530,6 @@
   "lib/Service/Schemas/SchemaCacheHandler.php",
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Schemas/SemanticRoleHandlerInterface.php",
-  "lib/Service/Schemas/UniqueConstraintEvaluator.php",
   "lib/Service/Search/ObjectSearchResultFormatterInterface.php",
   "lib/Service/Search/SearchResultDeclarations.php",
   "lib/Service/Search/TextSearchConfiguration.php",
@@ -1629,10 +1626,10 @@
  "exposed_loc": {
   "Compliance": 4903,
   "Configuration": 884,
-  "Core": 35717,
+  "Core": 35503,
   "Files": 1373,
   "Integrations": 18103,
-  "Kernel": 10449,
+  "Kernel": 10432,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -2207,7 +2204,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12232,
- "total_loc": 536580,
- "violation_degree": 0.0043
+ "kernel_loc": 12215,
+ "total_loc": 536563,
+ "violation_degree": 0.0041
 }

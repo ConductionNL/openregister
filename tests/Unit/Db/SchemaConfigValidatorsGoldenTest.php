@@ -58,7 +58,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 		foreach ($this->stored() as $name => $configuration) {
 			$schema = new Schema();
 			(new ReflectionProperty(Schema::class, 'configuration'))->setValue($schema, $configuration);
-			$actual['read '.$name] = ['linkRoles' => $schema->getLinkRoles(), 'partyKinds' => $schema->getPartyKinds()];
+			$actual['read '.$name] = ['linkRoles' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'), 'partyKinds' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds')];
 		}
 
 		foreach ($this->direct() as $name => [$method, $value]) {
