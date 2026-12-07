@@ -11,3 +11,14 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-07T13:03:17Z MERGED openregister#13901 functional-areas-depend-in-one-direction step (Core->Files 0, 22 against the order); change stays open (3.1, 3.2, 3.4, 5.x, 6.1, 6.2, 7.3); next step in the NEXT line above
 PHASE 1 BUILD
+- 2026-12-07T13:04:54Z MERGED openregister#13870 instance-hardening-controls (all tasks ticked; next: archive in PHASE 4)
+- 2026-12-07T13:04:54Z MERGED openregister#13871 virtual-schema-semantic-providers 5.2 code (5.2 stays open as LOCALHOST run)
+- 2026-12-07T13:06:29Z MERGED openregister#13901 (3f4c2097) functional-areas Core->Files, #13870 (f4d6e8f6) instance-hardening-controls 4.2, #13871 (7ecad4c0, main merged in, component-map.csv conflict resolved, tests/Unit/Command 535 green) virtual-schema-semantic-providers 5.2 code
+- 2026-12-07T13:06:29Z START functional-areas-depend-in-one-direction continued: Core->Compliance (FolderAccessDenial -> AuditTrail via event) branch app-lane/or-p1/functional-areas-depend-in-one-direction-2
+- 2026-12-07T13:24:26Z MERGED openregister#13920 (891391e8) archive instance-hardening-controls (spec synced to specs/instance-hardening)
+- 2026-12-07T13:24:26Z PR openregister#13922 functional-areas 3.2: FolderAccessDenial -> AuditTrail gone via Kernel FolderAccessDeniedEvent + Compliance FolderAccessDeniedAuditListener; 22->21 against the order; File 1496 green, ComponentDependencyRules green; full Architecture shard running before merge
+- 2026-12-07T13:24:26Z SKIPPED rbac-default-authenticated 3/4: flip waits on a person's call on operators linking users (dossiq#8505, integriq#4380); not a lane decision (outage risk)
+- 2026-12-07T13:31:31Z PR openregister#13922 verified (Architecture shard: only inherited ShellBootReadsTest red); merge refused by permission check -> MERGE PLEASE queued
+- 2026-12-07T13:31:31Z NEXT functional-areas: 20 left need U01 (AuditTrailMapperInterface returns the Compliance entity; SaveObject::auditUpdate), A4/A5 Search contracts (13), Schema setConfiguration move (Kernel->Core 5, Processes 1). organisations-are-objects 5.2 waits on stackiq lane (lease help-stackiq-stackiq-uses-the-shared-organisation, expires 13:39Z; take over if silent)
+- 2026-12-07T13:32:08Z run end: leases released; open PR #13922 (MERGE PLEASE)
+PHASE 1 BUILD
