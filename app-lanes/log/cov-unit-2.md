@@ -40,3 +40,4 @@
 - 2026-12-07T12:28:52Z MERGED dossiq#8903 phpunit-dossiq-drc-documents: DrcDocumentLocks 83->119/119, DrcDocumentCreate 14->37/37, DrcDocumentDownload 4->26/26 (7 mutants killed)
 - 2026-12-07T12:28:52Z MERGED dossiq#8904 phpunit-dossiq-publication-document-content: PublicationActs 26->60/60, MapsAndStoresDocumentContent 0->43/43
 - 2026-12-07T12:28:52Z MERGED dossiq#8905 phpunit-dossiq-notificaties: NotificatieService 93->120/125 (Integriq-absent branch unreachable: bootstrap loads the Integriq stubs)
+- 2026-12-07T12:31:08Z MERGED dossiq#8906 phpunit-dossiq-notice-tenant-supervision: CaseNoticeLog 13->40/40, TenantOrganisationResolver 24->48/48, SupervisionPlannedMapRead 15->38/38; full suite (CI phpunit.xml + pcov on lib/) 96.31% -> 96.56% (109883/113792); .coverage-baseline 95.81 -> 96.06
