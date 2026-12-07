@@ -178,3 +178,4 @@ DONE
 - 2026-12-07T03:25:06Z START+PR OVERFLOW keepiq/plural-few-forms branch app-lane/integriq-4/plural-few-forms-keepiq (lease overflow-keepiq-plural-few-forms): keepiq#2047, pl ru cs uk sk be hr sr bs, local green; merge refused, MERGE PLEASE queued. lt ro sl not checked by hand.
 - 2026-12-07T03:31:12Z START+PR OVERFLOW stackiq/english-filler branch app-lane/integriq-4/english-filler-stackiq (lease overflow-stackiq-english-filler): stackiq#2460 (nl, 7 values); merge refused, MERGE PLEASE queued. 26 strings still English in the other 35 locales.
 - 2026-12-07T03:32:29Z MERGED (coordinator) keepiq#2046. keepiq#2047 brought up to date with development, plus ro and sl; MERGE PLEASE updated.
+- 2026-12-07T03:33:20Z keepiq#2047 extended with sl and lt; all twelve multi-form keepiq locales done, local green, MERGE PLEASE updated.
