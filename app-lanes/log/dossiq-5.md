@@ -191,3 +191,4 @@ PHASE 1 BUILD
 - 2026-12-07T05:24:41Z dossiq#8763 MERGED (deleted case type's field role rules leave the case schema).
 - 2026-12-07T05:24:49Z dossiq#8764 MERGED (Oordeel card offers the verdicts inline). HANDBACK app-dossiq: klacht-behandeling caseType object 1.14.0 re-imports on upgrade.
 - 2026-12-07T05:58:37Z run start (app-dossiq-5-20261207T055819-d96b4de1). PHASE 1 BUILD. Resume START casetype-choice-option-source: bump to @conduction/nextcloud-vue 2.312.0-dev.59 (05:44Z, after nextcloud-vue#3189 merged 05:24Z), check:manifest + vitest, PR. Lease overflow-dossiq-casetype-choice-option-source
+- 2026-12-07T06:00:05Z PR dossiq#8776 (casetype-choice-option-source: development merged in, nc-vue dev.59, check:manifest PASS, vitest 23/23). Own merge refused -> MERGE PLEASE queued.
