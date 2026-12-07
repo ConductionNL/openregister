@@ -13,3 +13,4 @@
 - 2026-12-07T11:49:30Z MERGED decidiq#2830 (f77bdce1): 8.1 ticked + change ARCHIVED (2026-12-07-retire-the-stage-approval-engine). Ruben's 7 Dec decidiq decision DONE: old approval engine deleted, all 15 tasks ticked, live-verified. [skip ci]
 - 2026-12-07T11:52:54Z PR openregister#13889 (MERGE PLEASE, coordinator): OR refuses a task completion outcome the task does not offer (found live during decidiq 3.1). [skip ci]
 - 2026-12-07T11:54:44Z START thematiq/kvk-detail-header-card L3 (CLOUD row): fix dossiq Meer/Weigeren on the kvk sole-proprietorship case header, re-measure with compdiff on the sandbox kvk stack. [skip ci]
+- 2026-12-07T11:58:36Z BLOCKED thematiq/kvk-detail-header-card L3: kvk theme needs an admin licence confirmation (not a lane's to give); NOTE queued. Stack now has dossiq (all packages) + thematiq on NC34+PG16. [skip ci]
