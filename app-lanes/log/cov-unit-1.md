@@ -198,3 +198,6 @@
 - 2026-12-07T16:02:16Z MERGED keepiq#2065 phpunit-keepiq-secret-request-policy-edges: SecretRequestPolicy 100% (+12)
 - 2026-12-07T16:05:07Z MERGED keepiq#2066 phpunit-keepiq-certificate-reissue-guards: CertificateIssuanceService reissue guards (+11)
 - 2026-12-07T16:05:07Z MERGED keepiq#2068 phpunit-keepiq-team-folder-contribution-edges: TeamFolderContributionService (+14)
+- 2026-12-07T16:07:42Z MERGED keepiq#2069 phpunit-keepiq-secret-type-not-found: #2063 (newman lane) changed unknown secret type to NotFound, broke #2061's assertion; fixed, development unit suite green again
+- 2026-12-07T16:07:42Z MERGED keepiq#2070 phpunit-keepiq-folder-tree: FolderTreeService (+9)
+- 2026-12-07T16:07:42Z MERGED keepiq#2071 phpunit-keepiq-dashboard-edges: DashboardService (+8)
