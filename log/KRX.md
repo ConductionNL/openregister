@@ -26,3 +26,4 @@ MEASURING kvk run 47806831435 (movie kvk, push=false, boards kvk-DqCase; openreg
 MEASURING kvk run 47811857316 (branch fix/kvk-movie-sanne-claims-move-case, movie kvk, push=false; openregister 8979f3cd, dossiq 24745a57, portaliq 1b49a7bf (contains #3964 and 684a8ff0), thematiq d9c33fd1, launchpad 98b1f5a4, pipelinq 21c57c0b): judge claim, no 403 on the move case after it, 'In behandeling' and 'Afgehandeld' seen by Fenna, header actions on HR-2026-0412.
 RUNNING 2026-12-07T11:38Z
 - 2026-12-07T11:38Z waiting on run 47811857316 (in progress, started 11:36; reviewed cbdadc0e claim() diff, nothing to change). Next event: that run completing; nothing else open in this lane.
+RUNNING 2026-12-07T12:18Z
