@@ -152,6 +152,11 @@ export default defineConfig({
 		// `page.route()`, so no external network call. No `test.skip`, no
 		// conditional-assert guards. 6/6 green against NC34 + PostgreSQL 16.
 		'spec-coverage/features-roadmap-items.spec.ts',
+		// Admitted 2026-12-07. The admin opt-out for Features & roadmap: the
+		// entry, the route and the proxy with `features_roadmap_enabled` off,
+		// against the default as its control. Its only write is that key,
+		// deleted again in `finally`; the proxy is stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-opt-out.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
