@@ -132,3 +132,4 @@
 - 2026-12-07T13:43:48Z MERGED stackiq#2523 phpunit-stackiq-itsm-xlsx-cells: ItsmFileImportService 24 -> 12 open lines, unit lines 98.19% -> 98.22% (38469/39165), .coverage-baseline 97.72
 - 2026-12-07T13:45:56Z START phpunit-stackiq-settings-failure-edges branch app-lane/cov-unit-1/phpunit-stackiq-settings-failure-edges
 - 2026-12-07T13:46:18Z MERGED stackiq#2524 phpunit-stackiq-settings-failure-edges: SettingsService 95 -> 71 open lines, unit lines 98.22% -> 98.28% (38493/39165), .coverage-baseline 97.78
+- 2026-12-07T13:47:51Z START phpunit-stackiq-org-sync-failure-edges branch app-lane/cov-unit-1/phpunit-stackiq-org-sync-failure-edges
