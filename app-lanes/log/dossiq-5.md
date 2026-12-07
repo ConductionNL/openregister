@@ -89,3 +89,4 @@ PHASE 1 BUILD
 - 2026-12-07T00:29:13Z PR OVERFLOW launchpad/en-catalogue-gap batch 3 branch app-lane/dossiq-5/launchpad-en-catalogue-gap-3 (stacked on -2): launchpad#3664 (30 labels; 427 -> 397). MERGE PLEASE queued (after #3663).
 - 2026-12-07T00:31:36Z PR OVERFLOW launchpad/en-catalogue-gap batch 4 branch app-lane/dossiq-5/launchpad-en-catalogue-gap-4 (stacked on -3): launchpad#3666 (30 labels; 397 -> 367). MERGE PLEASE queued (after #3664).
 - 2026-12-07T00:33:59Z PR OVERFLOW launchpad/en-catalogue-gap batch 5 branch app-lane/dossiq-5/launchpad-en-catalogue-gap-5 (stacked on -4): launchpad#3668 (25 labels; 367 -> 342). MERGE PLEASE queued (after #3666).
+- 2026-12-07T00:36:26Z PR OVERFLOW launchpad/en-catalogue-gap batch 6 branch app-lane/dossiq-5/launchpad-en-catalogue-gap-6 (stacked on -5): launchpad#3669 (25 labels; 342 -> 317). MERGE PLEASE queued (after #3668).
