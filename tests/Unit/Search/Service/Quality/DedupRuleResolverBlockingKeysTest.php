@@ -38,7 +38,9 @@ class DedupRuleResolverBlockingKeysTest extends TestCase {
 
 	private function resolved(mixed $blockingKeys): DedupRun {
 		$schema = new Schema();
-		$schema->setConfiguration(['x-openregister-dedup' => ['matchRules' => [['field' => 'title', 'method' => 'exact']], 'blockingKeys' => $blockingKeys]]);
+		$schema->setConfiguration(
+			['x-openregister-dedup' => ['matchRules' => [['field' => 'title', 'method' => 'exact']], 'blockingKeys' => $blockingKeys]]
+		);
 		$resolver = $this->createMock(RegisterScopedSchemaResolverInterface::class);
 		$resolver->method('resolvePair')->willReturn(['register' => new Register(), 'schema' => $schema]);
 
