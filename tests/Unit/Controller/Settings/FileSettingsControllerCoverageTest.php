@@ -134,7 +134,7 @@ class FileSettingsControllerCoverageTest extends TestCase {
 	/**
 	 * A refused mask form answers 400 naming the entity type (REQ-PIS-010).
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function testAnUnknownMaskFormIsA400NamingTheType(): void {
 		$this->request->method('getParams')->willReturn(['anonymisation' => ['maskForms' => ['IBAN' => ['form' => 'middle']]]]);

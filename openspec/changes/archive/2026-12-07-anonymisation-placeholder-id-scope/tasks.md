@@ -55,8 +55,9 @@
 
 ## 8. Cherry-pick to project branch (follow-up, not part of the development PR)
 
-- [ ] 8.1 Note: no migration to port (deterministic recompute, no table). The `findEntityIdsByValueForFiles` read method + recompute helper are additive and cherry-pick cleanly; the `DocumentProcessingHandler` placeholder-build edit + param threading are a SEMANTIC port (handler diverges between `development` and `test/anonimiseren-bij-de-bron-or`) — re-apply at the project branch's equivalent placeholder-build site, same caveat as the PDF-replacer backport.
+- [x] 8.1 Note: no migration to port (deterministic recompute, no table). The `findEntityIdsByValueForFiles` read method + recompute helper are additive and cherry-pick cleanly; the `DocumentProcessingHandler` placeholder-build edit + param threading are a SEMANTIC port (handler diverges between `development` and `test/anonimiseren-bij-de-bron-or`) — re-apply at the project branch's equivalent placeholder-build site, same caveat as the PDF-replacer backport.
   - blocked (or-12, 5 Dec): a port to the project branch `test/anonimiseren-bij-de-bron-or`, outside the main-branch lane work; for the coordinator.
+  - 7 Dec (or-p1): already ported. The project branch `test/anonimiseren-bij-de-bron-or` (head ff6bcf9d) carries `EntityRelationMapper::findEntityIdsByValueForFiles` (line 311), `PlaceholderIdTranslator::perDocument/forDossier/rankByFirstAppearance`, and the semantic port at its own placeholder-build site: `DocumentProcessingHandler` threads `$dossierKey` and calls `recomputeDossierTranslator()` there (line 815, per-document fallback at 817). Nothing left to cherry-pick.
   - 5 Dec (or-04): the entity-relation-grondslagen delta is archivable now (RENAMED for the placeholder requirement, the five requirements the canonical spec does not have moved to ADDED, the three old scenarios kept in the modified block). `openspec archive` dry run on a copy with 8.1 ticked: + 7, ~ 3, → 1, applied. Once 8.1 is settled the change archives as is.
 
 ## 9. Woo programme amendment: mask forms and grounds (rows 4.18, 4.28)
