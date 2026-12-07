@@ -253,4 +253,28 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 		);
 		$this->assertSame('Jan', $response->getData()['naam']);
 	}
+
+	/**
+	 * A move to a register that no longer resolves is no answer: the miss stays the plain 404 and nothing is read there.
+	 *
+	 * @return void
+	 */
+	public function testAMoveToARegisterThatIsGoneStaysAPlainMiss(): void {
+		$this->lookup->expects($this->once())->method('movedFrom')
+			->willReturn(['register' => 'weg', 'schema' => 'persoon', 'uuid' => 'the-uuid', 'movedAt' => '2026-10-01T09:00:00+00:00']);
+		$this->objectService->method('setRegister')->willReturnCallback(
+			function (mixed $register) {
+				if ($register === 'weg') {
+					throw new DoesNotExistException('register removed');
+				}
+
+				return $this->objectService;
+			}
+		);
+
+		$response = $this->controller->show('old-slug', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([404, ['error' => 'Not Found']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([['old-slug', 'zaken', 'persoon']], $this->finds);
+	}
 }//end class

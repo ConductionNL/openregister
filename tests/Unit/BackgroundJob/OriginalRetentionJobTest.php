@@ -80,6 +80,8 @@ class OriginalRetentionJobTest extends TestCase {
 	 */
 	private array $report = [];
 
+	private array $errors = [];
+
 	/**
 	 * A due row: original 6, copy 7, object `obj-uuid`, deletion 2026-12-30.
 	 *
@@ -106,7 +108,7 @@ class OriginalRetentionJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function runJob(OriginalCustody $row, ?ObjectEntity $object, bool $originalExists = true): void {
+	private function runJob(OriginalCustody $row, ?ObjectEntity $object, bool $originalExists = true, ?\Throwable $deleteFails = null, bool $auditFails = false): void {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-31T03:00:00+00:00'));
 
@@ -135,14 +137,22 @@ class OriginalRetentionJobTest extends TestCase {
 
 		/** @var DeleteFileHandler&MockObject $deleter */
 		$deleter = $this->createMock(DeleteFileHandler::class);
-		$deleter->method('deleteFile')->willReturnCallback(function (File $file, ?ObjectEntity $owner) use ($object): bool {
+		$deleter->method('deleteFile')->willReturnCallback(function (File $file, ?ObjectEntity $owner) use ($object, $deleteFails): bool {
 			$this->assertSame($object, $owner);
+			if ($deleteFails !== null) {
+				throw $deleteFails;
+			}
+
 			$this->deleted[] = $file->getId();
 			return true;
 		});
 
 		$audit = $this->createMock(FileAuditHandlerInterface::class);
-		$audit->method('logFileAction')->willReturnCallback(function (ObjectEntity $owner, int $fileId, string $action, array $data = []) {
+		$audit->method('logFileAction')->willReturnCallback(function (ObjectEntity $owner, int $fileId, string $action, array $data = []) use ($auditFails) {
+			if ($auditFails === true) {
+				throw new \RuntimeException('audit table locked');
+			}
+
 			$this->audits[] = [$fileId, $action, $data];
 			return null;
 		});
@@ -150,6 +160,9 @@ class OriginalRetentionJobTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->report = $context;
+		});
+		$logger->method('error')->willReturnCallback(function (string $message, array $context = []): void {
+			$this->errors[] = [$message, $context];
 		});
 
 		$job = new OriginalRetentionJob(
@@ -210,6 +223,30 @@ class OriginalRetentionJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testADeletionThatThrowsLeavesTheOriginalScheduled(): void {
+		$row = self::dueRow();
+		$this->runJob(row: $row, object: self::object(), deleteFails: new \RuntimeException('storage offline'));
+
+		$this->assertSame([], $this->audits);
+		$this->assertNotSame(OriginalCustody::STATUS_DELETED, $row->getStatus());
+		$this->assertSame([], $this->updated);
+		$this->assertSame(0, $this->report['deleted']);
+		$this->assertSame([['originalFileId' => 6, 'error' => 'storage offline']], $this->report['failed']);
+	}//end testADeletionThatThrowsLeavesTheOriginalScheduled()
+
+	public function testAnAuditRowThatCannotBeWrittenIsLoggedAndTheDeletionStands(): void {
+		$row = self::dueRow();
+		$this->runJob(row: $row, object: self::object(), auditFails: true);
+
+		$this->assertSame([6], $this->deleted);
+		$this->assertSame(OriginalCustody::STATUS_DELETED, $row->getStatus());
+		$this->assertSame(1, $this->report['deleted']);
+		$this->assertSame(
+			[['[OriginalRetentionJob] The original was deleted but its audit row could not be written', ['originalFileId' => 6, 'error' => 'audit table locked']]],
+			$this->errors
+		);
+	}//end testAnAuditRowThatCannotBeWrittenIsLoggedAndTheDeletionStands()
+
 	public function testALegalHoldStopsTheDeletion(): void {
 		$row = self::dueRow();
 		$this->runJob(row: $row, object: self::object(retention: ['legalHold' => ['active' => true, 'reason' => 'WOB-verzoek']]));
