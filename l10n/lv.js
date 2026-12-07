@@ -3697,7 +3697,7 @@ OC.L10N.register(
     "Select period" : "Atlasi periodu",
     "Select property to send as payload" : "Atlasi īpašību, ko nosūtīt kā lietderīgo slodzi",
     "Select provider" : "Atlasi nodrošinātāju",
-    "Select register and schema" : "Atlasi Reģistru un Shēmu",
+    "Select register and schema" : "Atlasi reģistru un shēmu",
     "Select registers and schemas to save a view" : "Atlasi reģistrus un shēmas, lai saglabātu skatu",
     "Select retry policy" : "Atlasi atkārtošanas politiku",
     "Select role" : "Atlasi lomu",
