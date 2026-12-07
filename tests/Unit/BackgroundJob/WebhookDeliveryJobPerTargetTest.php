@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -144,9 +145,8 @@ class WebhookDeliveryJobPerTargetTest extends TestCase {
 	 * @param array<string, mixed> $target    The target part of the argument.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider mismatches
 	 */
+	#[DataProvider('mismatches')]
 	public function testAMismatchIsDroppedAndNothingIsSent(bool $perTarget, array $target): void {
 		$this->webhooks->method('find')->willReturn($this->webhook(perTarget: $perTarget));
 		$this->service->expects($this->never())->method('deliverWebhook');

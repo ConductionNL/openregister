@@ -446,7 +446,7 @@ import {
 								configurationStore.configurationItem?.autoUpdate
 								|| false
 							"
-							hint="Automatically import updates when a new version is detected"
+							:hint="t('openregister', 'Automatically import updates when a new version is detected')"
 							@update:modelValue="updateAutoUpdate">
 							{{ t('openregister', 'Enable auto-update') }}
 						</FormCheckboxField>
