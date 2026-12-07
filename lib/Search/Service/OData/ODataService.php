@@ -481,11 +481,18 @@ class ODataService {
 	/**
 	 * Every register/schema pair the caller may read and needs no refused purpose for.
 	 *
+	 * The schemas are preloaded in one query (with the caller's organisation filter, as find()
+	 * reads them), so each find() below is answered from the request's find cache.
+	 *
 	 * @return list<array{0: Register, 1: Schema}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 */
 	private function readablePairs(): array {
-		$pairs = [];
-		foreach ($this->registers->findAll() as $register) {
+		$pairs     = [];
+		$registers = $this->registers->findAll();
+		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		foreach ($registers as $register) {
 			foreach (($register->getSchemas() ?? []) as $schemaId) {
 				try {
 					$schema = $this->schemas->find((int)$schemaId);
@@ -505,6 +512,28 @@ class ODataService {
 
 		return $pairs;
 	}//end readablePairs()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, Register> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private static function schemaIdsOf(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOf()
 
 	/**
 	 * Whether the caller may read the schema's objects.
