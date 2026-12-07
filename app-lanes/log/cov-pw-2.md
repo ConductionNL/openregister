@@ -14,3 +14,4 @@
 - 2026-12-07T10:45:19Z START dossiq integrations-mailbox branch app-lane/cov-pw-2/integrations-mailbox
 - 2026-12-07T10:46:07Z MERGED dossiq#8871 integrations-mailbox (live green; gate-19 669 -> 671)
 - 2026-12-07T10:51:19Z START dossiq task-record-anchors branch app-lane/cov-pw-2/task-record-anchors (gate-19 before: covered 656 of 6592)
+- 2026-12-07T10:58:48Z START dossiq task-record-anchors branch app-lane/cov-pw-2/task-record-anchors
