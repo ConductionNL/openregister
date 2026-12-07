@@ -33,5 +33,5 @@ b18438767a80046d973b0b7afe040ff7594db29d | present | backport of main's #9991: `
 
 ## Notes
 
-- `python3 tools/sig/modularity_check.py --check` is red on main itself (`8cf75fd98`), and #13974 does not change its output: `newly exposed to another area: lib/Db/Register/RegisterSchemaIds.php` and `new in Kernel: lib/Db/Schema/PropertySourceConfigShape.php`. Main is not fixed here.
+- The modularity check (`modularity_check.py --check`) is red on main itself (`8cf75fd98`), and #13974 does not change its output: `newly exposed to another area: lib/Db/Register/RegisterSchemaIds.php` and `new in Kernel: lib/Db/Schema/PropertySourceConfigShape.php`. Main is not fixed here.
 - `ComponentDependencyRulesTest` only agrees with the script once new files are tracked by git; on an untracked `HmacJwsVerifier.php` it reports a spurious mismatch.
