@@ -1,3 +1,6 @@
 # integriq-p1 log
 - 2026-12-07T10:36:26Z run start (session-20261207T103611-9433747c); Ruben 7 Dec decisions already merged (integriq#4431, #4432); CLOUD rows: retire-integriq-flow-schema L56-58/L60, objecten-api-facade L193, decidesk-ris-import 2.1
 - 2026-12-07T10:36:26Z START retire-integriq-flow-schema branch app-lane/integriq-p1/retire-integriq-flow-schema
+- 2026-12-07T10:50:33Z PR integriq#4435 + .github#1033 retire-integriq-flow-schema (L56-58, L60), MERGE PLEASE queued; L59/L70 prune stay LOCALHOST
+- 2026-12-07T10:50:33Z START+PR objecten-api-facade integriq#4436 (L193 ticked, archived), MERGE PLEASE queued
+- 2026-12-07T10:50:33Z START decidesk-ris-import-go-investigation branch app-lane/integriq-p1/decidesk-ris-import-go-investigation
