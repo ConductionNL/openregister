@@ -77,3 +77,4 @@
 - 2026-12-07T16:47:12Z PR buildiq#2286 OVERFLOW English source strings without an em-dash (all 74 keys; the earlier '63 multi-line' count was the src form, en.json had 74 one-line keys), MERGE PLEASE queued. Lease xrepo-buildiq-english-keys-without-em-dashes released.
 - 2026-12-07T16:50:21Z PR filinq#2721 OVERFLOW English source strings without an em-dash (37 keys, all of filinq's), contains #2719+#2720, MERGE PLEASE queued. Lease released. filinq image-redaction 3.4 still waits on openregister#13627 reaching main (not there at 7 Dec 16:5xZ).
 - 2026-12-07T16:56:49Z PR keepiq#2079 OVERFLOW remaining English em-dash keys (49 + 2 plural combined keys; keepiq now em-dash free in en/nl), stacked on #2067, MERGE PLEASE queued. Lease released.
+- 2026-12-07T17:00:28Z MERGED launchpad#3791 (English source strings without an em-dash, 4 keys) by the coordinator.
