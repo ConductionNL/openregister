@@ -307,7 +307,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	public function testABatchSoftDeleteMarksOnlyLiveRows(): void {
 		[$register, $schema] = $this->table();
 
-		$this->assertSame(2, $this->mapper(user: 'anna')->deleteObjectsByUuids($register, $schema, ['a', 'b']));
+		$this->assertSame(2, $this->mapper(user: 'anna')->deleteObjectsByUuids($register, $schema, ['a', 'b'], false));
 		$this->assertSame(['update openregister_table_1_2', 'set _deleted', 'where in:_uuid', 'andWhere isNull:_deleted'], $this->trace);
 	}//end testABatchSoftDeleteMarksOnlyLiveRows()
 

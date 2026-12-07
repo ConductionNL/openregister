@@ -8600,17 +8600,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
 	 * @param array $uuids Array of object UUIDs to delete.
-	 * @param bool $hardDelete Whether to hard delete (default: soft delete).
+	 * @param bool $hardDelete Whether to hard delete instead of soft delete.
 	 *
 	 * @return int Number of objects deleted.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
 	public function deleteObjectsByUuids(
 		Register $register,
 		Schema $schema,
 		array $uuids,
-		bool $hardDelete = false,
+		bool $hardDelete,
 	): int {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		if ($hardDelete === true) {
