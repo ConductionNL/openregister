@@ -115,3 +115,4 @@
 - 2026-12-07T02:04:47Z MERGED openregister#13630 #13631 (coordinator). #13633 still mergeable, MERGE PLEASE stands. [skip ci]
 - 2026-12-07T02:23:40Z MERGED openregister#13633 (coordinator). All or-x12 run-11 PRs merged: #13613 #13615 #13630 #13631 #13633. Nothing open, no lease held. [skip ci]
 - 2026-12-07T02:48:48Z RUN START or-x12 run 12. Nothing open from run 11 (all merged). Survey. [skip ci]
+- 2026-12-07T02:49:47Z START OVERFLOW openregister/wrap-remaining-ui-strings (find:unwrapped real UI strings: EditApplication quota labels/hints, ImportConfiguration repo/project labels, ViewObject/DeletedIndex titles, RegisterDetail, Delete/Download object names) branch app-lane/or-x12/wrap-remaining-ui-strings (lease overflow-openregister-wrap-remaining-ui-strings-or-x12) [skip ci]
