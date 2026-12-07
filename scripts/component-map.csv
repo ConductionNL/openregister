@@ -5502,3 +5502,4 @@ BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
 Kernel/Contracts/ObjectNamesByUuidInterface.php,,Kernel,,,,,Kernel
 Service/Object/ObjectNamesByUuid.php,,Service,,,,,Core
+Service/Search/TextSearchSql.php,,Service,,,,,Core

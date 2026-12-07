@@ -224,4 +224,15 @@ class FlowEngineRetryTest extends TestCase {
 
 		(new FlowDefinitionBuilder())->build(flow: self::flow(retry: ['attempts' => 50]));
 	}//end testARetryOverItsCapIsRefusedNamingTheSettingAndTheCap()
+	public function testAWalkWithoutAResumeStateGetsOneToCountTheAttempt(): void {
+		$result = $this->engine->run(
+			start: (new FlowRunStart(flow: self::flow(retry: ['attempts' => 2, 'delaySeconds' => 30]), store: $this->store, subject: $this->subject, dispatcher: new FlakyDispatcher(failuresLeft: 1)))->withContext(context: []),
+			origin: new FlowRunOrigin(items: [FlowItems::item(json: ['id' => 1])])
+		);
+
+		self::assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+		self::assertInstanceOf(FlowResumeState::class, $result['context'][FlowResumeState::CONTEXT_KEY] ?? null, 'the walk made the state the retry is counted in');
+		self::assertSame(1, FlowStepAttempts::failed(state: $result['context'][FlowResumeState::CONTEXT_KEY], step: 'call'));
+		self::assertSame(1, self::entriesOf(result: $result, step: 'call')[0]['attempt']);
+	}//end testAWalkWithoutAResumeStateGetsOneToCountTheAttempt()
 }//end class
