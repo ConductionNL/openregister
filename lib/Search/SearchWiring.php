@@ -74,6 +74,10 @@ use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
+use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
+use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -121,9 +125,9 @@ final class SearchWiring {
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class => \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class,
-		// The aggregation engine is Search's work (contracts/search.md A5); its files still count to Core until the A4/A5 rows move.
-		\OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface::class => \OCA\OpenRegister\Service\Aggregation\AggregationRunner::class,
-		\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface::class => \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator::class,
+		// The aggregation engine is Search's work (contracts/search.md A5); its files count to Core until the A4/A5 rows move.
+		AggregationRunnerInterface::class => AggregationRunner::class,
+		WidgetAnnotationValidatorInterface::class => WidgetAnnotationValidator::class,
 	];
 
 	/**
