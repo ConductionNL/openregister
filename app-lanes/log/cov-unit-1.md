@@ -85,3 +85,4 @@
 - 2026-12-07T12:33:58Z MERGED stackiq#2500 phpunit-stackiq-claimed-usage-edges: ClaimedUsageService 100%, unit lines 97.67% -> 97.70% (38263/39165), .coverage-baseline 97.20
 - 2026-12-07T12:36:00Z START phpunit-stackiq-ownership-transfer-edges branch app-lane/cov-unit-1/phpunit-stackiq-ownership-transfer-edges
 - 2026-12-07T12:36:27Z MERGED stackiq#2501 phpunit-stackiq-ownership-transfer-edges: unit lines 97.70% -> 97.72% (38272/39165), .coverage-baseline 97.22
+- 2026-12-07T12:38:10Z START phpunit-stackiq-attestation-answer-failures branch app-lane/cov-unit-1/phpunit-stackiq-attestation-answer-failures
