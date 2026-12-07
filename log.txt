@@ -9044,3 +9044,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T04:49:12Z session-20261207T035416-333500c7 live-dossiq-4 MERGED dossiq#8757 (19c2d4e3): Procesanalyse heatmap week labels W12 + whole hours (28 columns broke 2026-W15 into 9 lines); nc-vue matrix min column width next [skip ci]
 2026-12-07T04:49:12Z precheck-20261207T043623-b933e5c7 NORESULT tree ca335a7ce5: deps failed
 2026-12-07T04:50:51Z precheck-20261207T043623-b933e5c7 CONFLICT-DEV #13712 e1f30a14
+2026-12-07T04:57:12Z precheck-20261207T043623-b933e5c7 RED tree 471de9e2f1 prs 1 front=ok: Tests: 79517, Assertions: 301800, Failures: 2, Deprecations: 4, PHPUnit Deprecations: 1, N; first failures: OCA\OpenRegister\Tests\Unit\Service\Authorization\GrantCeilingCoverageTest::testEveryGrantShapedWriteRouteIsLi
