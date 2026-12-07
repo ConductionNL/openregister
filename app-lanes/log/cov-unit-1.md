@@ -21,3 +21,9 @@
 - 2026-12-07T09:08:34Z MERGED stackiq#2470 phpunit-stackiq-contactpersoon-failures: unit lines 95.87% -> 95.93%, .coverage-baseline 95.43
 - 2026-12-07T09:08:34Z RUN END (final) cov-unit-1 phpunit stackiq: 88.82% -> 95.93% (37593/39188), 10 PRs merged #2461-#2470, lease cov-phpunit-stackiq kept for the next run.
 - 2026-12-07T09:27:23Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T092706-5bf2ddcd), continuing from 95.93%
+- 2026-12-07T09:49:14Z START phpunit-stackiq-view-failures branch app-lane/cov-unit-1/phpunit-stackiq-view-failures
+- 2026-12-07T09:49:58Z MERGED stackiq#2471 phpunit-stackiq-view-failures: AppConfigJson 0% -> 100%, unit lines 95.93% -> 96.12%, .coverage-baseline 95.62
+- 2026-12-07T09:51:50Z START phpunit-stackiq-facet-failures branch app-lane/cov-unit-1/phpunit-stackiq-facet-failures
+- 2026-12-07T09:52:20Z MERGED stackiq#2472 phpunit-stackiq-facet-failures: unit lines 96.12% -> 96.18%, .coverage-baseline 95.68
+- 2026-12-07T09:53:55Z START phpunit-stackiq-test-email branch app-lane/cov-unit-1/phpunit-stackiq-test-email
+- 2026-12-07T09:54:15Z MERGED stackiq#2475 phpunit-stackiq-test-email: unit lines 96.18% -> 96.25%, .coverage-baseline 95.75
