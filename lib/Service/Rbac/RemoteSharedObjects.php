@@ -40,7 +40,7 @@ use Throwable;
  *
  * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
-final class RemoteSharedObjects {
+class RemoteSharedObjects {
 
 	/**
 	 * The header the origin reads the share token from.
@@ -90,6 +90,8 @@ final class RemoteSharedObjects {
 	 * @param string $userId The receiving user.
 	 *
 	 * @return list<array<string, mixed>> One row per object: `{ shareId, id, name, remote, owner, permissions, object }`.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	public function forUser(string $userId): array {
 		$rows = [];
@@ -110,6 +112,8 @@ final class RemoteSharedObjects {
 	 * @param integer $shareId The incoming share's id here.
 	 *
 	 * @return array<string, mixed>|null The row, or null.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	public function one(string $userId, int $shareId): ?array {
 		foreach ($this->incomingShares(userId: $userId, shareId: $shareId) as $share) {

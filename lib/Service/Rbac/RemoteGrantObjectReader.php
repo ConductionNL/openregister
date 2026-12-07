@@ -49,7 +49,7 @@ use Throwable;
  *
  * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
-final class RemoteGrantObjectReader {
+class RemoteGrantObjectReader {
 
 	/**
 	 * Share types a remote principal is granted through.
