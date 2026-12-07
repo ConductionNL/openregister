@@ -108,11 +108,22 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 * @param ReferencedByPage $page       The reference, page and access flag every group is read with.
 	 * @param string|null      $onlySchema Restrict to one schema (id or slug) when given.
 	 *
+	 * Only the tables one probe finds a row mentioning the hinge in are resolved
+	 * and counted; the others cannot hold a referencing record. Without a probe
+	 * answer every table is read, as before.
+	 *
 	 * @return array<int, array> The groups.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
 	 */
 	private function groupsFor(ReferencedByPage $page, ?string $onlySchema): array {
-		$groups = [];
+		$relating = $this->relatingTableKeys(uuid: $page->targetUuid);
+		$groups   = [];
 		foreach ($this->catalog->tables()->getExistingRegisterSchemaTables() as $tableInfo) {
+			if ($relating !== null && isset($relating[self::tableKey(tableInfo: $tableInfo)]) === false) {
+				continue;
+			}
+
 			$group = $this->readGroup(table: $this->resolveWantedTable(tableInfo: $tableInfo, onlySchema: $onlySchema), page: $page);
 			if ($group !== null) {
 				$groups[] = $group;
@@ -123,6 +134,47 @@ class ReferencedByService implements ReferencedByServiceInterface {
 
 		return $groups;
 	}//end groupsFor()
+
+	/**
+	 * The `<registerId>_<schemaId>` keys of the tables with a row mentioning the uuid, or null to read every table.
+	 *
+	 * @param string $uuid The hinge's uuid.
+	 *
+	 * @return array<string, true>|null
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	private function relatingTableKeys(string $uuid): ?array {
+		try {
+			$tables = $this->catalog->tables()->tablesRelatingTo(uuid: $uuid);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($tables === null) {
+			return null;
+		}
+
+		$keys = [];
+		foreach ($tables as $table) {
+			$keys[self::tableKey(tableInfo: $table)] = true;
+		}
+
+		return $keys;
+	}//end relatingTableKeys()
+
+	/**
+	 * A table's `<registerId>_<schemaId>` key.
+	 *
+	 * @param array<string, mixed> $tableInfo The table (registerId, schemaId).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	private static function tableKey(array $tableInfo): string {
+		return (int)($tableInfo['registerId'] ?? 0).'_'.(int)($tableInfo['schemaId'] ?? 0);
+	}//end tableKey()
 
 	/**
 	 * The records referencing the hinge across every group.

@@ -7118,6 +7118,45 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end findByRelationAcrossAllMagicTables()
 
 	/**
+	 * The magic tables with a live row whose relations mention the uuid anywhere, in one query.
+	 *
+	 * One UNION ALL over every magic table with `_relations` (as text) LIKE
+	 * `%<uuid>%`: every row a relation filter on the uuid matches, exact or as
+	 * the end of a URL, mentions it, so a table not listed holds no such row.
+	 *
+	 * @param string $uuid The referenced uuid.
+	 *
+	 * @return array<string, array{registerId: int, schemaId: int}>|null By full table name; null when the probe failed.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function tablesRelatingTo(string $uuid): ?array {
+		if ($uuid === '') {
+			return [];
+		}
+
+		$relations = 'CAST(_relations AS CHAR)';
+		if (stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false) {
+			$relations = '_relations::text';
+		}
+
+		$scan = new MagicCrossTableScan(label: 'tablesRelatingTo');
+		$scan->predicate = "{$relations} LIKE ?";
+		$scan->parameters = ['%' . $this->db->escapeLikeParameter($uuid) . '%'];
+
+		$located = $this->locateCrossTableMatches(scan: $scan);
+		if ($scan->tables === []) {
+			return [];
+		}
+
+		if ($located === null) {
+			return null;
+		}
+
+		return array_intersect_key($scan->tables, $located);
+	}//end tablesRelatingTo()
+
+	/**
 	 * List the magic tables a cross-table scan reads, from information_schema,
 	 * limited to the scan's register when it has one.
 	 *

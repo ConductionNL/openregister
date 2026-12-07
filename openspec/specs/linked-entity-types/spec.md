@@ -399,6 +399,13 @@ group, and SHALL require no change to either schema.
 - **WHEN** they make the same read
 - **THEN** only that one is returned
 
+#### Scenario: only tables that mention the object are read
+
+- **GIVEN** an instance with hundreds of magic tables, of which two hold a record whose relations mention the object
+- **WHEN** a client reads the records that reference it
+- **THEN** one query finds those two tables and only they are resolved, counted and read
+- **AND** the answer is the same as reading every table; when that query fails, every table is read
+
 ### Requirement: A lens property reads a referenced object's field live (REQ-OHC-002)
 
 A property MAY declare a lens: a reference property on this schema and a
