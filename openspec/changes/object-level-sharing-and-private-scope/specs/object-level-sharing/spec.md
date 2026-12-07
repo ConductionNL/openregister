@@ -96,6 +96,29 @@ granted read-only who can see the object MUST still be refused the action.
 - **WHEN** a caller holding two grants asks with `_limit=1`
 - **THEN** one row comes back, the newest
 - **AND** `total` is 2
+### Requirement: A remote principal reads the object it was granted
+
+A `remote` grant (an OCM share of the object's folder to a user on another Nextcloud) SHALL let that remote principal read the OBJECT, not only its folder. The origin SHALL serve `GET /api/federated/grants/object` to the caller that presents the grant's OCM share token in the `X-OpenRegister-Share-Token` header: core hands that token only to the receiving instance, which already uses it to mount the folder. The origin SHALL serve the object only when the token names a live `remote` or `remote_group` share that carries read and sits on the folder stored for its object, and SHALL then serve the projection a reader without an account gets (a remote principal is in none of the origin's groups, so a group-authorised property stays out and an explicit-reveal value stays masked). Every refusal (unknown, revoked or expired token, a link or mail share token, no read, another folder, a deleted object) SHALL be the same 404, counted against the brute-force throttle.
+
+The receiving instance SHALL list, at `GET /api/shared-with-me/remote-objects` (and one at `/{shareId}`), the accepted incoming shares of the signed-in user whose folder name is an object uuid, each read from its origin with that share's token, so the origin decides every read. An origin that refuses, does not answer, or answers for another object than the folder names SHALL drop the row.
+
+#### Scenario: A remote grant admits the remote principal to the object
+
+- **WHEN** alice on instance A grants read on a private object to bob on instance B and bob accepts the share
+- **THEN** `GET /api/shared-with-me/remote-objects` on B, as bob, lists the object with its name, the origin and alice as owner
+- **AND** the row carries the object's published properties, read from A
+
+#### Scenario: Revoking the remote grant denies the read
+
+- **WHEN** alice revokes bob's remote grant
+- **THEN** A answers the share's token with 404
+- **AND** the object is no longer in bob's list on B
+
+#### Scenario: A link share token does not open the object
+
+- **WHEN** the token of a public link share on the same folder is presented to `GET /api/federated/grants/object`
+- **THEN** the answer is 404
+
 ### Requirement: One sharing primitive across the fleet
 
 Consumers SHALL use this primitive rather than a per-schema copy. The bespoke
