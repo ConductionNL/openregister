@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\EndpointServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -375,7 +376,7 @@ class EndpointsController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with test result or error
 	 *
-	 * @psalm-return JSONResponse<int,
+	 * @psalm-return JSONResponse<Http::STATUS_*,
 	 *     array{error?: string, success?: bool, message?: string,
 	 *     statusCode?: int, response?: mixed},
 	 *     array<never, never>>

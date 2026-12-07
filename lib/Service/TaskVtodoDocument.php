@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\ObjectTaskAssignment;
 use OCA\OpenRegister\Service\Task\VtodoReader;
+use Sabre\VObject\Document;
 use Sabre\VObject\Reader;
 
 /**
@@ -74,7 +75,7 @@ final class TaskVtodoDocument {
 	 * @return array|null Task array or null if not a VTODO
 	 */
 	public function taskOf(string $calendarData, TaskLocation $at): ?array {
-		$vtodo = Reader::read($calendarData)->VTODO;
+		$vtodo = $this->firstVtodo(document: Reader::read($calendarData));
 		if ($vtodo === null) {
 			return null;
 		}
@@ -119,7 +120,7 @@ final class TaskVtodoDocument {
 	 */
 	public function withChanges(mixed $existing, array $data): string {
 		$vcalendar = Reader::read($existing);
-		$vtodo = $vcalendar->VTODO;
+		$vtodo = $this->firstVtodo(document: $vcalendar);
 		if ($vtodo === null) {
 			throw new Exception('Calendar object is not a VTODO');
 		}
@@ -337,4 +338,20 @@ final class TaskVtodoDocument {
 	private function escape(string $text): string {
 		return strtr($text, ['\\' => '\\\\', "\n" => '\\n', ',' => '\\,', ';' => '\\;']);
 	}//end escape()
+
+	/**
+	 * The first VTODO of a parsed iCalendar document, or null when it has none.
+	 *
+	 * @param Document $document The parsed document.
+	 *
+	 * @return mixed The VTODO component.
+	 */
+	private function firstVtodo(Document $document): mixed {
+		$todos = $document->select('VTODO');
+		if ($todos === []) {
+			return null;
+		}
+
+		return current($todos);
+	}//end firstVtodo()
 }//end class

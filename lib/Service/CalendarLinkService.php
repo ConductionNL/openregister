@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use Sabre\VObject\Component;
+use Sabre\VObject\Document;
 use Sabre\VObject\Reader;
 use Throwable;
 
@@ -728,7 +729,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 		}
 
 		try {
-			return $scan->pickerRow(vevent: Reader::read($calendarData)->VEVENT, objectUri: (string)$object['uri']);
+			return $scan->pickerRow(vevent: $this->firstVevent(document: Reader::read($calendarData)), objectUri: (string)$object['uri']);
 		} catch (Throwable $e) {
 			$this->runtime->logger->warning(
 				'Failed to parse calendar event for picker: ' . $e->getMessage(),
@@ -817,7 +818,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 */
 	private function parseVeventObjectForLocate(string $calendarData, string $expectedUid): ?array {
 		try {
-			$vevent = Reader::read($calendarData)->VEVENT;
+			$vevent = $this->firstVevent(document: Reader::read($calendarData));
 			if ($this->hasUid(vevent: $vevent, expectedUid: $expectedUid) === false) {
 				return null;
 			}
@@ -969,4 +970,20 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 
 		return false;
 	}//end componentListContainsVevent()
+
+	/**
+	 * The first VEVENT of a parsed iCalendar document, or null when it has none.
+	 *
+	 * @param Document $document The parsed document.
+	 *
+	 * @return mixed The VEVENT component.
+	 */
+	private function firstVevent(Document $document): mixed {
+		$events = $document->select('VEVENT');
+		if ($events === []) {
+			return null;
+		}
+
+		return current($events);
+	}//end firstVevent()
 }//end class
