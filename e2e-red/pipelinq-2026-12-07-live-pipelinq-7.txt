@@ -1,0 +1,6 @@
+# pipelinq e2e full run, live-pipelinq-7, 2026-12-07: development 8af44576, nc-vue dev.66, OR main 1e23d987, NC 34 + PostgreSQL 16, php -S, tests/e2e/ci-seed.sh (no example set), background mode webcron, admin en, 1 worker, --global-timeout lifted.
+# Result: 577 passed, 22 failed, 1 flaky (admin-settings:14, green on retry), 17 skipped, 1 did not run (1.1 h).
+# App red, fixed: spec-coverage/declarative-view-system:916 Channel analytics heading (#4784 renamed it) -> fixed by #4841 (live-pipelinq-6) while this run was going; my duplicate #4849 closed.
+# sandbox-caused (not app reds): integrations-page x6 (integriq absent), messaging-saved-replies x4 (Mail), mobile-timer (TimeManager), projects-leaf (planninq), visual baselines x3 (fonts/residue), performance budget x6 (php -S; live-pipelinq-8 measures on the reference stack).
+# Found while reading the run's pages: /rapportage/channels SLA figures near-invisible and 'visit' raw -> pipelinq#4854.
+# Setup note: the docs-screenshots spec rewrites docs/static/screenshots in the checkout; restore them before committing.
