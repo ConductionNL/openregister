@@ -124,8 +124,11 @@ test.describe('rules-engine-operability admin ui', () => {
 		await page.locator('#ruleTrialSample').fill('{}')
 		await page.getByRole('button', { name: 'Run it' }).click()
 
+		// No ontvangstdatum: nothing is computed, so the verdict is no_match and
+		// it names the operand it could not read (coordinator decision 7 Dec 2026).
 		await expect(page.locator('.ruleTrace')).toBeVisible()
 		await expect(page.locator('.ruleTrace')).not.toContainText('fired')
+		await expect(page.locator('.ruleTrace')).toContainText('ontvangstdatum')
 	})
 
 	test('an operator no engine holds is refused before the request is made', async ({
@@ -149,8 +152,9 @@ test.describe('rules-engine-operability admin ui', () => {
 		const toggle = page
 			.locator('.ruleTable tbody tr')
 			.first()
-			.getByRole('checkbox')
-		await toggle.click()
+			.locator('input[type="checkbox"]')
+		// The switch's own input (role switch), covered by the styled switch.
+		await toggle.click({ force: true })
 
 		await expect(toggle).not.toBeChecked()
 
@@ -159,7 +163,7 @@ test.describe('rules-engine-operability admin ui', () => {
 		await page.reload()
 		await page.getByRole('button', { name: 'Rules' }).click()
 		await expect(
-			page.locator('.ruleTable tbody tr').first().getByRole('checkbox'),
+			page.locator('.ruleTable tbody tr').first().locator('input[type="checkbox"]'),
 		).not.toBeChecked()
 	})
 
