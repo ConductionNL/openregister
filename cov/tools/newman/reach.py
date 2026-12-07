@@ -38,7 +38,7 @@ for f in glob.glob(app+'/**/*.postman_collection.json',recursive=True):
         if not found: unmatched.append((verb,p,os.path.relpath(f,app))); continue
         hit_any.add(found['name']+' '+found['verb']+' '+found['url'])
         if ci: hit_ci.add(found['name']+' '+found['verb']+' '+found['url'])
-api=[r for r in routes if r['url'].startswith('/api')]
+api=[r for r in routes if os.environ.get('ALL') or r['url'].startswith('/api')]
 k=lambda r:r['name']+' '+r['verb']+' '+r['url']
 print(json.dumps({'routes':len(routes),'api':len(api),'api_hit_any':len([r for r in api if k(r) in hit_any]),'api_hit_ci':len([r for r in api if k(r) in hit_ci]),'unmatched':len(unmatched)}))
 if '-v' in sys.argv:
