@@ -32,3 +32,4 @@ PHASE 1 BUILD
 - 2026-12-07T15:39:02Z run end: open PRs #13956 (object-level-sharing 7.5 built; 7.2 = LOCALHOST two-instance re-run after merge) and #13959 (docs/archive), both MERGE PLEASE; #13922 still MERGE PLEASE from 13:31Z. Leases released. Next run: after #13956 merges nothing CLOUD is left in object-level-sharing except 8.3/8.5 (credential/flow bespoke lists -> primitive); ADR-119 next steps unchanged (13:31:31Z NEXT line).
 PHASE 1 BUILD
 - 2026-12-07T16:05:41Z MERGED openregister#13959 (SETUP B rows + archive of three changes). openregister#13956: main merged in (component-map.csv conflict, both sides kept; 30 tests incl. ComponentDefinition/DependencyRules green), head 49fc5ca0, MERGE PLEASE stands
+- 2026-12-07T16:08:26Z MERGED openregister#13922 (3210a884) functional-areas 3.2 Core->Compliance; #13959 (cfe2f850) SETUP B + three archives; #13956 (d6e8ae58) object-level-sharing 7.5 (7.2 = LOCALHOST two-instance re-run by localhost-1)
