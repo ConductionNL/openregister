@@ -25,3 +25,4 @@
 - 2026-12-07T02:05:34Z END live-8 run 3: no PR needed. buildiq REQ-BQFT-003 green live (ovf-1 NOTE retired in COORDINATOR-QUEUE), learniq post-#3181 regression green (captions 1/1, wcag structure + judgement admin 190/190 each). Own scope otherwise external/demo-host only (unchanged). Setup note: system PostgreSQL 16 is preinstalled in the image (service postgresql start), no embedded package needed
 - 2026-12-07T02:26:36Z START live-8 run 4 (live-8-20261207T022618-dc0e551b): repos thematiq filinq shillinq decidiq learniq
 - 2026-12-07T02:40:21Z LIVE OVERFLOW nextcloud-vue/index-scan-no-match: buildiq page-codes.spec 3/3 (NC34+PG16, OR main f050f168, buildiq dev 330c451 + patched nc-vue dist), control without fix 1 failed; nextcloud-vue#3166 MERGE PLEASE
+- 2026-12-07T02:55:13Z LIVE OVERFLOW buildiq copilot-assist.spec 0/2 -> 2/2 twice (NC34+PG16, OR main f050f168); buildiq#2152 MERGE PLEASE (own merge refused)
