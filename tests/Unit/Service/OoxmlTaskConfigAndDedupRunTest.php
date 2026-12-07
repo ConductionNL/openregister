@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRun
  * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
  * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupConfig
  */
 final class OoxmlTaskConfigAndDedupRunTest extends TestCase {
 
