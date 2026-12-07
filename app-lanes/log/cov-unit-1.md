@@ -136,3 +136,11 @@
 - 2026-12-07T13:48:13Z MERGED stackiq#2525 phpunit-stackiq-org-sync-failure-edges: OrganizationSyncService 53 -> 36 open lines, unit lines 98.28% -> 98.33% (38510/39165), .coverage-baseline 97.83
 - 2026-12-07T13:50:08Z START phpunit-stackiq-cmdb-service-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-service-edges
 - 2026-12-07T13:50:28Z MERGED stackiq#2526 phpunit-stackiq-cmdb-service-edges: CmdbExportImportService 46 -> 16 open lines, unit lines 98.33% -> 98.40% (38540/39165), .coverage-baseline 97.90
+- 2026-12-07T13:52:37Z START phpunit-stackiq-archimate-import-edges branch app-lane/cov-unit-1/phpunit-stackiq-archimate-import-edges
+- 2026-12-07T13:53:06Z MERGED stackiq#2527 phpunit-stackiq-archimate-import-edges: ArchiMateImportService 70 -> 53 open lines, unit lines 98.40% -> 98.48% (38568/39165), .coverage-baseline 97.98
+- 2026-12-07T13:55:01Z START phpunit-stackiq-archimate-export-nodes branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-nodes
+- 2026-12-07T13:55:25Z MERGED stackiq#2528 phpunit-stackiq-archimate-export-nodes: ArchiMateExportService 127 -> 96 open lines, unit lines 98.48% -> 98.55% (38599/39165), .coverage-baseline 98.05
+- 2026-12-07T13:56:39Z START phpunit-stackiq-archimate-export-properties branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-properties
+- 2026-12-07T13:57:04Z MERGED stackiq#2529 phpunit-stackiq-archimate-export-properties: ArchiMateExportService 96 -> 62 open lines, unit lines 98.55% -> 98.64% (38633/39165), .coverage-baseline 98.14
+- 2026-12-07T13:58:39Z START phpunit-stackiq-archimate-export-view-helpers branch app-lane/cov-unit-1/phpunit-stackiq-archimate-export-view-helpers
+- 2026-12-07T13:59:03Z MERGED stackiq#2530 phpunit-stackiq-archimate-export-view-helpers: ArchiMateExportService 62 -> 38 open lines, unit lines 98.64% -> 98.70% (38657/39165), .coverage-baseline 98.20
