@@ -25,9 +25,13 @@
 
 ## 3. Core does not refer upward
 - [ ] 3.1 Core to Processes (317): schema declaration validators and task references through contracts Core defines
+  - measured 7 Dec 2026 on main 549b888c with `modularity_check.py`: 23 references against the order in total, violation degree 0.0041 (Kernel to Core 5, Core to Search 13, Core to Compliance 3, Core to Processes 1, Core to Files 1). Each kept reference, why no allowed move fits yet and what lets it go, is in `remaining/U01.md` to `remaining/U07.md`.
+  - 1 left: `Db/Schema/ConfigurationValueRules.php` to `Service/Calendar/CalendarDateDeclarationCheck.php` (U07: goes when `Schema::setConfiguration()` validation moves to the Core write path)
 - [ ] 3.2 Core to Compliance (244): audit and transfer through Core events
+  - 7 Dec, main 549b888c: 3 left, all to `Db/AuditTrail.php`: `Db/AuditTrailMapperInterface.php`, `Service/File/FolderAccessDenial.php`, `Service/Object/SaveObject.php` (U06, U01)
 - [x] 3.3 Core to Integrations (236): webhooks and sources through Core events and contracts
 - [ ] 3.4 Core to Configuration (143), Search (92), Files (60), Platform (57), Notifications (27)
+  - 7 Dec, main 549b888c: Configuration, Platform and Notifications 0; Files 1 (`FolderManagementHandler` to `FileHandlerSupportInterface`, U02); Search 13 (the geo endpoints of `ObjectsController` and `GeoServices`, U07; `Service/Aggregation` and `GraphQL/ListAggregations` to `Search/Service/Aggregation`, U03)
 
 ## 4. One direction per pair
 - [x] 4.1 Integrations to Processes (82), and the other pairs inside one level
@@ -43,10 +47,12 @@
 
 ## 6. Documentation and fleet
 - [ ] 6.1 `docs/sig/component-analysis.md` updated with the numbers after each milestone
+  - 7 Dec: milestone 4.3 recorded (section 'Mijlpalen van de migratie', main 549b888c); stays open for 5.3 and 5.4
 - [ ] 6.2 The scripts and the deptrac recipe in the hydra-gates package (ConductionNL/.github)
 - [x] 6.3 Handover note for the fleet in `~/memcap-work/sig/`
 
 ## 7. The fleet surface (hydra ADR-119 Decisions 14 and 15)
 - [x] 7.1 `tools/sig/fleet_surface.py` and `tools/sig/fleet_checkout.sh`: references from the fleet apps' development branches to OpenRegister classes outside `Contract\` and `Event\`; baseline `tools/sig/fleet-surface-baseline.json` (19 Nov 2026: 6,873 pairs from 19 apps to 433 classes)
-- [ ] 7.2 Decide the promotion of `Kernel\Contracts\Value\*`: the published `ObjectServiceInterface` names them, and fleet apps hold 2,958 references to `Kernel\` classes
+- [x] 7.2 Decide the promotion of `Kernel\Contracts\Value\*`: the published `ObjectServiceInterface` names them, and fleet apps hold 2,958 references to `Kernel\` classes
+  - decided 6 Dec 2026 (coordinator DECISION 09:53:36Z, delegated by Ruben): the `Kernel\Contracts\Value\*` types stay where they are and count as published contract types from now on. No move, no rename: `ObjectServiceInterface` names them and 2,958 fleet references would break. Conservative and reversible.
 - [ ] 7.3 Fleet apps type against the published contract instead of `Service\ObjectService` (1,143 references) and `Db\ObjectEntity` (670)
