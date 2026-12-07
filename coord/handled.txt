@@ -3758,3 +3758,11 @@ dossiq#8792 coordinator merged cloud 2026-12-07T06:55:26Z
 openregister#13658 coordinator skipped cloud 2026-12-07T06:55:26Z
 openregister#13776 coordinator skipped cloud 2026-12-07T06:55:26Z
 nextcloud-vue#3202
+openregister#13790
+openregister#13792
+openregister#13793
+openregister#13803
+openregister#13808
+dossiq#8803
+dossiq#8805
+nextcloud-vue#3203
