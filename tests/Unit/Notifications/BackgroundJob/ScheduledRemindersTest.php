@@ -126,6 +126,56 @@ class ScheduledRemindersTest extends TestCase {
 		$this->assertTrue($allows->invoke(null, $plain, 'other', ['notificationName' => 'other']));
 	}//end testOnlyTheNamedRuleFiresFromAReminderDispatch()
 
+	public function testAFailedSendIsLoggedNotRecordedNotCounted(): void {
+		$this->dedupe->method('findByKey')->willReturn($this->state(sent: 1));
+		$this->dispatcher->method('dispatch')->willThrowException(new \RuntimeException('mail server down'));
+		$this->dedupe->expects($this->never())->method('recordReminder');
+		$this->logger->expects($this->once())->method('warning')
+			->with('[ScheduledNotificationJob] reminder "chase" dispatch failed for object u-1: mail server down');
+
+		$fire = $this->sweep(status: 'open', now: '2027-03-16T06:00:00Z');
+
+		// Not recorded as sent, so the next sweep tries the same reminder again.
+		$this->assertSame(0, $fire->dispatched);
+	}//end testAFailedSendIsLoggedNotRecordedNotCounted()
+
+	public function testALostStateWriteIsLoggedAndTheSendStillCounts(): void {
+		$this->dedupe->method('findByKey')->willReturn($this->state(sent: 1));
+		$this->dispatcher->expects($this->once())->method('dispatch');
+		$this->dedupe->method('recordReminder')->willThrowException(new \RuntimeException('deadlock'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('[ScheduledNotificationJob] reminder "chase" state not stored for object u-1: deadlock');
+
+		$this->assertSame(1, $this->sweep(status: 'open', now: '2027-03-16T06:00:00Z')->dispatched);
+	}//end testALostStateWriteIsLoggedAndTheSendStillCounts()
+
+	public function testAnObjectWithoutUuidIsNotEvaluated(): void {
+		$this->dedupe->expects($this->never())->method('findByKey');
+		$this->dispatcher->expects($this->never())->method('dispatch');
+
+		$this->sweep(status: 'open', now: '2027-03-16T06:00:00Z', uuid: '');
+	}//end testAnObjectWithoutUuidIsNotEvaluated()
+
+	public function testAReminderWithoutABusinessTimeCalculatorIsRefusedBeforeItsStateIsRead(): void {
+		$this->dedupe->expects($this->never())->method('findByKey');
+		$this->dispatcher->expects($this->never())->method('dispatch');
+		$schema = new Schema();
+		$schema->setId(7);
+		$fire = new ScheduledFire(schema: $schema, name: 'chase', trigger: ['type' => 'scheduled', 'intervalSec' => 60], nowDt: new DateTimeImmutable('2027-03-16T06:00:00Z'));
+		$fire->reminder = self::REMINDER;
+		$object = new ObjectEntity();
+		$object->setUuid('u-1');
+		$object->setObject(['requestedOn' => '2027-03-01', 'status' => 'open']);
+		$reminders = new ScheduledReminders(
+			sources: new ScheduledObjectSources($this->createMock(SchemaCatalogInterface::class), new ScheduledFilterEvaluator(logger: $this->logger)),
+			delivery: new ScheduledNotificationDelivery($this->dispatcher, $this->dedupe, $this->createMock(IAppConfig::class), $this->logger)
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('it counts its offsets and no business-time calculator is available');
+		$reminders->onMatch(fire: $fire, object: $object);
+	}//end testAReminderWithoutABusinessTimeCalculatorIsRefusedBeforeItsStateIsRead()
+
 	private function state(int $sent): NotificationDedupeState {
 		$state = new NotificationDedupeState();
 		$state->setFingerprint(sha1('2027-03-01'));
@@ -134,13 +184,13 @@ class ScheduledRemindersTest extends TestCase {
 		return $state;
 	}//end state()
 
-	private function sweep(string $status, string $now, array $reminder = self::REMINDER): ScheduledFire {
+	private function sweep(string $status, string $now, array $reminder = self::REMINDER, string $uuid = 'u-1'): ScheduledFire {
 		$schema = new Schema();
 		$schema->setId(7);
 		$fire = new ScheduledFire(schema: $schema, name: 'chase', trigger: ['type' => 'scheduled', 'intervalSec' => 60], nowDt: new DateTimeImmutable($now));
 		$fire->reminder = $reminder;
 		$object = new ObjectEntity();
-		$object->setUuid('u-1');
+		$object->setUuid($uuid);
 		$object->setObject(['requestedOn' => '2027-03-01', 'status' => $status]);
 
 		$reminders = new ScheduledReminders(

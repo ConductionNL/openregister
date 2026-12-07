@@ -248,6 +248,32 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       static-state WriteCause and WritePhaseProbe) and vendor statics.
       Then 400 -> 359: fifteen value objects with a private constructor and only readonly state join the named-constructor
       list (BulkActionResult, BrokerIdentity, DraftOwner, the Odt font/logo, the reference/search/team declarations, ...).
+      Then 359 -> 297: 25 readonly value objects whose constructor takes only scalar/array readonly fields and whose
+      statics are named constructors or argument validators (ListQuery, the break-glass and relationship grant declarations,
+      RuleTrace, ...). Left out on purpose: ExpiryDeclaration (a static stamps an entity), the exception classes, and
+      static helpers that return a scalar (BaseTable, SearchProviderIdentity, MagicColumnSql).
+      Then 297 -> 255 by refactor and two more value objects: LinkedSourceActions' search/optionalString/unlink became
+      instance methods (-19, #13656); ReportRowReader's pure field/filter helpers moved to the stateless ReportRowFields
+      (-10); CaseCascadeStep (readonly, named constructors) and ExportRequest (with-ers return a clone) join the
+      value-object list (-13). Next: WriteCause and SystemOperationContext hold static state by design (a request-scoped
+      cause stack); the rest are vendor statics (Uuid, Opis, LLPhant, Sabre) and one-to-three-call classes.
+      Then 255 -> 214 (run 9): exception named constructors get their own reasoned block (ODataRefusal,
+      CodeRunFailedException, RegisterNotFoundException, ActingHumanRefusedException: each static only builds its own
+      instance, so the message and status live in one place; CascadeRestoreRefusedException too), plus eleven readonly
+      value objects whose statics are named constructors (GuardResult, MetadataMask, ClassificationLimits, ReindexSelection,
+      VtodoSelection, CaseSentryOccasion, AutomationRecordFilter, RegisterExpansion, PublicExportResult, RevertOptions,
+      OdtHouseStyle). Left out: FlowTimerAct::of (reads the clock when no moment is passed), GeneratedIdentifierDeclaration
+      (one mutable field), DependencyUnavailableException::classOf (returns a string, not an instance).
+      Then 214 -> 208: the breaker key format (and its reader classOf) moved out of BreakerRegistry (shared breaker, cache, config) into the
+      stateless BreakerKeys; the registry's own key statics delegate, so tests and callers keep working. Tried and dropped:
+      the same split for BagAddressLookup's normalisers, which pushes BagBulkLoader to CouplingBetweenObjects 13.
+      Then 208 -> 203: SchemaSlugRename's plan readers (isSlugRename, problems, slugOf) moved to the stateless
+      SchemaSlugRenamePlan; the rename service's statics delegate. Next: SurveyRecords::placeIn would move to an instance
+      call but every caller test mocks SurveyRecords.
+      Then 203 -> 200: TextSearchConfiguration's SQL builders (vector, metadataVector, metadataIndexSql, query) moved to
+      the stateless TextSearchSql with every caller (SearchIndexStore, MagicSearchHandler, MagicTableIndexer, the GIN
+      migration); three method-level StaticAccess suppressions dropped, and TextSearchConfiguration goes from 11 to 7
+      public methods (TooManyPublicMethods 28 -> 27).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

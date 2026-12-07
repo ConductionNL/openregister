@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
+use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -3428,6 +3429,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			objectData: $write->objectData,
 			table: new RegisterSchema(register: $write->register, schema: $write->schema)
 		);
+		$write->row = (new MagicNotSuppliedColumn())->withColumn(
+			row: $write->row,
+			objectData: $write->objectData,
+			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
+		);
 		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
 		$write->row[self::METADATA_PREFIX . 'uuid'] = $this->rowUuid(write: $write);
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
@@ -6635,6 +6641,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end deletedItemsAcross()
 
 	/**
+	 * The register and schema of one magic table, for hydrating its trash rows in full; null when either does not resolve.
+	 *
+	 * @param array $table The table's registerId and schemaId.
+	 *
+	 * @return RegisterSchema|null The pair.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function deletedTableContext(array $table): ?RegisterSchema {
+		try {
+			return new RegisterSchema(
+				register: $this->registerMapper->find((int)$table['registerId'], _multitenancy: false, _rbac: false),
+				schema: $this->schemaMapper->find((int)$table['schemaId'], _multitenancy: false, _rbac: false)
+			);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end deletedTableContext()
+
+	/**
+	 * One trash row as an entity carrying its metadata, the deletion record above all.
+	 *
+	 * The partial hydration keeps only the uuid, register, schema and name, so a
+	 * trash row read that way had no `deleted` record and the listing could not
+	 * name its recovery window.
+	 *
+	 * @param array               $row     The database row.
+	 * @param RegisterSchema|null $context The table's register and schema, when they resolve.
+	 *
+	 * @return ObjectEntity|null The entity.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function deletedRowEntity(array $row, ?RegisterSchema $context): ?ObjectEntity {
+		if ($context !== null) {
+			$entity = $this->convertRowToObjectEntity(row: $row, _register: $context->register, _schema: $context->schema);
+			if ($entity !== null) {
+				return $entity;
+			}
+		}
+
+		return $this->rowToObjectEntity(row: $row);
+	}//end deletedRowEntity()
+
+	/**
 	 * The deleted rows of one magic table as entities with their raw `_updated` sort key.
 	 *
 	 * @param array $rows  The rows.
@@ -6645,10 +6696,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function deletedItems(array $rows, array $table): array {
 		$updatedCol = self::METADATA_PREFIX . 'updated';
 		$items = [];
+		$context = $this->deletedTableContext(table: $table);
 		foreach ($rows as $row) {
 			$row['_register'] = (string)$table['registerId'];
 			$row['_schema'] = (string)$table['schemaId'];
-			$entity = $this->rowToObjectEntity(row: $row);
+			$entity = $this->deletedRowEntity(row: $row, context: $context);
 			if ($entity !== null) {
 				$entity->setSource('orm');
 				$items[] = ['entity' => $entity, 'sortKey' => (string)($row[$updatedCol] ?? '')];
@@ -10607,7 +10659,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
 		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;

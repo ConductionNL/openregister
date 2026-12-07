@@ -2069,6 +2069,7 @@ Service/BulkTranslationService.php,131,Service,Flows,Flows/Service/BulkTranslati
 Service/Calculation/AggregateReferenceResolver.php,98,Service,Flows,Flows/Service/Calculation/AggregateReferenceResolver.php,0,,Processes
 Service/Calculation/CalculationAnnotationValidator.php,322,Service,Flows,Flows/Service/Calculation/CalculationAnnotationValidator.php,1,44,Processes
 Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Core
+Service/Calculation/AbsentOperand.php,,Service,,,,,Processes
 Service/Calculation/CalculationEvaluator.php,909,Service,Flows,Flows/Service/Calculation/CalculationEvaluator.php,1,10,Processes
 Service/Calculation/CalculationEvaluatorInterface.php,8,Service,Flows,Flows/Service/Calculation/CalculationEvaluatorInterface.php,0,,Processes
 Service/Calculation/CalculationPayloadBuilder.php,95,Service,Flows,Flows/Service/Calculation/CalculationPayloadBuilder.php,0,,Processes
@@ -3272,6 +3273,7 @@ Service/Rbac/MetadataConditionFindings.php,115,Service,Service,Service/Rbac/Meta
 Service/Rbac/ObjectAccessHistory.php,89,Service,Access,Access/Service/Rbac/ObjectAccessHistory.php,0,,Core
 Service/Rbac/ObjectAccessReport.php,82,Service,Access,Access/Service/Rbac/ObjectAccessReport.php,0,,Core
 Service/Rbac/ObjectAuthorizationWriter.php,38,Service,Access,Access/Service/Rbac/ObjectAuthorizationWriter.php,0,,Core
+Service/Rbac/ObjectDenyWriter.php,,Service,,,,,Core
 Service/Rbac/ObjectClassification.php,89,Service,Access,Access/Service/Rbac/ObjectClassification.php,0,,Core
 Service/Rbac/ObjectGrantResolver.php,191,Service,Access,Access/Service/Rbac/ObjectGrantResolver.php,4,128,Core
 Service/Rbac/ObjectGrantsReport.php,198,Service,Access,Access/Service/Rbac/ObjectGrantsReport.php,0,,Core
@@ -4621,6 +4623,8 @@ Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Core
 Service/File/OcrWordLocator.php,,Service,,,,,Files
 Service/File/OcrWords.php,,Service,,,,,Core
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
+Service/File/PdfScanPage.php,,Service,,,,,Files
+Service/File/PdfTextLayerWords.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Core
 Service/File/PdfPageBlanker.php,,Service,,,,,Core
 Service/File/TiffCodec.php,,Service,,,,,Core
@@ -5495,3 +5499,4 @@ Search/Service/PrivateViewCreator.php,,Search,,,,,Search
 Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
+Service/Resilience/BreakerKeys.php,,Service,,,,,Platform

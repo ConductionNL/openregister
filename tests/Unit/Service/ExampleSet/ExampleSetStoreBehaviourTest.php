@@ -131,13 +131,26 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The serialised row.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('jsonSerialize')->willReturn($data);
+	private function entity(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serialized What the store reads back.
+			 */
+			public function __construct(private readonly array $serialized) {
+				parent::__construct();
+			}
 
-		return $entity;
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serialized;
+			}
+		};
 	}
 
 	public function testWithoutAnObjectServiceEveryCallAnswersSafely(): void {
