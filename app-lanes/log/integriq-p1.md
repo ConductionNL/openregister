@@ -81,3 +81,4 @@
 - 2026-12-07T17:00:28Z MERGED launchpad#3791 (English source strings without an em-dash, 4 keys) by the coordinator.
 - 2026-12-07T17:02:37Z PR opencatalogi#3635 OVERFLOW remaining English em-dash keys (10; opencatalogi English source now em-dash free), stacked on #3634, MERGE PLEASE queued. Lease released.
 - 2026-12-07T17:05:27Z MERGED keepiq#2067 (English source strings without an em-dash, 13 keys) by the coordinator.
+- 2026-12-07T17:05:43Z PR portaliq#3993 OVERFLOW English em-dash keys (45, portaliq English source now em-dash free), MERGE PLEASE queued. Lease released.
