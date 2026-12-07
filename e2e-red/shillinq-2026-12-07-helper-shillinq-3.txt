@@ -1,0 +1,7 @@
+# shillinq FULL SUITE, helper-shillinq-3, 2026-12-07T09:02:30Z: NC 34 + PostgreSQL 16, php -S, OR main 9b45fde8, shillinq development 20519370, ci-seed green, CI=1 --workers 3 --retries 0: 478 passed, 21 failed, 153 skipped.
+# FIXED: sales-usage-billing x2 (shillinq#3667 merged: singular outcome text + serial mode). Single-worker rerun green (load): ledger-group-close, sales-invoice-issue-controls, setup-wizard-english, spec-coverage belastingen KOR, spec-coverage bookkeeping chart-of-accounts.
+# Sandbox-bound: mcp-action-tool-surface x3, platform-help-agent (hermiq), performance.js x6 (php -S), bookings-slots (rate limit).
+# STILL RED single-worker (app or spec):
+integration-leaves-consume.spec.ts:478:2 › integration-leaves-consume: files, calendar, contacts and talk on the detail pages › a receipt image is listed on ReceiptDetail and both receipts' images
+integration-leaves-consume.spec.ts:516:2 › integration-leaves-consume: files, calendar, contacts and talk on the detail pages › imported statements list on BankConnectionDetail and the filed VAT a
+public-sector-task-field-allocation.spec.ts:253:2 › public-sector-task-field-allocation: task fields, allocation run and cost price › an allocation run splits EUR 100,000.01 over three participant
