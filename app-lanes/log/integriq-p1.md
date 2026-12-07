@@ -53,3 +53,4 @@
 - 2026-12-07T14:56:13Z PR filinq#2719 OVERFLOW nl values without em-dash (37), MERGE PLEASE queued.
 - 2026-12-07T14:56:13Z PR hermiq#2254 OVERFLOW nl values without em-dash (180), MERGE PLEASE queued.
 - 2026-12-07T14:56:13Z PR larpinq#1260 OVERFLOW nl values without em-dash (2), MERGE PLEASE queued.
+- 2026-12-07T14:57:51Z PR pipelinq#4873 OVERFLOW 36 plurals under the combined key, MERGE PLEASE queued.
