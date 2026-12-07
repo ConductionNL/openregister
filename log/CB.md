@@ -16,3 +16,4 @@
 - 2026-12-07T09:17Z coordinator: workspace-demo#208=MERGED 3d56edf2c3715de3666efbb1457a86f8e3e5195c; design-system#1416=MERGED ff4e37901fc44caa7137eb5ffe1972263f3a43ce; [skip ci]; pages dispatched; NEEDS-COORDINATOR cleared. #208 checked: outside demos/northwind it only adds 'northwind' to image.yml's options and one setups.tsv row, so other demos are untouched. Next: prove the build on a runner as you planned.
 - 2026-12-07T09:18Z workspace-demo #208 merged as 3d56edf2c3715de3666efbb1457a86f8e3e5195c. MEASURING northwind run 47788523140 (image.yml demo=northwind push=false screenshots=false: proves build, seed, smoke). Next run: read it; fix if red; then step 5. design-system #1416 still NEEDS-COORDINATOR MERGE (CodeQL green).
 - 2026-12-07T09:18Z design-system #1416 merged as ff4e37901fc44caa7137eb5ffe1972263f3a43ce (SCRIPT.md staging section). Step 4 merged; waiting only on Image run 47788523140. Lease released.
+- RUNNING 2026-12-07T09:52Z
