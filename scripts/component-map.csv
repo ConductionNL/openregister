@@ -5558,3 +5558,5 @@ Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
 Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
+Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
+Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance

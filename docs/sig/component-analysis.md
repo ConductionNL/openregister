@@ -185,14 +185,15 @@ De gebieden verwijzen in één richting volgens [`tools/sig/area-order.json`](ht
 |---|---|---|---|---|
 | `549b888c`, main op 7 december 2026 | 23 | 0,0041 | 79.812 van 537.365 regels (14,9%) | 12.221 regels |
 | na het laatste Core naar Files (7 december) | 22 | 0,0040 | 79.819 van 537.372 regels (14,9%) | 12.221 regels |
+| na de geweigerde map via een event (7 december) | 21 | 0,0039 | 79.847 van 538.153 regels (14,8%) | 12.239 regels |
 
-Bij de start van de migratie was de schendingsgraad 0,0063. Mijlpaal 4.3 (schendingsgraad hoogstens 0,0375) is gehaald. De 22 die over zijn:
+Bij de start van de migratie was de schendingsgraad 0,0063. Mijlpaal 4.3 (schendingsgraad hoogstens 0,0375) is gehaald. De 21 die over zijn:
 
 | Paar | Aantal | Waar |
 |---|---|---|
 | Kernel naar Core | 5 | `Db/Schema.php` naar de validators in `Db/Schema/` |
 | Core naar Search | 13 | de geo-endpoints van `ObjectsController` en `GeoServices`, `Service/Aggregation` en `GraphQL/ListAggregations` |
-| Core naar Compliance | 3 | de entiteit `Db/AuditTrail.php` |
+| Core naar Compliance | 2 | de entiteit `Db/AuditTrail.php`, vanuit `AuditTrailMapperInterface` en `SaveObject` |
 | Core naar Processes | 1 | `ConfigurationValueRules` naar de controle op kalenderdatums |
 
 Waarom elk van deze nog blijft, en wat hem later laat verdwijnen, staat per werkpakket in `openspec/changes/functional-areas-depend-in-one-direction/remaining/`. De mijlpalen 5.3 en 5.4 (blootgestelde code hoogstens 4,1% en 2,75%) zijn nog niet gehaald; die vragen een smalle set contracten per gebied.
