@@ -57,6 +57,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | dossiq / thematiq | zuiddrecht-team-lead-cases: measure LpDepartment in house style baarn (live-5 12:35:59Z) | an administrator confirms the restricted baarn house style's licence in Thematiq admin settings (a lane does not confirm a licence) |
 | thematiq | rijkshuisstijl-* (16 changes, task 4/5) and login-brand-caption 3.3: measure on the ministry demo; baarn-app-menu 3.2, baarn-workplace-bar 3.3: measure in style baarn (live-8 7 Dec 00:55Z, blocker line in each tasks.md, thematiq#3091) | an administrator confirms the restricted rijkshuisstijl and baarn house styles' licences in Thematiq admin settings (a lane does not confirm a licence) |
 | decidiq | (main branch) | merge decidiq#2770, the revert of #1296 that promoted all of development onto main (b-decidiq 2026-12-06T22:50:54Z); no release ran | Ruben or the laptop coordinator: the cloud coordinator may not merge into an app main |
+| openregister | (main releases) | an unstable OR release carrying main since 4 Dec (e.g. #13445 for learniq publish-and-sign 5.2, b-learniq 2026-12-07T03:35:52Z) | release.yml publishes -dev only on a push to main that runs CI; every coordinator merge carries [skip ci] and dispatch offers only beta/rc/stable. Ruben or the laptop: one CI-running push to main, or a beta dispatch (cloud coordinator 2026-12-07T04:00:03Z) |
 
 ## Language model and third-party sandboxes (live-5, 2026-12-06T10:28:44Z)
 
