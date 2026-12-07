@@ -95,3 +95,4 @@
 - 2026-12-07T00:51:50Z openregister/adr013-edges: IntegrationWiring edge already fixed on main by #13601 (e99601e8); nothing to build. Lease released. [skip ci]
 - 2026-12-07T00:53:59Z MERGED openregister#13591 (coordinator). All or-x12 run-9 PRs merged: #13568 #13581 #13583 #13585 #13586 #13587 #13589 #13590 #13591. Nothing open, no lease held. [skip ci]
 - 2026-12-07T00:54:29Z PRs openregister#13611 (ga log plural) and #13612 (plural cognate records, 13 locales): main had 43 l10n:runtime reds in 14 locales, all cleared; gates green. Merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T00:57:44Z PR openregister#13613 (branch app-lane/or-x12/l10n-sentence-case-values): 484 Title Case leftovers in 21 locales after #13530; selfcheck x21 + parity green. Merge refused -> MERGE PLEASE. [skip ci]
