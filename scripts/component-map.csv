@@ -178,6 +178,7 @@ Capabilities/UrnCapability.php,35,Capabilities,Platform,Platform/Capabilities/Ur
 Collaboration/ObjectResourceProvider.php,,Collaboration,,,,,Platform
 Command/AdoptLeafOrganisationsCommand.php,312,Command,Access,Access/Command/AdoptLeafOrganisationsCommand.php,0,,Core
 Command/AdoptOrganisationlessRowsCommand.php,,Command,,,,,Core
+Command/AdoptionRollback.php,,Command,,,,,Core
 Command/AdoptionRun.php,,Command,,,,,Core
 Command/ApplicationIdRename.php,,Command,,,,,Configuration
 Command/BackfillObjectSlugsCommand.php,118,Command,Service,Service/Command/BackfillObjectSlugsCommand.php,0,,Core
