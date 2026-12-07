@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\Schema\ConfigurationValidator;
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
@@ -1420,7 +1421,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	private function serialisedContent(): array {
 		return [
 			'required' => $this->requiredWithFlaggedProperties(),
-			'properties' => ($this->properties ?? []),
+			'properties' => (new PropertySourceConfigShape())->forOutput(properties: ($this->properties ?? [])),
 			'archive' => $this->archive,
 			'source' => $this->source,
 			'hardValidation' => $this->hardValidation,
