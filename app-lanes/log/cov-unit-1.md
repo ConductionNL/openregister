@@ -97,3 +97,4 @@
 - 2026-12-07T12:46:13Z MERGED stackiq#2507 phpunit-stackiq-entry-type-failures: EntryTypeService 100%, unit lines 97.81% -> 97.83% (38317/39165), .coverage-baseline 97.33
 - 2026-12-07T12:47:33Z START phpunit-stackiq-itsm-exchange-failures branch app-lane/cov-unit-1/phpunit-stackiq-itsm-exchange-failures
 - 2026-12-07T12:47:56Z MERGED stackiq#2508 phpunit-stackiq-itsm-exchange-failures: ItsmExchangeService 100%, unit lines 97.83% -> 97.86% (38326/39165), .coverage-baseline 97.36
+- 2026-12-07T12:49:37Z START phpunit-stackiq-listener-failures branch app-lane/cov-unit-1/phpunit-stackiq-listener-failures
