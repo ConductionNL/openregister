@@ -3632,3 +3632,4 @@ buildiq#2122 2026-12-06T19:28:36Z helper-current-app-1 automation-notification-f
 2026-12-07T02:04:41Z helper-dossiq-4 dossiq#8686 e2e-citation-integrity 5.2 closed (gate 19 anchorless WARN, 14 on development)
 2026-12-07T04:34:45Z helper-integriq-1 integriq#4426 3d77b821 archive dso-activity-mapping-table (all tasks ticked, #4424 merged)
 13685 078acfbcb10af5d93205ebf3e2d83165ca9fb074 59ba6d7b7a27c88e4236f2c521d4d21166119c63 squash 2026-12-07T10:11:19Z
+13700 e48b08dfd072b391404884aac045848d647584c4 efa76eb8cbeeb5584a7c6f49335bfd72c8c60d5c squash 2026-12-07T10:11:30Z
