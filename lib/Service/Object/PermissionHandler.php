@@ -93,7 +93,7 @@ use OCA\OpenRegister\Service\Rbac\ProvenanceOptions;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Service\Rbac\StagedDenial;
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
+use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTarget;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
@@ -2999,7 +2999,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return true;
 		}
 
-		if (TokenGrantNarrower::declaresNoRules(authorization: $request->authorization) === true || $request->publicOptIn() === true) {
+		if (NarrowedAuthorization::declaresNoRules(authorization: $request->authorization) === true || $request->publicOptIn() === true) {
 			return $this->noRulesVerdict(request: $request);
 		}
 

@@ -272,11 +272,7 @@ class TokenGrantNarrower {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function declaresNoRules(?array $authorization): bool {
-		if (is_array($authorization) === true) {
-			unset($authorization[self::MARKER]);
-		}
-
-		return empty($authorization) === true;
+		return NarrowedAuthorization::declaresNoRules(authorization: $authorization);
 	}//end declaresNoRules()
 
 	/**
