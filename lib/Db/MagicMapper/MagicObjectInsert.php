@@ -30,9 +30,11 @@ final class MagicObjectInsert {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectEntity $entity         The object to insert.
-	 * @param bool         $dispatchEvents Whether to run the creating hooks.
-	 * @param bool         $failIfExists   Insert-only: refuse instead of updating when the identifier is taken.
+	 * @param ObjectEntity $entity             The object to insert.
+	 * @param bool         $dispatchEvents     Whether to run the creating hooks.
+	 * @param bool         $failIfExists       Insert-only: refuse instead of updating when the identifier is taken.
+	 * @param bool         $deferAnnouncement  Hold the created/updated event until the caller asks for it, so the
+	 *                                         caller can write its audit row before any listener writes this object.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
@@ -42,6 +44,7 @@ final class MagicObjectInsert {
 		public readonly ObjectEntity $entity,
 		public readonly bool $dispatchEvents=true,
 		public readonly bool $failIfExists=false,
+		public readonly bool $deferAnnouncement=false,
 	) {
 	}//end __construct()
 }//end class

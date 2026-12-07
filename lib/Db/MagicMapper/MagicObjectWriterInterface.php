@@ -42,6 +42,8 @@ interface MagicObjectWriterInterface {
 	 * @param Register|null $register Optional register for routing.
 	 * @param Schema|null $schema Optional schema for routing.
 	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
+	 * @param bool $deferAnnouncement Hold the created/updated event back until announceDeferredInsert() is called,
+	 *                                so the caller writes its audit row before a listener writes this object.
 	 *
 	 * @return ObjectEntity Inserted entity.
 	 *
@@ -50,7 +52,18 @@ interface MagicObjectWriterInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter after $entity must stay optional: the method
 	 *                                             overrides QBMapper::insert(Entity) and AbstractObjectMapper::insert().
 	 */
-	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity;
+	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false, bool $deferAnnouncement = false): Entity;
+
+	/**
+	 * Announce an insert made with $deferAnnouncement, once the caller is done with the row.
+	 *
+	 * Silent for an object that was not deferred, so the caller can call it from a `finally`.
+	 *
+	 * @param ObjectEntity $inserted The object the deferred insert returned.
+	 *
+	 * @return void
+	 */
+	public function announceDeferredInsert(ObjectEntity $inserted): void;
 
 	/**
 	 * Update an existing object entity with event dispatching.

@@ -314,6 +314,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private ?ObjectEntity $replacedByLastInsert = null;
 
 	/**
+	 * Insert announcements held back at the caller's request, by spl_object_id of the inserted entity.
+	 *
+	 * Each entry holds the inserted object, where it was written and the row it
+	 * replaced, so announceDeferredInsert() can announce exactly what the insert
+	 * would have announced itself. Keyed per object because creates nest: a
+	 * cascaded sub-object is inserted while its parent's announcement is still
+	 * held, and a stack would announce the wrong one.
+	 *
+	 * @var array<int, array{entity: ObjectEntity, target: RegisterSchema, replaced: ObjectEntity|null}>
+	 */
+	private array $deferredInsertAnnouncements = [];
+
+	/**
 	 * Writes that may only land on a live row, by uuid, with the refusal to throw when they cannot.
 	 *
 	 * A refused create that is carried out as an update of the stored row may not
@@ -10609,12 +10622,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws Exception If insertion fails.
 	 */
-	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity {
+	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false, bool $deferAnnouncement = false): Entity {
 		if ($entity instanceof ObjectEntity === false) {
 			throw new Exception('Entity must be an instance of ObjectEntity');
 		}
 
-		$insert = new MagicObjectInsert(entity: $entity, failIfExists: $failIfExists);
+		$insert = new MagicObjectInsert(entity: $entity, failIfExists: $failIfExists, deferAnnouncement: $deferAnnouncement);
 		$table  = $this->registerSchemaOrNull(register: $register, schema: $schema);
 		return $this->timedQuery(
 			operation: 'insert',
@@ -10662,7 +10675,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		// A created-event listener may write this same object (an on-create step),
 		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
 		$writeAction = $this->lastWriteAction;
-		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$target      = new RegisterSchema(register: $register, schema: $schema);
+		if ($insert->deferAnnouncement === true) {
+			$this->deferredInsertAnnouncements[spl_object_id($insertedEntity)] = [
+				'entity'   => $insertedEntity,
+				'target'   => $target,
+				'replaced' => $this->replacedByLastInsert,
+			];
+			$this->replacedByLastInsert = null;
+			return $insertedEntity;
+		}
+
+		$this->announceInsert(inserted: $insertedEntity, target: $target);
 		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
@@ -10686,6 +10710,55 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function announceInsert(ObjectEntity $inserted, RegisterSchema $target): void {
 		$replaced = $this->replacedByLastInsert;
 		$this->replacedByLastInsert = null;
+		$this->announce(inserted: $inserted, target: $target, replaced: $replaced);
+	}//end announceInsert()
+
+	/**
+	 * Announce an insert the caller asked to hold back, once it is done with the row.
+	 *
+	 * The caller of a deferred insert (SaveObject's create path) writes the create
+	 * audit row first, so a listener that saves this same object on create cannot
+	 * put its update row in the trail ahead of the create row. Announcing is
+	 * idempotent and silent for an object that was not deferred, so the caller can
+	 * put this call in a `finally` without checking.
+	 *
+	 * @param ObjectEntity $inserted The object returned by the deferred insert.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhase is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	public function announceDeferredInsert(ObjectEntity $inserted): void {
+		$key = spl_object_id($inserted);
+		if (isset($this->deferredInsertAnnouncements[$key]) === false) {
+			return;
+		}
+
+		$held = $this->deferredInsertAnnouncements[$key];
+		unset($this->deferredInsertAnnouncements[$key]);
+
+		// The caller's own write verdict stands: a listener writing this object
+		// must not change what the insert answers about this row.
+		$writeAction = $this->lastWriteAction;
+		$this->announce(inserted: $held['entity'], target: $held['target'], replaced: $held['replaced']);
+		$this->lastWriteAction = $writeAction;
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
+	}//end announceDeferredInsert()
+
+	/**
+	 * Dispatch the lifecycle event of an insert: created, or updated when it replaced a stored row.
+	 *
+	 * @param ObjectEntity      $inserted The inserted object.
+	 * @param RegisterSchema    $target   Where it was written.
+	 * @param ObjectEntity|null $replaced The stored row this insert replaced, null when it created.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-written-as-an-update-is-announced-as-an-update
+	 */
+	private function announce(ObjectEntity $inserted, RegisterSchema $target, ?ObjectEntity $replaced): void {
 		if ($this->suppressLifecycleEvents() === true) {
 			return;
 		}
@@ -10701,7 +10774,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		) {
 			$gate->created(object: $inserted);
 		}
-	}//end announceInsert()
+	}//end announce()
 
 	/**
 	 * Hand the created-event off to a background job instead of dispatching it inline.

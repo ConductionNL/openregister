@@ -3588,13 +3588,18 @@ class SaveObject implements SaveObjectInterface {
 			return $preparedObject;
 		}
 
-		// Save the object to database FIRST (so it gets an ID).
+		// Save the object to database FIRST (so it gets an ID). The created event
+		// is held back until the audit row below is written: a listener that saves
+		// this same object on create (an on-create flow step) otherwise writes its
+		// update row BEFORE the create row, and the object's history then opens
+		// with "update (System)" instead of the create (buildiq REQ-BQRR-003).
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
 		$savedEntity = $this->unifiedObjectMapper->insert(
 			entity: $preparedObject,
 			register: $call->register,
 			schema: $call->schema,
-			failIfExists: $call->flags->failIfExists
+			failIfExists: $call->flags->failIfExists,
+			deferAnnouncement: true
 		);
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
 
@@ -3606,11 +3611,18 @@ class SaveObject implements SaveObjectInterface {
 		// UPDATE branch on what this path calls a create (#2212/#2217).
 		$mapperWriteAction = $this->unifiedObjectMapper->getLastWriteAction();
 
-		$this->cacheSavedName(savedEntity: $savedEntity);
-		$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
+		$inserted = $savedEntity;
+		try {
+			$this->cacheSavedName(savedEntity: $savedEntity);
+			$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
+			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
 
-		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
+			$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
+		} finally {
+			// Announce whatever happened above: a failure between the insert and the
+			// audit row must not swallow the event the insert would have dispatched.
+			$this->unifiedObjectMapper->announceDeferredInsert(inserted: $inserted);
+		}
 
 		// Bidirectional relations. Skipped in silent mode (cascaded sub-objects):
 		// the parent handles the relationship, and cascadeSingleObject already set
