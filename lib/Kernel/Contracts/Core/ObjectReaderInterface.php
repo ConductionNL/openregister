@@ -1,0 +1,158 @@
+<?php
+
+/**
+ * Core port: reading objects out of the register/schema tables.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
+
+use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\ObjectReadState;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+
+/**
+ * What a caller outside Core reads of the stored objects (core.md section 3.2).
+ *
+ * Implemented by Db/MagicMapper; the methods are the mapper's own, so the
+ * access checks, the timing and the failures are the ones the mapper has today.
+ *
+ * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+ */
+interface ObjectReaderInterface {
+
+	/**
+	 * One object by id, uuid, slug or uri, in one table or across all of them.
+	 *
+	 * @param MagicIdentifierFind $find  The identifier, deleted flag and register scope.
+	 * @param RegisterSchema|null $table The table to read, or null for every table.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null): ObjectEntity;
+
+	/**
+	 * One object across every source, with the register and schema it was found in.
+	 *
+	 * @param string|int $identifier     The id, uuid, slug or uri.
+	 * @param bool       $includeDeleted Whether a soft-deleted object counts.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findAcrossAllSources(string|int $identifier, bool $includeDeleted=false): array;
+
+	/**
+	 * Several objects by id or uuid.
+	 *
+	 * @param array<int, int|string> $ids The ids or uuids.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findMultiple(array $ids): array;
+
+	/**
+	 * The objects of one schema, one page.
+	 *
+	 * @param int       $schemaId The schema id.
+	 * @param ListQuery $listing  The page, filters and order.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findBySchemaListed(int $schemaId, ListQuery $listing): array;
+
+	/**
+	 * One object in one table.
+	 *
+	 * @param RegisterSchema      $table The table.
+	 * @param MagicIdentifierFind $find  The identifier and deleted flag.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find): ObjectEntity;
+
+	/**
+	 * Every object of one table, one page.
+	 *
+	 * @param RegisterSchema $table   The table.
+	 * @param ListQuery      $listing The page; unbounded by default.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findAllInRegisterSchemaTable(RegisterSchema $table, ListQuery $listing=new ListQuery(limit: ListQuery::UNBOUNDED)): array;
+
+	/**
+	 * A search over the tables the query names; a count when the query asks for one.
+	 *
+	 * @param MagicSearchRequest $search The query, ids and uses filter.
+	 *
+	 * @return array<int, ObjectEntity>|int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function searchBy(MagicSearchRequest $search): array|int;
+
+	/**
+	 * The objects of a schema whose link column holds an entity id.
+	 *
+	 * @param Schema          $schema The schema.
+	 * @param LinkedEntityRef $link   The column and the entity id.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findLinkedTo(Schema $schema, LinkedEntityRef $link): array;
+
+	/**
+	 * The names of the translatable properties of a schema.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function translatableProperties(Schema $schema): array;
+
+	/**
+	 * Whether and when a user last saw an object.
+	 *
+	 * @param string $userId     The user.
+	 * @param string $objectUuid The object.
+	 *
+	 * @return ObjectReadState|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function readState(string $userId, string $objectUuid): ?ObjectReadState;
+}//end interface
