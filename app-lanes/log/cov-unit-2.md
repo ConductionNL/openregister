@@ -44,3 +44,4 @@
 - 2026-12-07T12:38:24Z MERGED dossiq#8910 phpunit-dossiq-document-reference-rules: DocumentReferenceRules 101->129/129
 - 2026-12-07T12:38:24Z MERGED dossiq#8911 phpunit-dossiq-meeting-panel-demo-gateway: CaseMeetingPanel 86->113/113, DemoCaseloadGateway 44->69/69
 - 2026-12-07T12:43:25Z MERGED dossiq#8915 phpunit-dossiq-burger-identification: BurgerIdentificationService 36->67/67
+- 2026-12-07T12:48:14Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T124753-f0efe0e3; took over own lane lease from cov-unit-2-20261207T114714-3ed91c10, last line 12:43Z), continuing from about 96.6%
