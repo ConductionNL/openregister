@@ -101,3 +101,5 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T05:53:40Z MERGED openregister#13760 (main red ComponentDependencyRulesTest fixed). Lease overflow-openregister-main-red-image-redaction-edge released; openregister#13761 still open (MERGE PLEASE), its lease kept.
 - 2026-12-07T05:53:54Z MERGED openregister#13761 (create audited as update when an on-create listener saves the object). Lease overflow-openregister-create-audit-row released; no ovf-1 PRs or leases open. live-8 can re-run buildiq record-restore.spec.ts REQ-BQRR-003 against OR main.
 - 2026-12-07T06:34:36Z OVERFLOW run start (ovf-1)
+- 2026-12-07T06:48:29Z START OVERFLOW dossiq/development-red-catch-returns-null (dossiq-5 NOTE 06:19:35Z, unowned fix) branch app-lane/ovf-1/catch-returns-null-red (lease overflow-dossiq-catch-returns-null-red)
+- 2026-12-07T06:48:29Z PR OVERFLOW dossiq#8793 (ServiceCatchReturnsNullTest green; local green; own merge refused, MERGE PLEASE queued)
