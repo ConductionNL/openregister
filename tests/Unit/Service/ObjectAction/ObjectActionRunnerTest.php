@@ -225,6 +225,15 @@ class ObjectActionRunnerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->invoke('fly')['status']);
 	}//end testAnUnknownActionIs404()
 
+	public function testAKeyWhoseMovesCannotBeReadIsNoActionAndRunsNothing(): void {
+		$this->transitions = $this->createMock(TransitionEngine::class);
+		$this->transitions->method('declaredInputs')->willReturn(null);
+		$this->transitions->method('availableActions')->willThrowException(new \RuntimeException('Lifecycle unreadable.'));
+		$this->expectNothingRuns();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->invoke('reopen')['status']);
+	}//end testAKeyWhoseMovesCannotBeReadIsNoActionAndRunsNothing()
+
 	public function testABodilessActionIsNotRunnable(): void {
 		$this->expectNothingRuns();
 

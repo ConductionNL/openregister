@@ -2347,7 +2347,12 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		}
 
 		// Final fallback with ID.
-		return 'Schema #' . ($this->id ?? 'unknown');
+		// An entity that was never saved has no id yet.
+		if (empty($this->id) === true) {
+			return 'Schema #unknown';
+		}
+
+		return 'Schema #' . $this->id;
 	}//end __toString()
 
 	/**

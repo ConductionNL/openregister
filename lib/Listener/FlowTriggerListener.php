@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\AbstractObjectEntityEvent;
 use OCA\OpenRegister\Event\CaseItemTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -128,7 +130,11 @@ class FlowTriggerListener implements IEventListener {
 	 * @return void
 	 */
 	private function fireObjectTrigger(Event $event, string $eventId): void {
-		$object = $event->getObject();
+		$object = $this->objectOf(event: $event);
+		if ($object === null) {
+			return;
+		}
+
 		$user = $this->callerUid();
 
 		// 🔴 SLUGS, NOT THE OBJECT'S NUMERIC IDS. The trigger index and the
@@ -295,6 +301,25 @@ class FlowTriggerListener implements IEventListener {
 
 		return $changed;
 	}//end changedFields()
+
+	/**
+	 * The object an object event carries; null for an event that carries none.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function objectOf(Event $event): ?ObjectEntity {
+		if ($event instanceof AbstractObjectEntityEvent
+			|| $event instanceof ObjectUpdatedEvent
+			|| $event instanceof ObjectRevertedEvent
+			|| $event instanceof ObjectTransitionedEvent
+		) {
+			return $event->getObject();
+		}
+
+		return null;
+	}//end objectOf()
 
 	/**
 	 * Map an event class to the trigger id flows are wired to.
