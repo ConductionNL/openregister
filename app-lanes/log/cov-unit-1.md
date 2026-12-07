@@ -227,3 +227,6 @@
 - 2026-12-07T16:50:22Z MERGED integriq#4462 phpunit-integriq-security-tail: MtlsConfigResolver, ClientCertificateReader + 9 Security classes to 100% or unit-unreachable (+~45)
 - 2026-12-07T16:50:22Z MERGED integriq#4463 phpunit-integriq-datainfra: DBAL stubs in tests/stubs (bootstrap, bare mode only); DbalDatabaseConnection 67/67, Factory 41/42, DatabaseAdapter, RemoteServerConfig, SourceHostKeyStore 100%, FtpsSession 32->71/84 (+~190; full suite run on the merged branch)
 - 2026-12-07T16:50:22Z MERGED integriq#4464 phpunit-integriq-sync-services: 9 services to 100% or unit-unreachable (+~140)
+- 2026-12-07T16:52:51Z MERGED integriq#4465 phpunit-integriq-endpoint-tail: EndpointService 2199 -> 2261/2269, AdaptersBindings + SourcesBindings 100% (+~230)
+- 2026-12-07T16:52:51Z MERGED integriq#4466 phpunit-integriq-call-event: CallService 107->30, EventService 78->6, ConnectionStore 34->0, SOAPService 34->18 uncovered (+~200)
+- 2026-12-07T16:52:51Z START phpunit-integriq-soap-loader: PR integriq#4467 (lib fix + test isolation), self-merge refused, MERGE PLEASE queued
