@@ -41,10 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\RemoteRecipientDenialInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
-use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
-use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiContractService;
@@ -412,8 +408,6 @@ final class CoreServiceBindings {
 		ObjectActivityAuditInterface::class => ObjectActivityAudit::class,
 		\OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface::class => \OCA\OpenRegister\Service\Audit\OperatorActionAudit::class,
 		MandateEvidenceInterface::class => MandateEvidence::class,
-		AggregationRunnerInterface::class => AggregationRunner::class,
-		WidgetAnnotationValidatorInterface::class => WidgetAnnotationValidator::class,
 		ApiCapabilitiesServiceInterface::class => ApiCapabilitiesService::class,
 		ApiContractServiceInterface::class => ApiContractService::class,
 		ApiVersionCatalogueInterface::class => ApiVersionCatalogue::class,

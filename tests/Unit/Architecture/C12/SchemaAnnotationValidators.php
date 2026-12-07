@@ -50,5 +50,8 @@ return [
 		Rules\DependentValueValidator::class => Rules\DependentValueValidatorInterface::class,
 		Rules\ExpressionDefaultResolver::class => null,
 	],
-	'kept' => [],
+	'kept' => [
+		// Search binds it: the aggregation engine is Search work (contracts/search.md A5).
+		Aggregation\WidgetAnnotationValidator::class => ['Search/SearchWiring.php'],
+	],
 ];

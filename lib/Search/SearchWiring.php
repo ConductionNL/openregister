@@ -121,6 +121,9 @@ final class SearchWiring {
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class => \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class,
+		// The aggregation engine is Search's work (contracts/search.md A5); its files still count to Core until the A4/A5 rows move.
+		\OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface::class => \OCA\OpenRegister\Service\Aggregation\AggregationRunner::class,
+		\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface::class => \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator::class,
 	];
 
 	/**

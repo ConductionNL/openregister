@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Search\SearchWiring;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -126,12 +127,12 @@ final class C12InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		$contract = self::cases()['classes'][$class];
 		if ($contract === null) {
-			$this->assertNotContains($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS), $class . ' is reached through a builder, not bound');
+			$this->assertNotContains($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + SearchWiring::BINDINGS), $class . ' is reached through a builder, not bound');
 			return;
 		}
 
-		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + SearchWiring::BINDINGS));
+		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + SearchWiring::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

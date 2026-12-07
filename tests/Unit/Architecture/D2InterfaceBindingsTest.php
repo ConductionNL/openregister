@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Search\SearchWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\ObjectStreamingSaveInterface;
@@ -66,7 +67,7 @@ final class D2InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: array<class-string, class-string>, 2: string}>
 	 */
 	private const CLASSES = [
-		AggregationRunner::class => [AggregationRunnerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
+		AggregationRunner::class => [AggregationRunnerInterface::class, SearchWiring::BINDINGS, 'Service'],
 		BatchOperationStatus::class => [BatchOperationStatusInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
 		FacetCacheVersion::class => [FacetCacheVersionInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
 		ObjectEventGate::class => [ObjectEventGateInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
@@ -84,6 +85,9 @@ final class D2InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array<string, string>>
 	 */
 	private const KEPT = [
+		AggregationRunner::class => [
+			'Search/SearchWiring.php' => 'binds the interface: the aggregation engine is Search work (contracts/search.md A5); its files count to Search once the A4/A5 rows move',
+		],
 		ObjectEventGate::class => [
 			'BackgroundJob/DeferredObjectEventJob.php' => 'constructs the gate (`new`) around its own dispatcher',
 			'Db/MagicMapper.php' => 'constructs the gate (`new`); the file is also changed by open PR #6108',
