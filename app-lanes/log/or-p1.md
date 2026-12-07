@@ -35,3 +35,4 @@ PHASE 1 BUILD
 - 2026-12-07T16:08:26Z MERGED openregister#13922 (3210a884) functional-areas 3.2 Core->Compliance; #13959 (cfe2f850) SETUP B + three archives; #13956 (d6e8ae58) object-level-sharing 7.5 (7.2 = LOCALHOST two-instance re-run by localhost-1)
 - 2026-12-07T16:08:31Z MERGED openregister#13956 object-level-sharing remote object access (7.5); 7.2 stays open for localhost-1's two-instance re-run
 - 2026-12-07T16:09:14Z START object-level-sharing-and-private-scope 8.3 (credential/flow sharedWith -> grant primitive; CLOUD row) branch app-lane/or-p1/object-level-sharing-sharedwith
+- 2026-12-07T16:30:44Z MERGED openregister#13964 (67ce9b34) object-level-sharing 8.3 credentials: occ openregister:credentials:shares-to-grants (dry run / --apply / --rollback by note). 8.3 stays open: flows are openregister_flows rows without an object folder (need flows-as-objects first), doriath outside the repo. Instance run is LOCALHOST (dry-run count first).
