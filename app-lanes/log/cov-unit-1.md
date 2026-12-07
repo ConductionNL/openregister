@@ -222,3 +222,5 @@
 - 2026-12-07T16:42:35Z MERGED integriq#4455 #4458 phpunit-integriq-synchronization(-2): SynchronizationService 4556 -> ~5006/5274 (+~450)
 - 2026-12-07T16:42:35Z MERGED integriq#4459 phpunit-integriq-consumer-creds: ConsumerCredentialUse/List, CertificatePinMatcher, PemCertificateParser, ConsumerKeySourceResolver, IntegriqConsumerSource to 100% (+~180)
 - 2026-12-07T16:42:35Z MERGED integriq#4460 phpunit-integriq-endpoint-service: EndpointService 1991 -> 2199/2269 (+208)
+- 2026-12-07T16:47:19Z MERGED integriq#4461 phpunit-integriq-controllers: 8 controllers to 100% (ScimController 140/141) (+~120)
+- 2026-12-07T16:47:19Z MID integriq unit lines 93.72% -> 96.46% (79688 -> 82017/85030, pcov, development 515b667, 11772 -> 12256 tests). Flaky under parallel runs: SOAPServiceTest writes a fixed-name WSDL in /tmp (passes alone)
