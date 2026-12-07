@@ -383,9 +383,23 @@ class RulesServicesGoldenTest extends TestCase {
 			function (BulkJobRequest $request): BulkJob {
 				$args = [$request->call, $request->selection, $request->actorUid, $request->justification];
 				$this->calls[] = ['create', $args];
-				$job = $this->createMock(BulkJob::class);
-				$job->method('jsonSerialize')->willReturn(['previewed' => $args[0]]);
-				return $job;
+				return new class(['previewed' => $args[0]]) extends BulkJob {
+					/**
+					 * @param array<string, mixed> $serializedForm The serialized form.
+					 */
+					public function __construct(private readonly array $serializedForm) {
+						parent::__construct();
+					}
+
+					/**
+					 * The serialized form this double stands for.
+					 *
+					 * @return array
+					 */
+					public function jsonSerialize(): array {
+						return $this->serializedForm;
+					}
+				};
 			}
 		);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
