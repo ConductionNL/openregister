@@ -8077,3 +8077,4 @@ MERGE PLEASE openregister#13606 (head 66986b8c; or-x11): unit-test-coverage, Han
 - 2026-12-07T01:00:28Z coordinator merged portaliq#3909 b18e1d1a [skip ci]
 - 2026-12-07T01:00:28Z coordinator merged decidiq#2787 9ef60c29 [skip ci]
 - 2026-12-07T01:00:28Z coordinator (cloud B) questions: no new QUESTION since 00:56:54Z (live-dossiq-3 answered by A). Stuck lanes: 104/131 leases past expiry, free for the next firing; no blocker written three times. No app meets the DONE checks; launchpad/thematiq left to the local coordinator; openregister#13613 left for the integrator flow. [skip ci]
+- 2026-12-07T01:01:04Z coordinator RELEASE PLEASE humaniq (2026-12-07T00:55:51Z) handled: dispatched from the laptop [skip ci]
