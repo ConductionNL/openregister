@@ -41,3 +41,5 @@
 - 2026-12-07T12:28:52Z MERGED dossiq#8904 phpunit-dossiq-publication-document-content: PublicationActs 26->60/60, MapsAndStoresDocumentContent 0->43/43
 - 2026-12-07T12:28:52Z MERGED dossiq#8905 phpunit-dossiq-notificaties: NotificatieService 93->120/125 (Integriq-absent branch unreachable: bootstrap loads the Integriq stubs)
 - 2026-12-07T12:31:08Z MERGED dossiq#8906 phpunit-dossiq-notice-tenant-supervision: CaseNoticeLog 13->40/40, TenantOrganisationResolver 24->48/48, SupervisionPlannedMapRead 15->38/38; full suite (CI phpunit.xml + pcov on lib/) 96.31% -> 96.56% (109883/113792); .coverage-baseline 95.81 -> 96.06
+- 2026-12-07T12:38:24Z MERGED dossiq#8910 phpunit-dossiq-document-reference-rules: DocumentReferenceRules 101->129/129
+- 2026-12-07T12:38:24Z MERGED dossiq#8911 phpunit-dossiq-meeting-panel-demo-gateway: CaseMeetingPanel 86->113/113, DemoCaseloadGateway 44->69/69
