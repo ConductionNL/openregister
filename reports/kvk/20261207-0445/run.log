@@ -1,0 +1,1 @@
+clickIf: [data-testid=my-cases-row] .pq-case-card__link >> nth=0 not shown, nothing to click
