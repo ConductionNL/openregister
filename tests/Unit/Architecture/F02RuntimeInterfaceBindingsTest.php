@@ -32,7 +32,7 @@ use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicyInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolverInterface;
@@ -67,7 +67,7 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	private const CLASSES = [
 		DedupCreatePolicy::class => [DedupCreatePolicyInterface::class, SearchRegistrar::class],
 		PlaceholderResolver::class => [PlaceholderResolverInterface::class, CoreServiceBindings::class],
-		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, ContractBindings::class],
+		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, IntegrationWiring::class],
 		TaskObjectAdapter::class => [ObjectEntity::class, null],
 		TrustTierResolver::class => [TrustTierResolverInterface::class, CoreServiceBindings::class],
 	];

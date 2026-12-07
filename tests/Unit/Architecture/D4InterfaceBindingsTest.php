@@ -76,7 +76,7 @@ final class D4InterfaceBindingsTest extends TestCase {
 		LinkedEntityService::class => [LinkedEntityServiceInterface::class, IntegrationWiring::class],
 		ManifestService::class => [ManifestServiceInterface::class, ContractBindings::class],
 		MapLinkService::class => [MapLinkServiceInterface::class, IntegrationWiring::class],
-		MappingService::class => [MappingServiceInterface::class, ContractBindings::class],
+		MappingService::class => [MappingServiceInterface::class, IntegrationWiring::class],
 		MigrationPackService::class => [MigrationPackServiceInterface::class, ContractBindings::class],
 		MigrationService::class => [MigrationServiceInterface::class, ContractBindings::class],
 		NotificationService::class => [NotificationServiceInterface::class, ContractBindings::class],
