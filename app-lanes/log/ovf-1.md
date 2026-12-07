@@ -93,3 +93,5 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T04:49:49Z OVERFLOW run end (ovf-1): dossiq#8753 open (ZGW zaakobject PATCH drops caseObject lenses, cluster 3; own merge refused, MERGE PLEASE queued; lease overflow-dossiq-zgw-lens-keys kept until it lands). Looked at cluster (1) deadline echo: no change. OR already accepts an unchanged echo, so VNG sends a different date; NOTE queued for live-dossiq-1's log. Clusters (5) concept mapping still free.
 - 2026-12-07T04:53:48Z MERGED (coordinator) dossiq#8753 (ZGW zaakobject PATCH drops caseObject lenses). Lease overflow-dossiq-zgw-lens-keys released; no ovf-1 PRs or leases open.
 - 2026-12-07T05:34:09Z OVERFLOW run start (ovf-1)
+- 2026-12-07T05:48:10Z START OVERFLOW openregister/main-red-image-redaction-edge (or-x11 NOTE 05:30Z) branch app-lane/ovf-1/main-red-image-redaction-edge (lease overflow-openregister-main-red-image-redaction-edge)
+- 2026-12-07T05:48:10Z PR OVERFLOW openregister#13760 (main red ImageRedactionService -> PdfTextLayerWords edge; local green; own merge refused, MERGE PLEASE queued)
