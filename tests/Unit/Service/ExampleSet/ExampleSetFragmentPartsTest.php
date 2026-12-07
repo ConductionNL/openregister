@@ -576,6 +576,26 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->assertSame(['org-existing'], array_keys($this->organisations));
 	}
 
+	public function testAnOrganisationThatCannotBeDeletedIsNamedAsFailedAndStaysRecorded(): void {
+		$file = $this->castFile();
+		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
+		$this->app(app: 'openregister', fragment: $file);
+		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->organisationDeleteFails = true;
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(0, $removed['removed']['organisations']);
+		$this->assertContains('OpenRegister organisation org-1', $removed['failed']);
+		$this->assertSame(['org-1'], array_keys($this->organisations));
+		$this->assertSame(['org-1'], $this->record->read(set: 'demo')['organisations'], 'it stays in the record for the next remove');
+
+		$this->organisationDeleteFails = false;
+		$this->assertSame(1, $this->remover->remove(set: 'demo')['removed']['organisations']);
+		$this->assertSame([], $this->organisations);
+	}
+
 	public function testAnOrganisationWithAMemberTheSetDidNotAddSurvivesRemoveAndIsNamed(): void {
 		$file = $this->castFile();
 		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
