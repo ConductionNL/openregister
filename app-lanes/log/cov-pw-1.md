@@ -22,3 +22,4 @@
 - 2026-12-07T11:19:11Z RUN START (renewed lease cov-playwright-openregister)
 - 2026-12-07T11:32:31Z START openregister mdm-frontend-views branch app-lane/cov-pw-1/mdm-frontend-views (hermetic MDM pages spec; golden-record panel covered the list's row actions at 1280px)
 - 2026-12-07T11:37:26Z MERGED openregister#13872 mdm-frontend-views: FIXED golden-record panel covered the master-entity list's row actions at 1280px (list column scrolls, panel flex-basis 480px); 15 mdm-frontend scenarios driven against page.route() envelopes, no pipelinq seed; 10/10 live green, golden test red before fix. gate-19 covered 237 -> 253 of 10875
+- 2026-12-07T11:39:55Z MERGED openregister#13875 mdm-merge-ui-views (merge wizard, merge operations reverse window, route-scoped selector; 13 scenarios, all MDM requests stubbed and bodies asserted; 5/5 live green; gate-19 covered 253 -> 266)
