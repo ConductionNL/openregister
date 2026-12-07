@@ -313,4 +313,77 @@ class ScheduledReportsControllerTest extends TestCase {
 		self::assertSame(422, $response->getStatus());
 		self::assertStringContainsString('valid email', $response->getData()['error']);
 	}//end testUpdateReturns422WhenRecipientValidationFails()
+
+	public function testAnonymousCallersGet401AndNothingIsReadOrWritten(): void {
+		$this->currentUser = null;
+		foreach (['find', 'findForOwner', 'findAllForAdmin', 'create', 'applyUpdate', 'deleteAs'] as $method) {
+			$this->service->expects(self::never())->method($method);
+		}
+
+		$this->jobList->expects(self::never())->method('add');
+
+		foreach ([$this->controller->index(), $this->controller->show(1), $this->controller->create(), $this->controller->update(1), $this->controller->destroy(1), $this->controller->runNow(1)] as $response) {
+			self::assertSame([401, ['error' => 'Authentication required']], [$response->getStatus(), $response->getData()]);
+		}
+	}//end testAnonymousCallersGet401AndNothingIsReadOrWritten()
+
+	public function testOnlyAnAdministratorCreatesAConnectionReport(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Koppelingen', 'kind' => ScheduledReport::KIND_CONNECTION_HEALTH]);
+		$this->service->expects(self::once())->method('create')->willReturn($this->makeReport(id: 9, owner: 'root'));
+
+		$refused = $this->controller->create();
+		self::assertSame(403, $refused->getStatus());
+		self::assertSame('Only administrators can create or change a connection report.', $refused->getData()['error']);
+
+		$this->setupUser('root', true);
+		self::assertSame(201, $this->controller->create()->getStatus());
+	}//end testOnlyAnAdministratorCreatesAConnectionReport()
+
+	public function testACreateThatFailsUnexpectedlyIsA500WithoutTheCause(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Weekly cases']);
+		$this->service->method('create')->willThrowException(new \RuntimeException('SQLSTATE[08006] connection to 10.0.0.5 lost'));
+
+		$response = $this->controller->create();
+
+		self::assertSame([500, ['error' => 'Failed to create scheduled report']], [$response->getStatus(), $response->getData()]);
+	}//end testACreateThatFailsUnexpectedlyIsA500WithoutTheCause()
+
+	public function testAnUpdateWritesOnlyTheReportFieldsAsTheCaller(): void {
+		$this->setupUser('root', true);
+		$this->request->method('getParams')->willReturn(['name' => 'Renamed', '_route' => 'openregister.scheduled_reports.update', 'id' => 7]);
+		$this->service->expects(self::once())->method('applyUpdate')->with(
+			self::callback(
+				static fn ($update): bool => $update->id === 7
+					&& $update->data === ['name' => 'Renamed', 'id' => 7]
+					&& $update->caller == new ReportCaller(uid: 'root', isAdmin: true)
+			)
+		)->willReturn($this->makeReport(id: 7, owner: 'alice'));
+
+		$response = $this->controller->update(7);
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame('alice', $response->getData()['owner']);
+	}//end testAnUpdateWritesOnlyTheReportFieldsAsTheCaller()
+
+	public function testAnUpdateAnswersByWhatWentWrong(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Renamed']);
+		$this->service->method('applyUpdate')->willReturnOnConsecutiveCalls(
+			self::throwException(new DoesNotExistException('none')),
+			self::throwException(new \OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException()),
+			self::throwException(new \Error('undefined index'))
+		);
+
+		self::assertSame(404, $this->controller->update(1)->getStatus());
+		self::assertSame(403, $this->controller->update(1)->getStatus());
+		$failed = $this->controller->update(1);
+		self::assertSame([500, ['error' => 'Failed to update scheduled report']], [$failed->getStatus(), $failed->getData()]);
+	}//end testAnUpdateAnswersByWhatWentWrong()
+
+	public function testADeleteThatFailsUnexpectedlyIsA500(): void {
+		$this->service->method('deleteAs')->willThrowException(new \Error('undefined index'));
+
+		$response = $this->controller->destroy(1);
+
+		self::assertSame([500, ['error' => 'Failed to delete scheduled report']], [$response->getStatus(), $response->getData()]);
+	}//end testADeleteThatFailsUnexpectedlyIsA500()
 }//end class
