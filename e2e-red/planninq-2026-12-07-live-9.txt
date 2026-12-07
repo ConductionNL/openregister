@@ -1,0 +1,13 @@
+# planninq e2e, live-9, 2026-12-07 ~02:00-03:15Z: NC 34.0.6 + PostgreSQL 16 (php -S, 8 workers), OpenRegister main 85fe3723, planninq development 0a0a118, tests/e2e/playwright.config.ts with CI=1, 1 worker, retries 0.
+# Continues live-7's 01:31Z sweep (stopped at 138/244): ran tests 139-244 once: 88 passed, 12 failed, 6 skipped (15.1 min), plus the three unleased reds from live-7's list.
+# FIXED (PRs, merges refused by this session's permission check -> MERGE PLEASE):
+#   planninq#1497 project-owning-group 0/1 -> 1/1 (app: settings panel heading stale after save; spec: exact Save)
+#   planninq#1500 project-wiki 2/6 -> 6/6 (app: lock holder display name, Move closes the actions menu, Save waits for an upload; spec: nc/vue 9 test ids)
+#   planninq#1501 platform-theme-rtl:106 red -> green (spec: task dated across today)
+#   planninq#1504 mobile x6 (app: phone task page reachable; spec: iPhone unsupported-browser flag, aria-hidden targets), timetable-wishes, task-description-images, task-keys, shared-workflow story points
+#   nextcloud-vue#3169 CnRelatedFiles/CnAiInput call FilePickerBuilder.setModal (gone since @nextcloud/dialogs 7): 'Pick from Files' did nothing
+# SANDBOX: mobile.spec.ts:88 x2 stop at Log time ('needs the humaniq app'); project-wiki image test needs uploads (OR refuses until files_antivirus has a scanner; stand-in executable scanner used).
+# STILL RED, with why:
+[chromium] › tests/e2e/task-attachments-from-files.spec.ts:63 -- with nextcloud-vue#3169 patched in, the picker opens; but for the spec's freshly created member the picker root lists empty (PROPFIND 207, one aborted), while a probe member created the same way lists its files. Undiagnosed.
+[chromium] › tests/e2e/task-collaboration.spec.ts:54 -- passes on a clean fixture task; on a rerun a leftover comment renders one letter per line in the Comments tab and covers 'Add note' (click intercepted). Layout bug in the sidebar notes list; see live-9 log.
+# Flaky in the tail run, green alone: shared-workflow.spec.ts:121 labels, task-dependencies.spec.ts:61.
