@@ -1,0 +1,13 @@
+# newman-flows (cov-newman-2, 7 Dec 2026)
+
+Generators for the seeded success-path collections (`<app>-api-flows`): each creates its own objects,
+reads them back after every write, asserts refusals on the real objects, and cleans up so it reruns.
+
+- `flowlib.py`: `req()`, `t()`, `status()` helpers (Postman v2.1 items, app-password basic auth, `who=None` = anonymous).
+- `gen_flows.py <repo>`: opencatalogi (catalogue, listing, harvest feed, feed consumer, publication state, themes/glossary, retention).
+- `gen_h.py <repo>`: humaniq (Employee linked to newman-reach-user; clock, timer, leave cost, announcement confirm).
+- `gen_tq.py <repo>`: thematiq (own tokens, scheduled switches, login grid).
+
+Setup/teardown items are copied from the app's `<app>-api-read` collection. Probe each flow with curl/python on a
+live NC34+PG16 first; budget exceptions: max of >=3 runs x1.6, in 100 ms-target units (`budgetMs = ceil(max*1.6/3/10)*10`),
+path globs with `*` for ids. Mutation-check one write per collection in the deployed copy.
