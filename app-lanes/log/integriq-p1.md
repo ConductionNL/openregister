@@ -41,3 +41,4 @@
 - 2026-12-07T14:43:49Z START OVERFLOW nextcloud-vue English source strings without em-dash (key rename, src + 37 locales) branch app-lane/integriq-p1/english-keys-without-em-dashes (from #3248)
 - 2026-12-07T14:45:53Z PR nextcloud-vue#3249 OVERFLOW English source strings without em-dash (41 keys, guard), after #3248, MERGE PLEASE queued. Lease released.
 - 2026-12-07T14:47:22Z PR integriq#4448 nl values without em-dash (26 in nl.js + 26 in nl.json), merge refused: MERGE PLEASE queued. Lease released.
+- 2026-12-07T14:49:16Z PR pipelinq#4872 OVERFLOW nl values without em-dash (46), MERGE PLEASE queued. Lease released.
