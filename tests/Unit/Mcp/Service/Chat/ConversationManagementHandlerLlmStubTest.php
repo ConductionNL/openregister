@@ -293,4 +293,49 @@ class ConversationManagementHandlerLlmStubTest extends TestCase {
 		$this->assertSame(strlen('Answer from /fw/v1/chat/completions'), end($info)[2]['summaryLength']);
 		$this->assertSame([], array_filter($this->logged, static fn (array $l): bool => $l[0] === 'error'));
 	}//end testSummaryIsStoredInTheConversationMetadata()
+
+	/**
+	 * A chat provider the handler does not know summarises through LLPhant's
+	 * default OpenAI configuration, so the OPENAI_* environment decides the
+	 * key and the URL; the summary lands in the metadata like any other.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownProviderSummarisesThroughTheEnvironmentOpenAiDefaults(): void {
+		$messages = [];
+		for ($i = 0; $i < 11; $i++) {
+			$message = new Message();
+			$message->setRole(Message::ROLE_USER);
+			$message->setContent('m' . $i);
+			$messages[] = $message;
+		}
+
+		$this->messageMapper->method('findByConversation')->willReturn($messages);
+		$stored = null;
+		$this->conversationMapper->expects($this->once())->method('update')->willReturnCallback(
+			static function (Conversation $conversation) use (&$stored): Conversation {
+				$stored = $conversation;
+				return $conversation;
+			}
+		);
+		$conversation = new Conversation();
+		$conversation->setId(7);
+		$conversation->setMetadata(['token_count' => 9000]);
+
+		putenv('OPENAI_API_KEY=env-key');
+		try {
+			$this->handler(['chatProvider' => 'some-new-provider'])->checkAndSummarize($conversation);
+		} finally {
+			putenv('OPENAI_API_KEY');
+		}
+
+		$this->assertSame([], array_filter($this->logged, static fn (array $l): bool => $l[0] === 'error'));
+		$this->assertSame('Answer from /v1/chat/completions', $stored->getMetadata()['summary']);
+		$this->assertSame(1, $stored->getMetadata()['summarized_messages']);
+
+		$requests = $this->requests();
+		$this->assertCount(1, $requests);
+		$this->assertSame('/v1/chat/completions', $requests[0]['path']);
+		$this->assertSame('Bearer env-key', $requests[0]['auth']);
+	}//end testAnUnknownProviderSummarisesThroughTheEnvironmentOpenAiDefaults()
 }//end class

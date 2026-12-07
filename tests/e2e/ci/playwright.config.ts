@@ -152,6 +152,51 @@ export default defineConfig({
 		// `page.route()`, so no external network call. No `test.skip`, no
 		// conditional-assert guards. 6/6 green against NC34 + PostgreSQL 16.
 		'spec-coverage/features-roadmap-items.spec.ts',
+		// Admitted 2026-12-07. The admin opt-out for Features & roadmap: the
+		// entry, the route and the proxy with `features_roadmap_enabled` off,
+		// against the default as its control. Its only write is that key,
+		// deleted again in `finally`; the proxy is stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-opt-out.spec.ts',
+		// Admitted 2026-12-07. Where the Features & roadmap entry sits (above
+		// the settings rows) and what its panels are called in English, with
+		// Dutch as the control. Its only write is the admin's own language,
+		// put back in `finally`; the proxy is stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-chrome.spec.ts',
+		// Admitted 2026-12-07. The route without its features initial state:
+		// the test strips that state from the intercepted HTML itself, so it
+		// does not depend on what the server carries. Read-only; the proxy is
+		// stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-missing-state.spec.ts',
+		// Admitted 2026-12-07. The data quality (MDM) pages: navigation group,
+		// register/schema selector, KPI cards and histogram, the lowest-quality,
+		// duplicate and master-entity listings with paging, the golden-record
+		// panel and queue health. Every MDM read is answered by `page.route()`
+		// with a fixed envelope, so it needs no pipelinq seed; read-only, and
+		// each test fails if a page sends anything but GET.
+		'spec-coverage/mdm-frontend-views.spec.ts',
+		// Admitted 2026-12-07. The MDM merge wizard (preview, mandatory reason,
+		// execute, refused preview), the Merge operations page with its reverse
+		// window, and the register/schema selection in the address. Every MDM
+		// request, writes included, is answered by `page.route()` and its body
+		// asserted; nothing reaches the database.
+		'spec-coverage/mdm-merge-ui-views.spec.ts',
+		// Admitted 2026-12-07. The MDM conflict-resolution modal: only the
+		// disagreeing attributes, save enabled by a choice, a persistent choice
+		// (trust rule + recompute), a one-off override, a refused save and the
+		// empty state. Every request is answered by `page.route()` and the
+		// write bodies are asserted; nothing reaches the database.
+		'spec-coverage/mdm-conflict-resolution-views.spec.ts',
+		// Admitted 2026-12-07. The DSAR case detail on the GDPR page: deadline
+		// and pack tier display, lifecycle controls per state, a transition, and
+		// the regulator-reference guard on finalising. Case, pack and writes are
+		// answered by `page.route()` and the write bodies asserted; nothing
+		// reaches the database.
+		'spec-coverage/dsar-case-detail-views.spec.ts',
+		// Admitted 2026-12-07. The DSAR case list on the GDPR page: the Cases
+		// tab, pack-supplied labels (two packs), the overdue, status and handler
+		// filters and the empty state. List and pack answered by `page.route()`;
+		// read-only.
+		'spec-coverage/dsar-case-list-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

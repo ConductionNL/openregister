@@ -61,7 +61,7 @@ final class GitHubTreeCommitterTest extends TestCase {
 	/**
 	 * Answers by "METHOD path"; a missing one answers 404.
 	 *
-	 * @var array<string, array{0: int, 1: mixed}>
+	 * @var array<string, array{0: int, 1: mixed}|RuntimeException>
 	 */
 	private array $answers = [];
 
@@ -131,6 +131,45 @@ final class GitHubTreeCommitterTest extends TestCase {
 		}
 
 		self::assertSame([], $this->calls);
+	}
+
+	public function testABranchWhoseRefIsNoJsonHasNoTipAndNothingIsWritten(): void {
+		$this->answers['GET ' . self::REPO . '/git/ref/heads/main'] = [200, 'not json'];
+
+		try {
+			$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'm');
+			self::fail('A branch without a tip must stop the publish.');
+		} catch (RuntimeException $e) {
+			self::assertSame('GitHub publish: the branch main has no tip to commit on.', $e->getMessage());
+		}
+
+		self::assertSame(['GET ' . self::REPO . '/git/ref/heads/main'], array_column($this->calls, 'call'));
+	}
+
+	public function testATreeWithoutAShaStopsThePublishBeforeAnyCommit(): void {
+		$this->answers['POST ' . self::REPO . '/git/trees'] = [201, ['url' => 'no sha']];
+
+		try {
+			$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'm');
+			self::fail('A tree without a sha must stop the publish.');
+		} catch (RuntimeException $e) {
+			self::assertStringEndsWith('returned no sha.', $e->getMessage());
+		}
+
+		self::assertNotContains('POST ' . self::REPO . '/git/commits', array_column($this->calls, 'call'));
+	}
+
+	public function testACallTheBrokerRefusesNamesTheCallAndKeepsTheCause(): void {
+		$cause = new RuntimeException('credential revoked');
+		$this->answers['GET ' . self::REPO . '/git/commits/tip1'] = $cause;
+
+		try {
+			$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'm');
+			self::fail('A refused call must stop the publish.');
+		} catch (RuntimeException $e) {
+			self::assertSame('GitHub publish: GET ' . self::REPO . '/git/commits/tip1 was refused: credential revoked', $e->getMessage());
+			self::assertSame($cause, $e->getPrevious());
+		}
 	}
 
 	public function testABranchMoveGitHubRefusesFailsThePublish(): void {
@@ -237,7 +276,12 @@ final class GitHubTreeCommitterTest extends TestCase {
 			function (string $credentialId, string $appId, string $method, string $path, array $headers = [], ?string $body = null, ?string $actingUserId = null): array {
 				$call = $method . ' ' . $path;
 				$this->calls[] = ['call' => $call, 'body' => ($body === null ? null : json_decode($body, true)), 'app' => $appId, 'user' => $actingUserId];
-				[$status, $answer] = ($this->answers[$call] ?? [404, ['message' => 'Not Found']]);
+				$entry = ($this->answers[$call] ?? [404, ['message' => 'Not Found']]);
+				if ($entry instanceof RuntimeException) {
+					throw $entry;
+				}
+
+				[$status, $answer] = $entry;
 
 				return ['status' => $status, 'body' => (string)json_encode($answer)];
 			}

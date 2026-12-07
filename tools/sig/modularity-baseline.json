@@ -1340,6 +1340,7 @@
   "lib/Service/Object/DeleteObject.php",
   "lib/Service/Object/DeletionOptions.php",
   "lib/Service/Object/DeletionRequest.php",
+  "lib/Service/Object/DenialQuestion.php",
   "lib/Service/Object/DraftAddress.php",
   "lib/Service/Object/DraftFinder.php",
   "lib/Service/Object/DraftOwner.php",
@@ -1631,7 +1632,7 @@
   "Core": 35717,
   "Files": 1373,
   "Integrations": 18103,
-  "Kernel": 10431,
+  "Kernel": 10449,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -2165,6 +2166,7 @@
   "lib/Service/Oas/OasRequestValidatorInterface.php",
   "lib/Service/Object/BatchOperationStatusInterface.php",
   "lib/Service/Object/DeletionOptions.php",
+  "lib/Service/Object/DenialQuestion.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
   "lib/Service/Object/PermissionAsk.php",
   "lib/Service/Object/PermissionCheck.php",
@@ -2205,7 +2207,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12214,
- "total_loc": 536419,
+ "kernel_loc": 12232,
+ "total_loc": 536580,
  "violation_degree": 0.0043
 }
