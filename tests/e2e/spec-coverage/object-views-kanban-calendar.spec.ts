@@ -179,7 +179,38 @@ async function activatePresentationView(
 					inst = inst.parent
 				}
 			}
-			return sawVue ? null : undefined
+			if (sawVue) return null
+
+			// A production build sets no `__vueParentComponent` marks and no
+			// `app._instance`, only `__vue_app__` and `_vnode` on the mount
+			// container: walk the tree from that root vnode.
+			const seen = new Set<any>()
+			function inInstance(inst: any): any {
+				if (!inst || seen.has(inst)) return null
+				seen.add(inst)
+				if (inst.proxy && inst.proxy.presentationType !== undefined) return inst.proxy
+				return inVNode(inst.subTree)
+			}
+			function inVNode(vnode: any): any {
+				if (!vnode || typeof vnode !== 'object') return null
+				if (vnode.component) return inInstance(vnode.component)
+				if (vnode.suspense) return inVNode(vnode.suspense.activeBranch)
+				if (Array.isArray(vnode.children)) {
+					for (const child of vnode.children) {
+						const found = inVNode(child)
+						if (found) return found
+					}
+				}
+				return null
+			}
+			let sawApp = false
+			for (const el of Array.from(all) as Array<Element & { __vue_app__?: any, _vnode?: any }>) {
+				if (!el.__vue_app__) continue
+				sawApp = true
+				const found = inVNode(el._vnode) ?? inInstance(el.__vue_app__._instance)
+				if (found) return found
+			}
+			return sawApp ? null : undefined
 		}
 
 		const vm = findSearchIndexVm()
