@@ -554,7 +554,8 @@ test.describe('migration packs as an administrator', () => {
 		await openEditor(page, pack, ADMIN)
 
 		const findings = ['"name" is required', '"version" must be a semver string']
-		await page.route(`**/api/migration-packs/${pack.id}`, async (route) => {
+		await page.route(
+			new RegExp(`/api/(v1/)?migration-packs/${pack.id}$`), async (route) => {
 			if (route.request().method() !== 'PUT') {
 				return route.continue()
 			}
@@ -1080,7 +1081,8 @@ test.describe('the API contract', () => {
 				file: jsonFile({ ...document, description: 'Imported again' }),
 			},
 		})
-		expect(response.status(), await response.text()).toBe(201)
+		// The document's id names a stored pack, so the import updates it (200).
+		expect(response.status(), await response.text()).toBe(200)
 		expect((await response.json()).id, 'the import created a second row').toBe(
 			pack.id,
 		)
