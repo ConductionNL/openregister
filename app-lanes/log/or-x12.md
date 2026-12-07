@@ -150,3 +150,4 @@
 - 2026-12-07T04:15:45Z PR openregister#13709 (branch app-lane/or-x12/l10n-is-sia-gender): 24 is values back to feminine síur per recorded first-pass class. Gates green. MERGE PLEASE. Open next: is Register skrá->gagnaskrá (owner decision, ~146 values). [skip ci]
 - 2026-12-07T04:17:27Z PR openregister#13710 (branch app-lane/or-x12/l10n-is-register-term, stacked on #13709): is Register skrá -> gagnaskrá (owner decision, 109 values), Register/File no longer collide. Gates green. MERGE PLEASE after #13709. [skip ci]
 - 2026-12-07T04:18:10Z #13710: 'Open Registers' left out (folder name, DocumentStore::DEFAULT_ROOT; is renders it as imperative 'open the registers', needs its own call). [skip ci]
+- 2026-12-07T04:19:42Z #13710 correction: 'Open Registers' is the manifest tour task (imperative), so it stays in the pass as 'Opnaðu gagnaskrár' (lowercase per is orthographyNote); earlier note withdrawn. [skip ci]
