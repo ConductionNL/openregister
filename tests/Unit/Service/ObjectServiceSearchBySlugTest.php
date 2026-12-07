@@ -454,7 +454,7 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 	 * The assertion is on the resolved schema id: a successful call alone was
 	 * also the pre-fix behaviour, it just searched the wrong schema.
 	 *
-	 * @spec openspec/changes/register-scoped-slug-resolution/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */
