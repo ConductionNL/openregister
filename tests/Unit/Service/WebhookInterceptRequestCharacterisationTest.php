@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WebhookStores
  * @uses \OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes
  * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
+ * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
  */
 class WebhookInterceptRequestCharacterisationTest extends TestCase {
 

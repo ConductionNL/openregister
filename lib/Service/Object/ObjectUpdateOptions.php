@@ -43,6 +43,8 @@ final class ObjectUpdateOptions {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/content-versioning/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly bool $silent = false,

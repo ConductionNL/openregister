@@ -1,6 +1,6 @@
 <template>
 	<div class="section">
-		<h2>{{ t('openregister', 'API Tokens') }}</h2>
+		<h2>{{ t('openregister', 'API tokens') }}</h2>
 		<div class="tokens-section">
 			<NcButton variant="primary" @click="showCreateModal = true">
 				{{ t('openregister', 'Create new token') }}

@@ -54,6 +54,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
  */
 final class SaveObjectCascadeListFailuresTest extends TestCase {
 

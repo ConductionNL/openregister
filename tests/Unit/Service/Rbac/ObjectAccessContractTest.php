@@ -211,6 +211,9 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class ObjectAccessContractTest extends TestCase {
 

@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
  * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class DestructionCopyWriterTest extends TestCase {
 

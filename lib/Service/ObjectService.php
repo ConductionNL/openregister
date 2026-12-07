@@ -2316,7 +2316,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Find objects by their relations.
      *
      * @param string $search       The URI or UUID to search for in relations
-     * @param bool   $partialMatch Whether to search for partial matches (default: true)
+     * @param bool   $partialMatch No effect: every lookup matches the UUID anywhere in a row. Kept for callers.
      *
      * @return \OCA\OpenRegister\Db\ObjectEntity[]
      *
@@ -2327,7 +2327,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function findByRelations(string $search, bool $partialMatch=true): array
     {
         // Use the findByRelation method from MagicMapper to find objects by their relations.
-        return $this->objectMapper->findByRelation(uuid: $search, _search: $search, _partialMatch: $partialMatch);
+        return $this->objectMapper->findByRelation(uuid: $search);
     }//end findByRelations()
 
     /**

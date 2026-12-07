@@ -155,7 +155,7 @@ test.describe('records as a gallery', () => {
 
 		// 2.3: build the view in the save-view form.
 		await page.getByRole('button', { name: 'Save current search as view' }).dispatchEvent('click')
-		await page.getByRole('textbox', { name: 'View Name' }).fill(VIEW)
+		await page.getByRole('textbox', { name: 'View name' }).fill(VIEW)
 
 		const picker = page.locator('.cn-view-presentation__types')
 		await picker.getByText('Gallery', { exact: true }).click()

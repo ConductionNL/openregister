@@ -148,6 +148,8 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function refusedChanges(array $properties, array $incoming, ?array $existing, bool $replace = false): array {
 		$stored     = ($existing ?? []);

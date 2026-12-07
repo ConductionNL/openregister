@@ -75,6 +75,8 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class DeleteObjectDeleteGoldenTest extends TestCase {
 

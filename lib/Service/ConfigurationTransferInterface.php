@@ -45,6 +45,8 @@ interface ConfigurationTransferInterface extends AppConfigurationImporterInterfa
 	 * @throws \Exception If configuration is invalid.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function exportConfig(array|Configuration|Register $input = [], bool $includeObjects = false): array;
 
@@ -84,6 +86,8 @@ interface ConfigurationTransferInterface extends AppConfigurationImporterInterfa
 	 * }
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-28
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function importFromJson(
 		array $data, ?Configuration $configuration = null, ?string $owner = null, ?string $appId = null, ?string $version = null,

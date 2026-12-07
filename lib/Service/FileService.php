@@ -665,7 +665,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
-	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly = false): array {
+	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array {
 		$folder = null;
 		if ($entity instanceof Register) {
 			$folder = $this->getRegisterFolderById(register: $entity);

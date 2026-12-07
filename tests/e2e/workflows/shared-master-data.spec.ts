@@ -97,7 +97,7 @@ const createdUsers: string[] = []
 async function contextFor(user: string): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: user, password: PASSWORD },
+		httpCredentials: { username: user, password: PASSWORD, send: 'always' },
 		extraHTTPHeaders: {
 			'OCS-APIRequest': 'true',
 			Accept: 'application/json',
@@ -114,11 +114,11 @@ async function contextFor(user: string): Promise<APIRequestContext> {
  */
 async function createUser(user: string): Promise<void> {
 	const created = await admin.post(OCS_USERS, {
-		form: { userid: user, password: PASSWORD },
+		data: { userid: user, password: PASSWORD },
 	})
 	expect(
 		created.ok(),
-		`creating ${user} failed: ${await created.text()}`,
+		`creating ${user} failed: ${created.status()} ${await created.text()}`,
 	).toBeTruthy()
 	createdUsers.push(user)
 }
@@ -160,7 +160,7 @@ test.describe('shared master data across legal entities', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS },
+			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
 			extraHTTPHeaders: {
 				'OCS-APIRequest': 'true',
 				Accept: 'application/json',
@@ -198,11 +198,29 @@ test.describe('shared master data across legal entities', () => {
 			).toBeLessThanOrEqual(201)
 		}
 
+		// Only an administrator may create registers and schemas, and a new one
+		// belongs to its creator's active organisation. So the admin joins A,
+		// works inside A for the creates, and steps back to where it was.
+		const before = await admin.get(`${API}/organisations/active`)
+		const adminActive = (await before.json())?.activeOrganisation?.uuid ?? null
+		const joinedA = await admin.post(`${API}/organisations/${orgA}/join`, {
+			data: { userId: ADMIN },
+		})
+		expect(
+			joinedA.status(),
+			`the admin joining A failed: ${await joinedA.text()}`,
+		).toBeLessThanOrEqual(201)
+		const inA = await admin.post(`${API}/organisations/${orgA}/set-active`)
+		expect(
+			inA.status(),
+			`the admin working inside A failed: ${await inA.text()}`,
+		).toBeLessThanOrEqual(201)
+
 		// A holds two registers: the code list it will share, and one it will
 		// not. The second is the control — without it a widening that keys on
 		// the HOLDER rather than on the declared row would look identical to a
 		// correct one.
-		const shared = await asA.post(`${API}/registers`, {
+		const shared = await admin.post(`${API}/registers`, {
 			data: {
 				slug: `${RUN}-codelist`,
 				title: `E2E code list ${RUN}`,
@@ -215,7 +233,7 @@ test.describe('shared master data across legal entities', () => {
 		).toBeLessThanOrEqual(201)
 		sharedRegisterId = (await shared.json()).id
 
-		const priv = await asA.post(`${API}/registers`, {
+		const priv = await admin.post(`${API}/registers`, {
 			data: {
 				slug: `${RUN}-private`,
 				title: `E2E private register ${RUN}`,
@@ -228,7 +246,7 @@ test.describe('shared master data across legal entities', () => {
 		).toBeLessThanOrEqual(201)
 		privateRegisterId = (await priv.json()).id
 
-		const schema = await asA.post(`${API}/schemas`, {
+		const schema = await admin.post(`${API}/schemas`, {
 			data: {
 				slug: `${RUN}-code`,
 				title: `E2E code ${RUN}`,
@@ -241,13 +259,22 @@ test.describe('shared master data across legal entities', () => {
 		).toBeLessThanOrEqual(201)
 		schemaId = (await schema.json()).id
 
-		const link = await asA.put(`${API}/registers/${sharedRegisterId}`, {
+		const link = await admin.put(`${API}/registers/${sharedRegisterId}`, {
 			data: { schemas: [schemaId] },
 		})
 		expect(
 			link.status(),
 			`linking the schema failed: ${await link.text()}`,
 		).toBe(200)
+		if (adminActive !== null) {
+			await admin.post(`${API}/organisations/${adminActive}/set-active`)
+		}
+		const leftA = await admin.post(`${API}/organisations/${orgA}/leave`, {
+			data: { userId: ADMIN },
+		})
+		if (!leftA.ok()) {
+			console.warn(`[shared-master-data] the admin leaving A answered ${leftA.status()}`)
+		}
 	})
 
 	test.afterAll(async () => {

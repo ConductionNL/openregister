@@ -86,6 +86,16 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
+ * @uses   \OCA\OpenRegister\Db\FlowTimer
+ * @uses   \OCA\OpenRegister\Db\FlowTimerEvent
+ * @uses   \OCA\OpenRegister\Db\FlowTimerEventMapper
+ * @uses   \OCA\OpenRegister\Db\FlowTimerFireMapper
+ * @uses   \OCA\OpenRegister\Db\FlowTimerMapper
+ * @uses   \OCA\OpenRegister\Db\FlowTimer\TimerSubject
+ * @uses   \OCA\OpenRegister\Db\TaskMapper
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
  */
 class FlowTimerRecalendarTest extends TestCase {
 

@@ -125,7 +125,7 @@ test.describe('platform-administration-modals — LLM modal settings load', () =
 				.first(),
 		).toBeVisible({ timeout: 15_000 })
 
-		// The LLM configuration section title is 'LLM Configuration'
+		// The LLM configuration section title is 'LLM configuration'
 		// or similar text, rendered by LlmConfiguration.vue on the page
 		const llmSection = page
 			.locator(
@@ -226,59 +226,12 @@ test.describe('platform-administration-modals — save persists modal on failure
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SOLR warmup blocks close while running
+// SOLR warmup close-block
 // ─────────────────────────────────────────────────────────────────────────────
-test.describe('platform-administration-modals — SOLR warmup close-block', () => {
-	// @e2e openspec/specs/platform-administration-modals/spec.md#solr-warmup-blocks-close-while-running
-	test('solr-warmup-blocks-close-while-running — warmup endpoint reachable, SOLR disabled in env', async ({
-		request,
-	}) => {
-		// SolrWarmupModal only renders the "Object Warmup" button when
-		// solrOptions.enabled === true. In this env SOLR is disabled.
-		// We assert the settings endpoint reports SOLR as disabled,
-		// which is why the warmup button is hidden and the modal
-		// cannot be triggered.
-		const resp = await request.get(
-			`${BASE_URL}/index.php/apps/openregister/api/settings`,
-			{
-				headers: {
-					Accept: 'application/json',
-					Authorization: `Basic ${Buffer.from('admin:admin').toString('base64')}`,
-				},
-			},
-		)
-		expect(resp.status()).toBe(200)
-		const body = await resp.json()
-		// SOLR is disabled in the test env — this is why the Object Warmup
-		// action button is gated behind v-if="solrOptions.enabled"
-		expect(body.solr?.enabled, 'SOLR should be disabled in test env').toBe(false)
-	})
-
-	// @e2e openspec/specs/platform-administration-modals/spec.md#solr-warmup-blocks-close-while-running
-	test('solr-warmup-blocks-close-while-running — admin page renders SOLR section without warmup button', async ({
-		page,
-	}) => {
-		if (!fs.existsSync(STORAGE_STATE)) test.skip(true, 'no auth state')
-
-		await page.goto(ADMIN_SETTINGS_URL, { waitUntil: 'domcontentloaded' })
-		await expect(
-			page.locator('#header, .header-appcontainer').first(),
-		).toBeVisible({ timeout: 25_000 })
-
-		// The settings page renders without crash
-		await expect(
-			page
-				.locator('.settings-section, .section, main, #app-settings-content')
-				.first(),
-		).toBeVisible({ timeout: 15_000 })
-
-		// Since SOLR is disabled, the "Object Warmup" button should not be visible
-		// (the SolrWarmupModal's parent only renders it when enabled)
-		const warmupBtn = page.locator('text="Object Warmup"')
-		// assert it is hidden (not rendered) when SOLR is disabled
-		await expect(warmupBtn).not.toBeVisible({ timeout: 5_000 })
-	})
-})
+// @e2e openspec/specs/platform-administration-modals/spec.md#solr-warmup-blocks-close-while-running
+// @e2e exclude solr-warmup-blocks-close-while-running — the SOLR backend, its settings
+// endpoint and SolrWarmupModal.vue are no longer in the app (no SOLR code in lib/ or src/);
+// there is no warmup to start or block
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Clear cache returns to idle on success

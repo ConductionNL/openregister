@@ -120,6 +120,8 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  */
 class ExampleSetRegisterIdsTest extends ExampleSetTestCase {
 	protected function setUp(): void {

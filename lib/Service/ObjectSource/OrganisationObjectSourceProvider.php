@@ -128,6 +128,9 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *                                                          which owns slug generation,
 	 *                                                          owner assignment and the
 	 *                                                          admin-group RBAC grant.
+	 * @param OrganisationPublication|null $publication         Which organisations the apps
+	 *                                                          publish (REQ-ORP-108); without
+	 *                                                          it nothing is published.
 	 *
 	 * @return void
 	 */
@@ -136,6 +139,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly OrganisationActingUser $actingUser,
 		private readonly LoggerInterface $logger,
 		private readonly OrganisationServiceInterface $organisationService,
+		private readonly ?OrganisationPublication $publication=null,
 	) {
 	}//end __construct()
 
@@ -223,7 +227,8 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * {@inheritDoc}
 	 *
 	 * Honours `filters.search` / `_search`, `limit` and `offset`. An admin sees
-	 * every organisation; anyone else sees only the ones they belong to.
+	 * every organisation; anyone else sees the ones they belong to plus the ones
+	 * an app has published (REQ-ORP-108), and an anonymous caller only the latter.
 	 *
 	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
 	 * @param array<string, mixed> $query    Query (filters/search/limit/offset).
@@ -576,6 +581,23 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
 	 */
 	private function mayRead(Organisation $organisation): bool {
+		if ($this->mayReadAsMember(organisation: $organisation) === true) {
+			return true;
+		}
+
+		return $this->publication?->isPublished(uuid: (string)$organisation->getUuid()) === true;
+	}//end mayRead()
+
+	/**
+	 * Whether the acting user is an administrator or a member of this organisation.
+	 *
+	 * @param Organisation $organisation The organisation being read.
+	 *
+	 * @return bool True for an administrator or a member, false otherwise and on any failure.
+	 *
+	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+	 */
+	private function mayReadAsMember(Organisation $organisation): bool {
 		$acting = $this->actingUser->userSession->getUser();
 		if ($acting === null) {
 			return false;
@@ -590,7 +612,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		} catch (Throwable $e) {
 			return false;
 		}
-	}//end mayRead()
+	}//end mayReadAsMember()
 
 	/**
 	 * The organisations visible to the acting user, failing closed to an empty list.
@@ -603,27 +625,37 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function readOrganisations(array $query): array {
 		$acting = $this->actingUser->userSession->getUser();
-		if ($acting === null) {
-			return [];
-		}
 
 		$search = (string)($query['filters']['search'] ?? $query['_search'] ?? $query['search'] ?? '');
 		$limit = (int)($query['limit'] ?? 200);
 		$offset = (int)($query['offset'] ?? 0);
 
-		try {
-			if ($this->actingUser->groupManager->isAdmin($acting->getUID()) === true) {
-				$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset, filters: []);
-				return array_values(self::matching(organisations: $organisations, search: $search));
-			}
+		$organisations = [];
+		if ($acting !== null) {
+			try {
+				if ($this->actingUser->groupManager->isAdmin($acting->getUID()) === true) {
+					$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset, filters: []);
+					return array_values(self::matching(organisations: $organisations, search: $search));
+				}
 
-			$organisations = $this->organisationMapper->findByUserId($acting->getUID());
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
-			return [];
+				$organisations = $this->organisationMapper->findByUserId($acting->getUID());
+			} catch (Throwable $e) {
+				$this->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
+				return [];
+			}
 		}
 
-		return array_values(self::matching(organisations: $organisations, search: $search));
+		// Anyone who is not an administrator also lists what an app has
+		// published (REQ-ORP-108): an anonymous caller sees only that.
+		$published     = ($this->publication?->publishedOrganisations(own: $organisations) ?? []);
+		$organisations = array_merge(array_values($organisations), $published);
+		$visible       = array_values(self::matching(organisations: $organisations, search: $search));
+
+		if ($acting === null) {
+			return array_slice($visible, max(0, $offset), max(0, $limit));
+		}
+
+		return $visible;
 	}//end readOrganisations()
 
 	/**

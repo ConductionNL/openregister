@@ -89,7 +89,7 @@ class CompanyLookupController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->kvkProvider = $services->kvkProvider;
-		$this->openCorporates = $services->openCorporatesProvider;
+		$this->openCorporates = $services->openCorporates;
 		$this->searches = $services->searches;
 	}//end __construct()
 

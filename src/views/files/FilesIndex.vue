@@ -204,13 +204,13 @@ export default {
 		 */
 		headerColumns() {
 			return [
-				{ key: 'filename', label: t('openregister', 'File Name'), sort: 'fileName' },
+				{ key: 'filename', label: t('openregister', 'File name'), sort: 'fileName' },
 				{ key: 'mimetype', label: t('openregister', 'Type') },
 				{ key: 'size', label: t('openregister', 'Size'), sort: 'fileSize' },
 				{ key: 'chunks', label: t('openregister', 'Chunks'), sort: 'chunkCount' },
 				{ key: 'entities', label: t('openregister', 'Entities'), sort: 'entityCount' },
-				{ key: 'risk', label: t('openregister', 'Risk Level'), sort: 'riskLevel' },
-				{ key: 'extracted', label: t('openregister', 'Extracted At'), sort: 'extractedAt' },
+				{ key: 'risk', label: t('openregister', 'Risk level'), sort: 'riskLevel' },
+				{ key: 'extracted', label: t('openregister', 'Extracted at'), sort: 'extractedAt' },
 				{ key: 'actions', label: t('openregister', 'Actions') },
 			]
 		},
@@ -239,7 +239,7 @@ export default {
 					hidden: file.extractionStatus !== 'failed',
 				},
 				{
-					label: t('openregister', 'View Error'),
+					label: t('openregister', 'View error'),
 					icon: AlertCircleOutline,
 					run: () => this.showError(file),
 					hidden: !file.extractionError,
@@ -492,7 +492,7 @@ export default {
 				low: t('openregister', 'Low'),
 				medium: t('openregister', 'Medium'),
 				high: t('openregister', 'High'),
-				very_high: t('openregister', 'Very High'),
+				very_high: t('openregister', 'Very high'),
 			}
 			return labels[level] || level || t('openregister', 'None')
 		},

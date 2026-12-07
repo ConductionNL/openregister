@@ -3,8 +3,8 @@
 exports[`group picker of EditApplication renders, shows loading and passes its events on 1`] = `
 {
   "loading": "<div class="groups-select-container">
-<label class="groups-label">Nextcloud Groups</label>
-<x-ncselect inputlabel="Nextcloud Groups" disabled="true" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
+<label class="groups-label">Nextcloud groups</label>
+<x-ncselect inputlabel="Nextcloud groups" disabled="true" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
 <slot-no-options>
 <span>Loading groups…</span>
 </slot-no-options>
@@ -27,8 +27,8 @@ exports[`group picker of EditApplication renders, shows loading and passes its e
     },
   ],
   "shown": "<div class="groups-select-container">
-<label class="groups-label">Nextcloud Groups</label>
-<x-ncselect inputlabel="Nextcloud Groups" disabled="false" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
+<label class="groups-label">Nextcloud groups</label>
+<x-ncselect inputlabel="Nextcloud groups" disabled="false" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
 <slot-no-options>
 <span>No groups found. Try a different search.</span>
 </slot-no-options>
@@ -49,8 +49,8 @@ exports[`group picker of EditApplication renders, shows loading and passes its e
 exports[`group picker of EditOrganisation renders, shows loading and passes its events on 1`] = `
 {
   "loading": "<div class="groups-select-container">
-<label class="groups-label">Nextcloud Groups</label>
-<x-ncselect inputlabel="Nextcloud Groups" disabled="true" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
+<label class="groups-label">Nextcloud groups</label>
+<x-ncselect inputlabel="Nextcloud groups" disabled="true" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
 <slot-no-options>
 <span>Loading groups…</span>
 </slot-no-options>
@@ -73,8 +73,8 @@ exports[`group picker of EditOrganisation renders, shows loading and passes its 
     },
   ],
   "shown": "<div class="groups-select-container">
-<label class="groups-label">Nextcloud Groups</label>
-<x-ncselect inputlabel="Nextcloud Groups" disabled="false" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
+<label class="groups-label">Nextcloud groups</label>
+<x-ncselect inputlabel="Nextcloud groups" disabled="false" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" placeholder="Search groups...">
 <slot-no-options>
 <span>No groups found. Try a different search.</span>
 </slot-no-options>
@@ -95,8 +95,8 @@ exports[`group picker of EditOrganisation renders, shows loading and passes its 
 exports[`group picker of EditView renders, shows loading and passes its events on 1`] = `
 {
   "loading": "<div class="groups-select-container">
-<label class="groups-label">Share with Groups</label>
-<x-ncselect inputlabel="Share with Groups" disabled="true" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" closeonselect="false" placeholder="Type to search groups...">
+<label class="groups-label">Share with groups</label>
+<x-ncselect inputlabel="Share with groups" disabled="true" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" closeonselect="false" placeholder="Type to search groups...">
 <slot-no-options>
 <span>Loading groups…</span>
 </slot-no-options>
@@ -119,8 +119,8 @@ exports[`group picker of EditView renders, shows loading and passes its events o
     },
   ],
   "shown": "<div class="groups-select-container">
-<label class="groups-label">Share with Groups</label>
-<x-ncselect inputlabel="Share with Groups" disabled="false" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" closeonselect="false" placeholder="Type to search groups...">
+<label class="groups-label">Share with groups</label>
+<x-ncselect inputlabel="Share with groups" disabled="false" label="name" trackby="id" multiple="true" labeloutside="true" filterable="false" closeonselect="false" placeholder="Type to search groups...">
 <slot-no-options>
 <span>Type to search for groups</span>
 </slot-no-options>

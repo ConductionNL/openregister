@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`PermissionMatrix golden renders the matrix rows 1`] = `
-"<section name="t:Permission Matrix" description="t:View and manage authorization across registers and schemas" loading="false" loadingmessage="t:Loading permission matrix...">
+"<section name="t:Permission matrix" description="t:View and manage authorization across registers and schemas" loading="false" loadingmessage="t:Loading permission matrix...">
   <div class="permission-matrix">
     <!-- Legend -->
     <div class="matrix-legend"><span class="legend-item"><span class="legend-dot direct"></span> t:Direct permission</span><span class="legend-item"><span class="legend-dot inherited"></span> t:Inherited from register</span></div><!-- Matrix Table -->
@@ -9,7 +9,7 @@ exports[`PermissionMatrix golden renders the matrix rows 1`] = `
       <table class="matrix-table">
         <thead>
           <tr>
-            <th scope="col" class="name-column">t:Register / Schema</th>
+            <th scope="col" class="name-column">t:Register / schema</th>
             <th scope="col" class="action-column">t:read</th>
             <th scope="col" class="action-column">t:create</th>
             <th scope="col" class="action-column">t:update</th>
@@ -83,7 +83,7 @@ exports[`PermissionMatrix golden renders the matrix rows 1`] = `
       </table>
     </div><!-- Bulk Actions -->
     <div class="bulk-actions">
-      <h4>t:Bulk Role Assignment: Reg One</h4>
+      <h4>t:Bulk role assignment: Reg One</h4>
       <p class="bulk-description">t:Apply a role to all schemas in this register that do not have explicit authorization overrides.</p>
       <div class="bulk-controls">
         <!---->

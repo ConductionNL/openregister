@@ -449,25 +449,50 @@ class OasService implements OasServiceInterface {
 	 *
 	 * Generates complete OpenAPI Specification documentation for one or all registers.
 	 * Includes all schemas associated with the register(s), generates endpoint definitions,
-	 * and creates comprehensive API documentation.
+	 * and creates comprehensive API documentation. Validation errors are auto-corrected
+	 * where possible and logged via the report; createStrictOas() refuses them instead.
 	 *
 	 * @param string|null $registerId Optional register ID to generate OAS for specific register.
 	 *                                If null, generates OAS for all registers.
-	 * @param bool $strict When true, throws OasValidationException if any validation
-	 *                     error is detected. When false (default), errors are auto-
-	 *                     corrected where possible and logged via the report.
 	 *
 	 * @return array<string, mixed> The complete OpenAPI specification array
 	 *
-	 * @throws \Exception When base OAS file cannot be read or parsed, or, as an OasValidationException,
-	 *                    in strict mode when the generated OAS has validation errors
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 * @throws \Exception When base OAS file cannot be read or parsed
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-server-url-is-absolute
 	 */
-	public function createOas(?string $registerId = null, bool $strict = false): array {
+	public function createOas(?string $registerId = null): array {
+		return $this->generateOas(registerId: $registerId, strict: false);
+	}//end createOas()
+
+	/**
+	 * Create the OpenAPI Specification and refuse it when it has validation errors.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers.
+	 *
+	 * @return array<string, mixed> The complete OpenAPI specification array
+	 *
+	 * @throws \Exception When base OAS file cannot be read or parsed, or, as an OasValidationException,
+	 *                    when the generated OAS has validation errors
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	public function createStrictOas(?string $registerId = null): array {
+		return $this->generateOas(registerId: $registerId, strict: true);
+	}//end createStrictOas()
+
+	/**
+	 * Generate the document; an invalid one is refused when strict.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers.
+	 * @param bool        $strict     Whether a validation error fails the generation.
+	 *
+	 * @return array<string, mixed> The complete OpenAPI specification array
+	 *
+	 * @throws \Exception When the base OAS file cannot be read, or in strict mode on a validation error
+	 */
+	private function generateOas(?string $registerId, bool $strict): array {
 		$this->report = new OasValidationReport();
 		$this->oas    = $this->getBaseOas();
 
@@ -489,7 +514,7 @@ class OasService implements OasServiceInterface {
 		$this->oas['x-nl-api-design-rules'] = (new NlGovConformance())->marker(report: $this->report);
 
 		return $this->oas;
-	}//end createOas()
+	}//end generateOas()
 
 	/**
 	 * Declare the RBAC scopes, then add the paths of every register.
@@ -515,8 +540,6 @@ class OasService implements OasServiceInterface {
 	 * @param bool $strict Whether an invalid document fails the generation.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Strict mode is the caller's choice on createOas()
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */

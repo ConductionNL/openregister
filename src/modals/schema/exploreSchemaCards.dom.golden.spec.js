@@ -141,7 +141,7 @@ function cards(wrapper) {
 		.text()
 		.replace(/\s+/g, ' ')
 		.replace(/(Analysis completed:).*/, '$1')
-	expect(text).toContain('Objects Analyzed')
+	expect(text).toContain('Objects analyzed')
 	return text
 }
 

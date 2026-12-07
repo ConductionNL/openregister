@@ -7,7 +7,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
-			:title="t('openregister', 'Audit Trails')"
+			:title="t('openregister', 'Audit trails')"
 			:description="
 				t(
 					'openregister',
@@ -514,12 +514,12 @@ export default {
 			const copied = this.copyStates[row.id]
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: Eye,
 					run: () => this.viewDetails(row),
 				},
 				{
-					label: t('openregister', 'View Changes'),
+					label: t('openregister', 'View changes'),
 					icon: CompareHorizontal,
 					run: () => this.viewChanges(row),
 					hidden: !this.hasChanges(row),
@@ -527,7 +527,7 @@ export default {
 				{
 					label: copied
 						? t('openregister', 'Copied!')
-						: t('openregister', 'Copy Data'),
+						: t('openregister', 'Copy data'),
 
 					icon: copied ? Check : ContentCopy,
 					iconClass: copied ? 'copySuccessIcon' : undefined,

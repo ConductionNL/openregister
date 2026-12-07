@@ -1,5 +1,5 @@
 <template>
-	<CnDialog :name="t('openregister', 'Confirm Account Deactivation')" @closing="$emit('close')">
+	<CnDialog :name="t('openregister', 'Confirm account deactivation')" @closing="$emit('close')">
 		<div class="account-section__modal">
 			<p>
 				{{

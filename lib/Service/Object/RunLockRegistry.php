@@ -269,6 +269,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 				entity: $objectBefore,
 				register: $context['register'],
 				schema: $context['schema'],
+				runUuid: null,
 				break: true
 			);
 

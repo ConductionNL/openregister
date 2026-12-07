@@ -47,7 +47,7 @@ exports[`application details renders with linked items 1`] = `
 <div class="detailsCard">
 <h3>
 <x-informationoutline size="20">
-</x-informationoutline>t:Basic Information</h3>
+</x-informationoutline>t:Basic information</h3>
 <div class="detailsContent">
 <div class="detailRow">
 <strong>t:ID:</strong>
@@ -157,7 +157,7 @@ exports[`application details renders with linked items unset 1`] = `
 <div class="detailsCard">
 <h3>
 <x-informationoutline size="20">
-</x-informationoutline>t:Basic Information</h3>
+</x-informationoutline>t:Basic information</h3>
 <div class="detailsContent">
 <div class="detailRow">
 <strong>t:ID:</strong>
@@ -273,7 +273,7 @@ exports[`application details renders without linked items 1`] = `
 <div class="detailsCard">
 <h3>
 <x-informationoutline size="20">
-</x-informationoutline>t:Basic Information</h3>
+</x-informationoutline>t:Basic information</h3>
 <div class="detailsContent">
 <div class="detailRow">
 <strong>t:ID:</strong>

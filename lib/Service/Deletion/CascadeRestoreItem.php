@@ -46,6 +46,8 @@ final class CascadeRestoreItem {
 	 * @param mixed       $relinkTo   The value a relink writes into the property.
 	 * @param mixed       $register   The object's register, for the relinking write.
 	 * @param mixed       $schemaRef  The object's schema id, for the relinking write.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $uuid,

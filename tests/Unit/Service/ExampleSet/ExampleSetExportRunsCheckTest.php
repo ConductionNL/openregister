@@ -88,6 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetExportRunsCheckTest extends ExampleSetTestCase {
 	/**

@@ -63,6 +63,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
  * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class MoveObjectMoveGoldenTest extends TestCase {
 

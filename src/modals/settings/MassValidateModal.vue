@@ -28,7 +28,7 @@
 						<strong>{{ t('openregister', 'Max objects') }}:</strong>
 						{{ config.maxObjects === 0 ? t('openregister', 'All') : config.maxObjects }}
 					</p>
-					<p><strong>{{ t('openregister', 'Batch Size') }}:</strong> {{ config.batchSize }}</p>
+					<p><strong>{{ t('openregister', 'Batch size') }}:</strong> {{ config.batchSize }}</p>
 					<p>
 						<strong>{{ t('openregister', 'Error handling') }}:</strong>
 						{{
@@ -65,7 +65,7 @@
 				<div v-if="!results.success && results.error" class="error-banner">
 					<div class="error-header">
 						<span class="error-icon">⚠️</span>
-						<h5>{{ t('openregister', 'Error Details') }}</h5>
+						<h5>{{ t('openregister', 'Error details') }}</h5>
 					</div>
 					<div class="error-content">
 						<div class="error-message">
@@ -74,7 +74,7 @@
 						<details
 							v-if="results.error_details || hasDetailedError"
 							class="error-details-toggle">
-							<summary>{{ t('openregister', 'Technical Details') }}</summary>
+							<summary>{{ t('openregister', 'Technical details') }}</summary>
 							<pre class="error-details-content">{{
 								formatErrorDetails()
 							}}</pre>
@@ -89,7 +89,7 @@
 					<h5>{{ t('openregister', 'Performance summary') }}</h5>
 					<div class="summary-grid">
 						<div class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Execution Time') }}:</span>
+							<span class="summary-label">{{ t('openregister', 'Execution time') }}:</span>
 							<span class="summary-value">{{
 								formatExecutionTime(
 									results.execution_time_ms
@@ -161,7 +161,7 @@
 
 				<!-- Success Rate Display -->
 				<div v-if="results.stats" class="success-rate-display">
-					<h5>{{ t('openregister', 'Success Rate') }}</h5>
+					<h5>{{ t('openregister', 'Success rate') }}</h5>
 					<div class="success-rate-container">
 						<div class="success-rate-bar">
 							<div
@@ -223,7 +223,7 @@
 							}}</span>
 						</div>
 						<div class="config-item">
-							<span class="config-label">{{ t('openregister', 'Batch Size') }}:</span>
+							<span class="config-label">{{ t('openregister', 'Batch size') }}:</span>
 							<span class="config-value">{{ config.batchSize }}</span>
 						</div>
 						<div class="config-item">
@@ -253,14 +253,14 @@
 				</div>
 
 				<div class="form-section">
-					<h4>{{ t('openregister', 'Execution Mode') }}</h4>
+					<h4>{{ t('openregister', 'Execution mode') }}</h4>
 					<div class="radio-group">
 						<NcCheckboxRadioSwitch
 							v-model="localConfig.mode"
 							name="validate_mode"
 							value="serial"
 							type="radio">
-							{{ t('openregister', 'Serial Mode (Safer, slower)') }}
+							{{ t('openregister', 'Serial mode (safer, slower)') }}
 						</NcCheckboxRadioSwitch>
 						<NcCheckboxRadioSwitch
 							v-model="localConfig.mode"
@@ -270,7 +270,7 @@
 							{{
 								t(
 									'openregister',
-									'Parallel Mode (Faster, more resource intensive)',
+									'Parallel mode (faster, more resource intensive)',
 								)
 							}}
 						</NcCheckboxRadioSwitch>
@@ -281,12 +281,12 @@
 				</div>
 
 				<div class="form-section">
-					<h4>{{ t('openregister', 'Processing Limits') }}</h4>
+					<h4>{{ t('openregister', 'Processing limits') }}</h4>
 
 					<!-- Object Count Prediction -->
 					<div class="object-prediction">
 						<div class="prediction-header">
-							<h5>📊 {{ t('openregister', 'Object Count Prediction') }}</h5>
+							<h5>📊 {{ t('openregister', 'Object count prediction') }}</h5>
 							<div
 								v-if="objectStats.loading"
 								class="loading-indicator">
@@ -304,7 +304,7 @@
 									<span class="stat-label">{{
 										t(
 											'openregister',
-											'Total Objects in Database:',
+											'Total objects in database:',
 										)
 									}}</span>
 									<span class="stat-value">{{
@@ -313,7 +313,7 @@
 								</div>
 								<div class="stat-item">
 									<span class="stat-label">{{
-										t('openregister', 'Objects to Process:')
+										t('openregister', 'Objects to process:')
 									}}</span>
 									<span class="stat-value">
 										{{
@@ -337,7 +337,7 @@
 								</div>
 								<div class="stat-item">
 									<span class="stat-label">{{
-										t('openregister', 'Estimated Batches:')
+										t('openregister', 'Estimated batches:')
 									}}</span>
 									<span class="stat-value">
 										{{
@@ -354,7 +354,7 @@
 								</div>
 								<div class="stat-item">
 									<span class="stat-label">{{
-										t('openregister', 'Estimated Duration:')
+										t('openregister', 'Estimated duration:')
 									}}</span>
 									<span class="stat-value">
 										{{ estimateValidationDuration() }}
@@ -390,7 +390,7 @@
 					<div class="form-row">
 						<label class="form-label" for="mass-validate-max-objects">
 							<strong>{{
-								t('openregister', 'Max Objects (0 = all)')
+								t('openregister', 'Max objects (0 = all)')
 							}}</strong>
 							<p class="form-description">
 								{{ t('openregister', 'Maximum number of objects to process. 0 means all objects.') }}
@@ -412,7 +412,7 @@
 
 					<div class="form-row">
 						<label class="form-label" for="mass-validate-batch-size">
-							<strong>{{ t('openregister', 'Batch Size') }}</strong>
+							<strong>{{ t('openregister', 'Batch size') }}</strong>
 							<p class="form-description">
 								{{
 									t(

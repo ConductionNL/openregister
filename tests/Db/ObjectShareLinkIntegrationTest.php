@@ -459,7 +459,7 @@ class ObjectShareLinkIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['key' => $key]);
 		$entity->setOwner($this->ownerUid);
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		// Private, written the way the service writes it.
 		$qb = $this->db->getQueryBuilder();

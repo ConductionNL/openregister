@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetStoreTest extends TestCase {
 	/**
@@ -233,8 +234,7 @@ class ExampleSetStoreTest extends TestCase {
 	 */
 	public function testALookupAndAReadBackRunAsTheSystem(): void {
 		$seen = [];
-		$row  = $this->createMock(ObjectEntity::class);
-		$row->method('jsonSerialize')->willReturn(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
+		$row  = RealObjectEntity::fromSerialised(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->method('findAll')->willReturnCallback(
@@ -280,8 +280,7 @@ class ExampleSetStoreTest extends TestCase {
 	public function testAWriteRunsAsTheSystemAndAnUpdateWritesDeclaredState(): void {
 		$actions = new LifecycleActionContext();
 		$seen    = [];
-		$saved   = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'case-1']]);
+		$saved   = RealObjectEntity::fromSerialised(['@self' => ['id' => 'case-1']]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->method('saveObject')->willReturnCallback(

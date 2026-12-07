@@ -55,7 +55,7 @@ class MigratedSqliteDatabase {
 		'select', 'from', 'where', 'andWhere', 'orWhere', 'orderBy', 'addOrderBy',
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
-		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct', 'addSelect',
+		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct', 'addSelect', 'values',
 	];
 
 	/**
@@ -350,6 +350,17 @@ class MigratedSqliteDatabase {
 		$qb->method('setValue')->willReturnCallback(
 			function (string $column, $value) use ($inner, $qb) {
 				$inner->setValue($this->connection->quoteIdentifier($column), self::sql($value));
+				return $qb;
+			}
+		);
+		$qb->method('values')->willReturnCallback(
+			function (array $values) use ($inner, $qb) {
+				$quoted = [];
+				foreach ($values as $column => $value) {
+					$quoted[$this->connection->quoteIdentifier((string)$column)] = self::sql($value);
+				}
+
+				$inner->values($quoted);
 				return $qb;
 			}
 		);

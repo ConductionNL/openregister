@@ -1,6 +1,6 @@
 <template>
 	<div class="section">
-		<h2>{{ t('openregister', 'Personal Data Export') }}</h2>
+		<h2>{{ t('openregister', 'Personal data export') }}</h2>
 		<p>
 			{{
 				t(

@@ -71,16 +71,16 @@ describe('SchemaRelationFields', () => {
 		const { wrapper } = render({})
 		expect(byLabel(wrapper, 't:Register').props('disabled')).toBe(false)
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(true)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true)
 		expect(byLabel(wrapper, 't:Property name of inversed relation').props('disabled')).toBe(true)
 	})
 
 	it('enables the schema field once a register is chosen, and the rest once a schema is', () => {
 		let { wrapper } = render({ register: 1 })
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(false)
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(true);
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true);
 		({ wrapper } = render({ register: 1, $ref: 2 }))
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(false)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(false)
 		expect(byLabel(wrapper, 't:Property name of inversed relation').props('disabled')).toBe(false)
 	})
 
@@ -88,7 +88,7 @@ describe('SchemaRelationFields', () => {
 		const { wrapper } = render({ register: 1, $ref: 2 }, { loading: true, registerDisabled: true })
 		expect(byLabel(wrapper, 't:Register').props('disabled')).toBe(true)
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(true)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true)
 	})
 
 	it('shows no write-back switch without an inversed relation', () => {

@@ -64,6 +64,8 @@ final class AllErrorsSchemaParser extends SchemaParser {
 	 * @param bool       $hasRef           Whether the schema is a bare `$ref`.
 	 *
 	 * @return Schema The schema.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Overrides opis/json-schema SchemaParser::parseSchemaKeywords; the signature is the library's.
 	 */
 	protected function parseSchemaKeywords(
 		SchemaInfo $info,

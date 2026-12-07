@@ -8,7 +8,7 @@
 		multiple
 		@update:modelValue="update('users', $event)" />
 	<div class="filterGroup">
-		<label>{{ t('openregister', 'Date Range') }}</label>
+		<label>{{ t('openregister', 'Date range') }}</label>
 		<NcDateTimePickerNative
 			:modelValue="dateFrom"
 			:label="t('openregister', 'From date')"

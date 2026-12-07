@@ -163,7 +163,7 @@ interface TranslationMapperInterface extends TranslationRowStatusInterface {
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
-	public function search(TranslationFilter $filter, ?string $query = null, int $limit = 100, bool $isOutOfDate = false): array;
+	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array;
 
 	/**
 	 * UPSERT a translation slot. Returns the persisted entity.

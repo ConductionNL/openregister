@@ -186,7 +186,8 @@ class FlowCalendarServiceTest extends TestCase {
 			self::moment(objectUuid: 'c-3', due: '2027-01-16T00:00:00+00:00'),
 		];
 		$this->moments->method('findDue')->willReturn($past);
-		$this->moments->expects($this->exactly(3))->method('claim')->with($this->anything(), $this->anything(), true)->willReturn(true);
+		$this->moments->expects($this->exactly(3))->method('claimSkipped')->willReturn(true);
+		$this->moments->expects($this->never())->method('claim');
 		$this->runs->expects($this->never())->method('queueRun');
 
 		$service = $this->service();

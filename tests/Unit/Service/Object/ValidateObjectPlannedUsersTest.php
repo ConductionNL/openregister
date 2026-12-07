@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
  * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
  */
 class ValidateObjectPlannedUsersTest extends TestCase {
 	private ValidateObject $handler;

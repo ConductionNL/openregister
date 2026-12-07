@@ -42,7 +42,7 @@ exports[`edit modal select options DOM golden configuration 1`] = `
     </div>
   </x-option>
 </x-select>",
-  "<x-select id="sources-select" modelvalue="" inputlabel="Data Sources" options="" loading="false" multiple="true" label="title" trackby="id" labeloutside="true" filterable="true" placeholder="Search data sources..." closeonselect="false">
+  "<x-select id="sources-select" modelvalue="" inputlabel="Data sources" options="" loading="false" multiple="true" label="title" trackby="id" labeloutside="true" filterable="true" placeholder="Search data sources..." closeonselect="false">
   <x-option>
     <div class="option-content"><span class="option-title">A title</span><span class="option-description">Told</span></div>
   </x-option>
@@ -111,7 +111,7 @@ exports[`edit modal select options DOM golden configuration 1`] = `
 
 exports[`edit modal select options DOM golden webhook 1`] = `
 [
-  "<x-select inputlabel="HTTP Method" options="[object Object],[object Object],[object Object],[object Object],[object Object]" label="label" trackby="value" labeloutside="true" placeholder="Select HTTP method" modelvalue="[object Object]">
+  "<x-select inputlabel="HTTP method" options="[object Object],[object Object],[object Object],[object Object],[object Object]" label="label" trackby="value" labeloutside="true" placeholder="Select HTTP method" modelvalue="[object Object]">
   <x-option>
     <div class="option-content"><span class="option-title">A label</span><span class="option-description">Told</span></div>
   </x-option>
@@ -131,7 +131,7 @@ exports[`edit modal select options DOM golden webhook 1`] = `
     </div>
   </x-option>
 </x-select>",
-  "<x-select inputlabel="Retry Policy" options="[object Object],[object Object],[object Object]" label="label" trackby="value" labeloutside="true" placeholder="Select retry policy" modelvalue="[object Object]">
+  "<x-select inputlabel="Retry policy" options="[object Object],[object Object],[object Object]" label="label" trackby="value" labeloutside="true" placeholder="Select retry policy" modelvalue="[object Object]">
   <x-option>
     <div class="option-content"><span class="option-title">A label</span><span class="option-description">Told</span></div>
   </x-option>

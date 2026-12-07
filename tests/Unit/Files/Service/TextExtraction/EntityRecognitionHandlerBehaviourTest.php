@@ -116,7 +116,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settings,
-				anonymisationBackendService: $this->anonymiser,
+				anonymiser: $this->anonymiser,
 				clientService: $this->guzzleClientService($this->calls),
 				disclosureRecorder: $this->createMock(TextDisclosureRecorder::class)
 			),
@@ -191,7 +191,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				db: $this->createMock(IDBConnection::class)
 			),
-			backends: new EntityRecognitionBackends(settingsService: $this->settings, anonymisationBackendService: $this->anonymiser),
+			backends: new EntityRecognitionBackends(settingsService: $this->settings, anonymiser: $this->anonymiser),
 			logger: $this->logger
 		);
 		$dispatch = new ReflectionMethod(EntityRecognitionHandler::class, 'detectEntities');
@@ -391,7 +391,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settings,
-				anonymisationBackendService: $this->anonymiser,
+				anonymiser: $this->anonymiser,
 				container: $container
 			),
 			logger: $this->logger

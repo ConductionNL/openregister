@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
  * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 final class FindingsAssertSchemaSavableTest extends TestCase {
 

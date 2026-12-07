@@ -34,6 +34,8 @@ final class FeatureShape {
 	 * @param string|null   $geoProperty Geo property name; null = auto-detect.
 	 * @param string[]|null $fields      Property allow-list, or null for all; the geometry is always kept.
 	 * @param bool          $includeArea Add `_area_m2` for polygonal geometries.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?string $geoProperty=null,

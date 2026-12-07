@@ -280,7 +280,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertCount(1, $this->chunkSearches);
 		$this->assertSame(25, $this->chunkSearches[0]->limit);
 		$this->assertSame('file', $this->chunkSearches[0]->sourceType());
-		$this->assertTrue($this->chunkSearches[0]->allowUnrankedFallback);
+		$this->assertTrue($this->chunkSearches[0]->unrankedFallback);
 	}//end testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject()
 
 	public function testAHitInsideAZipNamesTheArchiveAndTheMemberPath(): void {

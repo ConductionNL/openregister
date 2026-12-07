@@ -190,7 +190,7 @@ describe('EditSchema', () => {
 	describe('what it hands the form dialog', () => {
 		it('labels a new schema as Add / Create / created', async () => {
 			const wrapper = await mountModal()
-			expect(formProps(wrapper).dialogTitle).toBe('Add Schema')
+			expect(formProps(wrapper).dialogTitle).toBe('Add schema')
 			expect(formProps(wrapper).confirmLabel).toBe('Create')
 			expect(formProps(wrapper).successText).toBe('Schema successfully created')
 			expect(formProps(wrapper).objectCount).toBe(0)
@@ -199,7 +199,7 @@ describe('EditSchema', () => {
 		it('labels an existing schema as Edit / Save / updated with its object count', async () => {
 			schemaStore.schemaItem = { id: 2, stats: { objects: { total: 12 } } }
 			const wrapper = await mountModal()
-			expect(formProps(wrapper).dialogTitle).toBe('Edit Schema')
+			expect(formProps(wrapper).dialogTitle).toBe('Edit schema')
 			expect(formProps(wrapper).confirmLabel).toBe('Save')
 			expect(formProps(wrapper).successText).toBe('Schema successfully updated')
 			expect(formProps(wrapper).objectCount).toBe(12)

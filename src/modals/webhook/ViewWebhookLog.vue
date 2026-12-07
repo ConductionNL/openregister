@@ -1,14 +1,14 @@
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'viewWebhookLog'"
-		:name="t('openregister', 'Webhook Log Details')"
+		:name="t('openregister', 'Webhook log details')"
 		size="large"
 		:open="true"
 		@update:open="handleDialogClose">
 		<div v-if="logItem" class="logDetailsContainer">
 			<!-- Basic Information -->
 			<div class="logSection">
-				<h3>{{ t('openregister', 'Basic Information') }}</h3>
+				<h3>{{ t('openregister', 'Basic information') }}</h3>
 				<table class="logDetailsTable">
 					<tr>
 						<th scope="row" class="logLabel">
@@ -47,7 +47,7 @@
 					</tr>
 					<tr>
 						<th scope="row" class="logLabel">
-							{{ t('openregister', 'Status Code') }}
+							{{ t('openregister', 'Status code') }}
 						</th>
 						<td class="logValue">
 							<span v-if="logItem.statusCode">{{
@@ -77,18 +77,18 @@
 
 			<!-- Error Information (if failed) -->
 			<div v-if="!logItem.success && logItem.errorMessage" class="logSection">
-				<h3>{{ t('openregister', 'Error Information') }}</h3>
+				<h3>{{ t('openregister', 'Error information') }}</h3>
 				<div class="errorMessage">
-					<strong>{{ t('openregister', 'Error Message') }}:</strong>
+					<strong>{{ t('openregister', 'Error message') }}:</strong>
 					<p>{{ logItem.errorMessage }}</p>
 				</div>
 			</div>
 
 			<!-- Request Details -->
 			<div class="logSection">
-				<h3>{{ t('openregister', 'Request Details') }}</h3>
+				<h3>{{ t('openregister', 'Request details') }}</h3>
 				<div v-if="logItem.requestBody" class="codeBlock">
-					<strong>{{ t('openregister', 'Request Body') }}:</strong>
+					<strong>{{ t('openregister', 'Request body') }}:</strong>
 					<pre><code>{{ formatJson(logItem.requestBody) }}</code></pre>
 				</div>
 				<div v-else class="text-muted">
@@ -98,9 +98,9 @@
 
 			<!-- Response Details -->
 			<div class="logSection">
-				<h3>{{ t('openregister', 'Response Details') }}</h3>
+				<h3>{{ t('openregister', 'Response details') }}</h3>
 				<div v-if="logItem.responseBody" class="codeBlock">
-					<strong>{{ t('openregister', 'Response Body') }}:</strong>
+					<strong>{{ t('openregister', 'Response body') }}:</strong>
 					<pre><code>{{ formatJson(logItem.responseBody) }}</code></pre>
 				</div>
 				<div v-else class="text-muted">

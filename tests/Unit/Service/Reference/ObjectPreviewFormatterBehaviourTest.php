@@ -165,8 +165,8 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		$this->assertSame('Titel', $reference->getTitle());
 		$this->assertSame('https://cloud.example.com/route/openregister.objects.show?register=3&schema=4&id=' . self::UUID, $reference->getUrl());
 		$this->assertSame('/img/openregister/app-dark.svg', $reference->getImageUrl());
-		$this->assertSame('T:Unknown Schema', $rich['schema']['title']);
-		$this->assertSame('T:Unknown Register', $rich['register']['title']);
+		$this->assertSame('T:Unknown schema', $rich['schema']['title']);
+		$this->assertSame('T:Unknown register', $rich['register']['title']);
 		$this->assertSame('', $rich['updated']);
 		$this->assertSame('', $reference->getDescription());
 		$this->assertSame([['label' => 'Title', 'value' => 'Titel']], $rich['properties']);
@@ -250,7 +250,7 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		$this->schemas->method('find')->willReturnOnConsecutiveCalls($this->titled(Schema::class, 'Meldingen'), $this->titled(Schema::class, null), $this->throwException(new RuntimeException('x')));
 		$this->registers->method('find')->willReturnOnConsecutiveCalls($this->titled(Register::class, 'Zaken'), $this->throwException(new RuntimeException('x')));
 
-		$this->assertSame(['Meldingen', 'T:Unknown Schema', 'T:Unknown Schema'], [$this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(1)]);
-		$this->assertSame(['Zaken', 'T:Unknown Register'], [$this->formatter->resolveRegisterName(1), $this->formatter->resolveRegisterName(1)]);
+		$this->assertSame(['Meldingen', 'T:Unknown schema', 'T:Unknown schema'], [$this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(1)]);
+		$this->assertSame(['Zaken', 'T:Unknown register'], [$this->formatter->resolveRegisterName(1), $this->formatter->resolveRegisterName(1)]);
 	}
 }

@@ -99,7 +99,7 @@ async function backends(): Promise<Record<string, Backend>> {
  */
 async function openEntityRecognition(page: Page): Promise<void> {
 	await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-	const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity Recognition' })
+	const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity recognition' })
 	await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
 	await header.click()
 }

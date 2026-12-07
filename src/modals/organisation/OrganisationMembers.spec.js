@@ -93,7 +93,7 @@ describe('OrganisationMembers', () => {
 		const wrapper = open()
 		const add = wrapper.find('.users-header button')
 
-		expect(add.text()).toBe('Add User')
+		expect(add.text()).toBe('Add user')
 		expect(add.attributes('data-variant')).toBe('primary')
 		await add.trigger('click')
 

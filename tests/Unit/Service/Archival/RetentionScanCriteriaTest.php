@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Archival\RetentionScanCriteria
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class RetentionScanCriteriaTest extends TestCase {
 

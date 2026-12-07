@@ -141,5 +141,5 @@ interface TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function reconcileAllLinks(?string $objectUuid = null, bool $dryRun = false): array;
+	public function reconcileAllLinks(?string $objectUuid, bool $dryRun): array;
 }//end interface

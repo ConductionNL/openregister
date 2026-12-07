@@ -2,7 +2,7 @@
 
 exports[`search sidebar scope pickers renders the pickers with nothing selected 1`] = `
 "<div class="filterSection">
-<h3>t:Filter Objects</h3>
+<h3>t:Filter objects</h3>
 <div class="filterGroup">
 <label for="registerSelect">t:Registers</label>
 <x-ncselect options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;}}]" label="title" id="registerSelect" modelvalue="[]" loading="false" disabled="false" inputlabel="t:Registers" multiple="true" closeonselect="false" placeholder="t:Select one or more registers">
@@ -32,7 +32,7 @@ exports[`search sidebar scope pickers renders the pickers with nothing selected 
 
 exports[`search sidebar scope pickers renders the pickers with registers and schemas selected 1`] = `
 "<div class="filterSection">
-<h3>t:Filter Objects</h3>
+<h3>t:Filter objects</h3>
 <div class="filterGroup">
 <label for="registerSelect">t:Registers</label>
 <x-ncselect options="[{&quot;value&quot;:1,&quot;label&quot;:&quot;R&quot;,&quot;title&quot;:&quot;R&quot;,&quot;register&quot;:{&quot;id&quot;:1,&quot;title&quot;:&quot;R&quot;}}]" label="title" id="registerSelect" modelvalue="[{&quot;id&quot;:1}]" loading="true" disabled="true" inputlabel="t:Registers" multiple="true" closeonselect="false" placeholder="t:Select one or more registers">

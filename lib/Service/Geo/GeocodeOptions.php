@@ -37,6 +37,8 @@ final class GeocodeOptions {
 	 * @param bool $bagOnly  Restrict to BAG `type:adres` results.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly int $maxItems = 5,

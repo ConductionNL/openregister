@@ -163,7 +163,7 @@ class AnonymiseVerificationTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
+				anonymisationLogs: $logMapper,
 				verdicts: new RedactionVerdictStore(metadataManager: $metadataManager, logger: $logger)
 			),
 			logger: $logger

@@ -47,6 +47,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(LockRequest::class)]
 #[UsesClass(LockRunStep::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class LockHandlerClaimTest extends TestCase {
 
 	private MagicMapper&MockObject $mapper;

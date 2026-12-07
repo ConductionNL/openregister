@@ -38,6 +38,8 @@ class UnlockRequest {
 	 * @param bool        $advisory   Release a pre-creation advisory lock without a lookup.
 	 * @param string|null $runUuid    Flow run releasing the lock, for a run-scoped lock.
 	 * @param bool        $break      Release regardless of holder; authorized at the call site.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $identifier,

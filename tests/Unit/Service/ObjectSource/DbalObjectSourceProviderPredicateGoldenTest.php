@@ -32,6 +32,9 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Db\LikeOperator
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
+ * @uses   \OCA\OpenRegister\Db\LikeOperators
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
  */
 class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 

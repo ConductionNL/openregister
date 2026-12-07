@@ -217,7 +217,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 			'linkedEntityEnricher' => $this->createMock(LinkedEntityEnricher::class),
 			'calculationEvaluator' => $this->createMock(CalculationEvaluator::class),
 			'urnService' => $this->createMock(UrnService::class),
-			'translationStatusService' => $this->createMock(TranslationStatusService::class),
+			'translationStatus' => $this->createMock(TranslationStatusService::class),
 			'translationMapper' => $this->createMock(TranslationMapper::class),
 			'languageService' => $this->createMock(LanguageService::class),
 			'container' => null,
@@ -243,7 +243,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $dependencies['translationHandler'],
-					translationStatusService: $dependencies['translationStatusService'],
+					translationStatus: $dependencies['translationStatus'],
 					translationMapper: $dependencies['translationMapper'],
 					languageService: $dependencies['languageService']
 				),

@@ -154,7 +154,7 @@ BulkAction/ApplyRuleAction.php,121,BulkAction,Flows,Flows/BulkAction/ApplyRuleAc
 BulkAction/AssignAction.php,45,BulkAction,Flows,Flows/BulkAction/AssignAction.php,0,,Processes
 BulkAction/BulkActionInterface.php,15,BulkAction,Flows,Flows/BulkAction/BulkActionInterface.php,16,489,Kernel
 BulkAction/BulkActionInvoker.php,,BulkAction,,,,,Processes
-BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Processes
+BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Kernel
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
@@ -162,7 +162,7 @@ BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
 BulkAction/ReversibleBulkActionInterface.php,10,BulkAction,Flows,Flows/BulkAction/ReversibleBulkActionInterface.php,0,,Processes
-BulkAction/StepBulkActionInterface.php,,BulkAction,,,,,Processes
+BulkAction/StepBulkActionInterface.php,,BulkAction,,,,,Kernel
 BulkAction/RunActionAction.php,83,BulkAction,Flows,Flows/BulkAction/RunActionAction.php,0,,Processes
 BulkAction/SetPropertiesAction.php,40,BulkAction,Flows,Flows/BulkAction/SetPropertiesAction.php,0,,Processes
 BulkAction/TransitionAction.php,102,BulkAction,Flows,Flows/BulkAction/TransitionAction.php,0,,Processes
@@ -995,6 +995,7 @@ Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEve
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
 Event/DecisionChangeRequestedEvent.php,49,Event,Event,Event/DecisionChangeRequestedEvent.php,10,,Processes
 Event/DecisionVisibilityRequestedEvent.php,35,Event,Event,Event/DecisionVisibilityRequestedEvent.php,11,,Processes
+Event/OrganisationPublicationRequestedEvent.php,40,Event,Event,Event/OrganisationPublicationRequestedEvent.php,0,,Core
 Event/DeepLinkRegistrationEvent.php,25,Event,Event,Event/DeepLinkRegistrationEvent.php,58,,Integrations
 Event/DraftCreatedEvent.php,5,Event,Event,Event/DraftCreatedEvent.php,12,,Kernel
 Event/DraftDeletedEvent.php,5,Event,Event,Event/DraftDeletedEvent.php,0,,Kernel
@@ -3146,6 +3147,7 @@ Service/ObjectSource/ObjectSourceProvider.php,13,Service,Service,Service/ObjectS
 Service/ObjectSource/ObjectSourceRegistrar.php,169,Service,Service,Service/ObjectSource/ObjectSourceRegistrar.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectSource/ObjectSourceRegistry.php,0,,Core
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
+Service/ObjectSource/OrganisationPublication.php,45,Service,Service,Service/ObjectSource/OrganisationPublication.php,0,,Core
 Service/ObjectSource/TablesColumnMapper.php,217,Service,Service,Service/ObjectSource/TablesColumnMapper.php,0,,Core
 Service/ObjectSource/TablesObjectSourceProvider.php,162,Service,Service,Service/ObjectSource/TablesObjectSourceProvider.php,0,,Core
 Service/ObjectSource/TablesSchemaSyncService.php,186,Service,Service,Service/ObjectSource/TablesSchemaSyncService.php,0,129,Core
@@ -3874,7 +3876,7 @@ BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Core
 BackgroundJob/TransferAttemptRun.php,,BackgroundJob,,,,,Compliance
 BulkAction/ApplyRuleActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/AssignActionInterface.php,,BulkAction,,,,,Processes
-BulkAction/BulkActionOutcomeInterface.php,,BulkAction,,,,,Processes
+BulkAction/BulkActionOutcomeInterface.php,,BulkAction,,,,,Kernel
 BulkAction/BulkActionRegistrar.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionWiring.php,,BulkAction,,,,,Processes
 BulkAction/BulkObjectAccess.php,,BulkAction,,,,,Processes
@@ -5492,3 +5494,4 @@ Service/Rbac/ReadPurposeCheck.php,,Service,,,,,Core
 Search/Service/PrivateViewCreator.php,,Search,,,,,Search
 Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
+BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel

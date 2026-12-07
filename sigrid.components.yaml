@@ -12,7 +12,7 @@
 components:
   - name: Kernel
     include:
-      - ".*/lib/BulkAction/(BulkActionInterface|BulkStep)[.]php"
+      - ".*/lib/BulkAction/(BulkActionInterface|BulkActionOutcomeInterface|BulkActionResult|BulkStep|SelectionExportActionInterface|StepBulkActionInterface)[.]php"
       - ".*/lib/Contract/[^/]*"
       - ".*/lib/Controller/Support/RawRequestBody[.]php"
       - ".*/lib/Controller/Trait/AnswersResourceWrites[.]php"
@@ -600,7 +600,7 @@ components:
       - ".*/lib/Dto/BulkSaveOutcomeInterface[.]php"
       - ".*/lib/Dto/BulkSaveOutcomes[.]php"
       - ".*/lib/Dto/StreamedRowCount[.]php"
-      - ".*/lib/Event/(AbstractReferenceValidationEvent|AbstractRegistrySubscriptionEvent|ActionEvaluatedEvent|CustomScopeAccessors|CustomScopeEvaluatedEvent|CustomScopeEvaluatingEvent|EntityRelationDecisionUpdatedEvent|EvaluatedSchemaActionAccessors|IdentityClaimsCollectingEvent|MatrixRowsRequestedEvent|ObjectActivatedEvent|ObjectEventSubscription|ObjectLeavingEvent|ObjectWriteRequestEvent|ReferenceValidatedEvent|ReferenceValidationFailedEvent|RegistrySubscriptionEndedEvent|RegistrySubscriptionRequestedEvent|UserProfileUpdatedEvent)[.]php"
+      - ".*/lib/Event/(AbstractReferenceValidationEvent|AbstractRegistrySubscriptionEvent|ActionEvaluatedEvent|CustomScopeAccessors|CustomScopeEvaluatedEvent|CustomScopeEvaluatingEvent|EntityRelationDecisionUpdatedEvent|EvaluatedSchemaActionAccessors|IdentityClaimsCollectingEvent|MatrixRowsRequestedEvent|ObjectActivatedEvent|ObjectEventSubscription|ObjectLeavingEvent|ObjectWriteRequestEvent|OrganisationPublicationRequestedEvent|ReferenceValidatedEvent|ReferenceValidationFailedEvent|RegistrySubscriptionEndedEvent|RegistrySubscriptionRequestedEvent|UserProfileUpdatedEvent)[.]php"
       - ".*/lib/Exception/(ActingHumanRefusedException|ArchiveNotOfferedException|AuthorizationBlockException|BreakingSchemaChangeException|BrokenReference|CircularReferenceException|CodedValueException|DraftActivationRefusedException|EncryptedFieldSortException|FieldDecryptionException|GrantExceedsGranterException|InvalidAuthorizationRuleException|OasValidationException|ObjectLookupFailedException|OrganisationSlugConflictException|ReadOnlyTypeException|ReferenceCycle|ReferenceValidationException|SchemaImportException|SchemaRunConcurrencyException|SearchTermSyntaxException|SharedMasterDataWriteException|SlugBackfillWriteException|SystemContextUnavailableException|TranslationTargetConflictException|ViewAlertRecipientException)[.]php"
       - ".*/lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|NotifyPushBatchInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|SchemaFlowImportListenerInterface|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject|WrittenObjectOfEvent)[.]php"
       - ".*/lib/Listener/Support/ConflictVeto[.]php"
@@ -1154,6 +1154,7 @@ components:
       - ".*/lib/Service/ObjectSource/OptionalAppBridge[.]php"
       - ".*/lib/Service/ObjectSource/OrganisationActingUser[.]php"
       - ".*/lib/Service/ObjectSource/OrganisationObjectSourceProvider[.]php"
+      - ".*/lib/Service/ObjectSource/OrganisationPublication[.]php"
       - ".*/lib/Service/ObjectSource/ReadsRowsById[.]php"
       - ".*/lib/Service/ObjectSource/SourcedObjectBinding[.]php"
       - ".*/lib/Service/ObjectSource/SourcedTable[.]php"
@@ -1612,7 +1613,7 @@ components:
       - ".*/lib/BackgroundJob/Support/FlowReapRun[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionServices[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionStores[.]php"
-      - ".*/lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionOutcomeInterface|BulkActionRegistrar|BulkActionResult|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|StepBulkActionInterface|TransitionAction|TransitionActionInterface)[.]php"
+      - ".*/lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionRegistrar|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|TransitionAction|TransitionActionInterface)[.]php"
       - ".*/lib/Command/(RematerialiseCalculationsCommand|RematerialiseRun)[.]php"
       - ".*/lib/Command/Support/RematerialiseEvaluation[.]php"
       - ".*/lib/Command/Support/RematerialiseStorage[.]php"
@@ -2548,6 +2549,8 @@ components:
       - ".*/lib/Service/Anonymisation/TextDisclosureSource[.]php"
       - ".*/lib/Service/Archival/[^/]*"
       - ".*/lib/Service/Audit/AccessLinkUseRecorder[.]php"
+      - ".*/lib/Service/Audit/ActingAgentAttribution[.]php"
+      - ".*/lib/Service/Audit/ActingAgentContext[.]php"
       - ".*/lib/Service/Audit/AdministrativeRetention[.]php"
       - ".*/lib/Service/Audit/AnnouncementRecipients[.]php"
       - ".*/lib/Service/Audit/AuditAggregationService[.]php"

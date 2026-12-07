@@ -7,7 +7,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'uploadFiles'"
-		:name="t('openregister', 'Add Attachment')"
+		:name="t('openregister', 'Add attachment')"
 		size="normal"
 		@closing="closeModal()">
 		<div class="modal__content TestMappingMainModal">

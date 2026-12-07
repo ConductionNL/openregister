@@ -782,8 +782,8 @@ class SaveObject implements SaveObjectInterface {
 	private function outdatedTranslations(): OutdatedTranslations {
 		return new OutdatedTranslations(
 			translations: $this->values->translationHandler,
-			projection: $this->values->translationProjectionService,
-			status: $this->values->translationStatusService,
+			projection: $this->values->sourceLanguages,
+			status: $this->values->translationStatus,
 			logger: $this->logger
 		);
 	}//end outdatedTranslations()
@@ -4991,8 +4991,8 @@ class SaveObject implements SaveObjectInterface {
 		// non-reference scalar, and the mapper insert/update writes exactly what it
 		// is given. Schema validation already ran on plaintext upstream in
 		// ObjectService::saveObject(), before this handler is ever invoked.
-		if ($this->values->fieldEncryptionHandler !== null) {
-			$data = $this->values->fieldEncryptionHandler->encryptProperties(data: $data, schema: $schema);
+		if ($this->values->fieldEncryption !== null) {
+			$data = $this->values->fieldEncryption->encryptProperties(data: $data, schema: $schema);
 		}
 
 		return $data;

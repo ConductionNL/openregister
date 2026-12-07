@@ -13,9 +13,11 @@ A flow node MAY refuse with a message and a JSON-safe `details` map (`FlowStepRe
 - **THEN** the response is 422 with `error` "This course cannot be shared yet."
 - **AND** `details.blockers` lists that one blocker with its code, id and name
 - **AND** the run's log entry of that step carries the same `details`
+- @e2e exclude {needs a consuming app's refusing node; verified live with learniq's publish (tasks 2.1), unit-tested in FlowWalkHopEntriesTest and ObjectActionFlowStartTest}
 
 #### Scenario: a plain failure answers as before
 
 - **GIVEN** an action whose node throws a plain exception
 - **WHEN** a user runs the action synchronously
 - **THEN** the response is 422 with `error`, `run`, `outcome`, `action` and `links`, and no `details`
+- @e2e exclude {covered by ObjectActionFlowStartTest; seen live in tasks 2.1}

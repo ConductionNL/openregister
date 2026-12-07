@@ -43,6 +43,8 @@ final class ExportRunViewer {
 	 * @param bool        $seesEveryRun Whether the caller is an instance administrator.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?string $actor,
