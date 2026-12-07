@@ -1150,7 +1150,7 @@ class OasService implements OasServiceInterface {
 	 */
 	private function addExtendedPaths(object $register, object $schema): void {
 		$basePath = $this->basePathOf(register: $register, schema: $schema);
-		foreach (self::INCLUDED_EXTENDED_ENDPOINTS as $endpoint) {
+		foreach ($this->includedExtendedEndpoints() as $endpoint) {
 			$pathItem = $this->extendedPathItem(endpoint: $endpoint, schema: $schema);
 			if ($pathItem !== null) {
 				$this->oas['paths'][$basePath . '/{id}/' . $endpoint] = $pathItem;
@@ -1161,6 +1161,17 @@ class OasService implements OasServiceInterface {
 		// To include them, add them to INCLUDED_EXTENDED_ENDPOINTS constant.
 		// This ensures a clean, minimal API specification focused on core CRUD operations.
 	}//end addExtendedPaths()
+
+	/**
+	 * The extended endpoints the generated spec includes; empty by default, see INCLUDED_EXTENDED_ENDPOINTS.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/oas-generation/spec.md
+	 */
+	private function includedExtendedEndpoints(): array {
+		return self::INCLUDED_EXTENDED_ENDPOINTS;
+	}//end includedExtendedEndpoints()
 
 	/**
 	 * The path item of an extended endpoint (audit-trails, files, lock, unlock); null for any other.

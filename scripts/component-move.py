@@ -38,7 +38,8 @@ phpstan-baseline*.neon, psalm-baseline.xml and phpmd.baseline.xml, which keeps t
 findings matched. If a tool still reports a moved finding as new, regenerate that
 baseline in the same PR and check that the finding count did not change:
 
-    vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
+    (phpstan: there is no general baseline any more; fix the finding, or move the
+    entry within phpstan-baseline-nc34-ocp.neon / phpstan-baseline-nc35-ocp.neon)
     vendor/bin/psalm --set-baseline=psalm-baseline.xml
     vendor/bin/phpmd lib text phpmd.xml --generate-baseline
 
