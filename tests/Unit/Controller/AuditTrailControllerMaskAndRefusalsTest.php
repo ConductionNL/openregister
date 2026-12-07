@@ -48,6 +48,15 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\AuditTrailController
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailPageService
  * @uses   \OCA\OpenRegister\BackgroundJob\AuditExportSource
+ * @uses \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailLog
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailMappers
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\AuditTrailReaders
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
  */
 final class AuditTrailControllerMaskAndRefusalsTest extends TestCase {
 

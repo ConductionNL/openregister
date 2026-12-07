@@ -135,6 +135,22 @@ class GrantChangeAuditorTest extends TestCase {
 		$this->auditor->recordOwnerGroup(object: $this->record(), before: 'supervisors', after: 'supervisors');
 	}//end testNamingTheSameOwningGroupAgainIsNoChange()
 
+	public function testAChangeOfTheDenyListNamesBothLists(): void {
+		$this->mapper->expects($this->once())->method('recordObjectEvent')->with(AuditTrailEvents::matching([
+			$this->anything(),
+			GrantChangeAuditor::ACTION_DENY,
+			['deny' => ['old' => ['read' => ['stagiairs']], 'new' => ['read' => ['stagiairs'], 'update' => ['extern']]]]
+		]));
+
+		$this->auditor->recordDeny(object: $this->record(), before: ['read' => ['stagiairs']], after: ['read' => ['stagiairs'], 'update' => ['extern']]);
+	}//end testAChangeOfTheDenyListNamesBothLists()
+
+	public function testAnUnchangedDenyListIsNoChange(): void {
+		$this->mapper->expects($this->never())->method('recordObjectEvent');
+
+		$this->auditor->recordDeny(object: $this->record(), before: ['read' => ['stagiairs']], after: ['read' => ['stagiairs']]);
+	}//end testAnUnchangedDenyListIsNoChange()
+
 	public function testAChangeOfTheSpecialRightListIsASettingsChangeOnTheSameChain(): void {
 		$this->settings->expects($this->once())->method('recordUpdate')->with(
 			'openregister',
