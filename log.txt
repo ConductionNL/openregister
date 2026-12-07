@@ -9174,3 +9174,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T10:15:56Z session-live-pipelinq-5 live-pipelinq-5 MERGED pipelinq#4812 (63884878): nextcloud-vue dev.65 -> dev.66 (#3212 live: Contacten Klant column names the client); vitest 5936/5936 [skip ci]
 2026-12-07T10:16:39Z session-live-pipelinq-5 live-pipelinq-5 CLAIM pixel pipelinq PqPointOfSale PqPointOfSaleCheckout PqPointOfSaleCustomerSearch PqPointOfSaleReturn PqNewsletterWizard [skip ci]
 2026-12-07T10:21:21Z integrator-20261207T084827-fe83d5ac GREEN tree 497cf6d39c on dev 037deeed94 prs 4 front=skip: Tests: 80121, Assertions: 303587, Failures: 3, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 40.
+2026-12-07T10:21:52Z session-live-pipelinq-5 live-pipelinq-5 MERGED pipelinq#4813 (02da7398): PqPointOfSaleReturn 'Oorspronkelijke transactie', Notities label above the field; e2e visual-coverage-spa-pages 7/7 [skip ci]
