@@ -9052,3 +9052,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T05:22:28Z session-20261207T052228-ba686499 cloud-or-reviewer-1 marker: start; to review 13689 13697 13713 13737, then lane 5 [skip ci]
 2026-12-07T05:23:02Z precheck-20261207T051520-9407b55d NORESULT tree 61e70c92b8: deps failed
 2026-12-07T05:24:07Z session-20261207T025501-9cfecbbc live-pipelinq-K MERGED pipelinq#4767 (762e676c): e2e client-retention:108 strict-mode red (toast + NC screen-reader log 'Success: ...'), now exact; green [skip ci]
+2026-12-07T05:25:34Z b-portaliq START OVERFLOW openregister/unit-test-coverage (statement-level pcov over lib/Files: 744 of 11878 loaded statements unexecuted at main 8effe0f0; portaliq has nothing startable) branch app-lane/b-portaliq/utc-files-statements, lease overflow-openregister-unit-test-coverage-files-statements-b-portaliq [skip ci]
