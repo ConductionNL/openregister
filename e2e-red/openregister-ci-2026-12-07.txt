@@ -1,0 +1,68 @@
+# openregister tests/e2e/ci live sweep, live-6 run 10, 2026-12-07T02:39:25Z
+# NC 34.0.6 + PG 16.16, php -S, OR main ~ff00cb94..a4565c52, workers=2; stopped at [636/839] (alphabetical, through schema-diagram); 65 reds so far.
+# Fixed and merged this run: app-chrome, anonymisation-disclosure, migration-pack-pages, flow-lock-nodes, field-rules-by-state (openregister#13637, #13642).
+ci/app-chrome.spec.ts:70:6 › app chrome (ADR-114) › the footer reads Documentation, Store, Features & roadmap, each with a glyph
+ci/anonymisation-disclosure.spec.ts:133:6 › the anonymisation pipeline names each step and its state › a step switched off is reported off, naming its setting
+ci/archive-members-search.spec.ts:160:6 › archive-members-are-searchable: a phrase in one zip member finds that member › the extraction reports the archive complete with both members
+ci/audit-shipping.spec.ts:314:6 › doelbinding and the shipped trail over HTTP › the refused reads are countable per purpose
+ci/app-chrome.spec.ts:138:6 › app chrome (ADR-114) › Store opens the hosted store surface, which this app writes no backend for
+ci/blind-second-review.spec.ts:217:6 › a second reviewer sees decided detections without their ground (reviewer-owns-their-decisions 2.2) › the second reviewer reads ten detections, four decided without their ground
+ci/bulk-transition.spec.ts:181:6 › the status of a selection changes through one lifecycle action › three selected records move through start in the Change status dialog
+ci/audit-trail-page.spec.ts:121:6 › audit-trail-page › the sidebar filters the list to the update entries of one schema in a date range
+ci/code-list-lifecycle.spec.ts:307:6 › code-list-lifecycle › filtering a list by a branch returns the objects holding a narrower value
+ci/case-insensitive-ordering.spec.ts:117:6 › object list ordered by a column header › clicking the title header sorts the rows ignoring letter case
+ci/computed-values-authored.spec.ts:185:6 › computed-values-authored › an administrator authors the calculation in the property form
+ci/content-search-index.spec.ts:155:6 › content-search-index: a word in an attached file finds the file › Nextcloud loads the provider: the provider list answers and names it
+ci/delete-window.spec.ts:195:6 › the delete window and the recorded destruction over HTTP › the trash names the destroyable-from date and the days remaining
+ci/dashboard.spec.ts:121:6 › dashboard › picking the last 30 days shows the events of the last 30 days, today included
+ci/feature-toggles.spec.ts:80:6 › feature-toggles › switching a feature off on the admin page hides its page, on brings it back
+ci/feature-toggles.spec.ts:105:6 › feature-toggles › the plane refuses an undeclared toggle
+ci/field-rules-by-state.spec.ts:259:6 › field rules by state › one entry condition guards every path into the state
+ci/encrypted-instance-export.spec.ts:100:6 › an encrypted instance export › is unreadable without its passphrase and loads only with it
+ci/flow-canvas-object-trigger.spec.ts:174:6 › a flow built on the canvas › an object trigger connected to a send-email step runs on a new record
+ci/flow-controls.spec.ts:251:5 › flow controls render, and a flow can be built, saved and run
+ci/files-leaf-save-to-object.spec.ts:181:6 › add a file from Files to a register object › the picker offers only objects of schemas the caller may change
+ci/flow-lock-nodes.spec.ts:152:5 › both lock steps are offered in the editor palette and reach the canvas
+ci/flow-map-node.spec.ts:110:6 › flow-parity-mapping-and-webhooks: the map step over HTTP › a write-file step saves the item as a file on the object, or fails without a malware scanner
+ci/gallery-view.spec.ts:142:6 › records as a gallery › a gallery view built in the editor shows its records as cards with covers
+ci/image-redaction.spec.ts:92:6 › a name on a scan is burned into the pixels (anonymisation-image-seam 4.3) › the OCR text and its word boxes are stored for the image
+ci/flow-error-branch.spec.ts:88:6 › a failing step retries, then takes its error branch › three attempts in the trace, then the error branch writes the note
+ci/import-base.spec.ts:113:6 › a whole base becomes a register in one job › the confirmed base is imported, and every task points at its project
+ci/index-reconciliation-and-reindex.spec.ts:115:6 › index reconciliation and reindex on the operations console › the console finds the orphaned chunks and repairs them
+ci/licence-plate-detection.spec.ts:110:6 › detection-dutch-licence-plates: a plate in a document › extraction finds the plate and the BSN, and takes neither the case number nor a failing number for one
+ci/load-shedding.spec.ts:141:6 › operate-load-shedding: an outside database that stopped answering › the list is refused at once with Retry-After once the breaker is open, without a connection attempt
+ci/migration-pack-pages.spec.ts:552:6 › migration packs as an administrator › a validation refusal is shown per finding
+ci/near-duplicate-documents.spec.ts:162:6 › the duplicates review names a pair that matched on the text of its documents › the review API pairs the two objects on text
+ci/notification-routing.spec.ts:241:6 › notification routing over HTTP › a rule may address a role the schema assigns, and one it does not is refused at save
+ci/migration-pack-pages.spec.ts:1071:6 › the API contract › a pack exported and imported again updates its row
+ci/migration-pack-pages.spec.ts:1155:6 › migration packs as an ordinary user › the editor opened by URL reads the pack and offers no change
+ci/object-archive-state.spec.ts:401:6 › object archive state over HTTP › a frozen object refuses a file upload with the reason, and accepts it after an unfreeze
+ci/object-calendar-feed.spec.ts:252:6 › object dates as a calendar feed › a deadline publishes as an all-day event with a warning
+ci/object-folder-browser.spec.ts:181:6 › an object folder through the object rule › an updater adds a subfolder and a file in it, and downloads it
+ci/object-watchers.spec.ts:170:6 › object watchers over HTTP › a schema may declare a rule addressed to the watchers, and a malformed one is refused
+ci/office-save-through-collabora.spec.ts:181:6 › an object document saved through Collabora by the object rule › an update holder edits the document in Collabora and it is saved as a new version by them
+ci/organisation-from-property.spec.ts:132:6 › object-organisation-from-a-property: the form names the organisation › created in the form, it is found by a user of the second organisation only
+ci/owned-webhooks.spec.ts:102:6 › owned webhooks › a member owns a hook, another member cannot see it, an outsider has no list
+ci/party-roles.spec.ts:340:6 › parties on an object over HTTP › mail from a second address resolves to the party that holds it
+ci/permission-matrix.spec.ts:120:6 › permission-matrix › a schema without a rule shows the register grant as inherited
+ci/permission-provenance-and-deny.spec.ts:236:6 › a deny takes a verb away, over HTTP › a deny on one object beats a grant the caller otherwise holds
+ci/permission-provenance-and-deny.spec.ts:285:6 › a deny takes a verb away, over HTTP › the denied object is absent from the list AND from the total
+ci/permission-provenance-and-deny.spec.ts:370:6 › a deny takes a verb away, over HTTP › the grant and the absence both say which rule decided them
+ci/permission-provenance-and-deny.spec.ts:502:6 › a deny takes a verb away, over HTTP › a caller with no grant sees nothing, and the total says so
+ci/permission-provenance-and-deny.spec.ts:639:6 › a deny takes a verb away, over HTTP › while staging, the denied row is still read and still counted
+ci/placeholder-mask-and-ground.spec.ts:118:6 › the anonymised copy shows the chosen mask and the ground (anonymisation-placeholder-id-scope 9.5) › the copy shows the masked IBAN with its ground
+ci/platform-collaboration-resources.spec.ts:156:6 › platform-collaboration-resources: a case in a collection › a case joins the collection and sees the folder beside it
+ci/publication-link.spec.ts:283:6 › access by link rather than by account › a file is opened and downloaded at its link by somebody with no account
+ci/parent-change-recomputes-children.spec.ts:117:6 › a renamed case type reaches its cases › the rename is one recorded run that every case reads, visible on the console
+ci/published-file-digest.spec.ts:40:6 › published-file-digest › a published file carries its SHA-256 through the route and on the Files tab
+ci/read-entry-names-the-rule.spec.ts:106:6 › a read entry names its rule › the audit trail detail shows the rule digest and version
+ci/recompute-selection.spec.ts:152:6 › the calculated values of a selection are recomputed on demand › the Calculate action previews three stale totals and stores them on Apply
+ci/record-star-follow-and-unread.spec.ts:146:6 › follow a record and catch up on it (record-star-follow-and-unread-on-screen 3.1) › following from the record page puts it under Following
+ci/record-tasks-tab.spec.ts:173:6 › record-tasks-tab › the requester puts a task with a deadline on the record for another user
+ci/redaction-policy.spec.ts:126:6 › the redaction policy shapes the anonymised copy (redaction-policy-as-data 4.2) › the copy redacts the always term, keeps the never term and masks the IBAN
+ci/redaction-review-gate.spec.ts:171:6 › anonymised output waits for a person's check (redaction-release-safeguards 2.4) › output on an unreviewed document is refused, then written once it is decided and checked
+ci/repeating-groups.spec.ts:277:6 › repeating groups and recorded corrections over HTTP › a required value can be recorded as not supplied, and reads back with its reason
+ci/records-table.spec.ts:104:6 › records table › a header sorts ascending, then descending, and the next page continues the order
+ci/reveal-audit.spec.ts:74:6 › reveal-audit › a handler's look at an audited field is on the audit page under Reveal
+ci/rules-engine-operability.spec.ts:195:6 › rules-engine-operability › the vocabulary publishes the kinds, verdicts and actions
+ci/rules-engine-admin-ui.spec.ts:103:6 › rules-engine-operability admin ui › a trial names the operand that decided, not just the verdict

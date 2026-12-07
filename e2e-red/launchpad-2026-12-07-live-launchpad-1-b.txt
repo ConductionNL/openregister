@@ -1,0 +1,10 @@
+# live-launchpad-1, 7 Dec 2026 ~02:20Z-. Own rig: NC 34.0.6 + PostgreSQL 16, php -S :8080 (8 workers, pcov off, router), brute force off; OR main, launchpad development 19f8d2e (#3666, #3673-#3689 l10n batches 9-24 and #3680 spec since the 01:29Z run on 3b0af7a9); tests/e2e/seed.sh, cron once. Playwright 1.65.1.
+# Scope: the diff is l10n catalogues only (+ #3680, verified 5/5 last run). Checks: parse of all 75 l10n files; locale/smoke specs; start + admin page in en/nl/de with console capture.
+- l10n: 75 files parse (json + OC.L10N.register js), 0 bad.
+- console-clean-start, app-chrome, dashboard-language-content{,-ui}, announcement-texts-per-language, dashboard-bulk-operations-ui: 49 passed, 0 red (--workers=1, 2.0 min).
+- nl/de: start page and admin page render localised, no JS page errors.
+- APP RED (console, all locales): admin page GET /apps/launchpad/api/settings 404: CnAdminSettingsShell showFeatures default reads a route launchpad does not have. Fixed in launchpad#3692 (:showFeatures="false"); after rebuild the 404 is gone; admin-drawn-tabs, admin-settings-page, admin-settings-ui, admin-section-cards, admin-footer-card 29/29 green. Merge refused by permission check, MERGE PLEASE queued.
+- Not a red: GET /api/admin/org-navigation 410 on the admin page is the intended retired-endpoint pointer (api.js validateStatus 410).
+- Newman not rerun: no PHP change since 2fd0928c (256/256 stands).
+# Result: one console red fixed (#3692). Only open launchpad task (seed-work-packages-project LpDepartment) stays NEEDS-DEMO-HOST/BLOCKED-EXTERNAL.
+- Page sweep (admin, en, console+responses): /, store, flows, reports, reports/dashboards and the 13 admin tabs: 0 issues, except features-roadmap 503 on OR's /api/v1/github/issues proxy (sandbox has no GitHub token: SANDBOX, not an app red) and the intended org-navigation 410. Run end ~02:38Z.
