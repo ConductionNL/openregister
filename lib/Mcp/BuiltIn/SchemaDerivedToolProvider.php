@@ -668,13 +668,20 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	}//end create()
 
 	/**
-	 * Update verb: write an existing object through `ObjectService` (RBAC intact).
+	 * Update verb: merge the given properties into an existing object through `ObjectService` (RBAC intact).
 	 *
-	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the object payload.
+	 * The tool's inputSchema requires only `id`, so a call names just the
+	 * properties it changes. They are merged over the stored object, as the
+	 * REST PATCH route does; writing the arguments alone would replace the
+	 * object and fail on every required property the call left out.
+	 *
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the properties to change.
 	 *
 	 * @return array<string, mixed> Serialized updated object.
 	 *
 	 * @throws InvalidArgumentException If `id` is missing.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-req-derived-005-writes-go-through-objectservice-with-rbac-intact
 	 */
 	private function update(DerivedToolCall $call): array {
 		$schema = $call->schema;
@@ -687,8 +694,13 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		$data = $arguments;
 		unset($data['id']);
 
+		$existing = $this->objectService->findSilent(
+			id: (string)$id,
+			options: new ObjectFindOptions(register: $register, schema: $schema)
+		);
+
 		$object = $this->objectService->saveObject(
-			object: $data,
+			object: array_merge(($existing->getObject() ?? []), $data),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
 		);
 
