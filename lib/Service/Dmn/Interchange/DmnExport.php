@@ -81,6 +81,8 @@ final class DmnExport {
 	 * @return string The DMN 1.3 XML.
 	 *
 	 * @throws JsonException When the table cannot be encoded for the round-trip copy.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
 	 */
 	public function export(array $table): string {
 		$doc = new DOMDocument(version: '1.0', encoding: 'UTF-8');
@@ -242,14 +244,20 @@ final class DmnExport {
 	 * @return string The literal.
 	 *
 	 * @throws JsonException When a list or object cannot be encoded.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
 	 */
 	public static function literal(mixed $value): string {
 		if ($value === null) {
 			return 'null';
 		}
 
-		if (is_bool($value) === true) {
-			return ($value === true) ? 'true' : 'false';
+		if ($value === true) {
+			return 'true';
+		}
+
+		if ($value === false) {
+			return 'false';
 		}
 
 		if (is_int($value) === true || is_float($value) === true) {

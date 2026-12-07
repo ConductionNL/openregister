@@ -67,10 +67,10 @@ class DmnExportTest extends TestCase {
 	 */
 	private function xpath(array $table): DOMXPath {
 		$doc = new DOMDocument();
-		$this->assertTrue($doc->loadXML((new DmnExport())->export(table: $table)));
-		$xpath = new DOMXPath($doc);
-		$xpath->registerNamespace('d', DmnExport::NS_DMN);
-		$xpath->registerNamespace('o', DmnExport::NS_EXTENSION);
+		$this->assertTrue(condition: $doc->loadXML(source: (new DmnExport())->export(table: $table)));
+		$xpath = new DOMXPath(document: $doc);
+		$xpath->registerNamespace(prefix: 'd', namespace: DmnExport::NS_DMN);
+		$xpath->registerNamespace(prefix: 'o', namespace: DmnExport::NS_EXTENSION);
 
 		return $xpath;
 
@@ -84,14 +84,14 @@ class DmnExportTest extends TestCase {
 	public function testOneDecisionOneTableAndTheColumns(): void {
 		$xpath = $this->xpath(table: $this->table());
 
-		$this->assertSame(1, $xpath->query('/d:definitions/d:decision')->length);
-		$this->assertSame('enforcement-intervention', $xpath->evaluate('string(/d:definitions/d:decision/@id)'));
-		$this->assertSame('Handhavingsinterventie', $xpath->evaluate('string(/d:definitions/d:decision/@name)'));
-		$this->assertSame(2, $xpath->query('//d:decisionTable/d:input')->length);
-		$this->assertSame(1, $xpath->query('//d:decisionTable/d:output')->length);
-		$this->assertSame(2, $xpath->query('//d:decisionTable/d:rule')->length);
-		$this->assertSame('number', $xpath->evaluate('string(//d:input[2]/d:inputExpression/@typeRef)'));
-		$this->assertSame('bedrag', $xpath->evaluate('string(//d:input[2]/d:inputExpression/d:text)'));
+		$this->assertSame(expected: 1, actual: $xpath->query(expression: '/d:definitions/d:decision')->length);
+		$this->assertSame(expected: 'enforcement-intervention', actual: $xpath->evaluate(expression: 'string(/d:definitions/d:decision/@id)'));
+		$this->assertSame(expected: 'Handhavingsinterventie', actual: $xpath->evaluate(expression: 'string(/d:definitions/d:decision/@name)'));
+		$this->assertSame(expected: 2, actual: $xpath->query(expression: '//d:decisionTable/d:input')->length);
+		$this->assertSame(expected: 1, actual: $xpath->query(expression: '//d:decisionTable/d:output')->length);
+		$this->assertSame(expected: 2, actual: $xpath->query(expression: '//d:decisionTable/d:rule')->length);
+		$this->assertSame(expected: 'number', actual: $xpath->evaluate(expression: 'string(//d:input[2]/d:inputExpression/@typeRef)'));
+		$this->assertSame(expected: 'bedrag', actual: $xpath->evaluate(expression: 'string(//d:input[2]/d:inputExpression/d:text)'));
 
 	}//end testOneDecisionOneTableAndTheColumns()
 
@@ -106,7 +106,7 @@ class DmnExportTest extends TestCase {
 	public function testTheHitPolicyIsWritten(string $policy): void {
 		$xpath = $this->xpath(table: $this->table(hitPolicy: $policy));
 
-		$this->assertSame($policy, $xpath->evaluate('string(//d:decisionTable/@hitPolicy)'));
+		$this->assertSame(expected: $policy, actual: $xpath->evaluate(expression: 'string(//d:decisionTable/@hitPolicy)'));
 
 	}//end testTheHitPolicyIsWritten()
 
@@ -128,11 +128,11 @@ class DmnExportTest extends TestCase {
 	public function testCellsAreUnaryTestsAndLiterals(): void {
 		$xpath = $this->xpath(table: $this->table());
 
-		$this->assertSame('[0..25000]', $xpath->evaluate('string(//d:rule[1]/d:inputEntry[2]/d:text)'));
-		$this->assertSame('-', $xpath->evaluate('string(//d:rule[2]/d:inputEntry[2]/d:text)'));
-		$this->assertSame('"waarschuwing"', $xpath->evaluate('string(//d:rule[1]/d:outputEntry/d:text)'));
-		$this->assertSame('altijd', $xpath->evaluate('string(//d:rule[2]/d:description)'));
-		$this->assertSame('"bestuursdwang","waarschuwing"', $xpath->evaluate('string(//d:output/d:outputValues/d:text)'));
+		$this->assertSame(expected: '[0..25000]', actual: $xpath->evaluate(expression: 'string(//d:rule[1]/d:inputEntry[2]/d:text)'));
+		$this->assertSame(expected: '-', actual: $xpath->evaluate(expression: 'string(//d:rule[2]/d:inputEntry[2]/d:text)'));
+		$this->assertSame(expected: '"waarschuwing"', actual: $xpath->evaluate(expression: 'string(//d:rule[1]/d:outputEntry/d:text)'));
+		$this->assertSame(expected: 'altijd', actual: $xpath->evaluate(expression: 'string(//d:rule[2]/d:description)'));
+		$this->assertSame(expected: '"bestuursdwang","waarschuwing"', actual: $xpath->evaluate(expression: 'string(//d:output/d:outputValues/d:text)'));
 
 	}//end testCellsAreUnaryTestsAndLiterals()
 
@@ -145,8 +145,8 @@ class DmnExportTest extends TestCase {
 		$table = $this->table();
 		$xpath = $this->xpath(table: $table);
 
-		$copy = $xpath->evaluate('string(/d:definitions/d:decision/d:extensionElements/o:table)');
-		$this->assertSame($table, json_decode($copy, true, 512, JSON_THROW_ON_ERROR));
+		$copy = $xpath->evaluate(expression: 'string(/d:definitions/d:decision/d:extensionElements/o:table)');
+		$this->assertSame(expected: $table, actual: json_decode(json: $copy, associative: true, depth: 512, flags: JSON_THROW_ON_ERROR));
 
 	}//end testTheRoundTripCopyIsTheTable()
 
@@ -159,11 +159,11 @@ class DmnExportTest extends TestCase {
 		$xpath = $this->xpath(table: $this->table());
 
 		$names = [];
-		foreach ($xpath->query('/d:definitions/d:decision/*') as $child) {
+		foreach ($xpath->query(expression: '/d:definitions/d:decision/*') as $child) {
 			$names[] = $child->localName;
 		}
 
-		$this->assertSame(['description', 'extensionElements', 'decisionTable'], $names);
+		$this->assertSame(expected: ['description', 'extensionElements', 'decisionTable'], actual: $names);
 
 	}//end testDecisionChildrenFollowTheSchemaOrder()
 
@@ -173,12 +173,12 @@ class DmnExportTest extends TestCase {
 	 * @return void
 	 */
 	public function testLiterals(): void {
-		$this->assertSame('null', DmnExport::literal(value: null));
-		$this->assertSame('true', DmnExport::literal(value: true));
-		$this->assertSame('false', DmnExport::literal(value: false));
-		$this->assertSame('42', DmnExport::literal(value: 42));
-		$this->assertSame('2.5', DmnExport::literal(value: 2.5));
-		$this->assertSame('"zeg \"ja\""', DmnExport::literal(value: 'zeg "ja"'));
+		$this->assertSame(expected: 'null', actual: DmnExport::literal(value: null));
+		$this->assertSame(expected: 'true', actual: DmnExport::literal(value: true));
+		$this->assertSame(expected: 'false', actual: DmnExport::literal(value: false));
+		$this->assertSame(expected: '42', actual: DmnExport::literal(value: 42));
+		$this->assertSame(expected: '2.5', actual: DmnExport::literal(value: 2.5));
+		$this->assertSame(expected: '"zeg \"ja\""', actual: DmnExport::literal(value: 'zeg "ja"'));
 
 	}//end testLiterals()
 
@@ -192,7 +192,7 @@ class DmnExportTest extends TestCase {
 		$table['key'] = '2026 tarieven';
 		$xpath        = $this->xpath(table: $table);
 
-		$this->assertSame('d-2026-tarieven', $xpath->evaluate('string(/d:definitions/d:decision/@id)'));
+		$this->assertSame(expected: 'd-2026-tarieven', actual: $xpath->evaluate(expression: 'string(/d:definitions/d:decision/@id)'));
 
 	}//end testAKeyStartingWithADigitStillGivesAValidId()
 }//end class
