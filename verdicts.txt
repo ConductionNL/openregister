@@ -7054,3 +7054,4 @@
 12123 fbd7f8cd1f22d6c87f088767818409f2879cedd7 REVERIFY b-dossiq (orfix): merged main, @spec conflicts kept on the synced spec; diff vs main is @spec tags only; review needed
 11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 OBSOLETE b-dossiq (orfix): main already on nextcloud-vue ^2.312.0-dev.66
 12198 71afbfa2a8dc91cf88197aef3dc63ea2b6b16d8b REVERIFY b-dossiq (orfix): merged main, kept main's e2e spec + tasks; PR is now the @e2e retag of the spec delta only; review needed
+12155 da188ebcd3839758df3cfc7cf8d70dbb125ad5b4 OBSOLETE b-dossiq (orfix): merged main, diff vs main empty: main archived or-mcp-registration-event with the alias removal merged (openregister#12094) and the last alias-only apps landed (or-06 note), which supersedes this fleet status line.
