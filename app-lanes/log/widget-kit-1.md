@@ -35,3 +35,5 @@
 - 2026-12-07T16:45:38Z buildiq#2181 +1 commit 57e40076: WidgetPlacementPanel on CnWidgetPicker (cards from widgetCatalogue + blocks kind Blocks, add -> form); vitest page-editor+views 115 files/1274 green, eslint clean
 - 2026-12-07T16:50:36Z nextcloud-vue#3246 full jest 3386 suites / 25130 tests GREEN on the aligned branch; PR title/body updated
 - 2026-12-07T16:50:36Z START buildiq-save-block branch app-lane/widget-kit-1/widget-kit-buildiq-save-block -> PR buildiq#2287 (3.2: SaveBlockDialog = config over kit CnSaveBlockDialog; capture/summary/checks stay buildiq; slug from name). vitest 86 files/899 green, l10n gates OK. Waits: #3246 in @dev + bump + live e2e component-blocks
+- 2026-12-07T16:54:37Z START widget-gallery-previews branch app-lane/widget-kit-1/widget-gallery-previews -> PR nextcloud-vue#3263 (stacked on #3246; task 1.3 part: registry-wide miniature check with shrinking baseline, sampleContent for 12 display widgets; 20 render in preview with no request, 22 data types in baseline)
+- 2026-12-07T16:54:37Z hydra#825 branch updated (1.11 alignment, 3.1/3.2 notes, picker adoption 2.1/4.1 to lane PG). buildiq#2181 body updated to CnWidgetPicker
