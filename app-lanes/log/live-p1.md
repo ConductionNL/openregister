@@ -5,3 +5,4 @@
 - 2026-12-07T11:10:28Z MERGED decidiq#2821 (e79b3564): 1.1 ticked, every send runs as a flow (ad-hoc + any subject). LIVE: ad-hoc on decision and agenda item -> one run each, 0 stage rows; assignee completes -> cleared. retire-the-stage-approval-engine now 9/15 ticked; open 2.1 2.2 3.1 3.2 4.2 8.1 9.1. [skip ci]
 - 2026-12-07T11:14:10Z MERGED decidiq#2823 (9cfc4a37): 2.2 ticked, ApprovalRouteConcludedEvent once from the run end (FlowRunTerminalEvent listener + per-run marker; OR dispatches terminal twice, seen live). Next: 2.1 seam on the flow. [skip ci]
 - 2026-12-07T11:18:13Z MERGED decidiq#2825 (b90a761d): 2.1 ticked, seam hold/record on the flow; named-actor rule kept (OR alone lets admin complete anyone's task, seen live). LIVE via real events. Engine retirement 11/15; open 3.1 3.2 4.2 8.1 9.1. [skip ci]
+- 2026-12-07T11:21:41Z MERGED decidiq#2826 (54a1c4be): 3.1 ticked (stage-type verbs as task outcomes; PRR-007 live). [skip ci]
