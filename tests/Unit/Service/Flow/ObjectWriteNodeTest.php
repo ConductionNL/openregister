@@ -721,6 +721,52 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnUpsertOnAnyOtherPropertyLeavesTheUuidToSaveObject()
 
+	/**
+	 * Under the step's `onError: continue` one object that cannot be written
+	 * does not fail the step: it carries the reason, the next item is written.
+	 */
+	public function testUnderContinueOneFailingItemDoesNotStopTheOthers(): void {
+		$this->tableOf([]);
+		$this->objects->method('saveObject')->willReturnCallback(
+			function (...$args) {
+				if (($args[0]['title'] ?? '') === 'bad') {
+					throw new RuntimeException('Incorrect datetime value');
+				}
+
+				return $this->entity('ok-uuid', ['title' => 'good']);
+			}
+		);
+
+		$report = new \OCA\OpenRegister\Service\Flow\FlowStepReport();
+		$out = $this->node->execute(
+			$this->items([['t' => 'bad'], ['t' => 'good']]),
+			$this->config(['operation' => 'create', 'fields' => ['title' => '{{t}}'], 'output' => 'written']),
+			$this->registerContext + ['stepOnError' => 'continue', \OCA\OpenRegister\Service\Flow\FlowStepReport::CONTEXT_KEY => $report]
+		);
+
+		$this->assertCount(2, $out);
+		$this->assertSame('Incorrect datetime value', $out[0]['json'][ObjectWriteNode::ITEM_ERROR_KEY]['message']);
+		$this->assertArrayNotHasKey('written', $out[0]['json']);
+		$this->assertSame('ok-uuid', $out[1]['json']['written']['uuid']);
+		$taken = $report->take();
+		$this->assertSame(1, $taken['write']['failed']['count']);
+		$this->assertSame(1, $taken['write']['created']['count']);
+
+	}//end testUnderContinueOneFailingItemDoesNotStopTheOthers()
+
+	public function testWithoutContinueAFailingItemStillFailsTheStep(): void {
+		$this->tableOf([]);
+		$this->objects->method('saveObject')->willThrowException(new RuntimeException('Incorrect datetime value'));
+
+		$this->expectException(RuntimeException::class);
+		$this->node->execute(
+			$this->items([['t' => 'bad']]),
+			$this->config(['operation' => 'create', 'fields' => ['title' => '{{t}}']]),
+			$this->registerContext
+		);
+
+	}//end testWithoutContinueAFailingItemStillFailsTheStep()
+
 	public function testUpsertPatchesWhenAMatchExists(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'x', 'title' => 'Alpha']]]);
 
