@@ -10653,7 +10653,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
 		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;

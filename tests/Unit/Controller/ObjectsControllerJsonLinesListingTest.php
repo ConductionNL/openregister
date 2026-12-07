@@ -57,6 +57,22 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Controller\ObjectsController
  * @uses \OCA\OpenRegister\Controller\Support\ListingSyncParams
  * @uses \OCA\OpenRegister\Controller\Support\StreamedTextResponse
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\DraftKeysOnList
+ * @uses \OCA\OpenRegister\Controller\Support\EmptyValueStripper
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\GeoServices
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
+ * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  */
 class ObjectsControllerJsonLinesListingTest extends TestCase {
 	use AdminFollowsGroups;

@@ -44,6 +44,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Controller\FlowController
  * @uses   \OCA\OpenRegister\Exception\FlowRunRefused
+ * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
+ * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
+ * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Db\Flow\FlowJson
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 final class FlowControllerSessionAndSecretsTest extends TestCase {
 
