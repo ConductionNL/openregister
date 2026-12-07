@@ -31,29 +31,43 @@ use PHPUnit\Framework\TestCase;
 final class ListPresentationResolverGoldenTest extends TestCase {
 
 	public function testEveryLabelAndTypeFallbackIsPinned(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
-			[
-				'a' => ['title' => 'Titel A', 'type' => 'integer'],
-				'b' => ['title' => '', 'type' => ['string', 'null']],
-				'c' => 'not-an-array',
-				'd' => ['title' => 5],
-			]
-		);
-		$schema->method('getListPresentation')->willReturn(
-			[
-				'columns' => [
-					['property' => 'a', 'label' => 'Eigen'],
-					['property' => 'a', 'label' => ''],
-					['property' => 'a.sub', 'label' => 7],
-					['property' => 'b'],
-					['property' => 'c', 'label' => null],
-					['property' => 'd'],
-					['property' => 'zz'],
-				],
-				'searchFields' => [],
-			]
-		);
+		// A real Schema whose declarations are pinned as-is: a non-array property and
+		// odd labels are inputs the setters would normalise away.
+		$schema = new class extends Schema {
+			/**
+			 * The pinned property declarations.
+			 *
+			 * @return array
+			 */
+			public function getProperties(): array {
+				return [
+					'a' => ['title' => 'Titel A', 'type' => 'integer'],
+					'b' => ['title' => '', 'type' => ['string', 'null']],
+					'c' => 'not-an-array',
+					'd' => ['title' => 5],
+				];
+			}
+
+			/**
+			 * The pinned list presentation.
+			 *
+			 * @return array
+			 */
+			public function getListPresentation(): array {
+				return [
+					'columns' => [
+						['property' => 'a', 'label' => 'Eigen'],
+						['property' => 'a', 'label' => ''],
+						['property' => 'a.sub', 'label' => 7],
+						['property' => 'b'],
+						['property' => 'c', 'label' => null],
+						['property' => 'd'],
+						['property' => 'zz'],
+					],
+					'searchFields' => [],
+				];
+			}
+		};
 
 		$this->assertSame(
 			[
