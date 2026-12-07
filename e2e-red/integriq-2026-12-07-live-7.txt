@@ -1,0 +1,8 @@
+# integriq full e2e, live-7 run 12, 2026-12-07T06:26:57Z
+# NC 34.0.6 + PostgreSQL 16, php -S 8 workers, APCu + Redis locking; OR main 8effe0f0; integriq development 3d77b82; seeded by tests/e2e/ci-seed.sh
+# chromium project: 384 passed / 9 failed / 33 skipped / 1 did not run (22.7m)   (last full sweep 30 Nov: 384 / 12)
+# regression project: 246 passed / 1 failed / 12 skipped (14.3m)
+tests/e2e/service-fetches.spec.ts:245 Test shows the raw answer and the mapped outputs side by side   -> APP RED, fixed integriq#4429 (testid on CnDialog root; actions slot sat outside it since #4379)
+tests/e2e/spec-coverage/connector-catalog.spec.ts:212 the PDOK card shows a dormant badge          -> SPEC RED (both projects), fixed integriq#4428 (page walk skipped page 2)
+tests/e2e/source-destruction-purge.spec.ts:540 a record the source stopped listing is purged with its PDF -> RIG: upload 503, no files_antivirus on the sandbox
+performance.js:858 Dashboard/Endpoints/Sources/Synchronizations/Flows/Mappings within budget (6)      -> RIG: php -S, not the reference stack (as 30 Nov)
