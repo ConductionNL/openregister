@@ -36,6 +36,8 @@ final class NoticeRule {
 	 * @param string                           $originApp Resolved originApp (declared or register-owning app).
 	 * @param array<int, array<string, mixed>> $actions Resolved action buttons (label map + deeplink url + primary).
 	 * @param bool                             $webPushActive Whether the send also delivers over web-push (drives duplicate suppression).
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $name,

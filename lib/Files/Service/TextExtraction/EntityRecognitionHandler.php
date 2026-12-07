@@ -966,7 +966,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		try {
-			return $this->backends->anonymisationBackendService->getState()->effectiveMethod;
+			return $this->backends->anonymiser->getState()->effectiveMethod;
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[EntityRecognitionHandler] Could not resolve method "' . $method . '", falling back to regex: ' . $e->getMessage(),
@@ -1391,7 +1391,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	private function sendOpenAnonymiserRequest(array $requestBody, OpenAnonymiserTransport $transport, ?TextDisclosureSource $source=null): ?array {
 		$responseData = null;
 		if ($transport->useExternal === false) {
-			$responseData = $this->backends->anonymisationBackendService->requestOpenAnonymiser(
+			$responseData = $this->backends->anonymiser->requestOpenAnonymiser(
 				call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
 			);
 		}

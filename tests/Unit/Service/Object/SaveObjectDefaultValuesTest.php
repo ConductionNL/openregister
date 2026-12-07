@@ -179,8 +179,8 @@ final class SaveObjectDefaultValuesTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -263,5 +263,17 @@ final class SaveObjectDefaultValuesTest extends TestCase {
 			$handler->applyPropertyDefaults($this->schema, ['d' => '', 'e' => 'mine'])
 		);
 		$this->assertSame(['e' => 'E', 'f' => 'E'], $handler->applyAlwaysDefaults($this->schema, ['e' => 'mine']));
+	}
+
+	/**
+	 * The slug handler SaveObject builds is the one it hands out, every time, so a caller computes the slug the save will store.
+	 */
+	public function testGetSlugHandlerHandsOutTheHandlerTheSaveUses(): void {
+		$handler = $this->saveObject();
+		$slugs   = $handler->getSlugHandler();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class, $slugs);
+		$this->assertSame($slugs, $handler->getSlugHandler());
+		$this->assertNotSame($slugs, $this->saveObject()->getSlugHandler(), 'each SaveObject builds its own');
 	}
 }

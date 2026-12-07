@@ -100,6 +100,15 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
  * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses   \OCA\OpenRegister\Exception\ActingHumanRefusedException
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  */
 class SaveObjectActingHumanGuardTest extends TestCase {
 
@@ -183,8 +192,8 @@ class SaveObjectActingHumanGuardTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

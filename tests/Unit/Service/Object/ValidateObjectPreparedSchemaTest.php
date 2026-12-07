@@ -41,6 +41,8 @@ use stdClass;
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
  */
 class ValidateObjectPreparedSchemaTest extends TestCase {
 
@@ -60,13 +62,12 @@ class ValidateObjectPreparedSchemaTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getSchemaObject'])->getMock();
-		(new \ReflectionProperty($schema, 'id'))->setValue($schema, 12);
+		$schema = new Schema();
+		$schema->setId(12);
 		$schema->setVersion('1.0.0');
 		$schema->setSlug('case');
-		$schema->method('getSchemaObject')->willReturnCallback(
-			fn () => json_decode('{"type":"object","required":["title"],"properties":{"title":{"type":"string"}}}')
-		);
+		$schema->setRequired(['title']);
+		$schema->setProperties(['title' => ['type' => 'string']]);
 		return $schema;
 	}//end schema()
 

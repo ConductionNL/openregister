@@ -5,7 +5,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 
 <template>
 	<ConfirmDialogFrame
-		:name="t('openregister', 'Delete Application')"
+		:name="t('openregister', 'Delete application')"
 		size="small"
 		closable
 		:message="deleteMessage"

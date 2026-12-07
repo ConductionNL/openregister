@@ -110,7 +110,7 @@ class FileServiceGetFilesForEntityTest extends TestCase {
 		$this->folderManagementHandler->method('getObjectFolder')
 			->willThrowException(new \RuntimeException('invalid folder ID 227'));
 
-		$result = $this->fileService->getFilesForEntity(entity: $object);
+		$result = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
 
 		$this->assertSame([], $result);
 	}//end testThrowingFolderResolutionDegradesToEmptyList()
@@ -127,7 +127,7 @@ class FileServiceGetFilesForEntityTest extends TestCase {
 
 		$this->folderManagementHandler->method('getObjectFolder')->willReturn(null);
 
-		$result = $this->fileService->getFilesForEntity(entity: $object);
+		$result = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
 
 		$this->assertSame([], $result);
 	}//end testNullFolderYieldsEmptyList()
@@ -147,7 +147,7 @@ class FileServiceGetFilesForEntityTest extends TestCase {
 
 		$this->folderManagementHandler->method('getObjectFolder')->willReturn($folder);
 
-		$result = $this->fileService->getFilesForEntity(entity: $object);
+		$result = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
 
 		$this->assertSame([$node], $result);
 	}//end testResolvedFolderReturnsDirectoryListing()

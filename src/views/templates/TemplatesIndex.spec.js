@@ -91,7 +91,7 @@ describe('TemplatesIndex behaviour', () => {
 		const wrapper = mount(TemplatesIndex)
 		await flushPromises()
 		const [entry] = wrapper.vm.templateActions({ id: 7 })
-		expect(entry.label).toBe('View Details')
+		expect(entry.label).toBe('View details')
 		expect(entry.icon.name).toBe('EyeOutline')
 		entry.run()
 		expect(view).toHaveBeenCalledWith({ id: 7 })

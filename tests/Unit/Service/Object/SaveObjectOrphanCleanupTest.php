@@ -216,6 +216,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  */
 class SaveObjectOrphanCleanupTest extends TestCase {
 
@@ -447,9 +448,9 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class),
-						fieldEncryptionHandler: null
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class),
+						fieldEncryption: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

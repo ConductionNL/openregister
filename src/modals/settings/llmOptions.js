@@ -209,25 +209,25 @@ export const FIREWORKS_CHAT_MODELS = [
 export const AI_FEATURES = [
 	{
 		id: 'text_generation',
-		label: 'Text Generation',
+		label: 'Text generation',
 		icon: '✍️',
 		enabled: true,
 	},
 	{
 		id: 'summarization',
-		label: 'Document Summarization',
+		label: 'Document summarization',
 		icon: '📋',
 		enabled: true,
 	},
 	{
 		id: 'semantic_search',
-		label: 'Semantic Search',
+		label: 'Semantic search',
 		icon: '🔍',
 		enabled: true,
 	},
 	{
 		id: 'embedding',
-		label: 'Text Embeddings',
+		label: 'Text embeddings',
 		icon: '🧮',
 		enabled: true,
 	},
@@ -239,7 +239,7 @@ export const AI_FEATURES = [
 	},
 	{
 		id: 'classification',
-		label: 'Content Classification',
+		label: 'Content classification',
 		icon: '🏷️',
 		enabled: false,
 	},

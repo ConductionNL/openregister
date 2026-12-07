@@ -146,7 +146,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				v-if="properties.type === 'object'"
 				class="objectConfigurationContainer">
 				<div class="objectConfigurationTitle">
-					{{ t('openregister', 'Object Configuration:') }}
+					{{ t('openregister', 'Object configuration:') }}
 				</div>
 				<SchemaRelationFields
 					v-bind="relationFieldProps"
@@ -161,23 +161,23 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="fileConfiguration.handling"
 					v-model="properties.fileConfiguration.handling"
-					:inputLabel="t('openregister', 'File Handling')"
-					:label="t('openregister', 'File Handling')" />
+					:inputLabel="t('openregister', 'File handling')"
+					:label="t('openregister', 'File handling')" />
 				<NcSelect
 					v-model="properties.fileConfiguration.allowedMimeTypes"
 					:options="mimeTypes"
-					:inputLabel="t('openregister', 'Allowed MIME Types')"
-					:label="t('openregister', 'Allowed MIME Types')"
+					:inputLabel="t('openregister', 'Allowed MIME types')"
+					:label="t('openregister', 'Allowed MIME types')"
 					multiple />
 				<NcTextField
 					v-model="properties.fileConfiguration.location"
 					:disabled="loading"
-					:label="t('openregister', 'File Location')" />
+					:label="t('openregister', 'File location')" />
 				<NcInputField
 					v-model="properties.fileConfiguration.maxSize"
 					:disabled="loading"
 					type="number"
-					:label="t('openregister', 'Maximum File Size (MB)')" />
+					:label="t('openregister', 'Maximum file size (MB)')" />
 			</div>
 
 			<template
@@ -400,7 +400,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- Faceting configuration (shown when facetable is enabled) -->
 			<div v-if="facetableEnabled" class="facetConfigContainer">
 				<div class="facetConfigTitle">
-					{{ t('openregister', 'Faceting Configuration:') }}
+					{{ t('openregister', 'Faceting configuration:') }}
 				</div>
 				<NcCheckboxRadioSwitch
 					v-model="facetConfig.aggregated"
@@ -418,14 +418,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcTextField
 					v-model="facetConfig.title"
 					:disabled="loading"
-					:label="t('openregister', 'Facet Title')"
+					:label="t('openregister', 'Facet title')"
 					:placeholder="
 						t('openregister', 'Custom display title for this facet')
 					" />
 				<NcTextField
 					v-model="facetConfig.description"
 					:disabled="loading"
-					:label="t('openregister', 'Facet Description')"
+					:label="t('openregister', 'Facet description')"
 					:placeholder="
 						t('openregister', 'Description shown as tooltip')
 					" />
@@ -433,7 +433,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					v-model="facetConfig.order"
 					:disabled="loading"
 					type="number"
-					:label="t('openregister', 'Facet Order')" />
+					:label="t('openregister', 'Facet order')" />
 				<div class="helper-text">
 					{{
 						t(
@@ -446,7 +446,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<!-- Date faceting options (shown for date/datetime properties) -->
 				<div v-if="isDateProperty" class="facetDateConfig">
 					<div class="facetConfigTitle">
-						{{ t('openregister', 'Date Faceting:') }}
+						{{ t('openregister', 'Date faceting:') }}
 					</div>
 					<NcSelect
 						:disabled="loading"
@@ -454,7 +454,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						:options="facetTypeOptions"
 						label="label"
 						trackBy="value"
-						:inputLabel="t('openregister', 'Facet Type')"
+						:inputLabel="t('openregister', 'Facet type')"
 						:clearable="false"
 						@update:modelValue="updateFacetType" />
 
@@ -476,7 +476,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<NcTextField
 							v-model="facetFormat"
 							:disabled="loading"
-							:label="t('openregister', 'Display Format')"
+							:label="t('openregister', 'Display format')"
 							:placeholder="
 								t(
 									'openregister',
@@ -501,7 +501,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<!-- Custom range editor -->
 						<div v-if="!facetUseDefaultRanges" class="customRangeEditor">
 							<div class="facetConfigTitle">
-								{{ t('openregister', 'Custom Ranges:') }}
+								{{ t('openregister', 'Custom ranges:') }}
 							</div>
 							<div
 								v-for="(range, index) in facetCustomRanges"
@@ -873,7 +873,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<!-- type array and sub type object only -->
 				<div v-if="properties.items.type === 'object'">
 					<div class="objectConfigurationTitle">
-						{{ t('openregister', 'Array Object Configuration:') }}
+						{{ t('openregister', 'Array object configuration:') }}
 					</div>
 					<SchemaRelationFields
 						v-bind="relationFieldProps"
@@ -1343,9 +1343,9 @@ export default {
 			return [
 				{
 					value: 'date_histogram',
-					label: 'Date Histogram (group by interval)',
+					label: 'Date histogram (group by interval)',
 				},
-				{ value: 'date_range', label: 'Date Range (predefined ranges)' },
+				{ value: 'date_range', label: 'Date range (predefined ranges)' },
 				{ value: 'terms', label: 'Terms (exact values)' },
 			]
 		},
@@ -1365,11 +1365,11 @@ export default {
 		 */
 		facetIntervalOptions() {
 			return [
-				{ value: 'day', label: 'Day' },
+				{ value: 'day', label: t('openregister', 'Day') },
 				{ value: 'week', label: 'Week' },
-				{ value: 'month', label: 'Month' },
+				{ value: 'month', label: t('openregister', 'Month') },
 				{ value: 'quarter', label: 'Quarter' },
-				{ value: 'year', label: 'Year' },
+				{ value: 'year', label: t('openregister', 'Year') },
 			]
 		},
 
@@ -1395,19 +1395,19 @@ export default {
 					options: [
 						{
 							value: 'nested-object',
-							label: 'Nested Object',
+							label: 'Nested object',
 							description:
 								'Store object data directly within the parent object (embedded)',
 						},
 						{
 							value: 'nested-schema',
-							label: 'Nested Schema',
+							label: 'Nested schema',
 							description:
 								'Store object as separate entity but nest the data in response',
 						},
 						{
 							value: 'related-schema',
-							label: 'Related Schema',
+							label: 'Related schema',
 							description:
 								'Store object as separate entity and reference by UUID/ID',
 						},

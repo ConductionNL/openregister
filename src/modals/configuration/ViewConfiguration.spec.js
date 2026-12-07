@@ -200,8 +200,8 @@ describe('ViewConfiguration', () => {
 	it('opens the edit and export modals', async () => {
 		const wrapper = modal()
 
-		await action(wrapper, 'Edit Configuration').trigger('click')
-		await action(wrapper, 'Export Configuration').trigger('click')
+		await action(wrapper, 'Edit configuration').trigger('click')
+		await action(wrapper, 'Export configuration').trigger('click')
 
 		expect(navigationStore.setModal.mock.calls).toEqual([
 			['editConfiguration'],
@@ -213,7 +213,7 @@ describe('ViewConfiguration', () => {
 	it('swaps itself for the delete dialog', async () => {
 		const wrapper = modal()
 
-		await action(wrapper, 'Delete Configuration').trigger('click')
+		await action(wrapper, 'Delete configuration').trigger('click')
 
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
 		expect(navigationStore.setDialog).toHaveBeenCalledWith('deleteConfiguration')

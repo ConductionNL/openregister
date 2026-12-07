@@ -37,6 +37,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\RecordAnnotations
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 final class RecordAnnotationsArchivalTest extends TestCase {
 

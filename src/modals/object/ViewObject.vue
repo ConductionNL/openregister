@@ -20,7 +20,7 @@ import {
 				<div v-if="showRegisterSchemaSelection" class="selection-step">
 					<div class="selection-container">
 						<h3>
-							{{ t('openregister', 'Select Register and Schema') }}
+							{{ t('openregister', 'Select register and schema') }}
 						</h3>
 						<p class="selection-hint">
 							{{
@@ -77,7 +77,7 @@ import {
 								<template #icon>
 									<ArrowRight :size="20" />
 								</template>
-								{{ t('openregister', 'Continue to Properties') }}
+								{{ t('openregister', 'Continue to properties') }}
 							</NcButton>
 						</div>
 					</div>
@@ -636,7 +636,7 @@ import {
 														:aria-label="
 															t(
 																'openregister',
-																'Select All',
+																'Select all',
 															)
 														"
 														@update:modelValue="
@@ -985,7 +985,7 @@ import {
 					<template #icon>
 						<TextBoxOutline :size="20" />
 					</template>
-					{{ t('openregister', 'Audit Trails') }}
+					{{ t('openregister', 'Audit trails') }}
 				</NcButton>
 				<NcButton variant="primary" :disabled="isSaving" @click="saveObject">
 					<template #icon>
@@ -1483,11 +1483,11 @@ const INLINE_TYPES = ['string', 'number', 'integer', 'boolean']
  * object's register, schema and id.
  */
 const RELATION_TABS = [
-	{ title: 'Emails', component: 'EmailsTab' },
-	{ title: 'Events', component: 'EventsTab' },
-	{ title: 'Contacts', component: 'ContactsTab' },
-	{ title: 'Deck', component: 'DeckTab' },
-	{ title: 'Relations', component: 'RelationsTab' },
+	{ title: t('openregister', 'Emails'), component: 'EmailsTab' },
+	{ title: t('openregister', 'Events'), component: 'EventsTab' },
+	{ title: t('openregister', 'Contacts'), component: 'ContactsTab' },
+	{ title: t('openregister', 'Deck'), component: 'DeckTab' },
+	{ title: t('openregister', 'Relations'), component: 'RelationsTab' },
 ]
 
 /**
@@ -2051,7 +2051,7 @@ export default {
 			const schemaName =
 				this.currentSchema?.title
 				|| this.currentSchema?.name
-				|| 'Unknown Schema'
+				|| 'Unknown schema'
 
 			return `${name} (${schemaName})`
 		},

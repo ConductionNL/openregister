@@ -281,7 +281,7 @@ class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: new \OCA\OpenRegister\Service\Object\TranslationHandler($languageService, $this->createMock(LoggerInterface::class)),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $languageService
 				),
@@ -314,18 +314,10 @@ class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($asAdmin === true ? ['admin'] : ['users']);
 
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'isMagicMappingEnabledForSchema', 'getConfiguration'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$register->method('getId')->willReturn(1);
-		$register->method('getSlug')->willReturn('integrations');
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'slug' => 'integrations']);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(true);
-		$register->method('getConfiguration')->willReturn(
-			['enableMagicMapping' => true, 'magicMappingSchemas' => ['213', 'source']]
-		);
+		$register = new Register();
+		$register->setId(1);
+		$register->setSlug('integrations');
+		$register->enableMagicMappingForSchema(213);
 
 		$schemaEntity = new Schema();
 		$schemaEntity->setId(213);

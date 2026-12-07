@@ -434,7 +434,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function searchByKeyword(KeywordChunkSearch $search): array {
-		if ($search->allowUnrankedFallback === true) {
+		if ($search->unrankedFallback === true) {
 			return $this->searchByKeywordWithFallback(search: $search);
 		}
 
@@ -635,7 +635,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * Preserves the match set (every chunk whose `text_content` contains the query as a
 	 * substring) while degrading ranking — every row scores `0.0` and ordering is by
 	 * chunk id rather than relevance. Called only from {@see searchByKeyword()} when
-	 * `$allowUnrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
+	 * `$unrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
 	 * opt in and keeps seeing `[]` on non-PostgreSQL platforms.
 	 *
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.

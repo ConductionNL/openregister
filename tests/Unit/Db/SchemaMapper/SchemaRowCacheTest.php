@@ -170,6 +170,30 @@ class SchemaRowCacheTest extends TestCase {
 		self::assertFalse((new SchemaRowCache($factory))->isAvailable());
 	}
 
+	public function testAnEntityWithoutAStampIsNeverKeptOrServed(): void {
+		$cache = new SchemaRowCache($this->factory());
+		$unstamped = ['updated' => null] + self::ROW;
+
+		$cache->keepEntity($unstamped, Schema::fromRow(self::ROW));
+
+		self::assertSame([], $this->store->values);
+		self::assertNull($cache->entity($unstamped));
+	}
+
+	public function testAnEntityCacheThatFailsMissesAndNeverThrows(): void {
+		$local = $this->createMock(\OCP\ICache::class);
+		$local->method('get')->willThrowException(new RuntimeException('cache gone'));
+		$local->method('set')->willThrowException(new RuntimeException('cache gone'));
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturn($local);
+		$cache = new SchemaRowCache($factory);
+
+		$cache->keepEntity(self::ROW, Schema::fromRow(self::ROW));
+
+		self::assertNull($cache->entity(self::ROW));
+	}
+
 	private function factory(): ICacheFactory {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('isLocalCacheAvailable')->willReturn(true);

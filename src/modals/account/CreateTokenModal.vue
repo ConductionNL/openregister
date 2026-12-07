@@ -1,5 +1,5 @@
 <template>
-	<CnDialog :name="t('openregister', 'Create API Token')" @closing="$emit('close')">
+	<CnDialog :name="t('openregister', 'Create API token')" @closing="$emit('close')">
 		<div class="tokens-section__modal">
 			<div class="section__field">
 				<label for="token-name">{{ t('openregister', 'Token name') }}</label>

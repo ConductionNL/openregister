@@ -34,6 +34,8 @@ final class MagicIdentifierFind {
 	 * @param ?int       $registerIdScope Restrict a cross-table scan to one register's tables, or null for all.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string|int $identifier,

@@ -320,8 +320,7 @@ class JourneyRunService {
 				scope: $journeyId,
 				draftId: $runId,
 				ownerScope: self::TOKEN_SCOPE,
-				ownerReference: $owner,
-				keepOwner: ($owner === null)
+				ownerReference: $owner
 			)
 		);
 		$answers = self::answersFrom(write: $destination, data: $draft['data']);

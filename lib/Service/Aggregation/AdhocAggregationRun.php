@@ -54,6 +54,8 @@ final class AdhocAggregationRun {
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly Register $register,

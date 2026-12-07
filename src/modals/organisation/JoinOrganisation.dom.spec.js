@@ -116,7 +116,7 @@ function select(wrapper, id) {
  * @return {object} The button component, or undefined once it is hidden
  */
 function addButton(wrapper) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((item) => item.text().includes('Add User'))
+	return wrapper.findAllComponents({ name: 'NcButton' }).find((item) => item.text().includes('Add user'))
 }
 
 let consoleError

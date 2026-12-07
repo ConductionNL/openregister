@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
  */
 class ValidateObjectValueFilterGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/validate-object-value-filter-golden.json';

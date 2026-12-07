@@ -129,6 +129,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
  * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
 class ExplicitRevealAuditTrailTest extends TestCase {
 

@@ -43,6 +43,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\SearchLenses
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryParts
  * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses   \OCA\OpenRegister\Support\FilterParams
  */
 final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 

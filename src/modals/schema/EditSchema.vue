@@ -13,8 +13,8 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				schemaStore.draftMode
 					? t('openregister', 'Edit draft')
 					: schemaStore.schemaItem?.id
-						? t('openregister', 'Edit Schema')
-						: t('openregister', 'Add Schema')
+						? t('openregister', 'Edit schema')
+						: t('openregister', 'Add schema')
 			"
 			:availableSchemas="computedAvailableSchemas"
 			:availableRegisters="computedAvailableRegisters"
@@ -48,10 +48,10 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						? t('openregister', 'Schema successfully updated')
 						: t('openregister', 'Schema successfully created')
 			"
-			:extendSchemaLabel="t('openregister', 'Extend Schema')"
-			:analyzePropertiesLabel="t('openregister', 'Analyze Properties')"
-			:validateObjectsLabel="t('openregister', 'Validate Objects')"
-			:deleteObjectsLabel="t('openregister', 'Delete Objects')"
+			:extendSchemaLabel="t('openregister', 'Extend schema')"
+			:analyzePropertiesLabel="t('openregister', 'Analyze properties')"
+			:validateObjectsLabel="t('openregister', 'Validate objects')"
+			:deleteObjectsLabel="t('openregister', 'Delete objects')"
 			:deleteLabel="t('openregister', 'Delete')"
 			:deleteObjectsTooltip="
 				t('openregister', 'Delete all objects in this schema')
@@ -149,7 +149,7 @@ function findParentSchema(ref) {
  */
 function fallbackGroups() {
 	return [
-		{ id: 'users', displayname: 'All Users' },
+		{ id: 'users', displayname: 'All users' },
 		{ id: 'editors', displayname: 'Editors' },
 		{ id: 'managers', displayname: 'Managers' },
 		{ id: 'viewers', displayname: 'Viewers' },

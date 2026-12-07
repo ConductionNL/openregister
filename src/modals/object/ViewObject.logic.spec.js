@@ -272,7 +272,7 @@ describe('ViewObject metadata and titles', () => {
 		objectStore.objectItem = { '@self': { id: 1, name: 'Case 1' } }
 		expect(modal({ currentSchema: { title: 'Case' } }).getModalTitle()).toBe('Case 1 (Case)')
 		objectStore.objectItem = { '@self': { id: 2 }, name: 'Named' }
-		expect(modal({ currentSchema: null }).getModalTitle()).toBe('Named (Unknown Schema)')
+		expect(modal({ currentSchema: null }).getModalTitle()).toBe('Named (Unknown schema)')
 	})
 
 	it('loads the register and schema titles, or Not set without a record', async () => {

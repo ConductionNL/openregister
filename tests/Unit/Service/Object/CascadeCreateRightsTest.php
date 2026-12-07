@@ -129,6 +129,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class CascadeCreateRightsTest extends TestCase {
 

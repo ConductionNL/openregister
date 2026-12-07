@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
  * @uses   \OCA\OpenRegister\Service\Rbac\AdminGate
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class ReferenceAdminBypassTest extends TestCase {
 

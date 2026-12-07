@@ -109,7 +109,7 @@ class OpenAnonymiserEntityTypesTest extends TestCase {
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				db: $this->createMock(IDBConnection::class)
 			),
-			backends: new EntityRecognitionBackends(settingsService: $settings, anonymisationBackendService: $this->backend),
+			backends: new EntityRecognitionBackends(settingsService: $settings, anonymiser: $this->backend),
 			logger: $logger
 		);
 

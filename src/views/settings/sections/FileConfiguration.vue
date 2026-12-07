@@ -1,7 +1,7 @@
 <template>
 	<SettingsSection
 		id="section-text-extraction"
-		:name="t('openregister', 'Text Extraction')"
+		:name="t('openregister', 'Text extraction')"
 		:description="t('openregister', 'Configure extraction pipelines for files, objects and detected entities')"
 		:loading="settingsStore.loadingFileSettings"
 		:loadingMessage="t('openregister', 'Loading text extraction settings…')">
@@ -22,7 +22,7 @@
 							<MagnifyIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Discover Files') }}
+					{{ t('openregister', 'Discover files') }}
 				</NcActionButton>
 
 				<!-- Extract Pending Files -->
@@ -35,7 +35,7 @@
 							<FileDocumentIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Extract Pending Files') }}
+					{{ t('openregister', 'Extract pending files') }}
 				</NcActionButton>
 
 				<!-- Retry Failed Extractions -->
@@ -48,7 +48,7 @@
 							<RefreshIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Retry Failed Extractions') }}
+					{{ t('openregister', 'Retry failed extractions') }}
 				</NcActionButton>
 			</NcActions>
 		</template>
@@ -74,7 +74,7 @@
 
 		<!-- Text Extraction Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Text Extraction')"
+			:title="t('openregister', 'Text extraction')"
 			icon="📄"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -84,7 +84,7 @@
 					<LabeledSelect
 						v-model="fileSettings.extractionScope"
 						inputId="extraction-scope"
-						:inputLabel="t('openregister', 'Extraction Scope')"
+						:inputLabel="t('openregister', 'Extraction scope')"
 						:options="extractionScopes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
@@ -97,7 +97,7 @@
 					<LabeledSelect
 						v-model="fileSettings.textExtractor"
 						inputId="text-extractor"
-						:inputLabel="t('openregister', 'Text Extraction Engine')"
+						:inputLabel="t('openregister', 'Text extraction engine')"
 						:disabled="fileSettings.extractionScope.id === 'none'"
 						:options="textExtractors"
 						withIcon
@@ -147,11 +147,11 @@
 				</div>
 
 				<div class="setting-item">
-					<label for="extraction-mode">{{ t('openregister', 'Extraction Mode') }}</label>
+					<label for="extraction-mode">{{ t('openregister', 'Extraction mode') }}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionMode"
 						inputId="extraction-mode"
-						:inputLabel="t('openregister', 'Extraction Mode')"
+						:inputLabel="t('openregister', 'Extraction mode')"
 						:disabled="fileSettings.extractionScope.id === 'none'"
 						:options="extractionModes"
 						@update:modelValue="saveSettings" />
@@ -163,7 +163,7 @@
 
 			<!-- Processing Limits -->
 			<div class="processing-limits-section">
-				<h5>⚙️ {{ t('openregister', 'Processing Limits') }}</h5>
+				<h5>⚙️ {{ t('openregister', 'Processing limits') }}</h5>
 
 				<!-- First row: File size, chunking strategy, batch size -->
 				<div class="settings-group">
@@ -268,17 +268,17 @@
 
 		<!-- Object Text Extraction Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Object Text Extraction')"
+			:title="t('openregister', 'Object text extraction')"
 			icon="📦"
 			:collapsible="true"
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="object-extraction-mode">{{ t('openregister', 'Extraction Mode') }}</label>
+					<label for="object-extraction-mode">{{ t('openregister', 'Extraction mode') }}</label>
 					<LabeledSelect
 						v-model="objectSettings.extractionMode"
 						inputId="object-extraction-mode"
-						:inputLabel="t('openregister', 'Object Extraction Mode')"
+						:inputLabel="t('openregister', 'Object extraction mode')"
 						:options="extractionModes"
 						@update:modelValue="saveObjectSettings" />
 					<p class="setting-description">
@@ -290,7 +290,7 @@
 
 		<!-- Entity Recognition Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Entity Recognition')"
+			:title="t('openregister', 'Entity recognition')"
 			icon="🔍"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -340,7 +340,7 @@
 					<LabeledSelect
 						v-model="fileSettings.entityRecognitionMethod"
 						inputId="entity-recognition-method"
-						:inputLabel="t('openregister', 'Entity Recognition Method')"
+						:inputLabel="t('openregister', 'Entity recognition method')"
 						:options="entityRecognitionMethods"
 						withIcon
 						@update:modelValue="saveSettings" />
@@ -745,7 +745,7 @@
 
 		<!-- Supported File Types -->
 		<SettingsCard
-			:title="t('openregister', 'Supported File Types')"
+			:title="t('openregister', 'Supported file types')"
 			icon="📎"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -1265,11 +1265,11 @@ const INITIAL_STATE = {
 	fileSettings: {
 		extractionScope: {
 			id: 'objects',
-			label: 'Files Attached to Objects',
+			label: t('openregister', 'Files attached to objects'),
 		},
 
 		textExtractor: { id: 'llphant', label: 'LLPhant' },
-		extractionMode: { id: 'background', label: 'Background Job' },
+		extractionMode: { id: 'background', label: t('openregister', 'Background job') },
 		includeInSearch: true,
 		maxFileSize: 100,
 		chunkSize: 1000,
@@ -1312,7 +1312,7 @@ const INITIAL_STATE = {
 	// Persistent per-backend test outcomes: { [method]: 'success' | 'error' }.
 	backendTestResults: {},
 	objectSettings: {
-		extractionMode: { id: 'background', label: 'Background Job' },
+		extractionMode: { id: 'background', label: t('openregister', 'Background job') },
 	},
 
 	fileTypes: FILE_TYPE_ROWS.map(toFileType),
@@ -1337,50 +1337,46 @@ const INITIAL_STATE = {
 	extractionScopes: [
 		{
 			id: 'none',
-			label: 'None (Disabled)',
-			description: 'Do not extract text automatically',
+			label: t('openregister', 'None (disabled)'),
+			description: t('openregister', 'Do not extract text automatically'),
 		},
 		{
 			id: 'all',
-			label: 'All Files',
-			description: 'Extract text from all uploaded files in Nextcloud',
+			label: t('openregister', 'All files'),
+			description: t('openregister', 'Extract text from every file uploaded to Nextcloud'),
 		},
 		{
 			id: 'folders',
-			label: 'Files in Specific Folders',
-			description: 'Extract text from files in designated folders only',
+			label: t('openregister', 'Files in specific folders'),
+			description: t('openregister', 'Extract text only from files in chosen folders'),
 		},
 		{
 			id: 'objects',
-			label: 'Files Attached to Objects',
-			description:
-				'Extract text only from files attached to OpenRegister objects (recommended)',
+			label: t('openregister', 'Files attached to objects'),
+			description: t('openregister', 'Extract text only from files attached to objects (recommended)'),
 		},
 	],
 
 	extractionModes: [
 		{
 			id: 'immediate',
-			label: 'Immediate',
-			description:
-				'Process during upload - direct link between file upload and parsing logic',
+			label: t('openregister', 'Immediate'),
+			description: t('openregister', 'Extract while the file is uploaded'),
 		},
 		{
 			id: 'background',
-			label: 'Background Job',
-			description:
-				'Delayed extraction action on the job stack - process files asynchronously after upload',
+			label: t('openregister', 'Background job'),
+			description: t('openregister', 'Extract shortly after upload, in a background job'),
 		},
 		{
 			id: 'cron',
-			label: 'Cron Job',
-			description:
-				'Repeating action handling files - periodic batch processing via scheduled jobs',
+			label: t('openregister', 'Cron job'),
+			description: t('openregister', 'Extract in batches on a schedule'),
 		},
 		{
 			id: 'manual',
-			label: 'Manual Only',
-			description: 'Only extract when manually triggered via Actions menu',
+			label: t('openregister', 'Manual only'),
+			description: t('openregister', 'Extract only when started from the Actions menu'),
 		},
 	],
 
@@ -1410,29 +1406,25 @@ const INITIAL_STATE = {
 			id: 'regex',
 			label: 'Regex',
 			icon: '🔤',
-			description:
-				'Local pattern matching - Fast, privacy-friendly, detects emails, phones, IBANs',
+			description: t('openregister', 'Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs'),
 		},
 		{
 			id: 'presidio',
 			label: 'Presidio',
 			icon: '🛡️',
-			description:
-				'Microsoft Presidio - Accurate NER for names, organizations, locations (English)',
+			description: t('openregister', 'Microsoft Presidio. Accurate for names, organisations and places in English text'),
 		},
 		{
 			id: 'openanonymiser',
 			label: 'OpenAnonymiser',
 			icon: '🇳🇱',
-			description:
-				'Dutch-focused PII detection - Best for Dutch names, BSN, addresses',
+			description: t('openregister', 'Built for Dutch text. Best for Dutch names, BSN and addresses'),
 		},
 		{
 			id: 'hybrid',
-			label: 'Hybrid',
+			label: t('openregister', 'Hybrid'),
 			icon: '⚡',
-			description:
-				'Combines regex with external services for maximum coverage',
+			description: t('openregister', 'Combines regex with external services for the widest coverage'),
 		},
 	],
 }
