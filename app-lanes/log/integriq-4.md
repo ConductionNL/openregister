@@ -127,3 +127,4 @@ DONE
 - 2026-12-06T23:28:18Z MERGED (coordinator) filinq#2700, hermiq#2242. launchpad#3658 #3659 open, MERGE PLEASE stands.
 - 2026-12-06T23:53:33Z MERGED (coordinator) launchpad#3658 #3659: all four PRs of this run are merged, nothing open, no leases held.
 - 2026-12-07T00:04:16Z OVERFLOW run start (session-20261207T000416-fdbbb8fa)
+- 2026-12-07T00:15:04Z PR OVERFLOW nextcloud-vue#3154 (archive default-look-nav-blur, all tasks ticked; docs only; MERGE PLEASE queued per nc-vue merge queue)
