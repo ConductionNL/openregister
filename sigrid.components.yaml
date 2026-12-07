@@ -185,6 +185,7 @@ components:
       - ".*/lib/Controller/Support/LinkedSourceActions[.]php"
       - ".*/lib/Controller/Support/LinkedSourceResponses[.]php"
       - ".*/lib/Controller/Support/ListingSyncParams[.]php"
+      - ".*/lib/Controller/Support/LoginSecondFactorGate[.]php"
       - ".*/lib/Controller/Support/MachineCredentialsServices[.]php"
       - ".*/lib/Controller/Support/MagicMappedTable[.]php"
       - ".*/lib/Controller/Support/ManifestControllerServices[.]php"
