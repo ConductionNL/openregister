@@ -246,6 +246,8 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `\DateTime` (`createFromInterface`/`createFromImmutable`, same terms as the core date classes already listed). The 400
       left are calls into classes with state or a constructor (named constructors on value objects not yet verified, the
       static-state WriteCause and WritePhaseProbe) and vendor statics.
+      Then 400 -> 359: fifteen value objects with a private constructor and only readonly state join the named-constructor
+      list (BulkActionResult, BrokerIdentity, DraftOwner, the Odt font/logo, the reference/search/team declarations, ...).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
