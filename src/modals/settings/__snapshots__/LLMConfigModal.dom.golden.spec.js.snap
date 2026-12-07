@@ -66,7 +66,7 @@ exports[`LLM configuration modal DOM golden open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -157,7 +157,7 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -282,7 +282,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -412,7 +412,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -544,7 +544,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -673,7 +673,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -800,7 +800,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
@@ -926,7 +926,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
