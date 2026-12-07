@@ -147,3 +147,4 @@
 - 2026-12-07T14:00:46Z START phpunit-stackiq-rescore-repair-guards branch app-lane/cov-unit-1/phpunit-stackiq-rescore-repair-guards
 - 2026-12-07T14:01:13Z MERGED stackiq#2531 phpunit-stackiq-rescore-repair-guards: RescoreDataQuality 100%, unit lines 98.70% -> 98.72% (38665/39165), .coverage-baseline 98.22
 - 2026-12-07T14:02:01Z START phpunit-stackiq-sbom-import-edges branch app-lane/cov-unit-1/phpunit-stackiq-sbom-import-edges
+- 2026-12-07T14:02:30Z MERGED stackiq#2532 phpunit-stackiq-sbom-import-edges: SbomImportService 100%, unit lines 98.72% -> 98.74% (38672/39165), .coverage-baseline 98.24
