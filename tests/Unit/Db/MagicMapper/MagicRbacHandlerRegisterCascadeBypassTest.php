@@ -728,4 +728,14 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $this->createSchema(authorization: null), action: 'read')
 		);
 	}//end testEachRegisterRuleBearsOnTheFilterByItsVerdict()
+	/**
+	 * The caller's groups are quoted for SQL, and an empty or non-string group id is left out.
+	 *
+	 * @return void
+	 */
+	public function testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds(): void {
+		$this->mockUser(uid: 'juf-01', groups: ['teachers', '', 7, "o'brien-groep"]);
+
+		$this->assertSame(["'teachers'", "'o''brien-groep'"], $this->handler->quotedCallerGroups());
+	}//end testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds()
 }//end class
