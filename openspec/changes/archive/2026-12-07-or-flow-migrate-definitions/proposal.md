@@ -92,3 +92,7 @@ which, rather than silently orphaning them.
 
 ### Modified Capabilities
 - `flow-storage` — the stored shape of every flow definition
+
+## Measured again (7 Dec 2026)
+
+The 14 old-format flows this proposal counted are gone: the shared development instance now holds 116 flows, none in the old place format and no place-format definition. The hand migration is a no-op and nothing was written. Measured by the laptop coordinator after a full `pg_dump`, without writes. If another instance with old-format flows appears, the conversion rules in tasks.md still describe how to migrate them.
