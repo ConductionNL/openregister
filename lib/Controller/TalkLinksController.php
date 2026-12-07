@@ -155,7 +155,9 @@ class TalkLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function destroy(string $register, string $schema, string $id, string $roomToken): JSONResponse {
-		$action = LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->talkLinkService->unlinkRoom($uuid, $roomToken));
+		$action = (new LinkedSourceActions(request: $this->request))->unlink(
+			unlink: fn (string $uuid) => $this->talkLinkService->unlinkRoom($uuid, $roomToken)
+		);
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end destroy()
@@ -175,7 +177,7 @@ class TalkLinksController extends Controller {
 	public function rooms(): JSONResponse {
 		return $this->whenTalkInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->talkLinkService->getAvailableRoomsForUser(LinkedSourceActions::search(request: $this->request))
+				items: $this->talkLinkService->getAvailableRoomsForUser((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end rooms()
@@ -222,7 +224,7 @@ class TalkLinksController extends Controller {
 			new RoomCreation(
 				object: new LinkedObject(objectUuid: $object->getUuid(), registerId: (int)$object->getRegister(), schemaId: (int)$object->getSchema()),
 				roomName: $name,
-				description: LinkedSourceActions::optionalString(request: $this->request, param: 'description'),
+				description: (new LinkedSourceActions(request: $this->request))->optionalString(param: 'description'),
 				roomType: $this->roomType()
 			)
 		);
