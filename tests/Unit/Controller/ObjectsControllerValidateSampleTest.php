@@ -196,6 +196,24 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 		$this->assertSame(['wijk' => 'Zuid'], $asked['object'], 'the id is the target, not part of the sample');
 	}
 
+	/**
+	 * Without update on the object the update sample is refused with 403 and no verdict is computed,
+	 * even when the caller may create in the schema: a verdict can reveal whether a unique value exists.
+	 */
+	public function testWithoutUpdateOnTheObjectTheUpdateSampleIsRefused(): void {
+		$stored = new ObjectEntity();
+		$stored->setUuid('u-1');
+		$stored->setOwner('alice');
+		$this->permissions->method('hasPermission')->willReturnCallback(static fn (PermissionAsk $ask): bool => $ask->action === 'create');
+		$asked = null;
+
+		$response = $this->controller(['id' => 'u-1', 'wijk' => 'Zuid'], $stored)->validateSample('reg', 'sch', $this->service(new ObjectValidationVerdict(), $asked));
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['message' => 'You may not update this object.'], $response->getData());
+		$this->assertNull($asked, 'no verdict was computed');
+	}
+
 	public function testAnUpdateOfAnObjectTheCallerCannotReadIs404(): void {
 		$asked = null;
 
