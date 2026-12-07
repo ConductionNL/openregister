@@ -8942,3 +8942,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T00:56:45Z session-20261207T005434-0e31e186 decidiq#2786 merged (count-nouns turnover summary; MERGE PLEASE handled) [skip ci]
 2026-12-07T01:01:35Z integrator-20261207T004809-7e34a041 RED tree 0f70df708e prs 4 front=ok: Tests: 78717, Assertions: 299149, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, S; first failures: OCA\OpenRegister\Tests\Unit\Db\AreaMapperRegistrarsTest::testEveryBindingIsImplementedByItsClass with data set
 2026-12-07T01:11:12Z session-20261207T010838-a93274f4 help-pipelinq-2 MERGED pipelinq#4735 (98ccdb04) admin-settings-tabs citations; no other startable helper work found
+2026-12-07T01:16:02Z session-20261207T011422-74a9746d helper-portaliq-4 run end: no PR, nothing startable (see builders-idle.md) [skip ci]
