@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The deprecated Schema helper methods answer what their Core replacements answer.
+ * The Schema helper methods that named Core classes are gone; their Core replacements answer.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,14 +15,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * `getUpsertKeys()`, `getLinkRoles()`, `getPartyKinds()` and `validateAuthorization()` keep
- * working for other apps while every openregister caller asks the Core class directly.
+ * `getUpsertKeys()`, `getLinkRoles()`, `getPartyKinds()` and `declaredActionNames()` are removed
+ * (functional-areas-depend-in-one-direction 2.1); `validateAuthorization()` stays deprecated.
  *
  * @covers \OCA\OpenRegister\Db\Schema
  * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
@@ -75,45 +76,42 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	}//end schema()
 
 	/**
-	 * The entity's upsert keys are the evaluator's upsert keys.
+	 * The entity and its contract no longer declare the removed helper methods.
 	 *
-	 *
-	 * @param array<string, mixed>|null $configuration The configuration.
+	 * Their callers ask `UniqueConstraintEvaluator::upsertKeys()` and
+	 * `VocabularyEntries::configuredVocabulary()` with the schema's configuration,
+	 * so the Kernel entity no longer names those Core classes.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('configurations')]
-	public function testUpsertKeysMatchTheEvaluator(?array $configuration): void {
-		$schema = $this->schema(configuration: $configuration);
-
-		$this->assertSame(
-			(new UniqueConstraintEvaluator())->upsertKeys(configuration: $schema->getConfiguration()),
-			$schema->getUpsertKeys()
-		);
-	}//end testUpsertKeysMatchTheEvaluator()
+	public function testTheRemovedMethodsAreGone(): void {
+		foreach (['getUpsertKeys', 'getLinkRoles', 'getPartyKinds', 'declaredActionNames'] as $name) {
+			$this->assertFalse(method_exists(Schema::class, $name), $name);
+			$this->assertFalse(method_exists(SchemaInterface::class, $name), $name);
+		}
+	}//end testTheRemovedMethodsAreGone()
 
 	/**
-	 * The entity's vocabularies are the configured vocabularies.
-	 *
+	 * The configured vocabularies read from the schema's configuration.
 	 *
 	 * @param array<string, mixed>|null $configuration The configuration.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('configurations')]
-	public function testVocabulariesMatchVocabularyEntries(?array $configuration): void {
+	public function testVocabulariesReadTheConfiguration(?array $configuration): void {
 		$schema  = $this->schema(configuration: $configuration);
 		$entries = new VocabularyEntries();
 
 		$this->assertSame(
-			$entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'),
-			$schema->getLinkRoles()
+			$entries->configuredVocabulary(configuration: $configuration, config: 'linkRoles'),
+			$entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles')
 		);
 		$this->assertSame(
-			$entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'),
-			$schema->getPartyKinds()
+			$entries->configuredVocabulary(configuration: $configuration, config: 'partyKinds'),
+			$entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds')
 		);
-	}//end testVocabulariesMatchVocabularyEntries()
+	}//end testVocabulariesReadTheConfiguration()
 
 	/**
 	 * Only `refuse` constraints are upsert keys, legacy first, in declaration order.
@@ -128,12 +126,12 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	}//end testUpsertKeysAreTheRefuseConstraints()
 
 	/**
-	 * The four entity methods are deprecated, and still public.
+	 * `validateAuthorization()` is deprecated, and still public: `hydrate()` calls it.
 	 *
 	 * @return void
 	 */
 	public function testTheEntityMethodsAreDeprecated(): void {
-		foreach (['getUpsertKeys', 'getLinkRoles', 'getPartyKinds', 'validateAuthorization'] as $name) {
+		foreach (['validateAuthorization'] as $name) {
 			$method = new ReflectionMethod(Schema::class, $name);
 			$this->assertTrue($method->isPublic(), $name);
 			$this->assertStringContainsString('@deprecated', (string)$method->getDocComment(), $name);
