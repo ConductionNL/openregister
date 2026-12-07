@@ -87,6 +87,13 @@ final class RequestAlertEvaluatorTest extends TestCase {
 	private bool $notifyFails = false;
 
 	/**
+	 * Whether the instance has no admin group.
+	 *
+	 * @var boolean
+	 */
+	private bool $noAdminGroup = false;
+
+	/**
 	 * The logger.
 	 *
 	 * @var LoggerInterface&MockObject
@@ -236,6 +243,18 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		$this->assertTrue($this->evaluator()->evaluate()['errorRateExceeded']);
 	}//end testAFailedDeliveryIsLoggedAndTheOutcomeStands()
 
+	public function testWithoutAnAdminGroupNobodyIsNotifiedAndTheOutcomeStands(): void {
+		$this->config = ['error_rate_alert_percent' => '5'];
+		$this->traffic(requests: 0, errors: 0);
+		$this->evaluator()->evaluate();
+		$this->traffic(requests: 10, errors: 10);
+		$this->noAdminGroup = true;
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('error rate'));
+
+		$this->assertTrue($this->evaluator()->evaluate()['errorRateExceeded']);
+		$this->assertSame([], $this->sent);
+	}//end testWithoutAnAdminGroupNobodyIsNotifiedAndTheOutcomeStands()
+
 	public function testTheLastWindowIsSummarisedForTheDashboard(): void {
 		$this->traffic(requests: 100, errors: 0);
 		$this->assertNull($this->evaluator()->lastWindow());
@@ -326,7 +345,15 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->with('admin')->willReturnCallback(
+			function () use ($group): ?IGroup {
+				if ($this->noAdminGroup === true) {
+					return null;
+				}
+
+				return $group;
+			}
+		);
 
 		return new RequestAlertEvaluator(
 			store: $store,
