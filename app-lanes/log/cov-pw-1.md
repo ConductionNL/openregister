@@ -31,3 +31,4 @@
 - 2026-12-07T12:19:54Z RUN START (renewed lease cov-playwright-openregister)
 - 2026-12-07T12:28:53Z START openregister dashboard-sidebar-toggle branch app-lane/cov-pw-1/dashboard-sidebar-toggle (first-load sidebar mounts before #content-vue is in the document, NcAppSidebar's teleported open toggle never renders)
 - 2026-12-07T12:43:38Z MERGED openregister#13908 dashboard-sidebar-toggle: FIXED the dashboard sidebar's Open sidebar toggle never rendered on a fresh load (SideBars mounted before #content-vue was in the document; NcAppSidebar's Teleport had no target). SideBars renders after mounted(). 4 dashboard-sidebar-default-state scenarios; 4/4 live green, toggle test red on main. gate-19 covered 293 -> 297 of 10875
+- 2026-12-07T12:44:49Z START openregister platform-admin-modals branch app-lane/cov-pw-1/platform-admin-modals
