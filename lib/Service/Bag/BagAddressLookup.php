@@ -41,17 +41,17 @@ final class BagAddressLookup {
 	/**
 	 * The register of the BAG addresses.
 	 */
-	public const REGISTER = 'bag';
+	public const REGISTER = BagStoredAddress::REGISTER;
 
 	/**
 	 * The schema of a BAG address.
 	 */
-	public const SCHEMA = 'nummeraanduiding';
+	public const SCHEMA = BagStoredAddress::SCHEMA;
 
 	/**
 	 * The status of a withdrawn address.
 	 */
-	public const WITHDRAWN = 'Naamgeving ingetrokken';
+	public const WITHDRAWN = BagStoredAddress::WITHDRAWN;
 
 	/**
 	 * The most addresses one postcode and number can carry in an answer.
@@ -113,7 +113,7 @@ final class BagAddressLookup {
 	}//end find()
 
 	/**
-	 * A postcode as stored: four digits not starting with 0, then two upper case letters, no space.
+	 * A postcode as stored (see BagStoredAddress::normalisePostcode).
 	 *
 	 * @param string $postcode The postcode.
 	 *
@@ -124,16 +124,11 @@ final class BagAddressLookup {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normalisePostcode(string $postcode): string {
-		$normalised = strtoupper((string) preg_replace('/\s+/', '', $postcode));
-		if (preg_match('/^[1-9][0-9]{3}[A-Z]{2}$/', $normalised) !== 1) {
-			throw new InvalidArgumentException('postcode must be four digits and two letters, such as 2611AB');
-		}
-
-		return $normalised;
+		return BagStoredAddress::normalisePostcode(postcode: $postcode);
 	}//end normalisePostcode()
 
 	/**
-	 * A house number as stored: an integer from 1 to 99999.
+	 * A house number as stored (see BagStoredAddress::normaliseNumber).
 	 *
 	 * @param string $number The number.
 	 *
@@ -144,16 +139,11 @@ final class BagAddressLookup {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normaliseNumber(string $number): int {
-		$number = trim($number);
-		if (preg_match('/^[0-9]{1,5}$/', $number) !== 1 || (int) $number < 1) {
-			throw new InvalidArgumentException('huisnummer must be a whole number from 1 to 99999');
-		}
-
-		return (int) $number;
+		return BagStoredAddress::normaliseNumber(number: $number);
 	}//end normaliseNumber()
 
 	/**
-	 * A house letter as stored: one upper case letter, or null.
+	 * A house letter as stored (see BagStoredAddress::normaliseLetter).
 	 *
 	 * @param string|null $letter The letter.
 	 *
@@ -164,20 +154,11 @@ final class BagAddressLookup {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normaliseLetter(?string $letter): ?string {
-		$letter = strtoupper(trim((string) $letter));
-		if ($letter === '') {
-			return null;
-		}
-
-		if (preg_match('/^[A-Z]$/', $letter) !== 1) {
-			throw new InvalidArgumentException('huisletter must be one letter');
-		}
-
-		return $letter;
+		return BagStoredAddress::normaliseLetter(letter: $letter);
 	}//end normaliseLetter()
 
 	/**
-	 * A house number addition as stored: up to four upper case letters or digits, or null.
+	 * A house number addition as stored (see BagStoredAddress::normaliseAddition).
 	 *
 	 * @param string|null $addition The addition.
 	 *
@@ -188,16 +169,7 @@ final class BagAddressLookup {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normaliseAddition(?string $addition): ?string {
-		$addition = strtoupper(trim((string) $addition));
-		if ($addition === '') {
-			return null;
-		}
-
-		if (preg_match('/^[A-Z0-9]{1,4}$/', $addition) !== 1) {
-			throw new InvalidArgumentException('toevoeging must be up to four letters or digits');
-		}
-
-		return $addition;
+		return BagStoredAddress::normaliseAddition(addition: $addition);
 	}//end normaliseAddition()
 
 	/**
