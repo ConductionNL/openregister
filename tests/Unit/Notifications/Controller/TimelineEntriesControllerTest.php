@@ -370,4 +370,24 @@ class TimelineEntriesControllerTest extends TestCase {
 
 		$this->assertSame(2, $data['total']);
 	}
+
+	public function testASearchWithoutAVisibilityAsksNoNarrowing(): void {
+		$this->request->method('getParams')->willReturn(['q' => 'Jansen', 'limit' => '5']);
+		$this->visibility->expects($this->never())->method('isKnownValue');
+		$this->search->expects($this->once())->method('findHitsAsArrays')
+			->with(new EntrySearch('Jansen', null, null, 5))
+			->willReturn([]);
+
+		$this->assertSame(200, $this->controller->searchEntries()->getStatus());
+	}
+
+	public function testAFailingSearchIsAnUnexpectedErrorWithoutItsMessage(): void {
+		$this->request->method('getParams')->willReturn(['q' => 'Jansen']);
+		$this->search->method('findHitsAsArrays')->willThrowException(new \RuntimeException('index offline'));
+
+		$response = $this->controller->searchEntries();
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['message' => 'The timeline could not be read'], $response->getData());
+	}
 }

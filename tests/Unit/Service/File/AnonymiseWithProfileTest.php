@@ -47,6 +47,17 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @uses \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderText
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
  */
 class AnonymiseWithProfileTest extends TestCase {
 
