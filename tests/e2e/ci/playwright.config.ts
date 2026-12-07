@@ -192,6 +192,11 @@ export default defineConfig({
 		// answered by `page.route()` and the write bodies asserted; nothing
 		// reaches the database.
 		'spec-coverage/dsar-case-detail-views.spec.ts',
+		// Admitted 2026-12-07. The DSAR case list on the GDPR page: the Cases
+		// tab, pack-supplied labels (two packs), the overdue, status and handler
+		// filters and the empty state. List and pack answered by `page.route()`;
+		// read-only.
+		'spec-coverage/dsar-case-list-views.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
