@@ -246,14 +246,18 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $query The query.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
 	 */
 	#[DataProvider('shapingQueries')]
 	public function testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe(array $query): void {
 		$mapper = $this->makeMapper(holding: [2, 0], known: $this->allKnown());
 
-		$this->assertSame(['1_1', '2_3'], $this->tablesOf($this->pairsWithRows($mapper, $query, $this->pairs())));
-		$this->assertCount(1, $this->prepared);
+		$kept = $this->pairsWithRows(mapper: $mapper, query: $query, pairs: $this->pairs());
+
+		$this->assertSame(expected: ['1_1', '2_3'], actual: $this->tablesOf(pairs: $kept));
+		$this->assertCount(expectedCount: 1, haystack: $this->prepared);
 	}//end testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe()
 
 	public function testATableNotKnownToExistKeepsItsArmAndIsNotProbed(): void {
