@@ -2903,7 +2903,7 @@ OC.L10N.register(
     "Open Nextcloud App Store" : "Opna Nextcloud forritsverslun",
     "Open OpenRegister sidebar" : "Opna OpenRegister hliðarborða",
     "Open Register Objects" : "Opna skrárhluti",
-    "Open Registers" : "Opnaðu Gagnaskrár",
+    "Open Registers" : "Opnaðu Skrár",
     "Open Schemas" : "Opnaðu Skemu",
     "Open Search / views" : "Opnaðu Leita / yfirlit",
     "Open settings" : "Opna stillingar",
