@@ -5559,3 +5559,5 @@ Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
 Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
 Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
+Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
+Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
