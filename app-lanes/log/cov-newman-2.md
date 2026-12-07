@@ -1,3 +1,4 @@
 # cov-newman-2 (coverage lane, AXIS=newman)
 - 2026-12-07T08:35:48Z run 1 start; lease cov-newman-dossiq. BEFORE dossiq: 691 API routes in routes.php, 66-77 hit by any collection, 0 by a CI-run collection (enable-newman false; check_newman_reach: 22 collections, 1287 requests, 0 run in CI)
 - 2026-12-07T08:35:48Z START dossiq-newman-reach branch app-lane/cov-newman-2/dossiq-newman-reach
+- 2026-12-07T09:03:02Z MERGED dossiq#8840 (d0b62952) dossiq-newman-reach part 1: Newman ON in Code Quality caller (tests/postman), dossiq-api-read collection. AFTER: API routes hit by a CI-run collection 0 -> 271 of 691 (any collection 66 -> 308); gate-112 requests_that_run 0 -> 592. Local NC34.0.6+PG16.16: 623 requests, 1809 assertions, 0 failed with the 300 ms budget injected. Bug found: GET /api/appointments/timeslots 500 without a JCC/Qmatic backend.
