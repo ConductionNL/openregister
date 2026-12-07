@@ -8,6 +8,6 @@
 #   nextcloud-vue#3169 CnRelatedFiles/CnAiInput call FilePickerBuilder.setModal (gone since @nextcloud/dialogs 7): 'Pick from Files' did nothing
 # SANDBOX: mobile.spec.ts:88 x2 stop at Log time ('needs the humaniq app'); project-wiki image test needs uploads (OR refuses until files_antivirus has a scanner; stand-in executable scanner used).
 # STILL RED, with why:
-[chromium] › tests/e2e/task-attachments-from-files.spec.ts:63 -- with nextcloud-vue#3169 patched in, the picker opens; but for the spec's freshly created member the picker root lists empty (PROPFIND 207, one aborted), while a probe member created the same way lists its files. Undiagnosed.
-[chromium] › tests/e2e/task-collaboration.spec.ts:54 -- passes on a clean fixture task; on a rerun a leftover comment renders one letter per line in the Comments tab and covers 'Add note' (click intercepted). Layout bug in the sidebar notes list; see live-9 log.
+# FIXED later in the run: task-attachments-from-files.spec.ts:63 -- nextcloud-vue#3169 (picker opens) + planninq#1504 (rows found by text in the dialogs 7 picker): 3/3 with #3169 patched into the build. Green on CI only after the next nextcloud-vue @dev reaches planninq.
+[chromium] › tests/e2e/task-collaboration.spec.ts:54 -- red whenever the task already has a comment: the date squeezes the note to one letter per line over 'Add note'. Fix nextcloud-vue#3170 (MERGE PLEASE); green after the next @dev.
 # Flaky in the tail run, green alone: shared-workflow.spec.ts:121 labels, task-dependencies.spec.ts:61.
