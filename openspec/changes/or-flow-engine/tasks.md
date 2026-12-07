@@ -40,9 +40,18 @@
       (verified: lib/Service/Flow/FlowRunMarkingStore.php keeps the marking on the
       FlowRun row, the native run table that replaced the flow-run object under
       flow-engine-unification; tests/Unit/Service/Flow/FlowRunMarkingStoreDeltaTest.php)
-- [ ] 4.2 Relocate openconnector's `flow` schema + `FlowRunnerService`; resolve
+- [x] 4.2 Relocate openconnector's `flow` schema + `FlowRunnerService`; resolve
       `order`-as-identity before a canvas can drive it
       Blocked (or-02, 5 Dec): ConductionNL/openconnector, outside this lane's repositories.
+      > 7 Dec 2026 (integriq-p1, overflow): done on the integriq side (openconnector is integriq now),
+      > under integriq's `retire-integriq-flow-schema`. A step list is translated to an OpenRegister
+      > flow document (`FlowStepsToGraphTranslator`, repair step `MigrateFlowStepsToGraph`, occ
+      > `integriq:flow:steps-to-graph`), and step `order` becomes node id `step-<order>`, so branch
+      > targets keep their identity and a duplicate order is refused as the old runner refused it.
+      > `FlowRunnerService` and its helpers are deleted (integriq, 5 Dec), every caller runs through
+      > this engine (`EngineFlowRunner`), and the `flow` schema left integriq's register
+      > (integriq#4435, gate-106 baseline .github#1033). The per-instance prune of the old schema row
+      > is a runbook step on the demo hosts, tracked in integriq, not here.
 - [x] 4.3 Move openbuild's `DecisionTableEvaluator` to OR as the shared
       decision-table service (verified: lib/Service/Dmn/DecisionTableEvaluator.php,
       tests/Unit/Service/Dmn/DecisionTableEvaluatorTest.php)
