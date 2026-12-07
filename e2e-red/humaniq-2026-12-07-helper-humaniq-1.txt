@@ -1,0 +1,12 @@
+# humaniq e2e reds after humaniq#1443 (development b1eaf8df), NC34 + PG16 + OR main, php -S sandbox. 274 passed / 13 failed / 16 skipped / 15 did not run.
+# Sandbox (not app reds):
+performance.js x6 (Dashboard, My HR, Employees, Leave requests, Timesheets, Expenses): php -S budget, not representative
+hr-policy-assistant.spec.ts:111 'policy sources readable': MCP session 'Invalid or expired session' between requests (no shared memcache/APCu in sandbox)
+hours-process.spec.ts:589 (second run only): residue of a previous run on the same instance (16 h instead of 8)
+# App or spec, open:
+hr-list-export.spec.ts:234 employee exports own expenses: OR ExportRightService refuses schema-level export on a row grant (export-right-missing); same policy as coordinator DECISION 2026-12-07T01:23:14Z (planninq). Needs a decision for list exports scoped to own rows.
+record-audit-history.spec.ts:144 changed IBAN: humaniq EmployeeGuardedFieldListener (REQ-ECR-002) refuses a direct IBAN PUT (422 'moet worden goedgekeurd'); the test must change it through an approved change request.
+self-service-mobile.spec.ts:111 REQ-MOB-001: NC core layout links the theming manifest ('Humaniq - Nextcloud') BEFORE humaniq's Mijn HR manifest; browsers use the first link, so Add to home screen offers the wrong app. Fix: ship img/manifest.json (core then links it) and retire the head listener's second link.
+standard-reports-and-builder.spec.ts:221 contracts ending this quarter: fixture searches on a contract 'title' the EmploymentContract schema does not have; list shows no row.
+hours-process.spec.ts:620 submit draft timesheet: no cn-lifecycle-action-submit on the admin's TimesheetDetail for a 2026-07 draft; not investigated.
+payroll-period-edge-cases.spec.ts:48 2026-P13 week 53: no payslip for EMP-0701 in 2026-P13; not investigated.
