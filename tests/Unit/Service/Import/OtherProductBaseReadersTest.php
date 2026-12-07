@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSetReaderInterface;
 use OCA\OpenRegister\Service\Import\NocoDbBaseReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -38,6 +39,10 @@ use ZipArchive;
 #[CoversClass(AirtableBaseReader::class)]
 #[CoversClass(NocoDbBaseReader::class)]
 #[CoversClass(BaseExportDocuments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
 final class OtherProductBaseReadersTest extends TestCase {
 
 	private const FIXTURES = __DIR__.'/../../../Fixtures/import/';
@@ -142,6 +147,14 @@ final class OtherProductBaseReadersTest extends TestCase {
 		$this->assertNull($taken->rows['recT2']['Deadline']);
 		$this->assertTrue($taken->rows['recT2']['Afgerond']);
 		$this->assertFalse($taken->rows['recT3']['Afgerond']);
+	}
+
+	#[DataProvider('readers')]
+	public function testRecordViewsAreReadAndFormsLeftOut(BaseSetReaderInterface $reader, string $fixture): void {
+		$set = $reader->read(self::FIXTURES.$fixture);
+
+		$this->assertSame(['Alle taken', 'Per status'], $set->table('Taken')->views);
+		$this->assertSame([], $set->table('Projecten')->views);
 	}
 
 	public function testAMissingFileIsRefused(): void {

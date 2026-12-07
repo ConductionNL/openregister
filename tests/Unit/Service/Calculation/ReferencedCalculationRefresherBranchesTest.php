@@ -159,7 +159,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 
 		$data = ['startableFlows' => [1]];
 		$refreshed = $this->refresher()->refresh(updated: $this->caseType(data: $data), old: $this->caseType(data: $data));
-		$this->assertSame(expected: 0, actual: $refreshed);
+		$this->assertSame(0, $refreshed);
 	}
 
 	public function testAnUnresolvableSchemaOrRegisterRefreshesNothing(): void {
@@ -290,7 +290,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	/**
 	 * REQ-RRD-002: a set past the limit becomes one recorded recompute run over every referrer, nothing re-saved in the request.
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function testReachingTheSyncLimitQueuesOneRecordedRun(): void {
 		$batch = [];
@@ -316,7 +316,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	/**
 	 * REQ-RRD-002: ten quick edits of one parent make one run; a run still pending for it is not added again.
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function testRunsAreDedupedPerParent(): void {
 		$batch = [];

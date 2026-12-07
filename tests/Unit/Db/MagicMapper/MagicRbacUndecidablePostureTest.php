@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -69,6 +70,13 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses   \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  */
 final class MagicRbacUndecidablePostureTest extends TestCase {
 
@@ -188,9 +196,8 @@ final class MagicRbacUndecidablePostureTest extends TestCase {
 	 * @param array $authorization The schema's block.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider closedBlocks
 	 */
+	#[DataProvider('closedBlocks')]
 	public function testAClosedSchemaRefusesOnEveryPath(array $authorization): void {
 		$handler = $this->handler();
 		$schema  = self::schema($authorization);
@@ -209,9 +216,8 @@ final class MagicRbacUndecidablePostureTest extends TestCase {
 	 * @param array $authorization The schema's block.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider closedBlocks
 	 */
+	#[DataProvider('closedBlocks')]
 	public function testAClosedSchemaClampsTheListToNoRows(array $authorization): void {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));

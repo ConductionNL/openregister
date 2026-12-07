@@ -62,6 +62,8 @@ use RuntimeException;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
 #[UsesClass(StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 class AccessLinkReaderFolderFileTest extends TestCase {
 
 	/** @var ObjectService&MockObject */
@@ -85,6 +87,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 	 */
 	private function reader(bool $withFiles = true): AccessLinkReader {
 		$this->objects = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->objects->method('find')->willReturn(self::object());
 
 		$this->files = $this->createMock(FileServiceInterface::class);
@@ -96,7 +100,7 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 		$this->restrictions = $this->createMock(FileRestrictionStore::class);
 
 		$schemas = $this->createMock(SchemaMapper::class);
-		$schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$schemas->method('find')->willReturn(new Schema());
 		$properties = $this->createMock(PropertyRbacHandler::class);
 		$properties->method('filterReadableProperties')->willReturnArgument(1);
 		$timeline = $this->createMock(PublicTimeline::class);

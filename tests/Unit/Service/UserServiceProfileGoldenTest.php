@@ -50,6 +50,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -527,10 +528,10 @@ class UserServiceProfileGoldenTest extends TestCase {
 	 * @param string               $expectedLang   Pinned language
 	 * @param string               $expectedLocale Pinned locale
 	 *
-	 * @dataProvider quotaAndLocaleCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('quotaAndLocaleCases')]
 	public function testQuotaAndLocale(array $userValues, array $expectedQuota, string $expectedLang, string $expectedLocale): void {
 		$this->groupManager->method('getUserGroups')->willReturn([]);
 		$this->accountManager->method('getAccount')->willReturn($this->account([]));

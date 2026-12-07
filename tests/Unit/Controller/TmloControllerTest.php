@@ -143,7 +143,7 @@ class TmloControllerTest extends TestCase {
 	}//end testExportSingleReturns404ForAnUnknownRegister()
 
 	public function testExportSingleReturns404ForAnUnknownSchema(): void {
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('no such schema'));
 		$this->tmloService->expects($this->never())->method('generateMdtoXml');
 
@@ -164,7 +164,7 @@ class TmloControllerTest extends TestCase {
 	}//end testExportBatchReturns404ForAnUnknownRegister()
 
 	public function testExportBatchReturns404ForAnUnknownSchema(): void {
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('no such schema'));
 		$this->tmloService->expects($this->never())->method('generateBatchMdtoXml');
 

@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 
 declare(strict_types=1);
@@ -52,6 +52,15 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
  */
 class DraftRemovalAuditRowTest extends TestCase {
 

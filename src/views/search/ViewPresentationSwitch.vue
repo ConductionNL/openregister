@@ -14,7 +14,7 @@
 			{{ t('openregister', 'Save as new view') }}
 		</NcButton>
 
-		<NcDialog
+		<CnDialog
 			v-if="dialog === 'switch'"
 			:name="t('openregister', 'Presentation')"
 			size="normal"
@@ -37,9 +37,9 @@
 					{{ t('openregister', 'Show') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 
-		<NcDialog
+		<CnDialog
 			v-if="dialog === 'saveAsNew'"
 			:name="t('openregister', 'Save as new view')"
 			size="small"
@@ -61,15 +61,15 @@
 					{{ t('openregister', 'Save') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
-import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
 import { objectStore, viewsStore } from '../../store/store.js'
 import { newViewFrom, switchPresentation } from './presentationSwitch.js'
@@ -79,12 +79,12 @@ import { newViewFrom, switchPresentation } from './presentationSwitch.js'
  * an editor's switch is saved on the view, a reader's switch changes this
  * page only and offers "Save as new view".
  *
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 export default {
 	name: 'ViewPresentationSwitch',
 
-	components: { CnViewPresentationPicker, NcButton, NcDialog, NcTextField },
+	components: { CnViewPresentationPicker, NcButton, CnDialog, NcTextField },
 
 	props: {
 		/** The open view. */
@@ -113,7 +113,7 @@ export default {
 		/**
 		 * Open the picker on the presentation shown now.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {void}
 		 */
 		openDialog() {
@@ -126,7 +126,7 @@ export default {
 		 * Keep the picker's choice and clear an earlier refusal.
 		 *
 		 * @param {object} presentation The chosen presentation
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {void}
 		 */
 		onDraft(presentation) {
@@ -138,7 +138,7 @@ export default {
 		 * Save the switch for an editor, or show it for this page only for a
 		 * reader. A refusal stays in the dialog under the field it names.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {Promise<void>}
 		 */
 		async apply() {
@@ -162,7 +162,7 @@ export default {
 		/**
 		 * Ask for a name for the new view.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {void}
 		 */
 		openSaveAsNew() {
@@ -174,7 +174,7 @@ export default {
 		 * Save the open search with the session presentation as a new private
 		 * view, and open it.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {Promise<void>}
 		 */
 		async saveAsNew() {

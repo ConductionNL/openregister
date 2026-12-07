@@ -26,7 +26,7 @@ declare(strict_types=1);
  * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;

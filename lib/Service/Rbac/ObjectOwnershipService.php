@@ -1164,7 +1164,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function callerIsAdministrator(): bool {
 		return AdministratorCheck::isAdministrator(

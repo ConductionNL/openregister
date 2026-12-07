@@ -12,7 +12,7 @@
   operations console.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Calculate')"
 		size="small"
 		:noClose="busy"
@@ -60,14 +60,15 @@
 				{{ t('openregister', 'Apply') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 
 /**
  * The three counts of a recompute answer.
@@ -86,7 +87,7 @@ export function countsOf(body) {
 export default {
 	name: 'BulkRecomputeDialog',
 
-	components: { NcButton, NcDialog, NcLoadingIcon },
+	components: { NcButton, CnDialog, NcLoadingIcon },
 
 	props: {
 		/** The register id of the selection. */
@@ -119,7 +120,7 @@ export default {
 		/**
 		 * Post the selection to the recompute endpoint.
 		 *
-		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @spec openspec/specs/computed-fields/spec.md
 		 * @param {boolean} dryRun Count only, write nothing.
 		 * @return {Promise<void>} Resolves when the answer is shown.
 		 */
@@ -152,7 +153,7 @@ export default {
 		/**
 		 * Recompute for real.
 		 *
-		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @spec openspec/specs/computed-fields/spec.md
 		 * @return {Promise<void>} Resolves when the counts are shown.
 		 */
 		apply() {

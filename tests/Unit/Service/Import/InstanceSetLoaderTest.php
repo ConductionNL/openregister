@@ -192,7 +192,7 @@ final class InstanceSetLoaderTest extends TestCase {
 	/**
 	 * An object without a slug, which the configuration import leaves alone, is saved by its uuid; a failed save is named.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 	 */
 	public function testAnObjectWithoutASlugIsSavedByItsUuid(): void {
 		$set = [
@@ -227,5 +227,15 @@ final class InstanceSetLoaderTest extends TestCase {
 		$this->assertSame([[['naam' => 'Sanne'], 'u-2', 7, false, false]], $saved);
 		$this->assertContains(['kind' => 'object', 'item' => 'u-2', 'status' => 'loaded'], $rows);
 		$this->assertContains(['kind' => 'object', 'item' => 'u-3', 'status' => 'failed', 'error' => 'invalid'], $rows);
+	}
+
+	public function testAnObjectWithoutAnIdIsAFailedRowAndTheOthersStillLoad(): void {
+		$set = $this->set();
+		$set['registers']['school']['components']['objects'][] = ['@self' => [], 'naam' => 'Zonder id'];
+
+		$rows = $this->loader()->load($set);
+
+		$this->assertContains(['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'], $rows);
+		$this->assertContains(['kind' => 'object', 'item' => 'u-1', 'status' => 'loaded'], $rows);
 	}
 }

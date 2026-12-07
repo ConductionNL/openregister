@@ -38,7 +38,7 @@ class ScheduleRefusalsFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedStoreIsReportedWithoutItsText(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 		$refusals = new ScheduleRefusals(logger: $logger);
 		$application = new ObjectEntity();
@@ -52,7 +52,7 @@ class ScheduleRefusalsFailureTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: ['A schedule could not be stored.'], actual: $refusals->all());
+		$this->assertSame(['A schedule could not be stored.'], $refusals->all());
 	}//end testAFailedStoreIsReportedWithoutItsText()
 
 	/**
@@ -61,7 +61,7 @@ class ScheduleRefusalsFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherFailureKeepsItsReason(): void {
-		$refusals = new ScheduleRefusals(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$refusals = new ScheduleRefusals(logger: $this->createMock(LoggerInterface::class));
 		$application = new ObjectEntity();
 		$application->setUuid('app-uuid');
 
@@ -70,6 +70,6 @@ class ScheduleRefusalsFailureTest extends TestCase {
 			failure: new RuntimeException(message: 'audit down')
 		);
 
-		$this->assertSame(expected: ['audit down'], actual: $refusals->all());
+		$this->assertSame(['audit down'], $refusals->all());
 	}//end testAnotherFailureKeepsItsReason()
 }//end class

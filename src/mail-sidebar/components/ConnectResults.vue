@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<div :id="listId" class="or-connect-results" role="listbox" :aria-label="t('openregister', 'Search Results')">
+	<div :id="listId" class="or-connect-results" role="listbox" :aria-label="t('openregister', 'Search results')">
 		<div
 			v-for="(group, g) in groups"
 			:key="group.schema.id"

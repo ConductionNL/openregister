@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -53,6 +53,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\AppPrincipalContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class PermissionHandlerCallerSwitchCacheTest extends TestCase {
 

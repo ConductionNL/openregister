@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SettingsControllerFactory;
 use OCA\OpenRegister\Controller\SettingsController;
@@ -27,7 +27,7 @@ class SettingsControllerCoverageTest extends TestCase {
 	private IDBConnection&MockObject $db;
 	private ContainerInterface&MockObject $container;
 	private IAppManager&MockObject $appManager;
-	private MockObject $settingsService;
+	private SettingsService&MockObject $settingsService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {

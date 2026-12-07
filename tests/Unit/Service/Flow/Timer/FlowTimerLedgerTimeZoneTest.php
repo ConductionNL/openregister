@@ -41,6 +41,26 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Db\FlowTimerEvent
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerService
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerProjection
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuspension
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
+ * @uses   \OCA\OpenRegister\Db\FlowTimer
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  */
 class FlowTimerLedgerTimeZoneTest extends TestCase {
 

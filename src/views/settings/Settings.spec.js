@@ -145,12 +145,12 @@ describe('Settings', () => {
 		const clear = jest.spyOn(store, 'clearAppStoreCache').mockImplementation(() => {})
 		const wrapper = await mountIt()
 		const button = wrapper.find('.stub-NcButton')
-		expect(button.text()).toBe('Clear App Store Cache')
+		expect(button.text()).toBe('Clear app store cache')
 		await button.trigger('click')
 		expect(clear).toHaveBeenCalledWith('all')
 		store.clearingAppStoreCache = true
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing...')
+		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing…')
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
 
@@ -184,7 +184,7 @@ describe('Settings', () => {
 		it('puts the overview on the first tab and every other section under its own tab', async () => {
 			const wrapper = await mountIt()
 			expect(sectionsIn(wrapper, 'default')).toEqual(['StatisticsOverview', 'RegisterDescriptors'])
-			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'ActionRights', 'ReadEventVisibilityConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'MachineCredentials', 'ActionRights', 'ReadEventVisibilityConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-flows')).toEqual(['FlowConfiguration', 'WorkingCalendars'])
 			expect(sectionsIn(wrapper, 'tab-retention')).toEqual(['RetentionConfiguration', 'LogIntegrity', 'EdepotHostKeyConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])

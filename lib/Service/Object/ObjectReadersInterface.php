@@ -60,4 +60,19 @@ interface ObjectReadersInterface {
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-3
 	 */
 	public function getReadableByUsers(ObjectEntity $object): array;
+
+	/**
+	 * Whether the object's schema sets no reader groups at all (no read rule, or a broadcast set).
+	 *
+	 * Tells an open object apart from the other two cases in which getReadableByUsers()
+	 * returns an empty list: a schema that cannot be found, and an authorization that
+	 * cannot be resolved (fail-closed). Only an open object may be hinted to everybody.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool True only when the schema resolved and names no reader groups.
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function readsAreOpen(ObjectEntity $object): bool;
 }//end interface

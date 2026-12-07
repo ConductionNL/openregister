@@ -1287,6 +1287,14 @@ last run and the last error after the detail rows are pruned.
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
 
+#### Scenario: a calculation over an absent operand says which one
+
+- **GIVEN** a calculation `dateAdd` over `{"prop": "ontvangstdatum"}` and an object without `ontvangstdatum`
+- **WHEN** the object is saved, or the rule is tried against it
+- **THEN** the verdict is `no_match` naming `ontvangstdatum`, and nothing is written: the stored value is kept rather than overwritten with null
+- **AND** the trial reports the same verdict and promises no write
+- `@e2e tests/e2e/ci/rules-engine-admin-ui.spec.ts` and AbsentOperandTest
+
 #### Scenario: a rule that has not fired for ninety days is visible
 
 - **GIVEN** a rule whose last run is older than the configured window
@@ -2061,3 +2069,91 @@ not to the edit that caused it.
 - **THEN** the pane MUST refuse, naming the parse error
 - **AND** the node's stored config MUST be unchanged
 - @e2e exclude covered by the node editor's component tests
+
+### Requirement: Running a flow is decided per flow, in one place (REQ-FRH-001)
+
+Every path that runs a flow SHALL consult one resolver before the run is
+queued or executed. The resolver SHALL permit an administrator, the flow's
+owner, and a principal the flow is shared with to run (an invitation, directly
+or through a group), and SHALL refuse everyone else. Holding the `flow.update`
+right SHALL NOT admit a caller to run somebody else's flow. A flow with no
+owner SHALL be refused to every caller, agreeing with the engine's own refusal
+to dispatch one. The resolver SHALL fail closed when there is no session and
+when it cannot reach what it needs to decide.
+
+#### Scenario: a colleague cannot run a flow that is not theirs
+
+- **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
+- **WHEN** they call any endpoint that runs it
+- **THEN** the run is refused and no run row is created
+
+#### Scenario: the owner may run their own flow
+
+- **GIVEN** the flow's owner, holding only the seeded `flow.run` right
+- **WHEN** they run it
+- **THEN** it runs
+
+#### Scenario: the editing right alone does not run somebody else's flow
+
+- **GIVEN** a colleague who holds `flow.update` but does not own the flow and is not invited
+- **WHEN** they run it
+- **THEN** the run is refused
+- @e2e exclude {covered by FlowRunAuthorizationTest; the HTTP refusal is the same path as the uninvited colleague}
+
+#### Scenario: an unowned flow is refused to everyone
+
+- **GIVEN** an imported flow that nobody has adopted
+- **WHEN** an administrator runs it
+- **THEN** the run is refused, naming the missing owner
+- @e2e exclude {door-level refusal, covered by unit tests}
+
+### Requirement: A declaration says which store it governs (REQ-FRH-002)
+
+An authorization block declared on a schema whose store a subsystem does not
+read SHALL state, where it is declared, what it governs and what it does not.
+
+#### Scenario: a reader is not told something untrue by a file
+
+- **GIVEN** `flow_register.json`, whose `flow` schema declares `scope: private`
+- **WHEN** a reader looks for what protects a flow RUN
+- **THEN** the declaration says that the run path reads the native table and names the resolver that governs it
+- @e2e exclude {descriptor content, covered by a unit test reading the shipped file}
+
+### Requirement: A flow's owner may invite a principal to run it
+
+An owner or an administrator SHALL be able to invite a user or a group to run one flow, and to take that invitation back. An invitation SHALL be a `run` entry in the flow's share list, written through `PUT /api/flows/{id}/shares`; withdrawing it SHALL be a `PUT` without that entry. An invited principal SHALL be admitted by the same decision that admits the owner, and the engine's dispatch check SHALL agree with it: an invitation SHALL NOT change whether the flow can be dispatched at all.
+
+#### Scenario: An invited colleague runs a private flow
+- **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
+- **WHEN** the owner invites the second colleague and the second colleague runs the flow
+- **THEN** the run SHALL start
+
+#### Scenario: An invitation to a group admits its members
+- **GIVEN** a flow owned by one colleague and a group the second colleague is in
+- **WHEN** the owner invites the group and the second colleague runs the flow
+- **THEN** the run SHALL start
+
+#### Scenario: A withdrawn invitation refuses again
+- **GIVEN** the second colleague's invitation is taken back
+- **WHEN** the second colleague runs the flow
+- **THEN** the run SHALL be refused and no run row SHALL be created
+- **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
+
+#### Scenario: Only the owner or an administrator invites
+- **GIVEN** a flow and a colleague who does not own it
+- **WHEN** that colleague tries to invite somebody to run it
+- **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
+
+### Requirement: A manual trigger declares where the person goes next
+
+A node of type `openregister.trigger-manual` MAY declare `next` as `stay`,
+`next` or `list`, defaulting to `stay`; an end node MAY override it for the
+run. The run result SHALL carry the effective `next`. The engine SHALL NOT
+navigate.
+
+#### Scenario: the hint reaches the caller
+
+- **GIVEN** a manual trigger with `next: "next"`
+- **WHEN** the flow runs to an end node without an override
+- **THEN** the run result carries `next: "next"`
+- @e2e exclude {run result, covered by engine unit tests}

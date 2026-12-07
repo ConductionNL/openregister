@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="restore ? t('openregister', 'Restore a backup') : t('openregister', 'Make an encrypted backup')"
 		size="normal"
 		@closing="close">
@@ -86,17 +86,17 @@
 				{{ restore ? t('openregister', 'Restore') : t('openregister', 'Make an encrypted backup') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcPasswordField,
@@ -119,14 +119,14 @@ const POLL_MS = 2000
  * lost passphrase or key means the backup can never be opened. The passphrase goes
  * to the server once, in the start request; the job itself never holds it.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
  */
 export default {
 	name: 'InstanceBackup',
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcPasswordField,
@@ -216,7 +216,7 @@ export default {
 		/**
 		 * Start the backup or the restore, then follow its job.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async start() {

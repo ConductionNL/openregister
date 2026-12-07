@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
  * the lookup is made for. A place register is an OpenRegister schema with a
  * name property. A value of another shape is no register.
  *
- * @spec openspec/changes/detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 final class PersonRegisterSource {
 
@@ -79,7 +79,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public static function personRegister(mixed $value): ?array {
 		$source = self::source(value: $value, contacts: true);
@@ -104,7 +104,7 @@ final class PersonRegisterSource {
 	 *
 	 * @throws PersonRegisterPurposeMissingException When a source is named without a purpose.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public static function submittedPersonRegister(mixed $value): ?array {
 		$source = self::source(value: $value, contacts: true);
@@ -129,7 +129,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public static function placeRegister(mixed $value): ?array {
 		return self::source(value: $value, contacts: false);
@@ -142,7 +142,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public static function boost(mixed $value): float {
 		if (is_int($value) === false && is_float($value) === false && (is_string($value) === false || is_numeric($value) === false)) {
@@ -164,7 +164,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
 	public static function label(array $source): string {
 		if (($source['type'] ?? null) === self::CONTACTS) {

@@ -6,8 +6,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
  */
 
 declare(strict_types=1);
@@ -312,7 +312,13 @@ final class RoutePostureTest extends TestCase {
 		static $aliases = null;
 		if ($aliases === null) {
 			$aliases = [];
-			$source = (string) file_get_contents(dirname(__DIR__, 3) . '/lib/AppInfo/Application.php');
+			$lib    = dirname(__DIR__, 3) . '/lib';
+			$source = (string) file_get_contents($lib . '/AppInfo/Application.php');
+			// The call may sit in AppHostRegistrar::aliasOwnStoreController(), which Application::register() calls (#13319).
+			if (str_contains($source, 'AppHostRegistrar::aliasOwnStoreController(') === true) {
+				$source .= (string) file_get_contents($lib . '/AppHost/AppHostRegistrar.php');
+			}
+
 			if (str_contains($source, 'Bootstrap::aliasStoreController(') === true) {
 				$aliases['OCA\\OpenRegister\\Controller\\StoreController'] = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
 			}
@@ -378,7 +384,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
 	 */
 	public function testEveryRouteReachesAPublicControllerMethod(): void {
 		$unreachable = [];
@@ -400,7 +406,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testEveryPublicMethodNamesWhatGuardsIt(): void {
 		$unlisted = [];
@@ -422,7 +428,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testThePublicListHasNoStaleEntry(): void {
 		$routed = $this->routedMethods();
@@ -444,7 +450,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testEveryRoutedMethodHasAPostureNextcloudEnforces(): void {
 		$counts = ['public' => 0, 'signed-in' => 0, 'administrator' => 0];
@@ -463,7 +469,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testThePostureReaderReadsMarkersTheWayNextcloudDoes(): void {
 		$fixture = new ReflectionClass(RoutePostureFixture::class);
@@ -480,7 +486,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testOnlyTheLoginRouteCreatesASession(): void {
 		$writers  = [];

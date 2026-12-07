@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -119,9 +120,7 @@ class PickOperatorTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedOperandIsRefused(mixed $args): void {
 		$this->expectException(EvaluationException::class);
 		$this->eval->evaluate(self::CASE, ['pick' => $args]);

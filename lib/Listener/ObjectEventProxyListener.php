@@ -177,6 +177,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	public function handle(Event $event): void {
 		$subscriptions = ObjectEventSubscription::subscriptionsFor($event::class);
@@ -420,6 +422,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param ObjectEventFilterRun $run    The written object's (non-null) id and which filter this is.
 	 *
 	 * @return boolean
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function tokensMatch(array $tokens, ObjectEventFilterRun $run): bool {
 		$slugs = [];
@@ -522,6 +526,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param boolean $isSchema True for schemas, false for registers.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function declaredTokens(bool $isSchema): array {
 		if ($isSchema === true) {
@@ -620,7 +626,9 @@ final class ObjectEventProxyListener implements IEventListener {
 	private function rememberMap(ObjectEventSlugMapRun $run, array $map): array {
 		if ($run->isSchema === true) {
 			$this->schemaIds = $map;
-		} else {
+		}
+
+		if ($run->isSchema === false) {
 			$this->registerIds = $map;
 		}
 
@@ -692,6 +700,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * Shares the write-path probe's flag file so one `touch` arms both, and
 	 * costs a single `file_exists` per process when off.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A diagnostics flag; a path outside open_basedir reads as off without a warning.
+	 *
 	 * @return boolean
 	 */
 	private function traceEnabled(): bool {
@@ -719,6 +729,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * the mechanism has to beat, since a filter that costs more than the
 	 * handlers it skips is a net loss.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A best-effort diagnostics write; a failed write must not break the request.
+	 *
 	 * @return void
 	 */
 	private function flushTrace(): void {
@@ -734,6 +746,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * This request's trace counters as one log line.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function traceLine(): string {
 		$trace = $this->trace;

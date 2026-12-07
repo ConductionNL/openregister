@@ -16,7 +16,7 @@ exports[`explore schema before an analysis lists the analysis steps 1`] = `
 `;
 
 exports[`explore schema before an analysis lists the analysis steps 2`] = `
-"<x-ncdialog name="Analyze Schema Properties" size="large">
+"<x-ncdialog name="t:Analyze schema properties" size="large">
 <slot-default>
 <x-ncnotecard type="error">
 <slot-default>
@@ -54,7 +54,7 @@ exports[`explore schema before an analysis lists the analysis steps 2`] = `
 </div>
 <div class="analysis-controls">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Analyze Objects</slot-default>
+<slot-default>t:Analyze objects</slot-default>
 <slot-icon>
 <x-databasesearch size="20">
 </x-databasesearch>

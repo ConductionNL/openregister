@@ -206,9 +206,8 @@ class MdtoEventMapper {
 		}
 
 		$creation = self::creationRow(rows: $ordered);
-		if ($creation === null) {
-			$kept = array_slice($ordered, -self::MAX_EVENTS);
-		} else {
+		$kept = array_slice($ordered, -self::MAX_EVENTS);
+		if ($creation !== null) {
 			$kept = array_merge([$creation], array_slice($ordered, -(self::MAX_EVENTS - 1)));
 		}
 

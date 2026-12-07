@@ -36,7 +36,7 @@ use Throwable;
  * `GET /api/redaction-policy/layers`: the shipped base layer (the pattern set
  * with its version) and the organisation's layer. Administrators only.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
  */
 class RedactionPolicyLayersController extends Controller {
 
@@ -64,7 +64,7 @@ class RedactionPolicyLayersController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the report, 503 when the policy cannot be read.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {

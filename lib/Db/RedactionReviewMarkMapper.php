@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ class RedactionReviewMarkMapper extends QBMapper {
 	 *
 	 * @return RedactionReviewMark|null The mark.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
 	public function findLatestForFile(int $fileId): ?RedactionReviewMark {
 		$qb = $this->db->getQueryBuilder();

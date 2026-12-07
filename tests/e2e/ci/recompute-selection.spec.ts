@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * RECOMPUTE A SELECTION, end to end (openspec/changes/recompute-and-reindex-on-demand
+ * RECOMPUTE A SELECTION, end to end (openspec/changes/archive/2026-12-05-recompute-and-reindex-on-demand
  * task 1.3, REQ-RRD-001).
  *
  * A fixture schema materialises `total = price * 2`; four records are saved,
@@ -104,6 +104,10 @@ async function totals(): Promise<Record<string, number>> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('the calculated values of a selection are recomputed on demand', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,

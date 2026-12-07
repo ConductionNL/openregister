@@ -381,7 +381,7 @@ class MergeHandler {
 		$sourceUuid = $run->source->getUuid();
 
 		$updatedReferences = [];
-		foreach ($this->objectEntityMapper->findByRelation(uuid: $sourceUuid, _search: $sourceUuid, _partialMatch: true) as $referencingObject) {
+		foreach ($this->objectEntityMapper->findByRelation(uuid: $sourceUuid) as $referencingObject) {
 			if ($this->redirectReference(object: $referencingObject, run: $run) === false) {
 				continue;
 			}

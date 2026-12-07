@@ -103,13 +103,6 @@ final class BulkSaveRun {
 	public int $totalObjects = 0;
 
 	/**
-	 * When the run started, in microtime seconds.
-	 *
-	 * @var float
-	 */
-	public float $startTime = 0.0;
-
-	/**
 	 * The schemas the preparation resolved, for the chunks.
 	 *
 	 * @var array
@@ -117,18 +110,11 @@ final class BulkSaveRun {
 	public array $schemaCache = [];
 
 	/**
-	 * How long the bulk safeguards took, in milliseconds.
+	 * When the run started and how long its safeguards and preparation took.
 	 *
-	 * @var float
+	 * @var BulkSaveTimings
 	 */
-	public float $safeguardMs = 0.0;
-
-	/**
-	 * How long the preparation took, in milliseconds.
-	 *
-	 * @var float
-	 */
-	public float $prepareMs = 0.0;
+	public BulkSaveTimings $timings;
 
 	/**
 	 * The index of the chunk being saved.
@@ -143,4 +129,11 @@ final class BulkSaveRun {
 	 * @var array<string, bool>|null
 	 */
 	public ?array $storedUuids = null;
+
+	/**
+	 * Start a run with zero timings.
+	 */
+	public function __construct() {
+		$this->timings = new BulkSaveTimings();
+	}//end __construct()
 }//end class

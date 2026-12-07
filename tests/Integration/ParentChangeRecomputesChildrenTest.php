@@ -3,7 +3,7 @@
 /**
  * A parent change recomputes its children, through the real save path.
  *
- * openspec/changes/recompute-and-reindex-on-demand task 2.3 (REQ-RRD-002): a
+ * openspec/changes/archive/2026-12-05-recompute-and-reindex-on-demand task 2.3 (REQ-RRD-002): a
  * case type is renamed through ObjectService::saveObject(); every case that
  * materialises the type's name through `@ref.caseType.name` reads the new name
  * afterwards, and a filter on that value finds them. Up to the refresher's
@@ -25,7 +25,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/recompute-and-reindex-on-demand/specs
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -306,7 +306,7 @@ class ParentChangeRecomputesChildrenTest extends TestCase {
 			$entity->setSchema((string)$table['case']->getId());
 			$entity->setObject(['title' => 'Boom ' . $i, 'caseType' => $caseType, 'caseTypeName' => self::OLD_NAME]);
 			$entity->setOwner($this->officer?->getUID());
-			$mapper->insertObjectEntity($entity, $table['register'], $table['case'], false);
+			$mapper->insertObjectEntity($entity, $table['register'], $table['case'], false, false);
 			$uuids[] = (string)$entity->getUuid();
 		}
 

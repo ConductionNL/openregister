@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -147,7 +147,7 @@ class PolicyAtDetectionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->createMock(SettingsService::class),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
 			policy: $policy

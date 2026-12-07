@@ -177,6 +177,7 @@ class ValidationOperationsHandler {
 				$this->recordInvalid(validationResults: $validationResults, errorEntry: $entry);
 			}
 		} catch (Exception $e) {
+			$this->logger->warning('[ValidationOperationsHandler] Validating an object threw', ['exception' => $e]);
 			$entry = $this->errorEntry(object: $object, errors: ['Validation failed: ' . $e->getMessage()]);
 			$this->recordInvalid(validationResults: $validationResults, errorEntry: $entry);
 		}//end try

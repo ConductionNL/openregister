@@ -146,6 +146,32 @@ describe('mounting the search sidebar', () => {
 		expect(vm.applyViewConfiguration).toHaveBeenCalledWith(defaultView)
 	})
 
+	it('applies the default view once the view list has loaded it', async () => {
+		const defaultView = { id: 9, name: 'Default on reload' }
+		viewsStore.fetchViews = jest.fn().mockImplementation(async () => {
+			viewsStore.getDefaultView = defaultView
+		})
+		const vm = mountable()
+
+		mounted.call(vm)
+		await flush()
+
+		expect(vm.applyViewConfiguration).toHaveBeenCalledTimes(1)
+		expect(vm.applyViewConfiguration).toHaveBeenCalledWith(defaultView)
+		expect(vm.applyQueryParamsFromRoute).toHaveBeenCalledTimes(2)
+	})
+
+	it('applies an already loaded default view only once', async () => {
+		const defaultView = { id: 7, name: 'Default pets' }
+		viewsStore.getDefaultView = defaultView
+		const vm = mountable()
+
+		mounted.call(vm)
+		await flush()
+
+		expect(vm.applyViewConfiguration).toHaveBeenCalledTimes(1)
+	})
+
 	it('keeps the name empty for an active view without one', () => {
 		viewsStore.activeView = { id: 3 }
 		const vm = mountable()

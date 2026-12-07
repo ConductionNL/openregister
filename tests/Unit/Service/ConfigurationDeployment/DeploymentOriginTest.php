@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 use OCA\OpenRegister\Db\ConfigurationDeployment;
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
@@ -50,11 +50,11 @@ class DeploymentOriginTest extends TestCase {
 		$origin = DeploymentOrigin::ofSet(set: $set);
 
 		$this->assertSame(
-			expected: ['set-1', 'alice', 'bob', null],
-			actual: [$origin->setUuid, $origin->author, $origin->approver, $origin->restoresUuid]
+			['set-1', 'alice', 'bob', null],
+			[$origin->setUuid, $origin->author, $origin->approver, $origin->restoresUuid]
 		);
-		$this->assertSame(expected: ConfigurationDeployment::STATE_APPLIED, actual: $origin->state());
-		$this->assertSame(expected: 'applied', actual: $origin->state());
+		$this->assertSame(ConfigurationDeployment::STATE_APPLIED, $origin->state());
+		$this->assertSame('applied', $origin->state());
 	}//end testASetsDeploymentNamesTheSetItsAuthorAndApprover()
 
 	/**
@@ -65,8 +65,8 @@ class DeploymentOriginTest extends TestCase {
 	public function testAnUnapprovedSetKeepsANullApprover(): void {
 		$origin = DeploymentOrigin::ofSet(set: new ConfigurationDraftSet());
 
-		$this->assertSame(expected: ['', null, null], actual: [$origin->setUuid, $origin->author, $origin->approver]);
-		$this->assertSame(expected: 'applied', actual: $origin->state());
+		$this->assertSame(['', null, null], [$origin->setUuid, $origin->author, $origin->approver]);
+		$this->assertSame('applied', $origin->state());
 	}//end testAnUnapprovedSetKeepsANullApprover()
 
 	/**
@@ -78,10 +78,10 @@ class DeploymentOriginTest extends TestCase {
 		$origin = DeploymentOrigin::rollbackOf(restoresUuid: 'dep-7', actor: 'carol');
 
 		$this->assertSame(
-			expected: [null, 'carol', null, 'dep-7'],
-			actual: [$origin->setUuid, $origin->author, $origin->approver, $origin->restoresUuid]
+			[null, 'carol', null, 'dep-7'],
+			[$origin->setUuid, $origin->author, $origin->approver, $origin->restoresUuid]
 		);
-		$this->assertSame(expected: ConfigurationDeployment::STATE_ROLLED_BACK, actual: $origin->state());
-		$this->assertSame(expected: 'rolled-back', actual: DeploymentOrigin::rollbackOf(restoresUuid: 'dep-7', actor: null)->state());
+		$this->assertSame(ConfigurationDeployment::STATE_ROLLED_BACK, $origin->state());
+		$this->assertSame('rolled-back', DeploymentOrigin::rollbackOf(restoresUuid: 'dep-7', actor: null)->state());
 	}//end testARollbackNamesWhatItRestores()
 }//end class

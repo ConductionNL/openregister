@@ -2,6 +2,7 @@
 	"registerNotMeasured": "Not measured. This file is a cognate record, not a register pass: there is no scripts/l10n/detectors/de.js and nothing here measured the formal/informal register of the de bundle, so selfcheck must not report a register verdict for de.",
 	"scopeNote": "COGNATE RECORD for de. Every value in l10n/de.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in de means a new judgement, not an existing licence.",
 	"cognates": {
+		"Hostname": "German IT usage writes 'Hostname' (Duden lists it); no native alternative is in use.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
 		"App": "German uses 'die App'; Nextcloud core de renders it identically.",
@@ -32,7 +33,6 @@
 		"Label": "Established loan, standard in German UI language.",
 		"Labels": "Same loan; the German plural is also 'Labels'.",
 		"Linear": "Same spelling in German as a standalone option label.",
-		"Links": "German uses 'Link'; the plural is also 'Links'.",
 		"Mappings": "This bundle already writes 'Eingabe-Mapping' / 'Ausgabe-Mapping'; the plural is 'Mappings'.",
 		"Maximum": "Same spelling and meaning in German (das Maximum).",
 		"Minimum": "Same spelling and meaning in German (das Minimum).",
@@ -52,7 +52,6 @@
 		"RBAC": "Access-control acronym; used untranslated in German technical writing.",
 		"Register": "German has 'das Register' with exactly this meaning.",
 		"Register #{id}": "'Register' is the German word too; the rest is a number sign and a placeholder.",
-		"Register / Schema": "Both words are the German terms; the slash is punctuation.",
 		"Register:": "German word plus a colon.",
 		"Repository": "Established loan; the standard German term for a code repository.",
 		"Schema": "Same spelling and meaning in German (das Schema).",
@@ -69,7 +68,6 @@
 		"Webhooks": "Established loan; the German plural is also 'Webhooks'.",
 		"Workflows": "Established loan; the German plural is also 'Workflows'.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal example of raw HTTP headers; header names are protocol tokens.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal example of raw HTTP headers, with the newline written out; protocol tokens.",
 		"fw_...": "Literal example of an API-key prefix; not prose.",
 		"http://localhost:11434": "Literal example URL; not prose.",
 		"https://api.fireworks.ai/inference/v1": "Literal example URL; not prose.",
@@ -78,7 +76,6 @@
 		"in {register}": "'in' is the same preposition in German; the remainder is a placeholder.",
 		"myapp": "Literal example value for an app identifier; not prose.",
 		"objectType: object\naction: created": "Literal example of a YAML/header payload; the keys are protocol tokens.",
-		"objectType: object\\naction: created": "Literal example of a YAML/header payload, with the newline written out; protocol tokens.",
 		"org-...": "Literal example of an API-key prefix; not prose.",
 		"sk-...": "Literal example of an API-key prefix; not prose.",
 		"{property} - {other}": "Two placeholders and a separating dash; nothing translatable.",
@@ -89,6 +86,24 @@
 		"Operator": "The engine's comparison/logic operator. German uses the identically-spelled international term \"operator\", capitalised as a German noun but spelled identically, so the value coincides with the English key; no distinct synonym exists.",
 		"Token": "Established loan; German security and API language uses 'das Token' unchanged, and this bundle already writes 'Neues Token erstellen'.",
 		"Polygon": "German GIS uses 'das Polygon' for the shape; QGIS de renders it identically.",
-		"Multipolygon": "German GIS uses 'das Multipolygon'; QGIS de renders it identically."
+		"Multipolygon": "German GIS uses 'das Multipolygon'; QGIS de renders it identically.",
+		"(optional)": "optional is a German adjective (Duden: optional), spelled as in English; the parenthesised field hint reads the same in German.",
+		"Audit": "Menu section label for the audit area. 'Audit' is the established German term (used for audits and audit trails), spelled the same as the English.",
+		"Integration": "Menu section label. 'Integration' is the standard German word, spelled the same as the English.",
+		"Flow": "Page title for one flow. German uses the loan 'der Flow' (de.js: 'Flows', 'Neuer Flow'), spelled the same as the English.",
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established German plural loan for downloads, spelled the same as the English."
+	},
+	"corrections": {
+		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app's version stops changing that import never runs again, and a failed one is only written to the log. So a register can be missing on an instance that otherwise looks healthy. This is where you can see which ones landed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Enabled, but has no owner: it will not start": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Kill switch: stop all flow execution now": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"An entry with no hash is one the chain cannot vouch for. A background job sweeps these every five minutes and seals the oldest first, so a backlog after heavy write activity is normal and drains on its own. A backlog that never shrinks is not. It means sealing is failing on both the write path and the sweep.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"This has two possible causes and they are not equally serious: the entry was altered after it was written, or it was sealed before the seal lock existed and chained onto the wrong predecessor. Read the entry before deciding. Repair is a deliberate operator action. It rewrites stored hashes, which is exactly the event this chain exists to make visible, so it is only available as a command:": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Every audit entry carries a hash. That says the sweeper is keeping up. It does not by itself prove the stored hashes still agree with their rows. Verify the chain to establish that.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"On by default. Oversight checks contributed by apps can stop a running flow. Turning this off applies to every flow that has not chosen for itself.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Browser notification client is still loading. Please try again in a moment.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
 	}
 }

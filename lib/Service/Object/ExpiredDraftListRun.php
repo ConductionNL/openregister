@@ -25,9 +25,9 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * One list of expired drafts the sweep reads page by page: the register, schema and cutoff, and the list query without paging.
  *
- * Built by DraftExpiry::expiredIn() and never leaves DraftExpiry.
+ * Built by ExpiredDraftLister::expiredIn() and never leaves it.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
  */
 final class ExpiredDraftListRun {
 	/**

@@ -742,8 +742,9 @@ in `OCA\OpenRegister\Contract`, answering every task on that object, open and
 finished, oldest first, as `ObjectTaskRecord` values carrying the task's uuid,
 title, workflow step, state, whether it is finished, its outcome, its current
 assignee, who finished it, the original performer of a delegated task
-(`onBehalfOf`), the mandate the delegation relied on, and when it was finished
-and created. The read SHALL apply no rights of its own (its caller checks the
+(`onBehalfOf`), the mandate the delegation relied on, when it was finished
+and created, its kind (null for an unkinded task), when it is due, and the
+metadata its creator stored, handed back as stored (an empty list when none). The read SHALL apply no rights of its own (its caller checks the
 object), and an object without tasks, or a blank uuid, SHALL answer an empty
 list.
 
@@ -757,6 +758,18 @@ list.
 
 - **GIVEN** an open step held by Lars
 - **THEN** its record is not terminal, names Lars as assignee and has no `decidedBy`, `decidedAt` or outcome
+
+#### Scenario: An app picks out one kind of work
+
+- **GIVEN** a case with an advice task due 20 November and an unkinded task
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record has `kind` advice and `dueAt` 20 November, and the other has neither
+
+#### Scenario: An app finds its own record again
+
+- **GIVEN** an advice task whose creator stored `legacyRef` `adviesAanvraag/a-1` and `externalParty` Welstandscommissie, and a task created without metadata
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record carries that metadata as stored, and the other carries an empty list
 
 ### Requirement: The task subject context carries the subject's identifier
 
@@ -928,3 +941,133 @@ entry. A task the stand-in has acted on SHALL stay with the stand-in.
 - **WHEN** the absence ends and the substitution job runs
 - **THEN** the first task stays with Chris and the second is assigned to Anna again with a `substitute-return` audit entry
 - @e2e exclude {specified only; task 3.3 adds TaskSubstitutionJobTest, task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+### Requirement: A record's page lists and creates the flow tasks anchored on it
+
+OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whose anchor is the record, with title, assignee, due date, state and an overdue mark, open tasks first and finished ones folded away. The tab SHALL create a task on the record with a title, an assignee that is a user or a group, an optional due date and an optional description. Each row SHALL offer exactly the verbs in that row's `can` list, and the tab SHALL show the number of open tasks as its badge.
+
+#### Scenario: a caseworker hands a callback to a colleague
+
+- **GIVEN** a caseworker who may read a record and a colleague `jan`
+- **WHEN** the caseworker adds a task "Bel aanvrager terug" for `jan`, due Friday, on the record's Tasks tab
+- **THEN** a flow task exists with that assignee, due date and the record as anchor
+- **AND** it appears on the tab and in `jan`'s task inbox
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/record-tasks-tab.spec.ts}
+
+#### Scenario: an overdue task stands out
+
+- **GIVEN** an open task on the record whose due date has passed
+- **WHEN** a user opens the Tasks tab
+- **THEN** the task's due date is marked overdue
+- @e2e exclude {specified only; covered by the component test in nextcloud-vue}
+
+#### Scenario: a verb the user may not run is not offered
+
+- **GIVEN** a task assigned to another user, which the current user may see but not complete
+- **WHEN** the current user opens the Tasks tab
+- **THEN** the row offers no Complete action
+- @e2e exclude {specified only; task 2.2 covers it}
+
+### Requirement: The Tasks tab creates a task with the task entity's own keys
+
+The Tasks tab SHALL create a task through `POST /api/flow-tasks` with the task entity's own flat keys: `title`, `description`, `dueAt`, `objectUuid`, `registerId`, `schemaId`, and either `assignee` (a uid) or `performerType: "group"` with `candidateGroups`. It SHALL NOT send `requester` or `state`.
+
+#### Scenario: a task for a group is a pool
+
+- **GIVEN** a caseworker on a record's Tasks tab
+- **WHEN** the caseworker adds a task for the group `backoffice`
+- **THEN** the create body carries `performerType: "group"`, `candidateGroups: ["backoffice"]`, no `assignee`, and the record's `objectUuid`, `registerId` and `schemaId`
+- **AND** the task appears on the tab with no assignee, and a member of `backoffice` sees Claim on it
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/record-tasks-tab.spec.ts}
+
+### Requirement: Each task row says which verbs the caller may run on it
+
+Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the lifecycle verbs (`claim`, `unclaim`, `assign`, `reassign`, `delegate`, `offer`, `resolve`, `complete`, `cancel`) the caller may run on that task now. `GET /api/flow-tasks/{uuid}` SHALL carry the same list. The list SHALL NOT change what the verb endpoints decide: a listed verb the endpoint refuses SHALL still be refused.
+
+#### Scenario: the assignee may complete
+
+- **GIVEN** an open task assigned to `jan`, requested by `annemarie`
+- **WHEN** `jan` lists `/api/flow-tasks?objectUuid=<record>`
+- **THEN** the row's `can` contains `complete`, `unclaim` and `delegate` and does not contain `cancel` or `reassign`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row and the Newman request in task 1.3}
+
+#### Scenario: the requester may cancel and reassign
+
+- **GIVEN** the same task
+- **WHEN** `annemarie` lists it
+- **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+### Requirement: A verb is listed only when the caller and the task's state admit it
+
+A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::assertMay` admits the caller for it and the task's state admits the verb: a terminal task SHALL list none, `claim` and `offer` SHALL require no assignee, `unclaim` and `delegate` SHALL require one.
+
+#### Scenario: a pool member may claim
+
+- **GIVEN** an open task with `candidateGroups: ["backoffice"]` and no assignee
+- **WHEN** a member of `backoffice` lists it
+- **THEN** the row's `can` is `["claim"]`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+#### Scenario: a finished task offers nothing
+
+- **GIVEN** a completed task
+- **WHEN** its requester or an administrator lists it
+- **THEN** the row's `can` is `[]`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+### Requirement: Who may answer a task is decided by resolving its performers
+
+The task service SHALL decide whether a caller may answer a task by resolving
+the task's performer references through the principal resolvers and asking
+whether the caller is among the resulting user ids.
+
+It SHALL NOT decide this by string comparison against the stored assignee,
+and SHALL NOT decide it by group membership inferred from the assignee's
+spelling. Those two rules are the whole of the current decision, and together
+they mean a performer is authorised only when somebody happened to name a
+group exactly right.
+
+The five sanctioned visibility relationships are unchanged. Only the
+resolution of *performer* changes: `requester`, `watcher`, administrator and
+subject-anchored visibility all keep their present meaning.
+
+A task naming no performer SHALL keep whatever behaviour it has today. This
+change narrows nothing and widens nothing about unassigned tasks.
+
+#### Scenario: A resolved performer may answer
+
+- **GIVEN** a task assigned to `{type: 'group', id: 'behandelaars'}`
+- **AND** alice is a member of that group
+- **WHEN** alice completes the task
+- **THEN** the completion MUST be accepted
+
+#### Scenario: A caller outside every resolution may not answer
+
+- **GIVEN** the same task
+- **AND** bob is in no group and is not the requester or a watcher
+- **WHEN** bob attempts to complete it
+- **THEN** the attempt MUST be refused
+
+### Requirement: A task records both the reference and the resolution that created it
+
+A task SHALL store the performer reference as authored, and SHALL
+additionally record the user ids that reference resolved to at the moment the
+task was created.
+
+The stored reference is what authorises: it is re-resolved on every answer,
+so a task follows the role rather than the roster.
+
+The recorded resolution is evidence, not authority. It answers "who was this
+in front of when it was raised", which is the question an audit asks after a
+committee has been re-composed and the reference alone can no longer say. It
+SHALL NOT be consulted by the answer guard.
+
+#### Scenario: The recorded resolution does not authorise a former member
+
+- **GIVEN** a task created while alice was in `juristen`
+- **AND** alice has since left that group
+- **WHEN** alice attempts to answer
+- **THEN** the attempt MUST be refused
+- **AND** the recorded resolution MUST still show alice, as evidence of who
+  was asked

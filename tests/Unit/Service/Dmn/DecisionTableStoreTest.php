@@ -19,7 +19,7 @@ use UnexpectedValueException;
  *
  * Neutral fixture: a shipping-rate table, parcel weight band to carrier.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableStoreTest extends TestCase {
 

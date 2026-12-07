@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 
 declare(strict_types=1);
@@ -44,6 +44,14 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
+ * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
+ * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
  */
 class FileTextControllerProfileTest extends TestCase {
 

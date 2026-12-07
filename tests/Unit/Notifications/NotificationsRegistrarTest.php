@@ -49,7 +49,7 @@ final class NotificationsRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		NotificationsRegistrar::register(context: $context);
 
-		$this->assertSame(expected: [HexIconService::class, RuleReachRecorder::class], actual: $context->services);
+		$this->assertSame([HexIconService::class, RuleReachRecorder::class], $context->services);
 
 		$appData = $this->createMock(IAppData::class);
 		$factory = $this->createMock(IAppDataFactory::class);
@@ -64,8 +64,8 @@ final class NotificationsRegistrarTest extends TestCase {
 
 		$service = $context->factories[HexIconService::class]($container);
 
-		$this->assertInstanceOf(expected: HexIconService::class, actual: $service);
-		$this->assertSame(expected: $appData, actual: (new \ReflectionProperty($service, 'appData'))->getValue($service));
+		$this->assertInstanceOf(HexIconService::class, $service);
+		$this->assertSame($appData, (new \ReflectionProperty($service, 'appData'))->getValue($service));
 	}//end testTheHexIconServiceGetsTheAppsOwnAppData()
 
 	/**
@@ -83,8 +83,9 @@ final class NotificationsRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(expectedCount: 25, haystack: $expected);
-		$this->assertSame(expected: $expected, actual: $context->aliases);
+		$this->assertCount(26, $expected);
+		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
+		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
 
 	/**
@@ -95,12 +96,12 @@ final class NotificationsRegistrarTest extends TestCase {
 	 */
 	public function testTheReadNoticePortIsTheClearingService(): void {
 		$this->assertSame(
-			expected: NotificationClearingService::class,
-			actual: NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
+			NotificationClearingService::class,
+			NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
 		);
 		$this->assertSame(
-			expected: NotificationsRegistrar::BINDINGS[NotificationClearingServiceInterface::class],
-			actual: NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
+			NotificationsRegistrar::BINDINGS[NotificationClearingServiceInterface::class],
+			NotificationsRegistrar::BINDINGS[ReadNoticeClearingInterface::class]
 		);
 		$this->assertTrue(is_subclass_of(NotificationClearingServiceInterface::class, ReadNoticeClearingInterface::class));
 	}//end testTheReadNoticePortIsTheClearingService()

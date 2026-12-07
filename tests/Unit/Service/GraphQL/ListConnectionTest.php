@@ -76,25 +76,25 @@ final class ListConnectionTest extends TestCase {
 		$built = $connection->build(rows: $rows);
 
 		$this->assertSame(
-			expected: [
+			[
 				['cursor' => $this->cursor(uuid: 'u1', offset: 10), 'node' => $rows[0], '_relevance' => 0.9],
 				['cursor' => $this->cursor(uuid: 'u2', offset: 11), 'node' => $rows[1], '_relevance' => null],
 			],
-			actual: $built['edges']
+			$built['edges']
 		);
 		$this->assertSame(
-			expected: [
+			[
 				'hasNextPage'     => true,
 				'hasPreviousPage' => true,
 				'startCursor'     => $this->cursor(uuid: 'u1', offset: 10),
 				'endCursor'       => $this->cursor(uuid: 'u2', offset: 11),
 			],
-			actual: $built['pageInfo']
+			$built['pageInfo']
 		);
-		$this->assertSame(expected: 25, actual: $built['totalCount']);
-		$this->assertSame(expected: ['f' => 1], actual: $built['facets']);
-		$this->assertSame(expected: ['g'], actual: $built['facetable']);
-		$this->assertNull(actual: $built['groups']);
+		$this->assertSame(25, $built['totalCount']);
+		$this->assertSame(['f' => 1], $built['facets']);
+		$this->assertSame(['g'], $built['facetable']);
+		$this->assertNull($built['groups']);
 	}//end testAMiddlePage()
 
 	/**
@@ -107,10 +107,10 @@ final class ListConnectionTest extends TestCase {
 
 		$built = $connection->build(rows: [['_uuid' => 'u1']]);
 
-		$this->assertSame(expected: $this->cursor(uuid: 'u1', offset: 0), actual: $built['edges'][0]['cursor']);
-		$this->assertFalse(condition: $built['pageInfo']['hasNextPage']);
-		$this->assertFalse(condition: $built['pageInfo']['hasPreviousPage']);
-		$this->assertNull(actual: $built['facets']);
+		$this->assertSame($this->cursor(uuid: 'u1', offset: 0), $built['edges'][0]['cursor']);
+		$this->assertFalse($built['pageInfo']['hasNextPage']);
+		$this->assertFalse($built['pageInfo']['hasPreviousPage']);
+		$this->assertNull($built['facets']);
 	}//end testTheRequestSuppliesOffsetAndLimit()
 
 	/**
@@ -121,13 +121,13 @@ final class ListConnectionTest extends TestCase {
 	public function testRowsWithoutUuidAndEmptyPages(): void {
 		$connection = new ListConnection(result: ['offset' => 4], request: $this->request(args: []));
 
-		$this->assertSame(expected: $this->cursor(uuid: '4', offset: 4), actual: $connection->build(rows: [['name' => 'x']])['edges'][0]['cursor']);
+		$this->assertSame($this->cursor(uuid: '4', offset: 4), $connection->build(rows: [['name' => 'x']])['edges'][0]['cursor']);
 
 		$empty = $connection->build(rows: []);
-		$this->assertSame(expected: [], actual: $empty['edges']);
-		$this->assertNull(actual: $empty['pageInfo']['startCursor']);
-		$this->assertNull(actual: $empty['pageInfo']['endCursor']);
-		$this->assertFalse(condition: $empty['pageInfo']['hasNextPage']);
-		$this->assertSame(expected: 0, actual: $empty['totalCount']);
+		$this->assertSame([], $empty['edges']);
+		$this->assertNull($empty['pageInfo']['startCursor']);
+		$this->assertNull($empty['pageInfo']['endCursor']);
+		$this->assertFalse($empty['pageInfo']['hasNextPage']);
+		$this->assertSame(0, $empty['totalCount']);
 	}//end testRowsWithoutUuidAndEmptyPages()
 }//end class

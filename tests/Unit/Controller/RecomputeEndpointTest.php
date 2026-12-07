@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -179,4 +179,52 @@ class RecomputeEndpointTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame([], $fixture->saved);
 	}//end testIdsAndFiltersTogetherAreRefused()
+
+	/**
+	 * Without a session nothing is selected, resolved or written.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionTheRecomputeIsRefused(): void {
+		$rematerialiser = $this->createMock(CalculationRematerialiser::class);
+		$rematerialiser->expects($this->never())->method($this->anything());
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		$response = (new RecomputeController(
+			$this->createMock(IRequest::class),
+			$rematerialiser,
+			$this->createMock(CalculationRecomputeQueueInterface::class),
+			$session
+		))->recompute('cases', 'case');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['error' => 'Not signed in'], $response->getData());
+	}//end testWithoutASessionTheRecomputeIsRefused()
+
+	/**
+	 * A register or schema that does not resolve is a 404 and nothing is counted or run.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterOrSchemaIsNotFound(): void {
+		$rematerialiser = $this->createMock(CalculationRematerialiser::class);
+		$rematerialiser->method('table')->willThrowException(new \RuntimeException('no such register'));
+		$rematerialiser->expects($this->never())->method('countUpTo');
+		$rematerialiser->expects($this->never())->method('run');
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('officer');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$response = (new RecomputeController(
+			$this->createMock(IRequest::class),
+			$rematerialiser,
+			$this->createMock(CalculationRecomputeQueueInterface::class),
+			$session
+		))->recompute('nope', 'case');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Register or schema not found'], $response->getData());
+	}//end testAnUnknownRegisterOrSchemaIsNotFound()
 }//end class

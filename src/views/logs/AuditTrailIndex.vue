@@ -7,8 +7,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
-			ref="indexPage"
-			:title="t('openregister', 'Audit Trails')"
+			:title="t('openregister', 'Audit trails')"
 			:description="
 				t(
 					'openregister',
@@ -23,8 +22,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			viewMode="table"
 			:availableViewModes="['table']"
 			:showViewToggle="false"
-			:selectable="true"
-			:selectedIds="selectedAuditTrails"
+			:selectable="false"
 			:showAdd="false"
 			:showFormDialog="false"
 			:showViewAction="false"
@@ -34,8 +32,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			:showMassImport="false"
 			:showMassExport="false"
 			:showMassCopy="false"
-			showMassDelete
-			:nameFormatter="auditTrailName"
+			:showMassDelete="false"
 			rowKey="id"
 			:rowClass="getRowClass"
 			:refreshing="isRefreshing"
@@ -44,9 +41,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			@refresh="handleRefresh"
 			@sort="onSort"
 			@pageChanged="onPageChanged"
-			@pageSizeChanged="onPageSizeChanged"
-			@select="onSelect"
-			@massDelete="handleMassDelete">
+			@pageSizeChanged="onPageSizeChanged">
 			<!-- REQ-HSA-011: record history by default; the administrative
 			     changes (schemas, registers, organisations, settings) on request. -->
 			<template #below-header>
@@ -519,12 +514,12 @@ export default {
 			const copied = this.copyStates[row.id]
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: Eye,
 					run: () => this.viewDetails(row),
 				},
 				{
-					label: t('openregister', 'View Changes'),
+					label: t('openregister', 'View changes'),
 					icon: CompareHorizontal,
 					run: () => this.viewChanges(row),
 					hidden: !this.hasChanges(row),
@@ -532,16 +527,11 @@ export default {
 				{
 					label: copied
 						? t('openregister', 'Copied!')
-						: t('openregister', 'Copy Data'),
+						: t('openregister', 'Copy data'),
 
 					icon: copied ? Check : ContentCopy,
 					iconClass: copied ? 'copySuccessIcon' : undefined,
 					run: () => this.copyData(row),
-				},
-				{
-					label: t('openregister', 'Delete'),
-					icon: Delete,
-					run: () => this.deleteAuditTrail(row),
 				},
 			]
 		},
@@ -607,7 +597,7 @@ export default {
 		 * @param {string} category - `domain` or `administrative`
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 		 */
 		setCategory(category) {
 			auditTrailStore.setAuditTrailCategory(category)
@@ -673,29 +663,6 @@ export default {
 			const variant =
 				this.actionColorMap[String(auditTrail.action || '').toLowerCase()]
 			return variant ? `auditTrailRow--${variant}` : ''
-		},
-
-		/**
-		 * Track the selected audit trail ids for mass actions.
-		 *
-		 * @spec exclude UI plumbing — row-selection state mutation.
-		 * @param {Array} ids - selected audit trail ids
-		 * @return {void}
-		 */
-		onSelect(ids) {
-			this.selectedAuditTrails = ids
-		},
-
-		/**
-		 * Label an audit trail in the mass-delete dialog. Entries have no title
-		 * field, so the id is the only stable identifier to show.
-		 *
-		 * @spec exclude UI plumbing — display formatter for the mass-action dialog.
-		 * @param {object} auditTrail - audit trail row
-		 * @return {string}
-		 */
-		auditTrailName(auditTrail) {
-			return t('openregister', 'Audit trail #{id}', { id: auditTrail.id })
 		},
 
 		/**
@@ -816,21 +783,6 @@ export default {
 		},
 
 		/**
-		 * Delete a single audit trail using the new modal
-		 *
-		 * @param {object} auditTrail - Audit trail to delete
-		 * @return {void}
-		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 */
-		deleteAuditTrail(auditTrail) {
-			// Set the audit trail item in the store
-			auditTrailStore.setAuditTrailItem(auditTrail)
-			// Open the delete modal
-			navigationStore.setDialog('deleteAuditTrail')
-		},
-
-		/**
 		 * Refresh audit trails list
 		 *
 		 * @return {Promise<void>}
@@ -913,51 +865,6 @@ export default {
 			} catch (error) {
 				console.error('Error checking changes:', error)
 				return false
-			}
-		},
-
-		/**
-		 * Delete the audit trails confirmed in the mass-delete dialog. The dialog
-		 * lets the user drop individual rows, so the emitted ids win over the
-		 * current selection.
-		 *
-		 * @param {Array} ids - Audit trail ids confirmed for deletion
-		 * @return {Promise<void>}
-		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 */
-		async handleMassDelete(ids) {
-			try {
-				// Make the API request to delete selected audit trails
-				const response = await fetch(
-					'/index.php/apps/openregister/api/v1/audit-trails/bulk-delete',
-					{
-						method: 'DELETE',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({ ids }),
-					},
-				)
-
-				const result = await response.json()
-
-				if (!result.success) {
-					throw new Error(result.error || 'Deletion failed')
-				}
-
-				this.$refs.indexPage.setMassDeleteResult({ success: true })
-				// Clear selection
-				this.selectedAuditTrails = []
-				// Refresh the list
-				await this.loadAuditTrails()
-			} catch (error) {
-				console.error('Error deleting audit trails:', error)
-				this.$refs.indexPage.setMassDeleteResult({
-					success: false,
-					error: error.message,
-				})
 			}
 		},
 	},

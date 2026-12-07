@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
@@ -60,6 +60,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
+ * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  */
 class ProcessingLogServiceTest extends TestCase {
 
@@ -141,12 +142,12 @@ class ProcessingLogServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubSchemaConfig(?array $config): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($config);
+		$schema = new Schema();
+		$schema->setConfiguration($config);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$this->registerMapper->method('find')->willReturn($register);
 
 	}//end stubSchemaConfig()
@@ -411,8 +412,8 @@ class ProcessingLogServiceTest extends TestCase {
 	 */
 	public function testCaptureIsFailSoftOnSchemaError(): void {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('boom'));
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$this->registerMapper->method('find')->willReturn($register);
 
 		// Must NOT throw.

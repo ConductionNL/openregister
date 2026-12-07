@@ -51,6 +51,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class ReconcileOrganisationCommandTest extends TestCase {
 
@@ -155,12 +158,12 @@ class ReconcileOrganisationCommandTest extends TestCase {
 		$exit = $tester->execute(['--register' => 'publications', '--schema' => 'publication']);
 		$output = $tester->getDisplay();
 
-		$this->assertSame(expected: Command::SUCCESS, actual: $exit);
-		$this->assertStringContainsString(needle: 'Disagreeing 3, changed 0', haystack: $output);
-		$this->assertStringContainsString(needle: 'aaa: organization=' . self::NAMED, haystack: $output);
-		$this->assertStringContainsString(needle: '@self.organisation=none', haystack: $output);
-		$this->assertStringNotContainsString(needle: 'ddd', haystack: $output);
-		$this->assertSame(expected: self::STAMPED, actual: $objects[0]->getOrganisation());
+		$this->assertSame(Command::SUCCESS, $exit);
+		$this->assertStringContainsString('Disagreeing 3, changed 0', $output);
+		$this->assertStringContainsString('aaa: organization=' . self::NAMED, $output);
+		$this->assertStringContainsString('@self.organisation=none', $output);
+		$this->assertStringNotContainsString('ddd', $output);
+		$this->assertSame(self::STAMPED, $objects[0]->getOrganisation());
 	}//end testADryRunChangesNothing()
 
 	/**
@@ -224,25 +227,25 @@ class ReconcileOrganisationCommandTest extends TestCase {
 		$tester = new CommandTester(new ReconcileOrganisationCommand(catalog: $catalog, audit: $audit));
 		$exit = $tester->execute(['--register' => 'publications', '--schema' => 'publication', '--apply' => true]);
 
-		$this->assertSame(expected: Command::SUCCESS, actual: $exit);
-		$this->assertStringContainsString(needle: 'Disagreeing 2, changed 2', haystack: $tester->getDisplay());
-		$this->assertStringNotContainsString(needle: 'dry run', haystack: $tester->getDisplay());
+		$this->assertSame(Command::SUCCESS, $exit);
+		$this->assertStringContainsString('Disagreeing 2, changed 2', $tester->getDisplay());
+		$this->assertStringNotContainsString('dry run', $tester->getDisplay());
 		$this->assertSame(
-			expected: [
+			[
 				['uuid' => 'aaa', 'organisation' => self::NAMED, 'was' => self::STAMPED, 'register' => $register, 'schema' => $schema],
 				['uuid' => 'bbb', 'organisation' => self::NAMED, 'was' => self::STAMPED, 'register' => $register, 'schema' => $schema],
 			],
-			actual: $written
+			$written
 		);
 		$this->assertSame(
-			expected: [
+			[
 				[WriteCause::MIGRATION, 'update', self::NAMED],
 				[WriteCause::MIGRATION, 'update', self::NAMED],
 			],
-			actual: $causes
+			$causes
 		);
-		$this->assertSame(expected: self::NAMED, actual: $objects[0]->getOrganisation());
-		$this->assertSame(expected: WriteCause::PERSON, actual: WriteCause::current()['cause']);
+		$this->assertSame(self::NAMED, $objects[0]->getOrganisation());
+		$this->assertSame(WriteCause::PERSON, WriteCause::current()['cause']);
 	}//end testApplyWritesAnAuditRowPerObject()
 
 	/**
@@ -257,10 +260,64 @@ class ReconcileOrganisationCommandTest extends TestCase {
 		$tester = $this->tester(objects: [], declaring: false, capture: $tables);
 		$exit = $tester->execute(['--register' => 'publications', '--schema' => 'publication']);
 
-		$this->assertSame(expected: Command::SUCCESS, actual: $exit);
+		$this->assertSame(Command::SUCCESS, $exit);
 		$this->assertStringContainsString(
-			needle: OrganisationAnnotation::ANNOTATION . ' — nothing to reconcile',
-			haystack: $tester->getDisplay()
+			OrganisationAnnotation::ANNOTATION . ' — nothing to reconcile',
+			$tester->getDisplay()
 		);
 	}//end testASchemaWithoutTheAnnotationIsNotWalked()
+
+	/**
+	 * Without both --register and --schema the command refuses and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testRegisterAndSchemaAreBothRequired(): void {
+		$tables = $this->createMock(MagicMapperInterface::class);
+		$tables->expects($this->never())->method('findAllInRegisterSchemaTable');
+
+		$tester = $this->tester(objects: [], capture: $tables);
+		$exit = $tester->execute(['--register' => 'publications']);
+
+		$this->assertSame(Command::FAILURE, $exit);
+		$this->assertStringContainsString('--register and --schema are both required.', $tester->getDisplay());
+	}//end testRegisterAndSchemaAreBothRequired()
+
+	/**
+	 * A register or schema that cannot be found fails the command with the lookup's message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterFailsWithItsMessage(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Register nergens not found'));
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->expects($this->never())->method('tables');
+
+		$tester = new CommandTester(new ReconcileOrganisationCommand(catalog: $catalog, audit: $this->createMock(AuditTrailMapperInterface::class)));
+		$exit = $tester->execute(['--register' => 'nergens', '--schema' => 'publication']);
+
+		$this->assertSame(Command::FAILURE, $exit);
+		$this->assertStringContainsString('Register nergens not found', $tester->getDisplay());
+	}//end testAnUnknownRegisterFailsWithItsMessage()
+
+	/**
+	 * A row that is not an object entity is passed over, not counted.
+	 *
+	 * @return void
+	 */
+	public function testARowThatIsNotAnObjectIsPassedOver(): void {
+		$objects = [
+			['uuid' => 'raw-row'],
+			$this->publication(uuid: 'aaa', named: self::NAMED, organisation: self::STAMPED),
+		];
+
+		$tester = $this->tester(objects: $objects);
+		$exit = $tester->execute(['--register' => 'publications', '--schema' => 'publication']);
+
+		$this->assertSame(Command::SUCCESS, $exit);
+		$this->assertStringContainsString('Disagreeing 1, changed 0', $tester->getDisplay());
+		$this->assertStringNotContainsString('raw-row', $tester->getDisplay());
+	}//end testARowThatIsNotAnObjectIsPassedOver()
 }//end class

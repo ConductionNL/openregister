@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
 /**
  * Reads the redactionProfile objects a profile is chosen from.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 interface RedactionProfileSourceInterface {
 
@@ -34,7 +34,7 @@ interface RedactionProfileSourceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public function redactionProfileObjects(): array;
 }//end interface

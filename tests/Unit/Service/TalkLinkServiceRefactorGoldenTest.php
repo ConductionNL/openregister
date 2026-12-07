@@ -20,6 +20,7 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -463,12 +464,12 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param \Closure $run The scenario.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testGolden(\Closure $run): void {
 		$this->calls = [];
 		TalkLinkServiceRefactorGoldenTestBag::$log = [];

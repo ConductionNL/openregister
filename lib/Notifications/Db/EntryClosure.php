@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getReason()
  * @method void setReason(string $reason)
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class EntryClosure extends Entity implements JsonSerializable {
 
@@ -73,7 +73,7 @@ class EntryClosure extends Entity implements JsonSerializable {
 	/**
 	 * Declare the column types.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function __construct() {
 		$this->addType(fieldName: 'objectUuid', type: 'string');
@@ -88,15 +88,15 @@ class EntryClosure extends Entity implements JsonSerializable {
 	 *
 	 * @return array{by: string, at: string|null, reason: string}
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function closure(): array {
-		$at = null;
+		$closedAtText = null;
 		if ($this->closedAt instanceof DateTime) {
-			$at = $this->closedAt->format(DATE_ATOM);
+			$closedAtText = $this->closedAt->format(DATE_ATOM);
 		}
 
-		return ['by' => (string)$this->closedBy, 'at' => $at, 'reason' => (string)$this->reason];
+		return ['by' => (string)$this->closedBy, 'at' => $closedAtText, 'reason' => (string)$this->reason];
 
 	}//end closure()
 
@@ -105,7 +105,7 @@ class EntryClosure extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function jsonSerialize(): array {
 		return ['id' => $this->id, 'objectUuid' => $this->objectUuid] + $this->closure();

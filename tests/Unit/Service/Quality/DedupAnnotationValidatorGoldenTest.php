@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Quality;
+namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use OCA\OpenRegister\Service\Quality\DedupAnnotationValidator;
 use PHPUnit\Framework\Attributes\DataProvider;

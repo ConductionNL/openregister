@@ -37,6 +37,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\RequestMetricsMiddleware
+ * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 final class RequestMetricsMiddlewareTest extends TestCase {
 
@@ -244,6 +245,67 @@ final class RequestMetricsMiddlewareTest extends TestCase {
 		$this->assertSame("value '?' and \"?\" kept", RequestMetricsMiddleware::withoutLiterals(message: "value 'it\\'s 9' and \"a\" kept"));
 		$this->assertSame('no quotes', RequestMetricsMiddleware::withoutLiterals(message: 'no quotes'));
 	}//end testWithoutLiterals()
+
+	/**
+	 * A request log line that cannot be written is noted at debug level; the answer still goes out.
+	 *
+	 * @return void
+	 */
+	public function testALogLineThatCannotBeWrittenKeepsTheAnswer(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willThrowException(new RuntimeException('log disk full'));
+		$logger->expects($this->once())->method('debug')
+			->with('[Observability] request log entry not written: log disk full');
+
+		$response = new JSONResponse([], 201);
+		$this->assertSame(
+			$response,
+			$this->middleware(recorder: $this->createMock(RequestMetricsRecorder::class), route: 'openregister.a.b', logger: $logger)
+				->afterController($this->createMock(Controller::class), 'b', $response)
+		);
+	}//end testALogLineThatCannotBeWrittenKeepsTheAnswer()
+
+	/**
+	 * An error that cannot be counted is noted at debug level; a database failure is still logged and rethrown.
+	 *
+	 * @return void
+	 */
+	public function testAnErrorThatCannotBeCountedIsStillLoggedAndRethrown(): void {
+		$recorder = $this->createMock(RequestMetricsRecorder::class);
+		$recorder->method('recordError')->willThrowException(new RuntimeException('apcu gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with('[Observability] error metric not recorded: apcu gone');
+		$logger->expects($this->once())->method('error');
+		$exception = new \OCP\DB\Exception('deadlock');
+
+		try {
+			$this->middleware(recorder: $recorder, route: 'openregister.objects.update', logger: $logger)
+				->afterException($this->createMock(Controller::class), 'update', $exception);
+			$this->fail('The exception was not rethrown.');
+		} catch (\OCP\DB\Exception $caught) {
+			$this->assertSame($exception, $caught);
+		}
+	}//end testAnErrorThatCannotBeCountedIsStillLoggedAndRethrown()
+
+	/**
+	 * A database error log line that cannot be written is noted at debug level; the failure is rethrown.
+	 *
+	 * @return void
+	 */
+	public function testADatabaseErrorLogLineThatCannotBeWrittenStillRethrows(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willThrowException(new RuntimeException('syslog closed'));
+		$logger->expects($this->once())->method('debug')->with('[Observability] error log entry not written: syslog closed');
+		$exception = new \OCP\DB\Exception('deadlock');
+
+		try {
+			$this->middleware(recorder: $this->createMock(RequestMetricsRecorder::class), route: null, logger: $logger)
+				->afterException($this->createMock(Controller::class), 'x', $exception);
+			$this->fail('The exception was not rethrown.');
+		} catch (\OCP\DB\Exception $caught) {
+			$this->assertSame($exception, $caught);
+		}
+	}//end testADatabaseErrorLogLineThatCannotBeWrittenStillRethrows()
 
 	/**
 	 * The middleware under test, with a clock at 1000.25 seconds.

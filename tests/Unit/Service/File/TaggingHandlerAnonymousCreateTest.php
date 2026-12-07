@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\TagCaller
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
+ * @uses \OCA\OpenRegister\Files\Service\File\TagColour
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -92,7 +93,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 	private function handler(?IUser $user, bool $failCreate = false, bool $failAccount = false): TaggingHandler {
 		$this->active = $user;
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->sessionUser());
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			function (?IUser $next): void {
@@ -100,7 +101,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 			}
 		);
 
-		$manager = $this->createMock(originalClassName: ISystemTagManager::class);
+		$manager = $this->createMock(ISystemTagManager::class);
 		$manager->method('getAllTags')->willReturn([]);
 		$manager->method('createTag')->willReturnCallback(
 			function (string $tagName) use ($failCreate): ISystemTag {
@@ -109,7 +110,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 					throw new RuntimeException('refused');
 				}
 
-				$tag = $this->createMock(originalClassName: ISystemTag::class);
+				$tag = $this->createMock(ISystemTag::class);
 				$tag->method('getId')->willReturn((string) count($this->creators));
 				$tag->method('getName')->willReturn($tagName);
 
@@ -117,10 +118,10 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 			}
 		);
 
-		$mapper = $this->createMock(originalClassName: ISystemTagObjectMapper::class);
+		$mapper = $this->createMock(ISystemTagObjectMapper::class);
 		$mapper->method('getTagIdsForObjects')->willReturn([]);
 
-		$account = $this->createMock(originalClassName: FileOwnershipHandlerInterface::class);
+		$account = $this->createMock(FileOwnershipHandlerInterface::class);
 		if ($failAccount === true) {
 			$account->method('getUser')->willThrowException(new RuntimeException('no file account'));
 		} else {
@@ -130,7 +131,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 		return new TaggingHandler(
 			systemTagManager: $manager,
 			systemTagMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			caller: new TagCaller(userSession: $session, systemTagManager: $manager, fileAccount: $account)
 		);
 	}//end handler()
@@ -143,7 +144,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -161,11 +162,11 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 		$handler->attachTagsToFile(fileId: '12', tags: [$handler->generateObjectTag('3f2c-uuid'), 'portaliq-form-field:photo']);
 
 		$this->assertSame(
-			expected: ['object:3f2c-uuid' => 'openregister', 'portaliq-form-field:photo' => 'openregister'],
-			actual: $this->creators
+			['object:3f2c-uuid' => 'openregister', 'portaliq-form-field:photo' => 'openregister'],
+			$this->creators
 		);
-		$this->assertNull(actual: $this->active, message: 'the caller has no user again afterwards');
-		$this->assertTrue(condition: \OC_User::isIncognitoMode(), message: 'incognito mode is restored');
+		$this->assertNull($this->active, 'the caller has no user again afterwards');
+		$this->assertTrue(\OC_User::isIncognitoMode(), 'incognito mode is restored');
 	}//end testAnAnonymousWriteCreatesTheObjectAndFieldTagsAsTheFileAccount()
 
 	/**
@@ -178,7 +179,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 
 		$handler->attachTagsToFile(fileId: '12', tags: ['confidential', 'portaliq-form-field:']);
 
-		$this->assertSame(expected: ['confidential' => null, 'portaliq-form-field:' => null], actual: $this->creators);
+		$this->assertSame(['confidential' => null, 'portaliq-form-field:' => null], $this->creators);
 	}//end testAnAnonymousCallerCannotMintAnotherTag()
 
 	/**
@@ -191,8 +192,8 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 
 		$handler->attachTagsToFile(fileId: '12', tags: ['portaliq-form-field:photo']);
 
-		$this->assertSame(expected: ['portaliq-form-field:photo' => 'sanne'], actual: $this->creators);
-		$this->assertSame(expected: 'sanne', actual: $this->active?->getUID());
+		$this->assertSame(['portaliq-form-field:photo' => 'sanne'], $this->creators);
+		$this->assertSame('sanne', $this->active?->getUID());
 	}//end testASignedInCallerIsUnchanged()
 
 	/**
@@ -206,9 +207,9 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 
 		$handler->attachTagsToFile(fileId: '12', tags: ['portaliq-form-field:photo']);
 
-		$this->assertSame(expected: ['portaliq-form-field:photo' => 'openregister'], actual: $this->creators);
-		$this->assertNull(actual: $this->active);
-		$this->assertTrue(condition: \OC_User::isIncognitoMode());
+		$this->assertSame(['portaliq-form-field:photo' => 'openregister'], $this->creators);
+		$this->assertNull($this->active);
+		$this->assertTrue(\OC_User::isIncognitoMode());
 	}//end testAFailedCreateStillRestoresTheCaller()
 
 	/**
@@ -222,9 +223,9 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 
 		$handler->attachTagsToFile(fileId: '12', tags: ['portaliq-form-field:photo']);
 
-		$this->assertSame(expected: [], actual: $this->creators, message: 'nothing is created without the file account');
-		$this->assertNull(actual: $this->active);
-		$this->assertTrue(condition: \OC_User::isIncognitoMode(), message: 'incognito mode is never lifted');
+		$this->assertSame([], $this->creators, 'nothing is created without the file account');
+		$this->assertNull($this->active);
+		$this->assertTrue(\OC_User::isIncognitoMode(), 'incognito mode is never lifted');
 	}//end testAFailedAccountLookupLeavesIncognitoOn()
 
 	/**
@@ -233,10 +234,10 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAllowListNeedsANameAfterThePrefix(): void {
-		$this->assertTrue(condition: TagCaller::isAllowListed(tagName: 'object:3f2c'));
-		$this->assertTrue(condition: TagCaller::isAllowListed(tagName: 'portaliq-form-field:photo'));
-		$this->assertFalse(condition: TagCaller::isAllowListed(tagName: 'object:'));
-		$this->assertFalse(condition: TagCaller::isAllowListed(tagName: 'invoice'));
-		$this->assertFalse(condition: TagCaller::isAllowListed(tagName: 'x-portaliq-form-field:photo'));
+		$this->assertTrue(TagCaller::isAllowListed(tagName: 'object:3f2c'));
+		$this->assertTrue(TagCaller::isAllowListed(tagName: 'portaliq-form-field:photo'));
+		$this->assertFalse(TagCaller::isAllowListed(tagName: 'object:'));
+		$this->assertFalse(TagCaller::isAllowListed(tagName: 'invoice'));
+		$this->assertFalse(TagCaller::isAllowListed(tagName: 'x-portaliq-form-field:photo'));
 	}//end testTheAllowListNeedsANameAfterThePrefix()
 }//end class

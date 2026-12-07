@@ -24,7 +24,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryAudit
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  *
  * @spec openspec/specs/admin-query-console/spec.md
  */

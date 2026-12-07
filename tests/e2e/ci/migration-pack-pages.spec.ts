@@ -18,7 +18,7 @@ import type { APIRequestContext, APIResponse, Page, Request } from '@playwright/
  *
  * Every test names the scenario it proves with an `@e2e` anchor of the form
  * `migration-mapping-packs::<scenario-slug>`, resolved against
- * openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md
+ * openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md
  * (and, for the four CRUD scenarios the change carries as MODIFIED, the main
  * spec). The log-line behaviour of that change has no anchor here: a browser
  * cannot read the Nextcloud log, so MigrationPacksControllerTest proves it.
@@ -321,7 +321,7 @@ function recordUpdates(page: Page, id: number): Request[] {
 	page.on('request', (sent) => {
 		if (
 			sent.method() === 'PUT'
-			&& sent.url().endsWith(`/api/migration-packs/${id}`)
+			&& new RegExp(`/api/(v1/)?migration-packs/${id}$`).test(sent.url())
 		) {
 			seen.push(sent)
 		}
@@ -342,7 +342,7 @@ async function saveInEditor(
 	const answer = page.waitForResponse(
 		(response) =>
 			response.request().method() === 'PUT'
-			&& response.url().endsWith(`/api/migration-packs/${pack.id}`),
+			&& new RegExp(`/api/(v1/)?migration-packs/${pack.id}$`).test(response.url()),
 	)
 	await saveButton(page).click()
 	const response = await answer
@@ -419,7 +419,7 @@ test.describe('migration packs as an administrator', () => {
 		const pack = await createPack(plainPack('list'))
 		await openList(page, ADMIN)
 
-		const table = page.locator('table.migration-packs__table')
+		const table = page.locator('.migration-packs__table')
 		await expect(
 			table.getByRole('columnheader', { name: 'Slug', exact: true }),
 		).toBeVisible()
@@ -554,7 +554,8 @@ test.describe('migration packs as an administrator', () => {
 		await openEditor(page, pack, ADMIN)
 
 		const findings = ['"name" is required', '"version" must be a semver string']
-		await page.route(`**/api/migration-packs/${pack.id}`, async (route) => {
+		await page.route(
+			new RegExp(`/api/(v1/)?migration-packs/${pack.id}$`), async (route) => {
 			if (route.request().method() !== 'PUT') {
 				return route.continue()
 			}
@@ -1080,7 +1081,8 @@ test.describe('the API contract', () => {
 				file: jsonFile({ ...document, description: 'Imported again' }),
 			},
 		})
-		expect(response.status(), await response.text()).toBe(201)
+		// The document's id names a stored pack, so the import updates it (200).
+		expect(response.status(), await response.text()).toBe(200)
 		expect((await response.json()).id, 'the import created a second row').toBe(
 			pack.id,
 		)

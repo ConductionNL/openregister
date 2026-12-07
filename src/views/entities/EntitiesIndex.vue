@@ -119,7 +119,7 @@
 										{{ t('openregister', 'Category') }}
 									</th>
 									<th scope="col">
-										{{ t('openregister', 'Detected At') }}
+										{{ t('openregister', 'Detected at') }}
 									</th>
 									<th scope="col">
 										{{ t('openregister', 'Relations') }}
@@ -361,7 +361,7 @@ export default {
 		entityActions(entity) {
 			return [
 				{
-					label: 'View Details',
+					label: t('openregister', 'View details'),
 					icon: EyeOutline,
 					run: () => this.viewEntity(entity),
 				},

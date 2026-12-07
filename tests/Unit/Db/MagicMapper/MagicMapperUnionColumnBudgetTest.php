@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/unified-search-magic-table-storage/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-unified-search-magic-table-storage/tasks.md
  */
 
 declare(strict_types=1);
@@ -82,6 +82,11 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperUnionColumnBudgetTest extends TestCase {
 
@@ -174,8 +179,8 @@ class MagicMapperUnionColumnBudgetTest extends TestCase {
 	 * @return \OCA\OpenRegister\Db\Schema
 	 */
 	private function schemaWith(array $names): \OCA\OpenRegister\Db\Schema {
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('getProperties')->willReturn(array_fill_keys($names, ['type' => 'string']));
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setProperties(array_fill_keys($names, ['type' => 'string']));
 		return $schema;
 	}//end schemaWith()
 

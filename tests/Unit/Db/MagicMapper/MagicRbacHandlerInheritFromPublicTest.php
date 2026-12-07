@@ -18,12 +18,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
@@ -127,14 +127,14 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->permissionHandler = $this->createMock(originalClassName: PermissionHandlerInterface::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->conditionMatcher = $this->createMock(ConditionMatcher::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->permissionHandler = $this->createMock(PermissionHandlerInterface::class);
 
 		// Default tenant default is `true`. Tests override on the
 		// PermissionHandler mock to set per-test cascade behaviour.
@@ -199,7 +199,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
@@ -251,8 +251,8 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
 
-		$this->assertFalse(condition: $result['bypass']);
-		$this->assertNotEmpty(actual: $result['conditions']);
+		$this->assertFalse($result['bypass']);
+		$this->assertNotEmpty($result['conditions']);
 
 	}//end testBuildSqlAnonInheritTrueEmitsPublicCondition()
 
@@ -273,8 +273,8 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
 
-		$this->assertFalse(condition: $result['bypass']);
-		$this->assertNotEmpty(actual: $result['conditions']);
+		$this->assertFalse($result['bypass']);
+		$this->assertNotEmpty($result['conditions']);
 
 	}//end testBuildSqlAnonInheritFalseStillEmitsPublicCondition()
 
@@ -296,10 +296,10 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
 
-		$this->assertFalse(condition: $result['bypass']);
+		$this->assertFalse($result['bypass']);
 		// Owner-condition is always added for authenticated users; the public
 		// match condition is added on top because alice qualifies for public.
-		$this->assertGreaterThan(expected: 1, actual: count(value: $result['conditions']));
+		$this->assertGreaterThan(1, count(value: $result['conditions']));
 
 	}//end testBuildSqlAuthInheritTrueEmitsPublicCondition()
 
@@ -321,16 +321,16 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
 
-		$this->assertFalse(condition: $result['bypass']);
+		$this->assertFalse($result['bypass']);
 		// The public-match is dropped, because alice does not qualify for
 		// `public` when inheritance is off. Asserted by its absence rather than
 		// by counting the conditions: the owner admits are a list, and the owning
 		// group added one to it (object-ownership-and-handover), so a count here
 		// would pin the number of owner admits rather than the behaviour this
 		// test is about.
-		$this->assertStringContainsString(needle: '_owner', haystack: $result['conditions'][0]);
+		$this->assertStringContainsString('_owner', $result['conditions'][0]);
 		foreach ($result['conditions'] as $condition) {
-			$this->assertStringNotContainsString(needle: 'status', haystack: $condition);
+			$this->assertStringNotContainsString('status', $condition);
 		}
 
 	}//end testBuildSqlAuthInheritFalseSkipsPublicCondition()
@@ -351,12 +351,12 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 	 * @return void
 	 */
 	private function assertGrantsEveryNonPrivateRow(array $result): void {
-		$this->assertFalse(condition: $result['bypass']);
-		$this->assertNotEmpty(actual: $result['conditions']);
+		$this->assertFalse($result['bypass']);
+		$this->assertNotEmpty($result['conditions']);
 
 		$joined = implode(' ', $result['conditions']);
-		$this->assertStringContainsString(needle: '_authorization', haystack: $joined);
-		$this->assertStringContainsString(needle: "'organisation'", haystack: $joined);
+		$this->assertStringContainsString('_authorization', $joined);
+		$this->assertStringContainsString("'organisation'", $joined);
 
 	}//end assertGrantsEveryNonPrivateRow()
 
@@ -398,11 +398,11 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
 
-		$this->assertFalse(condition: $result['bypass']);
+		$this->assertFalse($result['bypass']);
 		// No unconditional public bypass for alice. Asserted on the conditions
 		// themselves rather than on how many there are, for the reason given on
 		// testBuildSqlAuthInheritFalseSkipsPublicCondition().
-		$this->assertStringContainsString(needle: '_owner', haystack: $result['conditions'][0]);
+		$this->assertStringContainsString('_owner', $result['conditions'][0]);
 
 	}//end testBuildSqlSimplePublicRuleAuthInheritFalseDoesNotBypass()
 
@@ -465,7 +465,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 
 		$result = $this->handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
 
-		$this->assertTrue(condition: $result['bypass']);
+		$this->assertTrue($result['bypass']);
 
 	}//end testBuildSqlAdminBypassesRegardlessOfFlag()
 
@@ -485,8 +485,8 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 			]
 		);
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-		$exprBuilder = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
+		$exprBuilder = $this->createMock(IExpressionBuilder::class);
 		$qb->method('expr')->willReturn($exprBuilder);
 		$qb->method('createNamedParameter')->willReturnArgument(0);
 		$exprBuilder->method('eq')->willReturn('1 = 0');
@@ -520,7 +520,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAuthPublicAndAuthenticatedRuleInheritFalseDoesNotBypass()
@@ -541,7 +541,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAuthPlainPublicRuleInheritTrueDoesNotBypass()
@@ -562,7 +562,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertTrue(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAuthMarkedPublicRuleInheritTrueBypasses()
@@ -583,7 +583,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAuthMarkedPublicRuleInheritFalseDoesNotBypass()
@@ -604,7 +604,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertTrue(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAnonPublicRuleInheritFalseStillBypasses()
@@ -624,7 +624,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAnonWithoutAnUnconditionalPublicRuleDoesNotBypass()
@@ -647,7 +647,7 @@ class MagicRbacHandlerInheritFromPublicTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
+			$this->handler->hasConditionalRulesBypassingMultitenancy(schema: $schema, action: 'read')
 		);
 
 	}//end testBypassAuthConditionalPublicRuleInheritFalseDoesNotBypass()

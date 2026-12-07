@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Reference;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -56,6 +57,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
  */
 class ObjectReferenceProviderTest extends TestCase {
 
@@ -227,7 +231,7 @@ class ObjectReferenceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetTitleReturnsTranslatedString(): void {
-		$this->assertSame('Register Objects', $this->provider->getTitle());
+		$this->assertSame('Register objects', $this->provider->getTitle());
 	}//end testGetTitleReturnsTranslatedString()
 
 	/**
@@ -330,8 +334,7 @@ class ObjectReferenceProviderTest extends TestCase {
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/' . $uuid;
 
 		// Create a mock ObjectEntity.
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn([
+		$object = RealObjectEntity::fromSerialised([
 			'@self' => ['name' => 'Test Object', 'updated' => '2026-03-25T10:00:00Z'],
 			'status' => 'Active',
 			'category' => 'Test',

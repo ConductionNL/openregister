@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -42,6 +42,22 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
  * @covers \OCA\OpenRegister\Files\Service\File\MaskForm
  * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderText
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
  */
 class AnonymiseWithProfileTest extends TestCase {
 
@@ -117,7 +133,7 @@ class AnonymiseWithProfileTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logs,
+				anonymisationLogs: $logs,
 				fileSettings: new FileSettingsHandler($appConfig)
 			),
 			logger: $this->createMock(LoggerInterface::class)

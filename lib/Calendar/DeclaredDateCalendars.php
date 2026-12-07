@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Calendar;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
@@ -48,7 +48,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 class DeclaredDateCalendars {
 
@@ -76,18 +76,24 @@ class DeclaredDateCalendars {
 	/**
 	 * Constructor.
 	 *
+	 * Nextcloud builds every calendar provider on every calendar listing
+	 * (CalDAV sync, the Calendar app, dashboard calendar widgets), so nothing
+	 * here takes the object service (~10 ms of construction): views are listed
+	 * as the principal through the named-user scope, and the feed builds its
+	 * object service on its first event search.
+	 *
 	 * @param ObjectDateEventsSourceInterface $feed        The one event generator, shared with the feed.
-	 * @param ObjectOperationsInterface       $objects     The object access path, to list views as the principal.
+	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
 	 * @param ViewMapperInterface             $views       The saved-view store.
 	 * @param IUserManager                    $userManager The user a principal names.
 	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
 		private readonly ObjectDateEventsSourceInterface $feed,
-		private readonly ObjectOperationsInterface $objects,
+		private readonly NamedUserScopeInterface $userScope,
 		private readonly ViewMapperInterface $views,
 		private readonly IUserManager $userManager,
 		private readonly VeventSearchShape $shape,
@@ -107,7 +113,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return bool True when the schema declares at least one date kind.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function declaresDates(Schema $schema, array $config): bool {
 		try {
@@ -130,7 +136,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
 		return new ObjectDateCalendar(
@@ -156,7 +162,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return array<int, ObjectDateCalendar> The calendars.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function viewCalendars(string $principalUri): array {
 		$user = $this->principalUser(principalUri: $principalUri);
@@ -187,7 +193,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return array<int, array<string, mixed>> The search results.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function searchResults(ObjectDateCalendarScope $scope, CalendarSearchQuery $query): array {
 		$user = $this->principalUser(principalUri: $scope->principalUri);
@@ -310,7 +316,7 @@ class DeclaredDateCalendars {
 	 */
 	private function visibleViews(IUser $user): array {
 		try {
-			$views = $this->objects->runAs(
+			$views = $this->userScope->run(
 				$user,
 				fn () => $this->views->findAll($user->getUID())
 			);

@@ -41,7 +41,7 @@ final class CalendarRangeValue {
 	 *
 	 * @var string
 	 */
-	private const DATE_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})$/';
+	private const DATE_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})$/D';
 
 	/**
 	 * The two members of a range, in the order they are checked.

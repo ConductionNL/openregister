@@ -45,7 +45,7 @@ final class ConfigurationValueRules {
 	 *
 	 * @return int|false The days, or false when the schema keeps its drafts.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
 	 */
 	public function validateDraftLifetimeValue(mixed $value): int|false {
 		if ($value === false) {
@@ -68,7 +68,7 @@ final class ConfigurationValueRules {
 	 * @return mixed
 	 */
 	private function wholeDaysFromText(mixed $value): mixed {
-		if (is_string($value) === true && preg_match('/^[1-9][0-9]*$/', $value) === 1) {
+		if (is_string($value) === true && preg_match('/^[1-9][0-9]*$/D', $value) === 1) {
 			return (int)$value;
 		}
 

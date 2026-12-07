@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
  */
 
 declare(strict_types=1);
@@ -58,6 +58,23 @@ use Psr\Log\NullLogger;
  * The organisation edit door, from the controller to one audit row.
  *
  * @covers \OCA\OpenRegister\Listener\EntityEditAuditListener
+ * @uses \OCA\OpenRegister\Controller\OrganisationController
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationAuditing
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationDomain
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationEdit
+ * @uses \OCA\OpenRegister\Controller\Support\OrganisationMappers
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\OrganisationMapper
+ * @uses \OCA\OpenRegister\Db\Support\ConfigServices
+ * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
+ * @uses \OCA\OpenRegister\Search\Db\View
+ * @uses \OCA\OpenRegister\Service\Audit\EntityEditAuditor
+ * @uses \OCA\OpenRegister\Service\Rbac\AuditRowWriter
+ * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 final class OrganisationAuditDoorTest extends TestCase {
 

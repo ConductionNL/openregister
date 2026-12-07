@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Task;
+namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Db\Task;
@@ -90,6 +90,7 @@ class PoolResolver implements IPrincipalResolver {
  * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
+ * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  */
 final class TaskTypedCandidateTest extends TestCase {
 

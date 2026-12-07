@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +78,7 @@ class NotificationAnnotationValidatorWatchersTest extends TestCase {
 	public function testWatchersTrueIsAccepted(): void {
 		$errors = $this->validator->validate($this->schemaWith(recipients: [['watchers' => true]]));
 
-		$this->assertSame(expected: [], actual: $errors);
+		$this->assertSame([], $errors);
 	}//end testWatchersTrueIsAccepted()
 
 	/**
@@ -90,8 +90,8 @@ class NotificationAnnotationValidatorWatchersTest extends TestCase {
 		$errors = $this->validator->validate($this->schemaWith(recipients: [['watchers' => 'yes']]));
 
 		$this->assertContains(
-			needle: 'notification-recipient-watchers-not-true',
-			haystack: array_column($errors, 'code')
+			'notification-recipient-watchers-not-true',
+			array_column($errors, 'code')
 		);
 	}//end testWatchersYesIsRejected()
 
@@ -105,8 +105,8 @@ class NotificationAnnotationValidatorWatchersTest extends TestCase {
 		$errors = $this->validator->validate($this->schemaWith(recipients: [['watchers' => false]]));
 
 		$this->assertContains(
-			needle: 'notification-recipient-watchers-not-true',
-			haystack: array_column($errors, 'code')
+			'notification-recipient-watchers-not-true',
+			array_column($errors, 'code')
 		);
 	}//end testWatchersFalseIsRejected()
 
@@ -123,7 +123,7 @@ class NotificationAnnotationValidatorWatchersTest extends TestCase {
 			])
 		);
 
-		$this->assertSame(expected: [], actual: $errors);
+		$this->assertSame([], $errors);
 	}//end testWatchersCombinesWithOtherRecipientKinds()
 
 	/**
@@ -136,8 +136,8 @@ class NotificationAnnotationValidatorWatchersTest extends TestCase {
 		$errors = $this->validator->validate($this->schemaWith(recipients: [['kind' => 'followers']]));
 
 		$this->assertContains(
-			needle: 'notification-bad-recipient-kind',
-			haystack: array_column($errors, 'code')
+			'notification-bad-recipient-kind',
+			array_column($errors, 'code')
 		);
 	}//end testAnUnknownKindIsStillRejected()
 }//end class

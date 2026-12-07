@@ -41,6 +41,20 @@ use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * @covers \OCA\OpenRegister\Controller\TimeTrackerLinksController
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
+ * @uses \OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint
+ * @uses \OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\SyncRecord
+ * @uses \OCA\OpenRegister\Db\TimeTrackerLink
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Db\XwikiLink
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Service\CapturedTime
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
+ * @uses \OCA\OpenRegister\Service\LinkTarget
  */
 class TimeTrackerLinksControllerCaptureTimeTest extends LinkedSourceGoldenTestCase {
 

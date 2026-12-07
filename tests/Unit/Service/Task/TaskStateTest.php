@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskState;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,7 +79,6 @@ class TaskStateTest extends TestCase {
 	/**
 	 * The table maps as published.
 	 *
-	 * @dataProvider mappingProvider
 	 *
 	 * @param string $value The incoming value.
 	 * @param string $state The expected state.
@@ -86,6 +86,7 @@ class TaskStateTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('mappingProvider')]
 	public function testMapping(string $value, string $state, ?string $outcome): void {
 		$result = TaskState::normalise(value: $value);
 		$this->assertSame($state, $result['state']);

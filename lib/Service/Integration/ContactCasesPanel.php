@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Groups a contact's linked objects by schema, for the cases panel.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 class ContactCasesPanel {
 
@@ -67,7 +67,7 @@ class ContactCasesPanel {
 	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int}
 	 *         The groups newest schema-label first, how many rows the reader may not see, and the total.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function group(array $rows): array {
 		$rows = array_values(array_filter($rows, is_array(...)));
@@ -188,6 +188,8 @@ class ContactCasesPanel {
 	 * @param array<string,mixed> $right The other group.
 	 *
 	 * @return int The comparison.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Passed to usort as a callable.
 	 */
 	private static function compareGroups(array $left, array $right): int {
 		// The biggest group first, because that is where a reader
@@ -209,7 +211,7 @@ class ContactCasesPanel {
 	 *
 	 * @return bool True when rows were held back.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function hasMore(array $group): bool {
 		return ((int)($group['count'] ?? 0) > count($group['rows'] ?? []));

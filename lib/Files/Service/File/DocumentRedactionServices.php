@@ -40,7 +40,7 @@ final class DocumentRedactionServices {
 	 *
 	 * @param EntityRelationMapperInterface   $entityRelationMapper   Used to honour skip-anonymization flags during the redaction pass.
 	 * @param OfficeDocumentSanitizer         $sanitizer              Office document sanitiser (DOCX / ODT).
-	 * @param AnonymisationLogMapper|null     $anonymisationLogMapper Mapper for per-run anonymisation log rows; null keeps the handler construct-safe
+	 * @param AnonymisationLogMapper|null     $anonymisationLogs      Mapper for per-run anonymisation log rows; null keeps the handler construct-safe
 	 *                                                                without persistence.
 	 * @param RedactionSettingsInterface|null $fileSettings           The file settings, for the mask form per entity type; null masks nothing.
 	 * @param ImageRedactionService|null      $images                 The image seam that burns decided regions; without it an image
@@ -51,13 +51,13 @@ final class DocumentRedactionServices {
 	 *                                                                null stores none.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public function __construct(
 		public readonly EntityRelationMapperInterface $entityRelationMapper,
 		public readonly OfficeDocumentSanitizer $sanitizer,
-		public readonly ?AnonymisationLogMapper $anonymisationLogMapper = null,
+		public readonly ?AnonymisationLogMapper $anonymisationLogs = null,
 		public readonly ?RedactionSettingsInterface $fileSettings = null,
 		public readonly ?ImageRedactionService $images = null,
 		public readonly ?RedactionVerdictStore $verdicts = null,

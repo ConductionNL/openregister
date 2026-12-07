@@ -181,7 +181,7 @@ class InstanceSetLoader {
 	 *
 	 * @return array<string, true|string> Per uuid, true when saved or the error.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 	 */
 	private function saveUnlistedObjects(array $export, array $result, string $name): array {
 		$registerId = self::firstRegisterId(result: $result) ?? $this->registerIdOf(slug: $name);
@@ -196,7 +196,7 @@ class InstanceSetLoader {
 
 		$saved = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
-			$uuid     = InstanceFileCollector::uuidOf(object: $object);
+			$uuid     = ExportedObjectUuid::of(object: $object);
 			$schemaId = ($schemaIds[(string)($object['@self']['schema'] ?? '')] ?? null);
 			if ($uuid === null || $schemaId === null || empty($object['@self']['slug'] ?? null) === false) {
 				continue;
@@ -283,7 +283,7 @@ class InstanceSetLoader {
 
 		$rows = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
-			$uuid = InstanceFileCollector::uuidOf(object: $object);
+			$uuid = ExportedObjectUuid::of(object: $object);
 			if ($uuid === null) {
 				$rows[] = ['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'];
 				continue;

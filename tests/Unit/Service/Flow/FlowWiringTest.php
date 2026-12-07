@@ -256,7 +256,7 @@ final class FlowWiringTest extends TestCase {
 	 */
 	public function testItRegistersTheServicesInOrder(): void {
 		self::assertSame(
-			expected: [
+			[
 				FlowRunAuthorization::class,
 				FlowRunnableGuard::class,
 				FlowRunContext::class,
@@ -268,7 +268,7 @@ final class FlowWiringTest extends TestCase {
 				TaskService::class,
 				FlowLinkService::class,
 			],
-			actual: array_keys($this->factories)
+			array_keys($this->factories)
 		);
 	}//end testItRegistersTheServicesInOrder()
 
@@ -278,8 +278,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTaskRowPortIsAnsweredByTheTaskInbox(): void {
-		self::assertSame(expected: TaskInboxService::class, actual: ($this->aliases[TaskRowSourceInterface::class] ?? null));
-		self::assertTrue(condition: is_a(TaskInboxService::class, TaskRowSourceInterface::class, true));
+		self::assertSame(TaskInboxService::class, ($this->aliases[TaskRowSourceInterface::class] ?? null));
+		self::assertTrue(is_a(TaskInboxService::class, TaskRowSourceInterface::class, true));
 	}//end testTheTaskRowPortIsAnsweredByTheTaskInbox()
 
 	/**
@@ -288,8 +288,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOverdueTaskPortIsAnsweredByTheOverdueTaskQuery(): void {
-		self::assertSame(expected: OverdueOpenTasks::class, actual: ($this->aliases[OverdueTaskSourceInterface::class] ?? null));
-		self::assertTrue(condition: is_a(OverdueOpenTasks::class, OverdueTaskSourceInterface::class, true));
+		self::assertSame(OverdueOpenTasks::class, ($this->aliases[OverdueTaskSourceInterface::class] ?? null));
+		self::assertTrue(is_a(OverdueOpenTasks::class, OverdueTaskSourceInterface::class, true));
 	}//end testTheOverdueTaskPortIsAnsweredByTheOverdueTaskQuery()
 
 	/**
@@ -298,10 +298,10 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNotificationPortsAreAnsweredByProcesses(): void {
-		self::assertSame(expected: WatcherService::class, actual: ($this->aliases[ObjectWatchersInterface::class] ?? null));
-		self::assertSame(expected: AutomationRecordWriter::class, actual: ($this->aliases[NotificationRunRecorderInterface::class] ?? null));
-		self::assertTrue(condition: is_a(WatcherService::class, ObjectWatchersInterface::class, true));
-		self::assertTrue(condition: is_a(AutomationRecordWriter::class, NotificationRunRecorderInterface::class, true));
+		self::assertSame(WatcherService::class, ($this->aliases[ObjectWatchersInterface::class] ?? null));
+		self::assertSame(AutomationRecordWriter::class, ($this->aliases[NotificationRunRecorderInterface::class] ?? null));
+		self::assertTrue(is_a(WatcherService::class, ObjectWatchersInterface::class, true));
+		self::assertTrue(is_a(AutomationRecordWriter::class, NotificationRunRecorderInterface::class, true));
 	}//end testTheNotificationPortsAreAnsweredByProcesses()
 
 	/**
@@ -310,7 +310,7 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRegistersTheFlowTasksSearchProvider(): void {
-		self::assertSame(expected: [FlowTasksProvider::class], actual: $this->searchProviders);
+		self::assertSame([FlowTasksProvider::class], $this->searchProviders);
 	}//end testItRegistersTheFlowTasksSearchProvider()
 
 	/**
@@ -319,8 +319,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFieldRulesPortIsAnsweredByTheStateResolver(): void {
-		self::assertSame(expected: StateFieldRuleResolver::class, actual: ($this->aliases[FieldRulesSourceInterface::class] ?? null));
-		self::assertTrue(condition: is_a(StateFieldRuleResolver::class, FieldRulesSourceInterface::class, true));
+		self::assertSame(StateFieldRuleResolver::class, ($this->aliases[FieldRulesSourceInterface::class] ?? null));
+		self::assertTrue(is_a(StateFieldRuleResolver::class, FieldRulesSourceInterface::class, true));
 	}//end testTheFieldRulesPortIsAnsweredByTheStateResolver()
 
 	/**
@@ -331,12 +331,12 @@ final class FlowWiringTest extends TestCase {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
-		self::assertSame(expected: TriggerCalendarNode::class, actual: (FlowWiring::BINDINGS[TriggerCalendarNodeInterface::class] ?? null));
-		self::assertSame(expected: TriggerWebhookNode::class, actual: (FlowWiring::BINDINGS[TriggerWebhookNodeInterface::class] ?? null));
-		self::assertTrue(condition: is_a(TriggerCalendarNode::class, TriggerCalendarNodeInterface::class, true));
-		self::assertTrue(condition: is_a(TriggerWebhookNode::class, TriggerWebhookNodeInterface::class, true));
-		self::assertArrayNotHasKey(key: TriggerCalendarNodeInterface::class, array: ContractBindings::BINDINGS);
-		self::assertArrayNotHasKey(key: TriggerWebhookNodeInterface::class, array: ContractBindings::BINDINGS);
+		self::assertSame(TriggerCalendarNode::class, (FlowWiring::BINDINGS[TriggerCalendarNodeInterface::class] ?? null));
+		self::assertSame(TriggerWebhookNode::class, (FlowWiring::BINDINGS[TriggerWebhookNodeInterface::class] ?? null));
+		self::assertTrue(is_a(TriggerCalendarNode::class, TriggerCalendarNodeInterface::class, true));
+		self::assertTrue(is_a(TriggerWebhookNode::class, TriggerWebhookNodeInterface::class, true));
+		self::assertArrayNotHasKey(TriggerCalendarNodeInterface::class, ContractBindings::BINDINGS);
+		self::assertArrayNotHasKey(TriggerWebhookNodeInterface::class, ContractBindings::BINDINGS);
 	}//end testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea()
 
 	/**
@@ -345,9 +345,9 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReadHistoryPortIsAnsweredByTheReadHistoryService(): void {
-		self::assertSame(expected: ReadHistoryService::class, actual: (FlowWiring::BINDINGS[ReadHistoryInterface::class] ?? null));
-		self::assertTrue(condition: is_a(ReadHistoryService::class, ReadHistoryInterface::class, true));
-		self::assertSame(expected: ReadHistoryInterface::REASON_UNAVAILABLE, actual: ReadHistoryService::REASON_UNAVAILABLE);
+		self::assertSame(ReadHistoryService::class, (FlowWiring::BINDINGS[ReadHistoryInterface::class] ?? null));
+		self::assertTrue(is_a(ReadHistoryService::class, ReadHistoryInterface::class, true));
+		self::assertSame(ReadHistoryInterface::REASON_UNAVAILABLE, ReadHistoryService::REASON_UNAVAILABLE);
 	}//end testTheReadHistoryPortIsAnsweredByTheReadHistoryService()
 
 	/**
@@ -356,9 +356,9 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSaveWarningsPortIsAnsweredByTheRequestCollector(): void {
-		self::assertSame(expected: SaveWarnings::class, actual: (FlowWiring::BINDINGS[SaveWarningsInterface::class] ?? null));
-		self::assertTrue(condition: is_a(SaveWarnings::class, SaveWarningsInterface::class, true));
-		self::assertArrayNotHasKey(key: SaveWarningsInterface::class, array: ContractBindings::BINDINGS);
+		self::assertSame(SaveWarnings::class, (FlowWiring::BINDINGS[SaveWarningsInterface::class] ?? null));
+		self::assertTrue(is_a(SaveWarnings::class, SaveWarningsInterface::class, true));
+		self::assertArrayNotHasKey(SaveWarningsInterface::class, ContractBindings::BINDINGS);
 	}//end testTheSaveWarningsPortIsAnsweredByTheRequestCollector()
 
 	/**
@@ -367,10 +367,10 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCodeStepAndItsRunnerAreBoundByTheFlowComponent(): void {
-		self::assertSame(expected: CodeNode::class, actual: (FlowWiring::BINDINGS[CodeNodeInterface::class] ?? null));
-		self::assertSame(expected: CodeRunnerClient::class, actual: (FlowWiring::BINDINGS[CodeRunnerClientInterface::class] ?? null));
-		self::assertTrue(condition: is_a(CodeNode::class, CodeNodeInterface::class, true));
-		self::assertTrue(condition: is_a(CodeRunnerClient::class, CodeRunnerClientInterface::class, true));
+		self::assertSame(CodeNode::class, (FlowWiring::BINDINGS[CodeNodeInterface::class] ?? null));
+		self::assertSame(CodeRunnerClient::class, (FlowWiring::BINDINGS[CodeRunnerClientInterface::class] ?? null));
+		self::assertTrue(is_a(CodeNode::class, CodeNodeInterface::class, true));
+		self::assertTrue(is_a(CodeRunnerClient::class, CodeRunnerClientInterface::class, true));
 	}//end testTheCodeStepAndItsRunnerAreBoundByTheFlowComponent()
 
 	/**
@@ -379,9 +379,9 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExpressionPortIsAnsweredByTheCalculationEvaluator(): void {
-		self::assertSame(expected: CalculationEvaluator::class, actual: (FlowWiring::BINDINGS[ExpressionEvaluatorInterface::class] ?? null));
-		self::assertTrue(condition: is_a(CalculationEvaluatorInterface::class, ExpressionEvaluatorInterface::class, true));
-		self::assertTrue(condition: is_a(CalculationEvaluator::class, ExpressionEvaluatorInterface::class, true));
+		self::assertSame(CalculationEvaluator::class, (FlowWiring::BINDINGS[ExpressionEvaluatorInterface::class] ?? null));
+		self::assertTrue(is_a(CalculationEvaluatorInterface::class, ExpressionEvaluatorInterface::class, true));
+		self::assertTrue(is_a(CalculationEvaluator::class, ExpressionEvaluatorInterface::class, true));
 	}//end testTheExpressionPortIsAnsweredByTheCalculationEvaluator()
 
 	/**
@@ -390,9 +390,9 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCurrentRunPortIsAnsweredByTheSharedRunContext(): void {
-		self::assertSame(expected: FlowRunContext::class, actual: ($this->aliases[CurrentFlowRunInterface::class] ?? null));
-		self::assertArrayHasKey(key: FlowRunContext::class, array: $this->factories);
-		self::assertTrue(condition: is_a(FlowRunContext::class, CurrentFlowRunInterface::class, true));
+		self::assertSame(FlowRunContext::class, ($this->aliases[CurrentFlowRunInterface::class] ?? null));
+		self::assertArrayHasKey(FlowRunContext::class, $this->factories);
+		self::assertTrue(is_a(FlowRunContext::class, CurrentFlowRunInterface::class, true));
 	}//end testTheCurrentRunPortIsAnsweredByTheSharedRunContext()
 
 	/**
@@ -401,8 +401,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExpressionDefaultsPortIsAnsweredByTheRulesEngine(): void {
-		self::assertSame(expected: ExpressionDefaults::class, actual: ($this->aliases[ExpressionDefaultsInterface::class] ?? null));
-		self::assertTrue(condition: is_a(ExpressionDefaults::class, ExpressionDefaultsInterface::class, true));
+		self::assertSame(ExpressionDefaults::class, ($this->aliases[ExpressionDefaultsInterface::class] ?? null));
+		self::assertTrue(is_a(ExpressionDefaults::class, ExpressionDefaultsInterface::class, true));
 	}//end testTheExpressionDefaultsPortIsAnsweredByTheRulesEngine()
 
 	/**
@@ -411,8 +411,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFacetWeekNumberingPortIsAnsweredByTheWorkingCalendars(): void {
-		self::assertSame(expected: FacetWeekNumbering::class, actual: ($this->aliases[FacetWeekNumberingInterface::class] ?? null));
-		self::assertTrue(condition: is_a(FacetWeekNumbering::class, FacetWeekNumberingInterface::class, true));
+		self::assertSame(FacetWeekNumbering::class, ($this->aliases[FacetWeekNumberingInterface::class] ?? null));
+		self::assertTrue(is_a(FacetWeekNumbering::class, FacetWeekNumberingInterface::class, true));
 	}//end testTheFacetWeekNumberingPortIsAnsweredByTheWorkingCalendars()
 
 	/**
@@ -427,8 +427,8 @@ final class FlowWiringTest extends TestCase {
 			RunnableActionsInterface::class    => ObjectActionList::class,
 		];
 		foreach ($ports as $port => $service) {
-			self::assertSame(expected: $service, actual: ($this->aliases[$port] ?? null));
-			self::assertTrue(condition: is_a($service, $port, true));
+			self::assertSame($service, ($this->aliases[$port] ?? null));
+			self::assertTrue(is_a($service, $port, true));
 		}
 	}//end testTheRenderMarkerPortsAreAnsweredByTheInteractionServices()
 
@@ -441,10 +441,10 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSaveRulePortsAreAnsweredByTheRulesEngine(): void {
-		self::assertSame(expected: DecisionTableBulkGuard::class, actual: ($this->aliases[BulkRowRefusalsInterface::class] ?? null));
-		self::assertTrue(condition: is_a(DecisionTableBulkGuard::class, BulkRowRefusalsInterface::class, true));
-		self::assertSame(expected: DependentValueListener::class, actual: ($this->aliases[DependentValueCheckInterface::class] ?? null));
-		self::assertTrue(condition: is_a(DependentValueListener::class, DependentValueCheckInterface::class, true));
+		self::assertSame(DecisionTableBulkGuard::class, ($this->aliases[BulkRowRefusalsInterface::class] ?? null));
+		self::assertTrue(is_a(DecisionTableBulkGuard::class, BulkRowRefusalsInterface::class, true));
+		self::assertSame(DependentValueListener::class, ($this->aliases[DependentValueCheckInterface::class] ?? null));
+		self::assertTrue(is_a(DependentValueListener::class, DependentValueCheckInterface::class, true));
 	}//end testTheSaveRulePortsAreAnsweredByTheRulesEngine()
 
 	/**
@@ -453,8 +453,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContactMatchCachePortIsAnsweredByContactMatching(): void {
-		self::assertSame(expected: ContactMatchingService::class, actual: ($this->aliases[ContactMatchCacheInterface::class] ?? null));
-		self::assertTrue(condition: is_a(ContactMatchingService::class, ContactMatchCacheInterface::class, true));
+		self::assertSame(ContactMatchingService::class, ($this->aliases[ContactMatchCacheInterface::class] ?? null));
+		self::assertTrue(is_a(ContactMatchingService::class, ContactMatchCacheInterface::class, true));
 	}//end testTheContactMatchCachePortIsAnsweredByContactMatching()
 
 	/**
@@ -464,7 +464,7 @@ final class FlowWiringTest extends TestCase {
 	 */
 	public function testTheScheduleFlowStoreAndTheProcessingReadsAreBound(): void {
 		self::assertSame(
-			expected: [
+			[
 				FieldRulesSourceInterface::class           => StateFieldRuleResolver::class,
 				ObjectCalendarLinkInterface::class         => CalendarEventService::class,
 				CurrentFlowRunInterface::class             => FlowRunContext::class,
@@ -514,6 +514,9 @@ final class FlowWiringTest extends TestCase {
 				FlowConsentSweepInterface::class           => FlowConsentParking::class,
 				LinkedFlowOperationsInterface::class       => FlowLinkServiceInterface::class,
 				LifecycleTransitionInterface::class        => TransitionEngine::class,
+				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
+				\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+				\OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface::class => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
 				ObjectWatchMarkersInterface::class         => WatcherService::class,
 				ObjectUnreadMarkerInterface::class         => ReadStateService::class,
@@ -532,9 +535,9 @@ final class FlowWiringTest extends TestCase {
 				\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNodeInterface::class => \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode::class,
 				ObjectTaskReaderInterface::class           => ObjectTaskReader::class,
 			],
-			actual: $this->aliases
+			$this->aliases
 		);
-		self::assertSame(expected: FlowWiring::BINDINGS, actual: FlowRegistrar::BINDINGS);
+		self::assertSame(FlowWiring::BINDINGS, FlowRegistrar::BINDINGS);
 	}//end testTheScheduleFlowStoreAndTheProcessingReadsAreBound()
 
 	/**
@@ -543,7 +546,7 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinkedFlowOperationsPortIsAnsweredByTheFlowLinkService(): void {
-		self::assertSame(expected: FlowLinkServiceInterface::class, actual: ($this->aliases[LinkedFlowOperationsInterface::class] ?? null));
+		self::assertSame(FlowLinkServiceInterface::class, ($this->aliases[LinkedFlowOperationsInterface::class] ?? null));
 		self::assertTrue(is_subclass_of(FlowLinkServiceInterface::class, LinkedFlowOperationsInterface::class));
 	}//end testTheLinkedFlowOperationsPortIsAnsweredByTheFlowLinkService()
 
@@ -553,9 +556,9 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSaveBoundaryPortIsAnsweredByTheSharedAutoTransitionPass(): void {
-		self::assertSame(expected: AutoTransitionPass::class, actual: ($this->aliases[SaveBoundaryInterface::class] ?? null));
-		self::assertArrayHasKey(key: AutoTransitionPass::class, array: $this->factories);
-		self::assertTrue(condition: is_a(AutoTransitionPass::class, SaveBoundaryInterface::class, true));
+		self::assertSame(AutoTransitionPass::class, ($this->aliases[SaveBoundaryInterface::class] ?? null));
+		self::assertArrayHasKey(AutoTransitionPass::class, $this->factories);
+		self::assertTrue(is_a(AutoTransitionPass::class, SaveBoundaryInterface::class, true));
 	}//end testTheSaveBoundaryPortIsAnsweredByTheSharedAutoTransitionPass()
 
 	/**
@@ -564,8 +567,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheElevationAttributionPortIsAnsweredByTheActionRun(): void {
-		self::assertSame(expected: ObjectActionElevationAttribution::class, actual: ($this->aliases[ElevationAttributionInterface::class] ?? null));
-		self::assertTrue(condition: is_a(ObjectActionElevationAttribution::class, ElevationAttributionInterface::class, true));
+		self::assertSame(ObjectActionElevationAttribution::class, ($this->aliases[ElevationAttributionInterface::class] ?? null));
+		self::assertTrue(is_a(ObjectActionElevationAttribution::class, ElevationAttributionInterface::class, true));
 	}//end testTheElevationAttributionPortIsAnsweredByTheActionRun()
 
 	/**
@@ -574,8 +577,8 @@ final class FlowWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBuiltInToolPortIsAnsweredByTheFlowTools(): void {
-		self::assertSame(expected: FlowBuiltInToolProviders::class, actual: ($this->aliases[BuiltInToolProvidersInterface::class] ?? null));
-		self::assertTrue(condition: is_a(FlowBuiltInToolProviders::class, BuiltInToolProvidersInterface::class, true));
+		self::assertSame(FlowBuiltInToolProviders::class, ($this->aliases[BuiltInToolProvidersInterface::class] ?? null));
+		self::assertTrue(is_a(FlowBuiltInToolProviders::class, BuiltInToolProvidersInterface::class, true));
 	}//end testTheBuiltInToolPortIsAnsweredByTheFlowTools()
 
 	public function testTheRunAuthorizationGetsTheFlowAccess(): void {

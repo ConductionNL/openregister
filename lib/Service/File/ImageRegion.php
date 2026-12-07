@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * A page (null for a standalone image), a box normalised to 0..1, what it
  * holds, how sure the finder was and which finder it was.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 final class ImageRegion {
 
@@ -47,7 +47,7 @@ final class ImageRegion {
 	 * @param string                                        $source     `ocr-text`, or the detector name and version.
 	 * @param int|null                                      $relationId The stored EntityRelation, once stored.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function __construct(
 		public readonly ?int $page,
@@ -69,7 +69,7 @@ final class ImageRegion {
 	 *
 	 * @throws InvalidArgumentException When the region is malformed.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public static function fromDetector(mixed $region, string $source): self {
 		if (is_array($region) === false) {
@@ -86,19 +86,31 @@ final class ImageRegion {
 			throw new InvalidArgumentException('A region needs an entityType.');
 		}
 
-		$confidence = ($region['confidence'] ?? null);
-		if ((is_int($confidence) === false && is_float($confidence) === false) || $confidence < 0 || $confidence > 1) {
-			throw new InvalidArgumentException('A region confidence must be a number from 0 to 1.');
-		}
-
 		return new self(
 			page: $page,
 			box: OcrWords::box(value: ($region['box'] ?? null), label: 'region.box'),
 			entityType: strtoupper(trim($type)),
-			confidence: (float)$confidence,
+			confidence: self::confidenceOf(value: ($region['confidence'] ?? null)),
 			source: $source
 		);
 	}//end fromDetector()
+
+	/**
+	 * A detector's confidence, checked: a number from 0 to 1.
+	 *
+	 * @param mixed $value The confidence as answered.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException When it is not a number from 0 to 1.
+	 */
+	private static function confidenceOf(mixed $value): float {
+		if ((is_int($value) === false && is_float($value) === false) || $value < 0 || $value > 1) {
+			throw new InvalidArgumentException('A region confidence must be a number from 0 to 1.');
+		}
+
+		return (float)$value;
+	}//end confidenceOf()
 
 	/**
 	 * The same region, now stored as the given relation.
@@ -107,7 +119,7 @@ final class ImageRegion {
 	 *
 	 * @return self The region.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function withRelation(int $relationId): self {
 		return new self(
@@ -126,7 +138,7 @@ final class ImageRegion {
 	 * @return array{page: int|null, box: array{x: float, y: float, w: float, h: float}, entityType: string,
 	 *     confidence: float, source: string, relationId: int|null} The region.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function toArray(): array {
 		return [

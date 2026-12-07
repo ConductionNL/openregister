@@ -33,6 +33,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormFinding
  * @uses \OCA\OpenRegister\Service\Form\MappedField
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
 class FormDestinationValidatorTest extends TestCase {
 
@@ -137,7 +142,7 @@ class FormDestinationValidatorTest extends TestCase {
 	/**
 	 * A required generated identifier (`x-openregister-generated`) is filled by the server, so it is not reported either.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAGeneratedIdentifierIsNotReported(): void {
 		$schema = $this->caseSchema(

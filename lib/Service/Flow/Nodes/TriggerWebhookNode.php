@@ -183,7 +183,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return mixed The declared method.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
 	 */
 	public static function authenticationOf(array $config): mixed {
 		$method = ($config['authentication'] ?? null);

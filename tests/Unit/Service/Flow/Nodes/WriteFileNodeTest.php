@@ -34,7 +34,7 @@ use RuntimeException;
  * `openregister.write-file` writes one file per item onto an object, and fails
  * the step, writing nothing, when it cannot.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
+ * @spec openspec/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
  */
 class WriteFileNodeTest extends TestCase {
 
@@ -103,7 +103,10 @@ class WriteFileNodeTest extends TestCase {
 		$user->method('getUID')->willReturn('betalingen');
 		$user->method('isEnabled')->willReturn(true);
 		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($uid === 'betalingen' ? $user : null));
+		$disabled = $this->createMock(IUser::class);
+		$disabled->method('getUID')->willReturn('vertrokken');
+		$disabled->method('isEnabled')->willReturn(false);
+		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ['betalingen' => $user, 'vertrokken' => $disabled][$uid] ?? null);
 
 		return new WriteFileNode(
 			$this->objects,
@@ -243,4 +246,56 @@ class WriteFileNodeTest extends TestCase {
 
 		$this->assertSame([], $this->written);
 	}//end testBytesTheScannerRefusesAreNotWritten()
+	public function testAnUnknownEncodingIsRefusedAtSaveAndAKnownOneTaken(): void {
+		$this->node()->validateConfig(['fileName' => 'a.txt', 'encoding' => 'base64']);
+		$this->node()->validateConfig(['fileName' => 'a.txt', 'encoding' => '']);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"encoding" must be "text" or "base64"');
+		$this->node()->validateConfig(['fileName' => 'a.txt', 'encoding' => 'utf-16']);
+	}//end testAnUnknownEncodingIsRefusedAtSaveAndAKnownOneTaken()
+
+	public function testNoItemsIsNoWorkEvenWithoutAnActor(): void {
+		$this->assertSame([], $this->node()->execute(new FlowNodeCall(items: [], config: ['fileName' => 'a.txt'], context: [])));
+		$this->assertSame([], $this->written);
+	}//end testNoItemsIsNoWorkEvenWithoutAnActor()
+
+	public function testAFileNameThatIsOnlyAPathStepFailsTheStep(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The file name is empty for object case-1.');
+
+		$this->fire([['uuid' => 'case-1', 'content' => 'x', 'name' => '..']], ['fileName' => '{{name}}']);
+	}//end testAFileNameThatIsOnlyAPathStepFailsTheStep()
+
+	public function testARightsCheckThatFailsCountsAsNoRight(): void {
+		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
+		$this->rights->method('mayUpdateObject')->willThrowException(new RuntimeException('rights table offline'));
+
+		try {
+			$this->fire([['uuid' => 'case-1', 'content' => 'x']], ['fileName' => 'a.txt']);
+			$this->fail('a failing rights check let the write through');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('may not change object case-1', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testARightsCheckThatFailsCountsAsNoRight()
+
+	public function testAnItemFoundByItsEnvelopeIdIsWritten(): void {
+		$this->fire([['@self' => ['id' => ' case-9 '], 'content' => 'x']], ['fileName' => 'a.txt']);
+
+		$this->assertSame('case-9', $this->written[0][0]);
+	}//end testAnItemFoundByItsEnvelopeIdIsWritten()
+
+	public function testARunActingAsAnAccountThatIsNotEnabledFailsTheStep(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('This flow run acts as "vertrokken", which is not an enabled user account.');
+
+		$this->node()->execute(new FlowNodeCall(items: [['json' => ['uuid' => 'c', 'content' => 'x']]], config: ['fileName' => 'a.txt'], context: ['runAs' => 'vertrokken']));
+	}//end testARunActingAsAnAccountThatIsNotEnabledFailsTheStep()
+
+	public function testItIsAServiceTaskOnObjects(): void {
+		$this->assertSame('serviceTask', $this->node()->getKind());
+		$this->assertSame('objects', $this->node()->getCategory());
+	}//end testItIsAServiceTaskOnObjects()
 }//end class

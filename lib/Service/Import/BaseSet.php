@@ -99,7 +99,7 @@ final class BaseSet {
 	 *
 	 * @return BaseSet The trimmed base; links into rows left out are named as dangling by the proposer.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function firstRows(int $limit): BaseSet {
 		$tables = [];
@@ -107,7 +107,8 @@ final class BaseSet {
 			$tables[] = new BaseTable(
 				name: $table->name,
 				columns: $table->columns,
-				rows: array_slice($table->rows, 0, max(0, $limit), true)
+				rows: array_slice($table->rows, 0, max(0, $limit), true),
+				views: $table->views
 			);
 		}
 

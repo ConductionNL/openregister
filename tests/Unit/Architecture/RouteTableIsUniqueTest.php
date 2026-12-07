@@ -70,6 +70,6 @@ class RouteTableIsUniqueTest extends TestCase {
 
 		$duplicates = array_filter($byKey, static fn (array $names): bool => count($names) > 1);
 
-		$this->assertSame(expected: [], actual: $duplicates, message: 'only the first of these routes is ever reached');
+		$this->assertSame([], $duplicates, 'only the first of these routes is ever reached');
 	}//end testNoTwoRoutesShareAVerbAndPath()
 }//end class

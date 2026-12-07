@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		private readonly RematerialiseStorage $storage,
@@ -99,7 +99,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess)        RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no
 	 *                                                                 state to inject.
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function run(RegisterSchema $table, RecomputeSelection $selection, bool $dryRun, ?OutputInterface $output=null): RecomputeResult {
 		$run = new RematerialiseRun(table: $table, output: ($output ?? new NullOutput()));
@@ -167,7 +167,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 *
 	 * @return int The count, at most $limit + 1.
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function countUpTo(RegisterSchema $table, RecomputeSelection $selection, int $limit=self::SYNC_LIMIT): int {
 		if ($selection->ids !== null) {

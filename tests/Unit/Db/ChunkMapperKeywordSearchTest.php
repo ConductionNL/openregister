@@ -198,7 +198,7 @@ class ChunkMapperKeywordSearchTest extends TestCase {
 		$this->db->method('getQueryBuilder')->willReturn($qb);
 		$this->db->expects($this->never())->method('executeQuery');
 
-		$results = $this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'quarterly', limit: 10, allowUnrankedFallback: true));
+		$results = $this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'quarterly', limit: 10, unrankedFallback: true));
 
 		$this->assertCount(1, $results);
 		$this->assertSame('file', $results[0]['entity_type']);
@@ -238,7 +238,7 @@ class ChunkMapperKeywordSearchTest extends TestCase {
 
 		$this->db->method('getQueryBuilder')->willReturn($qb);
 
-		$this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'quarterly', limit: 10, filters: ['source_type' => 'file'], allowUnrankedFallback: true));
+		$this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'quarterly', limit: 10, filters: ['source_type' => 'file'], unrankedFallback: true));
 
 		$this->assertSame('source_type', $capturedFilterCol);
 	}//end testSearchByKeywordUnrankedFallbackHonoursSourceTypeFilter()
@@ -266,7 +266,7 @@ class ChunkMapperKeywordSearchTest extends TestCase {
 			->method('warning')
 			->with($this->stringContains('Unranked keyword search query failed'), $this->anything());
 
-		$results = $this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'quarterly', limit: 10, allowUnrankedFallback: true));
+		$results = $this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'quarterly', limit: 10, unrankedFallback: true));
 
 		$this->assertSame([], $results);
 	}//end testSearchByKeywordUnrankedFallbackDegradesGracefullyOnQueryFailure()

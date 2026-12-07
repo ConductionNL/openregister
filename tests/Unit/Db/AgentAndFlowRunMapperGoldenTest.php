@@ -48,6 +48,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Mcp\Db\AgentMapperPlatform
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class AgentAndFlowRunMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -127,6 +128,32 @@ class AgentAndFlowRunMapperGoldenTest extends TestCase {
 		}
 	}//end testTheAgentReadsReachTheirFilters()
 
+	/**
+	 * The legacy positional call reads exactly what the same ListQuery reads; a bare int is the limit.
+	 *
+	 * @return void
+	 */
+	public function testLegacyArgumentsReadAsTheirListQuery(): void {
+		$cases = [
+			'int is the limit' => [[5], ['limit' => 5]],
+			'positional' => [
+				[null, 10, ['name' => 'x'], ['name' => 'desc'], 3],
+				['limit' => 3, 'offset' => 10, 'filters' => ['name' => 'x'], 'order' => ['name' => 'desc']],
+			],
+			'nulls' => [[null, null, null, null, null], []],
+			'nothing' => [[], []],
+		];
+		foreach ($cases as $name => [$legacy, $args]) {
+			$expected = $this->agent(method: 'findAll', args: $args, rows: [[]]);
+			$actual = $this->agent(method: 'findAll', args: $legacy, rows: [[]], raw: true);
+			$this->assertArrayNotHasKey('thrown', $actual, $name);
+			$this->assertSame($expected, $actual, $name);
+		}
+
+		$limited = $this->agent(method: 'findAll', args: [5], rows: [[]], raw: true);
+		$this->assertContains('#1 setMaxResults(5)', $limited['queries']);
+	}//end testLegacyArgumentsReadAsTheirListQuery()
+
 	private function reset(array $rows): IDBConnection {
 		$this->queryLog = [];
 		$this->builderCount = 0;
@@ -138,7 +165,7 @@ class AgentAndFlowRunMapperGoldenTest extends TestCase {
 		return $db;
 	}//end reset()
 
-	private function agent(string $method, array $args, array $rows): array {
+	private function agent(string $method, array $args, array $rows, bool $raw = false): array {
 		$db = $this->reset(rows: $rows);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
@@ -149,7 +176,7 @@ class AgentAndFlowRunMapperGoldenTest extends TestCase {
 
 		$platform = new AgentMapperPlatform($db, $this->createMock(IEventDispatcher::class));
 		$mapper = $this->build(class: AgentMapper::class, given: ['platform' => $platform, 'userSession' => $session, 'groupManager' => $groups]);
-		if ($method === 'findAll') {
+		if ($method === 'findAll' && $raw === false) {
 			$args = [self::agentQuery(args: $args)];
 		}
 

@@ -11,7 +11,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * @e2e saved-view-presentation-picker::a-refused-field-stays-in-the-modal
  * @e2e saved-view-presentation-picker::a-readers-switch-leaves-the-view-unchanged
  *
- * openspec/changes/saved-view-presentation-picker task 3.1. The administrator
+ * openspec/changes/archive/2026-12-05-saved-view-presentation-picker task 3.1. The administrator
  * saves a search as a board through the sidebar's save form and sees one
  * column per status; switches the open view to a calendar and sees the records
  * on their due dates (an editor's switch is saved); a field the server refuses
@@ -97,6 +97,10 @@ async function openSwitch(page: Page, type: string) {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('a saved view shown as a board or a calendar', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,
@@ -151,7 +155,7 @@ test.describe('a saved view shown as a board or a calendar', () => {
 		await page.getByRole('button', { name: 'Save current search as view' }).click()
 		const form = page.locator('.saveViewForm')
 		await form.getByText('Board', { exact: true }).click()
-		await form.getByLabel('View Name').fill(VIEW_NAME)
+		await form.getByLabel('View name').fill(VIEW_NAME)
 		await form.getByRole('button', { name: 'Save' }).click()
 		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
 		const listed = await api.get(`${API}/views`)

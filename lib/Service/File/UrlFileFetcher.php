@@ -16,7 +16,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\SecurityService;
  * The shared fetch: the address checked first, one request, at most the
  * ceiling read, and every failure reported with its reason.
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 class UrlFileFetcher implements UrlFileFetchInterface {
 
@@ -68,9 +68,10 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 *
 	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $strict keeps the property path's long-standing lenient contract on the same fetch.
 	 */
 	public function fetch(string $url, int $maxBytes, bool $strict = true): string {
 		try {

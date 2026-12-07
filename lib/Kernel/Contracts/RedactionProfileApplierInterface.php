@@ -33,7 +33,7 @@ interface RedactionProfileApplierInterface {
 	 * it (filinq included): the profile by slug or name, the document type a
 	 * profile is bound to, and the request a request-scoped term rule is for.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-007
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-007
 	 */
 	public const POLICY_CONTEXT_KEYS = ['profile', 'documentType', 'requestRef'];
 
@@ -51,7 +51,7 @@ interface RedactionProfileApplierInterface {
 	 *
 	 * @throws \InvalidArgumentException When the call names a profile that does not exist or two profiles bind the type.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public function apply(array $entities, array $policyContext, ?string $documentType=null): array;
 }//end interface

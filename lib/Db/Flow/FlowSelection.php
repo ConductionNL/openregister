@@ -38,6 +38,8 @@ final class FlowSelection {
 	 * @param bool|null   $enabled         Restrict to enabled or disabled flows.
 	 * @param FlowViewer|null $viewer       Restrict to the flows this caller may see; null for no restriction.
 	 * @param bool        $sharedOnly      Only flows shared with the viewer, not their own.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?string $app = null,

@@ -123,7 +123,7 @@ final class MaskForm {
 	 *
 	 * @return array<string, array{form: string, n?: int}> Entity type to form.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public static function fromProfile(array $maskForms): array {
 		$forms = [];
@@ -173,17 +173,32 @@ final class MaskForm {
 			return ['form' => $form];
 		}
 
-		$keep = ($entry['n'] ?? null);
-		if (is_string($keep) === true && ctype_digit($keep) === true) {
-			$keep = (int) $keep;
-		}
-
-		if (is_int($keep) === false || $keep < 1) {
+		$keep = self::wholeNumber(value: ($entry['n'] ?? null));
+		if ($keep === null || $keep < 1) {
 			throw new UnknownMaskFormException(message: 'anonymisation.maskForms.'.$entityType.' needs a whole number n of at least 1.');
 		}
 
 		return ['form' => $form, 'n' => $keep];
 	}//end normaliseEntry()
+
+	/**
+	 * An integer, or a string of digits as an integer; null for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return int|null
+	 */
+	private static function wholeNumber(mixed $value): ?int {
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int) $value;
+		}
+
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end wholeNumber()
 
 	/**
 	 * The masked value, or null when the placeholder must be emitted instead.

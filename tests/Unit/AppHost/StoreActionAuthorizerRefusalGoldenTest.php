@@ -33,6 +33,7 @@ use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -90,6 +91,8 @@ class TruthyActionAuthService {
  * @covers \OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer
  * @uses   \OCA\OpenRegister\AppHost\Service\StoreDescriptor
  * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
  */
 class StoreActionAuthorizerRefusalGoldenTest extends TestCase {
 	/**
@@ -206,7 +209,6 @@ class StoreActionAuthorizerRefusalGoldenTest extends TestCase {
 	/**
 	 * Pin can()'s outcome and logged refusal for every resolution path.
 	 *
-	 * @dataProvider installCases
 	 *
 	 * @param mixed              $service  What the container answers.
 	 * @param bool               $expected The expected decision.
@@ -214,6 +216,7 @@ class StoreActionAuthorizerRefusalGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('installCases')]
 	public function testInstallDecisionAndRefusalMessage(mixed $service, bool $expected, array $logged): void {
 		$authorizer = $this->authorizer($service, $this->groupManager());
 
@@ -253,7 +256,6 @@ class StoreActionAuthorizerRefusalGoldenTest extends TestCase {
 	/**
 	 * Pin canPublish()'s outcome and logged refusal for every path.
 	 *
-	 * @dataProvider publishCases
 	 *
 	 * @param array<int, string> $groups   The descriptor's publish groups.
 	 * @param string             $uid      The user.
@@ -262,6 +264,7 @@ class StoreActionAuthorizerRefusalGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('publishCases')]
 	public function testPublishDecisionAndRefusalMessage(array $groups, string $uid, bool $expected, array $logged): void {
 		$authorizer = $this->authorizer(new GoldenAnsweringActionAuthService(true), $this->groupManager());
 

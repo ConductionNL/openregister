@@ -418,6 +418,8 @@ class SourcesController extends Controller {
 	 * @param SourceFetcherInterface $fetcher The transport for its type.
 	 *
 	 * @return JSONResponse The sync summary, or a 500 when the run failed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
 	private function runSync(Source $source, SourceFetcherInterface $fetcher): JSONResponse {
 		$executionId = (string)Uuid::v4();
@@ -687,7 +689,7 @@ class SourcesController extends Controller {
 	 *   which applies the active-organisation filter and 404s on a foreign
 	 *   tenant's id. The response never contains the credential value.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function tables(int $id): JSONResponse {
 		$source = $this->databaseSource(id: $id);

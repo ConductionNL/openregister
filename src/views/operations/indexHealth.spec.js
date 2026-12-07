@@ -2,7 +2,7 @@
  * The index section's helpers: the index probes, the reindex body and the
  * run's progress.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

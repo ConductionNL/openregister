@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -120,6 +120,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Object\PreservedListLens
+ * @uses \OCA\OpenRegister\Service\Object\PreservedListing
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RegistryLens
  */
 class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
@@ -195,12 +208,12 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$conditionMatcher = $this->createMock(ConditionMatcher::class);
 		$conditionMatcher->method('resolveDynamicValue')->willReturnCallback(
 			static function (mixed $value): mixed {
 				if ($value === '$organisation') {
@@ -210,18 +223,18 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 				return $value;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$this->userSession,
 			$userManager,
 			$this->groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
 			$conditionMatcher,
 			$appConfig,
 			$logger,
@@ -351,7 +364,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	public function testListReturnsTheExpectedRows(array $read, bool $inherit, string $caller, array $expected): void {
 		$this->logInAs(caller: $caller);
 
-		$this->assertSame(expected: $expected, actual: $this->visibleRows(schema: $this->schema(read: $read, inherit: $inherit)));
+		$this->assertSame($expected, $this->visibleRows(schema: $this->schema(read: $read, inherit: $inherit)));
 
 	}//end testListReturnsTheExpectedRows()
 
@@ -364,8 +377,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$this->logInAs(caller: 'team');
 
 		$this->assertSame(
-			expected: ['own-open', 'own-permit'],
-			actual: $this->visibleRows(
+			['own-open', 'own-permit'],
+			$this->visibleRows(
 				schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true),
 				query: ['_multitenancy' => true, '_multitenancy_explicit' => true]
 			)
@@ -382,8 +395,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$this->logInAs(caller: 'team');
 		$schema = $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true);
 
-		$this->assertFalse(condition: $this->searchHandler()->organisationBoundaryWaivedByRbac(schema: $schema));
-		$this->assertTrue(condition: $this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema));
+		$this->assertFalse($this->searchHandler()->organisationBoundaryWaivedByRbac(schema: $schema));
+		$this->assertTrue($this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema));
 
 	}//end testTheAggregationDecisionSeesTheCrossOrganisationBranch()
 
@@ -403,10 +416,10 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
 		foreach ($cases as $name => $read) {
 			$this->assertFalse(
-				condition: $this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(
+				$this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(
 					schema: $this->schema(read: $read, inherit: true)
 				),
-				message: $name
+				$name
 			);
 		}
 
@@ -423,8 +436,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 			$this->logInAs(caller: $caller);
 			$schema = $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true);
 
-			$this->assertTrue(condition: $this->searchHandler()->organisationBoundaryWaivedByRbac(schema: $schema), message: $caller);
-			$this->assertFalse(condition: $this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema), message: $caller);
+			$this->assertTrue($this->searchHandler()->organisationBoundaryWaivedByRbac(schema: $schema), $caller);
+			$this->assertFalse($this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema), $caller);
 		}
 
 	}//end testAnonymousAndAdminGetNoBranch()
@@ -496,12 +509,12 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$handler = new OrganisationScopeCondition();
 
 		$ors = [];
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('ORG');
 		$expr->method('isNull')->willReturn('NULLORG');
 		$expr->method('orX')->willReturnCallback(
 			function (...$parts) use (&$ors): ICompositeExpression {
-				$composite = $this->createMock(originalClassName: ICompositeExpression::class);
+				$composite = $this->createMock(ICompositeExpression::class);
 				$ors[] = [$composite, $parts];
 				return $composite;
 			}
@@ -517,9 +530,9 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		};
 
 		$added = [];
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
-		$qb->method('createNamedParameter')->willReturn($this->createMock(originalClassName: IParameter::class));
+		$qb->method('createNamedParameter')->willReturn($this->createMock(IParameter::class));
 		$qb->method('andWhere')->willReturnCallback(
 			static function ($condition) use (&$added, $qb) {
 				$added[] = $condition;
@@ -533,7 +546,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$handler->apply(qb: $qb, scope: ['mode' => MagicOrganizationHandler::SCOPE_NONE, 'uuids' => []], orAlso: 'PUBLIC');
 		$handler->apply(qb: $qb, scope: ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []], orAlso: 'PUBLIC');
 
-		$this->assertSame(expected: ['OR(OR(ORG),PUBLIC)', 'OR(ORG)', 'OR(1 = 0,PUBLIC)'], actual: array_map($render, $added));
+		$this->assertSame(['OR(OR(ORG),PUBLIC)', 'OR(ORG)', 'OR(1 = 0,PUBLIC)'], array_map($render, $added));
 
 	}//end testTheOrganisationConditionTakesTheBranch()
 
@@ -573,7 +586,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	 * @return void
 	 */
 	private function logIn(array $groups): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('femke');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
@@ -586,9 +599,9 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	 * @return IQueryBuilder&MockObject
 	 */
 	private function queryBuilder(): IQueryBuilder&MockObject {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-		$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
-		$qb->method('createNamedParameter')->willReturn($this->createMock(originalClassName: IParameter::class));
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
+		$qb->method('createNamedParameter')->willReturn($this->createMock(IParameter::class));
 
 		return $qb;
 
@@ -625,7 +638,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	 * @return MagicOrganizationHandler&MockObject
 	 */
 	private function organisationHandler(): MagicOrganizationHandler&MockObject {
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(
 			['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]
 		);
@@ -643,7 +656,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	 * @return MagicSearchHandler
 	 */
 	private function searchHandler(?MagicOrganizationHandler $organisation = null): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string) $value) . "'"
 		);
@@ -651,18 +664,18 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$queryBuilder = $this->queryBuilder();
 		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
 		return new MagicSearchHandler(
 			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$this->rbac,
 			($organisation ?? $this->organisationHandler()),
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			$this->createMock(SchemaTypeConverter::class),
+			$this->createMock(DateTimeNormalizer::class),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 
 	}//end searchHandler()

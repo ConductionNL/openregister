@@ -69,23 +69,8 @@ final class ToolInvocationRecorder implements ToolInvocationRecorderInterface {
 			invocation: new AuditedInvocation(
 				arguments: $arguments,
 				call: static fn (): array => $result,
-				summarise: static fn (array $answer): array => self::summary(result: $answer)
+				summarise: static fn (array $answer): array => ToolInvocationDigest::answerSummary(result: $answer)
 			)
 		);
 	}//end record()
-
-	/**
-	 * The result summary: a refusal by its code, a success by its id.
-	 *
-	 * @param array<string, mixed> $result The tool's answer.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function summary(array $result): array {
-		if (($result['isError'] ?? false) === true) {
-			return ['isError' => true, 'error' => substr((string)($result['error'] ?? ''), 0, 64)];
-		}
-
-		return ToolInvocationDigest::idSummary(result: $result);
-	}//end summary()
 }//end class

@@ -32,19 +32,20 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 
 /**
  * Options and run of the report-template kind.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
  */
-class ScheduledTemplateReport {
+class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 
 	/**
 	 * The kind this class runs.
 	 */
-	public const KIND = ScheduledReport::KIND_REPORT_TEMPLATE;
+	public const KIND = ScheduledReportInterface::KIND_REPORT_TEMPLATE;
 
 	/**
 	 * The periods a run may cover, each ending the day before the run.
@@ -110,6 +111,21 @@ class ScheduledTemplateReport {
 
 		return ['templateId' => trim((string)$templateId), 'period' => $period, 'format' => $format];
 	}//end options()
+
+	/**
+	 * Validate and normalise the options of a report-template report.
+	 *
+	 * @param mixed $options The submitted options.
+	 *
+	 * @return array{templateId: string, period: string, format: string} The options.
+	 *
+	 * @throws InvalidArgumentException When they are not valid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 */
+	public function validOptions(mixed $options): array {
+		return self::options(options: $options);
+	}//end validOptions()
 
 	/**
 	 * The period that ended the day before `$now`.

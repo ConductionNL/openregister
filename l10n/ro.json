@@ -3,10 +3,10 @@
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Conectează o dată un cont social sau de analiză. OpenRegister păstrează jetonul și îl reînnoiește, astfel încât aplicațiile să nu îl dețină niciodată.",
-        "Connect account": "Conectează contul",
+        "Connect account": "Conectați contul",
         "Connected accounts": "Conturi conectate",
         "Could not disconnect this account.": "Acest cont nu a putut fi deconectat.",
-        "Could not load your connected accounts.": "Conturile tale conectate nu au putut fi încărcate.",
+        "Could not load your connected accounts.": "Conturile dumneavoastră conectate nu au putut fi încărcate.",
         "Could not start the connection. Check the provider and try again.": "Conexiunea nu a putut fi pornită. Verifică furnizorul și încearcă din nou.",
         "Disconnect": "Deconectează",
         "Expired": "Expirat",
@@ -1151,7 +1151,7 @@
         "Key": "Cheie",
         "Keyword GIN index": "Index Keyword GIN",
         "Kill switch — stop all flow execution now": "Oprire de urgență — oprește acum toată execuția fluxurilor",
-        "KvK Company Register": "Registrul comerțului KvK",
+        "KvK company register": "Registrul comerțului KvK",
         "LLM Configuration": "Configurare LLM",
         "LLM actions menu": "Meniu de acțiuni LLM",
         "LLM configuration saved successfully": "Configurarea LLM a fost salvată cu succes",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Registru #{id}",
         "Register / Schema": "Registru / Schemă",
         "Register ID": "ID registru",
-        "Register Objects": "Obiectele registrului",
         "Register Overview": "Prezentare generală a registrului",
         "Register Statistics": "Statistici ale registrului",
         "Register Totals": "Totaluri ale registrului",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Termeni unici",
         "Unknown": "Necunoscut",
         "Unknown Object": "Obiect necunoscut",
-        "Unknown Register": "Registru necunoscut",
-        "Unknown Schema": "Schemă necunoscută",
+        "Unknown register": "Registru necunoscut",
+        "Unknown schema": "Schemă necunoscută",
         "Unknown error": "Eroare necunoscută",
         "Unknown widget type: {type}": "Tip de widget necunoscut: {type}",
         "Unlink email": "Deconectați e-mailul",
@@ -2585,11 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Numărul portului ZooKeeper (opțional, implicit 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVERTISMENT DE ȘTERGERE DEFINITIVĂ \\u26A0\\uFE0F\n\nSunteți pe cale să ștergeți DEFINITIV TOATE obiectele pentru schema \"{schema}\":\n\n\\u2022 Obiecte active: {active}\n\\u2022 Obiecte șterse temporar: {deleted}\n\\u2022 Total: {total}\n\nAceste obiecte vor fi eliminate complet din baza de date și NU pot fi recuperate.\n\nSunteți absolut sigur?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVERTISMENT DE ȘTERGERE DEFINITIVĂ \\u26A0\\uFE0F\n\nSunteți pe cale să ștergeți DEFINITIV {count} obiecte șterse temporar pentru schema \"{schema}\".\n\nAceste obiecte vor fi eliminate complet din baza de date și NU pot fi recuperate.\n\nSunteți absolut sigur?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n intrare nu are încă un hash",
-            "%n intrări nu au încă un hash",
-            "%n de intrări nu au încă un hash"
-        ],
         "across {count} registers": "în {count} registre",
         "and accessible to all users in selected groups (or all users if no groups selected).": "și accesibil tuturor utilizatorilor din grupurile selectate (sau tuturor utilizatorilor dacă nu este selectat niciun grup).",
         "and add the files there.": "și adăugați fișierele acolo.",
@@ -2757,81 +2751,6 @@
         "Open Flows in the menu": "Deschideți Fluxuri în meniu",
         "Copied": "Copiat",
         "Creating…": "Se creează…",
-        "_object_::_objects_": [
-            "obiect",
-            "obiecte",
-            "de obiecte"
-        ],
-        "_log_::_logs_": [
-            "jurnal",
-            "jurnale",
-            "de jurnale"
-        ],
-        "_file_::_files_": [
-            "fișier",
-            "fișiere",
-            "de fișiere"
-        ],
-        "_register_::_registers_": [
-            "registru",
-            "registre",
-            "de registre"
-        ],
-        "_schema_::_schemas_": [
-            "schemă",
-            "scheme",
-            "de scheme"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schemă",
-            "{count} scheme",
-            "{count} de scheme"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "lipsește %n registru",
-            "lipsesc %n registre",
-            "lipsesc %n de registre"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n este învechit",
-            "%n sunt învechite",
-            "%n sunt învechite"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n declarat în total",
-            "%n declarate în total",
-            "%n declarate în total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-mailuri",
-            "{count} de e-mailuri"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Ștergeți {count} obiect",
-            "Ștergeți {count} obiecte",
-            "Ștergeți {count} de obiecte"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Obiectul a fost șters cu succes",
-            "Obiectele au fost șterse cu succes",
-            "Obiectele au fost șterse cu succes"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Epurați {count} obiect din baza de date",
-            "Epurați {count} obiecte din baza de date",
-            "Epurați {count} de obiecte din baza de date"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restaurați {count} obiect",
-            "Restaurați {count} obiecte",
-            "Restaurați {count} de obiecte"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "S-a restaurat cu succes {count} obiect",
-            "S-au restaurat cu succes {count} obiecte",
-            "S-au restaurat cu succes {count} de obiecte"
-        ],
         "A message identity the notification subsystem resolves.": "O identitate de mesaj pe care o rezolvă sistemul de notificări.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Reguli calculate pentru zilele nelucrătoare. Fel fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Fel easter: {offset, name}, decalaj în zile de la Duminica Paștelui. Fel observedShift: o dată fixă cu mutare obligatorie.",
         "Date": "Dată",
@@ -2857,7 +2776,7 @@
         "Observed shift": "Mutarea sărbătorii",
         "Offset": "Decalaj",
         "Offset unit": "Unitatea decalajului",
-        "Open incident": "Deschide un incident",
+        "Open incident": "Deschideți un incident",
         "Optional map from a role name to a concrete recipient descriptor, e.g. {\"teamleader\": \"group:teamleaders\"}. Roles without a binding travel unresolved as role:<name>.": "Hartă opțională de la un nume de rol la un destinatar concret, de ex. {\"teamleader\": \"group:teamleaders\"}. Rolurile fără legătură călătoresc nerezolvate ca role:<name>.",
         "Optional on a fixed rule, required on observedShift: {whenWeekday: weekday name or ISO 1..7, days: integer}.": "Opțional la o regulă fixed, obligatoriu la observedShift: {whenWeekday: numele zilei sau ISO 1..7, days: număr întreg}.",
         "Ordered rungs: {key, trigger (preBreach|slaBreached), offset, offsetUnit (hours|businessDays|calendarDays), notifyRole[], escalateToRole[], priority, message, openIncident}.": "Trepte ordonate: {key, trigger (preBreach|slaBreached), offset, offsetUnit (hours|businessDays|calendarDays), notifyRole[], escalateToRole[], priority, message, openIncident}.",
@@ -2917,19 +2836,14 @@
         "Limited": "Limitat",
         "Simulated": "Simulat",
         "Not available": "Indisponibil",
-        "Open settings": "Deschide setările",
-        "Add integration": "Adaugă integrare",
+        "Open settings": "Deschideți setările",
+        "Add integration": "Adăugați o integrare",
         "Last checked": "Ultima verificare",
-        "_%n day left_::_%n days left_": [
-            "%n zi rămasă",
-            "%n zile rămase",
-            "%n de zile rămase"
-        ],
         "A date every year": "O dată în fiecare an",
         "Accept only the most specific value": "Acceptă doar valoarea cea mai specifică",
-        "Add a calendar": "Adaugă un calendar",
-        "Add a closure day": "Adaugă o zi de închidere",
-        "Add a rule": "Adaugă o regulă",
+        "Add a calendar": "Adăugați un calendar",
+        "Add a closure day": "Adăugați o zi de închidere",
+        "Add a rule": "Adăugați o regulă",
         "Add up the weights into property": "Însumează ponderile în proprietate",
         "and {count} more": "și încă {count}",
         "Branch (concept URI)": "Ramură (URI de concept)",
@@ -2976,8 +2890,8 @@
         "Reading calendars …": "Se citesc calendarele …",
         "Reads: {properties}": "Citește: {properties}",
         "Referenced by": "Referențiat de",
-        "Remove this closure day": "Elimină această zi de închidere",
-        "Remove this rule": "Elimină această regulă",
+        "Remove this closure day": "Eliminați această zi de închidere",
+        "Remove this rule": "Eliminați această regulă",
         "Result type": "Tip de rezultat",
         "retired": "retras",
         "Rules": "Reguli",
@@ -3104,12 +3018,12 @@
         "No runs match": "Nicio rulare nu corespunde",
         "None declared. The instance-wide bulk job ceiling applies.": "Niciunul declarat. Se aplică plafonul de sarcini în masă la nivelul întregii instanțe.",
         "Nothing in the reporting window": "Nimic în fereastra de raportare",
-        "Nothing is written. You get the verdict, and the writes the rule would have made.": "Nimic nu este scris. Primești verdictul și scrierile pe care regula le-ar fi făcut.",
+        "Nothing is written. You get the verdict, and the writes the rule would have made.": "Nimic nu este scris. Primiți verdictul și scrierile pe care regula le-ar fi făcut.",
         "Nothing was written and no job was created.": "Nimic nu a fost scris și nicio sarcină nu a fost creată.",
         "Nothing. This rule writes no value.": "Nimic. Această regulă nu scrie nicio valoare.",
         "On": "Activat",
         "Operator": "Operator",
-        "Operators you can use": "Operatori pe care îi poți folosi",
+        "Operators you can use": "Operatori pe care îi puteți folosi",
         "Preview the replay": "Previzualizează reluarea",
         "Property": "Proprietate",
         "read as": "citit ca",
@@ -3117,13 +3031,13 @@
         "Register id": "Id-ul registrului",
         "Replay over objects that already exist": "Reluare peste obiecte care există deja",
         "Rule": "Regulă",
-        "Run it": "Rulează",
+        "Run it": "Rulați",
         "Run log": "Jurnal de rulări",
-        "Run the draft": "Rulează ciorna",
+        "Run the draft": "Rulați ciorna",
         "Sample object, as JSON": "Obiect de exemplu, ca JSON",
         "Showing {shown} of {total}.": "Se afișează {shown} din {total}.",
-        "Switch off {rule}": "Dezactivează {rule}",
-        "Switch on {rule}": "Activează {rule}",
+        "Switch off {rule}": "Dezactivați {rule}",
+        "Switch on {rule}": "Activați {rule}",
         "switched off": "dezactivată",
         "Takes": "Preia",
         "That is not valid JSON: {reason}": "Acesta nu este JSON valid: {reason}",
@@ -3154,7 +3068,7 @@
         "When": "Când",
         "when its condition holds": "când condiția sa este îndeplinită",
         "Which objects, as a JSON query": "Ce obiecte, ca interogare JSON",
-        "Why you are doing this": "De ce faci asta",
+        "Why you are doing this": "De ce faceți asta",
         "Dismissed Pair": "Pereche respinsă",
         "Uuid of the first object, in canonical (string-sorted) order.": "UUID-ul primului obiect, în ordine canonică (sortată ca șir).",
         "Uuid of the second object, in canonical (string-sorted) order.": "UUID-ul celui de-al doilea obiect, în ordine canonică (sortată ca șir).",
@@ -3277,26 +3191,6 @@
         "Whether this survey is being sent.": "Dacă acest sondaj este în curs de trimitere.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Cine a răspuns. Lipsește complet într-un sondaj anonim, nu este gol.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "De ce nu a fost trimisă niciodată, în cuvinte. O stare de blocat fără motiv este o lipsă pe care nimeni nu o poate explica.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n sarcină de fundal nu înregistrează niciun rezultat, așa că această listă nu poate arăta cum a decurs.",
-            "%n sarcini de fundal nu înregistrează niciun rezultat, așa că această listă nu poate arăta cum au decurs.",
-            "%n de sarcini de fundal nu înregistrează niciun rezultat, așa că această listă nu poate arăta cum au decurs."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n necesită atenție.",
-            "%n necesită atenție.",
-            "%n necesită atenție."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n eveniment de platformă nu are text. Se declanșează fără să aibă ceva de spus.",
-            "%n evenimente de platformă nu au text. Se declanșează fără să aibă ceva de spus.",
-            "%n de evenimente de platformă nu au text. Se declanșează fără să aibă ceva de spus."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Numărat în ultima %n oră.",
-            "Numărat în ultimele %n ore.",
-            "Numărat în ultimele %n de ore."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Un link oferă acces la acest obiect cuiva fără cont. Expiră la data aleasă și fiecare utilizare este înregistrată.",
         "Access links": "Linkuri de acces",
         "Comment": "Comentariu",
@@ -3320,7 +3214,7 @@
         "This link is open until {date}.": "Acest link este deschis până la {date}.",
         "This record has no visible fields.": "Această înregistrare nu are câmpuri vizibile.",
         "Upload": "Încărcați",
-        "Edit {field}": "Editează {field}",
+        "Edit {field}": "Editați {field}",
         "The value could not be saved": "Valoarea nu a putut fi salvată",
         "%1$s %2$s created": "%1$s %2$s creat",
         "{schema} {title} created": "{schema} {title} creat",
@@ -3333,9 +3227,57 @@
         "Object \"%1$s\" assigned to you": "Obiect \"%1$s\" atribuit dumneavoastră",
         "Audit trail export ready": "Exportul jurnalului de audit este gata",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Exportul jurnalului de audit cu %1$s înregistrări a fost salvat în %2$s%3$s.",
-        "Open Files": "Deschide Fișiere",
+        "Open files": "Deschideți Fișiere",
         "Its ancestor %1$s has appraisal %2$s": "Strămoșul său %1$s are evaluarea %2$s",
-        "Its ancestor %s could not be read": "Strămoșul său %s nu a putut fi citit"
+        "Its ancestor %s could not be read": "Strămoșul său %s nu a putut fi citit",
+        "OpenRegister operations": "Funcționarea OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Doar administratorii văd cifrele de funcționare ale OpenRegister.",
+        "Server errors in the last %s minutes": "Erori de server în ultimele %s minute",
+        "no requests": "nicio cerere",
+        "Average response time in the last %s minutes": "Timp mediu de răspuns în ultimele %s minute",
+        "No OpenRegister figures are available yet.": "Nu există încă cifre OpenRegister disponibile.",
+        "OpenRegister error rate is over its alert threshold": "Rata de erori a OpenRegister depășește pragul de alertă",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% dintre cererile din ultimele %2$s minute au eșuat cu o eroare de server; pragul este %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Timpul de răspuns al OpenRegister depășește pragul de alertă",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Timpul de răspuns la percentila 95 a fost de %2$s ms în ultimele %1$s minute; pragul este %3$s ms.",
+        "This file changed after it was published and is not served": "Acest fișier a fost modificat după publicare și nu este livrat",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Schema „%1$s” a fost modificată într-un mod care poate strica utilizarea dumneavoastră (versiunea %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "O modificare incompatibilă a schemei „%1$s” a fost aplicată ca versiunea %2$s. Consultați jurnalul de modificări înainte de următorul apel.",
+        "Note from the administrator: %s": "Notă de la administrator: %s",
+        "Open changelog": "Deschideți jurnalul de modificări",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vizualizările dumneavoastră salvate și obiectele pe care le urmăriți. Obiectele în sine rămân la organizația dumneavoastră.",
+        "Scheduled report \"%s\"": "Raport programat „%s”",
+        "all schemas": "toate schemele",
+        "Source: %1$s / %2$s.": "Sursă: %1$s / %2$s.",
+        "Schedule: %s.": "Programare: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Exportul (%1$s) depășește limita de %2$s MB pentru atașamentele de e-mail și nu a fost atașat. În schimb, a fost salvat în Fișierele dumneavoastră Nextcloud la %3$s%4$s.",
+        "LICENSE_PLATE": "NUMĂR DE ÎNMATRICULARE",
+        "New note on \"%1$s\"": "Notă nouă la „%1$s”",
+        "New note on \"%1$s\" in register \"%2$s\"": "Notă nouă la „%1$s” în registrul „%2$s”",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Raportul dumneavoastră programat „%s” a rulat și a livrat %n rând.",
+            "Raportul dumneavoastră programat „%s” a rulat și a livrat %n rânduri.",
+            "Raportul dumneavoastră programat „%s” a rulat și a livrat %n de rânduri."
+        ],
+        "_%n record_::_%n records_": [
+            "%n înregistrare",
+            "%n înregistrări",
+            "%n de înregistrări"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n categorie",
+            "%n categorii",
+            "%n de categorii"
+        ],
+        "Awaiting approval": "În așteptarea aprobării",
+        "Awaiting second approval": "În așteptarea celei de-a doua aprobări",
+        "Destroyed": "Distrus",
+        "Transferring": "Se transferă",
+        "Transferred": "Transferat",
+        "Partly failed": "Eșuat parțial",
+        "Stored": "Stocat",
+        "Destruction list": "Listă de distrugere",
+        "Destruction list of %s": "Lista de distrugere pentru %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

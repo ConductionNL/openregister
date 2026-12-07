@@ -125,6 +125,7 @@ namespace OCA\OpenRegister\AppHost;
 
 use InvalidArgumentException;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use Psr\Container\ContainerInterface;
 
 /**
  * Declarative one-call bootstrap for AppHost leaf apps.
@@ -209,7 +210,7 @@ class Bootstrap {
 	}//end registerPlanes()
 
 	/**
-	 * Register the dashboard widgets and the MCP provider alias one leaf named.
+	 * Register the dashboard widgets and announce the MCP provider one leaf named.
 	 *
 	 * @param IRegistrationContext $context  Leaf registration context.
 	 * @param LeafAdoption         $adoption The leaf's app id and overrides.
@@ -225,7 +226,16 @@ class Bootstrap {
 
 		$mcpProvider = $adoption->mcpProvider();
 		if ($mcpProvider !== null) {
-			$context->registerServiceAlias('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . $adoption->appId, $mcpProvider);
+			// A service id under the provider's own namespace resolves in the
+			// leaf's container, so the provider is built with its dependencies.
+			$listenerId = $mcpProvider . '::mcpProviderListener';
+			$context->registerService(
+				$listenerId,
+				static fn (ContainerInterface $container): LeafMcpProviderListener => new LeafMcpProviderListener(
+					provider: $container->get($mcpProvider)
+				)
+			);
+			$context->registerEventListener('OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent', $listenerId);
 		}
 	}//end registerExtras()
 

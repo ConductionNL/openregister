@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Exception;
  * HTTP 403 with code `grant-exceeds-granter` and every excess right, so the
  * person granting sees all of what they may not give at once.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 class GrantExceedsGranterException extends Exception {
 
@@ -56,7 +56,7 @@ class GrantExceedsGranterException extends Exception {
 	 *
 	 * @return array<int, array{register: string|null, schema: string|null, action: string}> The excess.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function getExcess(): array {
 		return $this->excess;
@@ -67,7 +67,7 @@ class GrantExceedsGranterException extends Exception {
 	 *
 	 * @return array{error: string, excess: array<int, array{register: string|null, schema: string|null, action: string}>} The body.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function body(): array {
 		return ['error' => self::CODE, 'excess' => $this->excess];

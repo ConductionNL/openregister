@@ -29,7 +29,7 @@ use Psr\Clock\ClockInterface;
  * Holds the policy index so a run reads the term rules once, not once per
  * detected entity. A change to a termRule object invalidates it.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class PolicyIndexCache {
 
@@ -56,7 +56,7 @@ class PolicyIndexCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(
 		private readonly TermRuleSourceInterface $source,
@@ -72,7 +72,7 @@ class PolicyIndexCache {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PolicyIndex::fromObjects() is the index's named constructor.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function index(): PolicyIndex {
 		if ($this->index === null) {
@@ -94,7 +94,7 @@ class PolicyIndexCache {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function patterns(): array {
 		if ($this->patterns === null) {
@@ -136,7 +136,7 @@ class PolicyIndexCache {
 	 *
 	 * @return bool True once index() has built one and until invalidate().
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function isBuilt(): bool {
 		return $this->index !== null || $this->patterns !== null;
@@ -147,7 +147,7 @@ class PolicyIndexCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function invalidate(): void {
 		$this->index    = null;

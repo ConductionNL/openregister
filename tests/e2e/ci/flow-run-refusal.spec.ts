@@ -2,17 +2,17 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A COLLEAGUE WHO NEITHER OWNS A FLOW NOR HOLDS `flow.update` MAY NOT RUN IT.
+ * A COLLEAGUE WHO NEITHER OWNS A FLOW NOR IS INVITED TO RUN IT MAY NOT RUN IT.
  *
- * Change `flow-runs-honour-their-declaration`, task 5.2: the refusal over HTTP,
+ * Changes `flow-runs-honour-their-declaration` (task 5.2) and
+ * `flow-invitation-path` (task 3.2): the refusal and the invitation over HTTP,
  * as two real accounts. `e2e-owner` owns the flow; `e2e-other` is an ordinary
- * signed-in colleague. The controls are the owner, the administrator and the
- * colleague once the right is granted to a group they are in.
+ * signed-in colleague. The controls are the owner, the administrator, and the
+ * colleague once invited to run the flow, directly or through a group.
  *
- * `flow.update` is narrowable and open to every signed-in user until an
- * administrator narrows it, so the spec narrows it to `admin` for the refusal
- * and puts back what it found afterwards. That is a global setting: the spec
- * runs its tests in order and restores it in afterAll, whatever happened.
+ * `flow.update` no longer stands in for an invitation, so the colleague is
+ * given that right throughout (the spec puts back the groups it found in
+ * afterAll): every refusal here is the invitation's, not the right's.
  *
  * HERMETIC BY CONSTRUCTION. It creates its own flow and removes it. The two
  * accounts and the `e2e-grantees` group (which holds `e2e-other`) come from
@@ -50,7 +50,7 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 
 test.describe.configure({ mode: 'serial' })
 
-test.describe('flow-runs-honour-their-declaration: who may run somebody else\'s flow', () => {
+test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who may run somebody else\'s flow', () => {
 	let admin: APIRequestContext
 	let owner: APIRequestContext
 	let other: APIRequestContext
@@ -111,17 +111,24 @@ test.describe('flow-runs-honour-their-declaration: who may run somebody else\'s 
 		}
 	})
 
-	test('with the right narrowed, the colleague is refused and told why; owner and administrator run', async () => {
-		await grantRightTo(['admin'])
+	/** Replace who the flow is shared with, as one user. */
+	async function shareAs(ctx: APIRequestContext, sharedWith: Array<{ type: string, id: string, permission: string }>) {
+		return ctx.put(`${API}/flows/${flowId}/shares`, { data: { sharedWith } })
+	}
+
+	test('uninvited, the colleague is refused even holding flow.update; owner and administrator run', async () => {
+		await grantRightTo([GRANTEES])
 
 		const ownerRun = await run(owner)
 		expect(ownerRun.status(), await ownerRun.text()).toBe(201)
 		ownersRun = String((await ownerRun.json()).uuid)
 
 		const refused = await run(other)
-		expect(refused.status(), await refused.text()).toBe(403)
-		const body = await refused.json()
-		expect(String(body.detail ?? body.error ?? '')).toContain(RIGHT)
+		expect([403, 404], await refused.text()).toContain(refused.status())
+		if (refused.status() === 403) {
+			const body = await refused.json()
+			expect(String(body.detail ?? body.error ?? body.message ?? '')).toContain('not shared with you to run')
+		}
 
 		const adminRun = await run(admin)
 		expect(adminRun.status(), await adminRun.text()).toBe(201)
@@ -132,10 +139,41 @@ test.describe('flow-runs-honour-their-declaration: who may run somebody else\'s 
 		expect([403, 404], await retried.text()).toContain(retried.status())
 	})
 
-	test('granted the right through a group, the same colleague runs it', async () => {
-		await grantRightTo([GRANTEES])
+	test('the colleague may not invite themselves', async () => {
+		const invited = await shareAs(other, [{ type: 'user', id: OTHER, permission: 'run' }])
+		expect([403, 404], await invited.text()).toContain(invited.status())
+
+		const list = await owner.get(`${API}/flows/${flowId}/shares`)
+		expect(list.status(), await list.text()).toBe(200)
+		expect((await list.json()).sharedWith).toEqual([])
+	})
+
+	test('invited by the owner, the colleague runs it; withdrawn, refused again', async () => {
+		const invited = await shareAs(owner, [{ type: 'user', id: OTHER, permission: 'run' }])
+		expect(invited.status(), await invited.text()).toBe(200)
 
 		const allowed = await run(other)
 		expect(allowed.status(), await allowed.text()).toBe(201)
+
+		const withdrawn = await shareAs(owner, [])
+		expect(withdrawn.status(), await withdrawn.text()).toBe(200)
+
+		const refused = await run(other)
+		expect([403, 404], await refused.text()).toContain(refused.status())
+	})
+
+	test('an invitation to a group admits its member; a read share does not', async () => {
+		const read = await shareAs(owner, [{ type: 'group', id: GRANTEES, permission: 'read' }])
+		expect(read.status(), await read.text()).toBe(200)
+		const readOnly = await run(other)
+		expect(readOnly.status(), await readOnly.text()).toBe(403)
+
+		const invited = await shareAs(owner, [{ type: 'group', id: GRANTEES, permission: 'run' }])
+		expect(invited.status(), await invited.text()).toBe(200)
+		const allowed = await run(other)
+		expect(allowed.status(), await allowed.text()).toBe(201)
+
+		const withdrawn = await shareAs(owner, [])
+		expect(withdrawn.status(), await withdrawn.text()).toBe(200)
 	})
 })

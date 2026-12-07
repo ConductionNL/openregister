@@ -393,7 +393,7 @@ class SettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-search-index-status-names-how-many-rows-it-covers
 	 */
 	public function getSearchIndexStatus(): JSONResponse {

@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5-7
  */
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask;
 use OCA\OpenRegister\Db\MagicMapper;

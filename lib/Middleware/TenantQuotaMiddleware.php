@@ -59,16 +59,6 @@ class TenantQuotaMiddleware extends Middleware {
 	];
 
 	/**
-	 * Environment-based bandwidth quota multipliers.
-	 */
-	private const ENV_BANDWIDTH_MULTIPLIER = [
-		TenantLifecycleServiceInterface::ENV_DEVELOPMENT => 5,
-		TenantLifecycleServiceInterface::ENV_TEST => 3,
-		TenantLifecycleServiceInterface::ENV_ACCEPTANCE => 2,
-		TenantLifecycleServiceInterface::ENV_PRODUCTION => 1,
-	];
-
-	/**
 	 * The organisation the JSON answer afterController() saw counts against,
 	 * until beforeOutput() measures its rendered body.
 	 *
@@ -108,7 +98,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCP\AppFramework\Http\TenantQuotaExceededException
+	 * @throws TenantQuotaExceededException
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *

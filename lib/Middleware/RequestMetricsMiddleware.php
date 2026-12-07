@@ -307,6 +307,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 * Milliseconds since the request started, null when the start is unknown.
 	 *
 	 * @return int|null
+	 * @SuppressWarnings(PHPMD.Superglobals) REQUEST_TIME_FLOAT is PHP's own request start; IRequest exposes no start time.
 	 */
 	private function elapsedMs(): ?int {
 		$start = $_SERVER['REQUEST_TIME_FLOAT'] ?? null;

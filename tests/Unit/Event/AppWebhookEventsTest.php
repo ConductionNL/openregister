@@ -47,6 +47,10 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(AppWebhookEvents::class)]
 #[UsesClass(WebhookEventListener::class)]
 #[UsesClass(WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
 class AppWebhookEventsTest extends TestCase {
 
 	/**

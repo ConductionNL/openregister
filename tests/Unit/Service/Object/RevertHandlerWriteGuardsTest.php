@@ -62,6 +62,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Service\Object\RevertStores
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\Object\StoredObjectUpdate
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class RevertHandlerWriteGuardsTest extends TestCase {
 	/**
@@ -301,7 +302,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
 	 */
 	public function testArchivedObjectRefusesRevert(): void {
 		$this->current->setArchived(['by' => 'anna', 'at' => '2026-09-12T00:00:00+00:00', 'reason' => 'closed']);
@@ -348,8 +349,8 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 		$this->audit->expects($this->never())->method('revertObjectWith');
 		$this->events->expects($this->never())->method('dispatchTyped');
 
-		$this->expectException(exception: \OCA\OpenRegister\Exception\NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'You do not have permission to revert this object');
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->expectExceptionMessage('You do not have permission to revert this object');
 
 		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
 	}//end testShippedConfigurationOfAnotherOrganisationIsNotReverted()

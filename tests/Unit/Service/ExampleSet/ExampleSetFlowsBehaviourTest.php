@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -138,9 +139,7 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 		];
 	}//end refusals()
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testRefusesWhatAFlowMayNotDeclare(array $data, string $expected): void {
 		$this->assertSame($expected, $this->flows()->refusal($data, []));
 	}
@@ -197,6 +196,39 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 		$this->mapper->method('insert')->willThrowException(new \RuntimeException('duplicate'));
 
 		$this->assertSame(['error' => 'duplicate', 'entry' => null], $this->flows()->write(new ExampleSetRow('app', 'k', self::valid())));
+	}
+
+	public function testWriteOfAFailedInsertDeletesNothing(): void {
+		$this->mapper->method('insert')->willThrowException(new \RuntimeException('duplicate'));
+		$this->flowService->expects($this->never())->method('deleteStored');
+
+		$this->flows()->write(new ExampleSetRow('app', 'k', self::valid()));
+	}
+
+	public function testARefusedPublishLeavesNoDraftBehind(): void {
+		$stored = null;
+		$this->mapper->method('insert')->willReturnCallback(
+			static function (Flow $flow) use (&$stored): Flow {
+				$stored = $flow;
+				return $flow;
+			}
+		);
+		$this->versions->method('publish')->willThrowException(new \UnexpectedValueException('This version cannot be published while a step cannot run.'));
+		$this->flowService->expects($this->once())->method('deleteStored')->with($this->callback(static function (Flow $f) use (&$stored): bool {
+			return $f === $stored;
+		}));
+
+		$result = $this->flows()->write(new ExampleSetRow('app', 'k', self::valid()));
+
+		$this->assertSame(['error' => 'This version cannot be published while a step cannot run.', 'entry' => null], $result);
+	}
+
+	public function testAFailedCleanUpStillReportsTheRefusal(): void {
+		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->versions->method('publish')->willThrowException(new \UnexpectedValueException('refused'));
+		$this->flowService->method('deleteStored')->willThrowException(new \RuntimeException('runs still active'));
+
+		$this->assertSame(['error' => 'refused', 'entry' => null], $this->flows()->write(new ExampleSetRow('app', 'k', self::valid())));
 	}
 
 	public function testUpdateOfAGoneFlowWritesItAnew(): void {

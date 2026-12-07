@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
  */
 
 declare(strict_types=1);
@@ -33,6 +33,10 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\RedactionPolicyLayersController
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates
+ * @uses \OCA\OpenRegister\Formats\BsnFormat
+ * @uses \OCA\OpenRegister\Formats\IdentifierFormats
+ * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
  */
 class PolicyLayersTest extends TestCase {
 

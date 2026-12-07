@@ -43,7 +43,7 @@ final class CasePayloadTest extends TestCase {
 	public function testLoadedReturnsTheCase(): void {
 		$case = new ObjectEntity();
 
-		$this->assertSame(expected: $case, actual: CasePayload::loaded(case: $case, caseUuid: 'case-1'));
+		$this->assertSame($case, CasePayload::loaded(case: $case, caseUuid: 'case-1'));
 	}//end testLoadedReturnsTheCase()
 
 	/**
@@ -52,8 +52,8 @@ final class CasePayloadTest extends TestCase {
 	 * @return void
 	 */
 	public function testLoadedRefusesAMissingCase(): void {
-		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessage(message: 'Case "case-9" not found or not authorised.');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Case "case-9" not found or not authorised.');
 
 		CasePayload::loaded(case: null, caseUuid: 'case-9');
 	}//end testLoadedRefusesAMissingCase()
@@ -66,7 +66,7 @@ final class CasePayloadTest extends TestCase {
 	public function testListFieldReindexesTheList(): void {
 		$data = ['evidence' => ['a' => ['x' => 1], 'b' => ['x' => 2]]];
 
-		$this->assertSame(expected: [['x' => 1], ['x' => 2]], actual: CasePayload::listField(data: $data, key: 'evidence'));
+		$this->assertSame([['x' => 1], ['x' => 2]], CasePayload::listField(data: $data, key: 'evidence'));
 	}//end testListFieldReindexesTheList()
 
 	/**
@@ -75,8 +75,8 @@ final class CasePayloadTest extends TestCase {
 	 * @return void
 	 */
 	public function testListFieldReadsAnythingElseAsEmpty(): void {
-		$this->assertSame(expected: [], actual: CasePayload::listField(data: [], key: 'evidence'));
-		$this->assertSame(expected: [], actual: CasePayload::listField(data: ['evidence' => null], key: 'evidence'));
-		$this->assertSame(expected: [], actual: CasePayload::listField(data: ['evidence' => 'none'], key: 'evidence'));
+		$this->assertSame([], CasePayload::listField(data: [], key: 'evidence'));
+		$this->assertSame([], CasePayload::listField(data: ['evidence' => null], key: 'evidence'));
+		$this->assertSame([], CasePayload::listField(data: ['evidence' => 'none'], key: 'evidence'));
 	}//end testListFieldReadsAnythingElseAsEmpty()
 }//end class

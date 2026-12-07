@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -192,7 +192,7 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 		$this->matcherCalls = [];
 		$this->warnings     = [];
 		(function (): void {
-			$this->deprecationWarnedActions = [];
+			$this->warnedDeprecations = [];
 		})->call($handler);
 
 		try {

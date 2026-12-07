@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -51,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/changes/object-write-sub-500ms/tasks.md
  */
-class ObjectIndexMapper {
+class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * The index table, unprefixed.
 	 *
@@ -437,6 +438,51 @@ class ObjectIndexMapper {
 
 		return [];
 	}//end locate()
+
+	/**
+	 * The uuids of a batch lookup, grouped by the magic table the index places them in.
+	 *
+	 * Answers the same question as the batch scan's `_uuid IN (...)` union over
+	 * every magic table, with one indexed probe per chunk of uuids.
+	 *
+	 * @param string[]       $uuids           The uuids.
+	 * @param bool           $includeDeleted  Whether a soft-deleted row counts.
+	 * @param int|null       $registerIdScope The register to stay inside, or null for every register.
+	 * @param list<int>|null $schemaIdScope   The schemas to stay inside, or null for every schema.
+	 *
+	 * @return array<string, list<string>> The uuids by unprefixed magic table name.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/tasks.md
+	 */
+	public function locateUuids(array $uuids, bool $includeDeleted, ?int $registerIdScope, ?array $schemaIdScope=null): array {
+		$byTable = [];
+		foreach (array_chunk(array_values(array_unique($uuids)), self::IN_CHUNK) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('uuid', 'register_id', 'schema_id')->from(self::TABLE)
+				->where($qb->expr()->in('uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+			if ($includeDeleted === false) {
+				$qb->andWhere($qb->expr()->isNull('deleted_at'));
+			}
+
+			if ($registerIdScope !== null) {
+				$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
+			}
+
+			if ($schemaIdScope !== null) {
+				$qb->andWhere($qb->expr()->in('schema_id', $qb->createNamedParameter(array_map('intval', $schemaIdScope), IQueryBuilder::PARAM_INT_ARRAY)));
+			}
+
+			$result = $qb->executeQuery();
+			$rows   = $result->fetchAll();
+			$result->closeCursor();
+
+			foreach ($rows as $row) {
+				$byTable['openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id']][] = (string)$row['uuid'];
+			}
+		}
+
+		return $byTable;
+	}//end locateUuids()
 
 	/**
 	 * The magic tables whose index rows match the identifier in one of the columns.

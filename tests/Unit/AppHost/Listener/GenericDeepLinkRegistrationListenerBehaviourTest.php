@@ -183,7 +183,7 @@ class GenericDeepLinkRegistrationListenerBehaviourTest extends TestCase {
 			],
 		]));
 
-		$registry = $this->createMock(originalClassName: DeepLinkRegistryServiceInterface::class);
+		$registry = $this->createMock(DeepLinkRegistryServiceInterface::class);
 		$files = [];
 		$registry->method('add')
 			->willReturnCallback(function (DeepLinkRegistration $link) use (&$files): void {
@@ -192,6 +192,6 @@ class GenericDeepLinkRegistrationListenerBehaviourTest extends TestCase {
 
 		$this->listener()->handle(event: new DeepLinkRegistrationEvent(registry: $registry));
 
-		$this->assertSame(expected: ['pet' => '/apps/leafapp/files?file={fileId}', 'owner' => null, 'toy' => null], actual: $files);
+		$this->assertSame(['pet' => '/apps/leafapp/files?file={fileId}', 'owner' => null, 'toy' => null], $files);
 	}//end testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot()
 }

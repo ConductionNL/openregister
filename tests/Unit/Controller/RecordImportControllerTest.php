@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Controller\Support\RecordImportTargets
  */
 class RecordImportControllerTest extends TestCase {
 
@@ -233,8 +234,7 @@ class RecordImportControllerTest extends TestCase {
 		$controller = new RecordImportController(
 			'openregister',
 			$this->request(file: $this->upload(self::CSV, 'people.csv')),
-			$registers,
-			$this->createMock(SchemaMapperInterface::class),
+			new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $this->createMock(SchemaMapperInterface::class)),
 			new RecordFileReader(),
 			new ColumnMapper(),
 			$this->importer,
@@ -269,8 +269,8 @@ class RecordImportControllerTest extends TestCase {
 		$this->controller($this->request(file: $this->upload(self::CSV, 'people.csv'), params: ['decisions' => $decisions, 'progress' => 'tok-12345678']))->import('5', '7');
 		$this->controller($this->request(file: $this->upload(self::CSV, 'people.csv'), params: ['decisions' => $decisions, 'progress' => 'bad token!']))->import('5', '7');
 
-		$this->assertSame([ImportProgress::key(userId: 'admin', token: 'tok-12345678'), null], $keys);
-		$this->assertNotSame(ImportProgress::key(userId: 'someone-else', token: 'tok-12345678'), $keys[0]);
+		$this->assertSame([$this->progress->key(userId: 'admin', token: 'tok-12345678'), null], $keys);
+		$this->assertNotSame($this->progress->key(userId: 'someone-else', token: 'tok-12345678'), $keys[0]);
 	}
 
 	public function testADryRunWithoutAProgressTokenReportsNothing(): void {
@@ -285,7 +285,7 @@ class RecordImportControllerTest extends TestCase {
 	}
 
 	public function testProgressAnswersTheRowsReportedForTheCallersToken(): void {
-		$this->progress->report(key: ImportProgress::key(userId: 'admin', token: 'tok-12345678'), rows: 150, done: false);
+		$this->progress->report(key: $this->progress->key(userId: 'admin', token: 'tok-12345678'), rows: 150, done: false);
 		$controller = $this->controller($this->request(file: null));
 
 		$response = $controller->progress('tok-12345678');
@@ -295,7 +295,7 @@ class RecordImportControllerTest extends TestCase {
 	}
 
 	public function testProgressOfAnotherUsersImportIsNotFound(): void {
-		$this->progress->report(key: ImportProgress::key(userId: 'someone-else', token: 'tok-12345678'), rows: 150, done: true);
+		$this->progress->report(key: $this->progress->key(userId: 'someone-else', token: 'tok-12345678'), rows: 150, done: true);
 
 		$response = $this->controller($this->request(file: null))->progress('tok-12345678');
 
@@ -326,8 +326,7 @@ class RecordImportControllerTest extends TestCase {
 		return new RecordImportController(
 			'openregister',
 			$request,
-			$registers,
-			$schemas,
+			new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $schemas),
 			new RecordFileReader(),
 			new ColumnMapper(),
 			$this->importer,

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Command;
+namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\SealAuditBacklogCommand;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogInterface;

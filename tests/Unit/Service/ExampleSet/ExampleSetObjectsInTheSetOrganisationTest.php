@@ -57,9 +57,9 @@ class ExampleSetObjectsInTheSetOrganisationTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['org-demo'], actual: $this->store->createdFor);
-		$this->assertNull(actual: OrganisationContext::current(), message: 'the context does not outlive the write');
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['org-demo'], $this->store->createdFor);
+		$this->assertNull(OrganisationContext::current(), 'the context does not outlive the write');
 	}//end testANewObjectIsWrittenForTheOrganisationNamedAfterTheSet()
 
 	/**
@@ -72,7 +72,7 @@ class ExampleSetObjectsInTheSetOrganisationTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: [null], actual: $this->store->createdFor);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame([null], $this->store->createdFor);
 	}//end testWithoutThatOrganisationTheObjectIsWrittenAsBefore()
 }//end class

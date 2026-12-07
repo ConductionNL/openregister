@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  * store a respondent on an anonymous survey or an answer set naming a version
  * whose questions have since changed.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  *
  * @template-implements IEventListener<Event>
  */
@@ -82,7 +82,7 @@ class SurveyWriteListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
@@ -141,7 +141,7 @@ class SurveyWriteListener implements IEventListener {
 	 *
 	 * @return string|null The refusal, or null when the write may go ahead.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	private function surveyWrite(ObjectEntity $object, ?ObjectEntity $stored): ?string {
 		if ($stored === null) {
@@ -179,7 +179,7 @@ class SurveyWriteListener implements IEventListener {
 	 *
 	 * @return string|null The refusal, or null when the write may go ahead.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	private function answerSetWrite(ObjectEntity $object, ?ObjectEntity $stored): ?string {
 		$answerSet = (array)$object->getObject();
@@ -187,6 +187,10 @@ class SurveyWriteListener implements IEventListener {
 		$survey = $this->records->survey(within: $object, surveyUuid: $surveyUuid);
 		if ($survey === null) {
 			return 'This answer set names no survey that exists.';
+		}
+
+		if ($stored !== null) {
+			$answerSet['surveyVersion'] = ((array)$stored->getObject())['surveyVersion'] ?? (int)($survey['version'] ?? 1);
 		}
 
 		if ($stored === null) {
@@ -200,8 +204,6 @@ class SurveyWriteListener implements IEventListener {
 			}
 
 			$answerSet['surveyVersion'] = (int)($survey['version'] ?? 1);
-		} else {
-			$answerSet['surveyVersion'] = ((array)$stored->getObject())['surveyVersion'] ?? (int)($survey['version'] ?? 1);
 		}
 
 		$object->setObject($this->rules->scrubRespondent(answerSet: $answerSet, survey: $survey));

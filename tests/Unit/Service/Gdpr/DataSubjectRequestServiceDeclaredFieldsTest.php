@@ -77,6 +77,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Gdpr\Subject\SubjectWriteLabel
  * @uses   \OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard
  * @uses   \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
+ * @uses \OCA\OpenRegister\Service\Archival\DeletionCandidate
  *
  * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
  */

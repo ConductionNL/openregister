@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use RuntimeException;
  * The export key is looked up once per run, on the first copy that needs it,
  * so its use is audited once and a list without a copy location never asks.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
  */
 final class DestructionCopies {
 
@@ -123,7 +123,7 @@ final class DestructionCopies {
 	 *
 	 * @return string One of the three modes; unset or empty reads as `off`, anything unknown as `required`.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public static function mode(mixed $value): string {
 		if ($value === null || $value === '' || $value === self::MODE_OFF) {
@@ -147,7 +147,7 @@ final class DestructionCopies {
 	 *
 	 * @throws RuntimeException When the copy cannot be written, or must be encrypted and no export key is usable.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function write(string $listUuid, ObjectEntity $object): ?DestructionCopy {
 		$location = trim((string) ($this->settings['destructionCopyLocation'] ?? ''));
@@ -185,7 +185,7 @@ final class DestructionCopies {
 	 *
 	 * @return string|null The reason, naming the organisation whose export key is missing.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function refusal(): ?string {
 		return $this->refusal;

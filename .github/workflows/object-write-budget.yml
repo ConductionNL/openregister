@@ -8,10 +8,13 @@
 # with an app token. It fails when the p95 wall time of a create exceeds
 # 500 ms.
 #
-# Only the absolute p95 is gated. The harness's other bounds (p95 minus the
-# instance floor, schema sequential scans, commits per write) are printed but
-# not gated here: the commit counter reads the whole database, and Nextcloud's
-# own per-request writes (session, token activity) land in it too.
+# Two bounds are gated: the absolute p95 (500 ms) and the p95 minus the
+# instance floor measured in the same run (50 ms, object-write-at-instance-floor
+# task 14), so a write that only looks fast because the runner is fast still
+# fails when it costs more than the request around it. The other bounds (schema
+# sequential scans, commits per write) are printed but not gated: the commit
+# counter reads the whole database, and Nextcloud's own per-request writes
+# (session, token activity) land in it too.
 #
 # NOT YET BLOCKING: like dark-suites.yml, the job is red on a breach but the
 # workflow is not required by the ruleset until it has run green on main.
@@ -129,8 +132,9 @@ jobs:
           PG_USER: nextcloud
           PG_DB: nextcloud
           BUDGET_MS: '500'
+          # p95 wall minus the same-run instance floor (see the header).
+          FLOOR_BUDGET_MS: '50'
           # Reported, not gated (see the header).
-          FLOOR_BUDGET_MS: '1000000'
           MAX_SCHEMA_SCANS: '1000000'
           MAX_COMMITS: '1000000'
         run: |

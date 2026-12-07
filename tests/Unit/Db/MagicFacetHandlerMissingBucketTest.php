@@ -201,8 +201,8 @@ class MagicFacetHandlerMissingBucketTest extends TestCase {
 			(new TermsFacetTable(
 				'openregister_table_1_2',
 				[],
-				$this->createMock(Register::class),
-				$this->createMock(Schema::class)
+				new Register(),
+				new Schema()
 			))->forPropertyField('result_type')
 		);
 	}//end facetOver()

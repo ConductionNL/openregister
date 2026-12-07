@@ -68,6 +68,9 @@ use OCP\AppFramework\Db\Entity;
  * @method void setLastError(?string $lastError)
  *
  * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
+ * `openregister_id_scheme_runs`; Nextcloud's Entity maps each column to one property.
  */
 class IdentifierSchemeRun extends Entity implements JsonSerializable {
 
