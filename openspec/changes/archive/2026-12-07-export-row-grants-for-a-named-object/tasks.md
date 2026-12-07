@@ -8,4 +8,5 @@
 
 ## 2. Consumer
 
-- [ ] 2.1 planninq `ProjectExportService` names the project in its export gate calls (planninq repo, after this merges).
+- [x] 2.1 planninq `ProjectExportService` names the project in its export gate calls (planninq repo, after this merges).
+  - Done in planninq#1494 (41ed6c3 on development): `ProjectExportService::allowed()` passes the project as `object` when the installed gate declares that parameter (`gateNamesObjects()`), so an older OpenRegister keeps working.
