@@ -1934,7 +1934,7 @@ Service/Aggregation/MetricExpressionEvaluator.php,175,Service,Service,Service/Ag
 Service/Aggregation/MetricExpressionLexer.php,57,Service,Service,Service/Aggregation/MetricExpressionLexer.php,0,,Core
 Service/Aggregation/NamedAggregationRun.php,89,Service,Service,Service/Aggregation/NamedAggregationRun.php,0,,Core
 Service/Aggregation/NativeAggregationQuery.php,35,Service,Service,Service/Aggregation/NativeAggregationQuery.php,0,,Core
-Service/Aggregation/WidgetAnnotationValidator.php,118,Service,Service,Service/Aggregation/WidgetAnnotationValidator.php,0,,Core
+Service/Aggregation/WidgetAnnotationValidator.php,118,Service,Service,Service/Aggregation/WidgetAnnotationValidator.php,0,,Search
 Service/AnalyticsLinkService.php,264,Service,Integrations,Integrations/Service/AnalyticsLinkService.php,0,,Integrations
 Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service/AnalyticsSeriesService.php,1,,Integrations
 Service/Anonymisation/AnonymisationBackendService.php,388,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
