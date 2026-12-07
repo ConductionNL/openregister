@@ -3655,6 +3655,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -3680,6 +3684,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -3705,6 +3713,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -3730,6 +3742,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -3755,6 +3771,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -3780,6 +3800,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -3805,6 +3829,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, registerThrows, su
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4051,6 +4079,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4075,6 +4107,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4104,6 +4140,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4133,6 +4173,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4162,6 +4206,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4190,6 +4238,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4214,6 +4266,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", idle, unknownScoped, sub
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4441,6 +4497,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4470,6 +4530,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4499,6 +4563,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4528,6 +4596,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4557,6 +4629,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4586,6 +4662,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4615,6 +4695,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -4935,6 +5019,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4963,6 +5051,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -4996,6 +5088,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5029,6 +5125,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5062,6 +5162,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5094,6 +5198,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5122,6 +5230,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherLive, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5317,6 +5429,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5342,6 +5458,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5367,6 +5487,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5392,6 +5516,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5417,6 +5545,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5442,6 +5574,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5467,6 +5603,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, registerTh
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -5713,6 +5853,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5737,6 +5881,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5766,6 +5914,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5795,6 +5947,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5824,6 +5980,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5852,6 +6012,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -5876,6 +6040,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", otherPending, unknownSco
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7111,6 +7279,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7136,6 +7308,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7161,6 +7337,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7186,6 +7366,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7211,6 +7395,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7236,6 +7424,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7261,6 +7453,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, registerThrow
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
   ],
   "warn": [
@@ -7507,6 +7703,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7531,6 +7731,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7560,6 +7764,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7589,6 +7797,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7618,6 +7830,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7646,6 +7862,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -7670,6 +7890,10 @@ exports[`ObjectsList.syncLiveSubscription type "r1-s1", staleType, unknownScoped
       "r1-s1",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",

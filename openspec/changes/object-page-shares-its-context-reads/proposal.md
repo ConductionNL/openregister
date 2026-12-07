@@ -15,6 +15,14 @@ side by side with nine others (ADR-124, requests per page).
 - The Translate action's fact read takes the store's item, else the read in
   flight, and only otherwise asks the server.
 
+- The object list (`refreshObjectList`) and the live collection subscription
+  register their object type with the register and schema slugs the stores
+  already hold (`registerObjectType`'s documented fourth argument), so
+  nextcloud-vue's live subscription no longer reads the register and schema
+  again just to learn their slugs: two requests fewer on every object list and
+  deep-linked object page.
+
 ## Impact
 Client only: src/services/listPage.js, src/store/modules/register.js,
-src/store/modules/schema.js, src/views/object/ObjectDetails.vue. No API change.
+src/store/modules/schema.js, src/store/modules/object.js,
+src/composables/liveCollectionSubscription.js, src/views/object/ObjectDetails.vue. No API change.
