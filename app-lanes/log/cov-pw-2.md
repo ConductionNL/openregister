@@ -17,3 +17,4 @@
 - 2026-12-07T10:58:48Z START dossiq task-record-anchors branch app-lane/cov-pw-2/task-record-anchors
 - 2026-12-07T10:59:22Z MERGED dossiq#8874 task-record-anchors (9/9 live green twice; gate-19 671 -> 678). Unanchored: attachment scenarios x3 (no upload in the card), task number (engine has none).
 - 2026-12-07T11:09:47Z NOTE second concurrent firing (cov-pw-2b-20261207T110942-213319e1): my 10:51 START task-record-anchors duplicated the other firing's #8874, closed my #8877 unmerged. This firing leaves dossiq to the other one and takes decidiq (LEASE cov-playwright-decidiq).
+- 2026-12-07T11:14:09Z START dossiq case-page-anchors branch app-lane/cov-pw-2/decision-lifecycle-anchors (case-page-and-list-as-a-place)
