@@ -5254,6 +5254,7 @@ Kernel/Contracts/RemoteRecipientDenialInterface.php,,Kernel,,,,,Kernel
 Service/ProcessesServiceBindings.php,,Service,,,,,Processes
 Service/ProcessesServiceRegistrar.php,,Service,,,,,Processes
 Service/Object/PermissionAsk.php,,Service,,,,,Kernel
+Service/Object/DenialQuestion.php,,Service,,,,,Kernel
 Kernel/Contracts/DraftPreviewInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/BusinessCalendarInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/BusinessTimeInterface.php,,Kernel,,,,,Kernel
@@ -5502,3 +5503,12 @@ BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Search/Service/SavedViews.php,,Search,,,,,Search
 Search/Service/Vectorization/ChunkVectorIndex.php,,Search,,,,,Search
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Service/Search/TextSearchSql.php,,Service,,,,,Core
+Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
+Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
+Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
+Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
+Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
+Search/Service/ExampleSet/ExampleSetViewOwner.php,,Search,,,,,Configuration
+Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
