@@ -51,3 +51,6 @@
 - 2026-12-07T13:07:58Z MERGED dossiq#8926 phpunit-dossiq-mail-gateway: NextcloudMailGateway 98->126/129 (saveDraft, draftRow, connectedMessage; 3 lines unreachable with the LocalMessage stub); draft-type mutant killed
 - 2026-12-07T13:08:50Z MERGED dossiq#8927 phpunit-dossiq-package-standing-public-name: TenantPackageStanding 21->42/42, HandlerPublicNameListener 10->28/28 (2 mutants killed)
 - 2026-12-07T13:09:26Z MERGED dossiq#8928 phpunit-dossiq-resident-thread-scoring: CaseResidentThread 50->72/72, ScoringRecords 49->71/71 (2 mutants killed)
+- 2026-12-07T13:11:13Z MERGED dossiq#8931 phpunit-dossiq-filinq-redaction: FilinqRedactionClient 98->125/127 (2 lines unreachable with the AnonymizeOptions stub); mutant killed
+- 2026-12-07T13:13:14Z MERGED dossiq#8934 phpunit-dossiq-ai-controller: AiController 88->113/113; mutant killed
+- 2026-12-07T13:13:45Z MERGED dossiq#8935 phpunit-dossiq-terms-dates: CaseTermsService 146->180/180, CaseDateNormaliser 81->104/105 (line 563 unreachable); 2 mutants killed
