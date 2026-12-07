@@ -51,6 +51,9 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 
 /**
  * @covers \OCA\OpenRegister\Files\FilesRegistrar
+ * @uses \OCA\OpenRegister\Files\Service\NoteService
+ * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
+ * @uses \OCA\OpenRegister\Files\Service\NoteLockService
  */
 class FilesRegistrarTest extends TestCase
 {
@@ -111,4 +114,39 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertContains(NoteService::class, $context->services);
     }//end testNoteServiceHasAFactory()
+
+    /**
+     * The NoteService factory builds the service from the container's comments, accounts, timeline and version services.
+     *
+     * @return void
+     */
+    public function testTheNoteServiceFactoryBuildsItFromTheContainer(): void
+    {
+        $context = new RecordingRegistrationContext();
+        FilesRegistrar::register(context: $context);
+
+        $wanted = [
+            'OCP\\Comments\\ICommentsManager' => $this->createMock(\OCP\Comments\ICommentsManager::class),
+            'OCP\\IUserSession' => $this->createMock(\OCP\IUserSession::class),
+            'OCP\\IUserManager' => $this->createMock(\OCP\IUserManager::class),
+            \OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface::class => $this->createMock(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface::class),
+            \OCA\OpenRegister\Files\Service\NoteVersionService::class => $this->createMock(\OCA\OpenRegister\Files\Service\NoteVersionService::class),
+            'OCP\\EventDispatcher\\IEventDispatcher' => $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
+            \OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface::class => $this->createMock(\OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface::class),
+            \OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class => $this->createMock(\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class),
+        ];
+        $asked = [];
+        $container = $this->createMock(\Psr\Container\ContainerInterface::class);
+        $container->method('get')->willReturnCallback(
+            static function (string $id) use ($wanted, &$asked): object {
+                $asked[] = $id;
+                return $wanted[$id];
+            }
+        );
+
+        $service = ($context->factories[NoteService::class])($container);
+
+        $this->assertInstanceOf(NoteService::class, $service);
+        $this->assertEqualsCanonicalizing(array_keys($wanted), $asked);
+    }//end testTheNoteServiceFactoryBuildsItFromTheContainer()
 }//end class
