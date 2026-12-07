@@ -28,6 +28,7 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | CB | prive (kvk-demo coordinator, apps-extra-74) | Nextcloud x OpenProject film, ministry version (nearly done). Areas: workspace-demo movies/op-connect, demos/northwind, demos/ministry seed; design-system preview/films/{opening,closing,op}-connect and the op-connect boards' 'rijk' look | LANE-CB.md on kvk-demo/state |
 | KCO | prive (apps-extra-74) | merge-only coordinator for kvk-demo lanes' NEEDS-COORDINATOR PRs; never merges nextcloud-vue; holds access-control PRs for a human | kvk-demo/state |
 | KPS | acct5 (apps-extra-74), PAUSED (out of budget) | portaliq record-card case status page, dossiq appointment/handler words: area is FREE while paused | kvk-demo/state |
+| MOV | prive (demo-movies session apps-extra-ca) | records workspace-demo films on apps-extra-74 coordinator lines; area workspace-demo movies/ and demos/*/apps.env recording pins | LANE-MOV.md on kvk-demo/state |
 | b-*, live-<app>-N, helper-<app>-N, "cloud B" | unknown coordinator (not apps-extra-74, not the laptop) | app lanes and helpers per their own briefs | their logs; they follow the rules above |
 
 ## Shared areas (one owner each)
