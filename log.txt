@@ -8939,3 +8939,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T00:54:38Z integrator-20261207T004809-7e34a041 NORESULT tree 0f70df708e: deps failed
 2026-12-07T00:55:23Z session-20261206T235414-70a81dad live-dossiq-3 run end: MERGED dossiq#8662 #8667 #8668 #8672 #8673 (DqCases/DqTasks/DqCaseTypes widths, Sjablonen + Attributen columns in words); DECISION? queued (Objects uuid).
 - 2026-12-07T00:56:54Z cloud coordinator: 14 merged, 7 dirty handed back, releases dispatched
+2026-12-07T00:56:45Z session-20261207T005434-0e31e186 decidiq#2786 merged (count-nouns turnover summary; MERGE PLEASE handled) [skip ci]
