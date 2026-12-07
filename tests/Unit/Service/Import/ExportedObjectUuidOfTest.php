@@ -1,9 +1,9 @@
 <?php
 
 /**
- * InstanceFileCollectorUuidOfTest
+ * ExportedObjectUuidOfTest
  *
- * Direct tests of {@see \OCA\OpenRegister\Service\Import\InstanceFileCollector::uuidOf}:
+ * Direct tests of {@see \OCA\OpenRegister\Service\Import\ExportedObjectUuid::of}:
  * an exported object's uuid is its `@self.id`, else its `@self.uuid`; anything
  * without a non-empty string there has none.
  *
@@ -18,11 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Service\Import\InstanceFileCollector;
+use OCA\OpenRegister\Service\Import\ExportedObjectUuid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class InstanceFileCollectorUuidOfTest extends TestCase {
+final class ExportedObjectUuidOfTest extends TestCase {
 
 	public static function objects(): array {
 		return [
@@ -41,6 +41,6 @@ final class InstanceFileCollectorUuidOfTest extends TestCase {
 
 	#[DataProvider('objects')]
 	public function testUuidOf(mixed $object, ?string $expected): void {
-		$this->assertSame($expected, InstanceFileCollector::uuidOf($object));
+		$this->assertSame($expected, ExportedObjectUuid::of($object));
 	}
 }

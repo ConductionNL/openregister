@@ -338,7 +338,7 @@ class FlowRunMigrationValidator {
 	 * @return array<string, int> The marking.
 	 */
 	private function markingOf(FlowRun $run): array {
-		return FlowRunCommit::normaliseMarking(places: ($run->getMarking() ?? []));
+		return FlowRunValues::normaliseMarking(places: ($run->getMarking() ?? []));
 	}//end markingOf()
 
 	/**

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser;
 use OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser;
+use OCA\OpenRegister\Service\Object\ExactMultipleOfParsers;
 use Opis\JsonSchema\Parsers\Keywords\MinimumKeywordParser;
 use Opis\JsonSchema\Parsers\Keywords\MultipleOfKeywordParser;
 use Opis\JsonSchema\Validator;
@@ -44,7 +45,7 @@ class ExactMultipleOfKeywordParserTest extends TestCase {
 		$minimum = new MinimumKeywordParser(keyword: 'minimum');
 		$parsers = ['a' => $minimum, 'b' => new MultipleOfKeywordParser(keyword: 'multipleOf'), 'c' => 'not a parser'];
 
-		$swapped = ExactMultipleOfKeywordParser::swapInto(parsers: $parsers);
+		$swapped = ExactMultipleOfParsers::swapInto(parsers: $parsers);
 
 		$this->assertSame(['a', 'b', 'c'], array_keys($swapped));
 		$this->assertSame($minimum, $swapped['a']);
@@ -60,7 +61,7 @@ class ExactMultipleOfKeywordParserTest extends TestCase {
 	public function testSwapIntoLeavesAListWithoutMultipleOfAlone(): void {
 		$minimum = new MinimumKeywordParser(keyword: 'minimum');
 
-		$this->assertSame([$minimum], ExactMultipleOfKeywordParser::swapInto(parsers: [$minimum]));
+		$this->assertSame([$minimum], ExactMultipleOfParsers::swapInto(parsers: [$minimum]));
 	}//end testSwapIntoLeavesAListWithoutMultipleOfAlone()
 
 	/**

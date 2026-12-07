@@ -222,6 +222,27 @@ class AssigneeFollowListenerTest extends TestCase {
 	}//end testASchemaWithoutTheRoleIsSkipped()
 
 	/**
+	 * An object that names no schema or carries no uuid is not followed, and no
+	 * schema is read for it: there is nothing to follow.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaOrUuidIsNotFollowed(): void {
+		$this->watchers->expects($this->never())->method('followAssigned');
+
+		$schemaless = $this->makeObject(assignee: 'jan');
+		$schemaless->setSchema('');
+		$uuidless = $this->makeObject(assignee: 'jan');
+		$uuidless->setUuid('');
+
+		$this->makeListener()->handle(new ObjectCreatedEvent($schemaless));
+		$this->makeListener()->handle(new ObjectCreatedEvent($uuidless));
+
+		$this->addToAssertionCount(1);
+
+	}//end testAnObjectWithoutASchemaOrUuidIsNotFollowed()
+
+	/**
 	 * A failing follow never fails the save.
 	 *
 	 * @return void
