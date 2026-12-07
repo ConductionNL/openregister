@@ -144,3 +144,4 @@ PHASE 1 BUILD
 - 2026-12-07T02:21:08Z START OVERFLOW dossiq/plural-forms-pl branch app-lane/dossiq-5/plural-forms-pl (lease overflow-dossiq-plural-forms-pl). Read @nextcloud/l10n 3.4.1 (dossiq's lock): NC registers getPlural(n, language) as the bundle's plural function, so the .js header never picks the form; pl takes 3 forms (n==1 ? 0 : n%10 in 2..4 and n%100 not 12..14 ? 1 : 2).
 - 2026-12-07T02:22:19Z PR OVERFLOW dossiq/plural-forms-pl: dossiq#8705 (3 forms + pluralForm). MERGE PLEASE queued. Lease released.
 - 2026-12-07T02:22:34Z START OVERFLOW dossiq/plural-forms-cs branch app-lane/dossiq-5/plural-forms-cs (lease overflow-dossiq-plural-forms-cs)
+- 2026-12-07T02:23:57Z PR OVERFLOW dossiq/plural-forms-cs: dossiq#8706 (3 forms + pluralForm). MERGE PLEASE queued. Lease released. START OVERFLOW dossiq/plural-forms-ru branch app-lane/dossiq-5/plural-forms-ru (lease overflow-dossiq-plural-forms-ru)
