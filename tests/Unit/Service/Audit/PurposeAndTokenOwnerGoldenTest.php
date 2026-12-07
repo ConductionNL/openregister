@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Db\Register;
@@ -58,7 +58,7 @@ final class PurposeAndTokenOwnerGoldenTest extends TestCase {
 		$request->method('getHeader')->willReturn('');
 		$request->method('getParam')->willReturn(null);
 
-		return new PurposeGuard($registry, new PurposeContext($request), $this->createMock(AuditTrailMapper::class), new NullLogger());
+		return new PurposeGuard($registry, new PurposeContext($request), $this->createMock(AuditRecorderInterface::class), new NullLogger());
 	}
 
 	private function annotationOutcomes(): array {

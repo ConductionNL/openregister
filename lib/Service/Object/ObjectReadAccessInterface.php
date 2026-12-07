@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -45,6 +46,34 @@ interface ObjectReadAccessInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function readable(string $register, string $schema, string $id): ?ObjectEntity;
+
+	/**
+	 * As readable(), without recording a read event; an ambiguous identifier is not readable.
+	 *
+	 * @param string $register The register slug or id.
+	 * @param string $schema   The schema slug or id.
+	 * @param string $id       The object's uuid.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is not readable or ambiguous.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
+	 */
+	public function readableUnlogged(string $register, string $schema, string $id): ?ObjectEntity;
+
+	/**
+	 * As readable(), but an identifier two objects hold is refused as ambiguous.
+	 *
+	 * @param string $register The register slug or id.
+	 * @param string $schema   The schema slug or id.
+	 * @param string $id       The object's id, uuid or slug.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is not readable.
+	 *
+	 * @throws MultipleObjectsReturnedException When the slug is held by more than one object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-slug-lookup-that-matches-more-than-one-object-in-a-register-and-schema-must-be-refused-as-ambiguous
+	 */
+	public function readableOrAmbiguous(string $register, string $schema, string $id): ?ObjectEntity;
 
 	/**
 	 * The schema an object belongs to, when it resolves.

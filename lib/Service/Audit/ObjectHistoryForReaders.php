@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
@@ -82,13 +82,13 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectReadAccess      $access       Decides readability exactly as the object GET does.
-	 * @param ObjectHistoryServices $services     Reads, redacts and resolves the register of the entries.
-	 * @param PurposeGuard          $purposeGuard The doelbinding guard the object GET runs.
-	 * @param ReadEventVisibility   $readEvents   Whether this reader may see who read the object.
+	 * @param ObjectReadAccessInterface $access       Decides readability exactly as the object GET does.
+	 * @param ObjectHistoryServices     $services     Reads, redacts and resolves the register of the entries.
+	 * @param PurposeGuard              $purposeGuard The doelbinding guard the object GET runs.
+	 * @param ReadEventVisibility       $readEvents   Whether this reader may see who read the object.
 	 */
 	public function __construct(
-		private readonly ObjectReadAccess $access,
+		private readonly ObjectReadAccessInterface $access,
 		private readonly ObjectHistoryServices $services,
 		private readonly PurposeGuard $purposeGuard,
 		private readonly ReadEventVisibility $readEvents,

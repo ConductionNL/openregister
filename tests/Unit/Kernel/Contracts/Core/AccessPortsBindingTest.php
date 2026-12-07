@@ -80,5 +80,6 @@ final class AccessPortsBindingTest extends TestCase {
 
 		$this->assertSame(ExplicitReveal::explicitProperties(schema: null), $port->explicitProperties(schema: null));
 		$this->assertSame(ExplicitReveal::maskAll(schema: null, object: ['a' => 1]), $port->maskAll(schema: null, object: ['a' => 1]));
+		$this->assertSame(ExplicitReveal::maskChanges(schema: null, changed: ['a' => ['old' => 1, 'new' => 2]]), $port->maskChanges(schema: null, changed: ['a' => ['old' => 1, 'new' => 2]]));
 	}
 }

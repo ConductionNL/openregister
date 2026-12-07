@@ -33,7 +33,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ReadableObject;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,9 +42,9 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 	/**
 	 * Test double or fixture for properties.
 	 *
-	 * @var PropertyRbacHandlerInterface&MockObject
+	 * @var PropertyAccessInterface&MockObject
 	 */
-	private PropertyRbacHandlerInterface&MockObject $properties;
+	private PropertyAccessInterface&MockObject $properties;
 
 	/**
 	 * @var list<array<string, mixed>>
@@ -51,7 +52,7 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 	private array $probes = [];
 
 	protected function setUp(): void {
-		$this->properties = $this->createMock(PropertyRbacHandlerInterface::class);
+		$this->properties = $this->createMock(PropertyAccessInterface::class);
 		// The reader may not see `bsn` or `iban`; `wachtwoord` and a nested `pin` are write-only.
 		$this->properties->method('filterReadableProperties')->willReturnCallback(
 			function (Schema $schema, array $object): array {
@@ -98,7 +99,7 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 	}//end row()
 
 	private function changed(array $changed, array $configuration=[]): array {
-		$entries = (new HistoryEntryRedactor($this->properties))->redact(
+		$entries = (new HistoryEntryRedactor($this->properties, new ExplicitReveal()))->redact(
 			[$this->row($changed)],
 			new ReadableObject($this->object(), $this->schema($configuration))
 		);
@@ -172,7 +173,7 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 		$schema = $this->schema();
 		$schema->setProperties(['geheim' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']]]);
 
-		$entries = (new HistoryEntryRedactor($this->properties))->redact(
+		$entries = (new HistoryEntryRedactor($this->properties, new ExplicitReveal()))->redact(
 			[$this->row(['@self' => ['old' => ['relations' => ['geheim' => 'a', 'naam' => 'b']]]])],
 			new ReadableObject($this->object(), $schema)
 		);
@@ -181,7 +182,7 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 	}//end testAnExplicitRevealPropertyIsWithheldFromSelf()
 
 	public function testEveryRowComesBack(): void {
-		$entries = (new HistoryEntryRedactor($this->properties))->redact(
+		$entries = (new HistoryEntryRedactor($this->properties, new ExplicitReveal()))->redact(
 			[$this->row(['naam' => ['old' => 'a', 'new' => 'b']]), $this->row(['naam' => ['old' => 'b', 'new' => 'c']])],
 			new ReadableObject($this->object(), $this->schema())
 		);

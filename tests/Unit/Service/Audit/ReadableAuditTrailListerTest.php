@@ -34,7 +34,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -51,7 +52,7 @@ use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
 use OCA\OpenRegister\Service\Audit\TrailPageOptions;
 use OCA\OpenRegister\Service\ConditionMatcher;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use OCA\OpenRegister\Tests\Support\BuildsAuditCursors;
@@ -262,8 +263,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			}
 		));
 
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn($located);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn($located);
 
 		return new ReadableAuditTrailLister(
 			auditTrailMapper: $auditMapper,
@@ -289,7 +290,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 			$byUuid[$object->getUuid()] = $object;
 		}
 
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableUnlogged')->willReturnCallback(
 			function (string $register, string $schema, string $id) use ($byUuid, $readable): ?ObjectEntity {
 				$this->readChecks[] = ['register' => $register, 'schema' => $schema, 'id' => $id];
@@ -342,7 +343,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 			$access,
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
-				new HistoryEntryRedactor($properties),
+				new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
 				$registerMapper
 			),
 			$purposeGuard,
@@ -438,8 +439,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 				$this->entry(objectUuid: 'first', action: 'update'),
 			]
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: 'first'), $this->object(uuid: 'second')]);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn([$this->object(uuid: 'first'), $this->object(uuid: 'second')]);
 		$redacted = [];
 		$history = $this->createMock(ObjectHistoryForReaders::class);
 		$history->method('readerEntries')->willReturnCallback(
@@ -474,8 +475,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 				$this->entry(objectUuid: self::READABLE, action: 'update'),
 			]
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn([$this->object(uuid: self::READABLE)]);
 		$history = $this->createMock(ObjectHistoryForReaders::class);
 		$history->method('readerColumns')->willReturnArgument(0);
 		$history->method('readerEntries')->willReturn([['uuid' => 'only-one']]);
@@ -496,7 +497,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReaderPathAnswersNullForAnUnknown(): void {
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->expects($this->once())->method('readableUnlogged')->willReturn($this->object(uuid: self::READABLE));
 		$access->method('schemaOf')->willReturn(null);
 		$redactor = $this->createMock(HistoryEntryRedactor::class);
@@ -531,10 +532,10 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
 			fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : [$this->entry(objectUuid: self::READABLE)]
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn([$this->object(uuid: self::READABLE)]);
 
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableUnlogged')->willReturn($other);
 		$access->method('schemaOf')->willReturn($this->schema(schemaId: 7));
 		$registerMapper = $this->createMock(RegisterMapper::class);
@@ -718,7 +719,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 
 		$lister = new ReadableAuditTrailLister(
 			auditTrailMapper: $auditMapper,
-			objectMapper: $this->createMock(MagicMapper::class),
+			objectMapper: $this->createMock(ObjectReaderInterface::class),
 			history: $this->createMock(ObjectHistoryForReaders::class),
 			cursors: $this->auditCursors()
 		);
@@ -755,10 +756,10 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
 			fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : [$this->entry(objectUuid: self::READABLE)]
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn([$this->object(uuid: self::READABLE)]);
 
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableUnlogged')->willReturn($this->object(uuid: self::READABLE));
 		$access->method('schemaOf')->willReturn(null);
 
@@ -793,8 +794,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
 			fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : [$this->entry(objectUuid: self::READABLE)]
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn([$this->object(uuid: self::READABLE)]);
 		$history = $this->createMock(ObjectHistoryForReaders::class);
 		$history->method('readerColumns')->willReturnArgument(0);
 		$history->method('readerEntries')->willThrowException(new \RuntimeException('rbac unavailable'));
@@ -819,8 +820,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
 			fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : [$this->entry(objectUuid: self::READABLE)]
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willThrowException(new \RuntimeException('db down'));
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willThrowException(new \RuntimeException('db down'));
 		$history = $this->createMock(ObjectHistoryForReaders::class);
 		$history->method('readerColumns')->willReturnArgument(0);
 		$history->method('readerEntries')->willReturnCallback(
@@ -882,8 +883,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			}
 		));
 
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([]);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn([]);
 		$history = $this->createMock(ObjectHistoryForReaders::class);
 		$history->method('readerColumns')->willReturnArgument(0);
 
@@ -1150,7 +1151,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$located[] = $this->object(uuid: self::READABLE);
 		$readable[self::READABLE] = true;
 
-		$trail = $this->createMock(AuditTrailMapper::class);
+		$trail = $this->createMock(AuditRecorderInterface::class);
 		$trail->expects($this->once())->method('recordPurposeRefusal');
 
 		$history = $this->historyWithRealGuard(located: $located, trail: $trail);
@@ -1158,8 +1159,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
 			static fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : $entries
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn($located);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn($located);
 
 		$page = (new ReadableAuditTrailLister(
 			auditTrailMapper: $auditMapper,
@@ -1175,11 +1176,11 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * The reader path with the real doelbinding guard, refusing the purpose-bound schema.
 	 *
 	 * @param array<ObjectEntity> $located The objects, all readable.
-	 * @param AuditTrailMapper    $trail   Where the guard records a refusal.
+	 * @param AuditRecorderInterface $trail Where the guard records a refusal.
 	 *
 	 * @return ObjectHistoryForReaders The history reader.
 	 */
-	private function historyWithRealGuard(array $located, AuditTrailMapper $trail): ObjectHistoryForReaders {
+	private function historyWithRealGuard(array $located, AuditRecorderInterface $trail): ObjectHistoryForReaders {
 		$byUuid = [];
 		foreach ($located as $object) {
 			$byUuid[$object->getUuid()] = $object;
@@ -1190,7 +1191,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$bound->setProperties(['titel' => ['type' => 'string']]);
 		$bound->setConfiguration([PurposeGuard::ANNOTATION => true]);
 
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableUnlogged')->willReturnCallback(
 			static fn (string $register, string $schema, string $id): ?ObjectEntity => ($byUuid[$id] ?? null)
 		);
@@ -1225,7 +1226,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				new HistoryEntryRedactor(
-					new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groupManager), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($session, $groupManager)), logger: $this->createMock(LoggerInterface::class))
+					new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groupManager), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($session, $groupManager)), logger: $this->createMock(LoggerInterface::class)),
+					new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 				),
 				$registerMapper
 			),
@@ -1254,8 +1256,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 				return array_slice(($trails[$key] ?? []), $offset, $limit);
 			}
 		));
-		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn($located);
+		$objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$objectMapper->method('findMultiple')->willReturn($located);
 
 		return new ReadableAuditTrailLister(
 			auditTrailMapper: $auditMapper,
