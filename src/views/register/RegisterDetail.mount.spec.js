@@ -11,7 +11,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterDetail from './RegisterDetail.vue'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, s) => s,
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnDetailPage: {
 		name: 'CnDetailPage',

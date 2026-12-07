@@ -224,7 +224,9 @@ class PhotoLinksController extends Controller {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->photoLinkService->unlinkAlbum($uuid, (int)$albumId))
+				action: (new LinkedSourceActions(request: $this->request))->unlink(
+					unlink: fn (string $uuid) => $this->photoLinkService->unlinkAlbum($uuid, (int)$albumId)
+				)
 			)
 		);
 	}//end destroyForObject()
@@ -245,7 +247,7 @@ class PhotoLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->photoLinkService->getAvailableAlbums(LinkedSourceActions::search(request: $this->request))
+				items: $this->photoLinkService->getAvailableAlbums((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()
