@@ -35,14 +35,15 @@ The `CnFeaturesAndRoadmapLink` component SHALL be positioned as the first child 
 ### Requirement: Two tabs with i18n labels
 
 The route view SHALL render two tabs labelled "Features" and "Roadmap" in English, or
-"Functies" and "Planning" in Dutch. The tab labels, empty-state messages, the
+"Functies" and "Roadmap" in Dutch (the shipped nextcloud-vue catalogue keeps
+"Roadmap" in Dutch; decided 7 Dec 2026). The tab labels, empty-state messages, the
 "Suggest feature" link, error messages, and toasts SHALL be translatable via Nextcloud's `t()` / `n()` helpers.
 English (en) and Dutch (nl) MUST be shipped at minimum.
 
 #### Scenario: Dutch locale shows Dutch tab labels
 
 - **WHEN** the Nextcloud UI locale is `nl`
-- **THEN** the tabs SHALL read "Functies" and "Planning"
+- **THEN** the tabs SHALL read "Functies" and "Roadmap"
 
 #### Scenario: English locale shows English tab labels
 
@@ -264,7 +265,7 @@ style as closely as Docusaurus theming allows.
 
 ### Requirement: Empty states
 
-The Features tab and Roadmap tab SHALL render localized, muted empty-state messages for every degraded condition instead of exposing technical errors. When the feature list is empty — `docs/features.json` is an empty array, or the route received no `features_roadmap_features` initial state — both the in-app Features tab AND the Docusaurus public features page SHALL render "No features documented yet" (en) / "Nog geen functies gedocumenteerd" (nl). When the roadmap proxy returns `{items: [], hint: "github_pat_not_configured"}`, the Roadmap tab SHALL render "Roadmap currently unavailable" (en) / "Planning momenteel niet beschikbaar" (nl) with an admin-remediation hint. When the proxy returns an empty `items` array without a `hint`, the tab SHALL render "No roadmap items yet" (en) / "Nog geen planningsitems" (nl). When the proxy returns HTTP 429, the tab SHALL render "Roadmap rate-limited, try again later" (en) / "Planning tijdelijk afgeknepen, probeer het later opnieuw" (nl).
+The Features tab and Roadmap tab SHALL render localized, muted empty-state messages for every degraded condition instead of exposing technical errors. When the feature list is empty — `docs/features.json` is an empty array, or the route received no `features_roadmap_features` initial state — both the in-app Features tab AND the Docusaurus public features page SHALL render "No features documented yet" (en) / "Nog geen functies gedocumenteerd" (nl). When the roadmap proxy returns `{items: [], hint: "github_pat_not_configured"}`, the Roadmap tab SHALL render "Roadmap not yet configured" (en) / "Roadmap nog niet geconfigureerd" (nl) with an admin-remediation hint. When the proxy returns an empty `items` array without a `hint`, the tab SHALL render "No roadmap items yet" (en) / "Nog geen roadmap-items" (nl). When the proxy returns HTTP 429, the tab SHALL render "GitHub temporarily unavailable" (en) / "GitHub tijdelijk niet beschikbaar" (nl). These are the strings nextcloud-vue's `CnRoadmapTab` ships (decided 7 Dec 2026: keep the shipped wording, amend this spec).
 
 #### Scenario: Empty features manifest
 
@@ -275,7 +276,8 @@ The Features tab and Roadmap tab SHALL render localized, muted empty-state messa
 #### Scenario: PAT not configured roadmap
 
 - **WHEN** the proxy returns `items: []` with `hint: "github_pat_not_configured"`
-- **THEN** the Roadmap tab SHALL render the "Roadmap currently unavailable" message
+- **THEN** the Roadmap tab SHALL render the "Roadmap not yet configured" message
+- **AND** it SHALL tell the reader to ask an administrator for a GitHub Personal Access Token
 
 ### Requirement: i18n
 

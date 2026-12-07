@@ -87,10 +87,6 @@ test.describe('features-roadmap — entry placement and panel names', () => {
 	 * the same page in Dutch: the Features panel is then called Functies, so
 	 * the English names are the locale at work and not fixed text.
 	 *
-	 * Not anchored to `#dutch-locale-shows-dutch-tab-labels`: the spec names
-	 * the Dutch roadmap panel "Planning", the shipped nextcloud-vue catalogue
-	 * says "Roadmap" (queued as a DECISION on 7 Dec 2026).
-	 *
 	 * @e2e features-roadmap-menu::english-locale-shows-english-tab-labels
 	 */
 	test('in English the two panels are Features and Roadmap', async ({ page, request }) => {
@@ -112,6 +108,39 @@ test.describe('features-roadmap — entry placement and panel names', () => {
 			await openRoute(page)
 			await expect(title).toHaveText('Functies')
 			await expect(page.getByRole('button', { name: /^\s*Show roadmap\s*$/ })).toHaveCount(0)
+		} finally {
+			await setLanguage(request, original)
+		}
+	})
+
+	/**
+	 * In Dutch the panels are Functies and Roadmap: the shipped nextcloud-vue
+	 * catalogue keeps "Roadmap" (spec amended on the 7 Dec 2026 decision).
+	 * The toggle buttons are Dutch too, so the page really runs in nl.
+	 *
+	 * CONTROL: the same page in English reads Features, so "Functies" is the
+	 * locale at work.
+	 *
+	 * @e2e features-roadmap-menu::dutch-locale-shows-dutch-tab-labels
+	 */
+	test('in Dutch the two panels are Functies and Roadmap', async ({ page, request }) => {
+		const me = await request.get('/ocs/v2.php/cloud/users/admin', { headers: OCS })
+		expect(me.status()).toBe(200)
+		const original: string = (await me.json()).ocs.data.language || 'en'
+		const title = page.locator('.cn-features-and-roadmap-view__title')
+
+		try {
+			await setLanguage(request, 'nl')
+			await openRoute(page)
+			await expect(title).toHaveText('Functies')
+			await page.getByRole('button', { name: /^\s*Toon roadmap\s*$/ }).click()
+			await expect(title).toHaveText('Roadmap')
+			await expect(page.getByRole('button', { name: /^\s*Toon functies\s*$/ })).toBeVisible()
+
+			// CONTROL: in English the Features panel has its English name.
+			await setLanguage(request, 'en')
+			await openRoute(page)
+			await expect(title).toHaveText('Features')
 		} finally {
 			await setLanguage(request, original)
 		}
