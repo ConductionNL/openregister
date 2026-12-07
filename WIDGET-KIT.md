@@ -30,3 +30,9 @@ App-specific parts stay in the app only as configuration (which widgets are regi
 - Order: the kit in nextcloud-vue first (picker, settings modal, editor, dialogs, registry), behind the existing components so nothing breaks; then launchpad (closest to the target), then buildiq, then portaliq; delete each app's own editor, picker and dialogs once it uses the kit.
 - Board comparison per screen; every new component gets vitest specs and a Playwright test on each app that uses it (COVERAGE-LANE.md rules).
 - Never break a stored page: a migration reads each app's existing page format into the shared JSON, with a dry run.
+
+## One plan with lane PG (Ruben, 7 Dec 2026)
+The picker follows the spec `openspec/changes/shared-widget-gallery` in nextcloud-vue (#3247, merged): `CnWidgetPicker`, `CnWidgetDropOutline`, `CnWidgetMiniature`, the registry gallery fields and `widgetCatalogue()`, plus `CnBuildiqSquare`. There is one picker, not two: nextcloud-vue#3246 is aligned to that spec. Lane PG (session apps-extra-74) owns the launchpad and portaliq adoption of the picker; widget-kit-1 owns the page editor, the settings modal, the shared dialogs, the one page JSON and the buildiq adoption. Lease every component and app change first.
+
+## One plan with lane PG (Ruben, 7 Dec 2026)
+The picker follows the spec `openspec/changes/shared-widget-gallery` in nextcloud-vue (#3247, merged): `CnWidgetPicker`, `CnWidgetDropOutline`, `CnWidgetMiniature`, the registry gallery fields and `widgetCatalogue()`, plus `CnBuildiqSquare`. There is one picker, not two: nextcloud-vue#3246 is aligned to that spec. Lane PG (session apps-extra-74) owns the launchpad and portaliq adoption of the picker; widget-kit-1 owns the page editor, the settings modal, the shared dialogs, the one page JSON and the buildiq adoption. Lease every component and app change first.
