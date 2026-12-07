@@ -176,3 +176,11 @@
 - 2026-12-07T14:53:00Z START phpunit-stackiq-cmdb-upload-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-upload-edges
 - 2026-12-07T14:54:12Z MERGED stackiq#2547 phpunit-stackiq-cmdb-upload-edges: CmdbImportController 100%, .coverage-baseline 98.47
 - 2026-12-07T14:55:19Z START phpunit-stackiq-slug-tests-run branch app-lane/cov-unit-1/phpunit-stackiq-slug-tests-run
+- 2026-12-07T14:56:02Z MERGED stackiq#2548 phpunit-stackiq-slug-tests-run: 2 SearchSelection tests sat in a double's class and never ran; moved, .coverage-baseline 98.48
+- 2026-12-07T14:57:00Z START phpunit-stackiq-view-draft-edges branch app-lane/cov-unit-1/phpunit-stackiq-view-draft-edges
+- 2026-12-07T14:57:44Z MERGED stackiq#2549 phpunit-stackiq-view-draft-edges: ArchitectureViewDraftService 100%, .coverage-baseline 98.49
+- 2026-12-07T14:58:03Z START phpunit-stackiq-federation-edges branch app-lane/cov-unit-1/phpunit-stackiq-federation-edges
+- 2026-12-07T15:00:07Z MERGED stackiq#2550 phpunit-stackiq-federation-edges: pull without OpenCatalogi, peer without host
+- 2026-12-07T15:00:07Z MERGED stackiq#2551 phpunit-stackiq-federation-withdrawn-stale: withdrawn mirror stays stale, .coverage-baseline 98.51
+- 2026-12-07T15:00:40Z START phpunit-stackiq-archive-key-column branch app-lane/cov-unit-1/phpunit-stackiq-archive-key-column
+- 2026-12-07T15:02:54Z START phpunit-stackiq-archimate-convert-cancel branch app-lane/cov-unit-1/phpunit-stackiq-archimate-convert-cancel
