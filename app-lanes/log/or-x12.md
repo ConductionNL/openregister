@@ -185,3 +185,4 @@
 - 2026-12-07T05:53:54Z MERGED openregister#13750 (coordinator). All run-14 PRs merged; nothing of or-x12 open. [skip ci]
 - 2026-12-07T05:53:44Z START OVERFLOW openregister/schema-l10n-flow-titles branch app-lane/or-x12/schema-l10n-flow-titles [skip ci]
 - 2026-12-07T05:54:07Z PR openregister#13763 (branch app-lane/or-x12/schema-l10n-flow-titles): 6 flow titles x36; gates green. Own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T05:56:49Z PR openregister#13764 (branch app-lane/or-x12/schema-l10n-merge-op-titles, stacked on #13763): 7 MDM titles x36; gates green. MERGE PLEASE. [skip ci]
