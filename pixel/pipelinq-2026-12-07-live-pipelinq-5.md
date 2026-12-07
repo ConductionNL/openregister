@@ -19,6 +19,7 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq devel
 - pipelinq#4808 PqArrangeMyWork: priority badge "Hoog prioriteit" (nl values said "Hoog priority").
 - pipelinq#4811 PqDashboardWidgets: Mijn leads "Gekwalificeerd · 21 jan" (was "normal · ..."), Dealsoverzicht "€ 6.500" (was "EUR 6.500"; new formatMoney).
 - pipelinq#4813 PqPointOfSaleReturn: "Oorspronkelijke transactie" (was "Originele"), Notities label above its field (was floating in the border).
+- pipelinq#4814 PqNewsletterWizard: step 3 "Inhoud" (was "Content").
 
 ## Open (build work or larger)
 - PqAdmin Algemeen: board draws Relatietypen, Eigen klantvelden, Taak-/Verzoek-/Notitiesjablonen, Schattingsschalen, SLA-beleid, Feestdagenkalender, Offertes, Waarschuwingsdrempels and Scorecriteria in Leadbeheer; none is built. Live has Pipelines and Prognoseconfiguratie here, the board does not.
@@ -37,6 +38,7 @@ Stack: NC 34 + PostgreSQL 16, php -S, OpenRegister main 9b45fde8, pipelinq devel
 - PqImportContacts: the import dialog itself not measured (Nextcloud Contacts address books not seeded here).
 - PqEnrichOrganisations, PqTour: not measured (KvK lookup absent in the sandbox; tour suppressed for measuring).
 - PqPointOfSale: header shift meta and Kassa select need an open shift and registers (sandbox has none); payment card differs from the board's Betaalwijze/Bedrag table.
+- PqNewsletterWizard: board-look CnStepper truncates the six labels ("B…", "Doelg…") at the wizard width; the board wraps "A/B-test". Library: connectors should shrink first and labels may take two lines (CnStepper comment says the row never wraps and labels truncate; a design call).
 
 ## Not measured here
 - PqCompany: KvK set and stack (KvK lanes). PqProject: needs planninq. PqPortalQuestion: Zuiddrecht citizens' portal, out of PORTAL SCOPE. PqConvertTicket: needs dossiq.
