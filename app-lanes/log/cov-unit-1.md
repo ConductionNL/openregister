@@ -106,3 +106,4 @@
 - 2026-12-07T12:54:24Z START phpunit-stackiq-usage-classification-shapes branch app-lane/cov-unit-1/phpunit-stackiq-usage-classification-shapes
 - 2026-12-07T12:54:48Z MERGED stackiq#2512 phpunit-stackiq-usage-classification-shapes: UsageClassificationService 100%, unit lines 97.94% -> 97.96% (38365/39165), .coverage-baseline 97.46
 - 2026-12-07T12:56:02Z START phpunit-stackiq-connection-report-edges branch app-lane/cov-unit-1/phpunit-stackiq-connection-report-edges
+- 2026-12-07T12:56:33Z MERGED stackiq#2513 phpunit-stackiq-connection-report-edges: ConnectionReportService 100%, unit lines 97.96% -> 97.97% (38371/39165), .coverage-baseline 97.47
