@@ -96,3 +96,4 @@
 - 2026-12-07T04:56:54Z RUN END live-7 run 11: openregister#13706; opencatalogi#3615 #3616; COORDINATOR-QUEUE NOTE on CnDialog canClose/first focus for dialog-shell migrations. Own scope tasks unchanged (all gated). Leases released.
 - 2026-12-07T05:20:31Z START live-7 run 12 (session-20261207T052010-8ba4b4ad): rescan own scope (opencatalogi keepiq hermiq integriq), then overflow
 - 2026-12-07T05:22:15Z START live integriq e2e sweep (own scope; last full sweep 30 Nov), lease live-integriq-e2e-sweep
+- 2026-12-07T06:20:31Z SKIP live-7 run (session-20261207T062031-9b755633): lease app-live-7 held by session-20261207T052010-8ba4b4ad until 06:50Z, active (started 05:20Z, integriq e2e sweep under lease live-integriq-e2e-sweep until 09:21Z; last log 05:22Z, under the 60 min stale threshold); no work started
