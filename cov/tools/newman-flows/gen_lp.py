@@ -599,12 +599,57 @@ n.append(req('its comments are gone', 'GET', ANU + '/comments', ANN_GONE, who=US
 n.append(req('liking it now -> 404', 'POST', ANU + '/like', ANN_GONE, who=USER))
 n.append(req('not listed any more', 'GET', AN, status(200) + listed('ann_uuid', False, 'the reader'), who=USER))
 
+# ---- 17 dashboard versions (cov-newman-1 run 9)
+VD = A + '/api/dashboards/{{ver_dash_uuid}}/versions'
+FORBID = status(403) + t('forbidden', "pm.expect(pm.response.json().error).to.eql('forbidden');")
+TEXT_AT = lambda x: t(f'the text widget is at column {x}', "const p = pm.response.json().placements.filter(w => w.widgetId === 'launchpad_text');",
+    "pm.expect(p).to.have.lengthOf(1);", f"pm.expect(p[0].gridX).to.eql({x});")
+v = []
+v.append(req('create a dashboard to version', 'POST', A + '/api/dashboard',
+    status(201) + t('a dashboard', "const d = pm.response.json().dashboard;", keep('ver_dash_uuid', 'd.uuid'), keep('ver_dash_id', 'd.id')),
+    body={'name': 'Newman versions flow'}))
+v.append(req('add a text widget at column 0', 'POST', A + '/api/dashboard/{{ver_dash_id}}/widgets',
+    status(201) + t('placed', "const w = pm.response.json();", "pm.expect(w.gridX).to.eql(0);", keep('ver_text', 'w.id')),
+    body={'widgetId': 'launchpad_text', 'gridX': 0, 'gridY': 0, 'gridWidth': 4, 'gridHeight': 2}))
+v.append(req('versions of an unknown dashboard -> 404', 'GET', A + '/api/dashboards/{{missing_id}}/versions',
+    status(404) + t('Dashboard not found', "pm.expect(pm.response.json().error).to.eql('Dashboard not found');")))
+v.append(req('save a version as someone who cannot edit -> 403', 'POST', VD, FORBID, who=USER, body={'note': 'Newman before the move'}))
+v.append(req('save a version anonymous -> 401', 'POST', VD, status(401), who=None, body={'note': 'Newman before the move'}))
+v.append(req('the owner saves a version with a note -> 201', 'POST', VD,
+    status(201) + t('numbered, with the note', "const x = pm.response.json().version;", "pm.expect(x.note).to.eql('Newman before the move');",
+        "pm.expect(x.versionNumber).to.be.a('number');", "pm.expect(x.createdBy).to.eql(pm.collectionVariables.get('adminUser'));",
+        keep('ver_no', 'x.versionNumber')), body={'note': 'Newman before the move'}))
+v.append(req('move the text widget to column 8', 'PUT', A + '/api/widgets/{{ver_text}}',
+    status(200) + t('moved', "pm.expect(pm.response.json().gridX).to.eql(8);"), body={'gridX': 8}))
+v.append(req('the dashboard shows the move', 'GET', A + '/api/dashboard/{{ver_dash_id}}', status(200) + TEXT_AT(8)))
+v.append(req('the version is listed', 'GET', VD,
+    status(200) + t('listed with its note', "const x = pm.response.json().versions.find(y => y.versionNumber === Number(pm.collectionVariables.get('ver_no')));",
+        "pm.expect(x, 'listed').to.be.an('object');", "pm.expect(x.note).to.eql('Newman before the move');")))
+v.append(req('the list for someone who cannot edit -> 403', 'GET', VD, FORBID, who=USER))
+v.append(req('the saved version holds column 0', 'GET', VD + '/{{ver_no}}',
+    status(200) + t('the snapshot from before the move', "const b = pm.response.json();", "const snap = JSON.parse(b.snapshot);",
+        "pm.expect(snap.dashboard.uuid).to.eql(pm.collectionVariables.get('ver_dash_uuid'));",
+        "const p = snap.placements.filter(w => w.widgetId === 'launchpad_text');", "pm.expect(p).to.have.lengthOf(1);", "pm.expect(p[0].gridX).to.eql(0);")))
+v.append(req('an unknown version -> 404', 'GET', VD + '/999999',
+    status(404) + t('Version not found', "pm.expect(pm.response.json().error).to.eql('Version not found');")))
+v.append(req('restore as someone who cannot edit -> 403', 'POST', VD + '/{{ver_no}}/restore', FORBID, who=USER))
+v.append(req('restore an unknown version -> 404', 'POST', VD + '/999999/restore',
+    status(404) + t('Version not found', "pm.expect(pm.response.json().error).to.eql('Version not found');")))
+v.append(req('the owner restores the saved version', 'POST', VD + '/{{ver_no}}/restore',
+    status(200) + t('the restored version', "pm.expect(pm.response.json().version.versionNumber).to.eql(Number(pm.collectionVariables.get('ver_no')));")))
+v.append(req('the text widget is back at column 0', 'GET', A + '/api/dashboard/{{ver_dash_id}}', status(200) + TEXT_AT(0)))
+v.append(req('the restore is recorded as a new version', 'GET', VD,
+    status(200) + t('a newer version notes the restore', "const n = 'Restored version ' + pm.collectionVariables.get('ver_no');",
+        "const x = pm.response.json().versions.find(y => y.note === n);", "pm.expect(x, 'listed').to.be.an('object');",
+        "pm.expect(x.versionNumber).to.be.above(Number(pm.collectionVariables.get('ver_no')));")))
+v.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{ver_dash_id}}', status(200, 204)))
+
 VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
-        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row', 'ann_expiry', 'ann_uuid']
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row', 'ann_expiry', 'ann_uuid', 'ver_dash_uuid', 'ver_dash_id', 'ver_text', 'ver_no']
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
              'name': 'LaunchPad API: seeded success paths',
-             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. (16) a news item is a draft readers cannot see until published; a reader marks it seen, comments, likes (once, taken back), confirms reading and follows its category; the manager's counts and receipts follow; after the admin closes comments a comment is 403; deleted it is 404 with its comments and likes. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. (16) a news item is a draft readers cannot see until published; a reader marks it seen, comments, likes (once, taken back), confirms reading and follows its category; the manager's counts and receipts follow; after the admin closes comments a comment is 403; deleted it is 404 with its comments and likes. (17) a saved version keeps a widget's place; after a move, restoring it puts the widget back and records the restore as a newer version. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
     'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
@@ -613,7 +658,8 @@ col = {
              {'name': '13 seeded: scheduled export', 'item': x},
              {'name': '14 seeded: app catalogue and requests', 'item': c},
              {'name': '15 seeded: public link, screen link, favourite and personal layer', 'item': p},
-             {'name': '16 seeded: announcement', 'item': n}, teardown],
+             {'name': '16 seeded: announcement', 'item': n},
+             {'name': '17 seeded: dashboard versions', 'item': v}, teardown],
 }
 out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
 json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
