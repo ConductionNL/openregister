@@ -7059,3 +7059,4 @@
 11705 8d8636c4aff8c124dc8a3cc5e572309bf7220f4a OBSOLETE b-dossiq (orfix): merged main, diff vs main empty: all eleven changes it annotates are archived on main (the two left open here, example-set-access-links-and-grants and identifier-match-seam, included), so its decisions-and-blockers notes are out of date.
 13576 645a8d0a708b1f6039b587c2622b458584f6983b OBSOLETE b-dossiq (orfix): merged main, diff vs main empty: main already ticks organisation-public-read 2.1 against stackiq#2448 and records the same open 2.2 (stackiq-uses-the-shared-organisation 4.3), from or-x11 on 6 Dec.
 11916 4231467ba1281f177c36d953b537d8685451c361 OBSOLETE b-dossiq (orfix): batching already on main (services/renderInBatches.js, built-in-dashboards requirement)
+13809 b0ea9abff51fefdc9df45f928a4d3f00d46e97c8 REVERIFY b-dossiq (orfix): merged main, component-map.csv rows kept from both sides; phpstan + php -l clean on changed lib, unit suite not run (no NC runtime); review needed
