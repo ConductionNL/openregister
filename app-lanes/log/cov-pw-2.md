@@ -46,3 +46,4 @@
 - 2026-12-07T14:39:37Z RUN START (sixth firing, cov-pw-2-20261207T143913-5f547bb6): took over own lane lease cov-playwright-dossiq (previous firing RUN END 14:24)
 - 2026-12-07T14:52:11Z START dossiq intake-log-names-the-case branch app-lane/cov-pw-2/intake-log-names-the-case (gate-19 before: covered 714 of 6672; fresh stack NC34.0.6 tarball from github.com/nextcloud-releases (download.nextcloud.com is proxy-blocked) + embedded PG16 :5433, php -S :8095)
 - 2026-12-07T14:52:39Z MERGED dossiq#8973 intake-log-names-the-case (3/3 live twice; gate-19 714 -> 713 of 6672: three false citations removed, two real on-page ones added). FIXED: the intake log never drew the case an entry opened; now an Open the case link.
+- 2026-12-07T15:03:09Z MERGED dossiq#8985 priority-card-e2e (2/2 live twice; gate-19 713 -> 715 of 6672)

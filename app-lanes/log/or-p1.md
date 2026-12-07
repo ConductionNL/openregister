@@ -26,3 +26,4 @@ PHASE 1 BUILD
 - 2026-12-07T14:09:31Z openregister#13922 still open, mergeable; merge call refused again by this session's permission check (MERGE PLEASE already queued 13:31:31Z). Checked: decision-table-dmn-interchange and or-flow-engine archived on main (#13909, #13925); CloudEvents purge and virtual-schema 5.2 runs are LOCALHOST; ADR-119 next steps (U01, A4/A5, Schema setConfiguration move) unchanged from 13:31:31Z NEXT line.
 - 2026-12-07T14:09:31Z run end: leases help-stackiq-stackiq-uses-the-shared-organisation and app-or-p1 released.
 PHASE 1 BUILD
+- 2026-12-07T15:03:37Z START object-level-sharing-and-private-scope 7.2 (remote object access, Ruben DECISION 7 Dec 14:22:12Z) branch app-lane/or-p1/object-level-sharing-remote-object
