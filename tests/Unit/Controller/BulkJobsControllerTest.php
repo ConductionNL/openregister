@@ -36,6 +36,7 @@ use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
+use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -481,5 +482,84 @@ final class BulkJobsControllerTest extends TestCase {
 		$this->jobMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->assertSame(404, $this->controller()->reverse(5)->getStatus());
+	}
+
+	public function testTheOwnerReadsTheirJob(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+
+		$response = $this->controller()->show(5);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('job-uuid', $response->getData()['uuid']);
+	}
+
+	public function testAnAnonymousCallerCannotListOrCreate(): void {
+		$this->signIn(null);
+		$this->jobMapper->expects($this->never())->method('findByActor');
+		$this->service->expects($this->never())->method('createFromRequest');
+
+		$this->assertSame(401, $this->controller()->index()->getStatus());
+		$this->assertSame(401, $this->controller()->create()->getStatus());
+	}
+
+	public function testACreatedJobAnswers201WithTheJobAndARefusedOneItsReason(): void {
+		$this->signIn('coordinator');
+		$this->params = ['action' => 'openregister:assign', 'register' => '3', 'schema' => '4', 'justification' => '  ', 'parameters' => ['to' => 'bram']];
+		$seen = null;
+		$this->service->method('createFromRequest')->willReturnCallback(
+			function (BulkJobRequest $request) use (&$seen): BulkJob {
+				$seen = $request;
+				if ($seen->call->parameters === []) {
+					throw new BulkJobRefusedException('Too many objects for one job.', 'over-ceiling', ['ceiling' => 500]);
+				}
+
+				return $this->job();
+			}
+		);
+
+		$created = $this->controller()->create();
+		$this->assertSame(201, $created->getStatus());
+		$this->assertSame('coordinator', $seen->actorUid);
+		$this->assertSame('  ', $seen->justification, 'passed as sent; BulkJobGuards trims before judging it');
+		$this->assertSame([3, 4], [$seen->selection->registerId, $seen->selection->schemaId]);
+
+		$this->params['parameters'] = 'not a map';
+		$refused = $this->controller()->create();
+		$this->assertSame(422, $refused->getStatus());
+		$this->assertSame('over-ceiling', $refused->getData()['reason']);
+	}
+
+	public function testACommittedJobAnswers202(): void {
+		$this->signIn('coordinator');
+		$job = $this->job();
+		$this->jobMapper->method('find')->willReturn($job);
+		$this->service->expects($this->once())->method('commit')->with($job, null)->willReturn($job);
+
+		$this->assertSame(202, $this->controller()->commit(5)->getStatus());
+	}
+
+	public function testARefusedRetryOrResumeCarriesItsReason(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$refusal = new BulkJobRefusedException('Nothing failed, nothing to retry.', 'nothing-to-retry', []);
+		$this->service->method('retry')->willThrowException($refusal);
+		$this->service->method('resume')->willThrowException($refusal);
+
+		$retry  = $this->controller()->retry(5);
+		$resume = $this->controller()->resume(5);
+
+		$this->assertSame([422, 'nothing-to-retry'], [$retry->getStatus(), $retry->getData()['reason']]);
+		$this->assertSame([422, 'nothing-to-retry'], [$resume->getStatus(), $resume->getData()['reason']]);
+	}
+
+	public function testAMalformedReversalAnswers400(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$this->reversal->method('reverse')->willThrowException(new \InvalidArgumentException('A reversal needs a finished job.'));
+
+		$response = $this->controller()->reverse(5);
+
+		$this->assertSame([400, ['error' => 'A reversal needs a finished job.']], [$response->getStatus(), $response->getData()]);
 	}
 }
