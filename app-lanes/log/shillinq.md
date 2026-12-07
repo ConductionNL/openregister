@@ -99,3 +99,4 @@ DONE
 - 2026-12-07T06:23:06Z DROPPED OVERFLOW lib/Controller statements (b-shillinq): already done on main a588afa7 (#13767), as helper-shillinq-3 found 06:21Z. Lease released. [skip ci]
 - 2026-12-07T06:33:40Z OVERFLOW run end (b-shillinq builder): nothing taken, see builders-idle.md 2026-12-07T06:33:40Z. Leases released, nothing unpushed. [skip ci]
 - 2026-12-07T07:46:31Z helper-shillinq-2 MERGED shillinq#3665 (mcp-action-tool-surface scenario 3 approved half live; submitReturn via submit transition; XbrlInstance required fix) and #3666 (change ARCHIVED, spec synced)
+- 2026-12-07T10:24:37Z START leges-at-intake 2.2 shillinq half (journey payment renderer + evaluate route, on nc-vue 2.312.0-dev.66 #3211) branch cloud/b-shillinq-leges-journey-renderer, lease help-shillinq-leges-journey-renderer (b-shillinq builder) [skip ci]
