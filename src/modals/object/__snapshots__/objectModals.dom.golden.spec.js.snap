@@ -164,7 +164,7 @@ exports[`single-action object modals (markup golden) renders LockObject in its f
       </slot-default>
     </x-ncnotecard>
     <div class="formContainer">
-      <x-nctextfield modelvalue="" label="Process Name (optional)" disabled="false"></x-nctextfield>
+      <x-nctextfield modelvalue="" label="Process name (optional)" disabled="false"></x-nctextfield>
       <x-nctextfield modelvalue="3600" type="number" label="Duration in seconds (optional)" disabled="false"></x-nctextfield>
     </div>
   </slot-default>
@@ -187,7 +187,7 @@ exports[`single-action object modals (markup golden) renders LockObject in its f
     <!--v-if-->
     <!--v-if-->
     <div class="formContainer">
-      <x-nctextfield modelvalue="" label="Process Name (optional)" disabled="false"></x-nctextfield>
+      <x-nctextfield modelvalue="" label="Process name (optional)" disabled="false"></x-nctextfield>
       <x-nctextfield modelvalue="3600" type="number" label="Duration in seconds (optional)" disabled="false"></x-nctextfield>
     </div>
   </slot-default>

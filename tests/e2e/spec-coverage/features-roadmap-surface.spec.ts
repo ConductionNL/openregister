@@ -44,8 +44,11 @@ import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '../.auth/admin.json')
 
-/** The route the app's own roadmap tab calls. Observed live, not guessed. */
-const ROADMAP_API = '**/apps/openregister/api/github/issues*'
+/**
+ * The route the app's own roadmap tab calls. Observed live, not guessed: the
+ * app serves it under /api/v1/ (the unversioned path is matched too).
+ */
+const ROADMAP_API = /\/apps\/openregister\/api\/(v1\/)?github\/issues(\?|$)/
 
 /** OCS provisioning path for the admin kill-switch this spec exercises. */
 const FLAG_PATH =

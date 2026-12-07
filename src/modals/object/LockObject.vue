@@ -37,7 +37,7 @@ import { objectName } from './objectName.js'
 		<div v-if="!success" class="formContainer">
 			<NcTextField
 				v-model="process"
-				:label="t('openregister', 'Process Name (optional)')"
+				:label="t('openregister', 'Process name (optional)')"
 				:disabled="loading" />
 			<NcTextField
 				v-model="duration"

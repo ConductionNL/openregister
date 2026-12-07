@@ -162,7 +162,23 @@ class RedactionIrreversibilityVerifier {
 			]
 		);
 
-		$routes = ($result['routesChecked'] ?? []);
+		return [
+			'verdict' => self::LEAKING,
+			'outputMode' => ($result['outputMode'] ?? ''),
+			'routesChecked' => $this->routesWithTextUnderMark(routes: ($result['routesChecked'] ?? [])),
+			'findings' => $findings,
+			'mayBePublished' => false,
+		];
+	}//end withResiduals()
+
+	/**
+	 * The checked routes of a result, with the text-under-mark route added once.
+	 *
+	 * @param mixed $routes The result's `routesChecked`; anything but an array counts as none.
+	 *
+	 * @return array<int, mixed> The routes, ending in TEXT_UNDER_MARK when it was not there yet.
+	 */
+	private function routesWithTextUnderMark(mixed $routes): array {
 		if (is_array($routes) === false) {
 			$routes = [];
 		}
@@ -171,14 +187,8 @@ class RedactionIrreversibilityVerifier {
 			$routes[] = RedactionLeakRoute::TEXT_UNDER_MARK;
 		}
 
-		return [
-			'verdict' => self::LEAKING,
-			'outputMode' => ($result['outputMode'] ?? ''),
-			'routesChecked' => $routes,
-			'findings' => $findings,
-			'mayBePublished' => false,
-		];
-	}//end withResiduals()
+		return $routes;
+	}//end routesWithTextUnderMark()
 
 	/**
 	 * The regions of the copy, read by its mode's reader.
