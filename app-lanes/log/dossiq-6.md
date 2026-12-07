@@ -57,3 +57,4 @@ DONE
 - 2026-12-07T01:36:53Z MERGED OVERFLOW learniq#3181 (62c265a0, merged by the coordinator): own-conformance-record-passes-wcag-aa built and archived (own conformance record, nav.pageSearch on nextcloud-vue 2.312.0-dev.50, gov-wcag-aa built). Lease overflow-learniq-own-conformance-record-passes-wcag-aa released; no leases held by this lane.
 - 2026-12-07T01:42:18Z OVERFLOW run start (dossiq-6).
 - 2026-12-07T01:43:25Z START OVERFLOW openregister/unit-test-coverage (lib/Service statement-level pcov gaps, a few subfolders, branches nothing executes) branch app-lane/dossiq-6/unit-test-coverage-service-statements (lease overflow-openregister-unit-test-coverage-service-statements-dossiq-6)
+- 2026-12-07T02:08:11Z PR OVERFLOW openregister#13635 (unit-test-coverage, lib/Service statement-level pcov over 40 subfolders; 7 test files, 54 cases, 30/30 mutations). Merge refused by the permission check, MERGE PLEASE queued. Continuing on the same branch.
