@@ -192,10 +192,12 @@ class MagicMapperFacetRoutingTest extends TestCase {
 	}//end testOneRegisterAndSeveralSchemasAreFacetedInOneUnionPairedWithThatRegister()
 
 	public function testEachSchemaIsPairedWithTheRegisterThatListsIt(): void {
-		// Register 1 lists schema 8 as a key, register 2 lists schema 7 as a string value;
-		// schema 9 is listed by neither and falls back to the first register.
-		$this->register(1, ['8' => ['label' => 'eight']]);
-		$this->register(2, ['7']);
+		// Register 2 lists schema 7 as a string and schema 6; register 1 lists schemas 1 and 8.
+		// Schema 1 is position 1 of register 2's list, which is no reason to pair them;
+		// schema 9 is listed by neither and falls back to the first register asked, 2.
+		$this->register(2, ['7', 6]);
+		$this->register(1, [1, 8]);
+		$this->schema(1);
 		$this->schema(7);
 		$this->schema(8);
 		$this->schema(9);
@@ -209,9 +211,9 @@ class MagicMapperFacetRoutingTest extends TestCase {
 			}
 		);
 
-		$mapper->getSimpleFacets(['@self' => ['registers' => [1, 2], 'schemas' => [7, 8, 9]]]);
+		$mapper->getSimpleFacets(['@self' => ['registers' => [2, 1], 'schemas' => [7, 8, 1, 9]]]);
 
-		$this->assertSame([[2, 7], [1, 8], [1, 9]], self::pairIds($pairs));
+		$this->assertSame([[2, 7], [1, 8], [1, 1], [2, 9]], self::pairIds($pairs));
 	}//end testEachSchemaIsPairedWithTheRegisterThatListsIt()
 
 	public function testARegisterWithoutASchemaListFallsBackToTheFirstRegister(): void {
