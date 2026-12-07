@@ -12,13 +12,14 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { TRANSLATION_STATUSES } from '../../store/modules/translations.js'
 
 const STATUS_META = {
-	[TRANSLATION_STATUSES.DRAFT]: { icon: '✎', label: 'Draft' },
-	[TRANSLATION_STATUSES.MACHINE_TRANSLATED]: { icon: '⚙', label: 'Machine' },
-	[TRANSLATION_STATUSES.HUMAN_REVIEWED]: { icon: '👁', label: 'Reviewed' },
-	[TRANSLATION_STATUSES.APPROVED]: { icon: '✓', label: 'Approved' },
+	[TRANSLATION_STATUSES.DRAFT]: { icon: '✎', label: t('openregister', 'Draft') },
+	[TRANSLATION_STATUSES.MACHINE_TRANSLATED]: { icon: '⚙', label: t('openregister', 'Machine translated') },
+	[TRANSLATION_STATUSES.HUMAN_REVIEWED]: { icon: '👁', label: t('openregister', 'Reviewed') },
+	[TRANSLATION_STATUSES.APPROVED]: { icon: '✓', label: t('openregister', 'Approved') },
 }
 
 export default {
