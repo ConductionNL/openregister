@@ -5501,3 +5501,4 @@ Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
 Service/Search/TextSearchSql.php,,Service,,,,,Core
+Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations

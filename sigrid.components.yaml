@@ -2832,6 +2832,7 @@ components:
       - ".*/lib/Service/Bag/[^/]*"
       - ".*/lib/Service/Bindings/[^/]*"
       - ".*/lib/Service/Calendar/ObjectDateEvents[.]php"
+      - ".*/lib/Service/Calendar/PublicLinkedEvents[.]php"
       - ".*/lib/Service/CalendarEvent/[^/]*"
       - ".*/lib/Service/Capability/[^/]*"
       - ".*/lib/Service/Connection/ConnectionHealthReport[.]php"
