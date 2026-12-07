@@ -46,7 +46,10 @@ use Throwable;
  * middleware, so for anyone else the key is left out and the shell asks the
  * endpoint as before. A read that fails here is left out the same way.
  * `user_preferences` carries every preference the reader keeps in the app
- * (a list's column layout among them).
+ * (a list's column layout among them). `features_roadmap_disabled` carries
+ * the admin opt-out `openregister::features_roadmap_enabled` (default on), so
+ * the navigation hides the Features & roadmap entry and the route shows the
+ * disabled notice; the same key GitHubGuards refuses the proxy on.
  *
  * @spec openspec/specs/apphost-boilerplate/spec.md
  */
@@ -100,11 +103,37 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		$this->initialState->provideInitialState('walkthrough_preferences', $this->walkthroughPreferences(user: $user));
 		$this->provideUserPreferences(user: $user);
 		$this->provideOrganisations();
+		$this->provideFeaturesRoadmapOptOut();
 
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
 			$this->initialState->provideInitialState('setup_status', $this->setupStatus->read());
 		}
 	}//end provide()
+
+	/**
+	 * Carry the admin opt-out for Features & roadmap as
+	 * `features_roadmap_disabled`: true when an administrator set
+	 * `openregister::features_roadmap_enabled` to false. A stored value counts
+	 * as on exactly when IAppConfig::getValueBool() (what
+	 * GitHubGuards::enforceFeatureFlag() reads) would say true, so the page
+	 * and the proxy never disagree; absent means on. A failed read is left
+	 * out; the page then shows the entry, and the proxy still refuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-admin-opt-out-for-the-navigation-entry
+	 */
+	private function provideFeaturesRoadmapOptOut(): void {
+		try {
+			$stored = $this->config->getAppValue('openregister', 'features_roadmap_enabled', '1');
+		} catch (Throwable $e) {
+			$this->logger?->warning('Shell boot read features_roadmap_enabled failed: '.$e->getMessage());
+			return;
+		}
+
+		$enabled = in_array(strtolower(trim((string) $stored)), ['1', 'true', 'yes', 'on'], true);
+		$this->initialState->provideInitialState('features_roadmap_disabled', $enabled === false);
+	}//end provideFeaturesRoadmapOptOut()
 
 	/**
 	 * Carry what `GET /api/organisations` answers the signed-in user: the

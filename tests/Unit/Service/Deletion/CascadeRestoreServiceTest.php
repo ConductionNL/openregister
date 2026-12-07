@@ -356,6 +356,73 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertSame('deleted since', $plan->items[0]->reason);
 	}//end testASurvivorDeletedSinceIsChanged()
 
+	/**
+	 * A set_null entry that does not record which property it cleared, or what it held, cannot be reversed: the
+	 * survivor is gone from the plan's point of view and nothing is written back to it.
+	 *
+	 * @return void
+	 */
+	public function testASurvivorEntryWithoutTheReferenceIsGone(): void {
+		$noPrevious = self::row(uuid: 'quote-1', action: CascadeRestoreService::ACTION_SET_NULL, changed: ['property' => 'lead'], schema: 3);
+		$noProperty = self::row(uuid: 'quote-2', action: CascadeRestoreService::ACTION_SET_NULL, changed: ['previousValue' => self::ROOT], schema: 3);
+		$this->given(
+			rows: [$noPrevious, $noProperty],
+			objects: [
+				self::object(uuid: 'quote-1', schema: 3, data: ['lead' => null]),
+				self::object(uuid: 'quote-2', schema: 3, data: ['lead' => null]),
+			]
+		);
+
+		$plan = $this->service->preview(root: self::root(), now: self::now());
+
+		self::assertSame(['quote-1' => 'gone', 'quote-2' => 'gone'], $this->classes());
+		self::assertSame('the entry does not record the reference', $plan->items[0]->reason);
+		self::assertSame('lead', $plan->items[0]->property);
+		self::assertSame('', $plan->items[1]->property);
+		self::assertNull($plan->items[0]->relinkTo);
+	}//end testASurvivorEntryWithoutTheReferenceIsGone()
+
+	/**
+	 * A destroyed dependant whose entry names no schema is listed as gone without a schema, not as schema "0".
+	 *
+	 * @return void
+	 */
+	public function testADestroyedDependantWithoutASchemaOnItsEntryIsNamedByNothing(): void {
+		$row = self::cascadeRow(uuid: 'act-1');
+		$row->setSchema(null);
+		$this->given(rows: [$row], objects: []);
+
+		$plan = $this->service->preview(root: self::root(), now: self::now());
+
+		self::assertSame(['reason' => 'destroyed', 'schema' => null], $plan->items[0]->toArray());
+	}//end testADestroyedDependantWithoutASchemaOnItsEntryIsNamedByNothing()
+
+	/**
+	 * When the object's schema no longer resolves, the item is named by the schema id the object still carries.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId(): void {
+		$authorizer = $this->createMock(DeletedObjectAuthorizerInterface::class);
+		$authorizer->method('userMayActOnDeletedObject')->willReturn(true);
+		$authorizer->method('resolveSchema')->willReturn(null);
+		$this->authorizer = $authorizer;
+		$this->service = new CascadeRestoreService(
+			auditTrails: $this->auditTrails,
+			objects: $this->objects,
+			authorizer: $authorizer,
+			windows: $this->windows,
+			operations: $this->operations,
+			db: $this->db
+		);
+		$this->given(rows: [self::cascadeRow(uuid: 'act-1', schema: 4)], objects: [self::object(uuid: 'act-1', schema: 4, deletedAt: self::DELETED_AT)]);
+
+		$item = $this->service->preview(root: self::root(), now: self::now())->items[0];
+
+		self::assertSame('restore', $item->class);
+		self::assertSame('4', $item->schema);
+	}//end testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId()
+
 	public function testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed(): void {
 		$this->noUpdate['act-secret'] = true;
 		$this->given(

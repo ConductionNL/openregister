@@ -9,6 +9,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 class SchemaTest extends TestCase {
 	private Schema $schema;
@@ -506,7 +507,7 @@ class SchemaTest extends TestCase {
 			]
 		);
 
-		$roles = $this->schema->getLinkRoles();
+		$roles = (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles');
 
 		$this->assertSame(['initiator', 'handler', 'advisor'], array_column($roles, 'key'));
 		$this->assertSame('Initiator', $roles[0]['label']);
@@ -527,7 +528,7 @@ class SchemaTest extends TestCase {
 	public function testNoLinkRolesIsAnEmptyVocabulary(): void {
 		$this->schema->setConfiguration(['allowFiles' => true]);
 
-		$this->assertSame([], $this->schema->getLinkRoles());
+		$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles'));
 	}//end testNoLinkRolesIsAnEmptyVocabulary()
 
 	/**
@@ -550,7 +551,7 @@ class SchemaTest extends TestCase {
 
 			$this->assertArrayNotHasKey('linkRoles', $configuration);
 			$this->assertTrue($configuration['allowFiles']);
-			$this->assertSame([], $this->schema->getLinkRoles());
+			$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles'));
 		}
 	}//end testInvalidLinkRolesAreDroppedWithoutLosingTheRest()
 
