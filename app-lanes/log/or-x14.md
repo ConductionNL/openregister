@@ -60,3 +60,4 @@
 - 2026-12-07T04:23:17Z MERGED openregister#13662 (coordinator). Main merged into #13664 ([skip ci]; diff vs main: phpmd.xml +CaseCascadeStep/ExportRequest, tasks.md; nothing dropped). MERGE PLEASE stands for #13664, the last open or-x14 PR. [skip ci]
 - 2026-12-07T04:38:38Z RUN START or-x14 run 10; lease renewed 90. Open: #13664 -> #13683 -> #13686 -> #13689 -> #13692 -> #13693 -> #13696 -> #13697 -> #13704 (MERGE PLEASE). [skip ci]
 - 2026-12-07T04:39:10Z MERGED openregister#13664 (coordinator). All run-8 PRs landed (#13650 #13652 #13655 #13656 #13662 #13663 #13664): StaticAccess over lib 926 -> 255 on main. No open or-x14 PRs. [skip ci]
+- 2026-12-07T04:43:06Z #13664 landed (91401ba1). Main merged into #13683 and on up the stack to #13704 ([skip ci]; phpmd.xml/tasks.md branch side kept, superset of main); stack head re-verified (phpstan clean on 23 changed lib files, 809 unit tests). My merge of #13683 refused -> MERGE PLEASE for #13683 -> #13704. [skip ci]
