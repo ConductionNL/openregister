@@ -44,6 +44,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register\RegisterLanguages
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
  */
 class MagicSearchHandlerSearchTableRunTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -155,4 +158,23 @@ class MagicSearchHandlerSearchTableRunTest extends TestCase {
 		$this->handler(false)->searchTable(query: ['_search' => 'Zaak', '_fuzzy' => '1'], tableSearch: self::table());
 		$this->assertSame([], $this->calls(['addSelect']), 'without pg_trgm there is no score');
 	}//end testAFuzzySearchSelectsTheRelevanceOfTheName()
+	/**
+	 * Each row becomes an object, and on a `_recent` page each object read before carries when.
+	 *
+	 * @return void
+	 */
+	public function testRowsBecomeObjectsAndARecentPageSaysWhenEachWasRead(): void {
+		$this->queuedRows = [[['_uuid' => 'zaak-1', 'title' => 'Eerste'], ['_uuid' => 'zaak-2', 'title' => 'Tweede']]];
+
+		$objects = $this->handler()->searchTable(
+			query: ['_recentViews' => ['zaak-1' => '2026-12-07T08:00:00+00:00', 'zaak-2' => 17]],
+			tableSearch: self::table()
+		);
+
+		$this->assertSame(['zaak-1', 'zaak-2'], array_map(static fn ($object): ?string => $object->getUuid(), $objects));
+		$this->assertSame(['title' => 'Eerste'], array_intersect_key($objects[0]->getObject(), ['title' => true]));
+		$viewedAt = new \ReflectionProperty($objects[0], 'viewedAt');
+		$this->assertSame('2026-12-07T08:00:00+00:00', $viewedAt->getValue($objects[0]));
+		$this->assertNull($viewedAt->getValue($objects[1]), 'a moment that is not text is not shown');
+	}//end testRowsBecomeObjectsAndARecentPageSaysWhenEachWasRead()
 }//end class
