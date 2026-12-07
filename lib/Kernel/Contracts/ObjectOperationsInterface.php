@@ -155,6 +155,21 @@ interface ObjectOperationsInterface {
     public function runAs(IUser $user, callable $operation);
 
     /**
+     * Run a callable as an anonymous caller, whatever the session holds.
+     *
+     * Inside the callable no user, API token grant or system scope applies, so
+     * only `public` rules decide. Restored when the callable ends, also on a throw.
+     *
+     * @param callable $operation The operation to execute anonymously.
+     *
+     * @return mixed Whatever the callable returns.
+     *
+     * @spec openspec/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+     */
+    public function runAsAnonymous(callable $operation);
+
+    /**
      * Set the current register context.
      *
      * @param Register|string|int $register The register object or its ID/UUID
