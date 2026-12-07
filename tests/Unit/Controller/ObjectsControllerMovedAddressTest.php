@@ -274,7 +274,7 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 
 		$response = $this->controller->show('old-slug', 'zaken', 'persoon', $this->objectService);
 
-		$this->assertSame([404, ['error' => 'Not Found']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([404, ['error' => 'Object with id old-slug not found']], [$response->getStatus(), $response->getData()]);
 		$this->assertSame([['old-slug', 'zaken', 'persoon']], $this->finds);
 	}
 }//end class
