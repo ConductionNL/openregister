@@ -43,3 +43,4 @@
 - 2026-12-07T00:54:32Z MERGED openregister#13602 (c6a87b53, coordinator): controller error branches, second batch. or-x13 has no open PRs, no leases. [skip ci]
 - 2026-12-07T01:15:20Z run start (or-x13 run 6). No DONE line, no open START. Open OR changes on main af9713c4 as in run 5: all but unit-test-coverage leased, blocked or external. PHASE 1 BUILD
 - 2026-12-07T01:15:20Z START OVERFLOW openregister/unit-test-coverage (error branches in the large controllers: ObjectsController, FederationController, FlowController, DeletedController, SchemasController) branch app-lane/or-x13/utc-pcov-controller-3 [skip ci]
+- 2026-12-07T01:21:28Z PR openregister#13617 (branch app-lane/or-x13/utc-pcov-controller-3): Federation token gate (18), Deleted previews (9), Flow CRUD refusals (10); raw pcov over tests/Unit/Controller on af9713c4: 614 unexecuted controller statements at start. Own merge refused -> MERGE PLEASE. [skip ci]
