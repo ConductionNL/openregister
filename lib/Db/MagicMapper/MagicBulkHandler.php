@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTime;
+use DateTimeInterface;
 use Exception;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -216,6 +217,7 @@ class MagicBulkHandler {
 			// Map ALL object properties to columns (camelCase → snake_case).
 			// Properties can be at top level OR in 'object' key (structured format).
 			$propertySource = $object['object'] ?? $object;
+			$schemaProperties = ($schema->getProperties() ?? []);
 			foreach ($propertySource as $propertyName => $value) {
 				// A declared property that would write a metadata column is skipped
 				// with the undeclared `_` keys and `@self`: the metadata columns were
@@ -232,6 +234,16 @@ class MagicBulkHandler {
 				// 2. Column types might differ from schema (e.g., table created with old schema)
 				// 3. Empty strings are semantically equivalent to NULL for most use cases.
 				$value = match ($value) { '' => null, default => $value };
+
+				// A `date` / `date-time` property lives in a DATETIME column, which
+				// MySQL and MariaDB refuse an ISO 8601 string for (the `T` and the
+				// offset). The single-object path converts it in MagicMapper::
+				// normalisePropertyDate(); this path did not, so every bulk write of
+				// such a property failed on MySQL with SQLSTATE 22007.
+				$value = $this->normalisePropertyDate(
+					value: $value,
+					format: ($schemaProperties[$propertyName]['format'] ?? null)
+				);
 
 				// Convert complex values for database storage.
 				$preparedObject[$columnName] = match (true) { is_array($value), is_object($value) => json_encode($value), default => $value };
@@ -999,6 +1011,36 @@ class MagicBulkHandler {
 			return [];
 		}//end try
 	}//end getTableColumns()
+
+	/**
+	 * A `date` or `date-time` property value as 'Y-m-d H:i:s' for a DATETIME column.
+	 *
+	 * Mirrors MagicMapper::normalisePropertyDate() so a bulk write stores what a
+	 * single write stores. A date-time names an instant and is converted to the
+	 * database timezone; a date names a calendar day and keeps its wall-clock
+	 * reading. Values of other formats, and values that are neither a string nor
+	 * a DateTimeInterface, pass through unchanged.
+	 *
+	 * @param mixed $value  The property value.
+	 * @param mixed $format The property's format.
+	 *
+	 * @return mixed The value to store.
+	 */
+	private function normalisePropertyDate(mixed $value, mixed $format): mixed {
+		if (in_array($format, ['date-time', 'date'], true) === false || $value === null) {
+			return $value;
+		}
+
+		if (is_string($value) === false && ($value instanceof DateTimeInterface) === false) {
+			return $value;
+		}
+
+		if ($format === 'date') {
+			return $this->dateTimeNormalizer->formatDateForDatabase($value);
+		}
+
+		return $this->dateTimeNormalizer->formatForDatabase($value);
+	}//end normalisePropertyDate()
 
 	/**
 	 * Format a datetime value to MySQL-compatible format
