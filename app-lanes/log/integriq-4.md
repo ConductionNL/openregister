@@ -152,3 +152,4 @@ DONE
 - 2026-12-07T01:37:04Z MERGED (coordinator) pipelinq#4739. All three PRs of this run are merged (integriq#4418, opencatalogi#3611, pipelinq#4739); none open, no leases held.
 - 2026-12-07T01:39:55Z CLOSED (coordinator) filinq#2702: duplicate of filinq#2701 (dossiq-5, merged 8edf02c2), which fixed the same template-import line through n(). Nothing of this run left open; no leases held.
 - 2026-12-07T02:04:22Z OVERFLOW run start
+- 2026-12-07T02:06:23Z START OVERFLOW integriq/plural-lookup-keys-rest (the 28 '_<singular>_::_<plural>_' keys still missing in ga is lb lv mk mt rm sl sq, left by #4418) branch app-lane/integriq-4/plural-lookup-keys-rest-integriq (lease overflow-integriq-plural-lookup-keys-rest)
