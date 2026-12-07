@@ -1,4 +1,4 @@
-"""launchpad-api-flows: seeded success paths (cov-newman-1 run 8, 7 Dec 2026). Usage: python3 gen_lp.py <launchpad repo>"""
+"""launchpad-api-flows: seeded success paths (cov-newman-1 runs 8-9, 7 Dec 2026). Usage: python3 gen_lp.py <launchpad repo>"""
 import json, sys, uuid
 sys.path.insert(0, sys.argv[2] if len(sys.argv) > 2 else '.')
 from flowlib import t, status
@@ -379,19 +379,160 @@ c.append(req('remove the approved entry', 'DELETE', AC + '/{{cat_app2}}', status
 c.append(req('remove it again -> 404', 'DELETE', AC + '/{{cat_app}}', status(404)))
 c.append(req('the catalogue no longer holds either', 'GET', A + '/api/catalogue', status(200) + apps_has('cat_app', False, 'the admin') + apps_has('cat_app2', False, 'the admin')))
 
+# ---- 15 public link, screen link, favourite and personal layer (cov-newman-1 run 9)
+SD = A + '/api/dashboards/{{share_dash_uuid}}'
+SL = A + '/api/dashboards/{{share_dash_id}}/personal-layer'
+EXPIRY = "pm.collectionVariables.set('share_expiry', new Date(Date.now() + 30 * 864e5).toISOString().replace(/\\.\\d{3}Z$/, 'Z'));"
+NOT_AUTH = status(403) + t('refused as Not authorized', "pm.expect(pm.response.json().error).to.eql('Not authorized');")
+GONE = status(404) + t('Not found', "pm.expect(pm.response.json().error).to.eql('Not found');")
+p = []
+p.append(req('create a dashboard to share', 'POST', A + '/api/dashboard',
+    status(201) + t('a dashboard with a uuid', "const d = pm.response.json().dashboard;", "pm.expect(d.uuid).to.be.a('string').and.not.empty;",
+        keep('share_dash_uuid', 'd.uuid'), keep('share_dash_id', 'd.id')), body={'name': 'Newman share flow'}))
+p.append(req('add a link tile', 'POST', A + '/api/dashboard/{{share_dash_id}}/tile',
+    status(201) + t('a placement on the dashboard', "const w = pm.response.json();", "pm.expect(w.dashboardId).to.eql(Number(pm.collectionVariables.get('share_dash_id')));",
+        keep('share_tile', 'w.id')), body={'title': 'Newman wiki', 'url': 'https://wiki.example.org', 'icon': 'mdi-link'}))
+p.append(req('add a text widget', 'POST', A + '/api/dashboard/{{share_dash_id}}/widgets',
+    status(201) + t('a text placement', "const w = pm.response.json();", "pm.expect(w.widgetId).to.eql('launchpad_text');", keep('share_text', 'w.id')),
+    body={'widgetId': 'launchpad_text', 'gridX': 0, 'gridY': 0, 'gridWidth': 4, 'gridHeight': 2}))
+p.append(req('publish it: visitors and recipients see the published version', 'POST', SD + '/publish',
+    status(200) + t('published', "pm.expect(pm.response.json().dashboard.publicationStatus).to.eql('published');")))
+p.append(req('a public link without an expiry date -> 400', 'POST', SD + '/public-share',
+    status(400) + t('refused', "pm.expect(pm.response.json().error).to.eql('Invalid request');"), body={}))
+p.append(req('a public link by someone who does not own it -> 403', 'POST', SD + '/public-share', NOT_AUTH, who=USER,
+    body={'expiresAt': '{{share_expiry}}'}, pre=EXPIRY))
+p.append(req('a public link anonymous -> 401', 'POST', SD + '/public-share', status(401), who=None, body={'expiresAt': '{{share_expiry}}'}, pre=EXPIRY))
+p.append(req('a public link on an unknown dashboard -> 404', 'POST', A + '/api/dashboards/{{missing_id}}/public-share',
+    status(404) + t('Dashboard not found', "pm.expect(pm.response.json().error).to.eql('Dashboard not found');"), body={'expiresAt': '{{share_expiry}}'}, pre=EXPIRY))
+p.append(req('the owner makes an open public link -> 201', 'POST', SD + '/public-share',
+    status(201) + t('a token, no password, the expiry', "const s = pm.response.json();", "pm.expect(s.token).to.match(/^[A-Za-z0-9]{32,}$/);",
+        "pm.expect(s.passwordRequired).to.eql(false);", "pm.expect(s.dashboardUuid).to.eql(pm.collectionVariables.get('share_dash_uuid'));",
+        "pm.expect(s.revokedAt).to.eql(null);", "pm.expect(s.expiresAt).to.be.a('string');",
+        keep('share_token', 's.token'), keep('share_id', 's.id')), body={'expiresAt': '{{share_expiry}}'}, pre=EXPIRY))
+p.append(req('a visitor opens the link without signing in', 'GET', A + '/s/{{share_token}}/data',
+    status(200) + t('the dashboard and both widgets, read-only, without its creator', "const b = pm.response.json();",
+        "pm.expect(b.dashboard.uuid).to.eql(pm.collectionVariables.get('share_dash_uuid'));",
+        "const ids = b.placements.map(x => x.id);",
+        "pm.expect(ids).to.include.members([Number(pm.collectionVariables.get('share_tile')), Number(pm.collectionVariables.get('share_text'))]);",
+        "pm.expect(b.share).to.not.have.property('createdBy');"), who=None))
+p.append(req('the owner makes a password link -> 201', 'POST', SD + '/public-share',
+    status(201) + t('password required', "const s = pm.response.json();", "pm.expect(s.passwordRequired).to.eql(true);",
+        "pm.expect(s).to.not.have.property('password');", "pm.expect(s).to.not.have.property('passwordHash');",
+        keep('share_token2', 's.token'), keep('share_id2', 's.id')),
+    body={'expiresAt': '{{share_expiry}}', 'password': 'Newman-Share-Pw-1'}, pre=EXPIRY))
+p.append(req('both links are listed for the owner', 'GET', SD + '/public-shares',
+    status(200) + t('both active', "const ids = pm.response.json().map(s => s.id);",
+        "pm.expect(ids).to.include.members([Number(pm.collectionVariables.get('share_id')), Number(pm.collectionVariables.get('share_id2'))]);")))
+p.append(req('the list for someone who does not own it -> 403', 'GET', SD + '/public-shares', NOT_AUTH, who=USER))
+p.append(req('the password link without the password -> 401', 'GET', A + '/s/{{share_token2}}/data',
+    status(401) + t('asks for the password, no dashboard', "const b = pm.response.json();", "pm.expect(b.passwordRequired).to.eql(true);",
+        "pm.expect(b).to.not.have.property('dashboard');"), who=None))
+p.append(req('the password link with the password header', 'GET', A + '/s/{{share_token2}}/data',
+    status(200) + t('the dashboard', "pm.expect(pm.response.json().dashboard.uuid).to.eql(pm.collectionVariables.get('share_dash_uuid'));"),
+    who=None, headers={'X-Share-Password': 'Newman-Share-Pw-1'}))
+p.append(req('unlock with a wrong password -> 401', 'POST', A + '/s/{{share_token2}}/unlock',
+    status(401) + t('no access', "pm.expect(pm.response.json().access).to.eql(false);"), who=None, body={'password': 'not-the-password'}))
+p.append(req('unlock with the password', 'POST', A + '/s/{{share_token2}}/unlock',
+    status(200) + t('access', "pm.expect(pm.response.json().access).to.eql(true);"), who=None, body={'password': 'Newman-Share-Pw-1'}))
+p.append(req('revoke by someone who does not own it -> 403', 'DELETE', SD + '/public-shares/{{share_id2}}', NOT_AUTH, who=USER))
+p.append(req('the owner revokes the password link -> 204', 'DELETE', SD + '/public-shares/{{share_id2}}', status(204)))
+p.append(req('the revoked link no longer opens, even with the password', 'GET', A + '/s/{{share_token2}}/data', GONE,
+    who=None, headers={'X-Share-Password': 'Newman-Share-Pw-1'}))
+p.append(req('revoking it again is fine -> 204', 'DELETE', SD + '/public-shares/{{share_id2}}', status(204)))
+p.append(req('revoke an unknown link -> 404', 'DELETE', SD + '/public-shares/999999', GONE))
+p.append(req('only the open link is still listed', 'GET', SD + '/public-shares',
+    status(200) + t('the revoked link is gone from the list', "const ids = pm.response.json().map(s => s.id);",
+        "pm.expect(ids).to.include(Number(pm.collectionVariables.get('share_id')));", "pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('share_id2')));")))
+p.append(req('revoke the open link', 'DELETE', SD + '/public-shares/{{share_id}}', status(204)))
+p.append(req('the open link no longer opens', 'GET', A + '/s/{{share_token}}/data', GONE, who=None))
+# screen link
+p.append(req('no screen link yet -> 204', 'GET', SD + '/screen-link', status(204)))
+p.append(req('make the screen link -> 201', 'POST', SD + '/screen-link',
+    status(201) + t('a playlist of this one dashboard', "const l = pm.response.json();", "pm.expect(l.token).to.match(/^[A-Za-z0-9]{32,}$/);",
+        "pm.expect(l.entries).to.have.lengthOf(1);", "pm.expect(l.entries[0].dashboardUuid).to.eql(pm.collectionVariables.get('share_dash_uuid'));",
+        "pm.expect(l.url).to.include('/kiosk/' + l.token);", keep('screen_token', 'l.token'))))
+p.append(req('asking again returns the same link -> 200', 'POST', SD + '/screen-link',
+    status(200) + t('same token', "pm.expect(pm.response.json().token).to.eql(pm.collectionVariables.get('screen_token'));")))
+p.append(req('the screen link for someone who may not share it -> 403', 'GET', SD + '/screen-link', NOT_AUTH, who=USER))
+p.append(req('the screen shows the dashboard without signing in', 'GET', A + '/kiosk/{{screen_token}}/dashboards/{{share_dash_uuid}}',
+    status(200) + t('the dashboard and its dwell time', "const b = pm.response.json();",
+        "pm.expect(b.dashboard.uuid).to.eql(pm.collectionVariables.get('share_dash_uuid'));", "pm.expect(b.dwellSeconds).to.eql(10);"), who=None))
+p.append(req('remove the screen link as someone else -> 403', 'DELETE', SD + '/screen-link', NOT_AUTH, who=USER))
+p.append(req('the owner removes the screen link -> 204', 'DELETE', SD + '/screen-link', status(204)))
+p.append(req('the screen no longer shows it', 'GET', A + '/kiosk/{{screen_token}}/dashboards/{{share_dash_uuid}}', GONE, who=None))
+p.append(req('no screen link any more -> 204', 'GET', SD + '/screen-link', status(204)))
+# favourite + personal layer, reached through a share
+p.append(req('the user cannot star a dashboard they cannot open -> 404', 'POST', SD + '/favourite',
+    status(404) + t('Dashboard not found', "pm.expect(pm.response.json().error).to.eql('Dashboard not found');"), who=USER))
+p.append(req('nor read a personal layer on it -> 404', 'GET', SL,
+    status(404) + t('dashboard_not_found', "pm.expect(pm.response.json().error).to.eql('dashboard_not_found');"), who=USER))
+p.append(req('share it view-only with the user', 'POST', A + '/api/dashboard/{{share_dash_id}}/shares',
+    status(201) + t('a user share', "const s = pm.response.json();", "pm.expect(s.shareWith).to.eql(pm.collectionVariables.get('reach_user'));",
+        "pm.expect(s.permissionLevel).to.eql('view_only');", keep('share_row', 's.id')),
+    body={'shareType': 'user', 'shareWith': '{{reach_user}}', 'permissionLevel': 'view_only'}))
+p.append(req('an unknown permission level -> 400', 'POST', A + '/api/dashboard/{{share_dash_id}}/shares',
+    status(400) + t('names the level', "pm.expect(pm.response.json().error).to.eql('Invalid permissionLevel: view');"),
+    body={'shareType': 'user', 'shareWith': '{{reach_user}}', 'permissionLevel': 'view'}))
+p.append(req('the user cannot list the shares -> 403', 'GET', A + '/api/dashboard/{{share_dash_id}}/shares',
+    status(403) + t('Access denied', "pm.expect(pm.response.json().error).to.eql('Access denied');"), who=USER))
+p.append(req('the user stars it', 'POST', SD + '/favourite',
+    status(200) + t('in their favourites', "pm.expect(pm.response.json().favourites).to.include(pm.collectionVariables.get('share_dash_uuid'));"), who=USER))
+p.append(req('starring twice keeps one entry', 'POST', SD + '/favourite',
+    status(200) + t('once', "const f = pm.response.json().favourites.filter(u => u === pm.collectionVariables.get('share_dash_uuid'));",
+        "pm.expect(f).to.have.lengthOf(1);"), who=USER))
+p.append(req('star anonymous -> 401', 'POST', SD + '/favourite', status(401), who=None))
+p.append(req('the user has no layer yet', 'GET', SL,
+    status(200) + t('empty layer', "const l = pm.response.json();", "pm.expect(l.hasLayer).to.eql(false);", "pm.expect(l.hidden).to.eql([]);"), who=USER))
+p.append(req('the user moves the text widget and hides the tile', 'PUT', SL,
+    status(200) + t('saved', "pm.expect(pm.response.json().saved).to.eql(true);"), who=USER,
+    body='{"overrides": {"{{share_text}}": {"gridX": 6}}, "hidden": [{{share_tile}}]}'))
+p.append(req('the layer reads back', 'GET', SL,
+    status(200) + t('the move and the hidden tile', "const l = pm.response.json();", "pm.expect(l.hasLayer).to.eql(true);",
+        "pm.expect(l.overrides[pm.collectionVariables.get('share_text')].gridX).to.eql(6);",
+        "pm.expect(l.hidden).to.eql([Number(pm.collectionVariables.get('share_tile'))]);",
+        "pm.expect(l.hiddenPlacements.map(x => x.id)).to.eql([Number(pm.collectionVariables.get('share_tile'))]);"), who=USER))
+p.append(req('the owner keeps their own arrangement', 'GET', SL,
+    status(200) + t('no layer for the owner', "pm.expect(pm.response.json().hasLayer).to.eql(false);")))
+p.append(req('the hidden tile is in the user\'s settings list', 'GET', A + '/api/personal-layer/hidden',
+    status(200) + t('the tile, with its dashboard name', "const h = pm.response.json().hidden.find(x => x.placementId === Number(pm.collectionVariables.get('share_tile')));",
+        "pm.expect(h, 'listed').to.be.an('object');", "pm.expect(h.dashboardName).to.eql('Newman share flow');"), who=USER))
+p.append(req('not in the owner\'s', 'GET', A + '/api/personal-layer/hidden',
+    status(200) + t('not listed', "pm.expect(pm.response.json().hidden.map(x => x.placementId)).to.not.include(Number(pm.collectionVariables.get('share_tile')));")))
+p.append(req('show the tile again', 'DELETE', A + '/api/personal-layer/hidden/{{share_tile}}',
+    status(200) + t('shown', "pm.expect(pm.response.json().shown).to.eql(true);"), who=USER))
+p.append(req('showing a widget that is not hidden -> 404', 'DELETE', A + '/api/personal-layer/hidden/{{share_tile}}',
+    status(404) + t('not_hidden', "pm.expect(pm.response.json().error).to.eql('not_hidden');"), who=USER))
+p.append(req('hide both widgets', 'PUT', SL, status(200), who=USER, body='{"overrides": {}, "hidden": [{{share_tile}}, {{share_text}}]}'))
+p.append(req('show all again', 'DELETE', A + '/api/personal-layer/hidden',
+    status(200) + t('two shown', "pm.expect(pm.response.json().shown).to.eql(2);"), who=USER))
+p.append(req('nothing hidden any more', 'GET', A + '/api/personal-layer/hidden',
+    status(200) + t('empty', "pm.expect(pm.response.json().hidden.map(x => x.dashboardId)).to.not.include(Number(pm.collectionVariables.get('share_dash_id')));"), who=USER))
+p.append(req('move the text widget again', 'PUT', SL, status(200), who=USER, body='{"overrides": {"{{share_text}}": {"gridX": 2}}, "hidden": []}'))
+p.append(req('reset the layer', 'DELETE', SL, status(200) + t('reset', "pm.expect(pm.response.json().reset).to.eql(true);"), who=USER))
+p.append(req('the layer is gone', 'GET', SL, status(200) + t('no layer', "pm.expect(pm.response.json().hasLayer).to.eql(false);",
+    "pm.expect(pm.response.json().overrides).to.eql({});"), who=USER))
+p.append(req('personal layer anonymous -> 401', 'GET', SL, status(401), who=None))
+p.append(req('the user cannot remove the share -> 403', 'DELETE', A + '/api/dashboard/share/{{share_row}}', status(403), who=USER))
+p.append(req('the owner removes the share -> 204', 'DELETE', A + '/api/dashboard/share/{{share_row}}', status(204)))
+p.append(req('the user can no longer star it -> 404', 'POST', SD + '/favourite',
+    status(404) + t('Dashboard not found', "pm.expect(pm.response.json().error).to.eql('Dashboard not found');"), who=USER))
+p.append(req('nor unstar it -> 404', 'DELETE', SD + '/favourite', status(404), who=USER))
+p.append(req('cleanup: delete the dashboard', 'DELETE', A + '/api/dashboard/{{share_dash_id}}', status(200, 204)))
+
 VARS = ['flow_dash_uuid', 'flow_dash_id', 'flow_theme_id', 'flow_token_id', 'flow_jwt', 'flow_token2_id', 'flow_jwt2',
-        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2']
+        'kiosk_dash_uuid', 'kiosk_dash_id', 'kiosk_id', 'kiosk_token', 'admin_optout', 'admin_freq', 'export_dash_uuid', 'export_dash_id', 'export_id', 'export_sha', 'export_file', 'export_run_id', 'cat_app', 'cat_app2', 'cat_req', 'cat_req2', 'share_expiry', 'share_dash_uuid', 'share_dash_id', 'share_tile', 'share_text', 'share_token', 'share_id', 'share_token2', 'share_id2', 'screen_token', 'share_row']
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'launchpad-api-flows')),
              'name': 'LaunchPad API: seeded success paths',
-             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
+             'description': "Seeded flows: (10) an admin makes a tenant theme and issues an embed token for a new dashboard; the JWT renders the embed (data and page, frame-ancestors names the host origin) with the theme's colour, is refused without a token, on another dashboard and framed on another site; a theme change shows in the embed; a theme in use is kept (409) until forced; revoke stops the render (401 token_revoked), unrevoke restores it, re-issue gives a new JWT and kills the old one. (11) a kiosk playlist opens without signing in, follows an edit and dies on revoke; another user cannot see, edit or revoke it. (12) per-user preference, analytics opt-out and summary mail stay with their user. (13) a weekly CSV export to Files is scheduled for Monday 08:00, rescheduled to daily 06:30, previewed, run (the file lands in the owner's Files, the run is in the history) and deleted; another user cannot read, change, run or delete it. (14) an app catalogue entry is shown to every user until limited to a group; a user's request for a missing app is approved into a new entry they see, a second request is declined with a reason, deciding twice is 409. (15) an open and a password public link render to an anonymous visitor (the password one only with the X-Share-Password header or unlock), list for the owner only and stop on revoke; the screen link shows the dashboard without signing in until removed; a user the dashboard is shared with stars it and keeps a personal layer (moved and hidden widgets, the settings list, show again, reset) the owner does not see, and loses both when the share goes. Refusals (400 validation, 403 non-admin or not owner, 401 anonymous) on the real objects. Each folder deletes what it made (embed tokens have no delete route: removed as OpenRegister objects). 00 setup and 99 teardown are the same as launchpad-api-reach-read's. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k_, 'value': ''} for k_ in VARS],
     'item': [setup, {'name': '10 seeded: embed token and tenant theme', 'item': e},
              {'name': '11 seeded: kiosk playlist', 'item': k},
              {'name': '12 seeded: per-user settings', 'item': s},
              {'name': '13 seeded: scheduled export', 'item': x},
-             {'name': '14 seeded: app catalogue and requests', 'item': c}, teardown],
+             {'name': '14 seeded: app catalogue and requests', 'item': c},
+             {'name': '15 seeded: public link, screen link, favourite and personal layer', 'item': p}, teardown],
 }
 out = f'{repo}/tests/integration/launchpad-api-flows.postman_collection.json'
 json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
