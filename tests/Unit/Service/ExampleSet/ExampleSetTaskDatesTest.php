@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use DateTime;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates;
 use PHPUnit\Framework\TestCase;
 
@@ -32,7 +33,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDatesIsAccepted(): void {
-		$this->assertSame('', ExampleSetTaskDates::refusal(['title' => 'x']));
+		$this->assertSame('', ExampleSetTaskDates::refusal(['title' => 'x'], time()));
 	}
 
 	/**
@@ -48,7 +49,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 			'dueAt'       => '2020-02-01T00:00:00+00:00',
 			'expiresAt'   => '2020-02-01T00:00:00+00:00',
 		];
-		$this->assertSame('', ExampleSetTaskDates::refusal($data));
+		$this->assertSame('', ExampleSetTaskDates::refusal($data, time()));
 	}
 
 	/**
@@ -60,7 +61,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 		foreach (['dueAt', 'expiresAt', 'completedAt', 'claimedAt', 'createdAt'] as $field) {
 			$this->assertSame(
 				$field.' "not-a-date" is not a date',
-				ExampleSetTaskDates::refusal([$field => 'not-a-date'])
+				ExampleSetTaskDates::refusal([$field => 'not-a-date'], time())
 			);
 		}
 	}
@@ -71,7 +72,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyDateIsRefused(): void {
-		$this->assertSame('dueAt "" is not a date', ExampleSetTaskDates::refusal(['dueAt' => '']));
+		$this->assertSame('dueAt "" is not a date', ExampleSetTaskDates::refusal(['dueAt' => ''], time()));
 	}
 
 	/**
@@ -85,7 +86,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 			'expiresAt' => '2020-01-01',
 			'createdAt' => 'garbage',
 		];
-		$this->assertSame('createdAt "garbage" is not a date', ExampleSetTaskDates::refusal($data));
+		$this->assertSame('createdAt "garbage" is not a date', ExampleSetTaskDates::refusal($data, time()));
 	}
 
 	/**
@@ -96,7 +97,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 	public function testExpiryBeforeDueIsRefused(): void {
 		$this->assertSame(
 			'expiresAt lies before dueAt: a task that dies before it is due is a configuration error',
-			ExampleSetTaskDates::refusal(['dueAt' => '2020-02-01', 'expiresAt' => '2020-01-31'])
+			ExampleSetTaskDates::refusal(['dueAt' => '2020-02-01', 'expiresAt' => '2020-01-31'], time())
 		);
 	}
 
@@ -106,8 +107,8 @@ class ExampleSetTaskDatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpiryAfterDueOrAloneIsAccepted(): void {
-		$this->assertSame('', ExampleSetTaskDates::refusal(['dueAt' => '2020-02-01', 'expiresAt' => '2020-02-02']));
-		$this->assertSame('', ExampleSetTaskDates::refusal(['expiresAt' => '2000-01-01']));
+		$this->assertSame('', ExampleSetTaskDates::refusal(['dueAt' => '2020-02-01', 'expiresAt' => '2020-02-02'], time()));
+		$this->assertSame('', ExampleSetTaskDates::refusal(['expiresAt' => '2000-01-01'], time()));
 	}
 
 	/**
@@ -118,8 +119,20 @@ class ExampleSetTaskDatesTest extends TestCase {
 	public function testCreatedInTheFutureIsRefused(): void {
 		$this->assertSame(
 			'createdAt "2999-01-01T00:00:00+00:00" lies in the future',
-			ExampleSetTaskDates::refusal(['createdAt' => '2999-01-01T00:00:00+00:00'])
+			ExampleSetTaskDates::refusal(['createdAt' => '2999-01-01T00:00:00+00:00'], time())
 		);
+	}
+
+	/**
+	 * The future is measured from the moment the caller passes in, not from the clock.
+	 *
+	 * @return void
+	 */
+	public function testTheFutureIsMeasuredFromThePassedMoment(): void {
+		$data = ['createdAt' => '2020-01-05'];
+
+		$this->assertSame('createdAt "2020-01-05" lies in the future', ExampleSetTaskDates::refusal($data, (new DateTime('2020-01-04'))->getTimestamp()));
+		$this->assertSame('', ExampleSetTaskDates::refusal($data, (new DateTime('2020-01-06'))->getTimestamp()));
 	}
 
 	/**
@@ -130,7 +143,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 	public function testClaimedBeforeCreatedIsRefused(): void {
 		$this->assertSame(
 			'claimedAt lies before createdAt: a task is not claimed before it exists',
-			ExampleSetTaskDates::refusal(['createdAt' => '2020-01-05', 'claimedAt' => '2020-01-04'])
+			ExampleSetTaskDates::refusal(['createdAt' => '2020-01-05', 'claimedAt' => '2020-01-04'], time())
 		);
 	}
 
@@ -142,7 +155,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 	public function testCompletedBeforeCreatedIsRefused(): void {
 		$this->assertSame(
 			'completedAt lies before createdAt: a task is not completed before it exists',
-			ExampleSetTaskDates::refusal(['createdAt' => '2020-01-05', 'completedAt' => '2020-01-04'])
+			ExampleSetTaskDates::refusal(['createdAt' => '2020-01-05', 'completedAt' => '2020-01-04'], time())
 		);
 	}
 
@@ -152,7 +165,7 @@ class ExampleSetTaskDatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCreatedAtSkipsOrderCheck(): void {
-		$this->assertSame('', ExampleSetTaskDates::refusal(['claimedAt' => '1990-01-01', 'completedAt' => '1990-01-01']));
+		$this->assertSame('', ExampleSetTaskDates::refusal(['claimedAt' => '1990-01-01', 'completedAt' => '1990-01-01'], time()));
 	}
 
 	/**
