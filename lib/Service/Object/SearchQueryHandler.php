@@ -37,6 +37,7 @@ use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
+use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
@@ -130,6 +131,7 @@ class SearchQueryHandler {
 	 * @param ReadHistoryInterface|null $readHistory The read history behind the `_recent` lens.
 	 * @param RegisterMapperInterface|null $registerMapper Scopes a schema slug to the searched register.
 	 * @param IFactory|null $l10nFactory The active language a field term's name is read in.
+	 * @param LanguageServiceInterface|null $requestLanguages The language this request asked for (`_lang` or Accept-Language).
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 *
@@ -163,6 +165,10 @@ class SearchQueryHandler {
 		// The active language, for a field term named in it (`behandelaar:me`).
 		// Nullable and last for the same reason; absent, only `_lang` names one.
 		private readonly ?IFactory $l10nFactory = null,
+		// The language the request asked for, as the language middleware
+		// negotiated it. Nullable and last for the same reason; absent, the
+		// account language is the only one besides `_lang`.
+		private readonly ?LanguageServiceInterface $requestLanguages = null,
 	) {
 	}//end __construct()
 
@@ -340,11 +346,15 @@ class SearchQueryHandler {
 	}//end withFieldTerms()
 
 	/**
-	 * The language field names are read in: `_lang`, else the caller's language.
+	 * The language field names are read in: `_lang`, else the language the
+	 * request asked for (its query or its Accept-Language header), else the
+	 * caller's account language.
 	 *
 	 * @param array<string, mixed> $params The searchable parameters.
 	 *
 	 * @return string|null The language tag, or null when none is known.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
 	 */
 	private function activeLanguage(array $params): ?string {
 		$lang = ($params['_lang'] ?? null);
@@ -352,8 +362,33 @@ class SearchQueryHandler {
 			return trim($lang);
 		}
 
+		$requested = $this->requestedLanguage();
+		if ($requested !== null) {
+			return $requested;
+		}
+
 		return $this->l10nFactory?->findLanguage(appId: 'openregister');
 	}//end activeLanguage()
+
+	/**
+	 * The language this request asked for, null when it named none.
+	 *
+	 * @return string|null The language tag.
+	 */
+	private function requestedLanguage(): ?string {
+		if ($this->requestLanguages === null
+			|| in_array($this->requestLanguages->getRequestedLanguageSource(), ['query', 'header'], true) === false
+		) {
+			return null;
+		}
+
+		$preferred = trim($this->requestLanguages->getPreferredLanguage());
+		if ($preferred === '') {
+			return null;
+		}
+
+		return $preferred;
+	}//end requestedLanguage()
 
 	/**
 	 * A field term's value as a filter: `me` is the caller, and without a caller nobody.
