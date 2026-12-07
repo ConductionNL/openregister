@@ -52,3 +52,28 @@
 - 2026-12-07T11:41:37Z MERGED stackiq#2485 phpunit-stackiq-auto-config-success: unit lines 96.73% -> 96.92% (37981/39188), .coverage-baseline 96.02 -> 96.42
 - 2026-12-07T11:46:27Z START phpunit-stackiq-view-attributes branch app-lane/cov-unit-1/phpunit-stackiq-view-attributes
 - 2026-12-07T11:47:25Z MERGED stackiq#2486 phpunit-stackiq-view-attributes: fixes duplicate view attributes / stray unnamespaced type in the AMEF export, risky 2 -> 0, unit lines 96.92% -> 97.04% (38019/39180), .coverage-baseline 96.54
+- 2026-12-07T11:49:17Z START phpunit-stackiq-model-exists branch app-lane/cov-unit-1/phpunit-stackiq-model-exists
+- 2026-12-07T11:51:03Z MERGED stackiq#2487 phpunit-stackiq-model-exists: checkIfModelExists searched without a schema when model_schema was unset (=== false on ?int), fixed; unit lines 97.04% -> 97.15% (38064/39180), .coverage-baseline 96.65
+- 2026-12-07T11:52:34Z START phpunit-stackiq-manual-sync branch app-lane/cov-unit-1/phpunit-stackiq-manual-sync
+- 2026-12-07T11:53:47Z MERGED stackiq#2488 phpunit-stackiq-manual-sync: performManualSync summary read missing usersCreated (PHP warning every manual sync), fixed; unit lines 97.15% -> 97.21% (38086/39180), .coverage-baseline 96.71
+- 2026-12-07T11:55:26Z START phpunit-stackiq-contact-lookup branch app-lane/cov-unit-1/phpunit-stackiq-contact-lookup
+- 2026-12-07T11:55:51Z MERGED stackiq#2489 phpunit-stackiq-contact-lookup: contact lookup + registration mail guard tested, dead jsonExtract/jsonContains removed; unit lines 97.21% -> 97.30% (38109/39166), .coverage-baseline 96.80
+- 2026-12-07T11:57:09Z START phpunit-stackiq-import-identifier branch app-lane/cov-unit-1/phpunit-stackiq-import-identifier
+- 2026-12-07T11:57:49Z MERGED stackiq#2490 phpunit-stackiq-import-identifier: unit lines 97.30% -> 97.34% (38124/39166), .coverage-baseline 96.84
+- 2026-12-07T12:00:07Z START phpunit-stackiq-aanbod-paging branch app-lane/cov-unit-1/phpunit-stackiq-aanbod-paging
+- 2026-12-07T12:00:29Z MERGED stackiq#2491 phpunit-stackiq-aanbod-paging: getAanbod paged twice (page 2+ skipped objects), fixed; unit lines 97.34% -> 97.38% (38142/39168), .coverage-baseline 96.88
+- 2026-12-07T12:01:50Z START phpunit-stackiq-attestation-recount branch app-lane/cov-unit-1/phpunit-stackiq-attestation-recount
+- 2026-12-07T12:02:37Z MERGED stackiq#2492 phpunit-stackiq-attestation-recount: unit lines 97.38% -> 97.40% (38148/39168), .coverage-baseline 96.90
+- 2026-12-07T12:04:26Z START phpunit-stackiq-intake-review-guards branch app-lane/cov-unit-1/phpunit-stackiq-intake-review-guards
+- 2026-12-07T12:04:49Z MERGED stackiq#2493 phpunit-stackiq-intake-review-guards: IntakeService + ReviewService 100%, unit lines 97.40% -> 97.46% (38173/39168), .coverage-baseline 96.96
+- 2026-12-07T12:06:27Z START phpunit-stackiq-ask-edges branch app-lane/cov-unit-1/phpunit-stackiq-ask-edges
+- 2026-12-07T12:06:47Z MERGED stackiq#2494 phpunit-stackiq-ask-edges: AskService 100%, unit lines 97.46% -> 97.50% (38188/39168), .coverage-baseline 97.00
+- 2026-12-07T12:08:13Z START phpunit-stackiq-contract-outcome branch app-lane/cov-unit-1/phpunit-stackiq-contract-outcome
+- 2026-12-07T12:08:49Z MERGED stackiq#2495 phpunit-stackiq-contract-outcome: decision outcome IDOR guard pinned, unit lines 97.50% -> 97.53% (38201/39168), .coverage-baseline 97.03
+- 2026-12-07T12:10:02Z START phpunit-stackiq-connection-share-edges branch app-lane/cov-unit-1/phpunit-stackiq-connection-share-edges
+- 2026-12-07T12:10:21Z MERGED stackiq#2496 phpunit-stackiq-connection-share-edges: ConnectionShareSync 100%, unit lines 97.53% -> 97.56% (38213/39168), .coverage-baseline 97.06
+- 2026-12-07T12:11:29Z START phpunit-stackiq-usage-provider-edges branch app-lane/cov-unit-1/phpunit-stackiq-usage-provider-edges
+- 2026-12-07T12:11:49Z MERGED stackiq#2497 phpunit-stackiq-usage-provider-edges: UsageProviderSync 100%, unit lines 97.56% -> 97.58% (38222/39168), .coverage-baseline 97.08
+- 2026-12-07T12:12:56Z START phpunit-stackiq-role-grant-shapes branch app-lane/cov-unit-1/phpunit-stackiq-role-grant-shapes
+- 2026-12-07T12:13:24Z MERGED stackiq#2498 phpunit-stackiq-role-grant-shapes: unit lines 97.58% -> 97.60% (38228/39168), .coverage-baseline 97.10
+- 2026-12-07T12:13:24Z RUN END cov-unit-1 phpunit stackiq: unit lines 96.73% -> 97.60% (38228/39168, pcov, 4816 tests, risky 2 -> 0), .coverage-baseline 96.02 -> 97.10, 14 PRs merged #2485-#2498. Bugs fixed on the way: #2486 duplicate view attributes + stray unnamespaced type in the AMEF export; #2487 checkIfModelExists searched without a schema when model_schema unset; #2488 manual sync summary read missing usersCreated (PHP warning); #2491 getAanbod paged twice so page 2+ lost objects; #2489 removed dead jsonExtract/jsonContains. Env: pcov via 'apt-get install -y php8.3-pcov' works in-session; composer via bin/composer-cloud.sh. Next: SettingsService (95, much is sendTestEmail success needing SMTP, unreachable getObjectsCounts/Statistics catches), ArchiMateExportService (127, scattered), ArchiMateImportService (~70), OrganizationSyncService processOrganisationObject/processSpecificOrganization, CmdbExportImportService one-liners, MergeOrganisatieService. Lease cov-phpunit-stackiq kept.
