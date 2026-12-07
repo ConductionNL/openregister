@@ -149,3 +149,4 @@ DONE
 - 2026-12-07T01:30:36Z START+PR OVERFLOW pipelinq/plural-lookup-keys branch app-lane/integriq-4/plural-lookup-keys-pipelinq (lease overflow-pipelinq-plural-lookup-keys): pipelinq#4739, 35 lookup keys in de fr es it, local green, MERGE PLEASE queued. dossiq gap (95 keys, all non-nl locales) noted for the coordinator, not taken.
 - 2026-12-07T01:36:21Z MERGED (coordinator) opencatalogi#3611. integriq#4418 and pipelinq#4739 open, MERGE PLEASE stands.
 - 2026-12-07T01:36:56Z MERGED (coordinator) integriq#4418. pipelinq#4739 open, MERGE PLEASE stands.
+- 2026-12-07T01:37:04Z MERGED (coordinator) pipelinq#4739. All three PRs of this run are merged (integriq#4418, opencatalogi#3611, pipelinq#4739); none open, no leases held.
