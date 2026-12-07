@@ -9075,3 +9075,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T06:19:42Z session-20261207T055555-092e64b8 live-pipelinq-K MERGED pipelinq#4772 (4b2bba99): back-office dates/numbers follow the NC language (11 components; journey run log '6 dec, 08:00', was 'Dec 6, 08:00 AM'); vitest 5914/5914, live [skip ci]
 2026-12-07T06:20:09Z session-20261207T035416-333500c7 live-dossiq-4 MERGED nextcloud-vue#3197 (4729be2b): barNorm with comparePath keeps the bar scale; dossiq red category bars wait on the next @dev [skip ci]
 2026-12-07T06:21:23Z session-20261207T055555-092e64b8 live-pipelinq-K MERGED pipelinq#4773 (bc868e07): journey History 'Bijgewerkt' for plain updates (was raw 'update'); live [skip ci]
+2026-12-07T06:21:45Z session-20261207T055555-092e64b8 live-pipelinq-K CLAIM pixel pipelinq detail boards PqAppointment PqEvent PqFlow PqIntakeForm PqPriceList PqReceipt PqService (no report has compared them) [skip ci]
