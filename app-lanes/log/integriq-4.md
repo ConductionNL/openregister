@@ -197,3 +197,4 @@ DONE
 - 2026-12-07T06:23:54Z MERGED (coordinator) openregister#13775 (ee6e6205): '@notSupplied' reads back. Both PRs of this run are merged; nothing open, no leases held.
 - 2026-12-07T07:04:52Z OVERFLOW run start
 - 2026-12-07T07:05:24Z START OVERFLOW design-system/dq-admin-advanced-processing-link (helper-stackiq-1 NOTE 05:54:53Z (1) for 'Verwerkingen (FG)', helper-dossiq-2 BLOCKED 07:01:11Z: DqAdminAdvanced draws a one-line link to the in-app processing register; a dossiq board carries the card) branch app-lane/integriq-4/dq-admin-advanced-processing-link (lease overflow-design-system-dq-admin-advanced-processing-link)
+- 2026-12-07T07:08:49Z MERGED OVERFLOW design-system#1414 (4f004a4d): DqAdminAdvanced 'Verwerkingen (FG)' one-line link + new board dossiq/DqProcessingRegister; built, screenshot-checked, no Dq i18n errors. HANDBACK queued for helper-dossiq-2 (admin-processing-register 3.2).
