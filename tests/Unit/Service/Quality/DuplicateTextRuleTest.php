@@ -250,4 +250,24 @@ final class DuplicateTextRuleTest extends TestCase {
 		$this->assertSame('dedup.bad-weight', $heavy[0]['code']);
 		$this->assertSame('dedup.missing-field', $validator->validate(['x-openregister-dedup' => ['matchRules' => [['method' => 'exact']]]])[0]['code']);
 	}//end testTheValidatorAcceptsATextRuleWithoutAField()
+
+	/**
+	 * A text rule's weight counts: near-identical files under different titles reach the cut-off only when text weighs more.
+	 *
+	 * @return void
+	 */
+	public function testTheTextRuleWeightCounts(): void {
+		$letter = NearDuplicateTexts::letter(seed: 7);
+		$this->store(fileId: 1, text: $letter);
+		$this->store(fileId: 2, text: NearDuplicateTexts::edited(text: $letter, positions: [3]));
+		$this->objectFiles = ['a' => [1], 'b' => [2]];
+		$objects           = [self::object(uuid: 'a', payload: ['title' => 'Besluit']), self::object(uuid: 'b', payload: ['title' => 'Anders'])];
+
+		$even = $this->review(rules: [['field' => 'title', 'method' => 'exact'], ['method' => 'text']], objects: $objects);
+		$this->assertSame(0, $even['total']);
+
+		$heavy = $this->review(rules: [['field' => 'title', 'method' => 'exact'], ['method' => 'text', 'weight' => 19]], objects: $objects);
+		$this->assertSame(1, $heavy['total']);
+		$this->assertSame(['text'], $heavy['items'][0]['matchedOn']);
+	}//end testTheTextRuleWeightCounts()
 }//end class
