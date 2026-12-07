@@ -1,4 +1,4 @@
-# dossiq pixel pass, live-dossiq-2, 2026-12-06 (23:00Z-)
+# dossiq pixel pass, live-dossiq-2, 2026-12-06 22:54Z - 2026-12-07 01:35Z
 
 compdiff (design-system main efa639b; the Dq page boards rebuilt locally with `build.py --only <Key>`, because the flattened boards in main were stale against screens-src) against dossiq development (37e23ed1 ->) + OpenRegister main + opencatalogi development on NC 34.0.6 + PostgreSQL 16, php -S, Zuiddrecht example set, user `pieter` (Pieter Jansen, the boards' header user), Dutch, 1440px.
 
@@ -22,6 +22,8 @@ compdiff (design-system main efa639b; the Dq page boards rebuilt locally with `b
 - dossiq#8666: the case type list fits its card. The board widths summed to 1117 in a 1102px table; the name column now takes 423px.
 - dossiq#8669: bump to nextcloud-vue 2.312.0-dev.49, which carries #3152 and #3153.
 - nextcloud-vue#3157: the work queue reads an ISO due date as a day: "Vandaag, ma 7 dec", "do 10 dec". dossiq's Uw wachtrij (DqYourQueue) printed "2026-12-05T00:00:00+00:00" under every task, and pipelinq's flat list printed its dueDate raw too. dossiq picks it up with the next @dev bump (RELEASE PLEASE queued).
+- dossiq#8677: bump to nextcloud-vue 2.312.0-dev.51, which carries #3157. Live, Uw wachtrij reads "za 5 dec", "Vandaag, ma 7 dec". Playwright one-personal-queue: 10/10.
+- dossiq#8680: nl "Open cases" now reads Open zaken. Every board pairs Open cases with Open zaken and Ongoing cases with Lopende zaken. The Dashboard tile reads Open zaken; the Organisations column and the organisation side card take Ongoing cases (Lopende zaken).
 - Seen meanwhile: dossiq#8660, by another lane, settled the Procesanalyse audience (coordinators read the reports, and a refused reader is told why).
 - NOTE for the owner of dossiq#8650: tests/vitest/publicStatusLoadGolden.spec.js "reads the access link first" has been red on development since #8650 (in builders-idle).
 - Run 3 (after the fixes): DqTasks 3 -> 4 paired with 0 missing (the quick-filter toolbar now pairs); DqReports 8 -> 9 paired (the Rapporten panel pairs); DqDepartments 5 of 5 paired as admin.
@@ -31,7 +33,7 @@ House style not installed (Fira Sans -> system-ui, primary colour), Nextcloud he
 
 ## Open, for a builder or a decision
 - DqProcessAnalysis and DqLeadTime (blank page fixed by nextcloud-vue#3153; the audience question stays open): for pieter (dossiq-coordinators) the pages render only their header, with no empty state. Every widget declares `roles: [controllers, beheerders, admin]`, and /api/dashboard/widget-visibility answers false for all of them. The boards show these pages to the Woo coordinator. Two ways to settle it: widen the audience, or have the page say that the reports are for controllers (a whole blank page reads as broken). As admin the page is complete.
-- DqDashboard: the first tile reads Lopende zaken; the board draws Open zaken. The key `Open cases` (nl Lopende zaken) is shared by surfaces whose boards draw Lopende zaken, so this needs its own key.
+- DqDashboard first tile, Lopende zaken vs Open zaken: fixed by dossiq#8680.
 - DqCaseTypes: live groups the case types per package (case-types spec, from the KvK DqCaseTypes board). The Zuiddrecht DqCaseTypes board draws a flat list. The two boards disagree, and the design lane should settle it. The group line reads "1 zaaktypen" (metaTemplate has no singular). The table is a few px wider than its card, so the row menu button touches the card edge and the Versie head is cut.
 - DqDepartments (/settings/departments) and DqCatalogue (/settings/object-types) redirect a non-admin to My work. Measure them as admin next time.
 - The DqYourQueue spec needs `--click` for its "Iets inplannen" dialog: the board is that dialog.
@@ -40,7 +42,7 @@ House style not installed (Fira Sans -> system-ui, primary colour), Nextcloud he
 ## More open items (found later in this run)
 - DqLeadTime (Doorlooptijd): for pieter every processing-time widget stays hidden and /api/doorlooptijd/metrics answers 403. The page now says "Niets om te tonen" (#3153), but its KPI row still draws "—" tiles above that message. Decision 2026-12-06T23:35:28Z (dossiq#8660) opened only Procesanalyse to coordinators ("every other report keeps the reporting audience"), so this is left as decided. Two follow-ups if wanted: hide the KPI row for a refused reader, or extend the decision.
 - DqMyWork "Termijnen deze week" on a weekend: the 5-day strip shows the past Mon-Fri (all empty), while the KPI beside it counts deadlines in the coming days. The spec says "Monday to Friday of the current week" (nextcloud-vue workplace-dashboard-primitives). Showing the coming week on Saturday and Sunday would be a spec change.
-- The first Dashboard tile still reads Lopende zaken where the board draws Open zaken (see above).
+- DqYourQueue: the "Iets inplannen" dialog pairs (1/1, measured with a click step). The page behind it differs in structure from the board. The board groups by source (Adviesaanvragen aan uw team, Goedkeuringen, Zaken op uw naam) under a "Groeperen op" select, and its rows carry a subline with case, requester and term. Live groups Je openstaande taken / Zaken die aan jou zijn toegewezen, and its case rows have no subline. This is a build item.
 
 ## Run 4 (dossiq development b59adc71 + nextcloud-vue 2.312.0-dev.49, same stack): run 1 -> run 4
 | board | paired | missing on live | extra on live | flagged |
