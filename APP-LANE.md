@@ -63,3 +63,9 @@ When your log ends with DONE, later runs follow `app-lanes/OVERFLOW.md`: take un
 ## Handing back
 
 When a change lands that a demo setup or movie needs, append `HANDBACK <part> <repo>@<sha> <seed calls>` to COORDINATOR-QUEUE.md (part: the setup or movie it serves, or `app-<repo>` for a plain product change). The coordinator relays.
+
+## GitHub API quota (7 Dec 2026)
+Every lane, coordinator and the laptop share ONE GitHub API quota (5,000 calls an hour for user 4021899); it ran out at 02:13Z on 7 Dec and blocked merges and releases fleet-wide until the reset. Spend it on merges and PRs, not on reading:
+- Read code, specs, branches and logs with git (`git fetch`, `git show`, `git log`), never with `gh api .../contents` or per-file API calls.
+- Never poll PR or run state in a loop; one `gh pr view` before a merge is enough.
+- Before a batch of gh calls, check `gh api rate_limit -q .resources.core.remaining`. Below 500: do local work (build, tests, specs) and leave merges for the next run. On HTTP 403 'rate limit exceeded': stop gh calls, keep working locally, push branches with git (git push does not use the API quota), and write MERGE PLEASE lines for the coordinator.
