@@ -100,3 +100,4 @@
 - 2026-12-07T17:44:05Z PR integriq#4476 gate-82 AnonRateLimit on the Outlook pane, MERGE PLEASE queued; lease released. OVERFLOW run end: integriq scope still DONE (Outlook pane + old pages removal merged earlier, #4431 #4432 #4442). No leases held. [skip ci]
 - 2026-12-07T18:10:40Z MERGED larpinq#1262 (English source string without an em-dash) by the coordinator.
 - 2026-12-07T18:10:58Z MERGED larpinq#1263 (by the coordinator): larpinq English source and nl em-dash free. [skip ci]
+- 2026-12-07T18:18:15Z MERGED filinq#2721 (by the coordinator, with #2719 + #2720 inside): filinq English source em-dash free. [skip ci]
