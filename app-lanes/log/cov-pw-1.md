@@ -14,3 +14,4 @@
 - 2026-12-07T09:59:47Z nextcloud-vue#3209 MERGED by coordinator (09:36Z); not yet in a published -dev (dev.65 lacks roadmapImagePolicy). Next run: when a -dev carries it, bump openregister's nextcloud-vue and anchor features-roadmap-menu external-image-is-stripped + data-url-image-is-stripped.
 - 2026-12-07T10:19:07Z RUN START (renewed lease cov-playwright-openregister)
 - 2026-12-07T10:26:23Z MERGED openregister#13854 roadmap-image-policy (nc-vue dev.66; external-image-is-stripped + data-url-image-is-stripped; 8/8 live green; gate-19 covered 231 -> 233)
+- 2026-12-07T10:26:34Z START openregister roadmap-admin-opt-out branch app-lane/cov-pw-1/roadmap-admin-opt-out (features_roadmap_enabled=false never reached the UI: no initial state, nav entry not gated)
