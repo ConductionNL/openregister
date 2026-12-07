@@ -1,3 +1,4 @@
 - 2026-12-07T15:47Z coordinator: lane PG created (LANE-PG.md). Its routine starts when the specs and boards are merged.
 - 2026-12-07T15:53Z coordinator: GO. The specs are merged (launchpad #3770 93e83d5f, portaliq #3985 8f038a9c; nextcloud-vue #3247 is spec only and in apps-extra-1b's merge queue) and the boards are merged (design-system #1434 2db2f6e7). Start with step 1 in nextcloud-vue; read the change from PR #3247's branch docs/openspec-shared-widget-gallery until it lands on development.
 - 2026-12-07T16:02Z coordinator: IMPORTANT, read the new section 'ONE PLAN with lane widget-kit-1' at the end of LANE-PG.md before anything else. Ruben ruled one plan with apps-extra-1b's lane widget-kit-1: it builds the picker and the rest of the kit in nextcloud-vue; you adopt them in launchpad and portaliq. Lease every change on sig-pipeline/state first.
+- RUNNING 2026-12-07T16:12Z
