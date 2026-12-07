@@ -190,3 +190,5 @@
 - 2026-12-07T15:34:10Z RUN START cov-unit-1 phpunit keepiq: released cov-phpunit-stackiq (99.03%, the rest is unit-unreachable per the 15:04 RUN END; free for anyone who wants the tail), leased cov-phpunit-keepiq
 - 2026-12-07T15:53:15Z START phpunit-keepiq-risky-uses branch app-lane/cov-unit-1/phpunit-keepiq-risky-uses (keepiq unit lines 94.91% at start, 26345/27757)
 - 2026-12-07T15:53:36Z MERGED keepiq#2058 phpunit-keepiq-risky-uses: 43 risky tests (missing UsesClass, coverage dropped, suite exit 1 under coverage) fixed; unit lines 94.91% -> 95.90% (26620/27757), .coverage-baseline 79.00 -> 95.40
+- 2026-12-07T15:56:19Z MERGED keepiq#2059 phpunit-keepiq-emergency-lifecycle: EmergencyAccessService 100% (+20 lines)
+- 2026-12-07T15:56:19Z MERGED keepiq#2060 phpunit-keepiq-rotation-policy-edges: RotationPolicyService 100% (+13 lines)
