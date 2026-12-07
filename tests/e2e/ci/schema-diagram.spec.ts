@@ -146,7 +146,8 @@ test.describe('a register model as a diagram', () => {
 
 		const saved = page.waitForResponse(
 			(response) => ['PUT', 'POST'].includes(response.request().method())
-				&& response.url().includes(`/api/preferences/register-model-layout-${registerId}`),
+				// The versioned route (`/api/v1/...`) or the unversioned one.
+				&& new RegExp(`/api/(v1/)?preferences/register-model-layout-${registerId}\\b`).test(response.url()),
 			{ timeout: 15_000 },
 		)
 		const startX = (before?.x ?? 0) + 20
