@@ -64,7 +64,14 @@
 		"{title} in {register} / {schema}": "Only 'in' is translatable and it is the same preposition in Italian.",
 		"Token": "Established loan; Italian security and API language uses 'il token' unchanged, and this bundle already writes 'Crea nuovo token'.",
 		"Record": "Italian IT language uses record (invariable, Treccani: record, s. m. inv.) for a database row; the same spelling as English, not an untranslated leftover.",
-		"Report": "Page title for one report. Italian uses the loan 'report' (it.js renders 'Reports' as 'Report'), spelled the same as the English."
+		"Report": "Page title for one report. Italian uses the loan 'report' (it.js renders 'Reports' as 'Report'), spelled the same as the English.",
+		"_%n file_::_%n files_": "Plural key: Italian 'file' is an invariable loan (il file, i file; Treccani), as recorded for 'File'; every form is correct Italian. or-x12 7 Dec 2026.",
+		"_%n record_::_%n records_": "Plural key: Italian 'record' is an invariable loan (il record, i record; Treccani), as recorded for 'Record'. or-x12 7 Dec 2026.",
+		"_file_::_files_": "Plural key: Italian 'file' is an invariable loan (il file, i file; Treccani), as recorded for 'File'. or-x12 7 Dec 2026.",
+		"_log_::_logs_": "Plural key: Italian 'log' is an invariable IT loan (il log, i log; Treccani), like 'file' and 'record' in this bundle. or-x12 7 Dec 2026.",
+		"_schema_::_schemas_": "Plural key: 'schema' / 'schemi'. Italian 'schema' (lo schema, gli schemi; Treccani), as recorded for 'Schema'; the plural forms differ from English. or-x12 7 Dec 2026.",
+		"_{count} email_::_{count} emails_": "Plural key: Italian 'email' is invariable (la email, le email; Accademia della Crusca), as recorded for 'Email'. or-x12 7 Dec 2026.",
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / '{count} schemi'. Italian 'schema', plural 'schemi' (Treccani), as recorded for 'Schema'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",

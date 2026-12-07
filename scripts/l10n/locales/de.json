@@ -2,6 +2,7 @@
 	"registerNotMeasured": "Not measured. This file is a cognate record, not a register pass: there is no scripts/l10n/detectors/de.js and nothing here measured the formal/informal register of the de bundle, so selfcheck must not report a register verdict for de.",
 	"scopeNote": "COGNATE RECORD for de. Every value in l10n/de.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in de means a new judgement, not an existing licence.",
 	"cognates": {
+		"Hostname": "German IT usage writes 'Hostname' (Duden lists it); no native alternative is in use.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
 		"App": "German uses 'die App'; Nextcloud core de renders it identically.",

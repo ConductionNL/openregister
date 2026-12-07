@@ -867,13 +867,13 @@ function issueDescriptions() {
  */
 function dateTimeFormatOptions() {
 	return [
-		{ label: 'Date (YYYY-MM-DD)', value: 'date', key: 'date' },
+		{ label: t('openregister', 'Date (YYYY-MM-DD)'), value: 'date', key: 'date' },
 		{
-			label: 'Date time (ISO 8601)',
+			label: t('openregister', 'Date and time (ISO 8601)'),
 			value: 'date-time',
 			key: 'date-time',
 		},
-		{ label: 'Time (HH:MM:SS)', value: 'time', key: 'time' },
+		{ label: t('openregister', 'Time (HH:MM:SS)'), value: 'time', key: 'time' },
 	]
 }
 
@@ -889,8 +889,8 @@ function commonFormatOptions() {
 		{ label: t('openregister', 'Email'), value: 'email', key: 'email' },
 		{ label: t('openregister', 'URL'), value: 'url', key: 'url' },
 		{ label: 'UUID', value: 'uuid', key: 'uuid' },
-		{ label: 'Hostname', value: 'hostname', key: 'hostname' },
-		{ label: 'Color (Hex)', value: 'color', key: 'color' },
+		{ label: t('openregister', 'Hostname'), value: 'hostname', key: 'hostname' },
+		{ label: t('openregister', 'Colour (hex)'), value: 'color', key: 'color' },
 	]
 }
 

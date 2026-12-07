@@ -2,6 +2,7 @@
 	"registerNotMeasured": "This file is a cognate record created for the n() plural conversion, not an nl pass. The register verdict in docs/l10n-workflow.md §7.2 lists nl as informal, but nothing was measured here and there is no detectors/nl.js, so selfcheck must not report a register result for nl. Measuring it belongs to the Tier 1 re-audit.",
 	"scopeNote": "COGNATE RECORD for nl. Every value in l10n/nl.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in nl means a new judgement, not an existing licence.",
 	"cognates": {
+		"Week": "Dutch uses the same word: 'week' is the native Dutch noun for a seven-day period.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
 		"AVG / Verwerkingsregister": "The source string is already Dutch: AVG is the Dutch name for the GDPR and Verwerkingsregister the statutory register. Translating it would produce the same text.",
@@ -132,7 +133,11 @@
 		"Audit": "Menu section label for the audit area. 'Audit' is the established Dutch term (used for audits and audit trails), spelled the same as the English.",
 		"Open Registers": "Tour task. Dutch imperative 'Open' plus the Dutch menu label 'Registers' (nl.js renders the Registers menu item as 'Registers'); the Dutch sentence is spelled the same as the English.",
 		"Flow": "Page title for one flow. Dutch uses the loan 'flow' (nl.js: 'Flows', 'Nieuwe flow'), spelled the same as the English.",
-		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established Dutch plural loan for downloads, spelled the same as the English."
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established Dutch plural loan for downloads, spelled the same as the English.",
+		"_object_::_objects_": "Plural key: 'object' / 'objecten'. Dutch 'object' (Van Dale), as recorded for 'Object'; the plural is Dutch. or-x12 7 Dec 2026.",
+		"_schema_::_schemas_": "Plural key: 'schema' / \"schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'; the plural is Dutch. or-x12 7 Dec 2026.",
+		"_{count} object_::_{count} objects_": "Plural key: '{count} object' / '{count} objecten'. Dutch 'object' (Van Dale), as recorded for 'Object'. or-x12 7 Dec 2026.",
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / \"{count} schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"An error occurred while clearing audit trails": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",
