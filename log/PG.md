@@ -13,3 +13,4 @@
 - 2026-12-07T17:28Z PG: portaliq#3996 MERGED c893eb4d (task 3, Configure through CnAddWidgetModal; inspector removed). css/site-theme.css braces and comments balance. Lease pg-portaliq-configure-dialog released. Next: task 4/5 once nextcloud-vue#3246 is merged and released as -dev.
 - RUNNING 2026-12-07T18:12Z
 - 2026-12-07T18:22Z PG: nextcloud-vue#3246 merged, released as 2.312.0-dev.72 (CnWidgetPicker, CnWidgetDropOutline, CnWidgetMiniature, widgetPlacement, CnPageEditor, CnWidgetSettingsModal). Leased pg-launchpad-picker-adoption on sig-pipeline/state. MERGED launchpad#3803 23d395a3 (adopt-shared-widget-gallery task 1: nc-vue bumped to dev.72; picker cards carry size, unavailable, badge, source; vitest 5170 green, lint, build green). Next: task 2, CnWidgetPicker in Views.vue via an adapter.
+- 2026-12-07T18:23Z PG: progress, task 2 (launchpad CnWidgetPicker adapter) in study; lease renewed.
