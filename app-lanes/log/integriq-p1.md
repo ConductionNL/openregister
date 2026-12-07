@@ -56,3 +56,6 @@
 - 2026-12-07T14:57:51Z PR pipelinq#4873 OVERFLOW 36 plurals under the combined key, MERGE PLEASE queued.
 - 2026-12-07T14:59:33Z PR filinq#2720 OVERFLOW 31 plurals under the combined key, MERGE PLEASE queued.
 - 2026-12-07T15:01:05Z PR hermiq#2255 OVERFLOW 9 plurals under the combined key, MERGE PLEASE queued.
+- 2026-12-07T15:03:25Z PR stackiq#2553 OVERFLOW Dutch plural forms for 15 n() calls, MERGE PLEASE queued.
+- 2026-12-07T15:03:25Z PR portaliq#3986 OVERFLOW Dutch plural forms for 7 n() calls, MERGE PLEASE queued.
+- 2026-12-07T15:03:25Z PR buildiq#2183 OVERFLOW Dutch plural forms for 5 n() calls, MERGE PLEASE queued.
