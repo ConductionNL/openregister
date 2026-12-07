@@ -66,3 +66,10 @@ ci/records-table.spec.ts:104:6 › records table › a header sorts ascending, t
 ci/reveal-audit.spec.ts:74:6 › reveal-audit › a handler's look at an audited field is on the audit page under Reveal
 ci/rules-engine-operability.spec.ts:195:6 › rules-engine-operability › the vocabulary publishes the kinds, verdicts and actions
 ci/rules-engine-admin-ui.spec.ts:103:6 › rules-engine-operability admin ui › a trial names the operand that decided, not just the verdict
+# live-6 run 11 2026-12-07T03:19:57Z: resumed at schema-edit-audit (31 files, 111 tests) on NC 34.0.6 + PG 16.16, OR main 9bcf3748: 93 passed, 6 failed, 4 skipped, 8 not run
+ci/search-quality.spec.ts:263:6 › search quality › a Dutch field name filters the property it names 
+ci/security-setting-announcement.spec.ts:164:6 › a security setting change is announced › a changed credential is announced without either value 
+ci/tables-bulk-jobs.spec.ts:129:6 › Tables page bulk jobs › Change a field sets one value on every selected record as one previewed job 
+ci/service-hours-admin.spec.ts:97:6 › service-hours-admin › an administrator types the opening hours and they are stored 
+ci/upload-malware-scan.spec.ts:50:6 › upload-malware-scan › the upload dialog shows the refusal of an infected file and stores nothing 
+ci/working-calendar-admin.spec.ts:131:6 › working-calendar-admin › an administrator adds a closure day, previews the year and saves it 
