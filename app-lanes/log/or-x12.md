@@ -211,3 +211,4 @@ DONE
 - 2026-12-07T07:25:13Z RUN END or-x12 run 16: merged #13781 (own), coordinator merged #13789 and the #13791..#13803 stack. Open: #13810 (MERGE PLEASE). OR scope DONE; schema-l10n 515 -> 427. No lease held. [skip ci]
 - 2026-12-07T07:49:05Z OVERFLOW run start (run 17). Open: #13810 (MERGE PLEASE); own superseded #13791 #13794 #13795 #13796 #13800 #13801 to close (landed via #13803). [skip ci]
 - 2026-12-07T07:50:24Z Closed own superseded #13791 #13794 #13795 #13796 #13800 #13801 (landed via #13803). #13810 main merged in, gates green; own merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-07T07:52:27Z START OVERFLOW openregister/schema-l10n (next ratchet slice, stacked on #13810) branch app-lane/or-x12/schema-l10n-<slice> (lease overflow-openregister-schema-l10n-or-x12). Survey: calendar-link-public-words archive is ovf-1's #13819; other OR changes as at 06:50Z. [skip ci]
