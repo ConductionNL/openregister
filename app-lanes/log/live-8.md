@@ -16,3 +16,6 @@
 - 2026-12-07T00:33:35Z nextcloud-vue#3151 merged (confirmFinishText only, 23:55Z); page search split into nextcloud-vue#3156 (MERGE PLEASE)
 - 2026-12-07T00:34:01Z MERGED learniq#3178 (task 2.1/audit now name nextcloud-vue#3156 for the page search)
 - 2026-12-07T00:38:38Z nextcloud-vue#3156 merged (page search). learniq: raise to the next -dev holding #3151+#3156 and set nav.pageSearch true to close own-conformance-record-passes-wcag-aa 2.1
+- 2026-12-07T01:26:29Z START live-8 run 3 (session-20261207T012615-ab79a958): repos thematiq filinq shillinq decidiq learniq; learniq wcag-aa finished by dossiq-6 (learniq#3181 MERGE PLEASE)
+- 2026-12-07T01:27:35Z OVERFLOW checked: own scope unchanged (thematiq restricted sets/demo hosts, shillinq installs/Digipoort/Mollie/OECD, decidiq main-promotion, filinq anonymiser team; learniq wcag finished by dossiq-6 #3181)
+- 2026-12-07T01:27:35Z START OVERFLOW buildiq/schema-designer-field-types REQ-BQFT-003 user picker 'No results' (ovf-1 NOTE 01:15:27Z) branch app-lane/live-8/bqft-003-user-picker
