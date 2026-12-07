@@ -25,3 +25,7 @@
 - 2026-12-07T10:47:59Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T104744-4d171a8d; took over own lane lease from cov-unit-2-20261207T094723-ffa25142, previous run ended), continuing from 96.00%
 - 2026-12-07T11:00:38Z START phpunit-dossiq-subcase branch app-lane/cov-unit-2/phpunit-dossiq-subcase
 - 2026-12-07T11:06:10Z MERGED dossiq#8875 phpunit-dossiq-subcase: SubCaseService 58% -> 100%; full suite (CI phpunit.xml + pcov) development 95.91% (109136/113792) -> 95.96% (109197/113792); .coverage-baseline stays 95.50 (the earlier per-PR union estimates of 96.00 overstated; measured-0.5 is below 95.50)
+- 2026-12-07T11:12:51Z MERGED dossiq#8878 phpunit-dossiq-consultation: ConsultationService 58 -> 1 uncovered; full suite 95.96% -> 96.01% (109249/113792), .coverage-baseline 95.50 -> 95.51
+- 2026-12-07T11:14:56Z START phpunit-dossiq-contactmoment branch app-lane/cov-unit-2/phpunit-dossiq-contactmoment
+- 2026-12-07T11:18:33Z MERGED dossiq#8882 phpunit-dossiq-contactmoment: ContactMomentService 72 uncovered -> 0; full suite 96.01% -> 96.05% (109298/113792), .coverage-baseline 95.55
+- 2026-12-07T11:22:26Z MERGED dossiq#8883 phpunit-dossiq-custody-takeover: 10 risky tests (CustodyNames undeclared) now count; CaseTakeoverController and CaseCustodyController 0% -> 100%; full suite 96.05% -> 96.14% (109398/113792), risky 10 -> 0, .coverage-baseline 95.64
