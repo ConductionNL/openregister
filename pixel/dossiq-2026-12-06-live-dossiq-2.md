@@ -16,6 +16,13 @@ compdiff (design-system main efa639b; the Dq page boards rebuilt locally with `b
 - dossiq#8654: the Dashboard and My team overdue tile reads Te laat; the header link reads Open mijn werk (DqDashboard, DqMyTeam).
 - nextcloud-vue#3152: the users list (DqDepartments, measured as admin) takes the board's widths for name and address: 172/233px, where the even split gave 139/189. Names, addresses and the Medewerker head are no longer cut. dossiq picks it up with the next @dev bump.
 - nextcloud-vue#3153: a dashboard page whose every widget is hidden for the reader shows "Niets om te tonen / Je ziet alleen de onderdelen voor jouw groepen" instead of a blank page. This settles the blank half of the DqProcessAnalysis/DqLeadTime finding below; the audience question stays open. dossiq picks it up with the next @dev bump.
+- dossiq#8661: the Zuiddrecht supervision plan names its categories in Dutch: Horeca, Bouw, Milieu, and the plan Toezichtplan 2026 (DqSupervisionPlan). It was the one English fragment of the set.
+- dossiq#8663: the Zuiddrecht set sets email_intake_role = dossiq-coordinators, so the Postvak (DqInbox, 17 seeded messages) opens for the Woo coordinator instead of answering Not authorized. The subtitle now has its nl entry.
+- dossiq#8664: the Contracts columns take DqContracts' widths (contract 297, supplier 225, end date 150, status 175). Names, the status pill and the heads no longer cut.
+- dossiq#8666: the case type list fits its card. The board widths summed to 1117 in a 1102px table; the name column now takes 423px.
+- dossiq#8669: bump to nextcloud-vue 2.312.0-dev.49, which carries #3152 and #3153.
+- Seen meanwhile: dossiq#8660, by another lane, settled the Procesanalyse audience (coordinators read the reports, and a refused reader is told why).
+- NOTE for the owner of dossiq#8650: tests/vitest/publicStatusLoadGolden.spec.js "reads the access link first" has been red on development since #8650 (in builders-idle).
 - Run 3 (after the fixes): DqTasks 3 -> 4 paired with 0 missing (the quick-filter toolbar now pairs); DqReports 8 -> 9 paired (the Rapporten panel pairs); DqDepartments 5 of 5 paired as admin.
 
 ## Fleet-wide, not dossiq's (as in the pipelinq passes)
