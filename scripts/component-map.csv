@@ -5517,3 +5517,7 @@ Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
 Service/Rbac/ObjectGrants.php,,Service,,,,,Core
 Service/Rbac/GrantServices.php,,Service,,,,,Core
 Service/Search/TextSearchSql.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenancyInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaLookupInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaEvolutionInterface.php,,Kernel,,,,,Core
+Service/Schema/SchemaEvolution.php,,Service,,,,,Core
