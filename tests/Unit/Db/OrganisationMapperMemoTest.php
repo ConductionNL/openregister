@@ -201,4 +201,39 @@ class OrganisationMapperMemoTest extends TestCase {
 		$this->assertSame($selectsBeforeRead, $this->selectCount, 'reading after a setter write must not hit the DB');
 		$this->assertGreaterThanOrEqual(1, $queriesAfterPrime);
 	}//end testSetterUpdatesTheMemo()
+
+	/**
+	 * The setter writes through IConfig and never touches `preferences` with its own SQL.
+	 *
+	 * A raw INSERT left IConfig's per-request cache saying "absent", so a later
+	 * setUserValue() in the same request inserted the row again; on PostgreSQL that
+	 * duplicate key aborts the surrounding transaction.
+	 *
+	 * @return void
+	 */
+	public function testSetterWritesThroughUserConfig(): void {
+		$written = [];
+		$config  = $this->createMock(originalClassName: IConfig::class);
+		$config->expects(matcher: $this->once())
+			->method(constraint: 'setUserValue')
+			->willReturnCallback(
+				callback: function (mixed ...$arguments) use (&$written): void {
+					$written = array_slice(array: $arguments, offset: 0, length: 4);
+				}
+			);
+
+		$this->db->expects(matcher: $this->never())->method(constraint: 'getQueryBuilder');
+
+		$mapper = new OrganisationMapper(
+			db: $this->db,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
+		);
+
+		$mapper->setActiveOrganisationForUser(userId: 'erin', organisationUuid: 'org-uuid');
+
+		$this->assertSame(expected: ['erin', 'openregister', 'active_organisation', 'org-uuid'], actual: $written);
+		$this->assertSame(expected: 'org-uuid', actual: $mapper->getActiveOrganisationUuidForUser(userId: 'erin'));
+	}//end testSetterWritesThroughUserConfig()
 }//end class
