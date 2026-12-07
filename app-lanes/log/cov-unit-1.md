@@ -174,3 +174,4 @@
 - 2026-12-07T14:51:27Z START phpunit-stackiq-legacy-openregister-guards branch app-lane/cov-unit-1/phpunit-stackiq-legacy-openregister-guards
 - 2026-12-07T14:52:33Z MERGED stackiq#2546 phpunit-stackiq-legacy-openregister-guards: LegacyCatalogueOpenRegister 100%, .coverage-baseline 98.46
 - 2026-12-07T14:53:00Z START phpunit-stackiq-cmdb-upload-edges branch app-lane/cov-unit-1/phpunit-stackiq-cmdb-upload-edges
+- 2026-12-07T14:54:12Z MERGED stackiq#2547 phpunit-stackiq-cmdb-upload-edges: CmdbImportController 100%, .coverage-baseline 98.47
