@@ -80,6 +80,7 @@ exports[`ObjectDetails requests golden starts from the store pages, or the first
   "liveUnwatch": null,
   "openTaskCount": null,
   "openedTabs": {
+    "auditTrails": false,
     "files": false,
     "relations": false,
   },

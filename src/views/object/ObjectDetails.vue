@@ -563,7 +563,8 @@
 						</AppTab>
 						<AppTab
 							v-if="objectStore.auditTrails"
-							:title="t('openregister', 'Audit trails')">
+							:title="t('openregister', 'Audit trails')"
+							@activate="openTab('auditTrails')">
 							<!--
 								The flow runs that changed this object
 								(flow-object-attribution), from its audit rows. A
@@ -909,7 +910,7 @@ export default {
 			fileLoading: false,
 			pagination: initialPagination(),
 			// The tabs whose lists this page reads: a tab's list is read when it is first opened, not on mount.
-			openedTabs: { files: false, relations: false },
+			openedTabs: { files: false, relations: false, auditTrails: false },
 			readMarkedFor: null,
 			// What the Follow toggle needs beside the record (D-4, D-6), for followContext.id.
 			followContext: { id: null, notifies: null, can: null },
@@ -1174,7 +1175,6 @@ export default {
 		if (objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
 			this.loadOpenedTabs()
-			this.getAuditTrails()
 			this.markReadAfterRender()
 			this.loadFollowContext()
 			this.countOpenTasks()
@@ -1192,7 +1192,6 @@ export default {
 		if (this.currentActiveObject !== objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
 			this.loadOpenedTabs()
-			this.getAuditTrails()
 			this.countOpenTasks()
 			this.syncLiveSubscription()
 			this.markReadAfterRender()
@@ -1742,12 +1741,12 @@ export default {
 		},
 
 		/**
-		 * Read a tab's list the first time the tab is opened (Files; Uses and
-		 * Used by share one read). The page opens on Data, so a record shown
-		 * without opening them sends neither read.
+		 * Read a tab's list the first time the tab is opened (Files, Audit
+		 * trails; Uses and Used by share one read). The page opens on Data, so a
+		 * record shown without opening them sends none of these reads.
 		 *
 		 * @spec openspec/specs/object-interactions/spec.md
-		 * @param {string} tab 'files' or 'relations'
+		 * @param {string} tab 'files', 'relations' or 'auditTrails'
 		 * @return {void}
 		 */
 		openTab(tab) {
@@ -1755,8 +1754,21 @@ export default {
 				return
 			}
 			this.openedTabs[tab] = true
+			this.loadTab(tab)
+		},
+
+		/**
+		 * Read one tab's list.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @param {string} tab 'files', 'relations' or 'auditTrails'
+		 * @return {void}
+		 */
+		loadTab(tab) {
 			if (tab === 'files') {
 				this.getFiles()
+			} else if (tab === 'auditTrails') {
+				this.getAuditTrails()
 			} else {
 				this.getRelations()
 			}
@@ -1769,11 +1781,10 @@ export default {
 		 * @return {void}
 		 */
 		loadOpenedTabs() {
-			if (this.openedTabs.files) {
-				this.getFiles()
-			}
-			if (this.openedTabs.relations) {
-				this.getRelations()
+			for (const tab of Object.keys(this.openedTabs)) {
+				if (this.openedTabs[tab] === true) {
+					this.loadTab(tab)
+				}
 			}
 		},
 
