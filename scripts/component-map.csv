@@ -4623,6 +4623,8 @@ Service/File/OcrWords.php,,Service,,,,,Core
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Core
 Service/File/PdfPageBlanker.php,,Service,,,,,Core
+Service/File/PdfScanPage.php,,Service,,,,,Files
+Service/File/PdfTextLayerWords.php,,Service,,,,,Files
 Service/File/TiffCodec.php,,Service,,,,,Core
 AppHost/Controller/GenericReadinessController.php,,AppHost,,,,,Integrations
 Service/Reference/ReferenceCardDeclaration.php,,Service,,,,,Core
