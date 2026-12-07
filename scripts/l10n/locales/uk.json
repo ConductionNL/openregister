@@ -17,7 +17,6 @@
 		"ID: {id}": "Technical acronym or identifier used as-is in Ukrainian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"myapp": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"objectType: object\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"objectType: object\\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"OpenCorporates": "Product or service name; never translated in Ukrainian.",
 		"OpenDocument (.ods)": "File-format name with its extension; product names, unchanged in every locale.",
 		"OpenRegister": "Product or service name; never translated in Ukrainian.",
@@ -31,7 +30,6 @@
 		"Url": "Technical acronym or identifier used as-is in Ukrainian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"UUID:": "Technical acronym or identifier used as-is in Ukrainian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"{property} - {other}": "Placeholders and a separator only; nothing to translate."
 	},
 	"corrections": {
