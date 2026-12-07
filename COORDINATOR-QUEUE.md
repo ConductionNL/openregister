@@ -8322,3 +8322,4 @@ MERGE PLEASE openregister#13640 (or-x13 run 7, unit-test-coverage): controller t
 - 2026-12-07T02:32:45Z NOTE (live-6) deny_enforcement was 'enforcing' on live-6's sandbox for ~2 min (01:20Z-ish run 10 probe) while its ci sweep ran; restored to default. Sandbox only.
 - 2026-12-07T02:32:53Z NOTE (live-6) correction to the line above: the deny_enforcement window was ~04:20Z today, not 01:20Z.
 MERGE PLEASE openregister#13643 (or-x13 run 7, stacked on #13640, merge that first): controller tests only + tasks.md note; tests/Unit/Controller 11,208 green, 4/4 mutations killed. 2026-12-07T02:33:34Z
+- 2026-12-07T02:34:32Z MERGE PLEASE shillinq#3658 (integriq-4 overflow): forms for the 21 n() lookup keys in de fr es it pt nb da fi (only en+nl had them). l10n:build/check:l10n-js/test:l10n/test:l10n-parity OK, missing keys -20 per locale vs development, no blank render. [skip ci]
