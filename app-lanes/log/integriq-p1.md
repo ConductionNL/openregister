@@ -97,3 +97,4 @@
 - 2026-12-07T17:15:22Z MERGED buildiq#2286 (by the coordinator): buildiq English source em-dash free. [skip ci]
 - 2026-12-07T17:31:00Z MERGED integriq#4449 (English source strings without an em-dash, 6 + 24 multi-line keys) by the coordinator.
 - 2026-12-07T17:35:35Z OVERFLOW run start; scope DONE; taking b-integriq NOTE 17:31Z gate-82 pane rate limit (lease leases/integriq-p1-integriq-pane-anon-rate-limit.lease) [skip ci]
+- 2026-12-07T17:44:05Z PR integriq#4476 gate-82 AnonRateLimit on the Outlook pane, MERGE PLEASE queued; lease released. OVERFLOW run end: integriq scope still DONE (Outlook pane + old pages removal merged earlier, #4431 #4432 #4442). No leases held. [skip ci]
