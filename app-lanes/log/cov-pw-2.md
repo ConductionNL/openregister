@@ -15,3 +15,4 @@
 - 2026-12-07T10:46:07Z MERGED dossiq#8871 integrations-mailbox (live green; gate-19 669 -> 671)
 - 2026-12-07T10:51:19Z START dossiq task-record-anchors branch app-lane/cov-pw-2/task-record-anchors (gate-19 before: covered 656 of 6592)
 - 2026-12-07T10:58:48Z START dossiq task-record-anchors branch app-lane/cov-pw-2/task-record-anchors
+- 2026-12-07T10:59:22Z MERGED dossiq#8874 task-record-anchors (9/9 live green twice; gate-19 671 -> 678). Unanchored: attachment scenarios x3 (no upload in the card), task number (engine has none).
