@@ -3146,11 +3146,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			register: $table->resolved['register'],
 			schema: $table->resolved['schema']
 		);
+		// Never request-controlled: the same posture the searched branch of objects() reads with.
+		$query['_rbac'] = true;
+		$query['_multitenancy'] = true;
+		$query['_multitenancy_explicit'] = false;
 		$results = $magicMapper->searchObjectsInRegisterSchemaTable(
 			table: new RegisterSchema(register: $table->resolved['registerEntity'], schema: $table->resolved['schemaEntity']),
 			query: $query
 		);
-		$rows = $this->renderedMagicRows(results: $results, rbac: ($query['_rbac'] ?? true));
+		$rows = $this->renderedMagicRows(results: $results, rbac: $query['_rbac']);
 
 		return new JSONResponse(data: $this->magicTablePage(rows: $rows, table: $table->withQuery(query: $query)));
 	}//end magicTableListing()
