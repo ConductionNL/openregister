@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use Symfony\Component\Uid\Uuid;
@@ -1115,7 +1116,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function masksReveals(?Schema $schema): bool {
 		return $schema !== null
-			&& ExplicitReveal::explicitProperties(schema: $schema) !== []
+			&& ExplicitRevealRules::explicitProperties(schema: $schema) !== []
 			&& $this->revealMasker() !== null;
 	}//end masksReveals()
 

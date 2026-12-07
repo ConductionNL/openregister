@@ -61,7 +61,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -1106,7 +1106,7 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(
+		return ExplicitRevealRules::restoreMasked(write: new MaskedWrite(
 			schema: $run->rowSchema,
 			incoming: $row,
 			stored: ($run->rowExisting->getObject() ?? [])

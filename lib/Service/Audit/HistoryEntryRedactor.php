@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -71,7 +72,7 @@ class HistoryEntryRedactor {
 		$hidden = $this->hiddenProperties(readable: $readable, rows: $rows);
 		// Explicit-reveal values read masked in the history, as on the object;
 		// their `@self` copies are withheld like a hidden property's.
-		$masked = array_values(array_diff(ExplicitReveal::explicitProperties(schema: $schema), $hidden));
+		$masked = array_values(array_diff(ExplicitRevealRules::explicitProperties(schema: $schema), $hidden));
 		$run = new HistoryRedactionRun(schema: $schema, hidden: $hidden, masked: $masked);
 
 		$entries = [];
@@ -187,7 +188,7 @@ class HistoryEntryRedactor {
 			unset($changed[$property]);
 		}
 
-		$changed = ExplicitReveal::maskChanges(schema: $run->schema, changed: $changed);
+		$changed = ExplicitRevealRules::maskChanges(schema: $run->schema, changed: $changed);
 
 		$changed = $this->stripNestedWriteOnly(changed: $changed, schema: $run->schema);
 

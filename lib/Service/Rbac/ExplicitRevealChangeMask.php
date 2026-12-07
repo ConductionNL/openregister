@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Masks a change: `{old, new}` side by side, or a plain value.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal::mask() is a pure function.
+ * @SuppressWarnings(PHPMD.StaticAccess) ExplicitRevealRules::mask() is a pure function.
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
@@ -83,6 +83,6 @@ final class ExplicitRevealChangeMask {
 			return null;
 		}
 
-		return ExplicitReveal::mask(value: $value);
+		return ExplicitRevealRules::mask(value: $value);
 	}//end maskValue()
 }//end class

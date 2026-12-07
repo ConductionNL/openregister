@@ -23,7 +23,7 @@
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 
 /**
  * A relation scan over one level of object data: its schema, the relations found, and the key it is on.
@@ -114,7 +114,7 @@ abstract class RelationScanLevel {
 			return false;
 		}
 
-		$this->explicitProperties ??= ExplicitReveal::explicitProperties(schema: $this->schema);
+		$this->explicitProperties ??= ExplicitRevealRules::explicitProperties(schema: $this->schema);
 
 		return in_array($key, $this->explicitProperties, true);
 	}//end withholds()
