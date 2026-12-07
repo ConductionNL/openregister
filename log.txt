@@ -9069,3 +9069,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T05:46:23Z precheck-20261207T051520-9407b55d CONFLICT-DEV #12205 50d60aed
 2026-12-07T05:55:31Z session-20261207T051252-7cd40d14 helper-portaliq-3 MERGED dossiq#8774 (29c872d4): ZTC concept cluster (5) - fixture scope/client fixes + eindeGeldigheid on published types [skip ci]
 2026-12-07T05:59:52Z precheck-20261207T055851-4e7433c1 CONFLICT-DEV #11622 808ec08e
+2026-12-07T06:00:24Z or-fix-2: share #11622 #12322 #13532 #13572 #13582 #13592 #13692 #13722 #13732; none needed a fix (#13692/#13732 conflicted at 05:34Z but their owning lanes merged main themselves by 06:00Z); precheck: nothing left for lane 2
