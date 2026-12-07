@@ -12,7 +12,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator;
 use PHPUnit\Framework\Attributes\DataProvider;

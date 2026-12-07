@@ -7,6 +7,62 @@
 
     <rule ref="vendor/conduction/hydra-gates/quality-config/phpmd.xml">
         <exclude name="StaticAccess"/>
+        <exclude name="ShortVariable"/>
+        <exclude name="ShortMethodName"/>
+        <exclude name="LongClassName"/>
+    </rule>
+
+    <!-- ShortVariable and ShortMethodName: hydra-gates' own settings, plus a few
+         English particles this codebase uses as names on purpose.
+
+         ShortVariable keeps hydra's minimum and allowlist verbatim and adds
+         `at`, `ip` and `ok`. `$at` is the instant parameter of about forty
+         methods that callers pass by name (`at: $now`); renaming it touches
+         every caller for no reader's gain. `$ip` is an IP address, `$ok` a
+         boolean outcome.
+
+         ShortMethodName adds `of`, `at`, `by`, `in` and `qb`: named
+         constructors and lookups (`ApiCallKeys::of($call)`, `MomentShift::at()`),
+         which read as English at the call site, and `qb()`, the query-builder
+         accessor whose name the ShortVariable list already allows.
+
+         Same terms as the StaticAccess exceptions below: the rule stays fully
+         active for every other name, the exceptions are listed here in config
+         with the reason, not scattered as @SuppressWarnings. Proposed for
+         hydra-gates itself in COORDINATOR-QUEUE.md (or-x5, 5 Dec); drop these
+         two blocks when hydra carries them. -->
+    <rule ref="rulesets/naming.xml/ShortVariable">
+        <properties>
+            <property name="minimum" value="3" />
+            <property name="exceptions" value="id,db,qb,op,ui,io,gc,tz,pk,fk,to,ch,a,b,l,v,c,t,r,f,n,k,e,at,ip,ok" />
+        </properties>
+    </rule>
+    <rule ref="rulesets/naming.xml/ShortMethodName">
+        <properties>
+            <property name="exceptions" value="of,at,by,in,qb" />
+        </properties>
+    </rule>
+
+    <!-- LongClassName: hydra-gates' limit (40), counted without the suffix
+         that only says what kind of class it is.
+
+         `Interface` and `Exception` name the PHP kind; `ControllerServices`
+         names the codebase's constructor bundle for one controller
+         (lib/Controller/Support/*ControllerServices, one per controller, named
+         after it). The part that carries meaning stays under 40, so
+         `NotificationGroupPreferencesControllerServices` reads as the bundle of
+         `NotificationGroupPreferencesController`, not as a long name. Renaming
+         these would break the pairing with the class each one belongs to, and
+         the interfaces are typed against by name across the codebase.
+
+         Same terms as the ShortVariable block above: the rule stays fully
+         active for every other class name; drop this block when hydra-gates
+         carries the suffixes. -->
+    <rule ref="rulesets/naming.xml/LongClassName">
+        <properties>
+            <property name="maximum" value="40" />
+            <property name="subtract-suffixes" value="Interface,Exception,ControllerServices" />
+        </properties>
     </rule>
 
     <!-- StaticAccess: one exception, and only one.
@@ -111,6 +167,84 @@
            - Service\Schemas\ReferenceFilterDeclaration (private ctor, ::fromProperty)
            - Service\Rbac\TokenGrant                   (readonly VO, ::fromStored)
            - Service\Edepot\MdtoBegrip                (readonly VO, ::optional)
+           - Service\Anonymisation\PersonRegisterRun  (readonly VO, ::notConfigured, ::normalise)
+           - Kernel\Contracts\CapacityPolicy          (private ctor, ::fromStored)
+           - Service\File\ArchiveBounds              (readonly VO, ::fromSettings)
+           - BulkAction\BulkActionResult              (private ctor, readonly, ::applied, ::skipped, ::refused, ::failed; or-x14 7 Dec)
+           - Service\Config\BrokerIdentity            (private ctor, readonly, ::of; or-x14 7 Dec)
+           - Service\Task\ChangeGateDeclaration       (private ctor, readonly, ::fromChain, ::declaredIn; or-x14 7 Dec)
+           - Service\Exchange\EncryptedSetHeader      (private ctor, readonly, ::forPassphrase, ::forKey, ::read; or-x14 7 Dec)
+           - Service\Reference\ReferenceCardDeclaration (private ctor, readonly, ::of, ::faults; or-x14 7 Dec)
+           - Reference\TeamResourceDeclaration        (private ctor, readonly, ::of, ::faults; or-x14 7 Dec)
+           - Service\Search\SearchResultDeclaration   (private ctor, readonly, ::of, ::faults; or-x14 7 Dec)
+           - Service\Flow\FlowStepRetry               (private ctor, readonly, ::for, ::faults; or-x14 7 Dec)
+           - Service\Object\DraftOwner                (private ctor, readonly, ::ofUser, ::scoped, ::portalSubject, ::resolve; or-x14 7 Dec)
+           - Service\Export\Odt\OdtLogo               (private ctor, readonly, ::fromBytes; or-x14 7 Dec)
+           - Service\Export\Odt\OdtFont               (private ctor, readonly, ::fromBytes; or-x14 7 Dec)
+           - Service\Config\GitHubRepoRead            (private ctor, readonly, ::of; or-x14 7 Dec)
+           - Service\Confidentiality\ConfidentialityRule (private ctor, readonly, ::fromBlock; or-x14 7 Dec)
+           - Service\AcceptLanguageHeader             (private ctor, readonly, ::ranked; or-x14 7 Dec)
+           - Search\Service\Aggregation\AggregationQuery (private ctor, readonly, ::grouped; or-x14 7 Dec)
+           - Kernel\Contracts\ListQuery               (readonly VO, scalar ctor, ::fromParams, ::unbounded; or-x14 7 Dec)
+           - Service\Rbac\BreakGlassDeclaration       (readonly VO, scalar ctor, ::fromSchema, ::fromBlock, ::errorsOf; or-x14 7 Dec)
+           - Service\Rbac\ClassificationScale         (readonly VO, scalar ctor, ::fromBlock; or-x14 7 Dec)
+           - Service\Rbac\BreakGlassTake              (readonly VO, scalar ctor, ::fromContext; or-x14 7 Dec)
+           - Service\MappingKeyRewrite                (readonly VO, scalar ctor, ::encodeDots, ::decodeDots; or-x14 7 Dec)
+           - Service\Vocabulary\BranchFilter          (readonly VO, scalar ctor, ::fromFilterValue; or-x14 7 Dec)
+           - Service\Rules\RuleTrace                  (readonly VO, scalar ctor, ::fired, ::errored; or-x14 7 Dec)
+           - Service\Rbac\RelationshipGrantDeclaration (readonly VO, scalar ctor, ::fromSchema, ::fromBlock, ::errorsOf; or-x14 7 Dec)
+           - Service\ConfigurationDeployment\DeploymentOrigin (readonly VO, scalar ctor, ::ofSet, ::rollbackOf; or-x14 7 Dec)
+           - Service\Authorization\PermissionMatrixSubject (readonly VO, scalar ctor, ::group, ::user; or-x14 7 Dec)
+           - Service\Anonymisation\DetectorEvaluation (readonly VO, scalar ctor, ::score, ::fromStored; or-x14 7 Dec)
+           - Search\Service\Aggregation\AggregationSlot (readonly VO, scalar ctor, ::fromAdhocQuery; or-x14 7 Dec)
+           - Command\ApplicationIdRename              (readonly VO, scalar ctor, ::fromInput; or-x14 7 Dec)
+           - Service\Vocabulary\ConceptHolding        (readonly VO, scalar ctor, ::fromConcept; or-x14 7 Dec)
+           - Service\Rbac\PartyRelationship           (readonly VO, scalar ctor, ::fromData; or-x14 7 Dec)
+           - Service\Integration\Providers\ActivityRowFilter (readonly VO, scalar ctor, ::fromFilters; or-x14 7 Dec)
+           - Service\File\MalwareScanRefusal          (readonly VO, scalar ctor, ::unavailable; or-x14 7 Dec)
+           - Service\File\ImageRegion                 (readonly VO, scalar ctor, ::fromDetector; or-x14 7 Dec)
+           - Service\File\ImageDetection              (readonly VO, scalar ctor, ::notDetected; or-x14 7 Dec)
+           - Service\Export\ExportPage                (readonly VO, scalar ctor, ::publicFrom; or-x14 7 Dec)
+           - Search\Service\Reporting\WooReportFields (readonly VO, scalar ctor, ::fromParams; or-x14 7 Dec)
+           - Search\Service\Aggregation\ThresholdTrigger (readonly VO, scalar ctor, ::fromConfig; or-x14 7 Dec)
+           - Notifications\Db\ReminderProgress        (readonly VO, scalar ctor, ::fromState; or-x14 7 Dec)
+           - Kernel\Contracts\MailObjectBinding       (readonly VO, scalar ctor, ::fromObjectJson; or-x14 7 Dec)
+           - Controller\Support\CodedOptionPage       (readonly VO, scalar ctor, ::fromParameters; or-x14 7 Dec)
+           - Service\Case\CaseCascadeStep             (readonly VO, ::realisationEnded, ::exitFired, ::entryFired, ::enabledStarts, ::stageCompletes; or-x14 7 Dec)
+           - Service\Export\ExportRequest             (immutable: with-ers return a clone, ::fromContract; or-x14 7 Dec)
+           - Lifecycle\GuardResult                   (private ctor, ::allow, ::deny; or-x14 7 Dec)
+           - Files\Service\File\Sanitizer\MetadataMask (readonly VO, ::none; or-x14 7 Dec)
+           - Service\Rbac\ClassificationLimits      (readonly VO, ::fromBlock; or-x14 7 Dec)
+           - Service\Operations\ReindexSelection    (readonly class, ::fromRequest, ::fromArray; or-x14 7 Dec)
+           - Service\ObjectSource\VtodoSelection    (readonly VO, ::fromConfig; or-x14 7 Dec)
+           - Service\Case\CaseSentryOccasion        (readonly VO, ::fromPass; or-x14 7 Dec)
+           - Db\AutomationRecordFilter              (readonly VO, ::fromParams, ::fromOutcomeParams; or-x14 7 Dec)
+           - Service\Serializer\RegisterExpansion   (readonly VO, ::fromExtend; or-x14 7 Dec)
+           - Service\Export\PublicExportResult      (readonly VO, ::refused; or-x14 7 Dec)
+           - Db\AuditTrail\RevertOptions            (readonly VO, ::forPoint; or-x14 7 Dec)
+           - Service\Export\Odt\OdtHouseStyle       (readonly VO, ::fromProfile, with-ers return a new instance; or-x14 7 Dec)
+           - Db\MagicMapper\SearchFolding           (readonly VO, scalar ctor, ::requestsExact reads the `_accents` argument; or-x14 7 Dec)
+           - Service\Schemas\RandomSequenceCode     (readonly VO, scalar ctor, ::symbolsOf, ::capacityOf validate its alphabet and length; or-x14 7 Dec)
+           - Service\ObjectAction\ObjectActionDefinition (private ctor, readonly, ::fromDeclaration, ::parse, ::declarations, ::refusals, ::bodiesOf read the declaration only; or-x14 run 11)
+           - Service\Retention\ExpiryDeclaration   (private ctor, readonly, ::of, ::rawBlock, ::faults; ::stampRequestedExpiry sets the passed object only; or-x14 run 11)
+
+    ===================================================================
+         StaticAccess: named constructors on exceptions.
+
+         `throw ODataRefusal::notFound()` is the exception's own constructor
+         with the message and status written once, inside the exception, so
+         every throw site refuses with the same words and code. `throw new`
+         with the message spelled at each site is the drift these replace.
+         An exception is a value: nothing to inject, nothing to stub.
+
+         Verified per class: the statically reached method only builds and
+         returns a new instance of its own class.
+
+           - Search\Service\OData\ODataRefusal      (::badRequest, ::notFound, ::purpose; or-x14 7 Dec)
+           - Service\Flow\CodeRunFailedException    (::withLogs; or-x14 7 Dec)
+           - Exception\RegisterNotFoundException    (::forImport; or-x14 7 Dec)
+           - Exception\ActingHumanRefusedException  (::required, ::notDelegated; or-x14 7 Dec)
+           - Service\Deletion\CascadeRestoreRefusedException (::forbidden, ::tooLarge; or-x14 7 Dec)
 
     ===================================================================
          StaticAccess: pure declaration readers, on the FleetAppId terms.
@@ -124,6 +258,8 @@
            - Service\Schemas\ScopedPropertyDeclaration (all static: reads and compiles the `scope` annotation)
            - Service\Rules\RuleDescriptor         (::idFor formats a rule id from three strings,
                                                    and runs BEFORE any descriptor instance exists)
+           - Service\Anonymisation\PersonRegisterSource (all static: reads and labels the
+                                                   person and place register settings)
 
     ===================================================================
          StaticAccess: PHP core date classes.
@@ -143,12 +279,215 @@
          implementations work on stored rows, and StoredEntity turns the
          interface back into the row or refuses it. It holds no state and takes
          the one value it narrows as its argument; every implementation must
-         refuse a foreign implementation the same way. -->
+         refuse a foreign implementation the same way.
+
+    ===================================================================
+         StaticAccess: stateless function classes, on the FleetAppId terms.
+
+         Every class below is a class of static functions and nothing else:
+         no constructor, no property of any kind (instance or static), no
+         instance method. Each function takes everything it needs as
+         arguments (a collaborator such as IAppManager or an
+         IRegistrationContext is passed in, never looked up) and reads no
+         container, global, clock, environment or random source. A call into
+         one is a call to a pure function that happens to live in a class for
+         autoloading; there is no instance to inject and nothing to stub.
+
+         Checked mechanically per class before it was listed (or-x14, 7 Dec):
+         the file declares no __construct, no property and no non-static
+         method, and does not mention Server::get, \OC::, \OC_, a static
+         variable, $GLOBALS, getenv, a superglobal, file or curl I/O, time(),
+         a bare new DateTime() or a random source. Five classes that
+         matched the shape but touched one of those were left out
+         (BaseExportDocuments, FormsAppRows, ExampleSetTaskDates,
+         MapperWiring, AppHost\Bootstrap), as were the classes with static
+         state (WriteCause, WritePhaseProbe). A class that later gains state
+         or a lookup leaves this list.
+
+           - AppHost\AppHostWiring
+           - AppHost\FeatureToggleWiring
+           - AppHost\ObservabilityWiring
+           - AppHost\Observability\DescriptorValue
+           - BulkAction\BulkActionWiring
+           - Capabilities\PlatformIntegrations
+           - Command\RegisterRepairOptions
+           - ContextChat\ContextChatRegistrar
+           - Controller\IntegrationControllersRegistrar
+           - Controller\IntegrationControllersWiring
+           - Controller\Support\AdminGroupMembership
+           - Controller\Support\FormerSlugSignal
+           - Controller\Support\HeldGrantAnswer
+           - Controller\Support\LinkedSourceResponses
+           - Controller\Support\RevalidatedJson
+           - Controller\Support\TrimmedRequestParam
+           - Db\ApiCallKeys
+           - Db\DbRegistrar
+           - Db\Flow\FlowShares
+           - Db\HydrationKey
+           - Db\IdentifierArms
+           - Db\LikeOperators
+           - Db\MagicMapper\JsonArrayContainment
+           - Db\Schema\PreviewUrlTemplate
+           - Db\SyncRecordInputs
+           - Exception\DatabaseConstraintMessages
+           - Exception\DatabaseErrorChain
+           - Files\Service\File\MaskForm
+           - Files\Service\File\Pdf\PdfInfoText
+           - Formats\IdentifierFormats
+           - Kernel\Contracts\AdministratorCheck
+           - Kernel\Contracts\CsvCell
+           - Kernel\Contracts\LastAdministratorGuard
+           - Listener\CoreListenerRegistrar
+           - Listener\ListenerRegistrar
+           - Listener\Registrar\ComplianceListenerRegistrar
+           - Mcp\BuiltIn\ToolInvocationDigest
+           - Mcp\Db\AgentColumns
+           - Mcp\McpWiring
+           - Mcp\ReflectionJsonType
+           - Mcp\Service\Chat\FireworksBaseUrl
+           - Mcp\Service\Chat\StreamYieldChannels
+           - Mcp\ToolDeclarationCheck
+           - Mcp\ToolDescriptorExtras
+           - Mcp\ToolDocblock
+           - Mcp\Tool\ToolFunctionTable
+           - Middleware\MiddlewareWiring
+           - Middleware\Support\ApiPathAliases
+           - Middleware\Support\StandardProtocolPaths
+           - Notifications\Listener\Registrar\NotificationsListenerWiring
+           - Notifications\NotificationsWiring
+           - Notifications\Service\Notification\TaskObjectAdapters
+           - Repair\AdminUserIds
+           - Search\Db\ViewFormatting
+           - Search\Listener\Registrar\SearchListenerRegistrar
+           - Search\SearchWiring
+           - Search\Service\Aggregation\AggregateReportEnvelope
+           - Search\Service\Aggregation\AggregateReportPeriods
+           - Search\Service\Aggregation\AggregationQueryRules
+           - Search\Service\Aggregation\AggregationQueryShape
+           - Search\Service\Reporting\ReportMetricLevel
+           - Search\Service\Reporting\ReportRowFields (split from ReportRowReader, or-x14 run 8)
+           - Service\Resilience\BreakerKeys (split from BreakerRegistry, or-x14 run 9)
+           - Service\Schema\SchemaSlugRenamePlan (split from SchemaSlugRename, or-x14 run 9)
+           - Service\Search\TextSearchSql (split from TextSearchConfiguration, or-x14 run 9)
+           - Service\Sync\HarvestSourceRules (split from HarvestPipelineService, or-x14 run 9)
+           - Search\Service\ExampleSet\ExampleSetViewIds (split from ExampleSetViews, or-x14 run 9)
+           - Files\Service\File\Sanitizer\OoxmlPartNames (split from OoxmlPackage, or-x14 run 9)
+           - Search\Service\Search\PlaceholderResolvers
+           - Service\Anonymisation\OfficialsSource
+           - Service\Anonymisation\RedactionRunFingerprint
+           - Service\ApiCaller\ApiClientName
+           - Service\Archival\ArchivalContainment
+           - Service\Archival\ArchivalParties
+           - Service\Archival\ArchivalText
+           - Service\Audit\AuditCategory
+           - Service\Audit\RuleDigest
+           - Service\AutomationOutcome
+           - Service\CalendarEvent\CalendarLinkListenerRegistrar
+           - Service\Calendar\CalendarDateDeclarationCheck
+           - Service\ContractBindings
+           - Service\Edepot\SipLayout
+           - Service\ExampleSet\ExampleSetDateValue
+           - Service\Export\SheetTitle
+           - Service\Export\SpreadsheetCell
+           - Service\Federation\ShareCrosses
+           - Service\File\OcrWords
+           - Service\FlowJsonColumn
+           - Service\Flow\FlowErrorPolicy
+           - Service\Flow\FlowFieldPath
+           - Service\Flow\FlowItemShape
+           - Service\Flow\FlowItems
+           - Service\Flow\FlowScalarText
+           - Service\Flow\FlowStateDelta
+           - Service\Flow\FlowStepAttempts
+           - Service\Flow\FlowStepOutcome
+           - Service\Flow\FlowSubjectItems
+           - Service\Flow\FlowValueRenderer
+           - Service\Flow\FlowValueTemplate
+           - Service\Flow\FlowWebhookRequest
+           - Service\Flow\FlowWebhookResponse
+           - Service\Flow\FlowWiring
+           - Service\Flow\Timer\MomentShift
+           - Service\Gdpr\Case\CasePayload
+           - Service\Gdpr\Erasure\ErasureBucket
+           - Service\Gdpr\GdprRegistrar
+           - Service\Hardening\AddressAllowlist
+           - Service\Import\BaseAttachments
+           - Service\Import\BaseHistoryTables
+           - Service\Import\BundleObjectRouting
+           - Service\Import\ConflictPolicy
+           - Service\Integration\BuiltinIntegrationServices
+           - Service\Integration\IntegrationAdminView
+           - Service\Integration\IntegrationWiring
+           - Service\Integration\PaginatedResults
+           - Service\JsonLd\JsonLdRouteSlug
+           - Service\Lifecycle\ConditionUser
+           - Service\MdiIconRenderer
+           - Service\Oas\OasByKeyPaths
+           - Service\Oas\OasExtendedTypes
+           - Service\ObjectAction\ObjectActionDeclarations
+           - Service\ObjectSource\AtomMoment
+           - Service\ObjectSource\ObjectSourceWiring
+           - Service\Object\SaveObject\RevealRelations
+           - Service\Observability\HistogramPoints
+           - Service\Organisation\OrganisationAnnotation
+           - Service\ProcessesServiceRegistrar
+           - Service\PropertyAccessCollaborators
+           - Service\Quality\ObjectEntities
+           - Service\Rbac\AccessDeclarationValidators
+           - Service\Rbac\McpScope
+           - Service\Rbac\RbacChecks
+           - Service\Rbac\RbacRuleChecks
+           - Service\Rbac\RbacWiring
+           - Service\Rbac\TokenGrantRenewals
+           - Service\RegisterScopedSchemaResolvers
+           - Service\Rules\NamedConditionScope
+           - Service\Schemas\ApprovalChainDeclarations
+           - Service\Schemas\ArchivalDeclarationValidators
+           - Service\Schemas\GeneratedIdentifierDeclarationReader
+           - Service\Schemas\ProcessDeclarationValidators
+           - Service\Schemas\ReferenceOptionsReaders
+           - Service\Schemas\SchemaCatalogue
+           - Service\Schemas\SchemaDeclarationValidators
+           - Service\Search\SearchGrammar
+           - Service\Search\SearchIndex\SearchIndexText
+           - Service\ServiceRegistrar
+           - Service\Settings\AnonymisationSettingsNormaliser
+           - Service\ShippedBaseline\LiveDescriptor
+           - Service\Survivorship\SurvivorshipDate
+           - Service\Task\ApprovalPositionForm
+           - Service\Task\TaskVtodoStatusMapping
+           - Service\TenancyCollaborators
+           - Support\AppConfigValue
+           - Support\FleetApp\FleetAppCatalogue
+           - Support\FleetApp\FleetAppNames
+           - Support\FleetApp\FleetAppProbe
+           - Service\Rbac\PartyRoleSlots         (split out of PartyRoleSlotResolver; or-x14 7 Dec)
+           - Service\Credential\OAuth2InstanceOrigin (split out of OAuth2InstanceHost: the host-lock rules,
+                                                   static so no caller can inject one that says yes; or-x14 7 Dec)
+           - Db\RfcMessageIdColumn             (split out of the EmailLink entity: which Message-ID the column stores; or-x14 7 Dec)
+           - Service\Object\ExactMultipleOfParsers (split out of ExactMultipleOfKeywordParser: the parser-list swap; or-x14 7 Dec)
+           - Service\Import\BaseViewNames      (split off the BaseTable value object: reads view names; or-x14 7 Dec)
+           - Service\Flow\FlowRunValues        (split out of FlowRunCommit: stream id, stored marking shape; or-x14 7 Dec)
+           - Db\Support\SealedSecret          (split out of SecretAtRest: the sealed mark, no crypto needed; or-x14 7 Dec)
+           - Service\Rbac\ExplicitRevealRules  (split out of ExplicitReveal: which properties are explicit, their mask; or-x14 run 11)
+           - Service\Rbac\ExplicitRevealChangeMask (final, statics only: masks one history change; or-x14 run 11)
+           - Service\Import\ExportedObjectUuid (split out of InstanceFileCollector: the uuid in an exported `@self`; or-x14 run 11)
+           - Controller\Support\HiddenObjectAnswer (split out of ObjectSharingEndpoint: the 404 for an unreadable object; or-x14 run 11)
+           - Service\Rbac\PersonalTokenActor   (split out of PersonalTokenGrantStore: a personal token's actor id; or-x14 run 11)
+           - Service\Rbac\NarrowedAuthorization (split out of TokenGrantNarrower: does a narrowed block declare a rule; or-x14 run 11)
+           - Service\Relation\RelationPropertyShape (split out of RelationAnnotationValidator: a property's relation declaration; or-x14 run 11)
+
+    ===================================================================
+         StaticAccess: `\DateTime`, on the terms of the date classes above.
+
+         `\DateTime::createFromInterface` and `::createFromImmutable` convert
+         a date the caller already holds into the mutable type an Entity
+         setter takes. Language-level, nothing to inject. -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
             <property
                 name="exceptions"
-                value="\OCA\OpenRegister\Support\FleetAppId,\OCA\OpenRegister\Support\QueryLimit,\OCA\OpenRegister\Support\FilterParams,\OCA\OpenRegister\Service\Rbac\PermissionBit,\OCA\OpenRegister\Formats\UuidFormat,\OCA\OpenRegister\Service\View\ViewAlert,\OCA\OpenRegister\Service\Flow\MacroActionBinding,\OCA\OpenRegister\Service\Flow\FlowNextHint,\OCA\OpenRegister\Service\Flow\Timer\ServiceHours,\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar,\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration,\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration,\OCA\OpenRegister\Service\Search\HistoryPredicate,\OCA\OpenRegister\Service\Search\DictionaryExpansion,\OCA\OpenRegister\Service\Search\SearchDictionary,\OCA\OpenRegister\Service\Rules\RuleDescriptor,\OCA\OpenRegister\Service\Rbac\TokenGrant,\OCA\OpenRegister\Service\Edepot\MdtoBegrip,\OCA\OpenRegister\Db\StoredEntity,\DateTimeImmutable,\DateTimeZone"/>
+                value="\OCA\OpenRegister\Support\FleetAppId,\OCA\OpenRegister\Support\QueryLimit,\OCA\OpenRegister\Support\FilterParams,\OCA\OpenRegister\Service\Rbac\PermissionBit,\OCA\OpenRegister\Formats\UuidFormat,\OCA\OpenRegister\Service\View\ViewAlert,\OCA\OpenRegister\Service\Flow\MacroActionBinding,\OCA\OpenRegister\Service\Flow\FlowNextHint,\OCA\OpenRegister\Service\Flow\Timer\ServiceHours,\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar,\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration,\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration,\OCA\OpenRegister\Service\Search\HistoryPredicate,\OCA\OpenRegister\Service\Search\DictionaryExpansion,\OCA\OpenRegister\Service\Search\SearchDictionary,\OCA\OpenRegister\Service\Rules\RuleDescriptor,\OCA\OpenRegister\Service\Rbac\TokenGrant,\OCA\OpenRegister\Service\Edepot\MdtoBegrip,\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun,\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy,\OCA\OpenRegister\Service\File\ArchiveBounds,\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource,\OCA\OpenRegister\Db\StoredEntity,\DateTimeImmutable,\DateTimeZone,\DateTime,\OCA\OpenRegister\AppHost\AppHostWiring,\OCA\OpenRegister\AppHost\FeatureToggleWiring,\OCA\OpenRegister\AppHost\ObservabilityWiring,\OCA\OpenRegister\AppHost\Observability\DescriptorValue,\OCA\OpenRegister\BulkAction\BulkActionWiring,\OCA\OpenRegister\Capabilities\PlatformIntegrations,\OCA\OpenRegister\Command\RegisterRepairOptions,\OCA\OpenRegister\ContextChat\ContextChatRegistrar,\OCA\OpenRegister\Controller\IntegrationControllersRegistrar,\OCA\OpenRegister\Controller\IntegrationControllersWiring,\OCA\OpenRegister\Controller\Support\AdminGroupMembership,\OCA\OpenRegister\Controller\Support\FormerSlugSignal,\OCA\OpenRegister\Controller\Support\HeldGrantAnswer,\OCA\OpenRegister\Controller\Support\LinkedSourceResponses,\OCA\OpenRegister\Controller\Support\RevalidatedJson,\OCA\OpenRegister\Controller\Support\TrimmedRequestParam,\OCA\OpenRegister\Db\ApiCallKeys,\OCA\OpenRegister\Db\DbRegistrar,\OCA\OpenRegister\Db\Flow\FlowShares,\OCA\OpenRegister\Db\HydrationKey,\OCA\OpenRegister\Db\IdentifierArms,\OCA\OpenRegister\Db\LikeOperators,\OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment,\OCA\OpenRegister\Db\Schema\PreviewUrlTemplate,\OCA\OpenRegister\Db\SyncRecordInputs,\OCA\OpenRegister\Exception\DatabaseConstraintMessages,\OCA\OpenRegister\Exception\DatabaseErrorChain,\OCA\OpenRegister\Files\Service\File\MaskForm,\OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoText,\OCA\OpenRegister\Formats\IdentifierFormats,\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck,\OCA\OpenRegister\Kernel\Contracts\CsvCell,\OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard,\OCA\OpenRegister\Listener\CoreListenerRegistrar,\OCA\OpenRegister\Listener\ListenerRegistrar,\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar,\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest,\OCA\OpenRegister\Mcp\Db\AgentColumns,\OCA\OpenRegister\Mcp\McpWiring,\OCA\OpenRegister\Mcp\ReflectionJsonType,\OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl,\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels,\OCA\OpenRegister\Mcp\ToolDeclarationCheck,\OCA\OpenRegister\Mcp\ToolDescriptorExtras,\OCA\OpenRegister\Mcp\ToolDocblock,\OCA\OpenRegister\Mcp\Tool\ToolFunctionTable,\OCA\OpenRegister\Middleware\MiddlewareWiring,\OCA\OpenRegister\Middleware\Support\ApiPathAliases,\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths,\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring,\OCA\OpenRegister\Notifications\NotificationsWiring,\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters,\OCA\OpenRegister\Repair\AdminUserIds,\OCA\OpenRegister\Search\Db\ViewFormatting,\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar,\OCA\OpenRegister\Search\SearchWiring,\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope,\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods,\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules,\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape,\OCA\OpenRegister\Search\Service\Reporting\ReportMetricLevel,\OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers,\OCA\OpenRegister\Service\Anonymisation\OfficialsSource,\OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint,\OCA\OpenRegister\Service\ApiCaller\ApiClientName,\OCA\OpenRegister\Service\Archival\ArchivalContainment,\OCA\OpenRegister\Service\Archival\ArchivalParties,\OCA\OpenRegister\Service\Archival\ArchivalText,\OCA\OpenRegister\Service\Audit\AuditCategory,\OCA\OpenRegister\Service\Audit\RuleDigest,\OCA\OpenRegister\Service\AutomationOutcome,\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar,\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck,\OCA\OpenRegister\Service\ContractBindings,\OCA\OpenRegister\Service\Edepot\SipLayout,\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue,\OCA\OpenRegister\Service\Export\SheetTitle,\OCA\OpenRegister\Service\Export\SpreadsheetCell,\OCA\OpenRegister\Service\Federation\ShareCrosses,\OCA\OpenRegister\Service\File\OcrWords,\OCA\OpenRegister\Service\FlowJsonColumn,\OCA\OpenRegister\Service\Flow\FlowErrorPolicy,\OCA\OpenRegister\Service\Flow\FlowFieldPath,\OCA\OpenRegister\Service\Flow\FlowItemShape,\OCA\OpenRegister\Service\Flow\FlowItems,\OCA\OpenRegister\Service\Flow\FlowScalarText,\OCA\OpenRegister\Service\Flow\FlowStateDelta,\OCA\OpenRegister\Service\Flow\FlowStepAttempts,\OCA\OpenRegister\Service\Flow\FlowStepOutcome,\OCA\OpenRegister\Service\Flow\FlowSubjectItems,\OCA\OpenRegister\Service\Flow\FlowValueRenderer,\OCA\OpenRegister\Service\Flow\FlowValueTemplate,\OCA\OpenRegister\Service\Flow\FlowWebhookRequest,\OCA\OpenRegister\Service\Flow\FlowWebhookResponse,\OCA\OpenRegister\Service\Flow\FlowWiring,\OCA\OpenRegister\Service\Flow\Timer\MomentShift,\OCA\OpenRegister\Service\Gdpr\Case\CasePayload,\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket,\OCA\OpenRegister\Service\Gdpr\GdprRegistrar,\OCA\OpenRegister\Service\Hardening\AddressAllowlist,\OCA\OpenRegister\Service\Import\BaseAttachments,\OCA\OpenRegister\Service\Import\BaseHistoryTables,\OCA\OpenRegister\Service\Import\BundleObjectRouting,\OCA\OpenRegister\Service\Import\ConflictPolicy,\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices,\OCA\OpenRegister\Service\Integration\IntegrationAdminView,\OCA\OpenRegister\Service\Integration\IntegrationWiring,\OCA\OpenRegister\Service\Integration\PaginatedResults,\OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug,\OCA\OpenRegister\Service\Lifecycle\ConditionUser,\OCA\OpenRegister\Service\MdiIconRenderer,\OCA\OpenRegister\Service\Oas\OasByKeyPaths,\OCA\OpenRegister\Service\Oas\OasExtendedTypes,\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations,\OCA\OpenRegister\Service\ObjectSource\AtomMoment,\OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring,\OCA\OpenRegister\Service\Object\SaveObject\RevealRelations,\OCA\OpenRegister\Service\Observability\HistogramPoints,\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation,\OCA\OpenRegister\Service\ProcessesServiceRegistrar,\OCA\OpenRegister\Service\PropertyAccessCollaborators,\OCA\OpenRegister\Service\Quality\ObjectEntities,\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators,\OCA\OpenRegister\Service\Rbac\McpScope,\OCA\OpenRegister\Service\Rbac\RbacChecks,\OCA\OpenRegister\Service\Rbac\RbacRuleChecks,\OCA\OpenRegister\Service\Rbac\RbacWiring,\OCA\OpenRegister\Service\Rbac\TokenGrantRenewals,\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers,\OCA\OpenRegister\Service\Rules\NamedConditionScope,\OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations,\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators,\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader,\OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators,\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders,\OCA\OpenRegister\Service\Schemas\SchemaCatalogue,\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators,\OCA\OpenRegister\Service\Search\SearchGrammar,\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText,\OCA\OpenRegister\Service\ServiceRegistrar,\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser,\OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor,\OCA\OpenRegister\Service\Survivorship\SurvivorshipDate,\OCA\OpenRegister\Service\Task\ApprovalPositionForm,\OCA\OpenRegister\Service\Task\TaskVtodoStatusMapping,\OCA\OpenRegister\Service\TenancyCollaborators,\OCA\OpenRegister\Support\AppConfigValue,\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue,\OCA\OpenRegister\Support\FleetApp\FleetAppNames,\OCA\OpenRegister\Support\FleetApp\FleetAppProbe,\OCA\OpenRegister\BulkAction\BulkActionResult,\OCA\OpenRegister\Service\Config\BrokerIdentity,\OCA\OpenRegister\Service\Task\ChangeGateDeclaration,\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader,\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration,\OCA\OpenRegister\Reference\TeamResourceDeclaration,\OCA\OpenRegister\Service\Search\SearchResultDeclaration,\OCA\OpenRegister\Service\Flow\FlowStepRetry,\OCA\OpenRegister\Service\Object\DraftOwner,\OCA\OpenRegister\Service\Export\Odt\OdtLogo,\OCA\OpenRegister\Service\Export\Odt\OdtFont,\OCA\OpenRegister\Service\Config\GitHubRepoRead,\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule,\OCA\OpenRegister\Service\AcceptLanguageHeader,\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery,\OCA\OpenRegister\Kernel\Contracts\ListQuery,\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration,\OCA\OpenRegister\Service\Rbac\ClassificationScale,\OCA\OpenRegister\Service\Rbac\BreakGlassTake,\OCA\OpenRegister\Service\MappingKeyRewrite,\OCA\OpenRegister\Service\Vocabulary\BranchFilter,\OCA\OpenRegister\Service\Rules\RuleTrace,\OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration,\OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentOrigin,\OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject,\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation,\OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot,\OCA\OpenRegister\Command\ApplicationIdRename,\OCA\OpenRegister\Service\Vocabulary\ConceptHolding,\OCA\OpenRegister\Service\Rbac\PartyRelationship,\OCA\OpenRegister\Service\Integration\Providers\ActivityRowFilter,\OCA\OpenRegister\Service\File\MalwareScanRefusal,\OCA\OpenRegister\Service\File\ImageRegion,\OCA\OpenRegister\Service\File\ImageDetection,\OCA\OpenRegister\Service\Export\ExportPage,\OCA\OpenRegister\Search\Service\Reporting\WooReportFields,\OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger,\OCA\OpenRegister\Notifications\Db\ReminderProgress,\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding,\OCA\OpenRegister\Controller\Support\CodedOptionPage,\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields,\OCA\OpenRegister\Service\Case\CaseCascadeStep,\OCA\OpenRegister\Service\Export\ExportRequest,\OCA\OpenRegister\Lifecycle\GuardResult,\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask,\OCA\OpenRegister\Search\Service\OData\ODataRefusal,\OCA\OpenRegister\Service\Flow\CodeRunFailedException,\OCA\OpenRegister\Exception\RegisterNotFoundException,\OCA\OpenRegister\Exception\ActingHumanRefusedException,\OCA\OpenRegister\Service\Rbac\ClassificationLimits,\OCA\OpenRegister\Service\Operations\ReindexSelection,\OCA\OpenRegister\Service\ObjectSource\VtodoSelection,\OCA\OpenRegister\Service\Case\CaseSentryOccasion,\OCA\OpenRegister\Db\AutomationRecordFilter,\OCA\OpenRegister\Service\Serializer\RegisterExpansion,\OCA\OpenRegister\Service\Export\PublicExportResult,\OCA\OpenRegister\Db\AuditTrail\RevertOptions,\OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle,\OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException,\OCA\OpenRegister\Service\Resilience\BreakerKeys,\OCA\OpenRegister\Service\Schema\SchemaSlugRenamePlan,\OCA\OpenRegister\Service\Search\TextSearchSql,\OCA\OpenRegister\Service\Sync\HarvestSourceRules,\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds,\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames,\OCA\OpenRegister\Db\MagicMapper\SearchFolding,\OCA\OpenRegister\Service\Schemas\RandomSequenceCode,\OCA\OpenRegister\Service\Rbac\PartyRoleSlots,\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin,\OCA\OpenRegister\Db\RfcMessageIdColumn,\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers,\OCA\OpenRegister\Service\Import\BaseViewNames,\OCA\OpenRegister\Service\Flow\FlowRunValues,\OCA\OpenRegister\Db\Support\SealedSecret,\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition,\OCA\OpenRegister\Service\Retention\ExpiryDeclaration,\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules,\OCA\OpenRegister\Service\Import\ExportedObjectUuid,\OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask,\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer,\OCA\OpenRegister\Service\Rbac\PersonalTokenActor,\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization,\OCA\OpenRegister\Service\Relation\RelationPropertyShape"/>
         </properties>
     </rule>
 </ruleset>

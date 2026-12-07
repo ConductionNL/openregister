@@ -21,7 +21,7 @@
 				}}</label>
 				<NcSelect
 					v-model="prefs.emailDigest"
-					inputLabel="Prefs Email Digest"
+					:inputLabel="t('openregister', 'Email digest frequency')"
 					:options="digestOptions"
 					inputId="email-digest"
 					@update:modelValue="save" />

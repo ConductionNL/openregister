@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Object\DraftActivationInterface;
 /**
  * Services of the object draft API.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class ObjectDraftDomain {
 	/**
@@ -41,7 +41,7 @@ final class ObjectDraftDomain {
 	 * @param ObjectOperationsInterface   $objects    Resolves the record through the RBAC boundary.
 	 * @param DraftActivationInterface $activation Makes the draft definitive.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function __construct(
 		public readonly RegisterMapperInterface $registers,

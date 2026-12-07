@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Apply redaction')"
 		size="normal"
 		:noClose="saving"
@@ -44,12 +44,12 @@
 				:submitLabel="t('openregister', 'Apply redaction')"
 				@close="$emit('close')" />
 		</form>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -62,7 +62,7 @@ export default {
 
 	components: {
 		AvgFormFooter,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 	},

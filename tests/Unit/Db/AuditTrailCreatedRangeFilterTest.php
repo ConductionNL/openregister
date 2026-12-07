@@ -41,6 +41,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Db\AuditTrailFilterTerm
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class AuditTrailCreatedRangeFilterTest extends TestCase {
 
@@ -61,7 +64,7 @@ class AuditTrailCreatedRangeFilterTest extends TestCase {
 
 		$this->mapper = new AuditTrailMapper(
 			db: $database->idbConnection(),
-			services: new AuditTrailMapperServices(container: $this->createMock(originalClassName: ContainerInterface::class), logger: new NullLogger(), userSession: $this->createMock(originalClassName: IUserSession::class), request: $this->createMock(originalClassName: IRequest::class))
+			services: new AuditTrailMapperServices(container: $this->createMock(ContainerInterface::class), logger: new NullLogger(), userSession: $this->createMock(IUserSession::class), request: $this->createMock(IRequest::class))
 		);
 
 		$rows = [

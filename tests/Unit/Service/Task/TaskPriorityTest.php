@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskPriority;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -69,13 +70,13 @@ class TaskPriorityTest extends TestCase {
 	/**
 	 * The scales land where the table says.
 	 *
-	 * @dataProvider acceptedProvider
 	 *
 	 * @param mixed $value The incoming value.
 	 * @param string $expected The normalised priority.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('acceptedProvider')]
 	public function testAccepted(mixed $value, string $expected): void {
 		$this->assertSame($expected, TaskPriority::normalise(value: $value));
 	}//end testAccepted()
@@ -99,13 +100,13 @@ class TaskPriorityTest extends TestCase {
 	/**
 	 * Off-scale is refused naming the value, never coerced.
 	 *
-	 * @dataProvider refusedProvider
 	 *
 	 * @param mixed $value The refused value.
 	 * @param string $named The fragment the message must carry.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedProvider')]
 	public function testRefusedByName(mixed $value, string $named): void {
 		$this->expectException(TaskValidationException::class);
 		$this->expectExceptionMessage($named);

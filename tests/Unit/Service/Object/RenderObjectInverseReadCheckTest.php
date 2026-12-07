@@ -94,6 +94,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class RenderObjectInverseReadCheckTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
@@ -212,7 +213,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $translations,
-					translationStatusService: $this->createMock(TranslationStatusService::class),
+					translationStatus: $this->createMock(TranslationStatusService::class),
 					translationMapper: $this->createMock(TranslationMapper::class),
 					languageService: $this->createMock(LanguageService::class)
 				),

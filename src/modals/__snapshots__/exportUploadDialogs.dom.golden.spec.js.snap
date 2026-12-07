@@ -23,31 +23,34 @@ exports[`ReimportDescriptorDialog (DOM golden) renders the question 1`] = `
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) exportConfiguration renders a reported error 1`] = `
-"<x-ncdialog name="export-configuration-dialog" title="t:Export Configuration" size="small" noclose="">
+"<x-ncdialog name="t:Export configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="primary">
-      <slot-default> Export </slot-default>
+      <slot-default> t:Export</slot-default>
       <slot-icon>
         <x-export size="20"></x-export>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p>
       </slot-default>
     </x-ncnotecard>
     <div class="formContainer">
-      <p>Export configuration "Conf"?</p>
+      <p>t:Export configuration "{title}"? {"title":"Conf"}</p>
       <x-nccheckboxradioswitch modelvalue="false">
-        <slot-default> Include related objects </slot-default>
+        <slot-default>t:Include related objects</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </slot-default>
@@ -55,27 +58,30 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) exportConfiguration renders while open 1`] = `
-"<x-ncdialog name="export-configuration-dialog" title="t:Export Configuration" size="small" noclose="">
+"<x-ncdialog name="t:Export configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="primary">
-      <slot-default> Export </slot-default>
+      <slot-default> t:Export</slot-default>
       <slot-icon>
         <x-export size="20"></x-export>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <!--v-if-->
     <div class="formContainer">
-      <p>Export configuration "Conf"?</p>
+      <p>t:Export configuration "{title}"? {"title":"Conf"}</p>
       <x-nccheckboxradioswitch modelvalue="false">
-        <slot-default> Include related objects </slot-default>
+        <slot-default>t:Include related objects</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </slot-default>
@@ -83,7 +89,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) exportRegister renders a reported error 1`] = `
-"<x-ncdialog name="t:Export Objects" size="small" noclose="">
+"<x-ncdialog name="t:Export objects" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -99,6 +105,9 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p>
@@ -106,8 +115,8 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
     </x-ncnotecard>
     <div class="formContainer">
       <p>t:Export "{schema}" objects from "{register}" {"schema":"Sch","register":"Reg"}</p>
-      <div class="formGroup"><label>t:Export Format:</label>
-        <x-ncselect modelvalue="excel" inputlabel="Export Format" options="[object Object],[object Object],[object Object],[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
+      <div class="formGroup"><label>t:Export format:</label>
+        <x-ncselect modelvalue="excel" inputlabel="t:Export format:" options="[object Object],[object Object],[object Object],[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
       </div>
     </div>
   </slot-default>
@@ -115,7 +124,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) exportRegister renders while open 1`] = `
-"<x-ncdialog name="t:Export Objects" size="small" noclose="">
+"<x-ncdialog name="t:Export objects" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -131,11 +140,14 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <!--v-if-->
     <div class="formContainer">
       <p>t:Export "{schema}" objects from "{register}" {"schema":"Sch","register":"Reg"}</p>
-      <div class="formGroup"><label>t:Export Format:</label>
-        <x-ncselect modelvalue="excel" inputlabel="Export Format" options="[object Object],[object Object],[object Object],[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
+      <div class="formGroup"><label>t:Export format:</label>
+        <x-ncselect modelvalue="excel" inputlabel="t:Export format:" options="[object Object],[object Object],[object Object],[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
       </div>
     </div>
   </slot-default>
@@ -143,18 +155,18 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) uploadObject renders a reported error 1`] = `
-"<x-ncdialog name="Upload Object" size="normal" noclose="">
+"<x-ncdialog name="t:Upload object" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <!--v-if-->
     <!--v-if-->
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="primary">
-      <slot-default> Upload </slot-default>
+      <slot-default> t:Upload</slot-default>
       <slot-icon>
         <!--v-if-->
         <x-upload size="20"></x-upload>
@@ -162,6 +174,9 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <!--v-if-->
     <x-ncnotecard type="error">
       <slot-default>
@@ -184,12 +199,12 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) uploadObject renders a success 1`] = `
-"<x-ncdialog name="Upload Object" size="normal" noclose="">
+"<x-ncdialog name="t:Upload object" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <!--v-if-->
     <!--v-if-->
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -197,9 +212,12 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
     <!--v-if-->
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <x-ncnotecard type="success">
       <slot-default>
-        <p>Object successfully uploaded</p>
+        <p>t:Object successfully uploaded</p>
       </slot-default>
     </x-ncnotecard>
     <!--v-if-->
@@ -209,18 +227,18 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) uploadObject renders while open 1`] = `
-"<x-ncdialog name="Upload Object" size="normal" noclose="">
+"<x-ncdialog name="t:Upload object" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <!--v-if-->
     <!--v-if-->
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="primary">
-      <slot-default> Upload </slot-default>
+      <slot-default> t:Upload</slot-default>
       <slot-icon>
         <!--v-if-->
         <x-upload size="20"></x-upload>
@@ -228,6 +246,9 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <!--v-if-->
     <!--v-if-->
     <div class="formContainer">
@@ -246,16 +267,16 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) uploadSchema renders a reported error 1`] = `
-"<x-ncdialog name="Upload Schema" size="normal" noclose="">
+"<x-ncdialog name="t:Upload schema" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="primary">
-      <slot-default> Upload </slot-default>
+      <slot-default> t:Upload</slot-default>
       <slot-icon>
         <!--v-if-->
         <x-upload size="20"></x-upload>
@@ -263,6 +284,9 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <!--v-if-->
     <x-ncnotecard type="error">
       <slot-default>
@@ -287,10 +311,10 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) uploadSchema renders a success 1`] = `
-"<x-ncdialog name="Upload Schema" size="normal" noclose="">
+"<x-ncdialog name="t:Upload schema" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -298,9 +322,12 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
     <!--v-if-->
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <x-ncnotecard type="success">
       <slot-default>
-        <p>Schema successfully uploaded</p>
+        <p>t:Schema successfully uploaded</p>
       </slot-default>
     </x-ncnotecard>
     <!--v-if-->
@@ -310,16 +337,16 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) uploadSchema renders while open 1`] = `
-"<x-ncdialog name="Upload Schema" size="normal" noclose="">
+"<x-ncdialog name="t:Upload schema" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="primary">
-      <slot-default> Upload </slot-default>
+      <slot-default> t:Upload</slot-default>
       <slot-icon>
         <!--v-if-->
         <x-upload size="20"></x-upload>
@@ -327,6 +354,9 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadSchema r
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <!---->
+    </div>
     <!--v-if-->
     <!--v-if-->
     <div class="formContainer">

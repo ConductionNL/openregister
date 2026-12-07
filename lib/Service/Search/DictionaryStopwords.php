@@ -38,6 +38,8 @@ final readonly class DictionaryStopwords {
 	 *
 	 * @param string[] $removed Stopwords the dictionary dropped (or would have, when kept).
 	 * @param bool     $kept    Whether the original stood because removal would have emptied it.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public array $removed = [],

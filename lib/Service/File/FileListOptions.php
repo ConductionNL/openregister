@@ -35,6 +35,8 @@ final readonly class FileListOptions {
 	 * @param string|null $category        FileMapper category to filter on; null lists every category.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public ?bool $sharedFilesOnly = false,

@@ -5,7 +5,7 @@
  * exactly as stored, including keys the editor does not model, a lookup's
  * `default: null`, rows that share a source or a target, and the row order.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

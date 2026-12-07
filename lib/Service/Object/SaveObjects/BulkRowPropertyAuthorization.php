@@ -93,7 +93,11 @@ final class BulkRowPropertyAuthorization {
 	 */
 	public function refusal(array $object, bool $isCreate): ?string {
 		$unauthorized = $this->propertyRbac->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(schema: $this->schema, request: new PropertyAccessRequest(object: $this->record, isCreate: $isCreate), incoming: self::incoming(object: $object))
+			write: new PropertyWriteCheck(
+				schema: $this->schema,
+				request: new PropertyAccessRequest(object: $this->record, isCreate: $isCreate),
+				incoming: self::incoming(object: $object)
+			)
 		);
 		if ($unauthorized === []) {
 			return null;

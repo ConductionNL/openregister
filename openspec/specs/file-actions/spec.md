@@ -219,13 +219,18 @@ OpenRegister system user.
   an empty list, and return per-file `{fileId, success[, error]}` results plus a
   `{total, succeeded, failed}` summary, continuing past individual failures.
 - `FileOwnershipHandler::getUser()` MUST get-or-create the `openregister` system
-  user and group. `transferFileOwnershipIfNeeded()` / `transferFolderOwnershipIfNeeded()`
-  MUST NOT re-own a node when the current user already has write rights on it
-  (`Node::isUpdateable()`) — ownership is left following the folder's mount owner.
-  Only as a fallback, when the current user owns the node but does not have write
-  rights on it, MUST they transfer ownership to the system user and re-share with
-  the current user, swallowing failures so the underlying file operation still
-  succeeds.
+  user and group. Managed register and object folders live in that account's
+  home and are read and written as that account after the object rule decided
+  (REQ-OFOA-001, REQ-OFOA-002, REQ-OFOA-003): no folder is re-owned on a save
+  and no managed folder is shared back with the person who saved. The folder
+  paths MUST NOT call `transferFolderOwnershipIfNeeded()` or share a folder with
+  the current user. `transferFileOwnershipIfNeeded()` MUST NOT re-own a node when
+  the current user already has write rights on it (`Node::isUpdateable()`), which
+  always holds for a file written as the `openregister` account; it remains only
+  for a node in a folder bound from outside the managed tree, where, when the
+  current user owns the node but cannot write it, it transfers ownership to the
+  system user and re-shares with the current user, swallowing failures so the
+  underlying file operation still succeeds.
 
 #### Scenario: Publish writes the share via FileMapper
 - **GIVEN** a resolvable file under an object
@@ -261,6 +266,12 @@ OpenRegister system user.
 - **GIVEN** a node the current session user owns and can write (`isUpdateable()` is true)
 - **WHEN** `transferFileOwnershipIfNeeded(file)` runs
 - **THEN** it MUST return without changing ownership and MUST NOT create a share-back
+
+#### Scenario: A save into a managed folder shares nothing back
+- **GIVEN** a signed-in person with `update` on an object
+- **WHEN** they add a file to the object's folder
+- **THEN** the folder and the file MUST stay owned by the `openregister` account
+- **AND** no share of the folder or the file with that person MUST be created
 
 ### Requirement: Uploaded files screened for executable content and ownership repaired safely
 
@@ -1274,3 +1285,558 @@ by someone else SHALL answer 409.
 - **WHEN** they rename it to `Stukken`, then delete `Stukken`
 - **THEN** the listing shows `Stukken` after the rename and neither folder after the delete
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+### Requirement: An anonymous write creates only allow-listed tags, as the file account (REQ-FAAT-001)
+
+When a write has no Nextcloud user (a token-authorised anonymous caller), openregister SHALL create a tag that does not exist yet only when its name starts with a prefix on the allow-list in code (`object:` and app-named prefixes such as `portaliq-form-field:`) and has something after the prefix. It SHALL create such a tag as its own file account and SHALL restore the caller's empty subject and incognito state afterwards, also when the create fails. Any other label SHALL be handed to Nextcloud as before, which refuses it for a caller without a user. A caller with a user SHALL be unchanged.
+
+#### Scenario: An anonymous upload gets its object link and field tag
+- **GIVEN** a caller without a Nextcloud user writing a file with tags `object:<uuid>` and `portaliq-form-field:photo`, neither existing yet
+- **WHEN** openregister attaches the tags
+- **THEN** both tags are created as openregister's file account and assigned to the file
+- **AND** afterwards the caller still has no user and incognito mode is as it was
+
+#### Scenario: An anonymous caller cannot mint another tag
+- **GIVEN** a caller without a Nextcloud user
+- **WHEN** a write asks for the new tag `confidential`, or for the bare prefix `portaliq-form-field:`
+- **THEN** openregister does not create it as the file account
+
+#### Scenario: A signed-in caller is unchanged
+- **GIVEN** a signed-in user
+- **WHEN** a write asks for a new `portaliq-form-field:photo` tag
+- **THEN** Nextcloud decides with that user's own rights
+
+### Requirement: Adding a file to an object dispatches an event (REQ-OFAE-001)
+
+When a file is added to an object through the files API (`files#create` with content or with a `source` URL, and `files#createMultipart`), OpenRegister MUST dispatch `OCA\OpenRegister\Event\FileAddedEvent` after the file is stored, once per stored file, carrying the object uuid, the file id and the data `fileName`, `register` and `schema`. A listener that throws MUST NOT fail the add or change its answer. A failed add MUST NOT dispatch.
+
+#### Scenario: Posting a file dispatches the event
+<!-- @e2e exclude Event contract; proven by FilesControllerFileAddedEventTest::testCreatingAFileDispatchesFileAdded, which fails on main because no event is dispatched. -->
+
+- **GIVEN** an object `obj-1` in register 5, schema 9
+- **WHEN** `besluit.pdf` is posted to its files
+- **THEN** one `FileAddedEvent` is dispatched after the add, with object `obj-1`, the new file id and data `{fileName: besluit.pdf, register: 5, schema: 9}`
+
+#### Scenario: A multipart upload dispatches per file
+<!-- @e2e exclude Event contract; proven by FilesControllerFileAddedEventTest::testEveryUploadedFileDispatchesFileAdded. -->
+
+- **WHEN** two files are uploaded in one multipart request
+- **THEN** two `FileAddedEvent`s are dispatched, each after its own add
+
+#### Scenario: A failing listener does not fail the add
+<!-- @e2e exclude Listener isolation; proven by FilesControllerFileAddedEventTest::testAFailingListenerDoesNotFailTheAdd. -->
+
+- **GIVEN** a listener of `FileAddedEvent` that throws
+- **WHEN** a file is posted
+- **THEN** the answer is 200 with the file
+
+### Requirement: Text extraction has a stated ceiling and a file above it stays findable (REQ-LFH-001)
+
+The setting `textExtraction.maxBytes` (default 104857600, the 100 MB of today's unread `maxFileSizeMB`) SHALL be returned by `GET /api/settings/files` and shown on the file configuration page. `TextExtractionService::extractFile()` SHALL compare the file size to it before reading content. A file above it SHALL NOT be read; it SHALL get the metadata chunk only, an extraction status `skipped-too-large` with the ceiling that applied, and SHALL remain findable through file search by name and by its object's metadata. Every search hit and every `GET /api/files/{fileId}/extraction-status` response for such a file SHALL carry `textSearched: false`.
+
+#### Scenario: a large scan is findable by its name, and says it was not text-searched
+- **GIVEN** `textExtraction.maxBytes` of 50 MB and a 300 MB PDF `raadsdossier-2024.pdf` attached to an object
+- **WHEN** extraction runs and an officer searches files for `raadsdossier`
+- **THEN** the file is in the results with `textSearched: false`
+- **AND** its extraction status reads `skipped-too-large` with the 50 MB ceiling
+
+#### Scenario: the ceiling is stated
+<!-- @e2e exclude Settings read; covered by PHPUnit FileSettingsCeilingTest::testTheCeilingIsReturnedAndMigrated. -->
+
+- **GIVEN** an instance upgraded with `maxFileSizeMB` 100
+- **WHEN** a caller reads `GET /api/settings/files`
+- **THEN** the body holds `textExtraction.maxBytes` 104857600, and `maxFileSize` and `maxFileSizeMB` are gone
+
+#### Scenario: content of a file over the ceiling is never read
+<!-- @e2e exclude Covered by PHPUnit ExtractionCeilingTest::testAFileOverTheCeilingIsNotOpened with a File double whose getContent fails the test. -->
+
+- **GIVEN** a file one byte over the ceiling
+- **WHEN** `extractFile()` runs
+- **THEN** the file's content is not opened and no text chunk is written
+
+### Requirement: A large file uploads in parts with stated boundaries (REQ-LFH-002)
+
+`POST /api/objects/{register}/{schema}/{id}/uploads` with `{name, size, sha256}` SHALL open an upload session after the same object access check as a file upload, and SHALL answer `{uploadId, partSize, partCount, parts: [{n, start, end}], expiresAt}`, with `partSize` from `upload.partSizeBytes` (default 10485760). `PUT .../uploads/{uploadId}/parts/{n}` SHALL store part n and SHALL refuse with 400 a part whose byte length differs from its stated range. A session SHALL be usable only by the user who opened it. Parts SHALL be stored in the app's data store, not in the object's folder.
+
+#### Scenario: an integrator uploads a 95 MB mail export in parts
+- **GIVEN** an object the integrator may update and `upload.partSizeBytes` 10 MiB
+- **WHEN** it opens a session for a 95 MB file
+- **THEN** the answer states ten parts with their byte ranges, the last one shorter
+- **AND** ten `PUT` requests with those ranges are each accepted
+
+#### Scenario: a wrongly sized part is refused
+<!-- @e2e exclude Covered by PHPUnit ChunkedUploadServiceTest::testAPartOfTheWrongLengthIsRefused. -->
+
+- **GIVEN** an open session whose part 3 spans 10485760 bytes
+- **WHEN** a part 3 of 9000000 bytes is sent
+- **THEN** the response is 400 naming the expected length and nothing is stored
+
+#### Scenario: another user cannot write into the session
+<!-- @e2e exclude Covered by PHPUnit ChunkedUploadControllerTest::testAnotherUserGets404OnTheSession. -->
+
+- **GIVEN** a session opened by user A
+- **WHEN** user B sends a part for it
+- **THEN** the response is 404 and nothing is stored
+
+### Requirement: An interrupted upload resumes and states its completeness (REQ-LFH-003)
+
+`GET .../uploads/{uploadId}` SHALL return `received`, `missing` and `complete`. `POST .../uploads/{uploadId}/complete` SHALL refuse with 409, naming the missing parts or the mismatch, when any part is missing, the assembled size differs from the declared size or the SHA-256 differs; it SHALL then create no file. On success it SHALL run the shared upload checks on the assembled bytes, create the file through the same path as `files#create`, delete the parts and return the file. An unfinished session SHALL be removed after `upload.sessionTtl` (default `PT24H`) by a background job.
+
+#### Scenario: a broken connection resumes from the last received part
+- **GIVEN** a ten part upload whose connection broke after part 6
+- **WHEN** the client reads the session
+- **THEN** it reads parts 1 to 6 received, 7 to 10 missing and `complete: false`
+- **AND** after sending 7 to 10 and completing, the file is on the object with the declared SHA-256
+
+#### Scenario: a mismatched checksum creates nothing
+<!-- @e2e exclude Covered by PHPUnit ChunkedUploadServiceTest::testAChecksumMismatchCreatesNoFile. -->
+
+- **GIVEN** all parts received but one part's bytes altered in transit
+- **WHEN** the client completes
+- **THEN** the response is 409 naming the checksum mismatch, and the object has no new file
+
+#### Scenario: an abandoned session is cleaned up
+<!-- @e2e exclude Background job; covered by PHPUnit UploadSessionCleanupJobTest::testAnExpiredSessionIsRemoved. -->
+
+- **GIVEN** a session last touched 25 hours ago
+- **WHEN** the cleanup job runs
+- **THEN** its parts and the session are gone
+
+### Requirement: One configurable root holds every managed file (REQ-RDS-001)
+
+A `DocumentStore` service SHALL own the root of OpenRegister's managed tree: the folder named by app config
+`document_store_root` in the `openregister` account's home, `Open Registers` when unset. Every class that creates,
+finds or recognises managed folders (`FileService`, `FolderManagementHandler` including its path patterns, and
+`ObjectFileMigration`) SHALL read the root from `DocumentStore`, and no other literal `Open Registers` SHALL remain
+in `lib/`. A root that does not exist SHALL be created on first use exactly as `Open Registers` is today. Setting a
+root that already holds managed folders of another installation SHALL be refused.
+
+#### Scenario: A fresh installation on a separate store
+<!-- @e2e exclude Integration level: DocumentStoreSwapTest mounts a store with files_external, which a browser test cannot set up. -->
+- **GIVEN** an External storage mount `Documents` for the `openregister` account and `document_store_root` set to `Documents`
+- **WHEN** an officer uploads the first file to an object
+- **THEN** the register and object folders SHALL be created under `Documents` and the file's bytes SHALL be on the mount's storage
+
+#### Scenario: Unset means today's behaviour
+<!-- @e2e exclude Unit level: DocumentStoreTest asserts the default; every existing upload e2e test already runs on it. -->
+- **GIVEN** no `document_store_root` set
+- **WHEN** a file is uploaded
+- **THEN** it SHALL land under `Open Registers` as it does today
+
+### Requirement: The product names the store that holds the documents (REQ-RDS-002)
+
+`GET /api/settings/files` SHALL return `documentStore` `{root, storageId, backend, mountPoint, separate, freeBytes}`,
+where `backend` is `local`, `object-storage` (with the class name) or `external` (with the External storage backend
+name), `separate` is true when the root's storage is not the instance's primary storage, and `freeBytes` is null
+when the storage does not report it. The file configuration admin page SHALL show it, and
+`occ openregister:document-store:status` SHALL print it and exit 0.
+
+#### Scenario: The administrator reads where documents live
+- **GIVEN** the default root on the instance's primary storage
+- **WHEN** an administrator opens the file configuration settings page
+- **THEN** it SHALL show the root `Open Registers`, the backend of the primary storage and that the store is not separate
+
+#### Scenario: A separate store is named as separate
+<!-- @e2e exclude Integration level: DocumentStoreSwapTest reads status after mounting a store with files_external, which the Playwright job cannot create. -->
+- **GIVEN** the root on an External storage mount with the `local` backend
+- **WHEN** `occ openregister:document-store:status` runs
+- **THEN** it SHALL print the root, the backend `external (local)` and that the store is separate from the instance's primary storage
+
+### Requirement: Document bytes are read and written only through the Files API (REQ-RDS-003)
+
+No code in `lib/` that reads or writes a managed file SHALL use a local filesystem path: `getLocalFile()`,
+`getLocalFolder()`, the `datadirectory` system value or a PHP file function on a path derived from them. The
+configuration cache's `appdata_openregister` path is the one named exception, because it holds no documents.
+
+#### Scenario: A local path shortcut is caught
+<!-- @e2e exclude Static check: DocumentBytePathTest scans lib/; there is no runtime behaviour to drive. -->
+- **GIVEN** a change that reads a managed file with `getLocalFile()`
+- **WHEN** the unit suite runs
+- **THEN** `DocumentBytePathTest` SHALL fail naming the file and line
+
+### Requirement: An existing corpus moves to another store without losing anything (REQ-RDS-004)
+
+`occ openregister:document-store:move --to <path>` SHALL move the managed tree, register by register, into a root on a
+different storage in the `openregister` account's home, and SHALL refuse a target on the same storage. Per register
+it SHALL: refuse uploads into that register with 503 `{error: "document-store-move"}` while it runs; copy every file
+and its earlier versions oldest first; verify each copy by SHA-256 against its source; rewrite every OpenRegister
+reference to a moved file or folder (each column and object property listed in one `DocumentReferenceMap`) from the
+old id to the new id, recording one audit trail entry per object changed; recreate user, group and link shares with
+the same token, permissions, expiry and label; copy the system tags; and only when all of that succeeded mark the
+register switched. A register with a failed verification, a link share it cannot recreate, or a password-protected
+link share SHALL NOT be switched, SHALL keep its old references, and SHALL be named in the report with the files.
+When the target keeps no versions and a register's files have earlier versions, that register SHALL be refused
+unless `--without-earlier-versions` is passed, which SHALL be recorded per file in the report and the audit trail.
+When every register is switched, `document_store_root` SHALL be set to the target and the old root renamed to
+`<root> (moved <date>)`. `--dry-run` SHALL report counts and refusals and change nothing. A rerun SHALL continue
+from the registers not yet switched, using the recorded mapping. `--purge-source` SHALL delete the renamed old tree
+only when every file in it maps to a verified copy, and SHALL otherwise delete nothing and name the files.
+
+#### Scenario: A failed copy switches nothing
+<!-- @e2e exclude Unit level: DocumentStoreMoveTest injects a corrupted copy; a browser cannot corrupt a byte in transit. -->
+- **GIVEN** a register with three files, where the copy of one does not match its source's SHA-256
+- **WHEN** the move runs
+- **THEN** the register SHALL NOT be switched, every reference SHALL still point at the old ids, the old tree SHALL be untouched, and the report SHALL name that file
+
+#### Scenario: A password-protected publication stops its register
+<!-- @e2e exclude Unit level: DocumentStoreMoveTest with a password-protected share double; the outcome is a refusal in the command report. -->
+- **GIVEN** a register with a file published through a password-protected link share
+- **WHEN** the move runs
+- **THEN** that register SHALL NOT be switched and the report SHALL name the file and the reason
+
+#### Scenario: Uploads wait while a register moves
+<!-- @e2e exclude Unit level: FilesControllerMoveGuardTest drives the controller with the move flag set; holding a move open during a browser test is not reproducible. -->
+- **GIVEN** a register being moved
+- **WHEN** an integrator posts a file to one of its objects
+- **THEN** the response SHALL be 503 with error `document-store-move` and nothing SHALL be written, and a read of an existing file SHALL still return its bytes
+
+### Requirement: Swapping the store is proven end to end (REQ-RDS-005)
+
+An integration test SHALL run in CI against a real Nextcloud with the External storage app enabled, and SHALL fail,
+never skip, when it cannot. It SHALL create an object with a file in a register on the default store, publish the
+file through a link share and tag it, mount a second store with the `local` backend for the `openregister` account,
+run the move, and then assert: the object's file property and the register and object folders point at nodes on the
+new storage; the bytes read through OpenRegister's file API equal the original; the public link with the same token
+serves the same bytes; the tag and the earlier version are present; and a new upload lands on the new storage.
+
+#### Scenario: The store is swapped and nothing a reader holds breaks
+<!-- @e2e exclude Integration level: DocumentStoreSwapTest is the end-to-end proof; it needs occ and a files_external mount, which the Playwright job cannot create. -->
+- **GIVEN** a published file with an earlier version and a tag in a register on the default store
+- **WHEN** a second store is mounted, `occ openregister:document-store:move --to <mount>` runs, and `status` is read
+- **THEN** status SHALL name the new store as separate, the same OpenRegister reference and the same public link SHALL return identical bytes, the tag and the earlier version SHALL be present, and the next upload SHALL land on the new store
+
+### Requirement: OpenRegister's own account holds every managed folder (REQ-OFOA-001)
+
+The system SHALL create every register folder and every object folder it manages in the home of the `openregister` account, whoever is signed in when the folder is made. The account that saves an object SHALL NOT receive a folder, a copy of a file, or a share of a managed folder. A folder a caller bound with `@self.folder` to a node outside `Open Registers/` SHALL keep its owner.
+
+#### Scenario: An intake account saves a submission with attachments
+
+- **GIVEN** a schema whose authorization grants `create` to group `openformulieren-intake` and `read` and `update` to group `openformulieren-behandelaars`
+- **AND** account `of-intake` is a member of `openformulieren-intake`
+- **WHEN** `of-intake` saves a submission and adds two attachment files to it
+- **THEN** the object folder is `/openregister/files/Open Registers/<register>/<object>`
+- **AND** both files are owned by the `openregister` account
+- @e2e exclude {backend storage placement with no UI of its own; covered by PHPUnit against a real FolderManagementHandler with a fake root}
+
+#### Scenario: The saving account holds no private copy
+
+- **GIVEN** `of-intake` saved a submission with two attachments
+- **WHEN** the home of `of-intake` is listed over WebDAV
+- **THEN** it contains no `Open Registers` folder and no copy of either attachment
+- **AND** no share of the object folder names `of-intake`
+- @e2e exclude {WebDAV listing of another account's home; covered by an integration test on the Nextcloud test image}
+
+#### Scenario: A folder bound outside the managed tree keeps its owner
+
+- **GIVEN** user `alice` binds an object to folder `42` in her own home with `@self.folder`
+- **WHEN** a file is added to that object
+- **THEN** the file is created in folder `42`, owned by `alice`
+- **AND** the `self-folder-access-control` rules still apply to the bind
+- @e2e exclude {bind path covered by the self-folder-access-control PHPUnit suite}
+
+### Requirement: Reading an object's files follows the object's read rule (REQ-OFOA-002)
+
+Every file read of an object SHALL require read on that object, decided by the same rule that decides reading the object. File reads are: list, show, download, download by file id, preview, versions, ZIP export, extracted text and file search hits. A caller who may not read the object SHALL get HTTP 404 and SHALL receive no file content, no file metadata and no file count. After the check, the system SHALL read the file as the `openregister` account, so the caller needs no Nextcloud access to the file itself.
+
+#### Scenario: A handler group member reads the intake's attachments
+
+- **GIVEN** a submission saved by `of-intake` with two attachments
+- **AND** user `behandelaar` is a member of `openformulieren-behandelaars`, which the schema grants `read`
+- **WHEN** `behandelaar` lists the files of the submission
+- **THEN** the response lists both attachments
+- **AND** `behandelaar` can download each of them with its original bytes
+- @e2e exclude {needs two signed-in accounts and a configured intake schema; covered by an API test on the Nextcloud test image}
+
+#### Scenario: A user outside the authorized groups is refused
+
+- **GIVEN** the same submission
+- **AND** user `gewoon` is in no group the schema grants `read`, and is not the object's owner
+- **WHEN** `gewoon` lists the files of the submission
+- **THEN** the response is HTTP 404, as reading the object is
+- **AND** the response carries no file name, no file id and no file count
+- @e2e exclude {needs two signed-in accounts; covered by an API test on the Nextcloud test image}
+
+#### Scenario: A user outside the authorized groups cannot fetch a file by id
+
+- **GIVEN** the same submission and user `gewoon`
+- **AND** `gewoon` knows the file id of one attachment
+- **WHEN** `gewoon` downloads that file id through the download-by-id endpoint
+- **THEN** the response is HTTP 404
+- **AND** no file content is returned
+- @e2e exclude {id-guessing path; covered by an API test on the Nextcloud test image}
+
+#### Scenario: An admin reads the attachments
+
+- **GIVEN** the same submission
+- **AND** user `admin` is a member of the `admin` group
+- **WHEN** `admin` lists and downloads the files of the submission
+- **THEN** both attachments are listed and downloaded
+- @e2e exclude {admin read through the API; covered by an API test on the Nextcloud test image}
+
+#### Scenario: The saving account reads through the object rule
+
+- **GIVEN** the same submission, owned by `of-intake`
+- **WHEN** `of-intake` lists the files of the submission
+- **THEN** both attachments are listed, because the owner rule lets `of-intake` read its own object
+- **AND** the files are read from the `openregister` account's home, not from the home of `of-intake`
+- @e2e exclude {owner-rule read through the API; covered by an API test on the Nextcloud test image}
+
+#### Scenario: File search shows hits only on readable objects
+
+- **GIVEN** text extracted from an attachment of the submission
+- **WHEN** `behandelaar` and `gewoon` each search for a word in that text
+- **THEN** `behandelaar` gets the hit
+- **AND** `gewoon` does not
+- @e2e exclude {search scope filter; covered by PHPUnit on FileReadScope with real PermissionHandler decisions}
+
+### Requirement: Changing an object's files follows the object's update rule (REQ-OFOA-003)
+
+Every change to an object's files SHALL require update on that object, decided by the same rule that decides updating the object. Changes are: create, save, multipart upload, update, rename, labels, metadata, lock, unlock, restore a version, batch and delete. A caller who may read the object but not update it SHALL get HTTP 403. Copying a file SHALL require read on the source object and update on the target object. Moving a file SHALL require update on both. After the check, the system SHALL write the file as the `openregister` account.
+
+#### Scenario: A handler copies the intake's attachments to the case
+
+- **GIVEN** a submission saved by `of-intake` with two attachments
+- **AND** a case object that `behandelaar` may update
+- **WHEN** the handoff copies both attachments from the submission to the case, acting as `behandelaar`
+- **THEN** both copies exist in the case's folder in the `openregister` account's home
+- **AND** each attachment is marked `copiedToCase: true`
+- @e2e exclude {integriq handoff path; covered by an integration test on the Nextcloud test image with integriq installed}
+
+#### Scenario: A reader who may not update cannot add a file
+
+- **GIVEN** an object that user `lezer` may read but not update
+- **WHEN** `lezer` uploads a file to it
+- **THEN** the response is HTTP 403
+- **AND** no file is created
+- @e2e exclude {needs a read-only account; covered by an API test on the Nextcloud test image}
+
+### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
+
+On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on local storage only. On any other storage backend, or with server-side encryption on, it SHALL move nothing there, SHALL leave the files where they are and SHALL tell the admin why. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
+
+#### Scenario: An intake's attachments migrate
+
+- **GIVEN** an instance upgraded from a version that stored submission `a184fccf`'s attachments in `/of-intake/files/Open Registers/OpenConnector Register/a184fccf/`
+- **WHEN** the upgrade runs the migration step
+- **THEN** both attachments are in `/openregister/files/Open Registers/OpenConnector Register/a184fccf/`
+- **AND** their file ids are unchanged, and the object's stored folder id still resolves
+- **AND** `behandelaar` now lists both attachments
+- @e2e exclude {upgrade migration; covered by a repair-step integration test on the Nextcloud test image with seeded homes}
+
+#### Scenario: A published link keeps working after the move
+
+- **GIVEN** a published attachment with a public link token
+- **WHEN** the migration step moves its folder
+- **THEN** the public link returns the same file
+- **AND** the share's owner is the `openregister` account
+- @e2e exclude {public share after migration; covered by a repair-step integration test}
+
+#### Scenario: Two homes hold folders for the same register
+
+- **GIVEN** `alice` and `bob` each hold a folder for register `zaken` with different object folders inside
+- **WHEN** the migration step runs
+- **THEN** every object folder of both ends up under the one `zaken` folder in the `openregister` home
+- **AND** a file name that clashes inside one object folder gets a numeric suffix rather than replacing the other file
+- @e2e exclude {merge rules; covered by PHPUnit on the repair step with a fake root}
+
+#### Scenario: A folder that cannot be moved is left and reported
+
+- **GIVEN** an object folder whose move fails, for example because it is locked
+- **WHEN** the migration step runs
+- **THEN** that folder stays where it was with all its files
+- **AND** the step reports it in its count of folders left
+- **AND** a later run moves it once it can
+- @e2e exclude {failure and retry path; covered by PHPUnit on the repair step}
+
+#### Scenario: A clear run narrows the managed tree to the openregister home
+
+- **GIVEN** a run of the migration step that left no folder behind and was not refused
+- **WHEN** a node under `/alice/files/Open Registers/` is checked
+- **THEN** it is not treated as a managed folder
+- **AND** a node under `/openregister/files/Open Registers/` still is
+- **AND** while any run leaves a folder behind, or is refused, both forms stay managed
+- @e2e exclude {internal path rule; covered by PHPUnit on FolderManagementHandler and the repair step}
+
+#### Scenario: Migration on object storage refuses and explains
+
+- **GIVEN** an instance whose primary storage is S3
+- **AND** managed folders sit in people's homes
+- **WHEN** the migration step runs
+- **THEN** no folder is moved and no file is changed
+- **AND** the step reports, in `occ` output and in the admin warnings, that only local storage is supported and the files stay where they are
+- @e2e exclude {storage backend detection; covered by PHPUnit on the repair step with a non-local storage double}
+
+### Requirement: The acting person is the actor of a file action (REQ-OFOA-005)
+
+OpenRegister's audit trail SHALL record the acting person as the actor of every file action on an object, not the `openregister` account. The acting person is the session user, or the identity of an explicit run-as scope.
+
+#### Scenario: A handler's download is attributed to the handler
+
+- **GIVEN** `behandelaar` downloads an attachment of a submission
+- **WHEN** the audit trail of the submission is read
+- **THEN** the download entry names `behandelaar` as the actor
+- @e2e exclude {audit attribution; covered by PHPUnit on FileAuditHandler through the controller}
+
+### Requirement: Nextcloud Office opens an object's document by the object rule (REQ-OFOA-006)
+
+When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person open an object's document in Office by the object's rule. A person with `update` on the object SHALL open it for editing, and a save SHALL write a new version of the same file, attributed to that person. A person with only `read` SHALL open it read-only, and a save SHALL be refused. A person without `read` SHALL get HTTP 404 and SHALL NOT receive a token. The Office admin settings for who may use and edit with Office SHALL still apply. When Office is not available, the open request SHALL get HTTP 409 with a message saying so.
+
+#### Scenario: An update holder edits the document and it is saved as a new version
+
+- **GIVEN** a case with `report.odt`, saved by `of-intake`
+- **AND** `behandelaar` may update the case
+- **WHEN** `behandelaar` opens `report.odt` in Office, changes the text and saves
+- **THEN** `report.odt` keeps its file id and holds the new text
+- **AND** the file has one more version than before
+- **AND** the change is attributed to `behandelaar`
+- @e2e exclude {needs a Collabora server; covered by a live proof against Collabora CODE on the Nextcloud test image}
+
+#### Scenario: A read-only holder opens the document read-only
+
+- **GIVEN** the same case
+- **AND** `lezer` may read the case but not update it
+- **WHEN** `lezer` opens `report.odt` in Office
+- **THEN** the document opens with write access off
+- **AND** a save attempt with that token is refused and the file does not change
+- @e2e exclude {needs a Collabora server; covered by an API test that drives the WOPI PutFile call with the issued token}
+
+#### Scenario: A person without access cannot open the document
+
+- **GIVEN** the same case
+- **AND** `gewoon` may not read the case
+- **WHEN** `gewoon` asks to open `report.odt` in Office
+- **THEN** the response is HTTP 404
+- **AND** no WOPI token is created
+- @e2e exclude {token issuance refusal; covered by an API test on the Nextcloud test image}
+
+#### Scenario: Office is not installed
+
+- **GIVEN** an instance without richdocuments enabled
+- **WHEN** a person who may read the case asks to open `report.odt` in Office
+- **THEN** the response is HTTP 409 with a message that Nextcloud Office is not available
+- @e2e exclude {integration absence; covered by PHPUnit on the Office service}
+
+### Requirement: Every upload is scanned by files_antivirus, and without it nothing is accepted (REQ-UMS-001)
+
+Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before writing a file. When `files_antivirus` is not installed and enabled, or its scanner cannot be obtained, the upload SHALL be refused with 503 `{error: "malware-scan-unavailable", app: "files_antivirus"}` and nothing SHALL be written. A file whose scan reports infected SHALL be refused with 422 `{error: "malware-found", file, finding}` and nothing SHALL be written. A scan that errors or returns an unchecked status SHALL be refused like an unavailable scanner. A clean file SHALL carry `malwareScan` `{verdict: "clean", engine, scannedAt, members}` in its metadata. The scan state SHALL be returned by `GET /api/settings/files` and shown on the file configuration page.
+
+#### Scenario: an infected upload is refused
+- **GIVEN** `files_antivirus` installed with a working scanner
+- **WHEN** an officer uploads the EICAR test file to a publication
+- **THEN** the upload is refused naming the file and the finding, and the publication has no new file
+
+#### Scenario: no scanner, no upload
+- **GIVEN** `files_antivirus` is not installed
+- **WHEN** an integrator posts a file to an object
+- **THEN** the response is 503 naming `files_antivirus`, nothing is written, and the file configuration page says uploads are refused until it is installed
+
+#### Scenario: a clean file says it was scanned
+<!-- @e2e exclude Covered by PHPUnit MalwareScanGateTest::testACleanFileRecordsItsVerdict through FilesController::create. -->
+
+- **GIVEN** a clean PDF
+- **WHEN** it is uploaded
+- **THEN** its metadata carries `malwareScan.verdict` `clean`, the engine and the moment
+
+#### Scenario: a scanner error is not a pass
+<!-- @e2e exclude Covered by PHPUnit MalwareScanGateTest::testAnUncheckedStatusIsRefused. -->
+
+- **GIVEN** a scanner that returns an unchecked status
+- **WHEN** a file is uploaded
+- **THEN** it is refused as if no scanner were available
+
+### Requirement: Each archive member is scanned on its own (REQ-UMS-002)
+
+For an archive, `MalwareScanGate` SHALL enumerate members with `ArchiveMemberEnumerator` and scan each member's bytes. An infected member SHALL refuse the archive naming the member path. A member the enumerator lists as refused, encrypted or over a bound SHALL refuse the archive naming the member and the reason. The recorded verdict SHALL list the number of members scanned.
+
+#### Scenario: malware hidden in a zip is found
+- **GIVEN** a zip holding a clean PDF and, one level down, a nested zip holding the EICAR file
+- **WHEN** it is uploaded to an object
+- **THEN** the upload is refused naming the nested member's path
+
+#### Scenario: an encrypted member cannot pass unscanned
+<!-- @e2e exclude Covered by PHPUnit MalwareScanArchiveTest::testAnEncryptedMemberRefusesTheArchive. -->
+
+- **GIVEN** a zip with one password-protected member
+- **WHEN** it is uploaded
+- **THEN** the upload is refused naming the encrypted member
+
+### Requirement: A file can be created from a URL the product fetches itself (REQ-FCU-001)
+
+`POST /api/objects/{register}/{schema}/{id}/files` SHALL accept either `content` or `source: {url}`, and SHALL refuse a request with both or neither with 400. For `source.url` the server SHALL fetch the bytes through the shared fetcher behind `SecurityService::assertSafeFetchUrl()`, with redirects disabled, a 30 second timeout and the file size ceiling enforced while reading. The created file SHALL carry `sourceUrl`, `fetchedAt` and `sha256` in its metadata, and the object's audit trail SHALL record the fetch. The same object-level access check as a content upload SHALL apply.
+
+#### Scenario: an integrator hands over a decision by URL
+- **GIVEN** an object the caller may update and a public PDF at `https://example.org/besluit.pdf`
+- **WHEN** the caller posts `{name: "besluit.pdf", source: {url: "https://example.org/besluit.pdf"}}`
+- **THEN** the file is created with the fetched bytes, and its metadata carries the URL, the moment and the SHA-256
+
+#### Scenario: an internal address is refused
+<!-- @e2e exclude SSRF guard; covered by PHPUnit FilesCreateFromUrlTest::testAPrivateAddressIsRefused. -->
+
+- **GIVEN** `source.url` `http://169.254.169.254/latest/meta-data`
+- **WHEN** the caller posts it
+- **THEN** the response is 422 naming the refused address and no file is created
+
+#### Scenario: a redirect is not followed
+<!-- @e2e exclude Covered by PHPUnit FilesCreateFromUrlTest::testARedirectIsNotFollowed with a stub HTTP client. -->
+
+- **GIVEN** a URL that answers 302 to an internal address
+- **WHEN** the caller posts it
+- **THEN** the response is 422 and no second request is made
+
+#### Scenario: content and source together are ambiguous
+<!-- @e2e exclude Covered by PHPUnit FilesCreateFromUrlTest::testContentAndSourceTogetherAreRefused. -->
+
+- **GIVEN** a body with both `content` and `source`
+- **WHEN** it is posted
+- **THEN** the response is 400 and no fetch happens
+
+### Requirement: A failed fetch creates nothing and says why (REQ-FCU-002)
+
+A fetch that times out, answers outside 2xx, exceeds the size ceiling or returns an empty body SHALL create no file and SHALL return 422 with `reason` (`timeout`, `status`, `too-large`, `empty`, `refused-address`). Fetched bytes SHALL pass the same upload checks as uploaded content before the file is written.
+
+#### Scenario: an oversized file is stopped while streaming
+<!-- @e2e exclude Covered by PHPUnit FilesCreateFromUrlTest::testTheCeilingStopsTheReadNotTheWrite. -->
+
+- **GIVEN** a URL serving more bytes than the file size ceiling
+- **WHEN** it is fetched
+- **THEN** reading stops at the ceiling, no file is written, and the response says `too-large`
+
+### Requirement: A file's digest is recorded and sealed when it becomes public (REQ-PFD-001)
+
+When a file becomes public, through `FilePublishingHandler::publishFile()` or the opening of its publication window, OpenRegister SHALL compute its SHA-256 by streaming, SHALL store `file_id`, `sha256`, `size`, `etag` and `published_at` in `openregister_file_digests` and `published.sha256` in the file's metadata, and SHALL write an audit row with action `file.published` carrying the file id, the object uuid, the digest and the size through the sealing insert path. If the digest or the audit row cannot be written, the file SHALL NOT be made public. Unpublishing SHALL close the record; publishing again SHALL create a new one.
+
+#### Scenario: publishing seals the file's digest
+- **GIVEN** a decision PDF attached to a publication
+- **WHEN** an officer publishes it
+- **THEN** the file API returns `published.sha256` equal to the SHA-256 of the bytes, and the audit trail holds a `file.published` row with that digest
+- **AND** `GET /api/audit-trails/verify` reports the chain valid
+
+#### Scenario: no seal, no publication
+<!-- @e2e exclude Failure path; covered by PHPUnit PublishedDigestTest::testAFailedAuditWriteKeepsTheFilePrivate. -->
+
+- **GIVEN** an audit insert that fails
+- **WHEN** the file is published
+- **THEN** no public share exists for it and the publish call fails naming the reason
+
+### Requirement: A published file is checked against its digest when it is read (REQ-PFD-002)
+
+A public download SHALL send `Repr-Digest` with the recorded digest. When the file's etag or size differs from the record the digest SHALL be recomputed; a mismatch SHALL refuse the public download with 409, SHALL write an audit row `file.digest-mismatch`, and SHALL raise an operations alert. A nightly job SHALL recompute every public file's digest and report mismatches on the operations console. `GET /api/files/{fileId}/digest/verify`, for any caller who may read the file, SHALL return `{recorded, current, verdict: "identical"|"changed", auditRow: {uuid, hash, previousHash}}`.
+
+#### Scenario: a citizen proves the file is unchanged
+- **GIVEN** a file published a year ago
+- **WHEN** someone who downloaded it calls its verify endpoint
+- **THEN** the answer is `identical` with the recorded digest and the sealed audit row
+
+#### Scenario: a file changed behind the publication is not served
+<!-- @e2e exclude Covered by PHPUnit PublishedDigestReadTest::testAChangedFileIsRefusedAndAlerted, writing new bytes through the Node API behind the share. -->
+
+- **GIVEN** a published file whose bytes were replaced in Nextcloud Files
+- **WHEN** a visitor downloads it through the public share
+- **THEN** the download is refused, a `file.digest-mismatch` audit row is written and the operations console shows the alert
+
+#### Scenario: the public listing shows the digest
+<!-- @e2e exclude Covered by PHPUnit PublishedDigestApiTest::testListingsCarryTheDigest. -->
+
+- **GIVEN** a published file
+- **WHEN** a client lists the object's files or reads a public file listing
+- **THEN** each published file carries `published.sha256` and `published.sealedBy`

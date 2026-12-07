@@ -81,6 +81,7 @@ use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
  * @uses \OCA\OpenRegister\Service\Archival\SelectielijstStorage
  * @uses \OCA\OpenRegister\Service\RetentionRules
  * @uses \OCA\OpenRegister\Service\RetentionStores
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 class RelatedRetentionRecalculationJobTest extends TestCase {
 

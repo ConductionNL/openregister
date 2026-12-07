@@ -23,6 +23,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperWiring
+ * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\WebhookMapper
  */
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 
@@ -37,8 +40,8 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		$core = new RecordingRegistrationContext();
 		MapperRegistrar::register(context: $core);
 
-		$this->assertSame(expected: [WebhookMapper::class], actual: $integrations->services);
-		$this->assertNotContains(needle: WebhookMapper::class, haystack: $core->services);
+		$this->assertSame([WebhookMapper::class], $integrations->services);
+		$this->assertNotContains(WebhookMapper::class, $core->services);
 	}//end testTheWebhookMapperIsRegisteredByItsOwnArea()
 
 	/**
@@ -51,17 +54,17 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		IntegrationsMapperRegistrar::register(context: $context);
 
 		$asked = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$asked) {
 				$asked[] = $id;
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
-		$this->assertInstanceOf(expected: WebhookMapper::class, actual: $context->factories[WebhookMapper::class]($container));
+		$this->assertInstanceOf(WebhookMapper::class, $context->factories[WebhookMapper::class]($container));
 		$this->assertSame(
-			expected: [
+			[
 				'OCP\IDBConnection',
 				'OCA\OpenRegister\Db\OrganisationMapperInterface',
 				'OCP\IUserSession',
@@ -70,7 +73,7 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 				'OCP\Security\ICrypto',
 				'Psr\Log\LoggerInterface',
 			],
-			actual: $asked
+			$asked
 		);
 	}//end testTheFactoryBuildsTheMapperFromTheSameServices()
 }//end class

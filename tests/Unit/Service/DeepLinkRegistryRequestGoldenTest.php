@@ -22,6 +22,7 @@ use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -61,9 +62,7 @@ class DeepLinkRegistryRequestGoldenTest extends TestCase {
 		];
 	}//end dispatcherCases()
 
-	/**
-	 * @dataProvider dispatcherCases
-	 */
+	#[DataProvider('dispatcherCases')]
 	public function testRequestRegistrationsAsksOnceThroughTheRightDispatcher(string $mode, array $expected): void {
 		$registry = new DeepLinkRegistryService($this->container($mode), $this->logger());
 		$given = null;
@@ -88,9 +87,7 @@ class DeepLinkRegistryRequestGoldenTest extends TestCase {
 		];
 	}//end resolveCases()
 
-	/**
-	 * @dataProvider resolveCases
-	 */
+	#[DataProvider('resolveCases')]
 	public function testResolve(int $registerId, int $schemaId, ?string $expectedApp): void {
 		$registry = new DeepLinkRegistryService($this->container('container'), $this->logger());
 		$registry->add(new DeepLinkRegistration('app-a', 'reg', 'sch', '/a/{uuid}'));

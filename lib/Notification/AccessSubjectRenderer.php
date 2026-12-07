@@ -228,7 +228,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function auditExportReady(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();
@@ -241,7 +241,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 		$this->withAppIcon(notification: $notification);
 
 		$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'files.view.index') . '?dir=' . rawurlencode('/' . trim($folder, '/'));
-		$open = $this->primaryAction(notification: $notification, label: $l->t('Open Files'));
+		$open = $this->primaryAction(notification: $notification, label: $l->t('Open files'));
 		$notification->addParsedAction($open->setLink(link: $url, requestType: 'GET'));
 
 		return $notification;
@@ -312,7 +312,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	private function tokenGrantLapsing(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();

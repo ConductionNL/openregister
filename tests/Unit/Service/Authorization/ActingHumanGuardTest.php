@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
  */
 
 declare(strict_types=1);
@@ -57,6 +57,14 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Exception\ActingHumanRefusedException
  * @covers \OCA\OpenRegister\Service\Audit\TokenAttribution
  * @covers \OCA\OpenRegister\Service\Audit\TokenContext
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Audit\NamedIdentifier
+ * @uses \OCA\OpenRegister\Service\Audit\TokenIdentity
+ * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
+ * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
+ * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  */
 class ActingHumanGuardTest extends TestCase {
 

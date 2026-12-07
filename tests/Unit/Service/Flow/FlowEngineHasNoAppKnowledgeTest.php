@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * The engine dispatches by registry lookup and knows no app and no node type:
  * capabilities are contributed through RegisterFlowNodesEvent, never special-cased.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-capabilities-are-contributed-not-special-cased
+ * @spec openspec/specs/flow-rule-parity/spec.md#requirement-capabilities-are-contributed-not-special-cased
  */
 class FlowEngineHasNoAppKnowledgeTest extends TestCase {
 

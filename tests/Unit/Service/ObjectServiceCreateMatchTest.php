@@ -249,9 +249,9 @@ class ObjectServiceCreateMatchTest extends TestCase {
 
 			try {
 				$this->checkCreate(object: ['title' => 'x', $field => $value]);
-				$this->fail(message: 'a body ' . $field . ' satisfied the create rule');
+				$this->fail('a body ' . $field . ' satisfied the create rule');
 			} catch (NotAuthorizedException $e) {
-				$this->addToAssertionCount(count: 1);
+				$this->addToAssertionCount(1);
 			}
 		}
 	}//end testABodyMetadataKeyDoesNotSatisfyTheMatch()
@@ -271,8 +271,8 @@ class ObjectServiceCreateMatchTest extends TestCase {
 			['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice'], '_owner' => 'alice', 0 => 'n']
 		);
 
-		$this->assertSame(expected: ['title' => 't', 0 => 'n'], actual: array_diff_key($incoming->getObject(), ['id' => true]));
-		$this->assertNull(actual: $incoming->getOwner());
+		$this->assertSame(['title' => 't', 0 => 'n'], array_diff_key($incoming->getObject(), ['id' => true]));
+		$this->assertNull($incoming->getOwner());
 	}//end testTheCreateCheckRecordCarriesNoSelfBlock()
 
 	/**

@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Calendar\VeventComponents
  */
 class RegisterCalendarSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/register-calendar-search-golden.json';
@@ -191,7 +192,7 @@ class RegisterCalendarSearchGoldenTest extends TestCase {
 		$events = $calendar->search(
 			($scenario['pattern'] ?? ''),
 			[],
-			($scenario['options'] ?? []),
+			($scenario['options'] ?? ['types' => []]),
 			($scenario['limit'] ?? null),
 			($scenario['offset'] ?? null)
 		);

@@ -15,6 +15,15 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): no scope, answer 1`] 
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
         "params": {},
       },
     ],
@@ -49,6 +58,15 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): no scope, no data 1`]
     [
       "post",
       "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
     ],
     [
       "get",
@@ -125,6 +143,17 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): register and schema, 
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
           "registerId": 7,
           "schemaId": 9,
         },
@@ -161,6 +190,17 @@ exports[`dashboard store golden calculateSizes(["reg-1"]): register and schema, 
     [
       "post",
       "url:/apps/openregister/api/v1/dashboard/calculate/reg-1",
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
     ],
     [
       "get",
@@ -5501,6 +5541,15 @@ exports[`dashboard store golden fetchRegisters([]): no scope, answer 1`] = `
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
         "params": {},
       },
     ],
@@ -5534,6 +5583,15 @@ exports[`dashboard store golden fetchRegisters([]): no scope, no data 1`] = `
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
         "params": {},
       },
     ],
@@ -5559,6 +5617,15 @@ exports[`dashboard store golden fetchRegisters([]): no scope, rejected 1`] = `
     "threw": "Network",
   },
   "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
     [
       "get",
       "url:/apps/openregister/api/v1/dashboard",
@@ -5592,6 +5659,15 @@ exports[`dashboard store golden fetchRegisters([]): no scope, rejected without m
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
+        "params": {
+          "_schemas": "stats",
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
         "params": {},
       },
     ],
@@ -5616,6 +5692,17 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, answer 
     ],
   },
   "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
     [
       "get",
       "url:/apps/openregister/api/v1/dashboard",
@@ -5657,6 +5744,17 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, no data
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5684,6 +5782,17 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, rejecte
     "threw": "Network",
   },
   "requests": [
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
     [
       "get",
       "url:/apps/openregister/api/v1/dashboard",
@@ -5721,6 +5830,17 @@ exports[`dashboard store golden fetchRegisters([]): register and schema, rejecte
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
+          "registerId": 7,
+          "schemaId": 9,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
           "registerId": 7,
           "schemaId": 9,
         },
@@ -5751,7 +5871,9 @@ exports[`dashboard store golden preload([]): no scope, answer 1`] = `
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_schemas": "stats",
+        },
       },
     ],
     [
@@ -5764,6 +5886,13 @@ exports[`dashboard store golden preload([]): no scope, answer 1`] = `
           "limit": 10,
           "till": null,
         },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {},
       },
     ],
   ],
@@ -5889,7 +6018,9 @@ exports[`dashboard store golden preload([]): no scope, no data 1`] = `
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_schemas": "stats",
+        },
       },
     ],
     [
@@ -5902,6 +6033,13 @@ exports[`dashboard store golden preload([]): no scope, no data 1`] = `
           "limit": 10,
           "till": null,
         },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {},
       },
     ],
   ],
@@ -5945,7 +6083,9 @@ exports[`dashboard store golden preload([]): no scope, rejected 1`] = `
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_schemas": "stats",
+        },
       },
     ],
     [
@@ -5958,6 +6098,13 @@ exports[`dashboard store golden preload([]): no scope, rejected 1`] = `
           "limit": 10,
           "till": null,
         },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {},
       },
     ],
   ],
@@ -6001,7 +6148,9 @@ exports[`dashboard store golden preload([]): no scope, rejected without message 
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_schemas": "stats",
+        },
       },
     ],
     [
@@ -6014,6 +6163,13 @@ exports[`dashboard store golden preload([]): no scope, rejected without message 
           "limit": 10,
           "till": null,
         },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {},
       },
     ],
   ],
@@ -6053,6 +6209,7 @@ exports[`dashboard store golden preload([]): register and schema, answer 1`] = `
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6069,6 +6226,16 @@ exports[`dashboard store golden preload([]): register and schema, answer 1`] = `
           "registerId": 7,
           "schemaId": 9,
           "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
         },
       },
     ],
@@ -6196,6 +6363,7 @@ exports[`dashboard store golden preload([]): register and schema, no data 1`] = 
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6212,6 +6380,16 @@ exports[`dashboard store golden preload([]): register and schema, no data 1`] = 
           "registerId": 7,
           "schemaId": 9,
           "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
         },
       },
     ],
@@ -6257,6 +6435,7 @@ exports[`dashboard store golden preload([]): register and schema, rejected 1`] =
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6273,6 +6452,16 @@ exports[`dashboard store golden preload([]): register and schema, rejected 1`] =
           "registerId": 7,
           "schemaId": 9,
           "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
         },
       },
     ],
@@ -6318,6 +6507,7 @@ exports[`dashboard store golden preload([]): register and schema, rejected witho
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_schemas": "stats",
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6334,6 +6524,16 @@ exports[`dashboard store golden preload([]): register and schema, rejected witho
           "registerId": 7,
           "schemaId": 9,
           "till": null,
+        },
+      },
+    ],
+    [
+      "get",
+      "url:/apps/openregister/api/v1/dashboard",
+      {
+        "params": {
+          "registerId": 7,
+          "schemaId": 9,
         },
       },
     ],

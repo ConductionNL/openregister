@@ -59,7 +59,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	/**
 	 * Fetch objects to vectorize based on views
 	 *
-	 * @param array $options Options: views, batch_size
+	 * @param array $options Options: views, batch_size, offset
 	 *
 	 * @return \OCA\OpenRegister\Db\ObjectEntity[]
 	 *
@@ -70,10 +70,11 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	public function fetchEntities(array $options): array {
 		$views = $options['views'] ?? null;
 		$limit = $options['batch_size'] ?? 25;
+		$offset = max(0, (int)($options['offset'] ?? 0));
 
 		$this->logFetching(views: $views, limit: $limit);
 
-		$objects = $this->asObjectList(result: $this->searchViewObjects(views: $views, limit: $limit));
+		$objects = $this->asObjectList(result: $this->searchViewObjects(views: $views, limit: $limit, offset: $offset));
 
 		$this->logFetchedCount(count: count($objects));
 
@@ -83,16 +84,18 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	/**
 	 * Search the database for one batch of objects, scoped to the given views.
 	 *
-	 * @param mixed $views The view IDs to apply, null for all objects
-	 * @param mixed $limit The batch size
+	 * @param mixed $views  The view IDs to apply, null for all objects
+	 * @param mixed $limit  The batch size
+	 * @param int   $offset The number of objects earlier batches covered
 	 *
 	 * @return mixed The search result: a list of objects, or a count.
 	 */
-	private function searchViewObjects(mixed $views, mixed $limit): mixed {
+	private function searchViewObjects(mixed $views, mixed $limit, int $offset): mixed {
 		// Get objects using ObjectService with view support.
 		return $this->objectService->searchObjects(
 			query: [
 				'_limit' => $limit,
+				'_offset' => $offset,
 				'_source' => 'database',
 			],
 			_rbac: false,

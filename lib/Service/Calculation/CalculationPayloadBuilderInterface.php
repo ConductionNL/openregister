@@ -67,7 +67,7 @@ interface CalculationPayloadBuilderInterface {
 	 *
 	 * @return list<string> The unresolved reference names the expression reads, in first-read order.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function unresolvedReferencesUsedBy(array $payload, mixed $expression): array;
 }//end interface

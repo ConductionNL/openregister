@@ -73,6 +73,25 @@ the page address (`contentSearch=1`), so a shared link opens with it on.
 A search inside files looks at the best 50 matching passages, so on a very large set a
 record whose file matches weakly may be missing; narrow the search to find it.
 
+#### Change many records at once
+
+On the Tables page, pick a register and a schema, then tick the records you want to change.
+The selection bar offers two actions:
+
+- **Change a field** sets one value on every selected record. You choose the field and the
+  value, or clear the field. Only plain values are offered (text, numbers, yes/no and choice
+  lists); identifiers, files, lists and links to other records are left out, because one value
+  would overwrite what each record holds.
+- **Run a step** runs one lifecycle step on every selected record that allows it. Each step
+  shows how many of the selected records allow it.
+
+Both first show a preview: how many records will change and which are skipped, with the reason.
+Nothing is written until you apply it. The change then runs as one job in the background, with
+its progress and a per-record outcome; closing the dialog does not stop it. When every record on
+the page is ticked and more match your search, the bar offers **Select all matching**: the job
+then changes every record your search finds, not only the page. An action the instance does not
+offer is not shown.
+
 ## Field-Level Filtering
 
 Any schema property can be used as a filter parameter with comparison operators:
@@ -334,6 +353,23 @@ Key behaviours:
   the first batch's. On an instance with 1,272 searchable schemas the single
   statement was the failure: it exceeded the database's statement bounds and
   the magnifier answered nothing.
+- **The search index (PostgreSQL, off by default)** keeps one row per object
+  with all of its searchable text. With it on, one query over that index tells
+  unified search which searchable schemas can hold a hit, and only those tables
+  are searched; how a hit is matched, who may see it, and how the page is
+  ordered stay exactly as above. Measured on 300 searchable schemas with 60,000
+  objects: a term found in one schema went from about 3.1 s to about 30 ms above
+  the Nextcloud floor, and a term found nowhere to about 20 ms. A term found in
+  every schema costs what it did. Switch it on with
+  `occ config:app:set openregister search_index_enabled --value=true`; the
+  background job `SearchIndexSyncJob` fills the index in chunks every 15
+  minutes, and a schema is narrowed only once every table of it is filled.
+  Saves through OpenRegister update the index at once; a write that skips
+  OpenRegister's events (a direct database edit) is picked up by the next run
+  of the job. Terms with operators (`AND`, `OR`, `NOT`, quotes, brackets, `*`),
+  terms the administered dictionary widens with synonyms, and schemas holding
+  an object whose text was cut at 64 KB are not narrowed. The index needs the
+  `pg_trgm` extension; without it the index query reads the whole table.
 
 Apps declare their result URLs, icons, and display names via the boot-time
 deep-link registry (`DeepLinkRegistrationEvent`); the registry's optional

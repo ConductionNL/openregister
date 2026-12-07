@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Records and reads typed relation rows between objects and beyond them.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class ObjectRelationService implements ObjectRelationServiceInterface {
 	/**
@@ -65,7 +65,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param IUserSession|null $userSession Who is writing the row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectRelationStores $stores,
@@ -91,7 +91,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return ObjectRelation The provenance row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordSplit(
 		ObjectEntity $source,
@@ -125,7 +125,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 * @return array{data: array<string, mixed>, inherited: array<string, mixed>}
 	 *         The child's data with the inherited values applied, and the record.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function inherit(ParentInheritance $inheritance): array {
 		$parentData = $inheritance->parent->getObject();
@@ -158,7 +158,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return ObjectRelation The row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordDerived(Derivation $derivation): ObjectRelation {
 		return $this->stores->mapper->createFromArray(
@@ -187,7 +187,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the address is not one.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function addExternalLink(RelationEndpoint $source, ExternalLink $link): ObjectRelation {
 		return $this->stores->mapper->createFromArray(
@@ -231,7 +231,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return array<int, ObjectRelation> The rows written, one per direction.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordProseReference(ProseMention $mention): array {
 		if ($this->isNewProseReference(mention: $mention) === false) {
@@ -313,7 +313,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return int The number of rows withdrawn.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function withdrawProseReferences(string $sourceUuid, string $anchor): int {
 		$removed = 0;
@@ -334,7 +334,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return boolean True when a row was removed.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function remove(string $uuid): bool {
 		try {
@@ -360,7 +360,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The descriptor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function declarationFor(?int $schemaId, string $property, string $language = 'nl'): ?array {
 		// No schema reads as no declaration: the resolver answers null for it.
@@ -401,7 +401,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function relationsFor(string $objectUuid, string $language = 'nl'): array {
 		$rows = [];
@@ -431,7 +431,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return array<string, mixed> The rendered row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function render(ObjectRelation $row, string $direction, string $language = 'nl'): array {
 		$relation = $this->stores->relationTypes->row(descriptor: $this->descriptorOf(row: $row, language: $language), direction: $direction, path: null);
@@ -470,7 +470,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return array<string, mixed> The descriptor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function descriptorOf(ObjectRelation $row, string $language): array {
 		return ($this->vocabularyDescriptor(row: $row, language: $language) ?? $this->storedDescriptor(row: $row));
@@ -545,7 +545,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function defaultLabelFor(string $origin): string {
 		return match ($origin) {
@@ -561,7 +561,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @return string|null The user id.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function actor(): ?string {
 		return $this->userSession?->getUser()?->getUID();

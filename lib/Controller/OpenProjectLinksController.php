@@ -232,7 +232,9 @@ class OpenProjectLinksController extends Controller {
 		return $this->whenOpenConnectorInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->linkService->unlink($uuid, (int)$wpId))
+				action: (new LinkedSourceActions(request: $this->request))->unlink(
+					unlink: fn (string $uuid) => $this->linkService->unlink($uuid, (int)$wpId)
+				)
 			)
 		);
 	}//end destroyForObject()
@@ -270,7 +272,10 @@ class OpenProjectLinksController extends Controller {
 	private function createWorkPackage(ObjectEntity $object, string $projectId, string $subject): OpenProjectLink {
 		$type = (string)$this->request->getParam('type', '');
 
-		return $this->linkService->createAndLinkDraft($this->linkTargetOf(object: $object), new WorkPackageDraft($projectId, $subject, $type));
+		return $this->linkService->createAndLinkDraft(
+			$this->linkTargetOf(object: $object),
+			new WorkPackageDraft(projectId: $projectId, subject: $subject, type: $type)
+		);
 	}//end createWorkPackage()
 
 	/**
@@ -281,7 +286,7 @@ class OpenProjectLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	private function listAvailableWorkPackages(): JSONResponse {
-		$search = LinkedSourceActions::search(request: $this->request);
+		$search = (new LinkedSourceActions(request: $this->request))->search();
 
 		try {
 			return LinkedSourceResponses::listed(items: $this->linkService->getAvailableWorkPackages($search));

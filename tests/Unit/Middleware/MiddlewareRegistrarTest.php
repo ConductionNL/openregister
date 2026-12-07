@@ -25,7 +25,7 @@ class MiddlewareRegistrarTest extends TestCase {
 	public function testRegistersTheMiddlewaresInOrder(): void {
 		$registered = [];
 		$globals    = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerMiddleware')->willReturnCallback(
 			function (string $class, bool $global = false) use (&$registered, &$globals): void {
 				$registered[] = $class;
@@ -39,9 +39,10 @@ class MiddlewareRegistrarTest extends TestCase {
 		MiddlewareRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Middleware\ProblemDetailsMiddleware',
 				'OCA\OpenRegister\Middleware\AddressAllowlistMiddleware',
+				'OCA\OpenRegister\Middleware\PrincipalBarMiddleware',
 				'OCA\OpenRegister\Middleware\LanguageMiddleware',
 				'OCA\OpenRegister\Middleware\TenantQuotaMiddleware',
 				'OCA\OpenRegister\Middleware\OasValidationMiddleware',
@@ -67,15 +68,15 @@ class MiddlewareRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Middleware\RequestMetricsMiddleware',
 				'OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware',
 			],
-			actual: $registered
+			$registered
 		);
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware',
 				'OCA\OpenRegister\Middleware\PersonalTokenGrantMiddleware',
 				'OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware',
 			],
-			actual: $globals
+			$globals
 		);
 	}//end testRegistersTheMiddlewaresInOrder()
 }//end class

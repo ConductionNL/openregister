@@ -6,7 +6,7 @@
  * the write routes can require CSRF. The admin flag here decides what the
  * screens OFFER; the server refuses a write from anyone else regardless.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -36,7 +36,7 @@ function packUrl(suffix = '') {
  *
  * @return {boolean} True for a Nextcloud administrator.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
  */
 export function canEditPacks() {
 	try {
@@ -51,7 +51,7 @@ export function canEditPacks() {
  *
  * @return {Promise<Array<object>>} The packs as `GET /api/migration-packs` lists them.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export async function listPacks() {
 	const response = await axios.get(packUrl())
@@ -64,7 +64,7 @@ export async function listPacks() {
  * @param {number|string} id The pack's row id.
  * @return {Promise<object>} The pack.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export async function getPack(id) {
 	const response = await axios.get(packUrl('/' + encodeURIComponent(id)))
@@ -84,7 +84,7 @@ export async function getPack(id) {
  * @param {string} [expectedUpdatedAt] The `updatedAt` of the pack as it was read.
  * @return {Promise<object>} The saved pack.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 export async function updatePack(id, definition, expectedUpdatedAt) {
 	const body = { definition }
@@ -101,7 +101,7 @@ export async function updatePack(id, definition, expectedUpdatedAt) {
  * @param {object} definition The full definition.
  * @return {Promise<object>} The created pack.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 export async function createPack(definition) {
 	const response = await axios.post(packUrl(), { definition })
@@ -114,7 +114,7 @@ export async function createPack(definition) {
  * @param {number|string} id The pack's row id.
  * @return {Promise<void>}
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export async function deletePack(id) {
 	await axios.delete(packUrl('/' + encodeURIComponent(id)))
@@ -128,7 +128,7 @@ export async function deletePack(id) {
  * @param {File} file The uploaded file.
  * @return {Promise<{pack: object, replaced: boolean}>} The created or updated pack, and whether it replaced a stored one.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export async function importPack(file) {
 	const form = new FormData()
@@ -143,7 +143,7 @@ export async function importPack(file) {
  * @param {number|string} id The pack's row id.
  * @return {string} The URL.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function exportUrl(id) {
 	return packUrl('/' + encodeURIComponent(id) + '/export')
@@ -156,7 +156,7 @@ export function exportUrl(id) {
  * @param {Array<object>} rows Sample rows, column name to value.
  * @return {Promise<Array<{rowNumber: number, data: object, errors: Array<object>}>>} One result per row.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
  */
 export async function previewPack(definition, rows) {
 	const response = await axios.post(packUrl('/preview'), {
@@ -177,7 +177,7 @@ export async function previewPack(definition, rows) {
  *
  * @return {object} Slug to text.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 function slugTexts() {
 	return {
@@ -246,7 +246,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
  * @param {object} [texts] Slug to text, for the caller's own wording of a slug.
  * @return {{message: string, details: Array<string>, code: string, status: number}} The explanation.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function explainError(error, fallback, texts = {}) {
 	const status = error?.response?.status || 0

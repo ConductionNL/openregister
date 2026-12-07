@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -41,11 +41,17 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 #[CoversClass(IndexReconciliationJob::class)]
 #[CoversClass(IndexReconciliationReport::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\RecordedJobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\RecordedTimedJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\ConsistencyCheckService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunStart::class)]
 final class IndexReconciliationJobTest extends TestCase {
 
 	/** @var array<string, string> The app config store. */

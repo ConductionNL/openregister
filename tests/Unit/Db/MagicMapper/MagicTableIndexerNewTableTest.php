@@ -46,6 +46,9 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  *
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-new-magic-table-gets-its-standard-indexes-in-one-statement
  */
@@ -99,8 +102,8 @@ class MagicTableIndexerNewTableTest extends TestCase {
 			$reflection->getProperty($name)->setValue($mapper, $value);
 		}
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties([]);
 		(new ReflectionMethod(MagicMapper::class, $method))->invoke($mapper, 'openregister_table_1_2', $schema);
 
 		return $statements;

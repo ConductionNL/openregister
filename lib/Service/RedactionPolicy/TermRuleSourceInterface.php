@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
 /**
  * Reads the termRule objects the policy index is built from.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 interface TermRuleSourceInterface {
 
@@ -35,7 +35,7 @@ interface TermRuleSourceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function termRuleObjects(): array;
 }//end interface

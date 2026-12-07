@@ -126,14 +126,24 @@ class BpmnDiagramLayout {
 	 * a heap of overlapping boxes reads as "the import is broken" rather than
 	 * as "this file had no layout".
 	 *
+	 * A node on an edge goes in the column of its depth (the longest path to
+	 * it from a node nothing points at) and below the nodes already in that
+	 * column, so the paths after a split sit side by side instead of in one
+	 * row. Nodes on no edge fill a grid below the connected graph, which
+	 * without any edges is the whole layout.
+	 *
 	 * @param array<int, array<string, mixed>>      $nodes     The nodes.
 	 * @param array<string, array{x: int, y: int}>  $positions The file's positions.
+	 * @param array<int, array<string, mixed>>      $edges     The edges (`from`, `to`).
 	 *
 	 * @return array<int, array<string, mixed>> The nodes.
 	 *
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
-	public function laidOut(array $nodes, array $positions): array {
+	public function laidOut(array $nodes, array $positions, array $edges=[]): array {
+		$depths = self::depthsOf(nodes: $nodes, edges: $edges);
+		$rows = [];
+		$loose = [];
 		foreach ($nodes as $index => $node) {
 			$id = (string)($node['id'] ?? '');
 			if (array_key_exists($id, $positions) === true) {
@@ -141,13 +151,96 @@ class BpmnDiagramLayout {
 				continue;
 			}
 
+			if (array_key_exists($id, $depths) === false) {
+				$loose[] = $index;
+				continue;
+			}
+
+			$depth = $depths[$id];
+			$row = ($rows[$depth] ?? 0);
+			$rows[$depth] = ($row + 1);
 			$nodes[$index]['position'] = [
-				'x' => (($index % FlowBpmnImporter::LAYOUT_COLUMNS) * FlowBpmnImporter::LAYOUT_X),
-				'y' => ((int)floor($index / FlowBpmnImporter::LAYOUT_COLUMNS) * FlowBpmnImporter::LAYOUT_Y),
+				'x' => ($depth * FlowBpmnImporter::LAYOUT_X),
+				'y' => ($row * FlowBpmnImporter::LAYOUT_Y),
+			];
+		}//end foreach
+
+		// Nodes on no edge fill a grid below the connected graph.
+		$top = (max([0, ...array_values($rows)]) * FlowBpmnImporter::LAYOUT_Y);
+		foreach ($loose as $place => $index) {
+			$nodes[$index]['position'] = [
+				'x' => (($place % FlowBpmnImporter::LAYOUT_COLUMNS) * FlowBpmnImporter::LAYOUT_X),
+				'y' => ($top + ((int)floor($place / FlowBpmnImporter::LAYOUT_COLUMNS) * FlowBpmnImporter::LAYOUT_Y)),
 			];
 		}
 
 		return $nodes;
 	}//end laidOut()
+
+	/**
+	 * Each node's depth: the longest path to it from a node nothing points at.
+	 *
+	 * A cycle cannot push a depth past the node count, so a loop in the
+	 * process ends the walk instead of running it forever.
+	 *
+	 * @param array<int, array<string, mixed>> $nodes The nodes.
+	 * @param array<int, array<string, mixed>> $edges The edges.
+	 *
+	 * @return array<string, int> The depths of the nodes on an edge, by node id.
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
+	 */
+	private static function depthsOf(array $nodes, array $edges): array {
+		$ids = array_map(static fn (array $node): string => (string)($node['id'] ?? ''), $nodes);
+		$links = self::linksBetween(known: array_flip($ids), edges: $edges);
+		if ($links === []) {
+			return [];
+		}
+
+		$depths = [];
+		foreach ($links as [$from, $to]) {
+			$depths[$from] = 0;
+			$depths[$to] = 0;
+		}
+
+		$limit = count($ids);
+		for ($pass = 0; $pass < $limit; $pass++) {
+			$changed = false;
+			foreach ($links as [$from, $to]) {
+				$next = min($depths[$from] + 1, $limit);
+				if ($next > $depths[$to]) {
+					$depths[$to] = $next;
+					$changed = true;
+				}
+			}
+
+			if ($changed === false) {
+				break;
+			}
+		}
+
+		return $depths;
+	}//end depthsOf()
+
+	/**
+	 * The edges as from/to pairs between known nodes, without self-loops.
+	 *
+	 * @param array<string, int>               $known The node ids, as keys.
+	 * @param array<int, array<string, mixed>> $edges The edges.
+	 *
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	private static function linksBetween(array $known, array $edges): array {
+		$links = [];
+		foreach ($edges as $edge) {
+			$from = (string)($edge['from'] ?? '');
+			$to = (string)($edge['to'] ?? '');
+			if (isset($known[$from], $known[$to]) === true && $from !== $to) {
+				$links[] = [$from, $to];
+			}
+		}
+
+		return $links;
+	}//end linksBetween()
 
 }//end class

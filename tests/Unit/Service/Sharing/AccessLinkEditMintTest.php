@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\IURLGenerator;
 use OCP\Security\IHasher;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -109,9 +110,7 @@ class AccessLinkEditMintTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testAnUnfitEditRequestIsRefusedAndWritesNothing(string $subjectType, array $capabilities, ?string $journey, string $message): void {
 		$this->mapper->expects($this->never())->method('insert');
 

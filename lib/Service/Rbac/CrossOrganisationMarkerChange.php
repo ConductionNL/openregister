@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Compares the crossing rules of two authorization blocks.
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChangeInterface {
 
@@ -48,7 +48,7 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 	 *
 	 * @return bool True when the change adds a crossing.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function widens(mixed $old, mixed $new): bool {
 		$before = array_count_values($this->markedRules(block: $this->asStored(authorization: $old)));
@@ -69,7 +69,7 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 	 *
 	 * @return mixed The decoded block, or the value itself when it is no text.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function asStored(mixed $authorization): mixed {
 		if (is_string($authorization) === true) {

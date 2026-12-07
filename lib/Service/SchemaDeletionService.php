@@ -158,7 +158,11 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	public function deleteObjectsBySchema(RegisterSchemaRef $table, TableDeletionOptions $options = new TableDeletionOptions()): array {
 		$register = $this->stores->registerMapper->find(id: (int)$table->register);
-		$run      = new TableDeletionRun(register: $register, hardDelete: $options->hardDelete, triggeredBy: ($options->triggeredBy ?? self::TRIGGER_BULK_DELETE));
+		$run      = new TableDeletionRun(
+			register: $register,
+			hardDelete: $options->hardDelete,
+			triggeredBy: ($options->triggeredBy ?? self::TRIGGER_BULK_DELETE)
+		);
 
 		return $this->deleteSchemaObjects(run: $run, schemaId: (int)$table->schema);
 	}//end deleteObjectsBySchema()

@@ -6,13 +6,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteObject'"
-		:name="
-			'Delete '
-			+ (objectStore.objectItem?.['@self']?.schema?.title
-				? objectStore.objectItem['@self'].schema.title + ' — '
-				: '')
-			+ (objectName(objectStore.objectItem) || 'Object')
-		"
+		:name="dialogName(objectStore.objectItem)"
 		:success="success"
 		:error="error"
 		:loading="loading"
@@ -25,17 +19,12 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				1,
 			)
 		"
-		:closeLabel="success === null ? 'Cancel' : 'Close'"
-		confirmLabel="Delete"
+		:closeLabel="success === null ? t('openregister', 'Cancel') : t('openregister', 'Close')"
+		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteObject()">
 		<p v-if="success === null">
-			Do you want to permanently delete
-			<span v-if="objectStore.objectItem?.['@self']?.schema?.title"
-				>{{ objectStore.objectItem['@self'].schema.title.toLowerCase() }}
-			</span>
-			<b>{{ objectName(objectStore.objectItem) }}</b
-			>? This action cannot be undone.
+			{{ t('openregister', 'Do you want to permanently delete {name}? This action cannot be undone.', { name: objectName(objectStore.objectItem) }) }}
 		</p>
 	</ConfirmDialogFrame>
 </template>
@@ -93,6 +82,23 @@ export default {
 
 	methods: {
 		objectName: nameOf,
+
+		/**
+		 * Dialog title: the schema and the object's name, or a plain title when the object has no name.
+		 *
+		 * @param {object|null} item The object to delete
+		 * @return {string}
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 */
+		dialogName(item) {
+			const name = nameOf(item)
+			if (!name) {
+				return t('openregister', 'Delete object')
+			}
+			const schema = item?.['@self']?.schema?.title
+			return t('openregister', 'Delete {name}', { name: schema ? `${schema}: ${name}` : name })
+		},
+
 		/**
 		 * @spec exclude Modal action plumbing — delegates deletion to objectStore.deleteObject (lifecycle owned elsewhere).
 		 */

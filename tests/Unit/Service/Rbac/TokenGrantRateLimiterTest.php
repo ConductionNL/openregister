@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
  */
 
 declare(strict_types=1);
@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ConsumerIdentity::class)]
 #[UsesClass(ConsumerAuthorization::class)]
 #[UsesClass(UserDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 final class TokenGrantRateLimiterTest extends TestCase {
 	/**
 	 * The counters the fake memcache holds, keyed by cache key.

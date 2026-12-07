@@ -3,7 +3,7 @@
   read from GET /api/admin/anonymisation/pipeline. A step that is off names
   the setting that switched it off.
 
-  @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+  @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -42,7 +42,7 @@ import { NcLoadingIcon } from '@nextcloud/vue'
 /**
  * The steps of the anonymisation pipeline and whether each is on.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 export default {
 	name: 'AnonymisationPipelineList',
@@ -70,7 +70,7 @@ export default {
 		 * (null until its own read answers) is not a save: the list mounted
 		 * with the same server state and has read it already.
 		 *
-		 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 		 * @param {boolean|object|string|number|null} value The new key
 		 * @param {boolean|object|string|number|null} previous The key before
 		 * @return {void}
@@ -93,7 +93,7 @@ export default {
 		/**
 		 * Read the pipeline report.
 		 *
-		 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -113,7 +113,7 @@ export default {
 		/**
 		 * The translated name of a step; a step this page does not know keeps the server's label.
 		 *
-		 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 		 * @param {object} step A report entry
 		 * @return {string} The label
 		 */
@@ -132,7 +132,7 @@ export default {
 		/**
 		 * The state of a step; off names the setting that switched it off.
 		 *
-		 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 		 * @param {object} step A report entry
 		 * @return {string} The state label
 		 */
@@ -150,7 +150,7 @@ export default {
 			}
 
 			const settings = {
-				entityRecognitionEnabled: t('openregister', 'Entity Recognition'),
+				entityRecognitionEnabled: t('openregister', 'Entity recognition'),
 			}
 
 			return t('openregister', 'Off (setting: {setting})', {

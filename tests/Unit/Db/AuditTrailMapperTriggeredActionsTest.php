@@ -37,6 +37,11 @@ use Psr\Log\NullLogger;
  * Only the rows the trigger wrote, only the asked actions, never purged ones, oldest first, capped.
  *
  * @coversDefaultClass \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 class AuditTrailMapperTriggeredActionsTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';

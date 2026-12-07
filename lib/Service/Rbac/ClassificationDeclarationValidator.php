@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * property the schema does not declare would leave every object unlabelled,
  * and so hidden from everyone below the top level.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
  */
 final class ClassificationDeclarationValidator {
 
@@ -40,7 +40,7 @@ final class ClassificationDeclarationValidator {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function validate(mixed $block, array $properties): array {

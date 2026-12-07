@@ -535,7 +535,7 @@
       "id": "quality",
       "route": "/quality",
       "type": "custom",
-      "title": "Data Quality",
+      "title": "Data quality",
       "component": "QualityIndex",
       "_note": "MDM steward surface (ADR-045 #3): quality KPI cards + score histogram + lowest-quality listing over the read-only quality#stats / quality#index APIs."
     },
@@ -543,7 +543,7 @@
       "id": "duplicates",
       "route": "/duplicates",
       "type": "custom",
-      "title": "Duplicate Candidates",
+      "title": "Duplicate candidates",
       "component": "DuplicatesIndex",
       "_note": "MDM steward surface (ADR-045 #3): read-only duplicate-candidate pair listing over duplicate#index; no merge/write control."
     },
@@ -567,7 +567,7 @@
       "id": "mergeOperations",
       "route": "/mergeOperations",
       "type": "custom",
-      "title": "Merge Operations",
+      "title": "Merge operations",
       "component": "MergeOperationsIndex",
       "_note": "MDM steward surface (ADR-045 follow-on #C): audit list of recent mergeOperation rows with an in-window reverse action, read through the generic object-read surface (design.md D2)."
     },
@@ -809,14 +809,14 @@
       "children": [
         {
           "id": "Quality",
-          "label": "Data Quality",
+          "label": "Data quality",
           "icon": "ClipboardPulseOutline",
           "route": "quality",
           "order": 10
         },
         {
           "id": "Duplicates",
-          "label": "Duplicate Candidates",
+          "label": "Duplicate candidates",
           "icon": "ContentDuplicate",
           "route": "duplicates",
           "order": 20
@@ -837,7 +837,7 @@
         },
         {
           "id": "MergeOperations",
-          "label": "Merge Operations",
+          "label": "Merge operations",
           "icon": "Merge",
           "route": "mergeOperations",
           "order": 50

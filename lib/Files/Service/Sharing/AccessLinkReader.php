@@ -73,6 +73,20 @@ use Throwable;
 class AccessLinkReader implements AccessLinkReaderInterface {
 
 	/**
+	 * Schema configuration keys that copy a property into a publishable `@self` key.
+	 *
+	 * The publishable subset of RenderObject::METADATA_COPIES: a copy of a
+	 * property the reader may not see is withheld with it.
+	 *
+	 * @var array<string, string>
+	 */
+	private const METADATA_COPIES = [
+		'objectNameField'        => 'name',
+		'objectDescriptionField' => 'description',
+		'objectSummaryField'     => 'summary',
+	];
+
+	/**
 	 * The `@self` keys a link may publish.
 	 *
 	 * An allow-list, never a deny-list. A key added to `@self` later is absent
@@ -388,7 +402,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed> The published projection.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
 	 */
 	public function publish(ObjectEntityInterface $object): array {
 		return $this->project(object: StoredEntity::object(object: $object));
@@ -416,6 +430,10 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			}
 		}
 
+		foreach ($this->withheldCopies(object: $object, published: $data) as $field) {
+			unset($self[$field]);
+		}
+
 		$data['@self'] = $self;
 		$data['id'] = $object->getUuid();
 
@@ -423,9 +441,50 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	}//end project()
 
 	/**
+	 * The `@self` keys that copy a property the published body left out.
+	 *
+	 * `objectDescriptionField` and its siblings copy a property into
+	 * `@self.description` at save time, so stripping the property alone still
+	 * served its value. An object without a schema has no configured copies; a
+	 * schema that cannot be resolved withholds every copy.
+	 *
+	 * @param ObjectEntity         $object    The object.
+	 * @param array<string, mixed> $published The filtered properties.
+	 *
+	 * @return array<int, string> The `@self` keys to leave out.
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 */
+	private function withheldCopies(ObjectEntity $object, array $published): array {
+		$schemaId = trim((string)$object->getSchema());
+		if ($schemaId === '') {
+			return [];
+		}
+
+		try {
+			$schema = $this->filters->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $missing) {
+			$this->logger->info('[AccessLinkReader] Withholding every @self copy, the schema does not resolve: ' . $missing->getMessage());
+			return array_values(self::METADATA_COPIES);
+		}
+
+		$configuration = ($schema->getConfiguration() ?? []);
+		$stored = $object->getObject();
+		$withheld = [];
+		foreach (self::METADATA_COPIES as $configKey => $field) {
+			$source = explode('.', trim((string)($configuration[$configKey] ?? '')))[0];
+			if ($source !== '' && array_key_exists($source, $stored) === true && array_key_exists($source, $published) === false) {
+				$withheld[] = $field;
+			}
+		}
+
+		return $withheld;
+	}//end withheldCopies()
+
+	/**
 	 * An object's own properties, with everything a reader may not see removed.
 	 *
-	 * Runs as whoever is calling, which on a link read is nobody. An anonymous
+	 * Runs as nobody, also when the holder has a session. An anonymous
 	 * reader is in no group, so a property-authorised property is dropped and a
 	 * write-only one is dropped for everybody. A schema that cannot be resolved
 	 * yields nothing rather than everything: failing open here would publish a
@@ -457,9 +516,13 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return [];
 		}
 
-		$readable = $object->filterAsRecord(
-			data: $data,
-			filter: fn (array $probe): array => $this->filters->properties->filterReadableProperties(schema: $schema, object: $probe)
+		// Judged as nobody even when the holder has a session: a signed-in
+		// non-member opening the link must not get the people on a record.
+		$readable = $this->sources->objects->runAsAnonymous(
+			fn (): array => $object->filterAsRecord(
+				data: $data,
+				filter: fn (array $probe): array => $this->filters->properties->filterReadableProperties(schema: $schema, object: $probe)
+			)
 		);
 
 		// A link never reveals an explicit-reveal value: it reads masked.
@@ -516,14 +579,8 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 		}
 
 		foreach ($this->filesOf(object: $object) as $file) {
-			if (is_array($file) === false) {
-				continue;
-			}
-
-			foreach (['id', 'fileId', 'uuid'] as $key) {
-				if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
-					return $file;
-				}
+			if (self::fileIs(file: $file, wanted: $wanted) === true) {
+				return $file;
 			}
 		}
 
@@ -536,6 +593,28 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 
 		return $this->sources->files->formatFile(file: $node);
 	}//end fileDescriptor()
+
+	/**
+	 * Whether a recorded file is the wanted one, by its id, fileId or uuid.
+	 *
+	 * @param mixed  $file   The recorded file.
+	 * @param string $wanted The file the link names.
+	 *
+	 * @return bool
+	 */
+	private static function fileIs(mixed $file, string $wanted): bool {
+		if (is_array($file) === false) {
+			return false;
+		}
+
+		foreach (['id', 'fileId', 'uuid'] as $key) {
+			if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end fileIs()
 
 	/**
 	 * The file a file link names, for its holder to download, or null.

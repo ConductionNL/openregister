@@ -157,7 +157,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $translationHandler,
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -170,7 +170,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
 				logger: new NullLogger(),
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryptionHandler: null),
+				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryption: null),
 				request: null,
 				container: $container
 			),
@@ -264,7 +264,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * An administrator may manage an object somebody else owns.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -277,7 +277,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * A member of the object's owning group may manage it like its named owner.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -292,7 +292,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 * watchers endpoint refuses the same caller: the marker never offers what
 	 * the endpoint will refuse.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -325,7 +325,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * When the manage decision cannot be taken it reads false, and `update` still stands.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */

@@ -698,6 +698,161 @@ the triggering object's recovery window ends.
 - **THEN** the reference is put back, because its `set_null` audit entry has not expired
 - @e2e exclude {specified only; task 1.2 adds the ReferentialIntegrityServiceTest case, task 3.2 adds tests/e2e/ci/restore-with-cascade.spec.ts}
 
+### Requirement: Schema-teardown cascade MUST audit every object before hard-deleting it
+
+Each object of a schema deleted with the cascade disposition (`DELETE /api/schemas/{id}?deleteObjects=true`) SHALL produce its **own** AuditTrail entry, capturing the object's complete state, written **before** the row is removed.
+A single summary entry for the whole cascade SHALL NOT be sufficient.
+
+Audit entries MUST be written through `AuditTrailMapper` so that ADR-003's SHA-256
+hash-chaining applies at insert time. Entries MUST be written **inside** the same transaction
+that deletes the rows and the schema, so that a rollback discards the entries and a committed
+entry always implies a genuinely deleted object.
+
+Audit entries survive the teardown: they live in `openregister_audit_trail`, which is a
+separate table and is **not** dropped with the magic table. The deleted objects therefore
+remain reconstructible from the audit trail after the schema is gone.
+
+#### Scenario: Each cascaded object produces its own audit entry
+- **GIVEN** schema `Cow` has 3 objects
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** 3 AuditTrail entries are created, one per object, each containing the full
+  pre-deletion snapshot of that object
+- **AND** each entry carries `action: schema.cascade_delete`, the object's `objectUuid`,
+  `changed.triggeredBy: schema_deletion`, `changed.cascadeContext.triggerSchema` set to the
+  deleted schema's slug, and `user` set to the actor who initiated the schema deletion
+
+#### Scenario: Audit entries are hash-chained
+- **WHEN** cascade audit entries are written
+- **THEN** each entry's `previousHash` is computed from the chain head and its `hash` is set
+  before persisting, per ADR-003
+- **AND** `verifyChain()` reports the entries as verified, not skipped
+
+#### Scenario: Rollback discards the audit entries with the objects
+- **GIVEN** a cascade delete is in progress and audit entries have been written
+- **WHEN** the row deletion or the schema deletion subsequently fails
+- **THEN** the transaction rolls back and no audit entry for the cascade remains
+- **AND** the objects and the schema are unchanged
+
+#### Scenario: Objects remain reconstructible after the table is dropped
+- **GIVEN** schema `Cow` was cascade-deleted and its magic table dropped
+- **WHEN** the audit trail is queried for the cascade
+- **THEN** the full pre-deletion snapshot of every deleted object is still retrievable
+
+### Requirement: Schema teardown is exempt from the prior-soft-delete rule
+
+Requirement 4 ("Permanent deletion (purge) MUST require prior soft delete and authorization")
+governs the **per-object trash lifecycle** — `DeletedController::destroy()` purging an object
+that is already in the bin. It SHALL NOT apply to schema teardown.
+
+Schema teardown hard-deletes objects directly, without a preceding soft delete. This is
+permitted because the schema's magic table is itself dropped as part of the same operation: a
+soft-delete tombstone would be written into a table that is destroyed moments later, offering
+zero recoverability while producing two audit events per object instead of one. The guarantee
+Requirement 4 protects — that nothing disappears without a reconstructible record — is
+preserved instead by the per-object audit snapshot, which is written to a table that survives.
+
+Schema teardown MUST still be authorized: it SHALL be gated on `checkSchemaManagePermission()`
+for the target schema.
+
+#### Scenario: Cascade hard-deletes without a prior soft delete
+- **GIVEN** schema `Cow` has 1 object that has never been soft-deleted
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** the object is hard-deleted directly, without first being soft-deleted
+- **AND** the request is NOT rejected with "Object is not deleted"
+- **AND** exactly one audit entry is produced for that object
+
+#### Scenario: Already soft-deleted objects are also removed by the cascade
+- **GIVEN** schema `Cow` has 1 live object and 1 already-soft-deleted object
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** both rows are hard-deleted and the magic table is dropped
+- **AND** no row survives the teardown in any state
+
+#### Scenario: Cascade without manage permission is refused
+- **WHEN** a caller who fails `checkSchemaManagePermission()` requests a cascade delete
+- **THEN** the response is HTTP 403 and no object is deleted and no audit entry is written
+
+### Requirement: Bulk schema-wide object deletion MUST produce per-object audit entries
+
+`ObjectService::deleteObjectsBySchema()` SHALL produce one AuditTrail entry per deleted object, per Requirement 9 — both when reached via `POST /api/bulk/{register}/{schema}/delete-objects` and when used by the schema-teardown cascade.
+Because `MagicMapper::deleteObjectsBySchema()` returns only a count, the service MUST collect the
+object UUIDs and snapshots **before** issuing the delete.
+
+Snapshot collection and audit writes SHALL be chunked, and schema-derived values SHALL be
+resolved once for the whole operation rather than once per object, per ADR-009.
+
+#### Scenario: Bulk delete audits each object
+- **GIVEN** a register/schema pair with 5 objects
+- **WHEN** `/api/bulk/{register}/{schema}/delete-objects` is called
+- **THEN** 5 AuditTrail entries are created, each with the deleted object's full snapshot
+- **AND** the response's `deleted_uuids` lists all 5 UUIDs
+
+#### Scenario: Snapshots are collected before deletion
+- **WHEN** a schema-wide object delete runs
+- **THEN** the objects are read via `findAllInRegisterSchemaTable()` before any row is removed
+- **AND** the resulting audit entries contain the objects' pre-deletion state, not empty snapshots
+
+### Requirement: Trash scans pass by tables without rows
+
+The cross-table deleted count and the cross-table deleted listing SHALL NOT
+query a magic table that holds no row at all, as decided by one exact count
+probe over the tables the scan would read. When the probe fails, every table
+SHALL be read as before. The count and the listing SHALL answer exactly what
+they answered without the probe.
+
+#### Scenario: A table without rows
+
+- **GIVEN** a register with a lesson table that holds no row and a room table with three deleted rows
+- **WHEN** the deleted count is asked
+- **THEN** it answers 3 and only the room table is queried for deleted rows
+
+#### Scenario: The probe fails
+
+- **GIVEN** the row probe cannot run
+- **WHEN** the deleted listing is asked
+- **THEN** every table is read as before
+
+### Requirement: The trash list reads its page and its total in one walk
+
+`GET /api/deleted` SHALL take its page and its total from one walk over the
+magic tables: the total SHALL be the number of soft-deleted objects that walk
+found within the caller's read scope and the filter, before the page is taken,
+so it never counts a row the listing would not return. The listing SHALL NOT
+run a second, separate count walk.
+
+#### Scenario: A page of a larger bin
+
+- **GIVEN** a bin of three deleted objects the caller may read
+- **WHEN** the caller asks for one object at offset one
+- **THEN** the answer holds the second-newest object and a total of 3, and every magic table was read once
+- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
+
+### Requirement: Trash statistics count a window only when the wider one holds rows
+
+`GET /api/deleted/statistics` SHALL count the last seven days only when the
+total is above 0, and today only when the last seven days are above 0;
+otherwise that number SHALL be 0 without a cross-table walk.
+
+#### Scenario: An empty trash
+
+- **GIVEN** the caller's trash holds no row
+- **WHEN** the statistics are asked
+- **THEN** all three numbers are 0 and the tables are walked once
+
+### Requirement: Trash statistics count every window in one walk
+
+`GET /api/deleted/statistics` SHALL take the total, the last seven days and
+today from one walk over the magic tables, reading each table's deleted
+markers once within the caller's read scope: the total SHALL count every
+marker, and each window the markers its deletion window admits, so every
+number equals what a separate count with that window would answer.
+
+#### Scenario: A trash with rows of this week and of today
+
+- **GIVEN** a trash with an object deleted today, one deleted three days ago and one deleted a month ago
+- **WHEN** the statistics are asked
+- **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
+- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
+
 ## Current Implementation Status
 - **Fully implemented:**
   - `DeleteObject` (`lib/Service/Object/DeleteObject.php`) implements soft delete with:

@@ -50,7 +50,6 @@ use OCA\OpenRegister\Db\SchemaRunEntry;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -113,11 +112,11 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Object read/save pipeline.
+	 * The run ledger and the object population (object read/save pipeline).
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var SchemaPopulationRuns
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private readonly SchemaPopulationRuns $runs;
 
 	/**
 	 * The `renameSchema` operation, which changes the schema rather than its objects.
@@ -125,6 +124,13 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @var SchemaSlugRename
 	 */
 	private readonly SchemaSlugRename $slugRename;
+
+	/**
+	 * Keeps the schema's declared properties in step with a run's field renames.
+	 *
+	 * @var PropertyRenameDeclarations
+	 */
+	private readonly PropertyRenameDeclarations $renames;
 
 	/**
 	 * Constructor.
@@ -139,8 +145,9 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		$this->runMapper      = $runs->runMapper;
 		$this->runEntryMapper = $runs->runEntryMapper;
 		$this->schemaMapper   = $runs->schemaMapper;
-		$this->objectService  = $runs->objectService;
+		$this->runs           = $runs;
 		$this->slugRename     = new SchemaSlugRename(runs: $runs);
+		$this->renames        = new PropertyRenameDeclarations(schemaMapper: $runs->schemaMapper);
 	}//end __construct()
 
 	/**
@@ -153,8 +160,8 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function validatePlan(array $plan): array {
-		if (SchemaSlugRename::isSlugRename(plan: $plan) === true) {
-			return SchemaSlugRename::problems(plan: $plan);
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $plan) === true) {
+			return SchemaSlugRenamePlan::problems(plan: $plan);
 		}
 
 		return $this->planner->validatePlan($plan);
@@ -171,7 +178,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function previewSample(MigrationRequest $request, int $sampleSize = self::DEFAULT_PREVIEW_SAMPLE): array {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			// A slug rename changes no object: its preview is the one change it makes.
 			return [$this->slugRename->preview(request: $request)];
 		}
@@ -195,7 +202,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function startMigration(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			return $this->slugRename->run(request: $request, startedBy: $startedBy);
 		}
 
@@ -209,7 +216,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 				'options' => $request->options,
 				'total' => $this->countPopulation(schemaId: $request->schemaId, registerId: $request->registerId),
 				'startedBy' => $startedBy,
-				'report' => self::EMPTY_REPORT + $this->declareRenameTargets(schemaId: $request->schemaId, plan: $request->plan),
+				'report' => self::EMPTY_REPORT + $this->renames->declareTargets(schemaId: $request->schemaId, plan: $request->plan),
 			]
 		);
 
@@ -229,7 +236,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		$schema = $this->schemaMapper->find($run->getSchemaId());
 		$objects = $this->nextBatch(run: $run, batchSize: $batchSize);
 		if ($objects === []) {
-			$this->retireRenamedProperties(run: $run);
+			$this->renames->retireAfter(run: $run);
 			return false;
 		}
 
@@ -260,15 +267,18 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @throws \InvalidArgumentException When the run is not a migration.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SchemaMigrationServiceInterface::rollback()
+	 *     declares who started it; this implementation records no actor.
 	 */
 	public function rollback(int $runId, ?string $startedBy = null): SchemaRun {
 		$run = $this->runMapper->find($runId);
 		$this->assertRollbackable(run: $run, runId: $runId);
-		if (SchemaSlugRename::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
 			return $this->rollBackSlugRename(run: $run);
 		}
 
-		$this->restoreRenamedProperties(run: $run);
+		$this->renames->restoreBefore(run: $run);
 		$batch = new SchemaRunBatch(run: $run, schema: $this->schemaMapper->find($run->getSchemaId()), emptyReport: []);
 		$entries = $this->runEntryMapper->findByRun(runId: $runId, filter: new OutcomeFilter(outcome: SchemaRunEntry::OUTCOME_MIGRATED));
 		$tally = new SchemaRollbackTally();
@@ -304,76 +314,6 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 
 		return $run;
 	}//end rollBackSlugRename()
-
-	/**
-	 * Declare the target of each field rename on the schema before any value moves.
-	 *
-	 * Without it a value renamed to a name the schema does not declare has no column
-	 * and is dropped on save, while the run reports it migrated.
-	 *
-	 * @param int                              $schemaId The schema id.
-	 * @param array<int, array<string, mixed>> $plan     The transform chain.
-	 *
-	 * @return array<string, mixed> The report entry recording what was declared; empty when nothing was.
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
-	 */
-	private function declareRenameTargets(int $schemaId, array $plan): array {
-		$schema   = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		$declared = PropertyRenameDeclarations::declare(properties: $schema->getProperties(), plan: $plan);
-		if (PropertyRenameDeclarations::changed(record: $declared['record']) === false) {
-			return [];
-		}
-
-		$schema->setProperties($declared['properties']);
-		$this->schemaMapper->update($schema);
-
-		return [PropertyRenameDeclarations::REPORT_KEY => $declared['record']];
-	}//end declareRenameTargets()
-
-	/**
-	 * Drop the renamed-away properties of a run that completed without a failure.
-	 *
-	 * @param SchemaRun $run The finished run.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
-	 */
-	private function retireRenamedProperties(SchemaRun $run): void {
-		$report = ($run->getReport() ?? []);
-		$record = ($report[PropertyRenameDeclarations::REPORT_KEY] ?? null);
-		if ($run->getState() !== SchemaRun::STATE_COMPLETED
-			|| PropertyRenameDeclarations::changed(record: $record) === false
-			|| (int)($report['failed'] ?? 0) > 0
-		) {
-			return;
-		}
-
-		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
-		$schema->setProperties(PropertyRenameDeclarations::retire(properties: $schema->getProperties(), record: $record));
-		$this->schemaMapper->update($schema);
-	}//end retireRenamedProperties()
-
-	/**
-	 * Put back the definitions a run's field renames changed, before its values are restored.
-	 *
-	 * @param SchemaRun $run The run being rolled back.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
-	 */
-	private function restoreRenamedProperties(SchemaRun $run): void {
-		$record = (($run->getReport() ?? [])[PropertyRenameDeclarations::REPORT_KEY] ?? null);
-		if (PropertyRenameDeclarations::changed(record: $record) === false) {
-			return;
-		}
-
-		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
-		$schema->setProperties(PropertyRenameDeclarations::restore(properties: $schema->getProperties(), record: $record));
-		$this->schemaMapper->update($schema);
-	}//end restoreRenamedProperties()
 
 	/**
 	 * Add the rollback counts to the run's report and persist it as rolled back.
@@ -551,7 +491,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	private function saveAs(SchemaRunBatch $batch, SchemaObjectWrite $write): ObjectEntity {
 		// The audited migration is the one path that may rewrite identity values.
 		return IdentityRewriteScope::run(
-			fn (): ObjectEntity => $this->objectService->saveObject(
+			fn (): ObjectEntity => $this->runs->objects()->saveObject(
 				object: $write->data,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $batch->run->getRegisterId(), schema: $batch->schema),
@@ -658,7 +598,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findCurrent(SchemaRunBatch $batch, ?string $uuid): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(
+		return WriteCause::asLookup(fn () => $this->runs->objects()->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: $batch->run->getRegisterId(), schema: $batch->schema),
 			_rbac: false,
@@ -691,7 +631,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @return ObjectEntity[] The objects.
 	 */
 	private function loadSample(MigrationRequest $request, int $sampleSize): array {
-		$result = $this->objectService->findAll(
+		$result = $this->runs->objects()->findAll(
 			config: [
 				'limit' => $sampleSize,
 				'filters' => [
@@ -703,6 +643,6 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 			_multitenancy: false
 		);
 
-		return array_values(array_filter($result, static fn ($o) => $o instanceof ObjectEntity));
+		return array_values(array_filter($result, static fn ($candidate) => $candidate instanceof ObjectEntity));
 	}//end loadSample()
 }//end class

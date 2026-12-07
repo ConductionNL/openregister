@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class SearchSettingsController extends Controller {
 	/**
@@ -65,7 +65,7 @@ class SearchSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function show(): JSONResponse {
@@ -75,14 +75,21 @@ class SearchSettingsController extends Controller {
 	/**
 	 * Save the configuration; a name `pg_ts_config` does not list is refused with 400.
 	 *
+	 * Sending back the configuration as it stands changes nothing and is answered 200 on
+	 * every database, so a settings form saved unchanged does not fail on MySQL or MariaDB.
+	 *
 	 * @param string $textSearchConfig The configuration name.
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(string $textSearchConfig=''): JSONResponse {
+		if ($textSearchConfig === $this->textSearch->configured()) {
+			return new JSONResponse(data: $this->settings());
+		}
+
 		try {
 			$this->textSearch->save(name: $textSearchConfig);
 		} catch (InvalidArgumentException $e) {

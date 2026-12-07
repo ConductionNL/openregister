@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service;
  * One person's link on an object, as a caller names it: the object, the
  * person (the vCard uid, or `user:<uid>`), and the role when they hold several.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
  */
 final class PersonLinkRef {
 	/**
@@ -32,7 +32,7 @@ final class PersonLinkRef {
 	 * @param string       $contactUid The person: the vCard uid, or `user:<uid>`.
 	 * @param string|null  $role       The role, or null for any.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function __construct(
 		public readonly string $objectUuid,

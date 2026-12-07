@@ -66,9 +66,14 @@ use Throwable;
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
-class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSettingsInterface, UploadSettingsReaderInterface, CapacityPolicyReaderInterface {
+class FileSettingsHandler implements
+	FileSettingsReaderInterface,
+	RedactionSettingsInterface,
+	UploadSettingsReaderInterface,
+	CapacityPolicyReaderInterface
+{
 
 	/**
 	 * App config key holding the OpenAnonymiser password.
@@ -277,7 +282,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 */
 	public static function withCeiling(array $fileSettings, array $source): array {
 		$textExtraction = ($fileSettings[self::TEXT_EXTRACTION_KEY] ?? []);
@@ -300,7 +305,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array{partSizeBytes: int, sessionTtl: string}
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
 	public function uploadSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
@@ -346,7 +351,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @throws UploadPartSizeOutOfRangeException When the part size is outside the bounds.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
 	private static function submittedUpload(mixed $submitted): array {
 		if (is_array($submitted) === true
@@ -393,7 +398,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 		}
 
 		try {
-			new \DateInterval($value);
+			new DateInterval($value);
 			return true;
 		} catch (Exception) {
 			return false;
@@ -515,7 +520,11 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
 		$fileConfig[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileConfig)->toArray();
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
-		$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: ($fileData[self::UPLOAD_KEY] ?? null));
+		$fileConfig[self::UPLOAD_KEY] = self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
+		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
+			// Only a save that names the upload settings changes them (PATCH semantics, as above).
+			$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
+		}
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
 		$fileConfig[ReviewPolicy::SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
@@ -588,7 +597,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 		}
 
 		if (array_key_exists(BackendStatement::SETTINGS_KEY, $settings) === true) {
-			$settings[BackendStatement::SETTINGS_KEY] = self::statedBackends(statements: $settings[BackendStatement::SETTINGS_KEY]);
+			$settings[BackendStatement::SETTINGS_KEY] = AnonymisationSettingsNormaliser::statedBackends(statements: $settings[BackendStatement::SETTINGS_KEY]);
 		}
 
 		return $settings;
@@ -601,7 +610,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function requireReview(): bool {
 		return (($this->storedAnonymisation()[self::REQUIRE_REVIEW_KEY] ?? false) === true);
@@ -613,7 +622,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return bool True when a colleague must anonymise what someone checked.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function fourEyes(): bool {
 		return (($this->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
@@ -626,7 +635,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return string The retention.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function originalRetention(): string {
 		return self::normaliseRetention(value: ($this->storedAnonymisation()[self::ORIGINAL_RETENTION_KEY] ?? null));
@@ -640,7 +649,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return string `keep` or the duration.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function normaliseRetention(mixed $value): string {
 		if (is_string($value) === false || preg_match('/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/', $value) !== 1) {
@@ -657,40 +666,11 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	}//end normaliseRetention()
 
 	/**
-	 * The administrators' statements, per backend an administrator can state.
-	 *
-	 * The pattern backend is always the product's and is never stored. An
-	 * OpenAnonymiser statement is kept for when the source is external.
-	 *
-	 * @param mixed $statements The stored or submitted statements.
-	 *
-	 * @return array<string, array{trainingUse: string, retention: string}>
-	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
-	 */
-	private static function statedBackends(mixed $statements): array {
-		if (is_array($statements) === false) {
-			return [];
-		}
-
-		$stated = [];
-		foreach (AnonymisationMethodsInterface::METHODS as $backend) {
-			if ($backend === AnonymisationMethodsInterface::METHOD_REGEX || array_key_exists($backend, $statements) === false) {
-				continue;
-			}
-
-			$stated[$backend] = BackendStatement::stated(stored: $statements[$backend])->toStored();
-		}
-
-		return $stated;
-	}//end statedBackends()
-
-	/**
 	 * The organisation's capacity policy (REQ-DKP-001): the stored one, else the shipped default.
 	 *
 	 * @return CapacityPolicy
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function capacityPolicy(): CapacityPolicy {
 		return CapacityPolicy::fromStored(stored: $this->storedAnonymisation()['capacityPolicy'] ?? null);
@@ -701,7 +681,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function officialsSource(): ?array {
 		return OfficialsSource::normalise(value: $this->storedAnonymisation()['officialsSource'] ?? null);
@@ -712,7 +692,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, string>|null The source and its purpose.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function personRegister(): ?array {
 		return PersonRegisterSource::personRegister(value: $this->storedAnonymisation()['personRegister'] ?? null);
@@ -723,7 +703,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function personRegisterBoost(): float {
 		return PersonRegisterSource::boost(value: $this->storedAnonymisation()['personRegisterBoost'] ?? null);
@@ -734,7 +714,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function placeRegister(): ?array {
 		return PersonRegisterSource::placeRegister(value: $this->storedAnonymisation()['placeRegister'] ?? null);
@@ -818,28 +798,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 			BackendStatement::SETTINGS_KEY => true,
 		];
 		$submitted += array_intersect_key($this->storedAnonymisation(), $kept);
-		if (array_key_exists(self::REQUIRE_REVIEW_KEY, $submitted) === true) {
-			$submitted[self::REQUIRE_REVIEW_KEY] = ($submitted[self::REQUIRE_REVIEW_KEY] === true);
-		}
-
-		if (array_key_exists(self::FOUR_EYES_KEY, $submitted) === true) {
-			$submitted[self::FOUR_EYES_KEY] = ($submitted[self::FOUR_EYES_KEY] === true);
-		}
-
-		if (array_key_exists(self::ORIGINAL_RETENTION_KEY, $submitted) === true) {
-			$submitted[self::ORIGINAL_RETENTION_KEY] = self::normaliseRetention(value: $submitted[self::ORIGINAL_RETENTION_KEY]);
-		}
-		$submitted['capacityPolicy'] = CapacityPolicy::fromStored(stored: ($submitted['capacityPolicy'] ?? null))->rules();
-		$submitted['officialsSource'] = OfficialsSource::normalise(value: ($submitted['officialsSource'] ?? null));
-		$submitted['personRegister'] = PersonRegisterSource::submittedPersonRegister(value: ($submitted['personRegister'] ?? null));
-		$submitted['personRegisterBoost'] = PersonRegisterSource::boost(value: ($submitted['personRegisterBoost'] ?? null));
-		$submitted['placeRegister'] = PersonRegisterSource::placeRegister(value: ($submitted['placeRegister'] ?? null));
-		// Training use and retention per backend (REQ-ADI-003): kept when a save
-		// does not name them; the product's own statements are never stored.
-		$submitted[BackendStatement::SETTINGS_KEY] = self::statedBackends(statements: ($submitted[BackendStatement::SETTINGS_KEY] ?? null));
-		if ($submitted[BackendStatement::SETTINGS_KEY] === []) {
-			unset($submitted[BackendStatement::SETTINGS_KEY]);
-		}
+		$submitted  = AnonymisationSettingsNormaliser::normalised(settings: $submitted);
 
 		if (self::isThreshold(value: $submitted['confidenceThreshold']) === false) {
 			throw new ConfidenceThresholdOutOfRangeException(message: 'anonymisation.confidenceThreshold must be a number between 0 and 1');

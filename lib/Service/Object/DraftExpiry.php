@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
  */
 
 declare(strict_types=1);
@@ -44,7 +44,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -59,7 +58,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * One sweep over every schema that sets a draft lifetime.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The sweep names the register, the schema, the lifetime
+ *   policy and the delete path's value types; the listing half lives in ExpiredDraftLister.
  */
 class DraftExpiry implements DraftExpiryInterface {
 
@@ -78,6 +80,13 @@ class DraftExpiry implements DraftExpiryInterface {
 	public const MAX_PAGES = 50;
 
 	/**
+	 * Finds the expired drafts of one register and schema.
+	 *
+	 * @var ExpiredDraftLister
+	 */
+	private readonly ExpiredDraftLister $lister;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface   $objects   Lists and deletes objects.
@@ -91,7 +100,7 @@ class DraftExpiry implements DraftExpiryInterface {
 		private readonly SchemaMapperInterface $schemas,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->lister = new ExpiredDraftLister(objects: $objects, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -108,7 +117,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *         Register and schema pairs with a lifetime, drafts past it, removed, not removed, left for the
 	 *         next run, and the same per pair that holds an expired draft.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	public function sweep(DateTimeImmutable $now): array {
 		return $this->walk(now: $now, budget: self::MAX_REMOVALS);
@@ -131,7 +140,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 * }
 	 *         The same shape as sweep(), with nothing removed: every expired draft is counted as deferred.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
 	public function preview(DateTimeImmutable $now): array {
 		return $this->walk(now: $now, budget: 0);
@@ -177,7 +186,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *
 	 * @return \Generator<int, array{pair: DraftExpiryPair, days: int}> The targets
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private function sweepTargets(DateTimeImmutable $now): \Generator {
 		foreach ($this->registers->findAll(_rbac: false, _multitenancy: false) as $register) {
@@ -221,10 +230,10 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *
 	 * @return array<string, mixed>|null The row
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private function schemaRow(DraftExpiryPair $pair, int $budget): ?array {
-		[$expired, $unread] = $this->expiredIn(pair: $pair);
+		[$expired, $unread] = $this->lister->expiredIn(pair: $pair);
 		if ($expired === [] && $unread === 0) {
 			return null;
 		}
@@ -351,256 +360,6 @@ class DraftExpiry implements DraftExpiryInterface {
 	}//end schemaOf()
 
 	/**
-	 * The uuids of the drafts in one register and schema that nobody changed since the cutoff, and how many more lie beyond the read cap.
-	 *
-	 * The store is asked for the expired drafts alone (last changed before the
-	 * cutoff, or never changed and created before it), so the rows one run
-	 * reads are expired rows and a schema full of young drafts cannot hide an
-	 * old one behind them. Read in full before anything is deleted, so a
-	 * delete never shifts the page the next read asks for. When the cap of
-	 * MAX_PAGES full pages is reached, the rest is counted, not read.
-	 *
-	 * @param DraftExpiryPair $pair The register, the schema and the cutoff: drafts last changed before it are expired.
-	 *
-	 * @return array{0: array<int, string>, 1: int} The uuids, and the number of expired drafts left unread.
-	 */
-	private function expiredIn(DraftExpiryPair $pair): array {
-		$tally = new ExpiredDraftTally(pages: self::MAX_PAGES);
-		foreach ($this->expiredFilters(pair: $pair) as $filter) {
-			$run = new ExpiredDraftListRun(pair: $pair, query: $this->expiredQuery(pair: $pair, filter: $filter));
-			if ($tally->pages <= 0) {
-				$tally->unread += $this->countOf(run: $run);
-				continue;
-			}
-
-			if ($this->readExpired(run: $run, tally: $tally) === false) {
-				break;
-			}
-		}
-
-		return [array_values(array_unique($tally->expired)), $tally->unread];
-	}//end expiredIn()
-
-	/**
-	 * The two filters that together select the expired drafts.
-	 *
-	 * @param DraftExpiryPair $pair The register, the schema and the cutoff.
-	 *
-	 * @return array<int, array<string, mixed>> The `@self` filters.
-	 */
-	private function expiredFilters(DraftExpiryPair $pair): array {
-		$moment = gmdate('Y-m-d H:i:s', $pair->cutoff->getTimestamp());
-
-		return [
-			// Changed at some point, and not since the cutoff.
-			['updated' => ['lt' => $moment]],
-			// Never changed: the created moment counts.
-			['updated' => 'IS NULL', 'created' => ['lt' => $moment]],
-		];
-	}//end expiredFilters()
-
-	/**
-	 * The list query for one filter of a register and schema's expired drafts.
-	 *
-	 * @param DraftExpiryPair      $pair   The register, the schema and the cutoff.
-	 * @param array<string, mixed> $filter One of the expired-draft filters.
-	 *
-	 * @return array<string, mixed> The list query, without paging.
-	 */
-	private function expiredQuery(DraftExpiryPair $pair, array $filter): array {
-		return [
-			'@self' => (['register' => (string)$pair->register->getId(), 'schema' => (string)$pair->schema->getId()] + $filter),
-			// Drafts alone, whoever owns them (decision 201's lens).
-			DraftListLens::PARAMETER => 'true',
-		];
-	}//end expiredQuery()
-
-	/**
-	 * Read one list of expired drafts within the pages left, and count what lies beyond them.
-	 *
-	 * @param ExpiredDraftListRun $run   The list to read.
-	 * @param ExpiredDraftTally   $tally What the reads found so far.
-	 *
-	 * @return bool False when the list could not be read and the schema's other list is not tried.
-	 */
-	private function readExpired(ExpiredDraftListRun $run, ExpiredDraftTally $tally): bool {
-		$scan = $this->scan(run: $run, pages: $tally->pages);
-		array_push($tally->expired, ...$scan['uuids']);
-		if ($scan['failed'] === true) {
-			// A list that cannot be read is logged once; the schema's drafts wait for the next run.
-			return false;
-		}
-
-		$tally->pages -= $scan['pages'];
-		if ($scan['full'] === true) {
-			$tally->unread += max(1, ($this->countOf(run: $run) - $scan['rows']));
-		}
-
-		return true;
-	}//end readExpired()
-
-	/**
-	 * Read the pages of one list, up to a page budget.
-	 *
-	 * @param ExpiredDraftListRun $run   The register, schema and cutoff, and the list query without paging.
-	 * @param int                 $pages How many pages may be read.
-	 *
-	 * @return array{uuids: array<int, string>, pages: int, rows: int, full: bool, failed: bool}
-	 *         The expired uuids, the pages and rows read, whether the last page was full when the pages ran out,
-	 *         and whether a read failed.
-	 */
-	private function scan(ExpiredDraftListRun $run, int $pages): array {
-		$scan = ['uuids' => [], 'pages' => 0, 'rows' => 0, 'full' => false, 'failed' => false];
-		for ($page = 0; $page < $pages; $page++) {
-			$found = $this->readPage(run: $run, page: $page);
-			if ($found === null) {
-				$scan['failed'] = true;
-				break;
-			}
-
-			$scan['pages']++;
-			$scan['rows'] += count($found);
-			array_push($scan['uuids'], ...$this->expiredUuids(found: $found, cutoff: $run->pair->cutoff));
-
-			if (count($found) < self::PAGE_SIZE) {
-				return $scan;
-			}
-
-			$scan['full'] = (($page + 1) === $pages);
-		}//end for
-
-		return $scan;
-	}//end scan()
-
-	/**
-	 * Read one page of drafts, or null (logged) when the list cannot be read.
-	 *
-	 * @param ExpiredDraftListRun $run  The register, the schema and the cutoff, and the list query.
-	 * @param int                 $page The zero-based page.
-	 *
-	 * @return array|null The page
-	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
-	 */
-	private function readPage(ExpiredDraftListRun $run, int $page): ?array {
-		try {
-			$found = $this->searchPage(run: $run, page: $page);
-		} catch (Throwable $exception) {
-			$this->logListingFailure(pair: $run->pair, exception: $exception);
-			return null;
-		}
-
-		if (is_array($found) === false) {
-			return null;
-		}
-
-		return $found;
-	}//end readPage()
-
-	/**
-	 * One page of a list of expired drafts, read outside RBAC and multitenancy.
-	 *
-	 * @param ExpiredDraftListRun $run  The list.
-	 * @param int                 $page The page, from 0.
-	 *
-	 * @return mixed What the search returned.
-	 */
-	private function searchPage(ExpiredDraftListRun $run, int $page): mixed {
-		return $this->objects->searchObjects(
-			query: ($run->query + ['_limit' => self::PAGE_SIZE, '_offset' => ($page * self::PAGE_SIZE)]),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end searchPage()
-
-	/**
-	 * Warn that a schema's drafts could not be listed.
-	 *
-	 * @param DraftExpiryPair $pair      The register and schema.
-	 * @param Throwable       $exception Why they could not be listed.
-	 *
-	 * @return void
-	 */
-	private function logListingFailure(DraftExpiryPair $pair, Throwable $exception): void {
-		$this->logger->warning(
-			message: '[DraftExpiry] The drafts of a schema could not be listed',
-			context: ['register' => $pair->register->getSlug(), 'schema' => $pair->schema->getSlug(), 'exception' => $exception->getMessage()]
-		);
-	}//end logListingFailure()
-
-	/**
-	 * The UUIDs of the listed objects that are expired drafts.
-	 *
-	 * The store was asked for expired drafts; each object is asked once more.
-	 *
-	 * @param array             $found  The listed objects.
-	 * @param DateTimeImmutable $cutoff The cutoff.
-	 *
-	 * @return list<string> The UUIDs
-	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
-	 */
-	private function expiredUuids(array $found, DateTimeImmutable $cutoff): array {
-		$uuids = [];
-		foreach ($found as $candidate) {
-			if ($this->isExpired(candidate: $candidate, cutoff: $cutoff) === true) {
-				$uuids[] = (string)$candidate->getUuid();
-			}
-		}
-
-		return $uuids;
-	}//end expiredUuids()
-
-	/**
-	 * How many drafts one list matches, for what lies beyond the read cap.
-	 *
-	 * @param ExpiredDraftListRun $run The register and schema, and the list query without paging.
-	 *
-	 * @return int The count; zero when it cannot be asked.
-	 */
-	private function countOf(ExpiredDraftListRun $run): int {
-		$pair = $run->pair;
-		try {
-			return (int)$this->objects->countSearchObjects(query: $run->query, _rbac: false, _multitenancy: false);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				message: '[DraftExpiry] The expired drafts beyond the read cap could not be counted',
-				context: ['register' => $pair->register->getSlug(), 'schema' => $pair->schema->getSlug(), 'exception' => $exception->getMessage()]
-			);
-
-			return 0;
-		}
-	}//end countOf()
-
-	/**
-	 * Whether a search hit is a draft whose last change is before the cutoff.
-	 *
-	 * A hit that is not a draft is never expired, whatever the search
-	 * answered: the status is asked of the object itself, so a search that
-	 * ignores the lens cannot make this sweep delete a sent object. A draft
-	 * without any date is left alone too.
-	 *
-	 * @param mixed             $candidate The search hit.
-	 * @param DateTimeImmutable $cutoff    The cutoff.
-	 *
-	 * @return bool True when it is an expired draft.
-	 *
-	 * @psalm-assert-if-true ObjectEntity $candidate
-	 */
-	private function isExpired(mixed $candidate, DateTimeImmutable $cutoff): bool {
-		if (($candidate instanceof ObjectEntity) === false || $candidate->isDraft() === false) {
-			return false;
-		}
-
-		$changed = ($candidate->getUpdated() ?? $candidate->getCreated());
-		if ($changed === null || (string)$candidate->getUuid() === '') {
-			return false;
-		}
-
-		return $changed->getTimestamp() < $cutoff->getTimestamp();
-	}//end isExpired()
-
-	/**
 	 * Delete one expired draft through the ordinary delete path.
 	 *
 	 * The list was read before the first delete, and a sweep can take a
@@ -624,7 +383,7 @@ class DraftExpiry implements DraftExpiryInterface {
 				_rbac: false,
 				_multitenancy: false
 			);
-			if ($this->isExpired(candidate: $current, cutoff: $pair->cutoff) === false) {
+			if ($this->lister->isExpired(candidate: $current, cutoff: $pair->cutoff) === false) {
 				$this->logger->info(
 					message: '[DraftExpiry] A draft was not removed: it is no longer an expired draft',
 					context: ['register' => $register->getSlug(), 'schema' => $schema->getSlug(), 'uuid' => $uuid]

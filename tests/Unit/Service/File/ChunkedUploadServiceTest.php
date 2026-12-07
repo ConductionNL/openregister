@@ -7,8 +7,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
  */
 
 declare(strict_types=1);
@@ -248,7 +248,8 @@ class ChunkedUploadServiceTest extends TestCase {
 	}//end testTheSessionStatesItsPartBoundaries()
 
 	/**
-	 * A declaration without a name, a positive size or a SHA-256 opens nothing.
+	 * A declaration without a name, a positive size or exactly 64 hex digits of SHA-256 opens nothing;
+	 * a trailing newline is refused up front, not after every part is uploaded.
 	 *
 	 * @return void
 	 */
@@ -260,6 +261,10 @@ class ChunkedUploadServiceTest extends TestCase {
 			[['name' => 'a/b', 'size' => 5, 'sha256' => str_repeat('a', 64)], 'A file name without a slash is required'],
 			[['name' => 'a', 'size' => 0, 'sha256' => str_repeat('a', 64)], 'size must be a positive whole number of bytes'],
 			[['name' => 'a', 'size' => 5, 'sha256' => 'abc'], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 64) . "\n"], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 63)], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 65)], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 63) . 'g'], 'sha256 must be the 64 hex digit SHA-256 of the file'],
 		] as [$declared, $message]) {
 			try {
 				$service->open(object: $this->object(), userId: 'user-a', declared: $declared);
@@ -371,6 +376,30 @@ class ChunkedUploadServiceTest extends TestCase {
 		$this->assertSame(['uploads/0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f'], $this->deletedFolders);
 		$this->assertSame([], $this->store);
 	}//end testCompletionCreatesTheFileWithTheDeclaredChecksum()
+
+	/**
+	 * A file write that closes the stream it was handed, as Nextcloud's does, still completes the upload.
+	 *
+	 * @return void
+	 */
+	public function testCompletionSurvivesAWriteThatClosesTheStream(): void {
+		$bytes   = 'aaaaaaaaaabbbbb';
+		$session = $this->session(size: 15, partSize: 10, sha256: hash('sha256', $bytes));
+		$service = $this->service();
+		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
+		$service->storePart(session: $session, n: 2, bytes: 'bbbbb');
+
+		$created = $this->createMock(File::class);
+		$this->files->expects($this->once())->method('addFile')->willReturnCallback(
+			static function (FileTarget $target, FileUpload $upload) use ($created): File {
+				fclose($upload->content);
+				return $created;
+			}
+		);
+		$this->sessions->expects($this->once())->method('delete')->with($session);
+
+		$this->assertSame($created, $service->complete(session: $session, object: $this->object()));
+	}//end testCompletionSurvivesAWriteThatClosesTheStream()
 
 	/**
 	 * One part altered in transit: 409 naming the checksum, no file, parts kept.

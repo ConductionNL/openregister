@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+ * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * for the apps, in the order they first claimed, so the search bar lists the
  * same identities in the same order on every request.
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+ * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
  */
 class SearchProviderIdentities {
 
@@ -66,7 +66,7 @@ class SearchProviderIdentities {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -80,7 +80,7 @@ class SearchProviderIdentities {
 	 *
 	 * @return array<int, SearchProviderIdentity> The identities.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function all(): array {
 		return array_values($this->identities());
@@ -93,7 +93,7 @@ class SearchProviderIdentities {
 	 *
 	 * @return SearchProviderIdentity|null The identity, or null.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function byId(string $id): ?SearchProviderIdentity {
 		return ($this->identities()[strtolower(trim($id))] ?? null);
@@ -107,7 +107,7 @@ class SearchProviderIdentities {
 	 *
 	 * @return SearchProviderIdentity The owning identity.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function forPair(string $registerSlug, string $schemaSlug): SearchProviderIdentity {
 		foreach ($this->identities() as $identity) {
@@ -178,6 +178,17 @@ class SearchProviderIdentities {
 			return [];
 		}
 
+		return self::claimsFrom(registrations: $registrations);
+	}//end claimsByApp()
+
+	/**
+	 * Fold the deep-link registrations into claims per app: the first display name, else the app id, and each pair once.
+	 *
+	 * @param array<int, mixed> $registrations The registrations.
+	 *
+	 * @return array<string, array{name: string, pairs: array<int, string>}> The claims by app id.
+	 */
+	private static function claimsFrom(array $registrations): array {
 		$claims = [];
 		foreach ($registrations as $registration) {
 			$appId = strtolower(trim($registration->appId));
@@ -205,5 +216,5 @@ class SearchProviderIdentities {
 		}
 
 		return $claims;
-	}//end claimsByApp()
+	}//end claimsFrom()
 }//end class

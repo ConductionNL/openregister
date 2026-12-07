@@ -83,6 +83,20 @@ class FlowWebhookControllerTest extends TestCase {
 	private string $secret = self::SECRET;
 
 	/**
+	 * Whether the trigger's flow has been deleted since the address was issued.
+	 *
+	 * @var bool
+	 */
+	private bool $flowGone = false;
+
+	/**
+	 * The token the flow's trigger node now carries; null for the issued one.
+	 *
+	 * @var string|null
+	 */
+	private ?string $nodeToken = null;
+
+	/**
 	 * @var FlowRunAdvancerInterface&MockObject
 	 */
 	private FlowRunAdvancerInterface&MockObject $advancer;
@@ -117,11 +131,15 @@ class FlowWebhookControllerTest extends TestCase {
 		$flows = $this->createMock(FlowMapperInterface::class);
 		$flows->method('findByUuid')->willReturnCallback(
 			function (string $uuid): Flow {
+				if ($this->flowGone === true) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('deleted');
+				}
+
 				$flow = new Flow();
 				$flow->setUuid($uuid);
 				$flow->setEnabled($this->enabled);
 				$flow->setOwner('admin');
-				$flow->setNodes([['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => (['runAs' => 'betalingen', 'token' => self::TOKEN] + $this->config)]]);
+				$flow->setNodes([['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => (['runAs' => 'betalingen', 'token' => ($this->nodeToken ?? self::TOKEN)] + $this->config)]]);
 				return $flow;
 			}
 		);
@@ -143,7 +161,7 @@ class FlowWebhookControllerTest extends TestCase {
 			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
 		);
 
-		return new FlowWebhookController('openregister', $request, $raw, $secrets, $flows, $this->runs, $caches, new NullLogger(), $parts, $this->advancer);
+		return new FlowWebhookController('openregister', $request, new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts), $secrets, $flows, $this->runs, $caches, new NullLogger(), $this->advancer);
 	}//end controller()
 
 	/**
@@ -209,6 +227,22 @@ class FlowWebhookControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testADisabledFlowRefusesACorrectlySignedCall()
+
+	public function testAFlowDeletedSinceTheAddressWasIssuedIsNotFound(): void {
+		$this->flowGone = true;
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAFlowDeletedSinceTheAddressWasIssuedIsNotFound()
+
+	public function testATriggerWhoseTokenChangedNoLongerAnswersTheOldAddress(): void {
+		$this->nodeToken = str_repeat('ef', 16);
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testATriggerWhoseTokenChangedNoLongerAnswersTheOldAddress()
 
 	public function testARepeatedDeliveryReturnsTheFirstRun(): void {
 		$this->sign();

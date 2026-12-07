@@ -1,10 +1,10 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editWebhook'"
 		:name="
 			webhookItem?.id
-				? t('openregister', 'Edit Webhook')
-				: t('openregister', 'Create Webhook')
+				? t('openregister', 'Edit webhook')
+				: t('openregister', 'Create webhook')
 		"
 		size="large"
 		:open="true"
@@ -46,14 +46,14 @@
 
 						<FormSelectField
 							v-model="selectedMethod"
-							:title="t('openregister', 'HTTP Method')"
+							:title="t('openregister', 'HTTP method')"
 							:hint="
 								t(
 									'openregister',
 									'HTTP method used to send webhook requests',
 								)
 							"
-							inputLabel="Selected Method"
+							:inputLabel="t('openregister', 'HTTP method')"
 							:options="httpMethodOptions"
 							label="label"
 							trackBy="value"
@@ -89,7 +89,7 @@
 									'Select the event this webhook should listen to',
 								)
 							"
-							inputLabel="Selected Event"
+							:inputLabel="t('openregister', 'Event')"
 							:options="eventOptions"
 							label="label"
 							trackBy="value"
@@ -128,14 +128,14 @@
 						<FormSelectField
 							v-if="selectedEvent"
 							v-model="selectedEventProperty"
-							:title="t('openregister', 'Event Property for Payload')"
+							:title="t('openregister', 'Event property for payload')"
 							:hint="
 								t(
 									'openregister',
 									'Select which property from the event should be used as the webhook payload data',
 								)
 							"
-							inputLabel="Selected Event Property"
+							:inputLabel="t('openregister', 'Event property for payload')"
 							:options="eventPropertyOptions"
 							label="label"
 							trackBy="value"
@@ -205,7 +205,7 @@
 								)
 							"
 							@update:modelValue="updateWaitForResponse">
-							{{ t('openregister', 'Wait for Response') }}
+							{{ t('openregister', 'Wait for response') }}
 						</FormCheckboxField>
 
 						<FormCheckboxField
@@ -223,14 +223,14 @@
 
 						<FormSelectField
 							v-model="selectedRetryPolicy"
-							:title="t('openregister', 'Retry Policy')"
+							:title="t('openregister', 'Retry policy')"
 							:hint="
 								t(
 									'openregister',
 									'How to handle retries for failed webhook deliveries',
 								)
 							"
-							inputLabel="Selected Retry Policy"
+							:inputLabel="t('openregister', 'Retry policy')"
 							:options="retryPolicyOptions"
 							label="label"
 							trackBy="value"
@@ -282,7 +282,7 @@
 						</div>
 
 						<NcTextField
-							:label="t('openregister', 'Max Retries')"
+							:label="t('openregister', 'Max retries')"
 							placeholder="3"
 							:modelValue="webhookItem?.maxRetries?.toString() || '3'"
 							type="number"
@@ -409,10 +409,11 @@
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
@@ -420,7 +421,6 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -478,7 +478,7 @@ function scopeId(item) {
 export default {
 	name: 'EditWebhook',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

@@ -78,7 +78,13 @@ class DsarControllerBehaviourTest extends TestCase {
 	}
 
 	public static function endpoints(): array {
-		return [['access'], ['portability'], ['erasure'], ['rectification'], ['compliance']];
+		return [
+			'access'        => ['access'],
+			'portability'   => ['portability'],
+			'erasure'       => ['erasure'],
+			'rectification' => ['rectification'],
+			'compliance'    => ['compliance'],
+		];
 	}
 
 	#[DataProvider('endpoints')]
@@ -98,7 +104,11 @@ class DsarControllerBehaviourTest extends TestCase {
 	}
 
 	public static function subjectEndpoints(): array {
-		return [['access'], ['portability'], ['erasure']];
+		return [
+			'access'      => ['access'],
+			'portability' => ['portability'],
+			'erasure'     => ['erasure'],
+		];
 	}
 
 	#[DataProvider('subjectEndpoints')]

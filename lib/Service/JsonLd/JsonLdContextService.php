@@ -223,10 +223,9 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 			return [];
 		}
 
+		$entries = [$marker];
 		if (is_array($marker) === true) {
 			$entries = $marker;
-		} else {
-			$entries = [$marker];
 		}
 
 		$iris = [];
@@ -346,7 +345,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @return array<string, mixed> The context.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
 	private static function withCatalogueTerms(array $context, Schema $schema): array {
 		if ($schema->getCatalogue() === null) {
@@ -520,10 +519,9 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 */
 	public function validateMapping(array $jsonld): array {
 		$vocab = ($jsonld['@vocab'] ?? null);
+		$vocabBase = null;
 		if (is_string($vocab) === true) {
 			$vocabBase = $vocab;
-		} else {
-			$vocabBase = null;
 		}
 
 		return array_merge(
@@ -734,10 +732,9 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 */
 	private function cacheKey(Schema $schema): string {
 		$updated = $schema->getUpdated();
+		$stamp   = '0';
 		if ($updated !== null) {
 			$stamp = $updated->format('U');
-		} else {
-			$stamp = '0';
 		}
 
 		return ((string)$schema->getId()) . ':' . $stamp;

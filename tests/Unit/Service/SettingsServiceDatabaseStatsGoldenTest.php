@@ -14,6 +14,7 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -132,9 +133,7 @@ class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testGetDatabaseStatsGolden(array $s): void {
 		$service = $this->service($s);
 		$method = new ReflectionMethod(SettingsService::class, 'getDatabaseStats');

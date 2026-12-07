@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * Fails closed: a list that is set but cannot be read refuses the destination,
  * because an allowlist nobody can read is not one that admits everything.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
  */
 class OutboundAllowlist {
 
@@ -68,7 +68,7 @@ class OutboundAllowlist {
 	 *
 	 * @return string|null The refusal, naming the allowlist; null when admitted.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
 	 */
 	public function refusal(string $url): ?string {
 		try {
@@ -100,7 +100,7 @@ class OutboundAllowlist {
 	 *
 	 * @return array<int, string> The entries; empty when no list is set.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
 	 */
 	public function entries(): array {
 		$raw = trim($this->appConfig->getValueString('openregister', self::KEY, ''));

@@ -38,6 +38,7 @@ final class BaseTable {
 	 * @param string                              $name    The table's name in the source product.
 	 * @param array<int, BaseColumn>              $columns The columns, in source order.
 	 * @param array<string, array<string, mixed>> $rows    The rows by source row id, values by column name.
+	 * @param array<int, string>                  $views   The names of the table's record views (no forms), in source order.
 	 *
 	 * @return void
 	 *
@@ -47,6 +48,7 @@ final class BaseTable {
 		public readonly string $name,
 		public readonly array $columns,
 		public readonly array $rows,
+		public readonly array $views=[],
 	) {
 	}//end __construct()
 

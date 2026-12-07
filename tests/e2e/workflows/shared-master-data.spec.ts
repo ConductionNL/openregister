@@ -10,11 +10,14 @@ import type { APIRequestContext } from '@playwright/test'
  * office. Each keeps its own records and they share the code lists. This spec
  * is the only place that proves the whole of that over the real request path:
  *
- *   - organisation A holds a code-list register and declares B a consumer;
- *   - a user of B LISTS registers and the holder's register is there;
- *   - a user of B WRITES to it and is refused, with organisation A named in
- *     the message;
- *   - organisation C, named in no declaration, sees neither register.
+ *   - organisation A holds a code-list register and an administrator declares
+ *     B its consumer (registers are global metadata; sharing is declared by an
+ *     administrator, coordinator decision 7 Dec 2026, option (a));
+ *   - a user of B LISTS the code list and A's rows are there, through the
+ *     same tenant-scoped object query as B's own;
+ *   - a user of B WRITES one of A's rows and is refused, with organisation A
+ *     named in the message;
+ *   - organisation C, named in no declaration, sees none of A's rows.
  *
  * WHY THE UNIT TESTS DO NOT COVER THIS. `SharedMasterDataServiceTest` drives
  * the resolver over a fake connection, so it can prove which ids the rule
@@ -86,6 +89,26 @@ let sharedRegisterId: number | null = null
 let privateRegisterId: number | null = null
 let schemaId: number | null = null
 
+/** A's rows: one in the shared code list, one in the register shared with nobody. */
+let sharedRowId: string | null = null
+let privateRowId: string | null = null
+
+/**
+ * The ids of the rows one caller lists in one register.
+ *
+ * @param context The caller.
+ * @param registerId The register.
+ * @return The row ids.
+ */
+async function listedRows(context: APIRequestContext, registerId: number | null): Promise<string[]> {
+	const listed = await context.get(`${API}/objects/${registerId}/${schemaId}?_limit=100`)
+	expect(listed.status(), `listing failed: ${await listed.text()}`).toBe(200)
+
+	return ((await listed.json()).results ?? []).map(
+		(row: Record<string, any>) => String(row['@self']?.id ?? row.id ?? row.uuid),
+	)
+}
+
 const createdUsers: string[] = []
 
 /**
@@ -97,7 +120,7 @@ const createdUsers: string[] = []
 async function contextFor(user: string): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
-		httpCredentials: { username: user, password: PASSWORD },
+		httpCredentials: { username: user, password: PASSWORD, send: 'always' },
 		extraHTTPHeaders: {
 			'OCS-APIRequest': 'true',
 			Accept: 'application/json',
@@ -114,11 +137,11 @@ async function contextFor(user: string): Promise<APIRequestContext> {
  */
 async function createUser(user: string): Promise<void> {
 	const created = await admin.post(OCS_USERS, {
-		form: { userid: user, password: PASSWORD },
+		data: { userid: user, password: PASSWORD },
 	})
 	expect(
 		created.ok(),
-		`creating ${user} failed: ${await created.text()}`,
+		`creating ${user} failed: ${created.status()} ${await created.text()}`,
 	).toBeTruthy()
 	createdUsers.push(user)
 }
@@ -154,13 +177,38 @@ async function createOrganisationFor(name: string, user: string): Promise<string
 	return uuid as string
 }
 
+/**
+ * Run admin writes inside organisation A, then step back to where the admin was.
+ *
+ * A register belongs to its holder; the write guard refuses an administrator
+ * working in another organisation, so the declaration and the teardown are
+ * made from inside A, as the creates are.
+ *
+ * @param work The writes.
+ * @return What the writes returned.
+ */
+async function insideA<T>(work: () => Promise<T>): Promise<T> {
+	const before = await admin.get(`${API}/organisations/active`)
+	const adminActive = (await before.json())?.activeOrganisation?.uuid ?? null
+	await admin.post(`${API}/organisations/${orgA}/join`, { data: { userId: ADMIN } })
+	await admin.post(`${API}/organisations/${orgA}/set-active`)
+	try {
+		return await work()
+	} finally {
+		if (adminActive !== null && adminActive !== orgA) {
+			await admin.post(`${API}/organisations/${adminActive}/set-active`)
+		}
+		await admin.post(`${API}/organisations/${orgA}/leave`, { data: { userId: ADMIN } })
+	}
+}
+
 test.describe.configure({ mode: 'serial' })
 
 test.describe('shared master data across legal entities', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS },
+			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
 			extraHTTPHeaders: {
 				'OCS-APIRequest': 'true',
 				Accept: 'application/json',
@@ -198,11 +246,29 @@ test.describe('shared master data across legal entities', () => {
 			).toBeLessThanOrEqual(201)
 		}
 
+		// Only an administrator may create registers and schemas, and a new one
+		// belongs to its creator's active organisation. So the admin joins A,
+		// works inside A for the creates, and steps back to where it was.
+		const before = await admin.get(`${API}/organisations/active`)
+		const adminActive = (await before.json())?.activeOrganisation?.uuid ?? null
+		const joinedA = await admin.post(`${API}/organisations/${orgA}/join`, {
+			data: { userId: ADMIN },
+		})
+		expect(
+			joinedA.status(),
+			`the admin joining A failed: ${await joinedA.text()}`,
+		).toBeLessThanOrEqual(201)
+		const inA = await admin.post(`${API}/organisations/${orgA}/set-active`)
+		expect(
+			inA.status(),
+			`the admin working inside A failed: ${await inA.text()}`,
+		).toBeLessThanOrEqual(201)
+
 		// A holds two registers: the code list it will share, and one it will
 		// not. The second is the control — without it a widening that keys on
 		// the HOLDER rather than on the declared row would look identical to a
 		// correct one.
-		const shared = await asA.post(`${API}/registers`, {
+		const shared = await admin.post(`${API}/registers`, {
 			data: {
 				slug: `${RUN}-codelist`,
 				title: `E2E code list ${RUN}`,
@@ -215,7 +281,7 @@ test.describe('shared master data across legal entities', () => {
 		).toBeLessThanOrEqual(201)
 		sharedRegisterId = (await shared.json()).id
 
-		const priv = await asA.post(`${API}/registers`, {
+		const priv = await admin.post(`${API}/registers`, {
 			data: {
 				slug: `${RUN}-private`,
 				title: `E2E private register ${RUN}`,
@@ -228,11 +294,19 @@ test.describe('shared master data across legal entities', () => {
 		).toBeLessThanOrEqual(201)
 		privateRegisterId = (await priv.json()).id
 
-		const schema = await asA.post(`${API}/schemas`, {
+		// Every signed-in user may read and write by RBAC, so what keeps B and C
+		// out of A's rows is the tenant filter and the share alone.
+		const schema = await admin.post(`${API}/schemas`, {
 			data: {
 				slug: `${RUN}-code`,
 				title: `E2E code ${RUN}`,
 				properties: CODE_LIST_PROPERTIES,
+				authorization: {
+					read: ['authenticated'],
+					create: ['authenticated'],
+					update: ['authenticated'],
+					delete: ['authenticated'],
+				},
 			},
 		})
 		expect(
@@ -241,13 +315,37 @@ test.describe('shared master data across legal entities', () => {
 		).toBeLessThanOrEqual(201)
 		schemaId = (await schema.json()).id
 
-		const link = await asA.put(`${API}/registers/${sharedRegisterId}`, {
-			data: { schemas: [schemaId] },
+		for (const registerId of [sharedRegisterId, privateRegisterId]) {
+			const link = await admin.put(`${API}/registers/${registerId}`, {
+				data: { schemas: [schemaId] },
+			})
+			expect(
+				link.status(),
+				`linking the schema failed: ${await link.text()}`,
+			).toBe(200)
+		}
+		if (adminActive !== null) {
+			await admin.post(`${API}/organisations/${adminActive}/set-active`)
+		}
+		const leftA = await admin.post(`${API}/organisations/${orgA}/leave`, {
+			data: { userId: ADMIN },
 		})
-		expect(
-			link.status(),
-			`linking the schema failed: ${await link.text()}`,
-		).toBe(200)
+		if (!leftA.ok()) {
+			console.warn(`[shared-master-data] the admin leaving A answered ${leftA.status()}`)
+		}
+
+		// A's rows, written by A's own user inside A.
+		const row = await asA.post(`${API}/objects/${sharedRegisterId}/${schemaId}`, {
+			data: { value: 'AB', label: `Afvalbak ${RUN}` },
+		})
+		expect(row.status(), `A writing its code failed: ${await row.text()}`).toBeLessThanOrEqual(201)
+		sharedRowId = String((await row.json())['@self']?.id)
+
+		const own = await asA.post(`${API}/objects/${privateRegisterId}/${schemaId}`, {
+			data: { value: 'PR', label: `Prive ${RUN}` },
+		})
+		expect(own.status(), `A writing its private row failed: ${await own.text()}`).toBeLessThanOrEqual(201)
+		privateRowId = String((await own.json())['@self']?.id)
 	})
 
 	test.afterAll(async () => {
@@ -259,24 +357,32 @@ test.describe('shared master data across legal entities', () => {
 		// is about. Everything here runs as the admin anyway, but taking the
 		// share down first keeps the instance in a state nothing else can trip
 		// over if a later step fails.
-		if (sharedRegisterId !== null) {
-			const unshare = await admin.put(`${API}/registers/${sharedRegisterId}`, {
-				data: { sharedWith: [] },
-			})
-			if (!unshare.ok()) warn('unshare', unshare.status())
-		}
+		await insideA(async () => {
+			if (sharedRegisterId !== null) {
+				const unshare = await admin.put(`${API}/registers/${sharedRegisterId}`, {
+					data: { sharedWith: [] },
+				})
+				if (!unshare.ok()) warn('unshare', unshare.status())
+			}
 
-		for (const id of [schemaId]) {
-			if (id === null) continue
-			const del = await admin.delete(`${API}/schemas/${id}`)
-			if (!del.ok()) warn(`schema ${id} delete`, del.status())
-		}
+			for (const [registerId, rowId] of [[sharedRegisterId, sharedRowId], [privateRegisterId, privateRowId]] as const) {
+				if (registerId === null || rowId === null) continue
+				const del = await admin.delete(`${API}/objects/${registerId}/${schemaId}/${rowId}`)
+				if (!del.ok()) warn(`row ${rowId} delete`, del.status())
+			}
 
-		for (const id of [sharedRegisterId, privateRegisterId]) {
-			if (id === null) continue
-			const del = await admin.delete(`${API}/registers/${id}`)
-			if (!del.ok()) warn(`register ${id} delete`, del.status())
-		}
+			for (const id of [schemaId]) {
+				if (id === null) continue
+				const del = await admin.delete(`${API}/schemas/${id}`)
+				if (!del.ok()) warn(`schema ${id} delete`, del.status())
+			}
+
+			for (const id of [sharedRegisterId, privateRegisterId]) {
+				if (id === null) continue
+				const del = await admin.delete(`${API}/registers/${id}`)
+				if (!del.ok()) warn(`register ${id} delete`, del.status())
+			}
+		}).catch((e) => console.warn(`[shared-master-data] teardown inside A failed: ${e}`))
 
 		for (const org of [orgA, orgB, orgC]) {
 			if (org === null) continue
@@ -297,85 +403,59 @@ test.describe('shared master data across legal entities', () => {
 		])
 	})
 
-	test("before the declaration, B sees neither of the holder's registers", async () => {
+	test("before the declaration, B lists none of the holder's rows", async () => {
 		// The control that separates "the share works" from "the tenant filter
-		// never applied". Without this, every assertion below would also pass on
-		// an instance where multitenancy was simply off.
-		const listed = await asB.get(`${API}/registers`)
-		expect(listed.status()).toBe(200)
-
-		const ids = ((await listed.json()).results ?? []).map(
-			(r: { id: number }) => r.id,
-		)
-		expect(ids).not.toContain(sharedRegisterId)
-		expect(ids).not.toContain(privateRegisterId)
+		// never applied". Without it every assertion below would also pass on an
+		// instance where multitenancy was simply off. A sees its own row.
+		expect(await listedRows(asA, sharedRegisterId)).toContain(sharedRowId)
+		expect(await listedRows(asB, sharedRegisterId)).not.toContain(sharedRowId)
+		expect(await listedRows(asB, privateRegisterId)).not.toContain(privateRowId)
 	})
 
-	test('the holder declares B a consumer and the declaration is stored, not dropped', async () => {
-		const declared = await asA.put(`${API}/registers/${sharedRegisterId}`, {
+	test('an administrator declares B a consumer and the declaration is stored, not dropped', async () => {
+		const declared = await insideA(() => admin.put(`${API}/registers/${sharedRegisterId}`, {
 			data: { sharedWith: [orgB] },
-		})
+		}))
 		expect(
 			declared.status(),
 			`declaring the share failed: ${await declared.text()}`,
 		).toBe(200)
 
 		// Read it back rather than trusting the write response. An unknown key
-		// that this app drops in silence answers the create with the value it
-		// was handed and holds nothing, which is a trap this repo has paid for
-		// before.
-		const reread = await asA.get(`${API}/registers/${sharedRegisterId}`)
+		// that this app drops in silence answers with the value it was handed
+		// and holds nothing, which is a trap this repo has paid for before.
+		const reread = await admin.get(`${API}/registers/${sharedRegisterId}`)
 		expect(reread.status()).toBe(200)
 		expect((await reread.json()).sharedWith).toEqual([orgB])
 	})
 
-	test('a user of B lists the code list the holder keeps', async () => {
-		const listed = await asB.get(`${API}/registers`)
-		expect(listed.status()).toBe(200)
-
-		const ids = ((await listed.json()).results ?? []).map(
-			(r: { id: number }) => r.id,
-		)
-		expect(ids).toContain(sharedRegisterId)
+	test('a user of B lists the code list rows the holder keeps', async () => {
+		expect(await listedRows(asB, sharedRegisterId)).toContain(sharedRowId)
 	})
 
 	test('B gains the declared register and nothing else the same holder owns', async () => {
-		const listed = await asB.get(`${API}/registers`)
-		expect(listed.status()).toBe(200)
-
-		const ids = ((await listed.json()).results ?? []).map(
-			(r: { id: number }) => r.id,
-		)
 		expect(
-			ids,
-			'a share must admit the declared row, never every row its holder owns',
-		).not.toContain(privateRegisterId)
+			await listedRows(asB, privateRegisterId),
+			'a share must admit the declared register, never every row its holder owns',
+		).not.toContain(privateRowId)
 	})
 
 	test("a user of B cannot write the holder's row, and the refusal names the holder", async () => {
-		const refused = await asB.put(`${API}/registers/${sharedRegisterId}`, {
-			data: { title: `Rewritten by B ${RUN}` },
+		const refused = await asB.put(`${API}/objects/${sharedRegisterId}/${schemaId}/${sharedRowId}`, {
+			data: { value: 'AB', label: `Rewritten by B ${RUN}` },
 		})
 
 		expect(refused.status()).toBe(403)
-
-		const message = await refused.text()
-		expect(message).toContain(ORG_A_NAME)
+		expect(await refused.text()).toContain(ORG_A_NAME)
 
 		// A refusal that also has to leave the row alone. A 403 returned after
 		// the write landed would pass the status assertion and be the worse bug.
-		const reread = await asA.get(`${API}/registers/${sharedRegisterId}`)
-		expect((await reread.json()).title).toBe(`E2E code list ${RUN}`)
+		const reread = await asA.get(`${API}/objects/${sharedRegisterId}/${schemaId}/${sharedRowId}`)
+		expect((await reread.json()).label).toBe(`Afvalbak ${RUN}`)
 	})
 
 	test('an organisation that consumes nothing sees exactly what it saw before', async () => {
-		const listed = await asC.get(`${API}/registers`)
-		expect(listed.status()).toBe(200)
-
-		const ids = ((await listed.json()).results ?? []).map(
-			(r: { id: number }) => r.id,
-		)
-		expect(ids).not.toContain(sharedRegisterId)
-		expect(ids).not.toContain(privateRegisterId)
+		expect(await listedRows(asC, sharedRegisterId)).not.toContain(sharedRowId)
+		expect(await listedRows(asC, privateRegisterId)).not.toContain(privateRowId)
 	})
 })

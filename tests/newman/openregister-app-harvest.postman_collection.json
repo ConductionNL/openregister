@@ -1,0 +1,441 @@
+{
+	"info": {
+		"name": "OpenRegister app harvest",
+		"description": "openspec/changes/app-harvest-fetchers-and-flow-node task 8.2: source types (REQ-HAF-001), a scheduled source needs runAs (REQ-HAF-003), the source's flow and sync now returning a run id (REQ-HAF-005), the conflicts list and its resolution (REQ-HAF-009). Seeds and removes its own source.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "username",
+			"value": "admin"
+		},
+		{
+			"key": "password",
+			"value": "admin"
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "source_id",
+			"value": ""
+		},
+		{
+			"key": "conflict_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Source types: the registered fetchers with their config schema",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Date.now().toString(36)); }"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+							"const types = pm.response.json().results;",
+							"pm.test('a non-empty list', () => pm.expect(types).to.be.an('array').that.is.not.empty);",
+							"pm.test('every type names itself, its label, its app and a config schema', () => types.forEach(t => {",
+							"  pm.expect(t.type).to.be.a('string').and.not.empty;",
+							"  pm.expect(t.displayName).to.be.a('string').and.not.empty;",
+							"  pm.expect(t.application).to.be.a('string').and.not.empty;",
+							"  pm.expect(t.configSchema).to.be.an('object');",
+							"}));",
+							"pm.test('OpenRegister ships rest-api', () => pm.expect(types.map(t => t.type)).to.include('rest-api'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/types"
+			}
+		},
+		{
+			"name": "A scheduled source without runAs is refused with 422 naming runAs",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('422', () => pm.expect(pm.response.code).to.equal(422));",
+							"pm.test('the refusal names the runAs field', () => pm.expect(pm.response.json().field).to.equal('runAs'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Harvest without runAs {{run}}\",\"type\":\"rest-api\",\"location\":\"https://example.org/feed\",\"schedule\":\"0 * * * *\"}"
+				}
+			}
+		},
+		{
+			"name": "A scheduled source with runAs is saved with its flow",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('saved', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"const s = pm.response.json();",
+							"pm.collectionVariables.set('source_id', s.id);",
+							"pm.test('schedule and runAs are kept', () => { pm.expect(s.schedule).to.equal('0 * * * *'); pm.expect(s.runAs).to.equal(pm.collectionVariables.get('username')); });",
+							"pm.test('the source carries its flow, keyed by the source uuid', () => pm.expect(s.flowId).to.equal(s.uuid));",
+							"pm.test('a new source tombstones by flag', () => pm.expect(s.deleteStrategy).to.equal('flag'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Harvest {{run}}\",\"type\":\"rest-api\",\"location\":\"https://example.org/feed\",\"schedule\":\"0 * * * *\",\"runAs\":\"{{username}}\"}"
+				}
+			}
+		},
+		{
+			"name": "Sync now starts the flow and answers with a run id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('202', () => pm.expect(pm.response.code).to.equal(202));",
+							"const r = pm.response.json();",
+							"pm.test('a run id', () => pm.expect(r.runId).to.match(/^[0-9a-f-]{36}$/));",
+							"pm.test('the source flow', () => pm.expect(r.flowId).to.be.a('string').and.not.empty);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}/sync"
+			}
+		},
+		{
+			"name": "The conflicts list answers a list of conflict records",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+							"const rows = pm.response.json().results;",
+							"pm.test('a list', () => pm.expect(rows).to.be.an('array'));",
+							"pm.test('every row is a conflict with its mapped data', () => rows.forEach(r => { pm.expect(r.status).to.equal('conflict'); pm.expect(r).to.have.property('mappedData'); }));",
+							"pm.collectionVariables.set('conflict_id', rows.length ? rows[0].id : '');"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}/sync-records?status=conflict"
+			}
+		},
+		{
+			"name": "Resolve a conflict: keep the local version",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// A conflict needs a harvested item edited locally; a fresh instance whose feed is unreachable has none, and the unknown-record refusal below still runs.",
+							"if (!pm.collectionVariables.get('conflict_id')) { pm.execution.skipRequest(); }"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+							"const rec = pm.response.json();",
+							"pm.test('keep-local shadows the harvested version', () => pm.expect(rec.status).to.equal('shadowed'));",
+							"pm.test('the resolution is recorded with who and what', () => { const last = rec.resolutions[rec.resolutions.length - 1]; pm.expect(last.action).to.equal('keep-local'); pm.expect(last.resolvedBy).to.equal(pm.collectionVariables.get('username')); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}/sync-records/{{conflict_id}}/resolve",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"action\":\"keep-local\"}"
+				}
+			}
+		},
+		{
+			"name": "Resolving a record the source does not have is a 404",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('404', () => pm.expect(pm.response.code).to.equal(404));",
+							"pm.test('it says why', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}/sync-records/999999999/resolve",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"action\":\"keep-local\"}"
+				}
+			}
+		},
+		{
+			"name": "A bulk resolve without a resolutions list is a 422",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('422', () => pm.expect(pm.response.code).to.equal(422));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}/sync-records/resolve",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"ids\":[1],\"action\":\"keep-local\"}"
+				}
+			}
+		},
+		{
+			"name": "A bulk resolve answers per record",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+							"const r = pm.response.json().results;",
+							"pm.test('one result per record, the unknown one a 404', () => { pm.expect(r).to.have.length(1); pm.expect(r[0].recordId).to.equal(999999999); pm.expect(r[0].status).to.equal(404); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}/sync-records/resolve",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"resolutions\":[{\"recordId\":999999999,\"action\":\"keep-local\"}]}"
+				}
+			}
+		},
+		{
+			"name": "Teardown: delete the source",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/{{source_id}}"
+			}
+		}
+	]
+}

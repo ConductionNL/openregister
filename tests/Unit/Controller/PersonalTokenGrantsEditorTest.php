@@ -5,7 +5,7 @@
  * password by pasting it, the label, and the preview on one object.
  *
  * @category Test
- * @package  Unit\Controller
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
@@ -62,6 +62,13 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TokenGrantSource::class)]
 #[UsesClass(TokenGrantValidator::class)]
 #[UsesClass(ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\TokenGrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class PersonalTokenGrantsEditorTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key", and app values, keyed by key.
@@ -142,8 +149,23 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 			$this->preview
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling($this->ceilingAllowingEverything(), $this->schemas));
 	}//end controller()
+
+	/**
+	 * A grant ceiling that lets every grant through (the issuer is treated as an administrator).
+	 *
+	 * @return \OCA\OpenRegister\Service\Authorization\GrantCeiling
+	 */
+	private function ceilingAllowingEverything(): \OCA\OpenRegister\Service\Authorization\GrantCeiling {
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+
+		return new \OCA\OpenRegister\Service\Authorization\GrantCeiling(
+			groups: $groups,
+			permissions: $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class)
+		);
+	}//end ceilingAllowingEverything()
 
 	private static function validGrant(): array {
 		return ['verbs' => ['read'], 'schemas' => ['case'], 'expiresAt' => (new \DateTimeImmutable('+30 days'))->format(DATE_ATOM)];
@@ -259,4 +281,28 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $this->controller('alice', ['register' => 'zaken', 'schema' => 'case', 'object' => 'abc'])->preview()->getStatus());
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(null)->preview()->getStatus());
 	}//end testPreviewWithoutAnObjectOrAGrantIsRefused()
+
+	public function testPreviewOfAnObjectWhoseSchemaCannotBeReadIs404(): void {
+		$object = new ObjectEntity();
+		$object->setSchema('12');
+		$this->gate->method('resolve')->willReturn($object);
+		$this->schemas->method('find')->willThrowException(new \RuntimeException('schema gone'));
+		$this->preview->expects($this->never())->method('preview');
+
+		$response = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 'zaken', 'schema' => 'case', 'object' => 'abc'])->preview();
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, 'Object not found'], [$response->getStatus(), $response->getData()['error'] ?? $response->getData()['message'] ?? null]);
+	}//end testPreviewOfAnObjectWhoseSchemaCannotBeReadIs404()
+
+	public function testPreviewWithANonTextOrBlankReferenceIsRefusedUnread(): void {
+		$this->gate->expects($this->never())->method('resolve');
+
+		$listed = $this->controller('alice', ['grant' => self::validGrant(), 'register' => ['zaken'], 'schema' => 'case', 'object' => 'abc'])->preview();
+		$blank  = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 'zaken', 'schema' => '  ', 'object' => 'abc'])->preview();
+		$number = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 7, 'schema' => 'case', 'object' => ''])->preview();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $listed->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $blank->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $number->getStatus());
+	}//end testPreviewWithANonTextOrBlankReferenceIsRefusedUnread()
 }//end class

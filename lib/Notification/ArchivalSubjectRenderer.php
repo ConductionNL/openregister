@@ -43,6 +43,8 @@ class ArchivalSubjectRenderer extends SubjectRenderer {
 			'retention_holds_skipped' => $this->retentionHoldsSkipped(notification: $notification, l: $l),
 			'destruction_holds_skipped' => $this->destructionHoldsSkipped(notification: $notification, l: $l),
 			'destruction_review_pending' => $this->destructionReviewPending(notification: $notification, l: $l),
+			'edepot_transfer_list_created' => $this->transferListCreated(notification: $notification, l: $l),
+			'edepot_transfer_failed' => $this->transferFailed(notification: $notification, l: $l),
 			default => null,
 		};
 	}//end render()
@@ -158,4 +160,53 @@ class ArchivalSubjectRenderer extends SubjectRenderer {
 
 		return $this->withAppIcon(notification: $notification);
 	}//end destructionReviewPending()
+
+	/**
+	 * Render "a transfer list waits for an archivist's approval".
+	 *
+	 * Until this existed the notification had no renderer and was dropped, so
+	 * nobody ever saw it.
+	 *
+	 * @param INotification $notification The notification to prepare
+	 * @param IL10N $l The localization instance
+	 *
+	 * @return INotification The prepared notification
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
+	 */
+	private function transferListCreated(INotification $notification, IL10N $l): INotification {
+		$notification->setParsedSubject($l->t('A transfer list waits for your approval'));
+		$notification->setParsedMessage(
+			$l->n(
+				'%n record is ready to be transferred to the e-Depot. Approve or reject the list.',
+				'%n records are ready to be transferred to the e-Depot. Approve or reject the list.',
+				(int)($notification->getSubjectParameters()['objectCount'] ?? 0)
+			)
+		);
+
+		return $this->withAppIcon(notification: $notification);
+	}//end transferListCreated()
+
+	/**
+	 * Render "a transfer stopped after its last attempt".
+	 *
+	 * @param INotification $notification The notification to prepare
+	 * @param IL10N $l The localization instance
+	 *
+	 * @return INotification The prepared notification
+	 *
+	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 */
+	private function transferFailed(INotification $notification, IL10N $l): INotification {
+		$notification->setParsedSubject($l->t('A transfer to the e-Depot failed'));
+		$notification->setParsedMessage(
+			$l->n(
+				'The e-Depot could not be reached after %n attempt. Nothing is retried until you start the transfer again.',
+				'The e-Depot could not be reached after %n attempts. Nothing is retried until you start the transfer again.',
+				(int)($notification->getSubjectParameters()['attempts'] ?? 0)
+			)
+		);
+
+		return $this->withAppIcon(notification: $notification);
+	}//end transferFailed()
 }//end class

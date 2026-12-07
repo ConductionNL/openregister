@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -112,8 +112,8 @@ class TransitionEngineInputsTest extends TestCase {
 		$actions = $this->engine->availableActions(objectId: self::OBJ);
 
 		$byAction = array_column(array: $actions, column_key: null, index_key: 'action');
-		$this->assertSame(expected: 'Hand in', actual: $byAction['submit']['label']);
-		$this->assertArrayNotHasKey(key: 'label', array: $byAction['withdraw']);
+		$this->assertSame('Hand in', $byAction['submit']['label']);
+		$this->assertArrayNotHasKey('label', $byAction['withdraw']);
 	}//end testAvailableActionsPublishTheDeclaredLabel()
 
 	/**
@@ -155,8 +155,8 @@ class TransitionEngineInputsTest extends TestCase {
 	 */
 	private function wire(ObjectEntity $object, array $annotation): void {
 		$this->objectService->method('find')->willReturn($object);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end wire()
 
@@ -439,6 +439,35 @@ class TransitionEngineInputsTest extends TestCase {
 	}//end testAvailableActionsPublishesDeclaredInputs()
 
 	/**
+	 * An input declared `offer: false` is accepted on the move but not published in the available actions.
+	 *
+	 * @return void
+	 */
+	public function testAnUnofferedInputIsAcceptedButNotPublished(): void {
+		$this->wire(
+			$this->timesheet(),
+			$this->annotation([['field' => 'hours', 'required' => true], ['field' => 'note', 'required' => false, 'offer' => false]])
+		);
+
+		$actions = $this->engine->availableActions(self::OBJ);
+		$this->assertSame([['field' => 'hours', 'required' => true]], $actions[0]['inputs']);
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured): ObjectEntity {
+					$captured = $object;
+					return $this->timesheet();
+				}
+			);
+
+		$this->engine->transition(self::OBJ, 'submit', ['hours' => 8, 'note' => 'week 33']);
+
+		$this->assertSame('week 33', $captured['note']);
+	}//end testAnUnofferedInputIsAcceptedButNotPublished()
+
+	/**
 	 * A transition declaring no inputs publishes an EMPTY list: the key is present,
 	 * because empty is the positive statement "this transition accepts no payload".
 	 *
@@ -529,20 +558,20 @@ class TransitionEngineInputsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredInputsReadsTheTransitionOrAnswersNull(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			['x-openregister-lifecycle' => $this->annotation([['field' => 'reason', 'required' => true]])]
 		);
 
 		$this->assertSame([['field' => 'reason', 'required' => true]], $this->engine->declaredInputs($schema, 'submit'));
 		$this->assertNull($this->engine->declaredInputs($schema, 'vanish'));
 
-		$plain = $this->createMock(Schema::class);
-		$plain->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $this->annotation()]);
+		$plain = new Schema();
+		$plain->setConfiguration(['x-openregister-lifecycle' => $this->annotation()]);
 		$this->assertSame([], $this->engine->declaredInputs($plain, 'submit'), 'declared without inputs is an empty list');
 
-		$lifeless = $this->createMock(Schema::class);
-		$lifeless->method('getConfiguration')->willReturn([]);
+		$lifeless = new Schema();
+		$lifeless->setConfiguration([]);
 		$this->assertNull($this->engine->declaredInputs($lifeless, 'submit'));
 	}//end testDeclaredInputsReadsTheTransitionOrAnswersNull()
 
@@ -618,7 +647,7 @@ class TransitionEngineInputsTest extends TestCase {
 
 		$captured = null;
 		$this->objectService->expects($this->once())
-			->method(constraint: 'saveObject')
+			->method('saveObject')
 			->willReturnCallback(
 				callback: function (array|ObjectEntity $object) use (&$captured): ObjectEntity {
 					$captured = $object;
@@ -628,11 +657,11 @@ class TransitionEngineInputsTest extends TestCase {
 
 		$this->engine->transition(self::OBJ, 'submit', ['feedback' => ['route' => 'mas', 'note' => 'n']]);
 
-		$this->assertIsArray(actual: $captured);
-		$this->assertSame(expected: 'submitted', actual: $captured['status']);
+		$this->assertIsArray($captured);
+		$this->assertSame('submitted', $captured['status']);
 		$this->assertSame(
-			expected: ['receivedOn' => '2026-11-01', 'route' => 'mas', 'note' => 'n'],
-			actual: $captured['feedback']
+			['receivedOn' => '2026-11-01', 'route' => 'mas', 'note' => 'n'],
+			$captured['feedback']
 		);
 	}//end testDottedInputAcceptsTheNestedPayload()
 
@@ -647,7 +676,7 @@ class TransitionEngineInputsTest extends TestCase {
 	public function testDottedInputRefusesAMissingOrUndeclaredChild(): void {
 		$inputs = [['field' => 'feedback.route', 'required' => true]];
 		$this->wire(object: $this->timesheet(), annotation: $this->annotation(inputs: $inputs));
-		$this->objectService->expects($this->never())->method(constraint: 'saveObject');
+		$this->objectService->expects($this->never())->method('saveObject');
 
 		$cases = [
 			[['feedback' => ['other' => 'x']], ['feedback.other']],
@@ -656,9 +685,9 @@ class TransitionEngineInputsTest extends TestCase {
 		foreach ($cases as [$payload, $fields]) {
 			try {
 				$this->engine->transition(self::OBJ, 'submit', $payload);
-				$this->fail(message: 'Expected InvalidTransitionInputException was not thrown.');
+				$this->fail('Expected InvalidTransitionInputException was not thrown.');
 			} catch (InvalidTransitionInputException $e) {
-				$this->assertSame(expected: $fields, actual: $e->getFields());
+				$this->assertSame($fields, $e->getFields());
 			}
 		}
 	}//end testDottedInputRefusesAMissingOrUndeclaredChild()

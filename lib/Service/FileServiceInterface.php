@@ -44,7 +44,13 @@ use OCP\Files\Node;
  * It names FileReaderInterface and FileWriterInterface as well as ObjectFilesInterface,
  * whose read and write halves are the Core ports those two extend.
  */
-interface FileServiceInterface extends ObjectFilesInterface, FileReaderInterface, FileWriterInterface, FileFolderServiceInterface, FileTagCatalogueInterface {
+interface FileServiceInterface extends
+	ObjectFilesInterface,
+	FileReaderInterface,
+	FileWriterInterface,
+	FileFolderServiceInterface,
+	FileTagCatalogueInterface
+{
 
 	/**
 	 * Anonymize a document by replacing detected entities (DELEGATED to DocumentProcessingHandler).
@@ -160,7 +166,7 @@ interface FileServiceInterface extends ObjectFilesInterface, FileReaderInterface
 	 *
 	 * @return array<string, mixed>|null The verdict, or null when no copy was verified.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getLastVerification(): ?array;
 

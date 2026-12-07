@@ -51,6 +51,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -89,6 +90,7 @@ if (class_exists('OCA\\Maps\\Service\\FavoritesService') === false) {
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  * @uses \OCA\OpenRegister\Service\ShareRequest
  * @uses \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class LinkServiceCreateGoldenTest extends TestCase {
 
@@ -120,9 +122,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param string|null               $uid2      Session user.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider emailScenarios
 	 */
+	#[DataProvider('emailScenarios')]
 	public function testLinkEmailGolden(string $messageId, string $uid, int $schemaId, ?array $row, ?string $uid2): void {
 		$mapper = $this->getMockBuilder(EmailLinkMapper::class)->disableOriginalConstructor()
 			->onlyMethods(['findByObjectAccountMessageUid', 'insert'])->getMock();
@@ -197,9 +198,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param bool        $fails       Whether the share manager throws.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shareScenarios
 	 */
+	#[DataProvider('shareScenarios')]
 	public function testCreateShareGolden(int $fileId, int $shareType, ?string $shareWith, int $permissions, ?string $password, ?string $expiration, bool $fails): void {
 		$calls = [];
 		$share = $this->createMock(IShare::class);
@@ -296,9 +296,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param bool        $fails       Whether Deck throws.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider deckScenarios
 	 */
+	#[DataProvider('deckScenarios')]
 	public function testCreateAndLinkCardGolden(?string $description, ?string $duedate, bool $fails): void {
 		$calls = [];
 		$card = new class {
@@ -380,9 +379,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param int         $favoriteId Favourite id returned by Maps.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider mapScenarios
 	 */
+	#[DataProvider('mapScenarios')]
 	public function testCreateAndLinkPoiGolden(string $name, ?string $category, ?string $comment, int $favoriteId): void {
 		$calls = [];
 		$favorites = new class($calls, $favoriteId) {

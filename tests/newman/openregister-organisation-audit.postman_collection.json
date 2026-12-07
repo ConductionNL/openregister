@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "OpenRegister: organisation edits on the administrative audit trail",
-  "description": "REQ-HSA-010 and REQ-HSA-011 (openspec/changes/history-schema-and-settings-edits-audited, task 5.2). An administrator renames an organisation through the API, and the rename is read back as one organisation.updated row from GET /api/audit-trails?category=administrative; the default (domain) list does not carry it.",
+  "description": "REQ-HSA-010 and REQ-HSA-011 (openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited, task 5.2). An administrator renames an organisation through the API, and the rename is read back as one organisation.updated row from GET /api/audit-trails?category=administrative; the default (domain) list does not carry it.",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "auth": {

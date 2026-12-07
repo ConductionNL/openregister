@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Files\Service\File;
  * The review-trail counts of a sanitisation run: comments and tracked changes. Counts only, never content (ADR-005).
  *
  * @spec openspec/specs/office-document-sanitization/spec.md
+ *
+ * @SuppressWarnings(PHPMD.LongVariable) The promoted properties are the report's JSON keys in the stored
+ *                                       audit result and are passed by name; a shorter name changes that contract.
  */
 final class SanitizationRevisionCounts {
 	/**

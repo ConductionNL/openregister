@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Migration\Version1Date20261114100011
  * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
  */
 class Version1Date20261114100011Test extends TestCase {
 	use SchemaTableMockTrait;

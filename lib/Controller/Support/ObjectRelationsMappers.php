@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 /**
  * The mappers and repositories of the object relations API.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsMappers {
 	/**
@@ -35,7 +35,7 @@ final class ObjectRelationsMappers {
 	 *
 	 * @param RegisterMapperInterface $registerMapper Resolves an object's register for that guard.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly RegisterMapperInterface $registerMapper,

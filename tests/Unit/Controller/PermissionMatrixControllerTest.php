@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 
 declare(strict_types=1);
@@ -54,6 +54,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -64,6 +65,29 @@ use ReflectionMethod;
 #[CoversClass(PermissionsAuditController::class)]
 #[CoversClass(StreamedTextResponse::class)]
 #[CoversClass(PermissionMatrixSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditMatrix::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditRules::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionReportScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ScopeAudit::class)]
 class PermissionMatrixControllerTest extends TestCase {
 
 	/**

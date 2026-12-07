@@ -114,6 +114,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 * @return array<int,array<string,mixed>> Files rows.
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-12
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->readableFilesOf(objectId: $ref->id);
@@ -133,7 +134,7 @@ class FilesProvider extends CoreIntegrationProvider {
 				return [];
 			}
 
-			$nodes = $this->fileService->getFilesForEntity($object);
+			$nodes = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
 			$nodes = $this->container->get(FileRestrictionGuardInterface::class)->readableNodes(nodes: $nodes);
 
 			return $this->normalize(nodes: $nodes);
@@ -184,6 +185,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @spec exclude NotImplemented write stub — Files writes still route through FileController;
 	 *              the consolidated write path is owned by pluggable-integration-registry tasks 18-22, not this stub.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls create() by name with the RefIntegrationProvider shape.
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		throw new NotImplementedException(

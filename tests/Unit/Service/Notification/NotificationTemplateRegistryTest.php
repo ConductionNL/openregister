@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Kernel\Contracts\TemplateRendering;
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;

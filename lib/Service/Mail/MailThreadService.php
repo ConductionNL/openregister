@@ -35,7 +35,7 @@ use OCP\Files\Node;
  * one is left out, so a reply that answers it shows its parent as a gap
  * naming only the `Message-ID` the reply itself carries.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 class MailThreadService {
 
@@ -64,7 +64,7 @@ class MailThreadService {
 	 * @return array{thread: list<array<string, mixed>>, position: int|null} The thread; empty with a
 	 *         null position when the file carries no thread headers.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+	 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 	 */
 	public function threadOf(int $fileId, callable $mayRead): array {
 		$files = $this->readableSiblings(fileId: $fileId, mayRead: $mayRead);

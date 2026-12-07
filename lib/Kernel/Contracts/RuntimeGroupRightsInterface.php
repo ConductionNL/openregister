@@ -59,7 +59,7 @@ interface RuntimeGroupRightsInterface {
 	 *
 	 * @throws \InvalidArgumentException When the app id, kind or slug is unusable.
 	 *
-	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
 	public function declare(string $appId, string $kind, string $slug, array $authorization): void;
 
@@ -70,7 +70,7 @@ interface RuntimeGroupRightsInterface {
 	 *
 	 * @return array{schemas: array<string, array<string, list<mixed>>>, registers: array<string, array<string, list<mixed>>>}
 	 *
-	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
 	public function forApp(string $appId): array;
 }//end interface

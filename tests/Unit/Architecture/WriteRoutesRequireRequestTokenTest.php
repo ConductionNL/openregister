@@ -97,6 +97,17 @@ class WriteRoutesRequireRequestTokenTest extends TestCase {
 			$classes[$class[1]]        ??= $fqcn;
 		}
 
+		// OpenRegister binds its StoreController in the container to AppHost's
+		// generic store controller (Bootstrap::aliasStoreController, #11817)
+		// instead of defining the class; only when Application.php declares it,
+		// directly or through AppHostRegistrar::aliasOwnStoreController().
+		$application = (string) file_get_contents(dirname(__DIR__, 3) . '/lib/AppInfo/Application.php');
+		if (str_contains($application, 'Bootstrap::aliasStoreController(') === true
+			|| str_contains($application, 'AppHostRegistrar::aliasOwnStoreController(') === true
+		) {
+			$classes['Store'] ??= 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
+		}
+
 		return $classes;
 	}//end controllerClasses()
 

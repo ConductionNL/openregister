@@ -172,7 +172,7 @@ class UpdateFileHandlerTest extends TestCase {
 		});
 
 		$this->handlerRecording(checksum: $checksum)->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: new ObjectEntity())
 		);
 
 		$this->assertSame(['write', 'checksum'], $order);
@@ -186,7 +186,7 @@ class UpdateFileHandlerTest extends TestCase {
 		$this->expectException(Exception::class);
 
 		$this->handlerRecording(checksum: $checksum)->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: new ObjectEntity())
 		);
 	}//end testARefusedReplaceRecordsNoChecksum()
 
@@ -206,7 +206,7 @@ class UpdateFileHandlerTest extends TestCase {
 		// Valid base64 ("testcontent") so the handler's base64 round-trip check
 		// does not trip on invalid input before reaching the write-permission gate.
 		$this->handler->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: new ObjectEntity())
 		);
 	}//end testUpdateRefusedWithoutWritePermission()
 
@@ -217,7 +217,7 @@ class UpdateFileHandlerTest extends TestCase {
 		$file->expects($this->once())->method('putContent')->with(data: 'testcontent');
 
 		$result = $this->handler->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: 'dGVzdGNvbnRlbnQ=', tags: [], object: new ObjectEntity())
 		);
 
 		$this->assertSame($file, $result);
@@ -232,7 +232,7 @@ class UpdateFileHandlerTest extends TestCase {
 		$file->expects($this->once())->method('putContent')->with(data: $raw);
 
 		$result = $this->handler->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: $raw, tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: $raw, tags: [], object: new ObjectEntity())
 		);
 
 		$this->assertSame($file, $result);
@@ -254,7 +254,7 @@ class UpdateFileHandlerTest extends TestCase {
 		rewind($stream);
 
 		$result = $this->handler->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: $stream, tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: $stream, tags: [], object: new ObjectEntity())
 		);
 
 		$this->assertSame($file, $result);
@@ -279,7 +279,7 @@ class UpdateFileHandlerTest extends TestCase {
 		rewind($stream);
 
 		$result = $this->handler->updateFile(
-			overwrite: new FileOverwrite(filePath: 42, content: $stream, tags: [], object: $this->createMock(ObjectEntity::class))
+			overwrite: new FileOverwrite(filePath: 42, content: $stream, tags: [], object: new ObjectEntity())
 		);
 
 		$this->assertSame($file, $result);
@@ -304,7 +304,7 @@ class UpdateFileHandlerTest extends TestCase {
 
 		try {
 			$this->handler->updateFile(
-				overwrite: new FileOverwrite(filePath: 42, content: $stream, tags: [], object: $this->createMock(ObjectEntity::class))
+				overwrite: new FileOverwrite(filePath: 42, content: $stream, tags: [], object: new ObjectEntity())
 			);
 		} finally {
 			fclose($stream);

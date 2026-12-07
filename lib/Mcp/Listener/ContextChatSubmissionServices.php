@@ -46,7 +46,7 @@ final class ContextChatSubmissionServices {
 	 * @param ListenerDeferralInterface|null $deferral Moves the event work to a job; null runs it inline.
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	public function __construct(
 		public readonly ContainerInterface $container,

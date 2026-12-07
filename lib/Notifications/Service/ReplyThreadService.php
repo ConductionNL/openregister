@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Resolves reply headers against the recorded links, within the caller's reach.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class ReplyThreadService implements ReplyThreadResolutionInterface {
 	/**
@@ -60,7 +60,7 @@ class ReplyThreadService implements ReplyThreadResolutionInterface {
 	 *
 	 * @return array<string, mixed> The resolver's answer, with `scope: user`.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(array $headers): array {
 		$answer = $this->resolver->resolve(
@@ -82,7 +82,7 @@ class ReplyThreadService implements ReplyThreadResolutionInterface {
 	 *
 	 * @return array<string, mixed> The resolver's answer, with `scope: system`.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolveAsSystem(array $headers): array {
 		$answer = $this->resolver->resolve(

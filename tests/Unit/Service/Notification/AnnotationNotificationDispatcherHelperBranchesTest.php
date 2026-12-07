@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -58,6 +58,7 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IServerContainer;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -150,11 +151,11 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider scopeProvider
 	 *
 	 * @param array<string, mixed> $spec     The rule.
 	 * @param array<int, string>   $expected The scopes, narrowest first.
 	 */
+	#[DataProvider('scopeProvider')]
 	public function testDispatchScopesAreNarrowestFirst(array $spec, ?string $slug, int|string|null $register, array $expected): void {
 		$schema = new Schema();
 		$schema->setId(12);
@@ -198,9 +199,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider organisationProvider
-	 */
+	#[DataProvider('organisationProvider')]
 	public function testTheOrganisationPinAllowsOnlyAnExactMatch(mixed $pinned, ?string $objectOrg, bool $allowed): void {
 		$object = new ObjectEntity();
 		$object->setOrganisation($objectOrg);
@@ -229,9 +228,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider subscriptionProvider
-	 */
+	#[DataProvider('subscriptionProvider')]
 	public function testOnlyUsersAreFilteredBySubscription(mixed $recipient, bool $kept): void {
 		$this->assertSame(
 			$kept,
@@ -260,9 +257,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider noRolesProvider
-	 */
+	#[DataProvider('noRolesProvider')]
 	public function testWithoutARoleMapThereAreNoRoleGroups(mixed $authorization): void {
 		$schema = new Schema();
 		$schema->setAuthorization($authorization);
@@ -292,9 +287,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider localeProvider
-	 */
+	#[DataProvider('localeProvider')]
 	public function testTheUserLocaleIsTheBareLanguage(mixed $stored, ?string $expected): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->with('alice', 'core', 'lang', '')->willReturn($stored);
@@ -350,9 +343,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider originProvider
-	 */
+	#[DataProvider('originProvider')]
 	public function testTheOriginAppFallsBackToTheRegistersApp(mixed $declared, ?string $application, string $expected): void {
 		$register = new Register();
 		$register->setApplication($application);

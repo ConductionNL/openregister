@@ -6,7 +6,7 @@ import axios from '@nextcloud/axios'
  * The Connections page's daily report dialog: the recipients choice, the hour,
  * the quiet-day option, and the requests behind save, switch off and test.
  *
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import ConnectionReportDialog, {
@@ -65,6 +65,11 @@ jest.mock('@nextcloud/vue', () => ({
 		emits: ['update:modelValue'],
 		template: '<select />',
 	},
+}))
+// The dialog mounts CnDialog, the fleet dialog shell; serve it the NcDialog stand-in above under its own name.
+jest.mock('@conduction/nextcloud-vue', () => ({
+	...jest.requireActual('@conduction/nextcloud-vue'),
+	CnDialog: { ...jest.requireMock('@nextcloud/vue').NcDialog, name: 'CnDialog' },
 }))
 
 const API = '/index.php/apps/openregister/api/v1/scheduled-reports'
@@ -285,9 +290,9 @@ describe('ConnectionReportDialog', () => {
 
 	it('closes from its own close button and from Cancel', async () => {
 		const wrapper = await mountWith([])
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', true)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', true)
 		expect(useNavigationStore(pinia).dialog).toBe('connectionReport')
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		expect(useNavigationStore(pinia).dialog).toBe(false)
 
 		useNavigationStore(pinia).setDialog('connectionReport')

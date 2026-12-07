@@ -2,11 +2,11 @@
  * The catalogue vocabularies match what the server accepts, and the schemas
  * list gets a filterable classification column.
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { catalogueVocabulary, classificationColumn, classificationLabel } from './schemaCatalogue.js'
+import { catalogueRows, catalogueVocabulary, classificationColumn, classificationLabel } from './schemaCatalogue.js'
 
 jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (_app, text) => text }))
 
@@ -30,5 +30,22 @@ describe('classificationLabel', () => {
 		expect(classificationLabel('strictly-confidential')).toBe('Strictly confidential')
 		expect(classificationLabel(null)).toBe('')
 		expect(classificationLabel('unknown')).toBe('unknown')
+	})
+})
+
+describe('catalogueRows', () => {
+	it('lists the catalogue card in the board order, empty where unset', () => {
+		const rows = catalogueRows({
+			classification: 'internal',
+			catalogue: { maintainer: { organisation: 'Team Openbare ruimte' }, contact: { name: 'Pieter Jansen' }, sourceSystem: 'Meldingen-app', updateFrequency: 'realtime' },
+		})
+		expect(rows.map((row) => [row.key, row.value])).toEqual([
+			['owner', 'Team Openbare ruimte'],
+			['contact', 'Pieter Jansen'],
+			['sourceSystem', 'Meldingen-app'],
+			['updateFrequency', 'Real time'],
+			['classification', 'Internal'],
+		])
+		expect(catalogueRows({}).every((row) => row.value === '')).toBe(true)
 	})
 })

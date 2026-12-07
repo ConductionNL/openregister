@@ -85,8 +85,8 @@ interface MigrationServiceInterface {
 	public function migrateToMagicTable(
 		Register $register,
 		Schema $schema,
-		int $batchSize = 100,
-		bool $dryRun = false,
+		int $batchSize,
+		bool $dryRun,
 	): array;
 
 	/**
@@ -107,7 +107,7 @@ interface MigrationServiceInterface {
 	public function migrateToBlobStorage(
 		Register $register,
 		Schema $schema,
-		int $batchSize = 100,
-		bool $dryRun = false,
+		int $batchSize,
+		bool $dryRun,
 	): array;
 }//end interface

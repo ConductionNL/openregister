@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Notifications sends the mail; the email-link table it writes belongs to
  * Integrations, which binds its writer to this contract.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 interface OutboundMailLinkRecorderInterface {
 
@@ -40,7 +40,7 @@ interface OutboundMailLinkRecorderInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function record(MailObjectBinding $object, string $rfcMessageId, string $subject, string $recipient): void;
 }//end interface

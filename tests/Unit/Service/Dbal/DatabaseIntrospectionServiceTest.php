@@ -332,7 +332,7 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testListTablesNamesTablesAndViews(): void {
 		$listing = $this->service()->listTables(source: $this->source(path: self::$fixturePath));
@@ -349,7 +349,7 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testPickedTablesAreTheOnlyOnesIntrospected(): void {
 		$source = $this->source(path: self::$fixturePath);

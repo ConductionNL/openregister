@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
-use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -31,24 +30,6 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration to add active column to organisations table
  */
 class Version1Date20250123120000 extends SimpleMigrationStep {
-
-	/**
-	 * Database connection
-	 *
-	 * @var IDBConnection
-	 */
-	private IDBConnection $connection;
-
-	/**
-	 * Constructor
-	 *
-	 * @param IDBConnection $connection Database connection
-	 *
-	 * @return void
-	 */
-	public function __construct(IDBConnection $connection) {
-		$this->connection = $connection;
-	}//end __construct()
 
 	/**
 	 * Pre-schema change operations

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\MigrationPackService;
 use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use OCA\OpenRegister\Service\MigrationPack\PackRevision;
@@ -253,9 +254,8 @@ final class MigrationPackServiceGuardOrderGoldenTest extends TestCase {
 	 * @param array<string, mixed> $case The case.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider updates
 	 */
+	#[DataProvider('updates')]
 	public function testUpdateGuards(array $case): void {
 		$stored = $this->stored($case['slug'], $case['builtin'], $case['updatedAt']);
 		$service = $this->service(stored: $stored, takenSlugs: $case['taken'], deletedSlugs: $case['deleted']);
@@ -320,9 +320,8 @@ final class MigrationPackServiceGuardOrderGoldenTest extends TestCase {
 	 * @param array<string, mixed> $case The case.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider creates
 	 */
+	#[DataProvider('creates')]
 	public function testCreateGuards(array $case): void {
 		$service = $this->service(stored: null, takenSlugs: $case['taken'], deletedSlugs: $case['deleted']);
 

@@ -70,17 +70,11 @@ class MigrateStorageCommandGoldenTest extends TestCase {
 	#[DataProvider('cases')]
 	public function testExecuteMatchesGolden(array $args, array $world): void {
 		$calls = [];
-		$register = new class extends Register {
-			public function getName(): string {
-				return 'Zaken';
-			}
-		};
+		$register = new Register();
+		$register->setTitle('Zaken');
 		$register->setId(1);
-		$schema = new class extends Schema {
-			public function getName(): string {
-				return 'Five';
-			}
-		};
+		$schema = new Schema();
+		$schema->setTitle('Five');
 		$schema->setId(5);
 
 		$service = $this->createMock(MigrationService::class);

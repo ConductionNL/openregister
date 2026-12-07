@@ -31,10 +31,10 @@ class LazySchemaCatalogTest extends TestCase {
 	 * @return void
 	 */
 	public function testConstructingItBuildsNoMapper(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$this->assertInstanceOf(expected: SchemaCatalogInterface::class, actual: new LazySchemaCatalog(container: $container));
+		$this->assertInstanceOf(SchemaCatalogInterface::class, new LazySchemaCatalog(container: $container));
 	}//end testConstructingItBuildsNoMapper()
 
 	/**
@@ -43,13 +43,12 @@ class LazySchemaCatalogTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachAccessorResolvesOnlyItsOwnMapper(): void {
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$schemas   = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$tables    = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$schemas   = $this->createMock(SchemaMapperInterface::class);
+		$tables    = $this->createMock(MagicMapperInterface::class);
 		$asked     = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturnCallback(callback:
-			static function (string $id) use (&$asked, $registers, $schemas, $tables) {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static function (string $id) use (&$asked, $registers, $schemas, $tables) {
 				$asked[] = $id;
 				return [
 					RegisterMapperInterface::class => $registers,
@@ -60,10 +59,10 @@ class LazySchemaCatalogTest extends TestCase {
 		);
 		$catalog = new LazySchemaCatalog(container: $container);
 
-		$this->assertSame(expected: $schemas, actual: $catalog->schemas());
-		$this->assertSame(expected: [SchemaMapperInterface::class], actual: $asked);
-		$this->assertSame(expected: $registers, actual: $catalog->registers());
-		$this->assertSame(expected: $tables, actual: $catalog->tables());
-		$this->assertSame(expected: [SchemaMapperInterface::class, RegisterMapperInterface::class, MagicMapperInterface::class], actual: $asked);
+		$this->assertSame($schemas, $catalog->schemas());
+		$this->assertSame([SchemaMapperInterface::class], $asked);
+		$this->assertSame($registers, $catalog->registers());
+		$this->assertSame($tables, $catalog->tables());
+		$this->assertSame([SchemaMapperInterface::class, RegisterMapperInterface::class, MagicMapperInterface::class], $asked);
 	}//end testEachAccessorResolvesOnlyItsOwnMapper()
 }//end class

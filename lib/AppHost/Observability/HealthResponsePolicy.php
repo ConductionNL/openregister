@@ -38,6 +38,8 @@ final readonly class HealthResponsePolicy {
 	 * @param string $statusCodePolicy adr006|always200.
 	 * @param bool $cors Emit CORS headers when true.
 	 * @param bool $upFollowsHealth The `up` gauge reports 0 unless health is "ok".
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public string $statusCodePolicy = ObservabilityManifest::POLICY_ADR006,

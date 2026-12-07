@@ -1,0 +1,186 @@
+<?php
+
+/**
+ * InstanceSetJobs runs the serialisation and the load as bulk jobs.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Import
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Import;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use InvalidArgumentException;
+use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
+use OCA\OpenRegister\Service\Import\InstanceSetJobs;
+use OCA\OpenRegister\Service\Import\InstanceSetLoader;
+use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
+use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Both run as background jobs with progress and a per-row outcome (REQ-IPC-005).
+ */
+final class InstanceSetJobsTest extends TestCase {
+
+	private InMemoryRunRecords $records;
+
+	/** @var IJobList&MockObject */
+	private IJobList $jobList;
+
+	/** @var InstanceSetSerialiser&MockObject */
+	private InstanceSetSerialiser $serialiser;
+
+	/** @var InstanceSetLoader&MockObject */
+	private InstanceSetLoader $loader;
+
+	/** @var list<string> */
+	private array $cleanup = [];
+
+	protected function setUp(): void {
+		$this->records = new InMemoryRunRecords();
+		$this->jobList = $this->createMock(IJobList::class);
+		$this->serialiser = $this->createMock(InstanceSetSerialiser::class);
+		$this->loader = $this->createMock(InstanceSetLoader::class);
+	}
+
+	protected function tearDown(): void {
+		foreach ($this->cleanup as $path) {
+			@unlink($path);
+		}
+	}
+
+	private function service(): InstanceSetJobs {
+		return new InstanceSetJobs($this->records, $this->jobList, $this->serialiser, $this->loader);
+	}
+
+	public function testASerialisationIsQueuedAsARunningBulkJob(): void {
+		$this->jobList->expects($this->once())->method('add')
+			->with(ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER, ['job_id' => 1]);
+
+		$job = $this->service()->queueSerialise('admin');
+
+		$this->assertSame(InstanceSetJobs::ACTION_SERIALISE, $job['action']);
+		$this->assertSame(RunRecordsInterface::STATE_RUNNING, $job['state']);
+		$this->assertSame(RunRecordsInterface::SELECTION_INSTANCE_SET, $job['selectionType']);
+		$this->assertSame('admin', $job['startedBy']);
+		$this->assertSame($job, $this->service()->runnable($job['id']));
+	}
+
+	public function testTheSerialisationWritesTheSetAndReportsEachRow(): void {
+		$set = [
+			'format'      => InstanceSetSerialiser::FORMAT,
+			'outcome'     => [['register' => 'school', 'status' => 'exported', 'objects' => 2], ['register' => 'kapot', 'status' => 'failed', 'error' => 'x']],
+			'fileOutcome' => [['register' => 'school', 'object' => 'u', 'file' => 'a.pdf', 'status' => 'skipped']],
+			'secrets'     => ['excluded' => true, 'paths' => [], 'note' => ''],
+		];
+		$this->serialiser->method('serialise')->willReturn($set);
+		$service = $this->service();
+		$job = $service->queueSerialise('admin');
+
+		$done = $service->run($job);
+		$path = $service->setFileOf($done['id']);
+		$this->cleanup[] = $path;
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+		$this->assertSame([3, 1, 1, 1], [$done['total'], $done['applied'], $done['failed'], $done['skipped']]);
+		$this->assertNull($service->runnable($done['id']));
+		$this->assertSame($set, json_decode((string)file_get_contents($path), true));
+	}
+
+	public function testAPlainSerialisationBuildsThePlainSetOnce(): void {
+		$this->serialiser->expects($this->once())->method('serialise')
+			->willReturn(['outcome' => [], 'fileOutcome' => [], 'secrets' => []]);
+		$this->serialiser->expects($this->never())->method('serialiseEncrypted');
+		$service = $this->service();
+
+		$done = $service->run($service->queueSerialise('admin'));
+		$this->cleanup[] = $service->setFileOf($done['id']);
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+	}
+
+	public function testAnEncryptedSerialisationBuildsOnlyTheOpenedSet(): void {
+		// Building the instance set exports every register with its objects and files; the plain set is never needed here.
+		$this->serialiser->expects($this->never())->method('serialise');
+		$this->serialiser->expects($this->once())->method('serialiseEncrypted')
+			->willReturn(['outcome' => [], 'fileOutcome' => [], 'secrets' => []]);
+		$service = $this->service();
+		$job = $service->queueSerialise('admin');
+		$job['selection']['encryption'] = ['mode' => 'key', 'keyId' => 'cred-1'];
+
+		$service->run($job);
+	}
+
+	public function testALoadReadsTheStagedSetReportsItsRowsAndRemovesTheFile(): void {
+		$upload = tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode(['format' => InstanceSetSerialiser::FORMAT, 'version' => 1]));
+		$this->cleanup[] = $upload;
+		$rows = [
+			['kind' => 'register', 'item' => 'school', 'status' => 'loaded'],
+			['kind' => 'object', 'item' => 'u-1', 'status' => 'loaded'],
+			['kind' => 'secret', 'item' => 'configuration.apiToken', 'status' => 'needs-secret'],
+		];
+		$this->loader->expects($this->once())->method('load')
+			->with(['format' => InstanceSetSerialiser::FORMAT, 'version' => 1])->willReturn($rows);
+		$service = $this->service();
+		$job = $service->queueLoad('admin', $upload);
+		$staged = $job['selection']['path'];
+
+		$done = $service->run($job);
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+		$this->assertSame($rows, $done['report']['rows']);
+		$this->assertSame([3, 2, 1], [$done['total'], $done['applied'], $done['refused']]);
+		$this->assertFileDoesNotExist($staged);
+	}
+
+	public function testAFailedLoadFailsTheJobAndNamesWhy(): void {
+		$upload = tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, '{}');
+		$this->cleanup[] = $upload;
+		$this->loader->method('load')->willThrowException(new InvalidArgumentException('This is not an OpenRegister instance set.'));
+		$service = $this->service();
+
+		$done = $service->run($service->queueLoad('admin', $upload));
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('This is not an OpenRegister instance set.', $done['report']['error']);
+	}
+
+	public function testOnlyACompletedSerialisationHasASetToDownload(): void {
+		$job = $this->records->open(['action' => InstanceSetJobs::ACTION_LOAD, 'state' => RunRecordsInterface::STATE_COMPLETED]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->service()->setFileOf($job['id']);
+	}
+
+	public function testAnUnknownJobHasNoSet(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->service()->setFileOf(99);
+	}
+
+	public function testAReportedPathOutsideTheSetFilesIsNeverServed(): void {
+		$job = $this->records->open(
+			['action' => InstanceSetJobs::ACTION_SERIALISE, 'state' => RunRecordsInterface::STATE_COMPLETED, 'report' => ['path' => '/etc/passwd']]
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->service()->setFileOf($job['id']);
+	}
+}

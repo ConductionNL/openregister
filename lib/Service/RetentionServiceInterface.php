@@ -270,7 +270,7 @@ interface RetentionServiceInterface extends RecordRetentionStampsInterface {
 	 *
 	 * @return string|null An InheritedAppraisal reason naming the ancestor or the unresolved reference.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function heldBackByAncestor(ObjectEntity $object): ?string;
 }//end interface

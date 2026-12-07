@@ -95,10 +95,10 @@ function kpiWidgets() {
  */
 function panelWidgets() {
 	return [
-		flushWidget('popular-terms', t('openregister', 'Popular Search Terms')),
-		flushWidget('objects-by-register', t('openregister', 'Objects by Register')),
-		flushWidget('objects-by-schema', t('openregister', 'Objects by Schema')),
-		customWidget('objects-chart', t('openregister', 'Objects Distribution')),
+		flushWidget('popular-terms', t('openregister', 'Popular search terms')),
+		flushWidget('objects-by-register', t('openregister', 'Objects by register')),
+		flushWidget('objects-by-schema', t('openregister', 'Objects by schema')),
+		customWidget('objects-chart', t('openregister', 'Objects distribution')),
 	]
 }
 
@@ -146,7 +146,7 @@ function countColumn(label) {
  */
 export function termColumns() {
 	return [
-		{ key: 'term', label: t('openregister', 'Search Term'), sortable: true },
+		{ key: 'term', label: t('openregister', 'Search term'), sortable: true },
 		countColumn(t('openregister', 'Count')),
 		{ key: 'effectiveness', label: t('openregister', 'Effectiveness') },
 	]

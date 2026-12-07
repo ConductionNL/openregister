@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use InvalidArgumentException;
 /**
  * What an affected-set read asks for: the relation types to follow, the ones to prune, and which schemas are parties.
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 final class AffectedSetQuery {
 
@@ -49,7 +49,7 @@ final class AffectedSetQuery {
 	 *
 	 * @throws InvalidArgumentException When the type list is empty.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ?array $types = null,
@@ -70,7 +70,7 @@ final class AffectedSetQuery {
 	 *
 	 * @return self The query.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function withPartySchemas(array $schemas): self {
 		$query = clone $this;
@@ -86,7 +86,7 @@ final class AffectedSetQuery {
 	 *
 	 * @return bool True when the type is pruned.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function prunes(string $type): bool {
 		return in_array($type, $this->prune, true);
@@ -99,7 +99,7 @@ final class AffectedSetQuery {
 	 *
 	 * @return bool True when no type filter is set or the type is named.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function follows(string $type): bool {
 		return $this->types === null || in_array($type, $this->types, true);
@@ -112,7 +112,7 @@ final class AffectedSetQuery {
 	 *
 	 * @return bool True for a party schema.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function isParty(string $schema): bool {
 		return in_array($schema, $this->partySchemas, true);

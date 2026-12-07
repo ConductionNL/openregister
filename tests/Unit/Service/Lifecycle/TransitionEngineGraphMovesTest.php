@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -48,6 +48,25 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 /**
  * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
  * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionRequest
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionRun
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class TransitionEngineGraphMovesTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
@@ -196,8 +215,8 @@ class TransitionEngineGraphMovesTest extends TestCase {
 				$extras
 			),
 		];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 
 		$this->objectService->method('find')->willReturn($case);
 		$this->schemaMapper->method('find')->willReturn($schema);

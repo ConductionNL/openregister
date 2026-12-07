@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  *
  * A file that is not published has no record and passes unchecked.
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 class PublishedDownloadGuard {
 
@@ -56,7 +56,7 @@ class PublishedDownloadGuard {
 	 * @param PublishedDigestService $service Compares a file with its record and writes the mismatch row.
 	 * @param LoggerInterface        $logger  Where operations reads the alert.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
 		private readonly FileDigestMapper $digests,
@@ -76,7 +76,7 @@ class PublishedDownloadGuard {
 	 * @throws PublishedFileChangedException When the bytes no longer match the recorded digest.
 	 * @throws Exception When the file cannot be read to compare it.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function reprDigestFor(File $file, ?ObjectEntity $object): ?string {
 		$record = $this->digests->findOpenForFile(fileId: (int)$file->getId());
@@ -123,7 +123,7 @@ class PublishedDownloadGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	private function flag(FileDigest $record, string $current): void {
 		try {
@@ -143,7 +143,7 @@ class PublishedDownloadGuard {
 	 *
 	 * @return string `sha-256=:<base64>:`.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public static function reprDigest(string $sha256): string {
 		return 'sha-256=:' . base64_encode((string)hex2bin($sha256)) . ':';

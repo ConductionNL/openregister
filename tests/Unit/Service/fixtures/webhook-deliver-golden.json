@@ -6,6 +6,42 @@
                 "client.request"
             ],
             [
+                "logger.error",
+                "[WebhookService] Webhook delivery failed",
+                {
+                    "webhook_id": 7,
+                    "webhook_name": "Golden hook",
+                    "event": "Golden\\Event",
+                    "error": "Could not resolve host",
+                    "error_details": {
+                        "connection_error": true,
+                        "request_url": "https://93.184.216.34/hook",
+                        "request_method": "POST",
+                        "timeout": 30
+                    },
+                    "attempt": 1,
+                    "max_retries": 3,
+                    "exception_class": "GuzzleHttp\\Exception\\ConnectException",
+                    "exception_code": 0
+                }
+            ],
+            [
+                "webhookMapper.updateStatistics",
+                7,
+                false
+            ],
+            [
+                "logger.info",
+                "[WebhookService] Scheduling webhook retry",
+                {
+                    "webhook_id": 7,
+                    "webhook_name": "Golden hook",
+                    "event": "Golden\\Event",
+                    "attempt": 2,
+                    "delay": 300
+                }
+            ],
+            [
                 "webhookLogMapper.insert",
                 {
                     "id": null,
@@ -28,22 +64,13 @@
                     "method": "POST",
                     "success": false,
                     "statusCode": null,
-                    "requestBody": null,
+                    "requestBody": "{\"event\":\"Golden\\\\Event\",\"webhook\":{\"id\":\"webhook-uuid-7\",\"name\":\"Golden hook\"},\"data\":{\"kind\":\"thing\",\"id\":5},\"timestamp\":\"<time>\",\"attempt\":1}",
                     "responseBody": null,
                     "errorMessage": "Could not resolve host",
                     "attempt": 1,
-                    "nextRetryAt": null,
+                    "nextRetryAt": "<time>",
                     "durationMs": "<ms>",
                     "payloadRaw": "{\"event\":\"Golden\\\\Event\",\"webhook\":{\"id\":\"webhook-uuid-7\",\"name\":\"Golden hook\"},\"data\":{\"kind\":\"thing\",\"id\":5},\"timestamp\":\"<time>\",\"attempt\":1}"
-                }
-            ],
-            [
-                "logger.error",
-                "[WebhookService] Unexpected error during webhook delivery",
-                {
-                    "webhook_id": 7,
-                    "event": "Golden\\Event",
-                    "error": "Could not resolve host"
                 }
             ]
         ]

@@ -74,7 +74,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 * Memoised because the declaration event is dispatched to every installed
 	 * app, and the answer cannot change inside one request.
 	 *
-	 * @var array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}>|null
+	 * @var array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}>|null
 	 */
 	private ?array $resolved = null;
 
@@ -102,7 +102,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	/**
 	 * Every grantable permission, keyed by verb.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}>
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}>
 	 *         The catalogue.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
@@ -133,7 +133,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	/**
 	 * The canonical verbs as catalogue entries, owned by this app at every level.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}>
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}>
 	 */
 	private static function canonicalEntries(): array {
 		$catalogue = [];
@@ -212,7 +212,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @param string $verb The verb.
 	 *
-	 * @return array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}|null
+	 * @return array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}|null
 	 *         The entry, or null.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
@@ -412,7 +412,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 * an administrator wanted, loudly and at save time. A catalogue that guessed
 	 * at the missing half would accept a verb nothing evaluates.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>}>
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, rulesDecide?: bool}>
 	 *         The declarations.
 	 */
 	private function collectDeclarations(): array {

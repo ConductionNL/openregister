@@ -9,23 +9,21 @@ import {
 </script>
 
 <template>
-	<NcModal labelId="View Object Audit Trail modal" @close="closeDialog">
+	<CnDialog :name="t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id })" size="normal" @closing="closeDialog">
 		<div class="modal__content">
 			<div class="audit-item">
-				<h3>Audit Trail ID: {{ auditTrail.id }}</h3>
-
 				<div class="audit-item-details">
 					<p>
 						<strong>{{ t('openregister', 'Action:') }}</strong>
 						{{ auditTrail.action }}
 					</p>
 					<p>
-						<strong>User:</strong> {{ auditTrail.userName }} ({{
+						<strong>{{ t('openregister', 'User') }}:</strong> {{ auditTrail.userName }} ({{
 							auditTrail.user
 						}})
 					</p>
-					<p><strong>Session:</strong> {{ auditTrail.session }}</p>
-					<p><strong>IP Address:</strong> {{ auditTrail.ipAddress }}</p>
+					<p><strong>{{ t('openregister', 'Session') }}:</strong> {{ auditTrail.session }}</p>
+					<p><strong>{{ t('openregister', 'IP address') }}:</strong> {{ auditTrail.ipAddress }}</p>
 					<p>
 						<strong>{{ t('openregister', 'Created:') }}</strong>
 						{{ new Date(auditTrail.created).toLocaleString() }}
@@ -33,7 +31,7 @@ import {
 				</div>
 
 				<div v-if="auditTrail.changed" class="audit-trail-changes">
-					<h4>Changes:</h4>
+					<h4>{{ t('openregister', 'Changes') }}:</h4>
 					<div class="audit-trail-table-container">
 						<table class="audit-trail-table">
 							<thead>
@@ -42,10 +40,10 @@ import {
 										{{ t('openregister', 'Field') }}
 									</th>
 									<th scope="col">
-										{{ t('openregister', 'Old Value') }}
+										{{ t('openregister', 'Old value') }}
 									</th>
 									<th scope="col">
-										{{ t('openregister', 'New Value') }}
+										{{ t('openregister', 'New value') }}
 									</th>
 								</tr>
 							</thead>
@@ -65,7 +63,7 @@ import {
 				</div>
 
 				<div class="audit-trail-linked-items">
-					<h4>Linked Items:</h4>
+					<h4>{{ t('openregister', 'Linked items') }}:</h4>
 					<div class="audit-trail-linked-items-container">
 						<div>
 							<p>
@@ -79,7 +77,7 @@ import {
 							<NcButton
 								variant="tertiary"
 								:aria-label="
-									t('openregister', 'Go to linked Schema')
+									t('openregister', 'Go to linked schema')
 								"
 								@click="goToSchema">
 								<template #icon>
@@ -101,7 +99,7 @@ import {
 							<NcButton
 								variant="tertiary"
 								:aria-label="
-									t('openregister', 'Go to linked Register')
+									t('openregister', 'Go to linked register')
 								"
 								@click="goToRegister">
 								<template #icon>
@@ -114,23 +112,24 @@ import {
 				</div>
 			</div>
 
-			<CloseCancelButton label="Close" @click="closeDialog" />
+			<CloseCancelButton :label="t('openregister', 'Close')" @click="closeDialog" />
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
 /**
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
-import { NcButton, NcLoadingIcon, NcModal } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import OpenInApp from 'vue-material-design-icons/OpenInApp.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 
 export default {
 	name: 'ViewObjectAuditTrail',
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		CloseCancelButton,
 	},

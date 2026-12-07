@@ -2,17 +2,17 @@
 
 exports[`cache management renders when unavailable 1`] = `
 "<div>
-<x-settingssection name="Cache Management" description="Monitor and manage API caching for optimal performance" loading="false" loadingmessage="t:Loading cache statistics...">
+<x-settingssection name="t:Cache management" description="t:Monitor and manage API caching for better performance" loading="false" loadingmessage="t:Loading cache statistics…">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Clear Cache</slot-default>
+<slot-default>t:Clear cache</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -22,17 +22,17 @@ exports[`cache management renders when unavailable 1`] = `
 <slot-default>
 <div class="cache-unavailable">
 <div class="unavailable-message">
-<h4>⚠️ Cache Statistics Unavailable</h4>
-<p>Cache monitoring is not available. This can happen when:</p>
+<h4>⚠️ t:Cache statistics unavailable</h4>
+<p>t:Cache monitoring is not available. This can happen when:</p>
 <ul>
-<li>Cache systems are not properly configured</li>
-<li>Statistics collection is disabled for performance reasons</li>
-<li>Cache backends don't support statistics</li>
+<li>t:Cache systems are not properly configured</li>
+<li>t:Statistics collection is disabled for performance reasons</li>
+<li>t:Cache backends do not support statistics</li>
 </ul>
 <div class="error-details">
-<strong>Technical Details:</strong>No stats</div>
+<strong>t:Technical details:</strong>No stats</div>
 <p class="performance-note">
-<strong>Note:</strong>This is normal behavior as storing cache metadata in database tables would cause performance issues. Cache systems are working but detailed statistics are not collected.</p>
+<strong>t:Note:</strong>t:This is normal. Storing cache metadata in database tables would slow the system down. The caches work, but detailed statistics are not collected.</p>
 </div>
 </div>
 </slot-default>
@@ -42,17 +42,17 @@ exports[`cache management renders when unavailable 1`] = `
 
 exports[`cache management renders while busy 1`] = `
 "<div>
-<x-settingssection name="Cache Management" description="Monitor and manage API caching for optimal performance" loading="false" loadingmessage="t:Loading cache statistics...">
+<x-settingssection name="t:Cache management" description="t:Monitor and manage API caching for better performance" loading="false" loadingmessage="t:Loading cache statistics…">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Clear Cache</slot-default>
+<slot-default>t:Clear cache</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
@@ -64,131 +64,131 @@ exports[`cache management renders while busy 1`] = `
 <div class="cache-overview">
 <div class="cache-overview-cards">
 <div class="cache-overview-card">
-<h4>📈 Hit Rate</h4>
+<h4>📈 t:Hit rate</h4>
 <div class="cache-metric">
 <span class="metric-value status-enabled">82.3%</span>
-<span class="metric-label">Overall Success</span>
+<span class="metric-label">t:Overall success</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>💾 Total Size</h4>
+<h4>💾 t:Total size</h4>
 <div class="cache-metric">
 <span class="metric-value">3 MB</span>
-<span class="metric-label">Memory Used</span>
+<span class="metric-label">t:Memory used</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>🗃️ Entries</h4>
+<h4>🗃️ t:Entries</h4>
 <div class="cache-metric">
 <span class="metric-value">123</span>
-<span class="metric-label">Cache Items</span>
+<span class="metric-label">t:Cache items</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>⚡ Performance</h4>
+<h4>⚡ t:Performance</h4>
 <div class="cache-metric">
-<span class="metric-value performance-gain">13x</span>
-<span class="metric-label">Speed Boost</span>
+<span class="metric-value performance-gain">13×</span>
+<span class="metric-label">t:Speed boost</span>
 </div>
 </div>
 </div>
 </div>
 <div class="cache-services">
-<h4>🔧 Cache Services</h4>
+<h4>🔧 t:Cache services</h4>
 <div class="cache-services-grid">
 <div class="cache-service-card">
-<h5>Object Cache</h5>
+<h5>Object cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">150</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-enabled">90.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">2 KB</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Schema Cache</h5>
+<h5>Schema cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">0</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-error">25.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">0 B</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Facet Cache</h5>
+<h5>Facet cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">0</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-error">0.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">0 B</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Distributed Cache</h5>
+<h5>t:Distributed cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Backend:</span>
+<span class="stat-label">t:Backend:</span>
 <span class="stat-value">redis</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Status:</span>
-<span class="stat-value status-enabled">Available</span>
+<span class="stat-label">t:Status:</span>
+<span class="stat-value status-enabled">t:Available</span>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div class="cache-performance">
-<h4>📊 Performance Metrics</h4>
+<h4>📊 t:Performance metrics</h4>
 <div class="performance-table-container">
 <table class="performance-table">
 <thead>
 <tr>
-<th scope="col" class="performance-table-header">Metric</th>
-<th scope="col" class="performance-table-header">Current</th>
-<th scope="col" class="performance-table-header">Target</th>
-<th scope="col" class="performance-table-header">Status</th>
+<th scope="col" class="performance-table-header">t:Metric</th>
+<th scope="col" class="performance-table-header">t:Current</th>
+<th scope="col" class="performance-table-header">t:Target</th>
+<th scope="col" class="performance-table-header">t:Status</th>
 </tr>
 </thead>
 <tbody>
 <tr class="performance-table-row">
-<td class="performance-table-label">Average Hit Time</td>
-<td class="performance-table-value">3ms</td>
-<td class="performance-table-value">&lt; 5ms</td>
-<td class="performance-table-value status-enabled">✓ Good</td>
+<td class="performance-table-label">t:Average hit time</td>
+<td class="performance-table-value">3 ms</td>
+<td class="performance-table-value">&lt; 5 ms</td>
+<td class="performance-table-value status-enabled">✓ t:Good</td>
 </tr>
 <tr class="performance-table-row">
-<td class="performance-table-label">Average Miss Time</td>
-<td class="performance-table-value">700ms</td>
-<td class="performance-table-value">&lt; 500ms</td>
-<td class="performance-table-value status-error">❌ Slow</td>
+<td class="performance-table-label">t:Average miss time</td>
+<td class="performance-table-value">700 ms</td>
+<td class="performance-table-value">&lt; 500 ms</td>
+<td class="performance-table-value status-error">❌ t:Slow</td>
 </tr>
 <tr class="performance-table-row">
-<td class="performance-table-label">Overall Hit Rate</td>
+<td class="performance-table-label">t:Overall hit rate</td>
 <td class="performance-table-value">82.3%</td>
 <td class="performance-table-value">≥ 80%</td>
 <td class="performance-table-value status-enabled">✓ Excellent</td>
@@ -198,17 +198,17 @@ exports[`cache management renders while busy 1`] = `
 </div>
 </div>
 <div class="cache-warmup">
-<h4>Cache Warmup Schedule</h4>
-<p class="warmup-description">Configure automatic cache warmup to prevent cold-start delays. The background job pre-populates caches at the configured interval.</p>
+<h4>t:Cache warmup schedule</h4>
+<p class="warmup-description">t:Automatic cache warmup prevents cold-start delays. A background job fills the caches at the configured interval.</p>
 <div class="warmup-controls">
 <div class="warmup-select">
-<label for="warmup-interval">Warmup Interval:</label>
-<x-ncselect inputlabel="Warmup Interval" inputid="warmup-interval" modelvalue="{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600}" options="[{&quot;label&quot;:&quot;Disabled&quot;,&quot;value&quot;:0},{&quot;label&quot;:&quot;Every 15 minutes&quot;,&quot;value&quot;:900},{&quot;label&quot;:&quot;Every 30 minutes&quot;,&quot;value&quot;:1800},{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600},{&quot;label&quot;:&quot;Every 6 hours&quot;,&quot;value&quot;:21600},{&quot;label&quot;:&quot;Every 24 hours&quot;,&quot;value&quot;:86400}]" clearable="false" disabled="false" label="label" trackby="value">
+<label for="warmup-interval">t:Warmup interval:</label>
+<x-ncselect inputlabel="t:Warmup interval" inputid="warmup-interval" modelvalue="{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600}" options="[{&quot;label&quot;:&quot;Disabled&quot;,&quot;value&quot;:0},{&quot;label&quot;:&quot;Every 15 minutes&quot;,&quot;value&quot;:900},{&quot;label&quot;:&quot;Every 30 minutes&quot;,&quot;value&quot;:1800},{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600},{&quot;label&quot;:&quot;Every 6 hours&quot;,&quot;value&quot;:21600},{&quot;label&quot;:&quot;Every 24 hours&quot;,&quot;value&quot;:86400}]" clearable="false" disabled="false" label="label" trackby="value">
 </x-ncselect>
 </div>
 <div class="warmup-actions">
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Warming up...</slot-default>
+<slot-default>t:Warming up…</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
@@ -218,7 +218,7 @@ exports[`cache management renders while busy 1`] = `
 </div>
 </div>
 <div class="cache-footer">
-<p class="cache-updated">Last updated: Never</p>
+<p class="cache-updated">t:Last updated: {date}</p>
 </div>
 </div>
 </slot-default>
@@ -230,17 +230,17 @@ exports[`cache management renders while busy 1`] = `
 
 exports[`cache management renders with low figures 1`] = `
 "<div>
-<x-settingssection name="Cache Management" description="Monitor and manage API caching for optimal performance" loading="false" loadingmessage="t:Loading cache statistics...">
+<x-settingssection name="t:Cache management" description="t:Monitor and manage API caching for better performance" loading="false" loadingmessage="t:Loading cache statistics…">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Cache</slot-default>
+<slot-default>t:Clear cache</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -252,131 +252,131 @@ exports[`cache management renders with low figures 1`] = `
 <div class="cache-overview">
 <div class="cache-overview-cards">
 <div class="cache-overview-card">
-<h4>📈 Hit Rate</h4>
+<h4>📈 t:Hit rate</h4>
 <div class="cache-metric">
 <span class="metric-value status-error">40.0%</span>
-<span class="metric-label">Overall Success</span>
+<span class="metric-label">t:Overall success</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>💾 Total Size</h4>
+<h4>💾 t:Total size</h4>
 <div class="cache-metric">
 <span class="metric-value">0 B</span>
-<span class="metric-label">Memory Used</span>
+<span class="metric-label">t:Memory used</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>🗃️ Entries</h4>
+<h4>🗃️ t:Entries</h4>
 <div class="cache-metric">
 <span class="metric-value">0</span>
-<span class="metric-label">Cache Items</span>
+<span class="metric-label">t:Cache items</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>⚡ Performance</h4>
+<h4>⚡ t:Performance</h4>
 <div class="cache-metric">
-<span class="metric-value performance-gain">1x</span>
-<span class="metric-label">Speed Boost</span>
+<span class="metric-value performance-gain">1×</span>
+<span class="metric-label">t:Speed boost</span>
 </div>
 </div>
 </div>
 </div>
 <div class="cache-services">
-<h4>🔧 Cache Services</h4>
+<h4>🔧 t:Cache services</h4>
 <div class="cache-services-grid">
 <div class="cache-service-card">
-<h5>Object Cache</h5>
+<h5>Object cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">150</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-enabled">90.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">2 KB</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Schema Cache</h5>
+<h5>Schema cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">0</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-error">25.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">0 B</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Facet Cache</h5>
+<h5>Facet cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">0</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-error">0.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">0 B</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Distributed Cache</h5>
+<h5>t:Distributed cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Backend:</span>
+<span class="stat-label">t:Backend:</span>
 <span class="stat-value">none</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Status:</span>
-<span class="stat-value status-disabled">Unavailable</span>
+<span class="stat-label">t:Status:</span>
+<span class="stat-value status-disabled">t:Unavailable</span>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div class="cache-performance">
-<h4>📊 Performance Metrics</h4>
+<h4>📊 t:Performance metrics</h4>
 <div class="performance-table-container">
 <table class="performance-table">
 <thead>
 <tr>
-<th scope="col" class="performance-table-header">Metric</th>
-<th scope="col" class="performance-table-header">Current</th>
-<th scope="col" class="performance-table-header">Target</th>
-<th scope="col" class="performance-table-header">Status</th>
+<th scope="col" class="performance-table-header">t:Metric</th>
+<th scope="col" class="performance-table-header">t:Current</th>
+<th scope="col" class="performance-table-header">t:Target</th>
+<th scope="col" class="performance-table-header">t:Status</th>
 </tr>
 </thead>
 <tbody>
 <tr class="performance-table-row">
-<td class="performance-table-label">Average Hit Time</td>
-<td class="performance-table-value">9ms</td>
-<td class="performance-table-value">&lt; 5ms</td>
-<td class="performance-table-value status-warning">⚠ Slow</td>
+<td class="performance-table-label">t:Average hit time</td>
+<td class="performance-table-value">9 ms</td>
+<td class="performance-table-value">&lt; 5 ms</td>
+<td class="performance-table-value status-warning">⚠ t:Slow</td>
 </tr>
 <tr class="performance-table-row">
-<td class="performance-table-label">Average Miss Time</td>
-<td class="performance-table-value">100ms</td>
-<td class="performance-table-value">&lt; 500ms</td>
-<td class="performance-table-value status-enabled">✓ Good</td>
+<td class="performance-table-label">t:Average miss time</td>
+<td class="performance-table-value">100 ms</td>
+<td class="performance-table-value">&lt; 500 ms</td>
+<td class="performance-table-value status-enabled">✓ t:Good</td>
 </tr>
 <tr class="performance-table-row">
-<td class="performance-table-label">Overall Hit Rate</td>
+<td class="performance-table-label">t:Overall hit rate</td>
 <td class="performance-table-value">40.0%</td>
 <td class="performance-table-value">≥ 80%</td>
 <td class="performance-table-value status-error">❌ Poor</td>
@@ -386,17 +386,17 @@ exports[`cache management renders with low figures 1`] = `
 </div>
 </div>
 <div class="cache-warmup">
-<h4>Cache Warmup Schedule</h4>
-<p class="warmup-description">Configure automatic cache warmup to prevent cold-start delays. The background job pre-populates caches at the configured interval.</p>
+<h4>t:Cache warmup schedule</h4>
+<p class="warmup-description">t:Automatic cache warmup prevents cold-start delays. A background job fills the caches at the configured interval.</p>
 <div class="warmup-controls">
 <div class="warmup-select">
-<label for="warmup-interval">Warmup Interval:</label>
-<x-ncselect inputlabel="Warmup Interval" inputid="warmup-interval" modelvalue="{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600}" options="[{&quot;label&quot;:&quot;Disabled&quot;,&quot;value&quot;:0},{&quot;label&quot;:&quot;Every 15 minutes&quot;,&quot;value&quot;:900},{&quot;label&quot;:&quot;Every 30 minutes&quot;,&quot;value&quot;:1800},{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600},{&quot;label&quot;:&quot;Every 6 hours&quot;,&quot;value&quot;:21600},{&quot;label&quot;:&quot;Every 24 hours&quot;,&quot;value&quot;:86400}]" clearable="false" disabled="false" label="label" trackby="value">
+<label for="warmup-interval">t:Warmup interval:</label>
+<x-ncselect inputlabel="t:Warmup interval" inputid="warmup-interval" modelvalue="{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600}" options="[{&quot;label&quot;:&quot;Disabled&quot;,&quot;value&quot;:0},{&quot;label&quot;:&quot;Every 15 minutes&quot;,&quot;value&quot;:900},{&quot;label&quot;:&quot;Every 30 minutes&quot;,&quot;value&quot;:1800},{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600},{&quot;label&quot;:&quot;Every 6 hours&quot;,&quot;value&quot;:21600},{&quot;label&quot;:&quot;Every 24 hours&quot;,&quot;value&quot;:86400}]" clearable="false" disabled="false" label="label" trackby="value">
 </x-ncselect>
 </div>
 <div class="warmup-actions">
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Trigger Now</slot-default>
+<slot-default>t:Run now</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -406,7 +406,7 @@ exports[`cache management renders with low figures 1`] = `
 </div>
 </div>
 <div class="cache-footer">
-<p class="cache-updated">Last updated: Never</p>
+<p class="cache-updated">t:Last updated: {date}</p>
 </div>
 </div>
 </slot-default>
@@ -416,17 +416,17 @@ exports[`cache management renders with low figures 1`] = `
 
 exports[`cache management renders with statistics 1`] = `
 "<div>
-<x-settingssection name="Cache Management" description="Monitor and manage API caching for optimal performance" loading="false" loadingmessage="t:Loading cache statistics...">
+<x-settingssection name="t:Cache management" description="t:Monitor and manage API caching for better performance" loading="false" loadingmessage="t:Loading cache statistics…">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Cache</slot-default>
+<slot-default>t:Clear cache</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -438,131 +438,131 @@ exports[`cache management renders with statistics 1`] = `
 <div class="cache-overview">
 <div class="cache-overview-cards">
 <div class="cache-overview-card">
-<h4>📈 Hit Rate</h4>
+<h4>📈 t:Hit rate</h4>
 <div class="cache-metric">
 <span class="metric-value status-enabled">82.3%</span>
-<span class="metric-label">Overall Success</span>
+<span class="metric-label">t:Overall success</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>💾 Total Size</h4>
+<h4>💾 t:Total size</h4>
 <div class="cache-metric">
 <span class="metric-value">3 MB</span>
-<span class="metric-label">Memory Used</span>
+<span class="metric-label">t:Memory used</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>🗃️ Entries</h4>
+<h4>🗃️ t:Entries</h4>
 <div class="cache-metric">
 <span class="metric-value">123</span>
-<span class="metric-label">Cache Items</span>
+<span class="metric-label">t:Cache items</span>
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>⚡ Performance</h4>
+<h4>⚡ t:Performance</h4>
 <div class="cache-metric">
-<span class="metric-value performance-gain">13x</span>
-<span class="metric-label">Speed Boost</span>
+<span class="metric-value performance-gain">13×</span>
+<span class="metric-label">t:Speed boost</span>
 </div>
 </div>
 </div>
 </div>
 <div class="cache-services">
-<h4>🔧 Cache Services</h4>
+<h4>🔧 t:Cache services</h4>
 <div class="cache-services-grid">
 <div class="cache-service-card">
-<h5>Object Cache</h5>
+<h5>Object cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">150</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-enabled">90.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">2 KB</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Schema Cache</h5>
+<h5>Schema cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">0</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-error">25.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">0 B</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Facet Cache</h5>
+<h5>Facet cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Entries:</span>
+<span class="stat-label">t:Entries:</span>
 <span class="stat-value">0</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Hit Rate:</span>
+<span class="stat-label">t:Hit rate:</span>
 <span class="stat-value status-error">0.0%</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Memory:</span>
+<span class="stat-label">t:Memory:</span>
 <span class="stat-value">0 B</span>
 </div>
 </div>
 </div>
 <div class="cache-service-card">
-<h5>Distributed Cache</h5>
+<h5>t:Distributed cache</h5>
 <div class="service-stats">
 <div class="service-stat">
-<span class="stat-label">Backend:</span>
+<span class="stat-label">t:Backend:</span>
 <span class="stat-value">redis</span>
 </div>
 <div class="service-stat">
-<span class="stat-label">Status:</span>
-<span class="stat-value status-enabled">Available</span>
+<span class="stat-label">t:Status:</span>
+<span class="stat-value status-enabled">t:Available</span>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div class="cache-performance">
-<h4>📊 Performance Metrics</h4>
+<h4>📊 t:Performance metrics</h4>
 <div class="performance-table-container">
 <table class="performance-table">
 <thead>
 <tr>
-<th scope="col" class="performance-table-header">Metric</th>
-<th scope="col" class="performance-table-header">Current</th>
-<th scope="col" class="performance-table-header">Target</th>
-<th scope="col" class="performance-table-header">Status</th>
+<th scope="col" class="performance-table-header">t:Metric</th>
+<th scope="col" class="performance-table-header">t:Current</th>
+<th scope="col" class="performance-table-header">t:Target</th>
+<th scope="col" class="performance-table-header">t:Status</th>
 </tr>
 </thead>
 <tbody>
 <tr class="performance-table-row">
-<td class="performance-table-label">Average Hit Time</td>
-<td class="performance-table-value">3ms</td>
-<td class="performance-table-value">&lt; 5ms</td>
-<td class="performance-table-value status-enabled">✓ Good</td>
+<td class="performance-table-label">t:Average hit time</td>
+<td class="performance-table-value">3 ms</td>
+<td class="performance-table-value">&lt; 5 ms</td>
+<td class="performance-table-value status-enabled">✓ t:Good</td>
 </tr>
 <tr class="performance-table-row">
-<td class="performance-table-label">Average Miss Time</td>
-<td class="performance-table-value">700ms</td>
-<td class="performance-table-value">&lt; 500ms</td>
-<td class="performance-table-value status-error">❌ Slow</td>
+<td class="performance-table-label">t:Average miss time</td>
+<td class="performance-table-value">700 ms</td>
+<td class="performance-table-value">&lt; 500 ms</td>
+<td class="performance-table-value status-error">❌ t:Slow</td>
 </tr>
 <tr class="performance-table-row">
-<td class="performance-table-label">Overall Hit Rate</td>
+<td class="performance-table-label">t:Overall hit rate</td>
 <td class="performance-table-value">82.3%</td>
 <td class="performance-table-value">≥ 80%</td>
 <td class="performance-table-value status-enabled">✓ Excellent</td>
@@ -572,17 +572,17 @@ exports[`cache management renders with statistics 1`] = `
 </div>
 </div>
 <div class="cache-warmup">
-<h4>Cache Warmup Schedule</h4>
-<p class="warmup-description">Configure automatic cache warmup to prevent cold-start delays. The background job pre-populates caches at the configured interval.</p>
+<h4>t:Cache warmup schedule</h4>
+<p class="warmup-description">t:Automatic cache warmup prevents cold-start delays. A background job fills the caches at the configured interval.</p>
 <div class="warmup-controls">
 <div class="warmup-select">
-<label for="warmup-interval">Warmup Interval:</label>
-<x-ncselect inputlabel="Warmup Interval" inputid="warmup-interval" modelvalue="{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600}" options="[{&quot;label&quot;:&quot;Disabled&quot;,&quot;value&quot;:0},{&quot;label&quot;:&quot;Every 15 minutes&quot;,&quot;value&quot;:900},{&quot;label&quot;:&quot;Every 30 minutes&quot;,&quot;value&quot;:1800},{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600},{&quot;label&quot;:&quot;Every 6 hours&quot;,&quot;value&quot;:21600},{&quot;label&quot;:&quot;Every 24 hours&quot;,&quot;value&quot;:86400}]" clearable="false" disabled="false" label="label" trackby="value">
+<label for="warmup-interval">t:Warmup interval:</label>
+<x-ncselect inputlabel="t:Warmup interval" inputid="warmup-interval" modelvalue="{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600}" options="[{&quot;label&quot;:&quot;Disabled&quot;,&quot;value&quot;:0},{&quot;label&quot;:&quot;Every 15 minutes&quot;,&quot;value&quot;:900},{&quot;label&quot;:&quot;Every 30 minutes&quot;,&quot;value&quot;:1800},{&quot;label&quot;:&quot;Every hour&quot;,&quot;value&quot;:3600},{&quot;label&quot;:&quot;Every 6 hours&quot;,&quot;value&quot;:21600},{&quot;label&quot;:&quot;Every 24 hours&quot;,&quot;value&quot;:86400}]" clearable="false" disabled="false" label="label" trackby="value">
 </x-ncselect>
 </div>
 <div class="warmup-actions">
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Trigger Now</slot-default>
+<slot-default>t:Run now</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -592,7 +592,7 @@ exports[`cache management renders with statistics 1`] = `
 </div>
 </div>
 <div class="cache-footer">
-<p class="cache-updated">Last updated: Never</p>
+<p class="cache-updated">t:Last updated: {date}</p>
 </div>
 </div>
 </slot-default>

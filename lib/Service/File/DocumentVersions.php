@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Lists, reads and detects support for earlier versions.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentVersions {
 
@@ -53,7 +53,7 @@ class DocumentVersions {
 	 * @param IUserManager       $userManager Resolves the openregister account.
 	 * @param ContainerInterface $container   Reaches the optional version manager.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -69,7 +69,7 @@ class DocumentVersions {
 	 *
 	 * @return bool False when the versions app is off, absent, or has no backend for the storage.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function keepsVersions(Folder $folder): bool {
 		$manager = $this->manager();
@@ -87,13 +87,13 @@ class DocumentVersions {
 	}//end keepsVersions()
 
 	/**
-	 * A file's earlier versions, oldest first.
+	 * A file's earlier versions, oldest first, without the current bytes.
 	 *
 	 * @param File $file The file.
 	 *
 	 * @return list<object> The versions app's version objects (`getTimestamp()`).
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function versionsOf(File $file): array {
 		$manager = $this->manager();
@@ -102,9 +102,12 @@ class DocumentVersions {
 			return [];
 		}
 
+		// The versions app lists the current bytes as a version too (revision = the file's mtime); that one
+		// has no stored copy to read and is not an earlier version, so it is left out.
+		$current = (int)$file->getMTime();
 		$versions = [];
 		foreach ($manager->getVersionsForFile($account, $file) as $version) {
-			if (is_object($version) === true) {
+			if (is_object($version) === true && (int)$version->getTimestamp() !== $current) {
 				$versions[] = $version;
 			}
 		}
@@ -122,21 +125,47 @@ class DocumentVersions {
 	 *
 	 * @throws RuntimeException When the version cannot be read.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function read(object $version) {
 		$manager = $this->manager();
 		$stream = false;
+		$cause = null;
 		if ($manager !== null) {
-			$stream = $manager->read($version);
+			try {
+				$stream = $manager->read($version);
+			} catch (\Throwable $e) {
+				$cause = $e;
+			}
 		}
 
 		if (is_resource($stream) === false) {
-			throw new RuntimeException('An earlier version cannot be read.');
+			throw new RuntimeException(self::unreadable(version: $version, cause: $cause), 0, $cause);
 		}
 
 		return $stream;
 	}//end read()
+
+	/**
+	 * Name the version that cannot be read, so the move report says which one and why.
+	 *
+	 * @param object          $version The version.
+	 * @param \Throwable|null $cause   What the versions app threw, if anything.
+	 *
+	 * @return string
+	 */
+	private static function unreadable(object $version, ?\Throwable $cause): string {
+		$message = 'An earlier version cannot be read';
+		if (method_exists($version, 'getTimestamp') === true) {
+			$message .= ' (saved ' . gmdate(DATE_ATOM, (int)$version->getTimestamp()) . ')';
+		}
+
+		if ($cause === null) {
+			return $message . '.';
+		}
+
+		return $message . ': its stored copy is missing or unreadable (' . $cause->getMessage() . ').';
+	}//end unreadable()
 
 	/**
 	 * The version manager, or null when the versions app is off or absent.

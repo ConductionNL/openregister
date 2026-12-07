@@ -285,7 +285,12 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 
 		if ($update->subscriptionState === RegistrySubscription::STATE_FAILED) {
 			$row->setState(RegistrySubscription::STATE_FAILED);
-			$row->setRefusalReason($update->error !== '' ? $update->error : 'The connector could not subscribe.');
+			$reason = $update->error;
+			if ($reason === '') {
+				$reason = 'The connector could not subscribe.';
+			}
+
+			$row->setRefusalReason($reason);
 			$row->setUpdatedAt(new DateTime());
 			$this->subscriptionMapper->save(subscription: $row);
 

@@ -37,6 +37,8 @@ const FALLBACKS = {
 	anyOf: COPY,
 	stats: COPY,
 	draft: null,
+	classification: null,
+	catalogue: null,
 }
 
 /**
@@ -116,6 +118,8 @@ export class Schema implements TSchema {
 	public anyOf?: string[]
 	public stats?: TSchema['stats']
 	public draft!: TSchema['draft']
+	public classification?: TSchema['classification']
+	public catalogue?: TSchema['catalogue']
 
 	/**
 	 * @param schema

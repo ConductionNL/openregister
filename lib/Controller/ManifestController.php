@@ -126,7 +126,7 @@ class ManifestController extends Controller {
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(string $appId): JSONResponse {
 		// Sanitise: appId must be a valid NC app slug (alphanumeric + underscore/hyphen).
-		if (preg_match('/^[a-z0-9_-]+$/i', $appId) !== 1) {
+		if (preg_match('/^[a-z0-9_-]+$/iD', $appId) !== 1) {
 			return new JSONResponse(['error' => 'Invalid app ID.'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -197,7 +197,7 @@ class ManifestController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	private function withFeatures(string $appId, array $manifest): array {
 		$declarations = ($manifest['features'] ?? null);

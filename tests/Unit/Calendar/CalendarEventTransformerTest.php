@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Calendar;
+namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;

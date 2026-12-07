@@ -270,7 +270,7 @@
         "Bookmarks": "Отметки",
         "Branch": "Клон",
         "Breaking change": "Несъвместима промяна",
-        "Browser Web Push (VAPID)": "Browser Web Push (VAPID)",
+        "Browser Web Push (VAPID)": "Web Push в браузъра (VAPID)",
         "Browser notification client is still loading — please try again in a moment.": "Клиентът за известия в браузъра още се зарежда — опитайте отново след момент.",
         "Browser notifications": "Известия в браузъра",
         "Browser web push is configured": "Web push в браузъра е настроен",
@@ -1062,13 +1062,13 @@
         "Go to linked Register": "Към свързания Регистър",
         "Go to linked Schema": "Към свързаната Схема",
         "Go to organisation": "Към организацията",
-        "Golden record": "Golden record",
+        "Golden record": "Еталонен запис",
         "Good": "Добро",
         "Grant additional permissions beyond standard CRUD operations": "Предоставяне на допълнителни разрешения извън стандартните CRUD операции",
         "Ground": "Основание",
         "Group Quota": "Квота на групата",
         "Groups": "Групи",
-        "HNSW index": "HNSW index",
+        "HNSW index": "HNSW индекс",
         "HTML preview": "Преглед на HTML",
         "HTTP Method": "HTTP метод",
         "HTTP method used to send webhook requests": "HTTP метод, използван за изпращане на заявки за уебхук",
@@ -1151,7 +1151,7 @@
         "Key": "Ключ",
         "Keyword GIN index": "Индекс Keyword GIN",
         "Kill switch — stop all flow execution now": "Аварийно спиране — спрете сега всяко изпълнение на потоци",
-        "KvK Company Register": "Търговски регистър KvK",
+        "KvK company register": "Търговски регистър KvK",
         "LLM Configuration": "LLM конфигурация",
         "LLM actions menu": "Меню за LLM действия",
         "LLM configuration saved successfully": "LLM конфигурацията е запазена успешно",
@@ -1828,7 +1828,6 @@
         "Register #{id}": "Регистър #{id}",
         "Register / Schema": "Регистър / Схема",
         "Register ID": "Идентификатор на регистър",
-        "Register Objects": "Обекти на регистъра",
         "Register Overview": "Преглед на регистъра",
         "Register Statistics": "Статистика на регистъра",
         "Register Totals": "Общи стойности на регистъра",
@@ -2403,8 +2402,8 @@
         "Unique Terms": "Уникални термини",
         "Unknown": "Неизвестно",
         "Unknown Object": "Неизвестен обект",
-        "Unknown Register": "Неизвестен регистър",
-        "Unknown Schema": "Неизвестна схема",
+        "Unknown register": "Неизвестен регистър",
+        "Unknown schema": "Неизвестна схема",
         "Unknown error": "Неизвестна грешка",
         "Unknown widget type: {type}": "Неизвестен тип джаджа: {type}",
         "Unlink email": "Премахване на връзката с имейл",
@@ -2585,10 +2584,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Номер на порт на Zookeeper (по избор, по подразбиране 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ПРЕДУПРЕЖДЕНИЕ ЗА ОКОНЧАТЕЛНО ИЗТРИВАНЕ \\u26A0\\uFE0F\n\nНа път сте да изтриете ОКОНЧАТЕЛНО ВСИЧКИ обекти за схема \"{schema}\":\n\n\\u2022 Активни обекти: {active}\n\\u2022 Меко изтрити обекти: {deleted}\n\\u2022 Общо: {total}\n\nТези обекти ще бъдат напълно премахнати от базата данни и НЕ МОГАТ да бъдат възстановени.\n\nНапълно ли сте сигурни?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ПРЕДУПРЕЖДЕНИЕ ЗА ОКОНЧАТЕЛНО ИЗТРИВАНЕ \\u26A0\\uFE0F\n\nНа път сте да изтриете ОКОНЧАТЕЛНО {count} меко изтрити обекта за схема \"{schema}\".\n\nТези обекти ще бъдат напълно премахнати от базата данни и НЕ МОГАТ да бъдат възстановени.\n\nНапълно ли сте сигурни?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n запис все още няма хеш",
-            "%n записа все още нямат хеш"
-        ],
         "across {count} registers": "в {count} регистъра",
         "and accessible to all users in selected groups (or all users if no groups selected).": "и достъпни за всички потребители в избраните групи (или всички потребители, ако не са избрани групи).",
         "and add the files there.": "и добавете файловете там.",
@@ -2756,66 +2751,6 @@
         "Open Flows in the menu": "Отворете Потоци в менюто",
         "Copied": "Копирано",
         "Creating…": "Създаване…",
-        "_object_::_objects_": [
-            "обект",
-            "обекти"
-        ],
-        "_log_::_logs_": [
-            "дневник",
-            "дневници"
-        ],
-        "_file_::_files_": [
-            "файл",
-            "файлове"
-        ],
-        "_register_::_registers_": [
-            "регистър",
-            "регистри"
-        ],
-        "_schema_::_schemas_": [
-            "схема",
-            "схеми"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} схема",
-            "{count} схеми"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "липсва %n регистър",
-            "липсват %n регистъра"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n е остарял",
-            "%n са остарели"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n деклариран общо",
-            "%n декларирани общо"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} имейл",
-            "{count} имейла"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Изтриване на {count} обект",
-            "Изтриване на {count} обекта"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Обектът е изтрит успешно",
-            "Обектите са изтрити успешно"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Изчистване на {count} обект от базата данни",
-            "Изчистване на {count} обекта от базата данни"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Възстановяване на {count} обект",
-            "Възстановяване на {count} обекта"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Успешно възстановен {count} обект",
-            "Успешно възстановени {count} обекта"
-        ],
         "A message identity the notification subsystem resolves.": "Идентичност на съобщение, която системата за известия разрешава.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Изчислени правила за неработните дни. Вид fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Вид easter: {offset, name}, отместване в дни от Великденската неделя. Вид observedShift: фиксирана дата със задължително преместване.",
         "Date": "Дата",
@@ -2904,10 +2839,6 @@
         "Open settings": "Отваряне на настройките",
         "Add integration": "Добавяне на интеграция",
         "Last checked": "Последна проверка",
-        "_%n day left_::_%n days left_": [
-            "Остава %n ден",
-            "Остават %n дни"
-        ],
         "A date every year": "Дата всяка година",
         "Accept only the most specific value": "Приемай само най-конкретната стойност",
         "Add a calendar": "Добавяне на календар",
@@ -2974,7 +2905,7 @@
         "Shared": "Споделено",
         "Show the hierarchy": "Показване на йерархията",
         "Single closure days": "Отделни дни на затваряне",
-        "Still accept withdrawn values": "Продължавай да приемаш оттеглените стойности",
+        "Still accept withdrawn values": "Оттеглените стойности да продължат да се приемат",
         "Store the value as": "Съхранявай стойността като",
         "Sun": "нд",
         "Sunday": "неделя",
@@ -3260,22 +3191,6 @@
         "Whether this survey is being sent.": "Дали тази анкета се изпраща.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Кой е отговорил. При анонимна анкета отсъства изцяло, а не е празно.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Защо изобщо не е било изпратено, с думи. Състояние blocked без причина оставя празнина, която никой не може да обясни.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n фонова задача не записва резултат, затова този списък не може да покаже как е минала.",
-            "%n фонови задачи не записват резултат, затова този списък не може да покаже как са минали."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n изисква внимание.",
-            "%n изискват внимание."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n събитие на платформата няма текст. То се задейства, без да има какво да каже.",
-            "%n събития на платформата нямат текст. Те се задействат, без да имат какво да кажат."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Изчислено за последния %n час.",
-            "Изчислено за последните %n часа."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Връзката дава достъп до този обект на човек без акаунт. Изтича на избраната дата и всяко използване се записва.",
         "Access links": "Връзки за достъп",
         "Comment": "Коментар",
@@ -3312,9 +3227,54 @@
         "Object \"%1$s\" assigned to you": "Обект \"%1$s\" е възложен на вас",
         "Audit trail export ready": "Експортът на одитната следа е готов",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Вашият експорт на одитната следа с %1$s записа е запазен в %2$s%3$s.",
-        "Open Files": "Отвори Файлове",
+        "Open files": "Отвори Файлове",
         "Its ancestor %1$s has appraisal %2$s": "Неговият предшественик %1$s има оценка %2$s",
-        "Its ancestor %s could not be read": "Неговият предшественик %s не можа да бъде прочетен"
+        "Its ancestor %s could not be read": "Неговият предшественик %s не можа да бъде прочетен",
+        "OpenRegister operations": "Работа на OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Само администраторите виждат показателите за работата на OpenRegister.",
+        "Server errors in the last %s minutes": "Грешки на сървъра през последните %s минути",
+        "no requests": "няма заявки",
+        "Average response time in the last %s minutes": "Средно време за отговор през последните %s минути",
+        "No OpenRegister figures are available yet.": "Все още няма налични показатели от OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "Делът на грешките в OpenRegister надвишава прага за тревога",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% от заявките през последните %2$s минути са завършили с грешка на сървъра; прагът е %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Времето за отговор на OpenRegister надвишава прага за тревога",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Времето за отговор при 95-ия процентил през последните %1$s минути беше %2$s ms; прагът е %3$s ms.",
+        "This file changed after it was published and is not served": "Този файл е променен след публикуването му и не се предоставя",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Схемата „%1$s“ е променена по начин, който може да наруши използването ѝ от Вас (версия %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Несъвместима промяна в схемата „%1$s“ е приложена като версия %2$s. Проверете дневника на промените преди следващото си извикване.",
+        "Note from the administrator: %s": "Бележка от администратора: %s",
+        "Open changelog": "Отваряне на дневника на промените",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Вашите запазени изгледи и обектите, които следите. Самите обекти остават във Вашата организация.",
+        "Scheduled report \"%s\"": "Планиран отчет „%s“",
+        "all schemas": "всички схеми",
+        "Source: %1$s / %2$s.": "Източник: %1$s / %2$s.",
+        "Schedule: %s.": "График: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Експортът (%1$s) надвишава ограничението от %2$s MB за прикачени файлове към имейл и не беше прикачен. Вместо това е запазен във Вашите файлове в Nextcloud в %3$s%4$s.",
+        "LICENSE_PLATE": "РЕГИСТРАЦИОНЕН НОМЕР",
+        "New note on \"%1$s\"": "Нова бележка към „%1$s“",
+        "New note on \"%1$s\" in register \"%2$s\"": "Нова бележка към „%1$s“ в регистъра „%2$s“",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Вашият планиран отчет „%s“ беше изпълнен и върна %n ред.",
+            "Вашият планиран отчет „%s“ беше изпълнен и върна %n реда."
+        ],
+        "_%n record_::_%n records_": [
+            "%n запис",
+            "%n записа"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n категория",
+            "%n категории"
+        ],
+        "Awaiting approval": "Очаква одобрение",
+        "Awaiting second approval": "Очаква второ одобрение",
+        "Destroyed": "Унищожено",
+        "Transferring": "Прехвърляне",
+        "Transferred": "Прехвърлено",
+        "Partly failed": "Частично неуспешно",
+        "Stored": "Съхранено",
+        "Destruction list": "Списък за унищожаване",
+        "Destruction list of %s": "Списък за унищожаване от %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

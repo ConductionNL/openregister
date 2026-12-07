@@ -31,6 +31,7 @@ function section(state = {}) {
 		...LogIntegrity.data.call({}),
 		...state,
 		t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+		n: (app, one, many, count, vars = {}) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
 	}
 	for (const [name, method] of Object.entries(LogIntegrity.methods)) {
 		ctx[name] = method.bind(ctx)

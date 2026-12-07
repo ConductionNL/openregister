@@ -33,7 +33,7 @@ const { configurationStore, navigationStore } = jest.requireMock('../../store/st
  */
 function dialog() {
 	return mount(DeleteConfiguration, {
-		global: { mocks: { t: (app, text) => text } },
+		global: { mocks: { t: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) } },
 	})
 }
 
@@ -73,7 +73,7 @@ describe('DeleteConfiguration', () => {
 		const wrapper = dialog()
 
 		expect(frame(wrapper).props()).toMatchObject({
-			name: 'Delete Configuration',
+			name: 'Delete configuration',
 			confirmLabel: 'Delete',
 			closeLabel: 'Cancel',
 			error: null,

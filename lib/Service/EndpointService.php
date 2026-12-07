@@ -315,11 +315,10 @@ class EndpointService implements EndpointServiceInterface {
 	 *
 	 * @return bool True if user can execute, false otherwise
 	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Permission check has multiple user and group conditions
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function canExecuteEndpoint(Endpoint $endpoint): bool {
 		$user = $this->userSession->getUser();

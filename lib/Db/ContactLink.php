@@ -275,7 +275,7 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @return bool True for a user link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function isUserLink(): bool {
 		return $this->userId !== null && $this->userId !== '';
@@ -312,7 +312,7 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @return bool True when the person holds the role on that day.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function isActiveOn(DateTime|null $today = null): bool {
 		$day = ($today ?? new DateTime('today'))->format('Y-m-d');
@@ -340,7 +340,7 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function jsonSerialize(): array {
 		$values = get_object_vars($this);

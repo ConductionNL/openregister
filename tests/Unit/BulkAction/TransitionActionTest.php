@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -54,6 +54,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\BulkAction\BulkActionResult
  * @uses   \OCA\OpenRegister\BulkAction\BulkObjectAccess
  * @uses   \OCA\OpenRegister\BulkAction\BulkStep
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class TransitionActionTest extends TestCase {
 
@@ -233,6 +237,41 @@ class TransitionActionTest extends TestCase {
 
 		$this->assertSame(['handler', 'handler', 'handler', 'handler'], $this->ranAs);
 	}//end testThePreviewAsksTheAvailableActionsAsTheActor()
+
+	/**
+	 * Without a readable lifecycle declaration nothing is skipped up front: the engine decides.
+	 *
+	 * @return void
+	 */
+	public function testWithoutALifecycleDeclarationTheEngineDecides(): void {
+		$unreadable = $this->createMock(SchemaMapperInterface::class);
+		$unreadable->method('find')->willThrowException(new RuntimeException('schema gone'));
+		$undeclared = $this->createMock(SchemaMapperInterface::class);
+		$undeclared->method('find')->willReturn(new Schema());
+		$this->engine->expects($this->exactly(2))->method('transition');
+
+		foreach ([$unreadable, $undeclared] as $schemas) {
+			$action = new TransitionAction($this->engine, new BulkObjectAccess($this->objects, $schemas, new NullLogger()));
+			$result = $action->apply($this->step(object: $this->aanvraag(status: 'in behandeling'), commit: true));
+			$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());
+		}
+	}//end testWithoutALifecycleDeclarationTheEngineDecides()
+
+	/**
+	 * A preview without an actor asks the engine directly, as no one.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewWithoutAnActorAsksTheEngineDirectly(): void {
+		$this->engine->method('availableActions')->with('a-1')->willReturn([['action' => 'start', 'to' => 'in behandeling']]);
+
+		$result = $this->action->apply(
+			new BulkStep(object: $this->aanvraag(status: 'ontvangen'), parameters: ['action' => 'start'], commit: false, actor: null)
+		);
+
+		$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());
+		$this->assertSame([], $this->ranAs);
+	}//end testAPreviewWithoutAnActorAsksTheEngineDirectly()
 
 	/**
 	 * A job without an action, or with data that is not an object, is refused before it starts.

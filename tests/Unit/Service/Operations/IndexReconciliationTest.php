@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  Unit\Service\Operations
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Operations
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,12 +17,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -43,6 +43,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(IndexReconciliationProbes::class)]
 #[CoversClass(ConsistencyCheckService::class)]
 #[CoversClass(ConsistencyRepairService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\OperatorAct::class)]
 final class IndexReconciliationTest extends TestCase {
 
 	/** @var array<int, list<string>> The calls each built query received, in order. */

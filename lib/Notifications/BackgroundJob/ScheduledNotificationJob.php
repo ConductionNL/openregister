@@ -175,6 +175,8 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * @param DateTimeImmutable $nowDt Logical "now" for this scan pass.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromFormat is PHP's own static constructor.
 	 */
 	private function runRetentionSweep(DateTimeImmutable $nowDt): void {
 		$days = $this->retentionDays();
