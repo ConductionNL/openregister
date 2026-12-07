@@ -69,7 +69,7 @@ class InstanceFileCollector {
 		$collected = [];
 		$outcome   = [];
 		foreach ($objects as $object) {
-			$uuid = self::uuidOf(object: $object);
+			$uuid = ExportedObjectUuid::of(object: $object);
 			if ($uuid === null) {
 				continue;
 			}
@@ -92,19 +92,6 @@ class InstanceFileCollector {
 
 		return [$collected, $outcome];
 	}//end collect()
-
-	/**
-	 * The uuid an exported object carries in its `@self` block.
-	 *
-	 * @param mixed $object The exported object.
-	 *
-	 * @return string|null The uuid, or null when it has none.
-	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
-	 */
-	public static function uuidOf(mixed $object): ?string {
-		return ExportedObjectUuid::of(object: $object);
-	}//end uuidOf()
 
 	/**
 	 * One file as a set entry, with its outcome.
