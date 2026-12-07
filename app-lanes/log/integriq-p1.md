@@ -42,3 +42,6 @@
 - 2026-12-07T14:45:53Z PR nextcloud-vue#3249 OVERFLOW English source strings without em-dash (41 keys, guard), after #3248, MERGE PLEASE queued. Lease released.
 - 2026-12-07T14:47:22Z PR integriq#4448 nl values without em-dash (26 in nl.js + 26 in nl.json), merge refused: MERGE PLEASE queued. Lease released.
 - 2026-12-07T14:49:16Z PR pipelinq#4872 OVERFLOW nl values without em-dash (46), MERGE PLEASE queued. Lease released.
+- 2026-12-07T14:51:38Z PR stackiq#2545 OVERFLOW nl values without em-dash (7), MERGE PLEASE queued.
+- 2026-12-07T14:51:38Z PR versioniq#969 OVERFLOW nl values without em-dash (4), MERGE PLEASE queued.
+- 2026-12-07T14:51:38Z PR planninq#1518 OVERFLOW nl values without em-dash (6), MERGE PLEASE queued.
