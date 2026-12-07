@@ -7,3 +7,6 @@
 - 2026-12-07T11:52:37Z START OVERFLOW openregister/anonymisation-placeholder-id-scope 8.1 (TASK-TRIAGE CLOUD 'port to branch test/anonimiseren-bij-de-bron-or') branch app-lane/ovf-p1/anonymisation-placeholder-port
 - 2026-12-07T12:08:15Z PR OVERFLOW openregister#13895: anonymisation-placeholder-id-scope 8.1 was already ported on test/anonimiseren-bij-de-bron-or (c670cdfde, 600098c5a; re-ran translator 9/9 + localization 3/3 at ff6bcf9d8); 8.1 ticked, change archived, @spec paths moved. Merge refused -> MERGE PLEASE queued.
 - 2026-12-07T12:08:15Z OVERFLOW run end: openregister#13895 open (MERGE PLEASE). Lease released. Merges stay refused for this lane's session (2 runs running).
+- 2026-12-07T12:42:57Z openregister#13860 closed as superseded by #13907 (localhost-1 note on main).
+- 2026-12-07T12:51:58Z OVERFLOW run start
+- 2026-12-07T12:51:58Z START OVERFLOW openregister/features-roadmap-menu wording (Ruben 7 Dec 11:02Z decision: keep nc-vue 'Roadmap'/'Roadmap not yet configured', amend spec, anchor both scenarios) branch app-lane/ovf-p1/roadmap-wording
