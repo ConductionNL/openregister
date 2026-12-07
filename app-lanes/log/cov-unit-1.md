@@ -120,3 +120,4 @@
 - 2026-12-07T13:27:35Z RUN START cov-unit-1 phpunit stackiq (holder cov-unit-1-20261207T132716-78ed7209), continuing from 98.03%
 - 2026-12-07T13:31:22Z START phpunit-stackiq-facet-helpers branch app-lane/cov-unit-1/phpunit-stackiq-facet-helpers (base 98.03% measured)
 - 2026-12-07T13:31:54Z MERGED stackiq#2518 phpunit-stackiq-facet-helpers: FacetService 100%, unit lines 98.03% -> 98.09% (38415/39165), .coverage-baseline 97.59
+- 2026-12-07T13:33:48Z START phpunit-stackiq-merge-unconfigured branch app-lane/cov-unit-1/phpunit-stackiq-merge-unconfigured
