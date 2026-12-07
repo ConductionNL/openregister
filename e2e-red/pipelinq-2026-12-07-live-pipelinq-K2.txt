@@ -1,0 +1,7 @@
+# pipelinq e2e full run, live-pipelinq-K (second run), 2026-12-07: development e9e5cf15 (part 1) and a6510f7a (part 2, the 44 files part 1 did not reach), nc-vue dev.59 / dev.61, OR main, NC 34.0.6 + PostgreSQL 16, php -S, ci-seed.sh + Zuiddrecht example set, Nextcloud cron every minute, admin in English, 1 worker, retries 0.
+# Result: 569 passed, 21 failed, 16 skipped (part 1 hit the config's 38 min globalTimeout after 431 tests; part 2 ran the rest: 173 passed, 3 failed).
+# No red is caused by today's merges (#4770-#4786: journey header, NC-language dates, event/service/appointment/price list/delivery monitor/portal admin, list status labels, nc-vue dev.59 and dev.61).
+# sandbox-caused (not app reds): integrations-page x6 (integriq absent), messaging-saved-replies x4 (Mail), mobile-timer (TimeManager), projects-leaf (planninq), visual baselines x3 (fonts/residue).
+# seed-caused on an example-set stack (assert an empty or unconfigured instance): incoming-call-card:26 (the set enables CTI), marketing-journeys Weekly review x2, marketing-search-intelligence:210.
+# async-job timing on php -S: clients-bulk-change:149 (Industry not applied within 20 s; first part ran before the per-minute cron loop was started), lead-rotation:281 (assignment reason not set within 60 s).
+# Setup note: a stack whose admin user is set to Dutch (for the pixel pass) turns the English-asserting specs red (app-chrome, admin tabs, client-retention); set admin to en before a run.
