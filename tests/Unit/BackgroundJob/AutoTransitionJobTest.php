@@ -156,6 +156,21 @@ class AutoTransitionJobTest extends TestCase {
 	}//end testAnUnchangedObjectHasItsQueuedMoveApplied()
 
 	/**
+	 * A resolved, unchanged entry that names no object uuid or no action applies nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAnEntryWithoutUuidOrActionAppliesNothing(): void {
+		$this->userManager->method('get')->willReturn($this->enabledUser());
+		$this->stored();
+		$this->engine->expects($this->never())->method('transition');
+
+		$this->runDeferred([$this->entry(['uuid' => '']), $this->entry(['action' => ''])]);
+	}//end testAnEntryWithoutUuidOrActionAppliesNothing()
+
+	/**
 	 * @return void
 	 */
 	public function testAStaleVersionIsANoOp(): void {

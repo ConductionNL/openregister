@@ -65,6 +65,14 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
+ * @uses \OCA\OpenRegister\Controller\Support\PurgeRequest
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
+ * @uses \OCA\OpenRegister\Service\Deletion\RecordDestructionCommand
  */
 class DeletedControllerDestroyRefusalsTest extends TestCase {
 

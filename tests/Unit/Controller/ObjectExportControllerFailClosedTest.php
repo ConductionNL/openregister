@@ -56,6 +56,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
+ * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
+ * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
  */
 class ObjectExportControllerFailClosedTest extends TestCase {
 
