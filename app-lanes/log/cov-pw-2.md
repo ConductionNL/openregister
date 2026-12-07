@@ -24,3 +24,4 @@
 - 2026-12-07T11:21:22Z RUN END (second firing): decidiq playwright gate-19 covered 492 -> 495 (merged #2824); dossiq duplicate #8877 closed. Lease cov-playwright-decidiq renewed 90 min for the next run. Also open in decidiq: delegatie-mandaatregister import dialog scenarios (template, mapping, check first).
 - 2026-12-07T11:24:21Z START dossiq batch-anchors-2 branch app-lane/cov-pw-2/batch-anchors-2 (unread-state, widget-roles, woo-review-reports, case-objects-hinge)
 - 2026-12-07T11:25:01Z MERGED dossiq#8884 batch-anchors-2 (21/21 live twice; gate-19 683 -> 690). widget-roles 'renamed role' test cannot fail as written (handler + bundled manifest), left unanchored.
+- 2026-12-07T11:39:35Z RUN START (third firing, session-20261207T113903-4964d82e): dossiq and decidiq held by the other cov-pw-2 firings, openregister by cov-pw-1; LEASE cov-playwright-pipelinq
