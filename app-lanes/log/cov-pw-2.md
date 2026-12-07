@@ -58,3 +58,4 @@
 - 2026-12-07T15:53:11Z MERGED dossiq#9042 case-access-grant-rows (3/3 live green; sharer row red until the share was really made in Pieter's name; gate-19 722 -> 726 of 6672). Tip: playwright.request.newContext inherits the project's admin storageState; pass storageState {cookies:[],origins:[]} for a second account's API context.
 - 2026-12-07T16:02:33Z START dossiq case-history-note-card branch app-lane/cov-pw-2/case-history-note-card
 - 2026-12-07T16:03:06Z MERGED dossiq#9043 case-history-note-card (3/3 live green twice; gate-19 726 -> 729 of 6672). Tip: History sits under the tab strip's More menu at 1280px; open it with #case-timeline-panel.
+- 2026-12-07T16:05:20Z START dossiq case-access-grant-origins branch app-lane/cov-pw-2/case-access-grant-origins
