@@ -367,7 +367,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: new NullLogger()
 		);

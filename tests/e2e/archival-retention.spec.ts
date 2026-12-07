@@ -86,18 +86,18 @@ const DATE_TOLERANCE_MS = 5 * 60_000
 // exactly the failure this file is meant to catch.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RECORD_STATE_PHP = path.resolve(
-	__dirname,
-	'..',
-	'..',
-	'lib',
-	'Service',
-	'Archival',
-	'RecordState.php',
-)
+// RecordState.php declares some alias lists itself and inherits the others:
+// ACTIVE_ALIASES from RecordStateInterface, TRANSFERRED_ALIASES from Core's
+// TransferredRecordStatesInterface (the delete path reads it there). The
+// vocabulary is the three files together, so read all three.
+const RECORD_STATE_SOURCES = [
+	['lib', 'Service', 'Archival', 'RecordState.php'],
+	['lib', 'Service', 'Archival', 'RecordStateInterface.php'],
+	['lib', 'Kernel', 'Contracts', 'Core', 'TransferredRecordStatesInterface.php'],
+].map((parts) => path.resolve(__dirname, '..', '..', ...parts))
 
 /**
- * Read one `public const <NAME> = ['a', 'b'];` string list out of RecordState.php.
+ * Read one `public const <NAME> = ['a', 'b'];` string list out of the record-state sources.
  *
  * @param  {string} source   The file contents.
  * @param  {string} constant The constant name.
@@ -109,7 +109,7 @@ function aliasList(source: string, constant: string): string[] {
 	)
 	if (block === null) {
 		throw new Error(
-			`RecordState.php no longer declares ${constant}; the record-state `
+			`RecordState no longer declares or inherits ${constant}; the record-state `
 				+ 'vocabulary moved and this spec is reading a stale authority.',
 		)
 	}
@@ -131,7 +131,7 @@ interface StateCase {
  * @return {StateCase[]} Every alias of every state.
  */
 function recordStateCases(): StateCase[] {
-	const source = fs.readFileSync(RECORD_STATE_PHP, 'utf8')
+	const source = RECORD_STATE_SOURCES.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
 	const lists: Array<[string, string, boolean]> = [
 		['ACTIVE_ALIASES', 'active', false],
 		['SEMI_STATIC_ALIASES', 'semi_static', false],
@@ -672,7 +672,7 @@ test.describe('retention — the admin settings section persists a change', () =
 		// report of the write, and this test is about the write.
 		const saved = page.waitForResponse(
 			(r) =>
-				r.url().includes('/api/settings/retention')
+				/\/api(\/v1)?\/settings\/retention$/.test(new URL(r.url()).pathname)
 				&& r.request().method() === 'PUT',
 			{ timeout: 45_000 },
 		)
@@ -693,7 +693,7 @@ test.describe('retention — the admin settings section persists a change', () =
 		// change the retention policy of whatever instance ran the suite.
 		const restored = page.waitForResponse(
 			(r) =>
-				r.url().includes('/api/settings/retention')
+				/\/api(\/v1)?\/settings\/retention$/.test(new URL(r.url()).pathname)
 				&& r.request().method() === 'PUT',
 			{ timeout: 45_000 },
 		)

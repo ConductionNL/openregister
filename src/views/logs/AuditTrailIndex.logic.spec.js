@@ -111,7 +111,7 @@ describe('auditTrailActions', () => {
 		const row = { id: 4, changed: { a: 1 } }
 
 		const entries = methods.auditTrailActions.call(ctx, row)
-		expect(entries.map((e) => e.label)).toEqual(['View Details', 'View Changes', 'Copy Data'])
+		expect(entries.map((e) => e.label)).toEqual(['View details', 'View changes', 'Copy data'])
 		expect(entries[1].hidden).toBe(false)
 		expect(entries[2].icon.name).toBe('ContentCopy')
 		expect(entries[2].iconClass).toBeUndefined()

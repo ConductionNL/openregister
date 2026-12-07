@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\DraftService
+ * @uses   \OCA\OpenRegister\Db\DraftVersion
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class DraftPreviewCopyTest extends TestCase {
 

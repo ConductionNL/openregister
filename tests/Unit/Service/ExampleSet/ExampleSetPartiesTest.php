@@ -129,6 +129,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
  * @uses \OCA\OpenRegister\Service\Party\PartyHolding
  * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetPartiesTest extends ExampleSetTestCase {
 	/**

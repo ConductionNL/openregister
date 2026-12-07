@@ -102,7 +102,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settingsService,
-				anonymisationBackendService: $this->anonymisationBackendService
+				anonymiser: $this->anonymisationBackendService
 			),
 			logger: $this->logger
 		);

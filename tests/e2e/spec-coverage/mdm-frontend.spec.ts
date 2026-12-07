@@ -136,13 +136,13 @@ test.describe('mdm-frontend — navigation group', () => {
 		await expect(groupToggle).toBeVisible({ timeout: 10_000 })
 		await groupToggle.click().catch(() => {})
 
-		// #C added a fifth entry ("Merge Operations") to the group.
+		// #C added a fifth entry ("Merge operations") to the group.
 		const entries = [
-			{ label: 'Data Quality', heading: /Data Quality/i },
-			{ label: 'Duplicate Candidates', heading: /Duplicate Candidates/i },
+			{ label: 'Data quality', heading: /Data Quality/i },
+			{ label: 'Duplicate candidates', heading: /Duplicate Candidates/i },
 			{ label: 'Master entities', heading: /Master entities/i },
 			{ label: 'Queue / sync health', heading: /Queue \/ sync health/i },
-			{ label: 'Merge Operations', heading: /Merge Operations/i },
+			{ label: 'Merge operations', heading: /Merge Operations/i },
 		]
 
 		for (const entry of entries) {

@@ -168,7 +168,7 @@ import {
 												!!expandedErrors[sheetKey]
 											"
 											:aria-label="
-												t('openregister', 'Error Details')
+												t('openregister', 'Error details')
 											"
 											@click="toggleErrorDetails(sheetKey)">
 											<ChevronDown :size="16" />
@@ -204,7 +204,7 @@ import {
 														{{
 															t(
 																'openregister',
-																'Error Message',
+																'Error message',
 															)
 														}}
 													</th>

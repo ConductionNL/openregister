@@ -105,6 +105,41 @@ class UnionCountsTest extends TestCase {
 		$this->assertCount(2, $this->statements);
 	}
 
+	public function testNoQueriesRunNothing(): void {
+		$db = $this->db(fn (string $sql): array => []);
+
+		$this->assertSame([], (new UnionCounts($db))->counts([]));
+		$this->assertSame([], $this->statements);
+	}
+
+	public function testAQuestionMarkInTheSqlLeavesTheChunkOutEvenWithoutParameters(): void {
+		$db = $this->db(fn (string $sql): array => [['pair_index' => 0, 'count' => 1]]);
+
+		$counts = (new UnionCounts($db))->counts(['a' => $this->query('SELECT COUNT(*) AS `count` FROM `t1` WHERE a = ?', [], [])]);
+
+		$this->assertSame([], $counts);
+		$this->assertSame([], $this->statements, 'nothing is run');
+	}
+
+	public function testARowForAnUnknownMemberOrWithoutACountLeavesTheChunkOut(): void {
+		$queries = ['a' => $this->query('SELECT COUNT(*) AS `count` FROM `t1`', [], [])];
+
+		$this->assertSame([], (new UnionCounts($this->db(fn (string $sql): array => [['pair_index' => 3, 'count' => 1]])))->counts($queries));
+		$this->assertSame([], (new UnionCounts($this->db(fn (string $sql): array => [['pair_index' => 0]])))->counts($queries));
+		$this->assertSame([], (new UnionCounts($this->db(fn (string $sql): array => [['count' => 1]])))->counts($queries));
+	}
+
+	public function testANamedPlaceholderThatIsNotAParameterIsLeftAsWritten(): void {
+		$db = $this->db(fn (string $sql): array => [['pair_index' => 0, 'count' => 2]]);
+
+		$counts = (new UnionCounts($db))->counts(['a' => $this->query('SELECT COUNT(*) AS `count` FROM `t1` WHERE a = :given AND b = :other', ['given' => 'x'], [])]);
+
+		$this->assertSame(['a' => 2], $counts);
+		$this->assertSame('SELECT 0 AS pair_index, c0.* FROM (SELECT COUNT(*) AS `count` FROM `t1` WHERE a = :u0_given AND b = :other) c0', $this->statements[0][0]);
+		$this->assertSame(['u0_given' => 'x'], $this->statements[0][1]);
+		$this->assertSame([], $this->statements[0][2], 'a parameter without a type carries none');
+	}
+
 	private function query(string $sql, array $params, array $types): IQueryBuilder {
 		$query = $this->createMock(IQueryBuilder::class);
 		$query->method('getSQL')->willReturn($sql);

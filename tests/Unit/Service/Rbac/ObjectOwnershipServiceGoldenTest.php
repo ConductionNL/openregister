@@ -112,6 +112,9 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipWriters
  * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class ObjectOwnershipServiceGoldenTest extends TestCase {
 

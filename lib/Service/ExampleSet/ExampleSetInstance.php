@@ -172,7 +172,7 @@ class ExampleSetInstance {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-organisation-the-set-made-gains-the-quota-it-declares-later
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
-	public function ensure(array $declared, array $made=[], bool $active=false): array {
+	public function ensure(array $declared, array $made, bool $active): array {
 		$found = $this->found(declared: $declared, made: $made);
 		if ($found !== null) {
 			return $found;

@@ -127,7 +127,7 @@ describe('ExportConfiguration modal', () => {
 		const wrapper = modal()
 
 		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
-			'Export Configuration',
+			'Export configuration',
 		)
 		expect(wrapper.find('.formContainer p').text()).toBe('Export configuration "Base"?')
 		expect(wrapper.findComponent({ name: 'NcNoteCard' }).exists()).toBe(false)

@@ -5,7 +5,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 <template>
 	<CnDialog
-		:name="t('openregister', 'Add User to Organisation')"
+		:name="t('openregister', 'Add user to organisation')"
 		size="normal"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
@@ -132,7 +132,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					<NcLoadingIcon v-if="joining" :size="20" />
 					<AccountPlus v-else :size="20" />
 				</template>
-				{{ t('openregister', 'Add User') }}
+				{{ t('openregister', 'Add user') }}
 			</NcButton>
 		</template>
 	</CnDialog>

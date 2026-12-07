@@ -105,7 +105,7 @@ describe('DeleteSchemaObjects states', () => {
 
 		expect(wrapper.text()).toContain('Are you sure you want to delete all objects in the schema Project?')
 		expect(wrapper.find('.deletion-warning').exists()).toBe(true)
-		expect(wrapper.text()).toContain('Soft Delete Mode')
+		expect(wrapper.text()).toContain('Soft delete mode')
 		expect(wrapper.find('.deletion-danger').exists()).toBe(false)
 		expect(wrapper.find('.hard-delete-option').exists()).toBe(false)
 	})
@@ -124,7 +124,7 @@ describe('DeleteSchemaObjects states', () => {
 		await flushPromises()
 
 		expect(wrapper.find('.deletion-warning').exists()).toBe(false)
-		expect(wrapper.find('.deletion-danger').text()).toContain('Permanent Delete Mode')
+		expect(wrapper.find('.deletion-danger').text()).toContain('Permanent delete mode')
 		expect(wrapper.find('.deletion-danger').text()).toContain('All 3 objects will be PERMANENTLY DELETED')
 	})
 

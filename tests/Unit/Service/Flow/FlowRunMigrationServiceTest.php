@@ -78,6 +78,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
+ * @uses   \OCA\OpenRegister\Db\FlowStream
+ * @uses   \OCA\OpenRegister\Db\Task
  */
 final class FlowRunMigrationServiceTest extends TestCase {
 

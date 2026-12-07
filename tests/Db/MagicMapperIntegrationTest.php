@@ -1600,7 +1600,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		// Force recreation may fail with quoteIdentifier() on some Nextcloud versions
 		// The important thing is exercising the code path
 		try {
-			$result = $this->mapper->ensureTableForRegisterSchema($register, $schema, true);
+			$result = $this->mapper->rebuildTableForRegisterSchema($register, $schema);
 			$this->assertTrue($result);
 		} catch (\Error $e) {
 			$this->assertStringContainsString('quoteIdentifier', $e->getMessage());

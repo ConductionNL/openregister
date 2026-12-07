@@ -76,6 +76,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class PermissionHandlerUpdateCrossesOrganisationsTest extends TestCase {
 

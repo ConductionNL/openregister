@@ -52,7 +52,47 @@ use ReflectionMethod;
 use OCA\OpenRegister\Db\RegisterMapperServices;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ApplicationMapper
+ * @covers \OCA\OpenRegister\Db\ConsumerMapper
+ * @covers \OCA\OpenRegister\Db\OrganisationMapper
+ * @covers \OCA\OpenRegister\Db\RegisterMapper
+ * @covers \OCA\OpenRegister\Db\SchemaMapper
+ * @covers \OCA\OpenRegister\Db\SourceMapper
+ * @uses   \OCA\OpenRegister\Db\Application
+ * @uses   \OCA\OpenRegister\Db\AuthorizationRulesTrait
+ * @uses   \OCA\OpenRegister\Db\Consumer
+ * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
+ * @uses   \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses   \OCA\OpenRegister\Db\Source
+ * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Event\PermissionsDeclaringEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses   \OCA\OpenRegister\Service\Rbac\DenyCollision
+ * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
+ * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantDeclaration
+ * @uses   \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
+ * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
+ * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
+ * @uses   \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
+ * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
+ * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
+ * @uses   \OCA\OpenRegister\Service\SharedMasterDataService
+ * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
  */
 final class FindAllMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

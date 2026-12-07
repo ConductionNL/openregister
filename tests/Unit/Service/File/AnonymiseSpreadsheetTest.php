@@ -241,7 +241,7 @@ class AnonymiseSpreadsheetTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: new OfficeDocumentSanitizer(rootFolder: $rootFolder, tempManager: $tempManager, logger: $this->createMock(LoggerInterface::class)),
-				anonymisationLogMapper: $logMapper
+				anonymisationLogs: $logMapper
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

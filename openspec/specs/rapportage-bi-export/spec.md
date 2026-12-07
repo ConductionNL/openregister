@@ -401,6 +401,21 @@ An OData v4 compatible endpoint MUST be available for integration with Power BI,
 - **THEN** it MUST translate to the equivalent OpenRegister query: `{"status": "nieuw", "@self.created>": "2026-01-01"}`
 - **AND** execute the query via `ObjectService::searchObjects()` with RBAC enforcement
 
+### Requirement: The OData service and metadata documents read the schemas in one query
+
+GET /api/odata (the service document) and GET /api/odata/$metadata SHALL read the schemas of every
+register in one query per 1,000 ids, with the caller's organisation filter, before they check read
+access and purpose per register/schema pair; each pair's schema SHALL then be the one find() returns
+for that caller, from the request's find cache. A schema id the organisation filter refuses or that
+does not exist SHALL be left to find(), which refuses it as before. Both answers SHALL be byte-identical
+to reading each schema on its own.
+
+#### Scenario: a BI client opens the service on a fleet install
+- **GIVEN** 27 registers naming 377 schemas and a signed-in reader
+- **WHEN** the client reads GET /api/odata and then $metadata
+- **THEN** each answer SHALL read the schemas in one query, not one per schema, and SHALL list the same entity sets as before
+- @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindGoldenTest, RequestIdentityMapTest, ODataServiceTest and the live byte comparison}
+
 ### Requirement: The system MUST support API access for external BI tools beyond OData
 For BI tools that do not support OData (or prefer REST/JDBC), the existing REST API MUST support query parameters that enable efficient data extraction: cursor-based pagination for full data sync, `_fields` parameter for column selection, `_format` parameter for response format (JSON, CSV, JSONL), and `If-Modified-Since` headers for incremental sync.
 

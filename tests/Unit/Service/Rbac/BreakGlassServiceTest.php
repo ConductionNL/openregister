@@ -51,6 +51,11 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class BreakGlassServiceTest extends TestCase {
 

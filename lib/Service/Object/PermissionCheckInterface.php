@@ -62,6 +62,8 @@ interface PermissionCheckInterface {
 	 * @throws Exception If user session is invalid or user groups cannot be determined
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function hasPermission(PermissionAsk $ask, bool $_rbac = true): bool;
 

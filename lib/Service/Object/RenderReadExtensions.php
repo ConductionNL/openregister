@@ -40,7 +40,7 @@ final class RenderReadExtensions {
 	 * Bundle the services.
 	 *
 	 * @param ObjectSourceRegistry|null           $objectSourceRegistry   Resolves object-source providers for `$ref` extends into virtual schemas.
-	 * @param FieldEncryptionHandler|null         $fieldEncryptionHandler Field-level encryption handler (x-openregister-encrypted).
+	 * @param FieldEncryptionHandler|null         $fieldEncryption        Field-level encryption handler (x-openregister-encrypted).
 	 * @param LensResolver|null                   $lensResolver           Resolves a schema's declared lenses at read time.
 	 * @param RecordArchivalReadingInterface|null $archivalReading        The archival retention and decision of a rendered record (Compliance binds it).
 	 *
@@ -48,7 +48,7 @@ final class RenderReadExtensions {
 	 */
 	public function __construct(
 		public readonly ?ObjectSourceRegistry $objectSourceRegistry = null,
-		public readonly ?FieldEncryptionHandler $fieldEncryptionHandler = null,
+		public readonly ?FieldEncryptionHandler $fieldEncryption = null,
 		public readonly ?LensResolver $lensResolver = null,
 		public readonly ?RecordArchivalReadingInterface $archivalReading = null,
 	) {

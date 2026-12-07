@@ -63,9 +63,9 @@ describe('EditEndpoint', () => {
 	})
 
 	it('titles a new endpoint Add and an existing one Edit', () => {
-		expect(mount(EditEndpoint).find('h2').text()).toBe('Add Endpoint')
+		expect(mount(EditEndpoint).find('h2').text()).toBe('Add endpoint')
 		endpointStore.endpointItem = { ...COMPLETE, id: 5 }
-		expect(mount(EditEndpoint).find('h2').text()).toBe('Edit Endpoint')
+		expect(mount(EditEndpoint).find('h2').text()).toBe('Edit endpoint')
 	})
 
 	it('offers the HTTP methods and target types', () => {

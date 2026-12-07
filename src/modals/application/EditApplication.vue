@@ -11,8 +11,8 @@ import {
 	<CnDialog
 		:name="
 			applicationStore.applicationItem?.uuid
-				? t('openregister', 'Edit Application')
-				: t('openregister', 'Create Application')
+				? t('openregister', 'Edit application')
+				: t('openregister', 'Create application')
 		"
 		:open="true"
 		size="large"
@@ -64,7 +64,7 @@ import {
 
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Nextcloud Groups')"
+								:label="t('openregister', 'Nextcloud groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -89,7 +89,7 @@ import {
 						<div class="form-editor">
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Storage Quota (MB)')"
+								:label="t('openregister', 'Storage quota (MB)')"
 								type="number"
 								placeholder="0 = unlimited"
 								:modelValue="storageQuotaMB"
@@ -97,7 +97,7 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Bandwidth Quota (MB/month)')"
+								:label="t('openregister', 'Bandwidth quota (MB/month)')"
 								type="number"
 								placeholder="0 = unlimited"
 								:modelValue="bandwidthQuotaMB"
@@ -113,7 +113,7 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'User Quota')"
+								:label="t('openregister', 'User quota')"
 								type="number"
 								placeholder="0 = unlimited (not applicable for applications)"
 								:modelValue="applicationItem.quota?.users || 0"
@@ -121,7 +121,7 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Group Quota')"
+								:label="t('openregister', 'Group quota')"
 								type="number"
 								placeholder="0 = unlimited"
 								:modelValue="applicationItem.quota?.groups || 0"

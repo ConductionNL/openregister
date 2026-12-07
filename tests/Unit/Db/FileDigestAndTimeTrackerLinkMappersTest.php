@@ -27,7 +27,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * FileDigestMapper findOpenAfter/flagMismatch/findOpenForFile; TimeTrackerLinkMapper deleteByObjectAndEntryId/findAll.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FileDigestMapper
+ * @covers \OCA\OpenRegister\Db\TimeTrackerLinkMapper
+ * @uses   \OCA\OpenRegister\Db\FileDigest
  */
 final class FileDigestAndTimeTrackerLinkMappersTest extends TestCase {
 	use RecordsQueries;

@@ -14,7 +14,7 @@
 				</template>
 				<template #action>
 					<NcButton @click="$router.push('/entities')">
-						{{ t('openregister', 'Back to Entities') }}
+						{{ t('openregister', 'Back to entities') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>
@@ -58,7 +58,7 @@
 				<!-- Entity Information Card -->
 				<div class="card">
 					<div class="cardHeader">
-						<h2>{{ t('openregister', 'Entity Information') }}</h2>
+						<h2>{{ t('openregister', 'Entity information') }}</h2>
 					</div>
 
 					<EntityStatsTable
@@ -178,7 +178,7 @@
 									<template #icon>
 										<EyeOutline :size="20" />
 									</template>
-									{{ t('openregister', 'View Object') }}
+									{{ t('openregister', 'View object') }}
 								</NcButton>
 								<NcButton
 									v-if="relation.fileId"
@@ -187,7 +187,7 @@
 									<template #icon>
 										<EyeOutline :size="20" />
 									</template>
-									{{ t('openregister', 'View File') }}
+									{{ t('openregister', 'View file') }}
 								</NcButton>
 								<NcButton
 									v-if="canConfirmCapacity(relation)"
@@ -456,7 +456,7 @@ export default {
 			if (relation.objectId) {
 				return t('openregister', 'Object #{id}', { id: relation.objectId })
 			}
-			return t('openregister', 'Text Chunk #{id}', { id: relation.chunkId })
+			return t('openregister', 'Text chunk #{id}', { id: relation.chunkId })
 		},
 
 		/**

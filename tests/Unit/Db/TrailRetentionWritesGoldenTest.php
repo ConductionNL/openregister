@@ -34,7 +34,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @covers \OCA\OpenRegister\Db\SearchTrailMapper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 final class TrailRetentionWritesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

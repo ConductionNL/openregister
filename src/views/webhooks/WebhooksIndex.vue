@@ -32,7 +32,7 @@
 					<template #icon>
 						<Plus :size="20" />
 					</template>
-					{{ t('openregister', 'Create Webhook') }}
+					{{ t('openregister', 'Create webhook') }}
 				</NcButton>
 			</ListActionsBar>
 
@@ -217,8 +217,8 @@ export default {
 				{ key: 'url', label: t('openregister', 'URL'), class: 'column-url' },
 				{ key: 'method', label: t('openregister', 'Method'), class: 'column-method' },
 				{ key: 'enabled', label: t('openregister', 'Status'), class: 'column-status' },
-				{ key: 'lastTriggeredAt', label: t('openregister', 'Last Triggered'), class: 'column-last-triggered' },
-				{ key: 'successRate', label: t('openregister', 'Success Rate'), class: 'column-success-rate' },
+				{ key: 'lastTriggeredAt', label: t('openregister', 'Last triggered'), class: 'column-last-triggered' },
+				{ key: 'successRate', label: t('openregister', 'Success rate'), class: 'column-success-rate' },
 			]
 		},
 
@@ -351,7 +351,7 @@ export default {
 					run: () => this.testWebhook(webhook.id),
 				},
 				{
-					label: t('openregister', 'View Logs'),
+					label: t('openregister', 'View logs'),
 					icon: FileDocumentOutline,
 					run: () => this.viewLogs(webhook.id),
 				},

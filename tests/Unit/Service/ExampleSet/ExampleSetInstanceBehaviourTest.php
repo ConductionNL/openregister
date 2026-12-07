@@ -99,7 +99,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 			}
 		);
 
-		$result = $this->instance()->ensure(self::declared(['members' => ['marieke', 'pieter']]));
+		$result = $this->instance()->ensure(self::declared(['members' => ['marieke', 'pieter']]), [], false);
 
 		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
 		$this->assertSame('default-uuid', $updated->getUuid());
@@ -118,7 +118,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->default = self::organisation('default-uuid', 'Default Organisation', 'default', ['pieter']);
 		$this->mapper->expects($this->never())->method('update');
 
-		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], false);
 
 		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
 	}
@@ -135,7 +135,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->default = new RuntimeException('must not be asked');
 		$this->mapper->expects($this->never())->method('update');
 
-		$result = $this->instance()->ensure(self::declared());
+		$result = $this->instance()->ensure(self::declared(), [], false);
 
 		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
 	}
@@ -151,7 +151,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->insertsAsNew();
 		$this->default = new RuntimeException('no default');
 
-		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], false);
 
 		$this->assertSame(
 			['uuid' => 'new-uuid', 'created' => true, 'error' => 'its members could not join the default organisation: no default'],
@@ -195,7 +195,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->config->expects($this->never())->method('getUserValue');
 		$this->config->expects($this->never())->method('setUserValue');
 
-		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], false);
 
 		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
 	}
@@ -313,7 +313,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 
 		$this->assertSame(
 			['uuid' => 'u1', 'created' => false, 'error' => ''],
-			$this->instance()->ensure(self::declared(['quota' => ['storage' => 10]]), ['other'])
+			$this->instance()->ensure(self::declared(['quota' => ['storage' => 10]]), ['other'], false)
 		);
 	}
 
@@ -323,7 +323,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->mapper->method('findBySlug')->willReturn($found);
 		$this->mapper->expects($this->once())->method('update')->with($found);
 
-		$result = $this->instance()->ensure(self::declared(['quota' => ['storage' => 10, 'users' => 99]]), ['u1']);
+		$result = $this->instance()->ensure(self::declared(['quota' => ['storage' => 10, 'users' => 99]]), ['u1'], false);
 
 		$this->assertSame(['uuid' => 'u1', 'created' => false, 'error' => ''], $result);
 		$this->assertSame(10, $found->getStorageQuota());
@@ -341,7 +341,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->mapper->method('findBySlug')->willReturn($found);
 		$this->mapper->expects($this->once())->method('update')->with($found);
 
-		$this->assertSame('', $this->instance()->ensure(self::declared(['tooi' => $tooi]), ['u1'])['error']);
+		$this->assertSame('', $this->instance()->ensure(self::declared(['tooi' => $tooi]), ['u1'], false)['error']);
 		$this->assertSame($tooi, $found->getTooi());
 	}
 
@@ -351,7 +351,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->mapper->method('findBySlug')->willReturn($found);
 		$this->mapper->expects($this->never())->method('update');
 
-		$this->instance()->ensure(self::declared(['tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999']), ['u1']);
+		$this->instance()->ensure(self::declared(['tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999']), ['u1'], false);
 		$this->assertSame('https://identifier.overheid.nl/tooi/id/gemeente/gm0001', $found->getTooi());
 	}
 
@@ -361,7 +361,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->mapper->method('findBySlug')->willReturn($found);
 		$this->mapper->expects($this->never())->method('update');
 
-		$this->assertSame('', $this->instance()->ensure(self::declared(['quota' => ['storage' => 10]]), ['u1'])['error']);
+		$this->assertSame('', $this->instance()->ensure(self::declared(['quota' => ['storage' => 10]]), ['u1'], false)['error']);
 	}
 
 	public function testEnsureReportsAFailedQuotaWrite(): void {
@@ -370,7 +370,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 
 		$this->assertSame(
 			'its quota could not be written: locked',
-			$this->instance()->ensure(self::declared(['quota' => ['objects' => 3]]), ['u1'])['error']
+			$this->instance()->ensure(self::declared(['quota' => ['objects' => 3]]), ['u1'], false)['error']
 		);
 	}
 
@@ -378,7 +378,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->mapper->method('findBySlug')->willThrowException(new \RuntimeException('db down'));
 		$this->mapper->expects($this->never())->method('insert');
 
-		$this->assertSame(['uuid' => '', 'created' => false, 'error' => 'db down'], $this->instance()->ensure(self::declared()));
+		$this->assertSame(['uuid' => '', 'created' => false, 'error' => 'db down'], $this->instance()->ensure(self::declared(), [], false));
 	}
 
 	public function testEnsureCreatesAMissingOrganisationWithTypeContactQuotaAndMembers(): void {
@@ -394,7 +394,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		);
 
 		$result = $this->instance()->ensure(
-			self::declared(['type' => 'gemeente', 'contactEmail' => 'info@gemeente.example', 'tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999', 'quota' => ['requests' => 100], 'members' => ['sanne', 'esra']])
+			self::declared(['type' => 'gemeente', 'contactEmail' => 'info@gemeente.example', 'tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999', 'quota' => ['requests' => 100], 'members' => ['sanne', 'esra']]), [], false
 		);
 
 		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
@@ -418,7 +418,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 			}
 		);
 
-		$this->instance()->ensure(self::declared(['type' => '', 'contactEmail' => '']));
+		$this->instance()->ensure(self::declared(['type' => '', 'contactEmail' => '']), [], false);
 
 		$this->assertNull($inserted->getContactEmail());
 		$this->assertNull($inserted->getTooi());
@@ -428,7 +428,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->mapper->method('findBySlug')->willThrowException(new DoesNotExistException('none'));
 		$this->mapper->method('insert')->willThrowException(new \RuntimeException('duplicate slug'));
 
-		$this->assertSame(['uuid' => '', 'created' => false, 'error' => 'duplicate slug'], $this->instance()->ensure(self::declared()));
+		$this->assertSame(['uuid' => '', 'created' => false, 'error' => 'duplicate slug'], $this->instance()->ensure(self::declared(), [], false));
 	}
 
 	public function testDeleteRemovesAnOrganisationWithoutOtherMembers(): void {

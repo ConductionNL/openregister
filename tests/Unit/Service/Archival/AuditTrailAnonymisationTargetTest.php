@@ -62,6 +62,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(AnonymisedPayload::class)]
 #[UsesClass(AnonymisationRefusedException::class)]
 #[UsesClass(TargetWriteRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class AuditTrailAnonymisationTargetTest extends TestCase {
 	use InMemoryAuditTableTrait;
 

@@ -1381,17 +1381,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @param Register $register The register context for the table
 	 * @param Schema $schema The schema to create/update table for
-	 * @param bool $force Whether to force recreation even if table exists
 	 *
 	 * @throws Exception If table creation/update fails
 	 *
 	 * @return bool True if table was created/updated successfully
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag allows table recreation
 	 */
-	public function ensureTableForRegisterSchema(Register $register, Schema $schema, bool $force = false): bool {
-		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: $force);
+	public function ensureTableForRegisterSchema(Register $register, Schema $schema): bool {
+		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: false);
 	}//end ensureTableForRegisterSchema()
+
+	/**
+	 * Create or update the table for a register+schema combination, also when the table already exists.
+	 *
+	 * @param Register $register The register context for the table
+	 * @param Schema $schema The schema to create/update table for
+	 *
+	 * @throws Exception If table creation/update fails
+	 *
+	 * @return bool True if table was created/updated successfully
+	 */
+	public function rebuildTableForRegisterSchema(Register $register, Schema $schema): bool {
+		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: true);
+	}//end rebuildTableForRegisterSchema()
 
 	/**
 	 * Get table name for a specific register+schema combination
@@ -8589,17 +8600,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
 	 * @param array $uuids Array of object UUIDs to delete.
-	 * @param bool $hardDelete Whether to hard delete (default: soft delete).
+	 * @param bool $hardDelete Whether to hard delete instead of soft delete.
 	 *
 	 * @return int Number of objects deleted.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
 	public function deleteObjectsByUuids(
 		Register $register,
 		Schema $schema,
 		array $uuids,
-		bool $hardDelete = false,
+		bool $hardDelete,
 	): int {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		if ($hardDelete === true) {
@@ -8901,8 +8910,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		ObjectEntity $entity,
 		Register $register,
 		Schema $schema,
-		?string $runUuid = null,
-		bool $break = false,
+		?string $runUuid,
+		bool $break,
 	): ObjectEntity {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		return $this->unlockIn(table: $table, unlock: new MagicObjectUnlock(entity: $entity, runUuid: $runUuid, break: $break));
@@ -9053,7 +9062,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			throw $error;
 		}
 
-		$this->ensureTableForRegisterSchema(register: $target->register, schema: $target->schema, force: true);
+		$this->rebuildTableForRegisterSchema(register: $target->register, schema: $target->schema);
 	}//end createMissingBulkTable()
 
 	/**
@@ -9081,14 +9090,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * For other databases, it uses LIKE on all columns.
 	 *
 	 * @param string $uuid The UUID to search for
-	 * @param string|null $_search Optional search filter
-	 * @param bool $_partialMatch Whether to use partial matching
 	 *
 	 * @return ObjectEntity[] Array of objects that contain the UUID
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
-	public function findByRelation(string $uuid, ?string $_search = null, bool $_partialMatch = false): array {
+	public function findByRelation(string $uuid): array {
 		return $this->findRelatedTo(uuid: $uuid);
 	}//end findByRelation()
 
@@ -11032,7 +11039,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$register = $result['register'];
 		$schema = $result['schema'];
 
-		$this->unlockObjectEntity(entity: $entity, register: $register, schema: $schema);
+		$this->unlockObjectEntity(entity: $entity, register: $register, schema: $schema, runUuid: null, break: false);
 
 		return true;
 	}//end unlockObject()

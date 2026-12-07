@@ -40,10 +40,10 @@ import {
 										{{ t('openregister', 'Field') }}
 									</th>
 									<th scope="col">
-										{{ t('openregister', 'Old Value') }}
+										{{ t('openregister', 'Old value') }}
 									</th>
 									<th scope="col">
-										{{ t('openregister', 'New Value') }}
+										{{ t('openregister', 'New value') }}
 									</th>
 								</tr>
 							</thead>

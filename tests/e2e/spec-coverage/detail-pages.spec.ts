@@ -597,7 +597,7 @@ test.describe('detail-pages — seeded detail hosts render their own record', ()
 				page.getByRole('heading', { name: 'Audit Trail Actions' }).first(),
 			).toBeVisible()
 			await expect(
-				page.getByRole('heading', { name: 'Objects by Register' }).first(),
+				page.getByRole('heading', { name: 'Objects by register' }).first(),
 			).toBeVisible()
 
 			// The actions menu OPENS and offers the schema-scoped actions. This

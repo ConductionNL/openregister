@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'File Vectorization')"
+		:name="t('openregister', 'File vectorization')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="file-config-content">
@@ -9,7 +9,7 @@
 			<div class="info-box">
 				<InformationOutline :size="20" />
 				<div>
-					<h4>{{ t('openregister', 'Using Pre-Generated Chunks') }}</h4>
+					<h4>{{ t('openregister', 'Using pre-generated chunks') }}</h4>
 					<p>
 						{{
 							t(

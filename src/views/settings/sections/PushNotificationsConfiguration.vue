@@ -1,7 +1,7 @@
 <template>
 	<SettingsSection
 		id="push-notifications"
-		:name="t('openregister', 'Push Notifications')"
+		:name="t('openregister', 'Push notifications')"
 		:description="
 			t('openregister', 'Real-time push notification status via notify_push')
 		">
@@ -68,7 +68,7 @@
 			<!-- Browser Web Push (VAPID) status -->
 			<div class="push-vapid-section">
 				<h4 class="push-vapid-section__title">
-					{{ t('openregister', 'Browser Web Push (VAPID)') }}
+					{{ t('openregister', 'Browser web push (VAPID)') }}
 				</h4>
 
 				<!-- configured -->

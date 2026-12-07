@@ -39,6 +39,8 @@ final class PdfSanitizationReport implements JsonSerializable {
 	 * @param int                                                  $openActionsRemoved       /OpenAction entries removed.
 	 * @param int                                                  $additionalActionsRemoved /AA entries removed.
 	 * @param list<array{name: string, relationship: string}>      $preservedAttachments     PDF/A-3 archival attachments kept.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly int $metadataFieldsScrubbed = 0,

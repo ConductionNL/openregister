@@ -53,14 +53,14 @@ import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
  */
 const CACHE_TYPE_GROUPS = [
 	[
-		{ value: 'all', label: 'Clear All Cache (Recommended)' },
-		{ value: 'object', label: 'Object Cache Only' },
+		{ value: 'all', label: t('openregister', 'Clear all cache (recommended)') },
+		{ value: 'object', label: t('openregister', 'Object cache only') },
 	],
 	[
-		{ value: 'schema', label: 'Schema Cache Only' },
-		{ value: 'facet', label: 'Facet Cache Only' },
+		{ value: 'schema', label: t('openregister', 'Schema cache only') },
+		{ value: 'facet', label: t('openregister', 'Facet cache only') },
 	],
-	[{ value: 'distributed', label: 'Distributed Cache Only' }],
+	[{ value: 'distributed', label: t('openregister', 'Distributed cache only') }],
 ]
 
 export default {

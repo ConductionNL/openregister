@@ -42,7 +42,15 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ContactLinkMapper
+ * @covers \OCA\OpenRegister\Db\EndpointLogMapper
+ * @covers \OCA\OpenRegister\Db\RuleRunSummaryMapper
+ * @uses   \OCA\OpenRegister\Db\ContactLink
+ * @uses   \OCA\OpenRegister\Db\RuleRun
+ * @uses   \OCA\OpenRegister\Db\RuleRunSummary
+ * @uses   \OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\PersonLinkRef
  */
 final class SmallMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

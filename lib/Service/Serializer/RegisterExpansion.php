@@ -36,6 +36,8 @@ final class RegisterExpansion {
 	 *
 	 * @param bool                    $schemas Whether schema ids expand to schema objects.
 	 * @param SchemaObjectCounts|null $counts  The counts expanded schemas carry, or null to attach none.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly bool $schemas = false,

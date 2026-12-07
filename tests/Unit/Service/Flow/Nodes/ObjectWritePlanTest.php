@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 final class ObjectWritePlanTest extends TestCase {
 

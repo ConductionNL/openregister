@@ -132,7 +132,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 * @return string
 	 */
 	public function getLabel(): string {
-		return $this->l10n->t('KvK Company Register');
+		return $this->l10n->t('KvK company register');
 	}//end getLabel()
 
 	/**

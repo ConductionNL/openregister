@@ -40,7 +40,7 @@ absent or the key is empty.
 - **GIVEN** a case with `address.identifier` set and a widget placement on `bag-adres` keyed by it
 - **WHEN** a handler opens the case
 - **THEN** the widget shows the address fields and the fetch time
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/external-register-leaf.spec.ts when the surface ships}
+- @e2e tests/e2e/ci/external-register-leaf.spec.ts
 
 #### Scenario: an empty key shows nothing and explains
 

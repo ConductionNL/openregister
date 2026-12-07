@@ -3,7 +3,7 @@
 exports[`vectorization settings modals golden file: closed 1`] = `""`;
 
 exports[`vectorization settings modals golden file: disabled 1`] = `
-"<x-ncdialog name="File Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="File vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -12,7 +12,7 @@ exports[`vectorization settings modals golden file: disabled 1`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -20,7 +20,7 @@ exports[`vectorization settings modals golden file: disabled 1`] = `
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <div>
-          <h4>Using Pre-Generated Chunks</h4>
+          <h4>Using pre-generated chunks</h4>
           <p>Text chunks are generated during file extraction and stored in the database. Vectorization reads these pre-chunked files and converts them to embeddings.</p>
           <p><strong>To adjust chunk size or strategy, go to file configuration → processing limits.</strong></p>
         </div>
@@ -170,7 +170,7 @@ exports[`vectorization settings modals golden file: loads nothing 1`] = `
 `;
 
 exports[`vectorization settings modals golden file: loads nothing 2`] = `
-"<x-ncdialog name="File Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="File vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -179,7 +179,7 @@ exports[`vectorization settings modals golden file: loads nothing 2`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -187,7 +187,7 @@ exports[`vectorization settings modals golden file: loads nothing 2`] = `
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <div>
-          <h4>Using Pre-Generated Chunks</h4>
+          <h4>Using pre-generated chunks</h4>
           <p>Text chunks are generated during file extraction and stored in the database. Vectorization reads these pre-chunked files and converts them to embeddings.</p>
           <p><strong>To adjust chunk size or strategy, go to file configuration → processing limits.</strong></p>
         </div>
@@ -202,7 +202,7 @@ exports[`vectorization settings modals golden file: loads nothing 2`] = `
       </div>
       <div class="config-section">
         <h3>⚡ Batch Processing</h3>
-        <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+        <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Auto-retry failed vectorizations</slot-default>
@@ -215,7 +215,7 @@ exports[`vectorization settings modals golden file: loads nothing 2`] = `
 `;
 
 exports[`vectorization settings modals golden file: open 1`] = `
-"<x-ncdialog name="File Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="File vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -224,7 +224,7 @@ exports[`vectorization settings modals golden file: open 1`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -232,7 +232,7 @@ exports[`vectorization settings modals golden file: open 1`] = `
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <div>
-          <h4>Using Pre-Generated Chunks</h4>
+          <h4>Using pre-generated chunks</h4>
           <p>Text chunks are generated during file extraction and stored in the database. Vectorization reads these pre-chunked files and converts them to embeddings.</p>
           <p><strong>To adjust chunk size or strategy, go to file configuration → processing limits.</strong></p>
         </div>
@@ -286,7 +286,7 @@ exports[`vectorization settings modals golden file: saves 1`] = `
 `;
 
 exports[`vectorization settings modals golden file: saving 1`] = `
-"<x-ncdialog name="File Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="File vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -303,7 +303,7 @@ exports[`vectorization settings modals golden file: saving 1`] = `
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <div>
-          <h4>Using Pre-Generated Chunks</h4>
+          <h4>Using pre-generated chunks</h4>
           <p>Text chunks are generated during file extraction and stored in the database. Vectorization reads these pre-chunked files and converts them to embeddings.</p>
           <p><strong>To adjust chunk size or strategy, go to file configuration → processing limits.</strong></p>
         </div>
@@ -322,7 +322,7 @@ exports[`vectorization settings modals golden file: saving 1`] = `
 `;
 
 exports[`vectorization settings modals golden object: allViews 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -331,7 +331,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -358,7 +358,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
           </x-nccheckboxradioswitch><small>Automatically generate vector embeddings when objects are created or updated</small>
         </div>
         <div class="trigger-settings">
-          <h4>Vectorization Triggers</h4>
+          <h4>Vectorization triggers</h4>
           <div class="form-group">
             <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
               <slot-default>Vectorize on object creation</slot-default>
@@ -388,7 +388,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
             <slot-default>Include schema and register metadata</slot-default>
           </x-nccheckboxradioswitch><small>Add schema titles, descriptions, and register information to provide richer context for search</small>
         </div>
-        <div class="form-group"><label for="max-depth">Maximum Nesting Depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
+        <div class="form-group"><label for="max-depth">Maximum nesting depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Include related object references</slot-default>
@@ -397,7 +397,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
       </div>
       <div class="config-section">
         <h3>⚡ Batch Processing</h3>
-        <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+        <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Auto-retry failed vectorizations</slot-default>
@@ -407,9 +407,9 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
       <div class="config-section">
         <h3>ℹ️ current configuration</h3>
         <div class="info-grid">
-          <div class="info-item"><span class="info-label">Embedding Provider</span><span class="info-value">ollama</span></div>
-          <div class="info-item"><span class="info-label">Embedding Model</span><span class="info-value">nomic</span></div>
-          <div class="info-item"><span class="info-label">Vector Dimensions</span><span class="info-value">768</span></div>
+          <div class="info-item"><span class="info-label">Embedding provider</span><span class="info-value">ollama</span></div>
+          <div class="info-item"><span class="info-label">Embedding model</span><span class="info-value">nomic</span></div>
+          <div class="info-item"><span class="info-label">Vector dimensions</span><span class="info-value">768</span></div>
         </div>
         <div class="info-note"><small>To change the embedding provider or model, go to LLM configuration.</small></div>
       </div>
@@ -421,7 +421,7 @@ exports[`vectorization settings modals golden object: allViews 1`] = `
 exports[`vectorization settings modals golden object: closed 1`] = `""`;
 
 exports[`vectorization settings modals golden object: disabled 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -430,7 +430,7 @@ exports[`vectorization settings modals golden object: disabled 1`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -460,9 +460,9 @@ exports[`vectorization settings modals golden object: disabled 1`] = `
       <div class="config-section">
         <h3>ℹ️ current configuration</h3>
         <div class="info-grid">
-          <div class="info-item"><span class="info-label">Embedding Provider</span><span class="info-value">ollama</span></div>
-          <div class="info-item"><span class="info-label">Embedding Model</span><span class="info-value">nomic</span></div>
-          <div class="info-item"><span class="info-label">Vector Dimensions</span><span class="info-value">768</span></div>
+          <div class="info-item"><span class="info-label">Embedding provider</span><span class="info-value">ollama</span></div>
+          <div class="info-item"><span class="info-label">Embedding model</span><span class="info-value">nomic</span></div>
+          <div class="info-item"><span class="info-label">Vector dimensions</span><span class="info-value">768</span></div>
         </div>
         <div class="info-note"><small>To change the embedding provider or model, go to LLM configuration.</small></div>
       </div>
@@ -732,7 +732,7 @@ exports[`vectorization settings modals golden object: loads nothing 1`] = `
 `;
 
 exports[`vectorization settings modals golden object: loads nothing 2`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -741,7 +741,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -768,7 +768,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
           </x-nccheckboxradioswitch><small>Automatically generate vector embeddings when objects are created or updated</small>
         </div>
         <div class="trigger-settings">
-          <h4>Vectorization Triggers</h4>
+          <h4>Vectorization triggers</h4>
           <div class="form-group">
             <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
               <slot-default>Vectorize on object creation</slot-default>
@@ -798,7 +798,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
             <slot-default>Include schema and register metadata</slot-default>
           </x-nccheckboxradioswitch><small>Add schema titles, descriptions, and register information to provide richer context for search</small>
         </div>
-        <div class="form-group"><label for="max-depth">Maximum Nesting Depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
+        <div class="form-group"><label for="max-depth">Maximum nesting depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Include related object references</slot-default>
@@ -807,7 +807,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
       </div>
       <div class="config-section">
         <h3>⚡ Batch Processing</h3>
-        <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+        <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Auto-retry failed vectorizations</slot-default>
@@ -817,9 +817,9 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
       <div class="config-section">
         <h3>ℹ️ current configuration</h3>
         <div class="info-grid">
-          <div class="info-item"><span class="info-label">Embedding Provider</span><span class="info-value">Not configured</span></div>
-          <div class="info-item"><span class="info-label">Embedding Model</span><span class="info-value">Not configured</span></div>
-          <div class="info-item"><span class="info-label">Vector Dimensions</span><span class="info-value">N/A</span></div>
+          <div class="info-item"><span class="info-label">Embedding provider</span><span class="info-value">Not configured</span></div>
+          <div class="info-item"><span class="info-label">Embedding model</span><span class="info-value">Not configured</span></div>
+          <div class="info-item"><span class="info-label">Vector dimensions</span><span class="info-value">N/A</span></div>
         </div>
         <div class="info-note"><small>To change the embedding provider or model, go to LLM configuration.</small></div>
       </div>
@@ -829,7 +829,7 @@ exports[`vectorization settings modals golden object: loads nothing 2`] = `
 `;
 
 exports[`vectorization settings modals golden object: noViews 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -838,7 +838,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -865,7 +865,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
           </x-nccheckboxradioswitch><small>Automatically generate vector embeddings when objects are created or updated</small>
         </div>
         <div class="trigger-settings">
-          <h4>Vectorization Triggers</h4>
+          <h4>Vectorization triggers</h4>
           <div class="form-group">
             <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
               <slot-default>Vectorize on object creation</slot-default>
@@ -911,7 +911,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
             <slot-default>Include schema and register metadata</slot-default>
           </x-nccheckboxradioswitch><small>Add schema titles, descriptions, and register information to provide richer context for search</small>
         </div>
-        <div class="form-group"><label for="max-depth">Maximum Nesting Depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
+        <div class="form-group"><label for="max-depth">Maximum nesting depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Include related object references</slot-default>
@@ -920,7 +920,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
       </div>
       <div class="config-section">
         <h3>⚡ Batch Processing</h3>
-        <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+        <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Auto-retry failed vectorizations</slot-default>
@@ -930,9 +930,9 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
       <div class="config-section">
         <h3>ℹ️ current configuration</h3>
         <div class="info-grid">
-          <div class="info-item"><span class="info-label">Embedding Provider</span><span class="info-value">ollama</span></div>
-          <div class="info-item"><span class="info-label">Embedding Model</span><span class="info-value">nomic</span></div>
-          <div class="info-item"><span class="info-label">Vector Dimensions</span><span class="info-value">768</span></div>
+          <div class="info-item"><span class="info-label">Embedding provider</span><span class="info-value">ollama</span></div>
+          <div class="info-item"><span class="info-label">Embedding model</span><span class="info-value">nomic</span></div>
+          <div class="info-item"><span class="info-label">Vector dimensions</span><span class="info-value">768</span></div>
         </div>
         <div class="info-note"><small>To change the embedding provider or model, go to LLM configuration.</small></div>
       </div>
@@ -942,7 +942,7 @@ exports[`vectorization settings modals golden object: noViews 1`] = `
 `;
 
 exports[`vectorization settings modals golden object: open 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -951,7 +951,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
       <slot-icon>
         <x-contentsave size="20"></x-contentsave>
       </slot-icon>
-      <slot-default> Save Configuration</slot-default>
+      <slot-default> Save configuration</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -978,7 +978,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
           </x-nccheckboxradioswitch><small>Automatically generate vector embeddings when objects are created or updated</small>
         </div>
         <div class="trigger-settings">
-          <h4>Vectorization Triggers</h4>
+          <h4>Vectorization triggers</h4>
           <div class="form-group">
             <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
               <slot-default>Vectorize on object creation</slot-default>
@@ -1032,7 +1032,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
             <slot-default>Include schema and register metadata</slot-default>
           </x-nccheckboxradioswitch><small>Add schema titles, descriptions, and register information to provide richer context for search</small>
         </div>
-        <div class="form-group"><label for="max-depth">Maximum Nesting Depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
+        <div class="form-group"><label for="max-depth">Maximum nesting depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Include related object references</slot-default>
@@ -1041,7 +1041,7 @@ exports[`vectorization settings modals golden object: open 1`] = `
       </div>
       <div class="config-section">
         <h3>⚡ Batch Processing</h3>
-        <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+        <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Auto-retry failed vectorizations</slot-default>
@@ -1051,9 +1051,9 @@ exports[`vectorization settings modals golden object: open 1`] = `
       <div class="config-section">
         <h3>ℹ️ current configuration</h3>
         <div class="info-grid">
-          <div class="info-item"><span class="info-label">Embedding Provider</span><span class="info-value">ollama</span></div>
-          <div class="info-item"><span class="info-label">Embedding Model</span><span class="info-value">nomic</span></div>
-          <div class="info-item"><span class="info-label">Vector Dimensions</span><span class="info-value">768</span></div>
+          <div class="info-item"><span class="info-label">Embedding provider</span><span class="info-value">ollama</span></div>
+          <div class="info-item"><span class="info-label">Embedding model</span><span class="info-value">nomic</span></div>
+          <div class="info-item"><span class="info-label">Vector dimensions</span><span class="info-value">768</span></div>
         </div>
         <div class="info-note"><small>To change the embedding provider or model, go to LLM configuration.</small></div>
       </div>
@@ -1131,7 +1131,7 @@ exports[`vectorization settings modals golden object: saves 1`] = `
 `;
 
 exports[`vectorization settings modals golden object: saving 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -1167,7 +1167,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
           </x-nccheckboxradioswitch><small>Automatically generate vector embeddings when objects are created or updated</small>
         </div>
         <div class="trigger-settings">
-          <h4>Vectorization Triggers</h4>
+          <h4>Vectorization triggers</h4>
           <div class="form-group">
             <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
               <slot-default>Vectorize on object creation</slot-default>
@@ -1221,7 +1221,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
             <slot-default>Include schema and register metadata</slot-default>
           </x-nccheckboxradioswitch><small>Add schema titles, descriptions, and register information to provide richer context for search</small>
         </div>
-        <div class="form-group"><label for="max-depth">Maximum Nesting Depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
+        <div class="form-group"><label for="max-depth">Maximum nesting depth</label><input id="max-depth" type="number" min="1" max="20" class="input-field"><small>How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Include related object references</slot-default>
@@ -1230,7 +1230,7 @@ exports[`vectorization settings modals golden object: saving 1`] = `
       </div>
       <div class="config-section">
         <h3>⚡ Batch Processing</h3>
-        <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+        <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" step="1" class="input-field"><small>Number of objects to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
         <div class="form-group">
           <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
             <slot-default>Auto-retry failed vectorizations</slot-default>
@@ -1240,9 +1240,9 @@ exports[`vectorization settings modals golden object: saving 1`] = `
       <div class="config-section">
         <h3>ℹ️ current configuration</h3>
         <div class="info-grid">
-          <div class="info-item"><span class="info-label">Embedding Provider</span><span class="info-value">ollama</span></div>
-          <div class="info-item"><span class="info-label">Embedding Model</span><span class="info-value">nomic</span></div>
-          <div class="info-item"><span class="info-label">Vector Dimensions</span><span class="info-value">768</span></div>
+          <div class="info-item"><span class="info-label">Embedding provider</span><span class="info-value">ollama</span></div>
+          <div class="info-item"><span class="info-label">Embedding model</span><span class="info-value">nomic</span></div>
+          <div class="info-item"><span class="info-label">Vector dimensions</span><span class="info-value">768</span></div>
         </div>
         <div class="info-note"><small>To change the embedding provider or model, go to LLM configuration.</small></div>
       </div>

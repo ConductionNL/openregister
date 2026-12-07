@@ -162,8 +162,8 @@ class BaseImportRun {
 		string $filePath,
 		array $overrides,
 		?string $policy,
-		bool $trial=false,
-		bool $views=false
+		bool $trial,
+		bool $views
 	): array {
 		$plan   = $this->planner->plan(format: $format, filePath: $filePath);
 		$tables = $plan['tables'];

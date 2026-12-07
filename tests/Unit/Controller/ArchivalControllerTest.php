@@ -105,24 +105,6 @@ class ArchivalControllerTest extends TestCase {
 	// ==================================================================================
 
 	/**
-	 * Create a mock ObjectEntity with magic method support.
-	 *
-	 * ObjectEntity uses __call for getters/setters, so we must use addMethods.
-	 *
-	 * @param array $methods The magic methods to add to the mock.
-	 *
-	 * @return MockObject The mocked ObjectEntity.
-	 */
-	private function createObjectEntityMock(): MockObject {
-		return $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'getObject'])
-			->onlyMethods(['getUuid'])
-			->addMethods(['getRetention', 'setObject'])
-			->getMock();
-	}
-
-	/**
 	 * Set up the user session so the current user is an authenticated archivist.
 	 *
 	 * @param string $uid The user ID.
@@ -280,9 +262,9 @@ class ArchivalControllerTest extends TestCase {
 	public function testGetDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'dl-1', 'status' => 'in_review']);
-		$object->method('getObject')->willReturn(
+		$object = new ObjectEntity();
+		$object->setUuid('dl-1');
+		$object->setObject(
 			[
 				'status' => 'in_review',
 				'objects' => [
@@ -299,7 +281,8 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->getDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('dl-1', $response->getData()['uuid']);
+		$this->assertSame('dl-1', $response->getData()['id']);
+		$this->assertSame('in_review', $response->getData()['status']);
 		$this->assertSame(['obj-1'], array_column($response->getData()['unassignedEntries'], 'uuid'));
 	}
 

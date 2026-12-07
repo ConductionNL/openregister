@@ -55,7 +55,7 @@ class MigratedSqliteDatabase {
 		'select', 'from', 'where', 'andWhere', 'orWhere', 'orderBy', 'addOrderBy',
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
-		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct',
+		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct', 'addSelect', 'values',
 	];
 
 	/**
@@ -298,7 +298,7 @@ class MigratedSqliteDatabase {
 		$qb = self::mock(test: $this->test, class: IQueryBuilder::class, bridged: self::BRIDGED);
 		$expr = $this->expressionBuilder(inner: $inner);
 
-		foreach (['select', 'from', 'where', 'andWhere', 'orWhere', 'orderBy', 'addOrderBy', 'setMaxResults', 'setFirstResult', 'groupBy'] as $method) {
+		foreach (['select', 'addSelect', 'from', 'where', 'andWhere', 'orWhere', 'orderBy', 'addOrderBy', 'setMaxResults', 'setFirstResult', 'groupBy'] as $method) {
 			$qb->method($method)->willReturnCallback(
 				function (...$args) use ($inner, $method, $qb) {
 					$inner->$method(...array_map(fn ($arg) => self::sql($arg), $args));
@@ -350,6 +350,17 @@ class MigratedSqliteDatabase {
 		$qb->method('setValue')->willReturnCallback(
 			function (string $column, $value) use ($inner, $qb) {
 				$inner->setValue($this->connection->quoteIdentifier($column), self::sql($value));
+				return $qb;
+			}
+		);
+		$qb->method('values')->willReturnCallback(
+			function (array $values) use ($inner, $qb) {
+				$quoted = [];
+				foreach ($values as $column => $value) {
+					$quoted[$this->connection->quoteIdentifier((string)$column)] = self::sql($value);
+				}
+
+				$inner->values($quoted);
 				return $qb;
 			}
 		);

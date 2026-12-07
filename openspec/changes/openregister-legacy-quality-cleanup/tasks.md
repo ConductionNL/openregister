@@ -163,6 +163,64 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       LongVariable baseline entry is gone (`BackendState::$recognitionEnabled`, JSON key unchanged): baseline 64 -> 63. The main
       leg is still red past the baseline (~1,700: StaticAccess ~930, CouplingBetweenObjects ~280, BooleanArgumentFlag 170,
       ExcessiveClassComplexity ~140, TooManyMethods ~110); a burn-down per rule of its own.
+      Progress (or-x14, 6 Dec run 3): LongVariable past the baseline 23 -> 13. The constructor-bundle fields renamed to the
+      name of what they hold (SaveObjectValueHandlers `sourceLanguages`/`translationStatus`/`fieldEncryption`, RenderTranslations
+      `translationStatus`, RenderReadExtensions `fieldEncryption`, DocumentRedactionServices `anonymisationLogs`,
+      EntityRecognitionBackends `anonymiser`, CompanyLookupControllerServices `openCorporates`, ViewsControllerServices
+      `viewPresentation`) and KeywordChunkSearch `unrankedFallback`. All are in-process DTOs autowired by type; no JSON or
+      route key changes. Left (13): the sanitization report value objects and PdfRedaction, whose property names are the
+      report's JSON keys.
+      Progress (or-x14, 6 Dec run 3): BooleanArgumentFlag past the baseline 170 -> 133. The 37 findings on constructors of
+      parameter objects (26 classes: *Options, *Request, *Filter, SearchTermLiteral, ImportMapping, NoteEdit, KeywordChunkSearch,
+      TranslationSearch) carry a reasoned method-level `@SuppressWarnings(PHPMD.BooleanArgumentFlag)`: a parameter object whose
+      flags are named readonly fields is the remedy the rule asks for. Left (133): flags on interface and service method
+      signatures; each needs a split method or a parameter object.
+      Then 133 -> 97: the 20 interface methods (9 interfaces: MagicMapper's readers/finders/search, permission check and
+      enforcement, RenderObject, RegisterService, ObjectTree) whose flags are the query-scope `$_rbac` / `$_multitenancy`
+      (with `$includeDeleted` where present) carry the reasoned suppression SchemaMapperInterface already used for the same
+      flags. Then 97 -> 69: 26 more value objects whose flagged constructor params are promoted `readonly bool` fields
+      (checked per param) get the parameter-object suppression. Then 69 -> 57: five parameter objects with promoted public
+      (not readonly) bool fields (DictionaryStopwords, CodedValueRules, HealthResponsePolicy, AggregationLayout,
+      ViewAudience), OpenConnectorHttpProvider::flags(), whose four flags are the fields of the outcome row it builds, and
+      TranslationSettingsController::update's bound request field: 69 -> 56. Left (56): service, controller and interface method flags (`$hardDelete`, `$force`, `$dryRun`, `$sharedFilesOnly`,
+      `$includeDeleted`, ...); each needs a split method or a parameter object, one cluster per PR.
+      Progress (or-x14, 6 Dec run 4): BooleanArgumentFlag 56 -> 42. Two flags split away: `FlowMomentMapper::claim($skip)` became
+      `claim()` and `claimSkipped()` over one private writer; `FormSubmitter::rescoped($keepOwner)` lost the flag, which changed nothing
+      (its only `false` came with an owner reference, and a reference replaces the owner anyway; the test that set it alone is gone).
+      Eleven query-scope flags (`$includeDeleted` on the cross-table and row readers, `$includeNullOrg`, `$adminBypassEnabled`,
+      `$bypassRbac`, `$systemContext`, RelativeTimeSweep's `$rbac`/`$multitenancy`) carry the query-scope suppression; the
+      AllErrorsSchemaParser override keeps opis/json-schema's `$hasRef` signature. Left (42): deletion/write/lock mode flags on the
+      MagicMapper interfaces, `$force`/`$dryRun` on import and migration services, request pass-through flags (`$refresh`, `$cascade`,
+      `$replace`, `$done`).
+      Then 42 -> 29: request and progress values that their one production caller always passes lose their default and become
+      plain required arguments (`ImportProgress::report($done)`, `BaseImportRun::queue($trial, $views)`,
+      `ExternalRegisterLookup(Interface)::read($refresh)`, `CascadeRestoreService::restore($cascade)`; tests pass them explicitly).
+      The Kernel ports and their implementations (`TablePdfRendererInterface`/ExportService `$wholeCells`,
+      `PortalPropertyPolicyInterface`/PortalPropertyPolicy `$replace`, StoredFileReader `$sharedFilesOnly`, ObjectFileWriter `$share`,
+      UrlFileFetch `$strict`) keep their defaults with a reasoned suppression: other components call them without the flag.
+      Then 29 -> 25, the same way: `SyncRecordResolver::resolve($bulk)` (recorded on the resolution row; the controller always
+      says), `MigrationService(Interface)::migrateToMagicTable`/`migrateToBlobStorage($batchSize, $dryRun)` (controller and
+      command always pass both) and `TimeTrackerLinkService(Interface)::reconcileAllLinks($objectUuid, $dryRun)` (the command
+      always passes both) take them as required arguments. Left (25): the MagicMapper storage interfaces' mode flags
+      (`$hardDelete`, `$dispatchEvents`, `$failIfExists`, `$break`, `$force`, `$_partialMatch`, `$needsPreUpdateState`; 12, each
+      wants a split method across its implementations and callers), configuration import/export `$force`/`$includeObjects` (4),
+      `FlowService::run($sync)`, `HandoffService::execute($deferred)`, `OasService::createOas($strict)`, unique-constraint
+      `$includeLegacy`, `FileFolderService::getFilesForEntity($sharedFilesOnly)`, `TranslationMapper::search($isOutOfDate)`, BRP
+      `lookupFamily($sameAddressOnly)` (2), `ExampleSetInstance::ensure($active)`.
+      Then 25 -> 24: `FileService`/`FileFolderServiceInterface::getFilesForEntity($sharedFilesOnly)` is required (FilesProvider now
+      says `false`). Then `OasService::createOas($strict)` (a suppressed flag) split into `createOas()` (lenient) and `createStrictOas()`
+      (refuses validation errors); `OasController` picks one from `?strict=`, the strict-rejection mocks moved with it.
+      Whole-lib count 23 -> 22 (measured): `ExampleSetInstance::ensure($declared, $made, $active)` takes all three (the only caller,
+      ExampleSetPrerequisites, already passed them; the tests now say `false`).
+      Then `BrpPersonProvider(Interface)::lookupFamily($bsn, $relations, $sameAddressOnly)` (2),
+      `TranslationMapper(Interface)::search(...)` and `UniqueConstraintEvaluator(Interface)::constraints(..., $includeLegacy)`
+      take every argument explicitly (each production caller already did or now says `false`); the implementations' suppressions
+      are gone with the defaults.
+      Then MagicMapper: `unlockObjectEntity($entity, $register, $schema, $runUuid, $break)` takes both explicitly;
+      `findByRelation($uuid)` lost its two never-read parameters (`$_search`, `$_partialMatch`);
+      `ensureTableForRegisterSchema($register, $schema)` plus `rebuildTableForRegisterSchema()` for the one forced caller
+      (bulk-upsert recovery of a missing table).
+      `deleteObjectsByUuids(..., $hardDelete)` takes the flag explicitly.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

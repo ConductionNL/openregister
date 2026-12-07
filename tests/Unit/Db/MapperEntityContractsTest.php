@@ -39,7 +39,8 @@ use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ApplicationMapper
+ * @covers \OCA\OpenRegister\Db\SourceMapper
  */
 final class MapperEntityContractsTest extends TestCase {
 

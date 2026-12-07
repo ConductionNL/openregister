@@ -244,7 +244,7 @@ class AnonymisationLogVersionTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
+				anonymisationLogs: $logMapper,
 				detectors: $detectors
 			),
 			logger: $logger

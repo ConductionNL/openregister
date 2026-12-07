@@ -111,7 +111,7 @@ export default {
 				return activeOrg.name
 			}
 			// Fallback if no organisation is active
-			return t('openregister', 'No Organisation')
+			return t('openregister', 'No organisation')
 		},
 	},
 

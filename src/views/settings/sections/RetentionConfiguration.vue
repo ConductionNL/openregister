@@ -110,7 +110,7 @@
 </template>
 
 <script>
-import { getCanonicalLocale } from '@nextcloud/l10n'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import {
 	NcCheckboxRadioSwitch,
 	NcSelect,
@@ -126,57 +126,57 @@ const RETENTION_ROWS = [
 	{
 		id: 'retention-object-archive',
 		option: 'objectArchiveRetention',
-		label: 'Soft Delete After Inactivity',
-		description: 'Time since last CRUD action before object is soft-deleted',
+		label: t('openregister', 'Soft delete after inactivity'),
+		description: t('openregister', 'Time since the last action on an object before it is soft-deleted'),
 		placeholder: '31536000000',
 	},
 	{
 		id: 'retention-object-delete',
 		option: 'objectDeleteRetention',
-		label: 'Permanent Delete After Soft Delete',
-		description: 'Time from soft-delete to permanent deletion',
+		label: t('openregister', 'Permanent delete after soft delete'),
+		description: t('openregister', 'Time from soft delete to permanent deletion'),
 		placeholder: '63072000000',
 	},
 	{
 		id: 'retention-search-trail',
 		option: 'searchTrailRetention',
-		label: 'Search Trail Retention',
-		description: 'Retention period for search query audit trails and analytics',
+		label: t('openregister', 'Search trail retention'),
+		description: t('openregister', 'How long search queries are kept for audit and analytics'),
 		placeholder: '2592000000',
 	},
 	{
 		id: 'retention-create-log',
 		option: 'createLogRetention',
-		label: 'Create Action Logs',
-		description: 'Retention period for object creation audit logs',
+		label: t('openregister', 'Create action logs'),
+		description: t('openregister', 'How long audit trails of created objects are kept'),
 		placeholder: '2592000000',
 	},
 	{
 		id: 'retention-read-log',
 		option: 'readLogRetention',
-		label: 'Read Action Logs',
-		description: 'Retention period for object access/view audit logs',
+		label: t('openregister', 'Read action logs'),
+		description: t('openregister', 'How long audit trails of opened objects are kept'),
 		placeholder: '86400000',
 	},
 	{
 		id: 'retention-update-log',
 		option: 'updateLogRetention',
-		label: 'Update Action Logs',
-		description: 'Retention period for object modification audit logs',
+		label: t('openregister', 'Update action logs'),
+		description: t('openregister', 'How long audit trails of changed objects are kept'),
 		placeholder: '604800000',
 	},
 	{
 		id: 'retention-delete-log',
 		option: 'deleteLogRetention',
-		label: 'Delete Action Logs',
-		description: 'Retention period for object deletion audit logs',
+		label: t('openregister', 'Delete action logs'),
+		description: t('openregister', 'How long audit trails of deleted objects are kept'),
 		placeholder: '2592000000',
 	},
 	{
 		id: 'retention-webhook-log',
 		option: 'webhookLogRetention',
-		label: 'Webhook Logs',
-		description: 'Retention period for webhook delivery logs and retry attempts',
+		label: t('openregister', 'Webhook logs'),
+		description: t('openregister', 'How long webhook delivery logs and retries are kept'),
 		placeholder: '2592000000',
 	},
 ]

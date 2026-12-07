@@ -39,14 +39,28 @@ interface OasServiceInterface {
 	/**
 	 * Create the OpenAPI specification for one register, or for all registers when none is given.
 	 *
+	 * Validation errors are auto-corrected where possible and logged via the report.
+	 *
 	 * @param string|null $registerId The register to describe, or null for all registers
-	 * @param bool        $strict     Throw on a validation error instead of auto-correcting it
 	 *
 	 * @return array<string, mixed> The complete OpenAPI specification array
 	 *
-	 * @throws \Exception When the base OAS file cannot be read, or in strict mode on a validation error
+	 * @throws \Exception When the base OAS file cannot be read
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
-	public function createOas(?string $registerId = null, bool $strict = false): array;
+	public function createOas(?string $registerId = null): array;
+
+	/**
+	 * Create the OpenAPI specification and refuse it when it has a validation error.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers
+	 *
+	 * @return array<string, mixed> The complete OpenAPI specification array
+	 *
+	 * @throws \Exception When the base OAS file cannot be read, or as an OasValidationException on a validation error
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	public function createStrictOas(?string $registerId = null): array;
 }//end interface

@@ -36,12 +36,12 @@ final class CompanyLookupControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param KvkLookupInterface            $kvkProvider            KvK lookup leaf.
-	 * @param OpenCorporatesSearchInterface $openCorporatesProvider OpenCorporates search leaf.
+	 * @param OpenCorporatesSearchInterface $openCorporates         OpenCorporates search leaf.
 	 * @param CompanySearchFactoryInterface $searches               Builds the search either leaf takes.
 	 */
 	public function __construct(
 		public readonly KvkLookupInterface $kvkProvider,
-		public readonly OpenCorporatesSearchInterface $openCorporatesProvider,
+		public readonly OpenCorporatesSearchInterface $openCorporates,
 		public readonly CompanySearchFactoryInterface $searches,
 	) {
 	}//end __construct()

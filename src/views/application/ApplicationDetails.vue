@@ -97,7 +97,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 				<div class="detailsCard">
 					<h3>
 						<InformationOutline :size="20" />
-						{{ t('openregister', 'Basic Information') }}
+						{{ t('openregister', 'Basic information') }}
 					</h3>
 					<div class="detailsContent">
 						<div class="detailRow">

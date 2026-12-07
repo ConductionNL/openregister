@@ -33,7 +33,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * createFromArray() and updateFromArray(); insert() and update() have their own tests.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\SourceMapper
+ * @uses   \OCA\OpenRegister\Db\EmptyJsonHydration
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses   \OCA\OpenRegister\Db\JsonFieldsTrait
+ * @uses   \OCA\OpenRegister\Db\Source
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
 final class SourceMapperArrayWritesTest extends TestCase {
 

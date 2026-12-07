@@ -231,7 +231,7 @@ class ObjectReferenceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetTitleReturnsTranslatedString(): void {
-		$this->assertSame('Register Objects', $this->provider->getTitle());
+		$this->assertSame('Register objects', $this->provider->getTitle());
 	}//end testGetTitleReturnsTranslatedString()
 
 	/**

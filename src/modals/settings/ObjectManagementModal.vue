@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'Object Vectorization')"
+		:name="t('openregister', 'Object vectorization')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="object-config-content">
@@ -69,7 +69,7 @@
 					" />
 
 				<div v-if="config.vectorizationEnabled" class="trigger-settings">
-					<h4>{{ t('openregister', 'Vectorization Triggers') }}</h4>
+					<h4>{{ t('openregister', 'Vectorization triggers') }}</h4>
 					<VectorizationSwitchField
 						v-model="config.vectorizeOnCreate"
 						:label="t('openregister', 'Vectorize on object creation')"
@@ -199,7 +199,7 @@
 
 				<div class="form-group">
 					<label for="max-depth">{{
-						t('openregister', 'Maximum Nesting Depth')
+						t('openregister', 'Maximum nesting depth')
 					}}</label>
 					<input
 						id="max-depth"
@@ -245,19 +245,19 @@
 				<div class="info-grid">
 					<div class="info-item">
 						<span class="info-label">{{
-							t('openregister', 'Embedding Provider')
+							t('openregister', 'Embedding provider')
 						}}</span>
 						<span class="info-value">{{ embeddingProviderName }}</span>
 					</div>
 					<div class="info-item">
 						<span class="info-label">{{
-							t('openregister', 'Embedding Model')
+							t('openregister', 'Embedding model')
 						}}</span>
 						<span class="info-value">{{ embeddingModelName }}</span>
 					</div>
 					<div class="info-item">
 						<span class="info-label">{{
-							t('openregister', 'Vector Dimensions')
+							t('openregister', 'Vector dimensions')
 						}}</span>
 						<span class="info-value">{{ vectorDimensions }}</span>
 					</div>

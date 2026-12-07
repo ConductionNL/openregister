@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunDispatch
  * @uses   \OCA\OpenRegister\Service\Flow\FlowServicePlatform
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowShares
  */
 final class FlowServiceAssertEditableDirectTest extends TestCase {
 

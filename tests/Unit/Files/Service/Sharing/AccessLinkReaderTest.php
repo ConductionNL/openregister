@@ -75,17 +75,31 @@ class AccessLinkReaderTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 	private IUserManager&MockObject $users;
 	private AccessLinkReader $reader;
+	private Schema $schema;
+	private bool $anonymous = false;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->objects = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable and says it is inside.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(
+			function (callable $operation): mixed {
+				$this->anonymous = true;
+				try {
+					return $operation();
+				} finally {
+					$this->anonymous = false;
+				}
+			}
+		);
 		$this->schemas = $this->createMock(SchemaMapper::class);
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
 		$this->timeline = $this->createMock(PublicTimeline::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->schemas->method('find')->willReturn(new Schema());
+		$this->schema = new Schema();
+		$this->schemas->method('find')->willReturnCallback(fn (): Schema => $this->schema);
 		$this->users = $this->createMock(IUserManager::class);
 
 		$this->reader = new AccessLinkReader(
@@ -445,6 +459,63 @@ class AccessLinkReaderTest extends TestCase {
 
 		$this->assertSame('gemeente', $seen['@self']['organisation'] ?? null);
 	}//end testThePropertyRulesReadTheRecordsOwnMetadata()
+
+	/**
+	 * A holder with a session is judged as nobody: a signed-in non-member who
+	 * opens a link must not read the people on a record (found live, planninq
+	 * Newman 'no served object carries people or a description').
+	 *
+	 * @return void
+	 */
+	public function testThePropertyRulesJudgeTheHolderAsNobodyEvenWithASession(): void {
+		$inside = null;
+		$this->properties->method('filterReadableProperties')->willReturnCallback(
+			function (Schema $schema, array $object) use (&$inside): array {
+				$inside = $this->anonymous;
+				return ['onderwerp' => 'Bezwaar'];
+			}
+		);
+
+		$published = $this->reader->publish(object: $this->object());
+
+		$this->assertTrue($inside, 'the property rules must run inside runAsAnonymous');
+		$this->assertArrayNotHasKey('bsn', $published);
+	}//end testThePropertyRulesJudgeTheHolderAsNobodyEvenWithASession()
+
+	/**
+	 * `objectDescriptionField` copies a property into `@self.description`; a
+	 * withheld property must not come back through that copy.
+	 *
+	 * @return void
+	 */
+	public function testACopyOfAWithheldPropertyIsLeftOutOfSelf(): void {
+		$this->schema->setConfiguration(['objectNameField' => 'onderwerp', 'objectDescriptionField' => 'toelichting']);
+		$object = $this->object(['onderwerp' => 'Bezwaar', 'toelichting' => 'Vraag Pieter om de verf']);
+		$object->setDescription('Vraag Pieter om de verf');
+		$this->properties->method('filterReadableProperties')->willReturn(['onderwerp' => 'Bezwaar']);
+
+		$published = $this->reader->publish(object: $object);
+
+		$this->assertArrayNotHasKey('description', $published['@self'], 'a copy of a withheld property must be withheld');
+		$this->assertSame('Bezwaar 2026-001', $published['@self']['name'], 'a copy of a readable property stays');
+		$this->assertStringNotContainsString('Pieter', (string)json_encode($published));
+	}//end testACopyOfAWithheldPropertyIsLeftOutOfSelf()
+
+	/**
+	 * The same copy stays when its property is readable.
+	 *
+	 * @return void
+	 */
+	public function testACopyOfAReadablePropertyStaysInSelf(): void {
+		$this->schema->setConfiguration(['objectDescriptionField' => 'toelichting']);
+		$object = $this->object(['onderwerp' => 'Bezwaar', 'toelichting' => 'Openbaar']);
+		$object->setDescription('Openbaar');
+		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
+
+		$published = $this->reader->publish(object: $object);
+
+		$this->assertSame('Openbaar', $published['@self']['description']);
+	}//end testACopyOfAReadablePropertyStaysInSelf()
 
 	// ---- records-draft-versions 4.2: a preview link serves the merged draft. ----
 

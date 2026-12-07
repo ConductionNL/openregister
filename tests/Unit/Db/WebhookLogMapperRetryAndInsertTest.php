@@ -28,7 +28,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * find(), findFailedForRetry() and insert().
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\WebhookLogMapper
+ * @uses   \OCA\OpenRegister\Db\WebhookLog
  */
 final class WebhookLogMapperRetryAndInsertTest extends TestCase {
 	use RecordsQueries;

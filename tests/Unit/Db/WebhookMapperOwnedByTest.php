@@ -47,6 +47,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
  * @uses \OCA\OpenRegister\Db\MappingMapper
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
 class WebhookMapperOwnedByTest extends TestCase {
 

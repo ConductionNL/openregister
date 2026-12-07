@@ -170,7 +170,7 @@ class SyncRecordResolver {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
-	public function resolve(Source $source, SyncRecord $record, array $request, string $userId, bool $bulk=false): SyncRecord {
+	public function resolve(Source $source, SyncRecord $record, array $request, string $userId, bool $bulk): SyncRecord {
 		if ($record->getStatus() !== SyncRecordStatus::CONFLICT) {
 			throw new ResolutionRefused(status: 409, message: 'Only a conflict can be resolved; this record is '.$record->getStatus());
 		}

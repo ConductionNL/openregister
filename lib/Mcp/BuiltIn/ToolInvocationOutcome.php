@@ -45,13 +45,18 @@ final class ToolInvocationOutcome {
 	}//end __construct()
 
 	/**
-	 * The id of the object the result names, or null on failure or without an id.
+	 * The id of the object the result names (the summary's id first), or null on failure or without an id.
 	 *
 	 * @return string|null The object id.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function objectUuid(): ?string {
+		$summarised = ($this->resultSummary['id'] ?? null);
+		if (is_string($summarised) === true) {
+			return $summarised;
+		}
+
 		return ToolInvocationDigest::resultId(result: $this->result);
 	}//end objectUuid()
 }//end class

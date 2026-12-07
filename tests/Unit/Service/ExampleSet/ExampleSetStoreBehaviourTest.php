@@ -69,6 +69,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetStoreBehaviourTest extends TestCase {
 	/**

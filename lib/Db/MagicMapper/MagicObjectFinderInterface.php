@@ -49,6 +49,8 @@ interface MagicObjectFinderInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function find(
 		string|int $identifier, ?Register $register = null, ?Schema $schema = null, bool $includeDeleted = false, bool $_rbac = true,
@@ -70,6 +72,8 @@ interface MagicObjectFinderInterface {
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found in any source.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findAcrossAllSources(
 		string|int $identifier, bool $includeDeleted = false,

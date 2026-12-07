@@ -42,7 +42,11 @@ use RuntimeException;
 /**
  * TaskMapper findOpenAssignedTo/findByObjectUuid/findByKey; RegisterMapper findMultiple.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\TaskMapper
+ * @covers \OCA\OpenRegister\Db\RegisterMapper
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
 final class TaskMapperReadsAndRegisterFindMultipleTest extends TestCase {
 	use RecordsQueries;

@@ -26,7 +26,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * findAtLayer(), findAllAtLayer(), createFromArray(), save() and remove(); findAtAddress() has its own test.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ConfigurationValueMapper
+ * @uses   \OCA\OpenRegister\Db\ConfigurationValue
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
 final class ConfigurationValueMapperLayerAndWritesTest extends TestCase {
 	use RecordsQueries;

@@ -19,7 +19,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 			:selectedIds="selectedApplications"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Application')"
+			:addLabel="t('openregister', 'Add application')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:refreshing="isRefreshing"

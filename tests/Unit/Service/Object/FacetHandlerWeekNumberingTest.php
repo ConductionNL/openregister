@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class FacetHandlerWeekNumberingTest extends TestCase {
 

@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\WriteCause
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 class ExampleSetChangesStackTest extends TestCase {
 

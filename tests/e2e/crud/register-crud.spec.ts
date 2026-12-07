@@ -10,7 +10,7 @@ import type { APIRequestContext } from '@playwright/test'
  * mounts), this spec proves the full create→read→update→delete cycle WITH
  * PERSISTENCE:
  *
- *   1. CREATE a register through the real UI form (CnIndexPage "Add Register"
+ *   1. CREATE a register through the real UI form (CnIndexPage "Add register"
  *      → CnFormDialog → fill Title/Slug/Description → submit).
  *   2. READ — assert the new register appears as a real ROW in the registers
  *      table (its title rendered as text), and that it actually persisted

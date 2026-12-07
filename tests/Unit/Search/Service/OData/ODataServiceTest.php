@@ -213,6 +213,23 @@ final class ODataServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('@odata.nextLink', $page);
 	}
 
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function testTheServiceAndMetadataDocumentsPreloadEveryRegisterSchemaOnce(): void {
+		$other = new Register();
+		$other->setId(5);
+		$other->setSlug('meldingen-register');
+		$other->setSchemas([12, '13', 'a-slug', null]);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('findAll')->willReturn([$this->register, $other]);
+		$this->registers = $registers;
+		$this->schemas->expects($this->exactly(2))->method('preloadFiltered')->with([12, 13]);
+
+		$this->service()->serviceDocument(serviceRoot: self::ROOT);
+		$this->service()->metadata();
+	}
+
 	public function testSelectingANameTheSchemaDoesNotHaveIsABadRequest(): void {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 

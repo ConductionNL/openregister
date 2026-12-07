@@ -1,5 +1,5 @@
 <template>
-	<h3>{{ t('openregister', 'Execution Mode') }}</h3>
+	<h3>{{ t('openregister', 'Execution mode') }}</h3>
 	<div class="execution-modes">
 		<NcCheckboxRadioSwitch
 			v-model="mode"

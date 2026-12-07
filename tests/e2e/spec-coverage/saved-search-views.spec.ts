@@ -150,8 +150,8 @@ async function saveViewViaUI(page: Page, viewName: string): Promise<number | nul
 		return null
 	await saveCta.click()
 
-	// NcTextField renders as textbox with label "View Name".
-	const viewNameInput = page.getByRole('textbox', { name: 'View Name' }).first()
+	// NcTextField renders as textbox with label "View name".
+	const viewNameInput = page.getByRole('textbox', { name: 'View name' }).first()
 	if (!(await viewNameInput.isVisible({ timeout: 5_000 }).catch(() => false)))
 		return null
 	await viewNameInput.fill(viewName)
@@ -280,7 +280,7 @@ test.describe('saved-search-views — saving-the-current-search-as-a-new-view', 
 
 		// The form uses NcTextField — locatable by role + label.
 		const viewNameInput = page
-			.getByRole('textbox', { name: 'View Name' })
+			.getByRole('textbox', { name: 'View name' })
 			.first()
 		await expect(viewNameInput).toBeVisible({ timeout: 10_000 })
 		await viewNameInput.fill(viewName)
@@ -634,7 +634,7 @@ test.describe('saved-search-views — the-default-view-is-applied-on-mount', () 
 		await saveCta.click()
 
 		const viewNameInput = page
-			.getByRole('textbox', { name: 'View Name' })
+			.getByRole('textbox', { name: 'View name' })
 			.first()
 		if (
 			!(await viewNameInput.isVisible({ timeout: 5_000 }).catch(() => false))
@@ -779,7 +779,7 @@ test.describe('saved-search-views — the-view-list-is-filtered-and-favorite-sor
 		// The Delete button in activeViewActions removes the active view without
 		// navigating away.  Click Delete, cancel (to keep the view in DB) — but
 		// that removes the active state too.
-		// Easiest: the activeViewActions has an inline "View Name" input and a
+		// Easiest: the activeViewActions has an inline "View name" input and a
 		// separate Save button (saves the current active view) but no "new view" button.
 		// Instead, navigate away (gotoTablesPage) and select again — but that
 		// triggers fetchViews() which returns empty, wiping idA from the store.
@@ -903,7 +903,7 @@ test.describe('saved-search-views — the-view-list-is-filtered-and-favorite-sor
 		await saveCta.click()
 
 		const viewNameInputB = page
-			.getByRole('textbox', { name: 'View Name' })
+			.getByRole('textbox', { name: 'View name' })
 			.first()
 		if (
 			!(await viewNameInputB.isVisible({ timeout: 5_000 }).catch(() => false))
@@ -939,8 +939,8 @@ test.describe('saved-search-views — the-view-list-is-filtered-and-favorite-sor
 		const viewBItem = page.locator(`text="${viewB}"`).first()
 		await expect(viewBItem).toBeVisible({ timeout: 10_000 })
 
-		// The "Search Views" textbox filters the list.
-		const viewSearchInput = page.getByRole('textbox', { name: 'Search Views' })
+		// The "Search views" textbox filters the list.
+		const viewSearchInput = page.getByRole('textbox', { name: 'Search views' })
 		await expect(viewSearchInput).toBeVisible({ timeout: 5_000 })
 
 		// Type "beta" — viewB stays visible.

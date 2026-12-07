@@ -7,7 +7,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.dialog === 'validateSchema'"
-		:name="t('openregister', 'Validate Objects')"
+		:name="t('openregister', 'Validate objects')"
 		size="large"
 		noClose>
 		<!-- Loading State -->
@@ -24,7 +24,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 		<!-- Confirmation State -->
 		<div v-else-if="!validationResults && !error" class="confirmation-container">
 			<NcNoteCard type="info">
-				<h4>{{ t('openregister', 'Validate Objects') }}</h4>
+				<h4>{{ t('openregister', 'Validate objects') }}</h4>
 				<p>
 					{{ t('openregister', 'This validation checks every object of this schema against the schema definition. It examines each object\'s data structure and lists the validation errors it finds.') }}
 				</p>
@@ -179,7 +179,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										<template #icon>
 											<Eye :size="16" />
 										</template>
-										{{ t('openregister', 'View Details') }}
+										{{ t('openregister', 'View details') }}
 									</NcButton>
 								</td>
 							</tr>

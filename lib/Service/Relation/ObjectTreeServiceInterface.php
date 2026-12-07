@@ -69,6 +69,8 @@ interface ObjectTreeServiceInterface {
 	 *     The tree.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function tree(ObjectTreeQuery $query, bool $_rbac = true): array;
 }//end interface

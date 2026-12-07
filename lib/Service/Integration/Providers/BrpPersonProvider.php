@@ -382,7 +382,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
-	public function lookupFamily(string $bsn, array $relations=self::FAMILY_RELATIONS, bool $sameAddressOnly=false): array {
+	public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
 		$bsn = trim($bsn);
 		$relations = array_values(array_intersect(self::FAMILY_RELATIONS, $relations));
 		if ($bsn === '' || $relations === []) {

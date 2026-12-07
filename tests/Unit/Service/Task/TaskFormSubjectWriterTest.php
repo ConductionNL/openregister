@@ -181,6 +181,57 @@ class TaskFormSubjectWriterTest extends TestCase {
 		$this->writer->write(new TaskFormSubmission(self::task('obj-1', '  '), ['title' => 'New'], null), self::fieldForm());
 	}
 
+	public function testAnAnswerFieldIsReturnedAndNotWrittenToTheSubject(): void {
+		$form = ['kind' => 'fields', 'fields' => [
+			['field' => 'title', 'required' => true],
+			['field' => 'returnToStep', 'required' => false, 'answer' => true],
+		]];
+		$this->engine->expects($this->once())->method('resolveTransitionInputs')
+			->with(
+				[['field' => 'title', 'required' => true], ['field' => 'returnToStep', 'required' => false]],
+				['title' => 'New', 'returnToStep' => 1],
+				'complete'
+			)
+			->willReturn(['title' => 'New', 'returnToStep' => 1]);
+		$this->objects->method('find')->willReturn(self::subject());
+		$this->objects->expects($this->once())->method('saveObject')
+			->with(['title' => 'New', 'keep' => 1, 'id' => 'obj-1'], $this->anything(), true, true)
+			->willReturn(self::subject());
+
+		$answers = $this->writer->write(new TaskFormSubmission(self::task(), ['title' => 'New', 'returnToStep' => 1], null), $form);
+
+		$this->assertSame(['returnToStep' => 1], $answers);
+	}
+
+	public function testAFormOfAnswersOnlyNeverTouchesTheSubject(): void {
+		$form = ['kind' => 'fields', 'fields' => [['field' => 'returnToStep', 'required' => false, 'answer' => true]]];
+		$this->engine->method('resolveTransitionInputs')->willReturn(['returnToStep' => 2]);
+		$this->objects->expects($this->never())->method('find');
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$answers = $this->writer->write(new TaskFormSubmission(self::task(), ['returnToStep' => 2], null), $form);
+
+		$this->assertSame(['returnToStep' => 2], $answers);
+	}
+
+	public function testAnUndeclaredValueIsRefusedOnAnAnswersForm(): void {
+		$form = ['kind' => 'fields', 'fields' => [['field' => 'returnToStep', 'required' => false, 'answer' => true]]];
+		$this->engine->method('resolveTransitionInputs')->willThrowException(new InvalidTransitionInputException('undeclared input', ['title']));
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$refused = $this->refusalOf(fn () => $this->writer->write(new TaskFormSubmission(self::task(), ['title' => 'x'], null), $form));
+
+		$this->assertSame(TaskFormRefusedException::KIND_UNDECLARED, $refused->getKind());
+	}
+
+	public function testAnInlineFormWithoutAnswerFieldsReturnsNoAnswers(): void {
+		$this->engine->method('resolveTransitionInputs')->willReturn(['title' => 'New']);
+		$this->objects->method('find')->willReturn(self::subject());
+		$this->objects->method('saveObject')->willReturn(self::subject());
+
+		$this->assertSame([], $this->writer->write(new TaskFormSubmission(self::task(), ['title' => 'New'], null), self::fieldForm()));
+	}
+
 	public function testNothingAcceptedMeansNothingWritten(): void {
 		$this->engine->method('resolveTransitionInputs')->willReturn([]);
 		$this->objects->expects($this->never())->method('find');

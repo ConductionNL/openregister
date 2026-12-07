@@ -1,6 +1,6 @@
 <template>
 	<ConfirmDialogFrame
-		:name="t('openregister', 'Delete View')"
+		:name="t('openregister', 'Delete view')"
 		:success="success"
 		:successText="t('openregister', 'View successfully deleted')"
 		:error="error"
@@ -9,12 +9,12 @@
 		:closeLabel="
 			success ? t('openregister', 'Close') : t('openregister', 'Cancel')
 		"
-		:confirmLabel="t('openregister', 'Delete View')"
+		:confirmLabel="t('openregister', 'Delete view')"
 		@cancel="closeDialog"
 		@confirm="deleteView()">
 		<p v-if="!success">
 			{{ t('openregister', 'Are you sure you want to permanently delete') }}
-			<b>{{ view?.name || t('openregister', 'Untitled View') }}</b
+			<b>{{ view?.name || t('openregister', 'Untitled view') }}</b
 			>?
 			{{ t('openregister', 'This action cannot be undone.') }}
 		</p>

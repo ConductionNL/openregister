@@ -7,7 +7,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
-		:name="t('openregister', 'Delete Objects')"
+		:name="t('openregister', 'Delete objects')"
 		:loading="loading"
 		:closeLabel="success ? 'Close' : 'Cancel'"
 		confirmLabel="Delete All Objects"
@@ -31,7 +31,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<AlertCircle :size="20" />
 					</template>
 					<template #title>
-						{{ t('openregister', 'Soft Delete Mode') }}
+						{{ t('openregister', 'Soft delete mode') }}
 					</template>
 					{{
 						t(
@@ -47,7 +47,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<AlertCircle :size="20" />
 					</template>
 					<template #title>
-						{{ t('openregister', 'Permanent Delete Mode') }}
+						{{ t('openregister', 'Permanent delete mode') }}
 					</template>
 					{{
 						t(

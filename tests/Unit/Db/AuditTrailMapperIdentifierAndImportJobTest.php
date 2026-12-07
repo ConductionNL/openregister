@@ -30,7 +30,8 @@ use Psr\Log\LoggerInterface;
 /**
  * findByIdentifier() and findByImportJobId().
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 final class AuditTrailMapperIdentifierAndImportJobTest extends TestCase {
 	use RecordsQueries;

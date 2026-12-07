@@ -91,7 +91,7 @@ describe('SearchTrailSideBar initial state', () => {
 			panelsActivityPeriod: null,
 			activeTab: 'filters-tab',
 			selectedSuccessStatus: null,
-			selectedActivityPeriod: { value: 'daily', label: 'Daily' },
+			selectedActivityPeriod: { value: 'daily', label: '[Daily]' },
 			searchTermFilter: '',
 			executionTimeFrom: '',
 			executionTimeTo: '',

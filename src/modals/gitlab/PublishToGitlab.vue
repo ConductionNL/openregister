@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === modalName"
-		:name="t('openregister', 'Publish Configuration to GitLab')"
+		:name="t('openregister', 'Publish configuration to GitLab')"
 		size="normal"
 		:noClose="loading"
 		@update:open="closeModal">

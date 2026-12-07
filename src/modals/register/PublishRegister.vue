@@ -42,7 +42,7 @@ export default {
 		 */
 		copy() {
 			return {
-				title: t('openregister', 'Publish Register OAS to GitHub'),
+				title: t('openregister', 'Publish register OAS to GitHub'),
 				entityHeading: t('openregister', 'Register'),
 
 				filePathPlaceholder: t(

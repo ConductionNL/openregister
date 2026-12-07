@@ -35,7 +35,11 @@ use RuntimeException;
 /**
  * find(), findAll(), findEnabled(), findEnabledForInterceptionScan(), findForEvent() and the array writes.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\WebhookMapper
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Db\Webhook
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Db\QueryPage
  */
 final class WebhookMapperEnabledReadsTest extends TestCase {
 	use RecordsQueries;

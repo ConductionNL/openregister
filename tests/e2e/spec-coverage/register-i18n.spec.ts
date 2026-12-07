@@ -311,17 +311,9 @@ test.describe('register-i18n — register language management UI', () => {
 				await ctx.dispose()
 			})
 
-		await page
-			.goto(`/index.php/apps/openregister/registers`, {
-				waitUntil: 'domcontentloaded',
-			})
-
-			// Open the register sidebar for the test register
-			// Look for a clickable register row that matches our id
-			.locator(
-				`[href*="/registers/${registerId}"], [data-id="${registerId}"], .list-item`,
-			)
-			.first()
+		await page.goto(`/index.php/apps/openregister/registers`, {
+			waitUntil: 'domcontentloaded',
+		})
 
 		// The sidebar edit form renders RegisterLanguagesEditor.
 		// Even if we can't find the exact register row without data attributes,

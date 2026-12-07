@@ -56,6 +56,9 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  */
 final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 
@@ -97,8 +100,8 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			$handler,
 			new SaveObjectValueHandlers(
 				translationHandler: $translations,
-				translationProjectionService: $this->createMock(originalClassName: SourceLanguagesInterface::class),
-				translationStatusService: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+				sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
+				translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
 			)
 		);
 		$mapper = $this->createMock(MagicMapperInterface::class);

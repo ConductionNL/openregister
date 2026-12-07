@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  *
  * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
 class CopyObjectTest extends TestCase {
 

@@ -134,7 +134,7 @@ class FilesProvider extends CoreIntegrationProvider {
 				return [];
 			}
 
-			$nodes = $this->fileService->getFilesForEntity($object);
+			$nodes = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
 			$nodes = $this->container->get(FileRestrictionGuardInterface::class)->readableNodes(nodes: $nodes);
 
 			return $this->normalize(nodes: $nodes);
