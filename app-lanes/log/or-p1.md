@@ -28,3 +28,6 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-07T15:03:37Z START object-level-sharing-and-private-scope 7.2 (remote object access, Ruben DECISION 7 Dec 14:22:12Z) branch app-lane/or-p1/object-level-sharing-remote-object
 - 2026-12-07T15:37:08Z PR openregister#13956 object-level-sharing 7.2 remote object access (7.5 ticked; 7.2 stays open as LOCALHOST two-instance re-run); merge refused by permission check -> MERGE PLEASE queued
+- 2026-12-07T15:39:02Z PR openregister#13959 SETUP B rows ticked on the 14:33:56Z measurement + archive register-scoped-slug-resolution, or-silent-field-loss, or-flow-migrate-definitions; merge refused -> MERGE PLEASE queued
+- 2026-12-07T15:39:02Z run end: open PRs #13956 (object-level-sharing 7.5 built; 7.2 = LOCALHOST two-instance re-run after merge) and #13959 (docs/archive), both MERGE PLEASE; #13922 still MERGE PLEASE from 13:31Z. Leases released. Next run: after #13956 merges nothing CLOUD is left in object-level-sharing except 8.3/8.5 (credential/flow bespoke lists -> primitive); ADR-119 next steps unchanged (13:31:31Z NEXT line).
+PHASE 1 BUILD
