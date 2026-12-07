@@ -58,4 +58,40 @@ class KeyAuditHashChainOutcomesTest extends TestCase {
 
 		(new KeyAuditHashChain($hashes, $config))->run($output);
 	}
+
+	/**
+	 * A chain keyed by an earlier run is left alone: nothing stored, the row it was keyed from named.
+	 *
+	 * @return void
+	 */
+	public function testAChainAlreadyKeyedIsLeftAlone(): void {
+		$hashes = $this->createMock(AuditRechainInterface::class);
+		$hashes->method('startKeyedChain')->willReturn(['started' => false, 'keyedFrom' => 77]);
+		$config = $this->createMock(IAppConfig::class);
+		$config->expects($this->never())->method('setValueString');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Audit hash chain already keyed from row 77; nothing to do.');
+		$output->expects($this->never())->method('warning');
+
+		(new KeyAuditHashChain($hashes, $config))->run($output);
+	}
+
+	/**
+	 * An intact unkeyed chain is verified, its verdict kept, and the count of verified rows reported.
+	 *
+	 * @return void
+	 */
+	public function testAnIntactUnkeyedChainIsVerifiedAndKeyed(): void {
+		$verdict = ['valid' => true, 'brokenAt' => null, 'entriesVerified' => 119];
+		$hashes = $this->createMock(AuditRechainInterface::class);
+		$hashes->method('startKeyedChain')->willReturn(['started' => true, 'keyedFrom' => 120, 'unkeyedChain' => $verdict]);
+		$config = $this->createMock(IAppConfig::class);
+		$config->expects($this->once())->method('setValueString')
+			->with('openregister', KeyAuditHashChain::VERDICT_KEY, json_encode(['keyedFrom' => 120, 'verdict' => $verdict]));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Verified 119 unkeyed audit row(s); rows from 120 on are chained with the key.');
+		$output->expects($this->never())->method('warning');
+
+		(new KeyAuditHashChain($hashes, $config))->run($output);
+	}
 }

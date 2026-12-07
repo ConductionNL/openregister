@@ -235,4 +235,73 @@ class ObjectsControllerByKeyTest extends TestCase {
 		$this->assertNotContains($response->getData()['message'] ?? '', ['No object has this key.', 'More than one object has this key.']);
 		$this->assertContains('u-1', $asked);
 	}
+
+	/**
+	 * A register that does not resolve is a 404 naming it on every by-key action, before any key is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterIsNotFoundOnEveryAction(): void {
+		$unknown = $this->createMock(ObjectService::class);
+		$unknown->method('setRegister')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no register'));
+		$this->keys->expects($this->never())->method('identityOf');
+
+		$answers = [
+			$this->controller->showByKey('nergens', 'zaak', $unknown, $this->keys),
+			$this->controller->updateByKey('nergens', 'zaak', $unknown, $this->keys),
+			$this->controller->patchByKey('nergens', 'zaak', $unknown, $this->keys),
+			$this->controller->destroyByKey('nergens', 'zaak', $unknown, $this->keys),
+		];
+
+		foreach ($answers as $response) {
+			$this->assertSame(404, $response->getStatus());
+			$this->assertArrayHasKey('message', $response->getData());
+		}
+	}
+
+	/**
+	 * One match sends update, patch and destroy on to their action with its uuid.
+	 *
+	 * @return void
+	 */
+	public function testOneMatchSendsEveryWriteOnWithItsUuid(): void {
+		$this->keys->method('identityOf')->willReturn(['gemeentecode']);
+		$this->keys->method('missing')->willReturn([]);
+		$this->keys->method('resolve')->willReturn(['u-1']);
+		$asked = [];
+		$record = function (mixed $id) use (&$asked) {
+			$asked[] = $id;
+			return null;
+		};
+		$this->objects->method('find')->willReturnCallback($record);
+		$this->objects->method('findSilent')->willReturnCallback(
+			function (mixed $id) use (&$asked) {
+				$asked[] = $id;
+				throw new \OCP\AppFramework\Db\DoesNotExistException('gone since');
+			}
+		);
+		$this->objects->method('setObject')->willReturnCallback(
+			function (mixed $object) use (&$asked) {
+				$asked[] = $object;
+				return $this->objects;
+			}
+		);
+		$this->objects->method('deleteObject')->willReturnCallback(
+			function (\OCA\OpenRegister\Contract\ObjectDeletion $deletion) use (&$asked): bool {
+				$asked[] = $deletion->uuid;
+				return false;
+			}
+		);
+
+		foreach (['updateByKey', 'patchByKey', 'destroyByKey'] as $action) {
+			$asked    = [];
+			$response = $this->controller->{$action}('zaken', 'zaak', $this->objects, $this->keys);
+			$this->assertNotContains(
+				$response->getData()['message'] ?? '',
+				['No object has this key.', 'More than one object has this key.'],
+				$action
+			);
+			$this->assertContains('u-1', $asked, $action.' did not go on with the matched uuid');
+		}
+	}
 }
