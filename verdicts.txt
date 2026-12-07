@@ -7049,3 +7049,4 @@
 11894 6fd27b9fba25e39e357020ea9393f4100ffc8067 OBSOLETE b-dossiq (orfix): merged main, diff vs main empty: main ticked tasks-progress-report 4.2 and archived the change (archive/2026-12-05-tasks-progress-report) with a fuller note on the inbox half (nextcloud-vue#2853, the spec clicks the overdue link), which supersedes this one.
 12003 04585797997c5223e914491061ab1c4c51803fc8 OBSOLETE b-dossiq (orfix): merged main; W.1 collection already on main (tests/integration token-row-condition), PR now only adds an unregistered duplicate
 12153 afe011fe0840bf407e5378e12e7dabcbff280725 OBSOLETE b-dossiq (orfix): merged main; 15/16 files already on main, Settings.spec.js passes 7/7 on main without the remaining mock
+11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 OBSOLETE b-dossiq (orfix): its eslint errors are gone from main; main's 5 current errors are elsewhere
