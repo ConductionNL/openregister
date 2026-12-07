@@ -140,7 +140,7 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public static function notFound(): JSONResponse {
-		return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
+		return HiddenObjectAnswer::notFound();
 	}//end notFound()
 
 	/**
