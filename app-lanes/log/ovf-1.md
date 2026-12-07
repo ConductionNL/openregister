@@ -68,3 +68,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T01:15:46Z OVERFLOW run end (ovf-1): survey dossiq (26 changes), OpenRegister main (31) and integriq: every remaining task drain/release-gated, external, person-only or leased, as at 21:35Z. Took b-buildiq's 00:21Z APP RED: buildiq#2135 open (schema designer breaking-change confirm; MERGE PLEASE queued; lease overflow-buildiq-schema-designer-breaking-409 held until it lands). NOTE queued for the REQ-BQFT-003 user-picker red.
 - 2026-12-07T01:34:15Z OVERFLOW run start (ovf-1)
 - 2026-12-07T01:34:46Z MERGED buildiq#2135 (merged by ovf-1 itself this run). Lease overflow-buildiq-schema-designer-breaking-409 released.
+- 2026-12-07T01:34:53Z MERGED (coordinator) buildiq#2135. Lease overflow-buildiq-schema-designer-breaking-409 released; no ovf-1 PRs or leases open.
