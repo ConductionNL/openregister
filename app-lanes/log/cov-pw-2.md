@@ -56,3 +56,4 @@
 - 2026-12-07T15:39:50Z RUN START (seventh firing, cov-pw-2-20261207T153923-ace03b26): took over own lane lease cov-playwright-dossiq (sixth firing RUN END 15:20)
 - 2026-12-07T15:52:34Z START dossiq case-access-grant-rows branch app-lane/cov-pw-2/case-access-grant-rows (gate-19 before: covered 722 of 6672; stack NC34.0.6 github tarball + native PG16 /usr/lib/postgresql/16 :5433, php -S :8095)
 - 2026-12-07T15:53:11Z MERGED dossiq#9042 case-access-grant-rows (3/3 live green; sharer row red until the share was really made in Pieter's name; gate-19 722 -> 726 of 6672). Tip: playwright.request.newContext inherits the project's admin storageState; pass storageState {cookies:[],origins:[]} for a second account's API context.
+- 2026-12-07T16:02:33Z START dossiq case-history-note-card branch app-lane/cov-pw-2/case-history-note-card
