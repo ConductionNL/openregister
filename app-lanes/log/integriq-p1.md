@@ -22,3 +22,11 @@
 - 2026-12-07T12:36:01Z TAKEOVER own lease overflow-openregister-decision-table-dmn-interchange from session-20261207T113601-b640da52 (previous run of this lane, ended 12:08Z); doing 4.1 live e2e (system PostgreSQL 16 starts in this sandbox)
 - 2026-12-07T12:44:08Z OVERFLOW openregister/decision-table-dmn-interchange: 4.1 done live (NC34 git stable34 + system PG16 here; download.nextcloud.com refused by the proxy, server cloned from GitHub with 3rdparty submodule). Found+fixed DMN import 500 and matchedRuleIds position bug; change ARCHIVED and or-flow-engine 4.4 ticked in PR openregister#13909, MERGE PLEASE queued (merge refused). Lease released.
 - 2026-12-07T12:44:21Z run end (session-20261207T123543-1c1c0a1c). integriq: nothing left in CLOUD rows or Ruben 7 Dec decisions (#4431 #4432 merged). Open: openregister#13909 MERGE PLEASE. Live stack recipe for this sandbox: service postgresql start (system PG16), git clone -b stable34 nextcloud/server + submodule 3rdparty, maintenance:install --database pgsql.
+- 2026-12-07T13:35:40Z run start (session-20261207T133540-intp1); integriq CLOUD rows + Ruben 7 Dec decisions (Outlook pane #4432, page removal #4431) verified merged; only remaining integriq triage row L24 needs an OpenRouteService key (external)
+- 2026-12-07T13:35:40Z MERGED openregister#13909 (7584593f) myself: decision-table-dmn-interchange archived, or-flow-engine 4.4 ticked
+- 2026-12-07T13:35:40Z DONE integriq scope (CLOUD rows + Ruben 7 Dec decisions all merged)
+- 2026-12-07T13:35:40Z OVERFLOW run start
+- 2026-12-07T13:35:48Z MERGED openregister#13909 (7584593f) by the coordinator: decision-table-dmn-interchange archived, or-flow-engine 4.4 ticked, DMN import 500 + rule-id fixes on main.
+- 2026-12-07T13:36:22Z START OVERFLOW openregister/or-flow-engine ARCHIVE (all 28 tasks ticked) branch app-lane/integriq-p1/or-flow-engine-archive
+- 2026-12-07T13:37:11Z MERGED OVERFLOW openregister/or-flow-engine ARCHIVE openregister#13925 (44c72f3a): flow-engine REQ-FE-001/006/007/008 synced. Lease released.
+- 2026-12-07T13:38:02Z START OVERFLOW openregister/rbac-default-authenticated Tasks 3+4 (integriq#4381/#4382/#4380 + dossiq#8505 merged; flip to main only through the integrator per 29 Nov decision) branch app-lane/integriq-p1/rbac-default-authenticated

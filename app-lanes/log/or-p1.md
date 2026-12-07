@@ -18,3 +18,7 @@ PHASE 1 BUILD
 - 2026-12-07T13:24:26Z MERGED openregister#13920 (891391e8) archive instance-hardening-controls (spec synced to specs/instance-hardening)
 - 2026-12-07T13:24:26Z PR openregister#13922 functional-areas 3.2: FolderAccessDenial -> AuditTrail gone via Kernel FolderAccessDeniedEvent + Compliance FolderAccessDeniedAuditListener; 22->21 against the order; File 1496 green, ComponentDependencyRules green; full Architecture shard running before merge
 - 2026-12-07T13:24:26Z SKIPPED rbac-default-authenticated 3/4: flip waits on a person's call on operators linking users (dossiq#8505, integriq#4380); not a lane decision (outage risk)
+- 2026-12-07T13:31:31Z PR openregister#13922 verified (Architecture shard: only inherited ShellBootReadsTest red); merge refused by permission check -> MERGE PLEASE queued
+- 2026-12-07T13:31:31Z NEXT functional-areas: 20 left need U01 (AuditTrailMapperInterface returns the Compliance entity; SaveObject::auditUpdate), A4/A5 Search contracts (13), Schema setConfiguration move (Kernel->Core 5, Processes 1). organisations-are-objects 5.2 waits on stackiq lane (lease help-stackiq-stackiq-uses-the-shared-organisation, expires 13:39Z; take over if silent)
+- 2026-12-07T13:32:08Z run end: leases released; open PR #13922 (MERGE PLEASE)
+PHASE 1 BUILD
