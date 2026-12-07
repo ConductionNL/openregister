@@ -4,8 +4,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Direct construction of forty-four carriers across the app (commands, events,
- * repair, MCP, archival, store, sync, tenancy) that tests only reached through
+ * Direct construction of fifty-one carriers across the app (commands, events,
+ * repair, MCP, archival, store, sync, tenancy, the file service's handler bundles) that tests only reached through
  * their callers (cache/or-indirect-only-remaining-2026-12-06T1040). Each is
  * built from arguments derived from its own constructor signature, hands every
  * one back by identity under the property name its callers read, and refuses a
@@ -31,11 +31,16 @@ use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun;
 use OCA\OpenRegister\Mcp\Db\ConversationColumns;
+use OCA\OpenRegister\Service\File\FileServicePlatform;
 use OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope;
+use OCP\Files\IRootFolder;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionIntersectionType;
 use ReflectionNamedType;
@@ -82,6 +87,13 @@ class MiscCarriersDirectTest extends TestCase
             \OCA\OpenRegister\Service\DescriptorImportTarget::class,
             \OCA\OpenRegister\Service\DescriptorReimportRun::class,
             \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject::class,
+            \OCA\OpenRegister\Service\File\FileContentHandlers::class,
+            \OCA\OpenRegister\Service\File\FileFolderHandlers::class,
+            \OCA\OpenRegister\Service\File\FileHistoryHandlers::class,
+            \OCA\OpenRegister\Service\File\FileLifecycleHandlers::class,
+            \OCA\OpenRegister\Service\File\FileNodeHandlers::class,
+            \OCA\OpenRegister\Service\File\FileServicePlatform::class,
+            \OCA\OpenRegister\Service\File\FileStorageHandlers::class,
             \OCA\OpenRegister\Service\Hinge\DeclaredLens::class,
             \OCA\OpenRegister\Service\Integration\UpstreamCallRun::class,
             \OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope::class,
@@ -148,6 +160,14 @@ class MiscCarriersDirectTest extends TestCase
         $this->assertFalse($tenancy->allowNullOrg);
         $this->assertSame('', $tenancy->tableAlias);
         $this->assertTrue($tenancy->multiTenancyEnabled);
+
+        $platform = new FileServicePlatform(
+            logger: $this->createMock(LoggerInterface::class),
+            rootFolder: $this->createMock(IRootFolder::class),
+            shareUrls: $this->createMock(ShareLinkUrlInterface::class),
+            userSession: $this->createMock(IUserSession::class)
+        );
+        $this->assertNull($platform->reviewGate);
 
         $page = new SearchTrailPage();
         $this->assertNull($page->limit);
