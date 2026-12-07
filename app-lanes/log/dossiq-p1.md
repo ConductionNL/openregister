@@ -44,3 +44,4 @@ DONE
 - 2026-12-07T17:23:25Z OVERFLOW run start (dossiq-p1).
 - 2026-12-07T17:24:35Z TAKEOVER stale lease help-dossiq-mandate-matrix-asks-decidiq from b-opencatalogi-20261207T133738-59b9f317 (no branch, no push, no log since 13:37Z)
 - 2026-12-07T17:24:35Z START OVERFLOW dossiq/mandate-matrix-asks-decidiq 1.3-1.5 (T12) branch app-lane/dossiq-p1/mandate-matrix-asks-decidiq
+- 2026-12-07T17:29:14Z PR dossiq#9051 mandate-matrix-asks-decidiq 1.3 (beschikking approval asks decidiq check, caseType.decisionActs). Merge refused: MERGE PLEASE queued. Continuing 1.4 on the same branch.
