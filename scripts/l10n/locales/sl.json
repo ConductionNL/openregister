@@ -783,7 +783,7 @@
 		"Objects will be serialized as JSON text before vectorization": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Objekti če biti serijalizirani kot JSON tekst pred vektorizacije'); rewritten in Slovenian (7 Dec sl sweep).",
 		"Ordered BCP 47 language tags. The first language is the register default and drives Accept-Language fallback for translatable properties.": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Poredane BCP 47 jezične oznake. Prvi jezik je privzeti za register in pokreče Accept-Language zamjenu za prevodiva svojstva.'); rewritten in Slovenian (7 Dec sl sweep).",
 		"Organisation settings saved successfully": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Nastavitve organizacije uspešno spremljene'); rewritten in Slovenian (7 Dec sl sweep).",
-		"Orphaned Items": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Stavke brez roditelja'); rewritten in Slovenian (7 Dec sl sweep).",
+		"Orphaned items": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Stavke brez roditelja'); rewritten in Slovenian (7 Dec sl sweep).",
 		"Output mapping": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Mapiranje izlaza'); rewritten in Slovenian (7 Dec sl sweep).",
 		"Preferences saved": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Preferencije spremljene'); rewritten in Slovenian (7 Dec sl sweep).",
 		"Processed {indexed} files, {failed} failed": "GARBLED-OR-FOREIGN — the value was Croatian or a Croatian/Slovenian mix ('Obradjeno {indexed} datoteka, {failed} neuspešno'); rewritten in Slovenian (7 Dec sl sweep).",
