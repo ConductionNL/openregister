@@ -6872,3 +6872,5 @@
 13615 23731ac6a94e3df12cbdb2aaa71d53d3309e8698 APPROVE cloud-or-reviewer: last Title Case src keys to sentence case, keys renamed in all 37 bundles with values kept, goldens follow; no test/src still uses an old key. Merged w/ main b2af06bf: test:l10n, parity, browser-en OK; selfcheck nl/de pass; jest modals+views 416 suites green
 13617 5e9756785e6a4433dd35a83afe9c7cd4273c5176 APPROVE cloud-or-reviewer: test-only; Deleted preview, Federation token gate and Flow CRUD refusal branches (401/403/404/409/500 bodies) asserted, tasks.md note. Merged w/ main b2af06bf: the 3 new files green, Rules, Contract green
 13618 160f008fea3dfd868c01c7fb72bff69c0f1c29bc x
+13618 160f008fea3dfd868c01c7fb72bff69c0f1c29bc NOTE cloud-or-reviewer: VOID, the line '13618 160f008f... x' above is a slip; no verdict meant at that sha
+13618 436e7a1fcafe6c1b4568ade289d957ff64ffeff2 APPROVE cloud-or-reviewer: test-only (contains #13617); JSONL listing, export fail-closed and further controller branch tests, no skips or assertion-free tests, no lib change. Merged w/ main b2af06bf: all 25 changed test files green
