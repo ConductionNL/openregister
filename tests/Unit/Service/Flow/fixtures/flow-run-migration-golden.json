@@ -224,7 +224,10 @@
                             "flowIds": []
                         },
                         "limit": 7,
-                        "offset": 0
+                        "offset": 0,
+                        "columns": [
+                            "*"
+                        ]
                     },
                     {
                         "requesterUid": null,
@@ -289,7 +292,10 @@
                             "flowIds": []
                         },
                         "limit": 100,
-                        "offset": 0
+                        "offset": 0,
+                        "columns": [
+                            "*"
+                        ]
                     },
                     {
                         "requesterUid": null,

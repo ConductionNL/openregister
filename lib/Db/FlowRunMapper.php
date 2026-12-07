@@ -226,15 +226,51 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end findAllRuns()
 
 	/**
+	 * How a run ended, for a run read without its log.
+	 *
+	 * @param FlowRun $run The run, read with or without its log.
+	 *
+	 * @return string The outcome, from the status vocabulary.
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function outcomeOf(FlowRun $run): string {
+		if ((string)$run->getStatus() !== FlowRun::STATUS_STOPPED || $run->getLog() !== null) {
+			return $run->getOutcome();
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('log')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$run->getId(), IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$raw = $result->fetchOne();
+		$result->closeCursor();
+
+		$log = json_decode((string)$raw, true);
+		if (is_array($log) === false) {
+			$log = [];
+		}
+
+		$withLog = clone $run;
+		$withLog->setLog($log);
+
+		return $withLog->getOutcome();
+	}//end outcomeOf()
+
+	/**
 	 * The newest-first page of a run history, before narrowing and scoping.
 	 *
-	 * @param FlowRunListing $listing The paging window.
+	 * Reads the listing's columns: whole runs, or the light columns of a list.
+	 *
+	 * @param FlowRunListing $listing The paging window and the columns to read.
 	 *
 	 * @return IQueryBuilder The query.
 	 */
 	private function listingPage(FlowRunListing $listing): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
+		$qb->select(...$listing->columns)
 			->from($this->getTableName())
 			->orderBy('id', 'DESC')
 			->setMaxResults($listing->limit)
