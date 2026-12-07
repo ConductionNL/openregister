@@ -158,3 +158,4 @@ DONE
 - 2026-12-07T02:16:50Z PR OVERFLOW learniq#3183 (plural-lookup-keys: de fr es it; local l10n gates green; merge refused, MERGE PLEASE queued). Still missing the 45 keys: bg da el et fi ga hr hu is lt lv mt nb pl pt ro ru sq tr.
 - 2026-12-07T02:20:53Z PR OVERFLOW learniq#3184 (plural-lookup-keys pass 2: pt nb da fi, stacked on #3183; local green; MERGE PLEASE queued).
 - 2026-12-07T02:22:39Z PR OVERFLOW learniq#3185 (plural-lookup-keys pass 3: et hu tr el sq, stacked on #3184; local green; MERGE PLEASE queued). Left: bg is (2 forms), hr lt lv pl ro ru (need pluralForm), ga mt.
+- 2026-12-07T02:25:00Z PR OVERFLOW learniq#3186 (plural-lookup-keys pass 4: ru pl + pluralForm, stacked on #3185; local green; MERGE PLEASE queued). Left: bg ga hr is lt lv mt ro.
