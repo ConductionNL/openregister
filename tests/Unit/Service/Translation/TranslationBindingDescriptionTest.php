@@ -18,11 +18,14 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
+use OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use PHPUnit\Framework\TestCase;
@@ -84,6 +87,46 @@ final class TranslationBindingDescriptionTest extends TestCase {
 			$this->over(provider: $provider)->describe()
 		);
 	}//end testAnotherProviderReadsConfiguredByItsIdentifier()
+
+	/**
+	 * The Task Processing provider names the Nextcloud providers it sends text to, per task type.
+	 *
+	 * @return void
+	 */
+	public function testTheTaskProcessingProviderNamesItsProvidersPerTaskType(): void {
+		$provider = $this->createMock(TaskProcessingTranslationProvider::class);
+		$provider->method('getIdentifier')->willReturn('taskprocessing');
+		$provider->method('providerNames')->willReturn(
+			['core:text2text:translate' => 'LocalAI', 'core:text2text' => 'Assistant LLM']
+		);
+
+		$this->assertSame(
+			[
+				'configured',
+				'Translation runs through Nextcloud Task Processing: LocalAI (core:text2text:translate), Assistant LLM (core:text2text). Not tested.',
+			],
+			$this->over(provider: $provider)->describe()
+		);
+	}//end testTheTaskProcessingProviderNamesItsProvidersPerTaskType()
+
+	/**
+	 * The Task Processing provider without a Nextcloud provider says none reports for translation.
+	 *
+	 * @return void
+	 */
+	public function testTheTaskProcessingProviderWithoutProvidersSaysSo(): void {
+		$provider = $this->createMock(TaskProcessingTranslationProvider::class);
+		$provider->method('getIdentifier')->willReturn('taskprocessing');
+		$provider->method('providerNames')->willReturn([]);
+
+		$this->assertSame(
+			[
+				'configured',
+				'Translation runs through Nextcloud Task Processing, which reports no provider for translation. Not tested.',
+			],
+			$this->over(provider: $provider)->describe()
+		);
+	}//end testTheTaskProcessingProviderWithoutProvidersSaysSo()
 
 	/**
 	 * A provider that cannot be resolved throws out of describe(), so the report says so.

@@ -51,6 +51,7 @@ Acceptance criteria:
 
 - [ ] Run the dry run against the development instance and confirm it reports 17 registers, register `6` gaining `9173`/`9174`/`9177`
   - Blocked (5 Dec 2026, or-05): needs the shared development instance, which a cloud lane cannot reach; an operator runs `occ openregister:registers:relink-schemas` there.
+  - 7 Dec 2026, laptop lane localhost-1: not done. The rows live on the shared development instance (:8080), which the laptop lane is told not to touch (other sessions use it); a fresh laptop stack does not hold them. Needs the session that owns :8080.
 - [ ] Apply `--write` to register `6` only, then confirm the slug read returns the 4 rows
   - Blocked (5 Dec 2026, or-05): needs the shared development instance, which a cloud lane cannot reach; an operator runs `occ openregister:registers:relink-schemas` there.
 

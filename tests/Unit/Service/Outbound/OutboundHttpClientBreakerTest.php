@@ -51,6 +51,7 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @covers \OCA\OpenRegister\Service\Outbound\OutboundHttpClient
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerKeys
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
  * @uses   \OCA\OpenRegister\Service\Resilience\OutboundBreaker
@@ -238,5 +239,27 @@ class OutboundHttpClientBreakerTest extends TestCase {
 
 		$client = new OutboundHttpClient(inner: $inner, proxy: $proxy);
 		$this->assertSame($response, $client->post(self::URI, ['json' => [1], OutboundHttpClient::DEPENDENCY_OPTION => 'brp']));
+	}
+
+	public function testARequestThatNamesNoHostIsSentUnguarded(): void {
+		$this->answers(status: 503);
+		for ($i = 0; $i < 12; $i++) {
+			try {
+				$this->client->get('/status', ['timeout' => 5]);
+			} catch (ServerException) {
+				// The transport's error reaches the caller; no breaker counts it.
+			}
+		}
+
+		$this->assertCount(12, $this->sent, 'with no host there is no breaker to refuse the 11th and 12th request');
+		$this->assertSame(['timeout' => 5], $this->sent[11]);
+	}
+
+	public function testABlankDependencyNameFallsBackToTheHost(): void {
+		$this->answers(status: 503);
+		$this->calls(n: 10, options: [OutboundHttpClient::DEPENDENCY_OPTION => '  ']);
+
+		$this->assertSame([], $this->sent[0], 'the blank name is still stripped before sending');
+		$this->assertSame('open', $this->breaker->state(BreakerRegistry::outboundKey('api.example.test'))['state']);
 	}
 }

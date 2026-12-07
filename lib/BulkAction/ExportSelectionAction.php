@@ -202,7 +202,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 		}
 
 		$schema = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $step->actor->getUID());
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $step->actor->getUID(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}

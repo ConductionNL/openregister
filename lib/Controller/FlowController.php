@@ -57,6 +57,7 @@ use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorizationInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
 use OCA\OpenRegister\Service\Flow\FlowRunVersionPinInterface;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -189,6 +190,13 @@ class FlowController extends Controller {
 	private readonly FlowNodeRightsGuardInterface $nodeRights;
 
 	/**
+	 * The per-flow run summary a list answer carries on request, or null when not wired.
+	 *
+	 * @var FlowRunSummaryReader|null
+	 */
+	private readonly ?FlowRunSummaryReader $runSummary;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -208,6 +216,7 @@ class FlowController extends Controller {
 		$this->flowVersionService = $services->definitions->flowVersionService;
 		$this->bpmn = $services->catalogue->bpmn;
 		$this->nodeRights = $services->definitions->nodeRights;
+		$this->runSummary = $services->runSummary;
 	}//end __construct()
 
 	/**
@@ -645,12 +654,19 @@ class FlowController extends Controller {
 	 * composes with `app` as an AND. Organisation scoping is not a
 	 * parameter — `FlowService` applies it unconditionally.
 	 *
-	 * @return JSONResponse `{ results, total, limit, offset }`.
+	 * `runSummarySince` (ISO 8601) adds `runSummary` (per listed flow: last
+	 * run and runs since that moment, scoped exactly like
+	 * `GET /api/flow-runs/summary`) and the normalised `runSummarySince`, so a
+	 * list page does not chain a second read for its last-run column. An
+	 * unreadable moment adds nothing: the client falls back to the summary read.
+	 *
+	 * @return JSONResponse `{ results, total, limit, offset[, runSummary, runSummarySince] }`.
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -667,13 +683,47 @@ class FlowController extends Controller {
 		$enabled    = $this->enabledFilter();
 		$flows      = $this->flows->findAll(app: $appFilter, applicationSlug: $slugFilter, enabled: $enabled, limit: $limit, offset: $offset);
 
-		return new JSONResponse([
-			'results' => array_map(static fn (Flow $flow): array => $flow->jsonSerialize(), $flows),
-			'total' => $this->flows->count(app: $appFilter, applicationSlug: $slugFilter),
-			'limit' => $limit,
-			'offset' => $offset,
-		]);
+		$results = array_map(static fn (Flow $flow): array => $flow->jsonSerialize(), $flows);
+
+		return new JSONResponse(
+			$this->withRunSummary(
+				answer: [
+					'results' => $results,
+					'total' => $this->flows->count(app: $appFilter, applicationSlug: $slugFilter),
+					'limit' => $limit,
+					'offset' => $offset,
+				],
+				results: $results
+			)
+		);
 	}//end index()
+
+	/**
+	 * Add the listed flows' run summary to a list answer when the caller asked for it.
+	 *
+	 * @param array<string, mixed>             $answer  The list answer.
+	 * @param array<int, array<string, mixed>> $results The listed flows, serialised.
+	 *
+	 * @return array<string, mixed> The answer, with `runSummary` and `runSummarySince` when asked and readable.
+	 *
+	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 */
+	private function withRunSummary(array $answer, array $results): array {
+		$since = $this->runSummary?->parseSince(raw: $this->request->getParam('runSummarySince'));
+		if ($since === null) {
+			return $answer;
+		}
+
+		$flowIds = [];
+		foreach ($results as $flow) {
+			$flowIds[] = (string)($flow['id'] ?? $flow['uuid'] ?? '');
+		}
+
+		$answer['runSummary'] = (object)$this->runSummary->summarize(flowIds: $flowIds, since: $since);
+		$answer['runSummarySince'] = $since->format(\DateTime::ATOM);
+
+		return $answer;
+	}//end withRunSummary()
 
 	/**
 	 * The `enabled` filter of a list request.

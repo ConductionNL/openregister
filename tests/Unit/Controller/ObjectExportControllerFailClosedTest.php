@@ -206,7 +206,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 	 */
 	private function granting(): ExportRightService {
 		$right = $this->createMock(ExportRightService::class);
-		$right->method('refusalFor')->willReturn(null);
+		$right->method('refusalForFilteredList')->willReturn(null);
 
 		return $right;
 	}//end granting()
@@ -345,7 +345,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->resolvable();
 		$this->asking('csv');
 		$right = $this->createMock(ExportRightService::class);
-		$right->method('refusalFor')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
+		$right->method('refusalForFilteredList')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
 		$this->containerWith([ExportRightService::class => $right]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 

@@ -136,10 +136,14 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 				return $schema;
 			}
 		);
-		$this->rights->expects(self::once())->method('refusalForUid')->with($schema, 'eigenaar-1')->willReturn(null);
+		// The row goes with it, so a row grant on the schema is decided against
+		// this row (REQ-EXP-003): the job's members are not filtered by the
+		// actor's read grant, the right is.
+		$row = $this->object();
+		$this->rights->expects(self::once())->method('refusalForUid')->with($schema, 'eigenaar-1', $row)->willReturn(null);
 		$this->writer->method('csvLineFor')->willReturn("\"Z-001\"\n");
 
-		$result = $this->action()->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: false, actor: $this->actor()));
+		$result = $this->action()->apply(step: new BulkStep(object: $row, parameters: ['profileId' => 42], commit: false, actor: $this->actor()));
 
 		self::assertSame([19, false, false], $seen);
 		self::assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());

@@ -147,6 +147,14 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertNull($clocks['conflict']);
 	}//end testAnObjectWithNoActivityAndNoActionDateNamesWhyEachIsAbsent()
 
+	public function testAnUnreadableActionDateCountsAsNoArchiveClock(): void {
+		$clocks = $this->service(null)->clocksFor($this->object(['archiefactiedatum' => 'not a date at all']));
+
+		self::assertNull($clocks['archive']['date']);
+		self::assertSame(RetentionClockService::RULE_NO_ARCHIVE, $clocks['archive']['rule']);
+		self::assertNull($clocks['conflict']);
+	}//end testAnUnreadableActionDateCountsAsNoArchiveClock()
+
 	public function testOneClockAloneIsNeverAConflict(): void {
 		// Only the AVG clock is set, and it has passed. There is no second
 		// rule to disagree with, so the pass proceeds.

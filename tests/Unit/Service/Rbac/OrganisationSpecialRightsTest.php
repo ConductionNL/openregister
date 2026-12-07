@@ -281,4 +281,14 @@ class OrganisationSpecialRightsTest extends TestCase {
 	public function testANewOrganisationDeclaresTheRightWithNobodyHoldingIt(): void {
 		$this->assertSame([], (new Organisation())->getAuthorization()[self::RIGHT]);
 	}//end testANewOrganisationDeclaresTheRightWithNobodyHoldingIt()
+
+	public function testARegisterNarrowedEntryDoesNotReachARecordWithoutARegister(): void {
+		$this->organisationWith([['group' => 'svc', 'register' => 'dossiq']]);
+		$this->registers->expects($this->never())->method('find');
+		$record = $this->record();
+		$record->setRegister(null);
+
+		$this->assertFalse($this->rights->holdsOn(self::RIGHT, ['svc'], $record));
+	}//end testARegisterNarrowedEntryDoesNotReachARecordWithoutARegister()
+
 }//end class

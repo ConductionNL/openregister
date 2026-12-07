@@ -29,8 +29,10 @@ use Throwable;
 /**
  * Every problem with a journey: access, steps, next rules and each step's writes.
  *
- * Access is required and never inferred. A step is `form`, `review` or
- * `confirmation`, with a unique id. A `next` rule names a declared step and
+ * Access is required and never inferred. A step is `form`, `review`,
+ * `confirmation` or `payment`, with a unique id. A `payment` step names its
+ * `provider`, a `subject` an earlier step writes, an optional `gate`, and no
+ * amount of its own (ADR-085 Decision 8). A `next` rule names a declared step and
  * its `when` uses only the operators of `$defs.visibleWhen`. A write names a
  * schema the author can see, and its mapping is judged against that schema by
  * the same FormDestinationValidator a form's mapping is, so a mapped property
@@ -99,6 +101,15 @@ class JourneyAuthoringValidator {
 	public const WRITE_REFERENCE = 'write-reference-unknown';
 
 	/**
+	 * Finding code: a `payment` step without a provider, without an earlier-written subject, with an amount or an unknown gate.
+	 *
+	 * @var string
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public const PAYMENT_STEP = JourneyPaymentStepCheck::PAYMENT_STEP;
+
+	/**
 	 * What an earlier write's id is judged as: a reference is filled with a uuid at submit.
 	 *
 	 * @var string
@@ -111,6 +122,13 @@ class JourneyAuthoringValidator {
 	 * @var JourneyRepeatingWriteCheck
 	 */
 	private readonly JourneyRepeatingWriteCheck $repeats;
+
+	/**
+	 * The checks of a `payment` step (ADR-085 Decision 8).
+	 *
+	 * @var JourneyPaymentStepCheck
+	 */
+	private readonly JourneyPaymentStepCheck $payments;
 
 	/**
 	 * Wire the validator.
@@ -126,7 +144,8 @@ class JourneyAuthoringValidator {
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
-		$this->repeats = new JourneyRepeatingWriteCheck(l10n: $l10n);
+		$this->repeats  = new JourneyRepeatingWriteCheck(l10n: $l10n);
+		$this->payments = new JourneyPaymentStepCheck(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -156,13 +175,39 @@ class JourneyAuthoringValidator {
 			$findings[] = ['code' => self::STEPS_MISSING, 'message' => $this->l10n->t('A journey declares at least one step.')];
 		}
 
-		$seen = [];
+		$seen    = [];
+		$written = [];
 		foreach ($steps as $index => $step) {
 			$findings = array_merge($findings, $this->stepFindings(step: $step, index: $index, seen: $seen, journey: $journey));
+			if (is_array($step) === true && ($step['type'] ?? null) === 'payment') {
+				$findings = array_merge($findings, $this->payments->findings(step: $step, index: $index, written: $written));
+			}
+
+			$written = array_merge($written, $this->writeNames(step: $step));
 		}
 
 		return $findings;
 	}//end validate()
+
+	/**
+	 * The names of a step's writes, as a payment step's `subject` names them: a write's `as`, else `write<index>`.
+	 *
+	 * @param mixed $step The step.
+	 *
+	 * @return list<string> The names, in declared order.
+	 */
+	private function writeNames(mixed $step): array {
+		if (is_array($step) === false || is_array($step['writes'] ?? null) === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach (array_values(array_filter($step['writes'], 'is_array')) as $index => $write) {
+			$names[] = $this->repeats->nameOf(write: $write, index: $index);
+		}
+
+		return $names;
+	}//end writeNames()
 
 	/**
 	 * The findings of one step.

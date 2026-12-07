@@ -125,6 +125,21 @@ final class PersonalStateReaderTest extends TestCase {
 	}//end testFeedTokensAreReadByUser()
 
 	/**
+	 * A feed token's stored moments are read as dates, whether the database gives a string or a date; an empty one is none.
+	 */
+	public function testFeedTokenMomentsAreReadAsDates(): void {
+		$created = new \DateTime('2026-11-02T09:30:00+00:00');
+		$tokens  = $this->reader(
+			rows: [['id' => 2, 'user_id' => 'alice', 'label' => 'Agenda', 'created_at' => $created, 'expires_at' => '2027-01-01 00:00:00', 'revoked_at' => '']]
+		)->feedTokens(userId: 'alice');
+
+		$this->assertSame($created, $tokens[0]['createdAt']);
+		$this->assertSame('2027-01-01 00:00:00', $tokens[0]['expiresAt']?->format('Y-m-d H:i:s'));
+		$this->assertNull($tokens[0]['revokedAt']);
+		$this->assertNull($tokens[0]['lastReadAt']);
+	}//end testFeedTokenMomentsAreReadAsDates()
+
+	/**
 	 * The timeline entries the user wrote, read by the author column.
 	 */
 	public function testTimelineEntriesAreReadByAuthor(): void {

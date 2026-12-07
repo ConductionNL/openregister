@@ -20,6 +20,7 @@
 <script>
 import { CnAppNav } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { loadState } from '@nextcloud/initial-state'
 import { translate as t } from '@nextcloud/l10n'
 import { NcAppNavigationNew } from '@nextcloud/vue'
 // Icons
@@ -92,7 +93,26 @@ export default {
 				runtime: {
 					...runtime,
 					user: { ...(runtime.user || {}), isAdmin: this.isAdmin },
+					app: { ...(runtime.app || {}), featuresRoadmapEnabled: this.featuresRoadmapEnabled },
 				},
+			}
+		},
+
+		/**
+		 * Whether the Features & roadmap entry may show: false when an
+		 * administrator set `openregister::features_roadmap_enabled` to false,
+		 * which the page carries as `features_roadmap_disabled`. The entry's
+		 * `visibleIf` reads it from `runtime.app`. Absent state means on.
+		 *
+		 * @return {boolean} True unless the administrator turned it off.
+		 *
+		 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-admin-opt-out-for-the-navigation-entry
+		 */
+		featuresRoadmapEnabled() {
+			try {
+				return loadState('openregister', 'features_roadmap_disabled', false) !== true
+			} catch {
+				return true
 			}
 		},
 
