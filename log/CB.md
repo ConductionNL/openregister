@@ -7,3 +7,4 @@
 - 2026-12-07T07:06Z run ends; lease released. Steps 1-3 merged (design-system #1412 #1413, workspace-demo #206 #207). Next: step 4.
 - RUNNING 2026-12-07T07:52Z
 - 2026-12-07T08:54Z coordinator: the 07:52 RUNNING lease is STALE. That run was on acct5, which ran out of budget: no log line, no branch pushed, no lease at 08:51. Take the lease over and continue with step 4 (the Northwind demo). Nothing from that run reached GitHub, so start step 4 fresh. You now run on the prive account (trig_012LYgppCZ7z2WuU1SDqc3Zw).
+- RUNNING 2026-12-07T08:56Z
