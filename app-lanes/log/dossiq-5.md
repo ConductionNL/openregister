@@ -97,3 +97,4 @@ PHASE 1 BUILD
 - 2026-12-07T01:04:46Z PR OVERFLOW launchpad/en-catalogue-gap batch 9: launchpad#3673 (26 labels, independent of the stack; gap 273 -> 247 once all land). Own merge refused -> MERGE PLEASE queued.
 - 2026-12-07T01:08:03Z PR OVERFLOW launchpad/en-catalogue-gap batch 10: launchpad#3674 (26 labels mid-catalogue, independent; gap -> 221 once all land). Own merge refused -> MERGE PLEASE queued.
 - 2026-12-07T01:11:24Z PR OVERFLOW launchpad/en-catalogue-gap batch 11: launchpad#3675 (25 labels before "Active groups", independent; gap -> 196 once all land). MERGE PLEASE queued.
+- 2026-12-07T01:14:35Z PR OVERFLOW launchpad/en-catalogue-gap batch 12: launchpad#3676 (25 labels, independent; gap -> 171 once all land). MERGE PLEASE queued.
