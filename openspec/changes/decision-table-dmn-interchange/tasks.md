@@ -4,16 +4,23 @@ From or-flow-engine 4.4 (Ruben, 7 Dec 2026: BUILD the DMN/CMMN interchange).
 
 ## 1. DMN export
 
-- [ ] 1.1 `DmnExport`: a stored table to DMN 1.3 XML, one decision, one decision table, the table's JSON in `extensionElements`
-- [ ] 1.2 `GET /api/decision-tables/{id}/dmn`, read access only
-- [ ] 1.3 Unit tests: every hit policy, typed inputs and outputs, the output validates against the OMG DMN 1.3 XSD
+- [x] 1.1 `DmnExport`: a stored table to DMN 1.3 XML, one decision, one decision table, the table's JSON in `extensionElements`
+  > 7 Dec 2026 (integriq-p1): `lib/Service/Dmn/Interchange/DmnExport.php`, pure (DOMDocument), FEEL literals for outputs, `-` for an empty unary test, `outputValues` from a column's `values`. PHPUnit `DmnExportTest` 11/11, phpcs and phpstan clean.
+- [x] 1.2 `GET /api/decision-tables/{id}/dmn`, read access only
+  > 7 Dec 2026 (integriq-p1): `DecisionTableInterchangeController::exportDmn`, the table found with the caller's RBAC and multitenancy (`DecisionTableStore::findReadable`, no validation: an export copies what is stored); 404 for a table out of reach, 409 for two readable tables with one key, the file named by the key made safe. PHPUnit: controller 4, store +5; phpcs, phpmd, phpstan clean; route and component gates green on the new files.
+- [x] 1.3 Unit tests: every hit policy, typed inputs and outputs, the output validates against the OMG DMN 1.3 XSD
+  > 7 Dec 2026: every hit policy, typed columns, child order and the round-trip copy (`DmnExportTest`); `DmnExportSchemaTest` validates seven exports (five hit policies, no rules, a key starting with a digit) against the OMG DMN 1.3 set vendored in `tests/Unit/Service/Dmn/Interchange/schema/` (from camunda-dmn-model 7.22.0, sums pinned; omg.org is unreachable from the sandbox). A hand-broken hitPolicy is refused by the schema.
 
 ## 2. DMN import
 
-- [ ] 2.1 `DmnImport` with `DmnMappingReport`: the subset in design.md, every other element refused by name; no network, no external entities
-- [ ] 2.2 The result passes through `DecisionTableValidator`, so import refuses exactly what save refuses
-- [ ] 2.3 `POST /api/decision-tables/import/dmn`, create access in the `decision-tables` register
-- [ ] 2.4 Unit tests: a round trip export then import reproduces the table exactly; a Camunda Modeler file without our extension imports; FEEL the evaluator cannot run is refused with the rule and column named; a file with two decisions needs a named decision
+- [x] 2.1 `DmnImport` with `DmnMappingReport`: the subset in design.md, every other element refused by name; no network, no external entities
+  > 7 Dec 2026 (integriq-p1): `lib/Service/Dmn/Interchange/` `DmnImport`, `DmnImportColumns`, `DmnDecisionChoice`, `DmnRoundTripCopy`, `DmnElements`, `DmnMappingReport`. A DOCTYPE is refused before parsing, `LIBXML_NONET`; DMNDI is skipped with a note; inputData, requirements, annotation columns, input values, default outputs, RULE ORDER/OUTPUT ORDER and aggregation are refused by name. The round-trip copy wins only while the decision still matches it (exclusive C14N of the re-exported copy); a table edited elsewhere is read from its elements with a note. Found while building: the evaluator reads a set as `in (a, b)` and would read DMN's `"NL","BE"` as one quoted value matching nothing, so import turns a list of values into `in (...)` and refuses a list of tests; export writes `in (...)` as the DMN list.
+- [x] 2.2 The result passes through `DecisionTableValidator`, so import refuses exactly what save refuses
+  > Every validator problem is a refusal on `decisionTable`; tested with a table without rules and an input the grammar cannot run.
+- [x] 2.3 `POST /api/decision-tables/import/dmn`, create access in the `decision-tables` register
+  > 7 Dec 2026 (integriq-p1): `DecisionTableInterchangeController::importDmn` (`xml`, a `file` upload or the raw body; `decision` for a file with several). 201 with uuid, table and report; 422 with the report when anything was refused, nothing stored; 409 when a table the caller can read has the key; 403 when the register refuses the write (`DecisionTableStore::createAsCaller`, RBAC and multitenancy on). Controller tests 8.
+- [x] 2.4 Unit tests: a round trip export then import reproduces the table exactly; a Camunda Modeler file without our extension imports; FEEL the evaluator cannot run is refused with the rule and column named; a file with two decisions needs a named decision
+  > `DmnImportTest` (22): round trip of nine tables (every hit policy, every column type, lists as outputs, a set of values), a Camunda Modeler 5.28 file (fixture) that imports and then decides as drawn, FEEL outputs refused with rule and column, two decisions, DOCTYPE, foreign constructs, a stale copy, FEEL literals.
 
 ## 3. CMMN export
 
@@ -23,4 +30,5 @@ From or-flow-engine 4.4 (Ruben, 7 Dec 2026: BUILD the DMN/CMMN interchange).
 ## 4. Prove it
 
 - [ ] 4.1 E2E: export a table, import it into a fresh register, the flow decision-table step gives the same answer for the same item
-- [ ] 4.2 Docs: a page under docs/features with a DMN round trip
+- [x] 4.2 Docs: a page under docs/features with a DMN round trip
+  > `docs/features/decision-tables-dmn.md`, linked from the features README.
