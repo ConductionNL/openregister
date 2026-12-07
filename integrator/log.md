@@ -522,3 +522,4 @@
 2026-12-07T04:36:09Z RED prs=13536,13543,13598,13609 main=2e80eb0167 integrator-cloud (tree 0591fecd0a: only red outside inherited.re is GrantCeilingCoverageTest::testEveryGrantShapedWriteRouteIsListed (objectSharing#setDeny unlisted), red on plain main since #13711 (865b05a4); no PR touches routes or Authorization, NOT failed-solo; MappersMigrated stub red fixed on main by 04:27Z)
 2026-12-07T04:48:18Z LEASE-HELD prs=- main=978717e1eb integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 08:29:07Z; this run took nothing)
 2026-12-07T05:18:25Z LEASE-HELD prs=- main=99e545ad78 integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 08:29:07Z; this run took nothing)
+2026-12-07T05:48:15Z LEASE-HELD prs=- main=429ee547ca integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 08:29:07Z; this run took nothing)
