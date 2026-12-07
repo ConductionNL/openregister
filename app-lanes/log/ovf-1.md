@@ -88,3 +88,5 @@ DONE (overflow lane: no own scope)
 - 2026-12-07T04:00:28Z MERGED (coordinator) nextcloud-vue#3178. dossiq follow-up branch app-lane/ovf-1/complaint-category-colours waits on the next -dev (NOTE stands).
 - 2026-12-07T04:24:22Z MERGED (coordinator) openregister#13691 (main red DbalException::wrap fixed). Lease overflow-openregister-main-red-dbal-wrap released; no ovf-1 PRs or leases open.
 - 2026-12-07T04:34:39Z OVERFLOW run start (ovf-1)
+- 2026-12-07T04:46:37Z START OVERFLOW dossiq/zgw-lens-keys (coordinator DECISION 04:26Z on live-dossiq-1's ZGW OAS cluster 3, unowned) branch app-lane/ovf-1/zgw-lens-keys (lease overflow-dossiq-zgw-lens-keys)
+- 2026-12-07T04:46:37Z PR OVERFLOW dossiq#8753 (zaakobject PATCH drops the caseObject lenses; unit Zgw 451 green, new test red without the fix; own merge refused, MERGE PLEASE queued)
