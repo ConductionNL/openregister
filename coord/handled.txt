@@ -3844,3 +3844,7 @@ dossiq#8830
 dossiq#8761
 pipelinq#4766
 hydra#821
+hydra#822
+hydra#823
+integriq#4432
+nextcloud-vue#3209
