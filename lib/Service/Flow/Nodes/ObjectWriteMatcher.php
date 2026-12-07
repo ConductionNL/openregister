@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IL10N;
 use RuntimeException;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Finds the object a write, or a delete, lands on.
@@ -97,6 +98,49 @@ final class ObjectWriteMatcher {
 
 		return ($entities[0] ?? null);
 	}//end find()
+
+	/**
+	 * The uuid the insert half of a per-item upsert creates its object under.
+	 *
+	 * Only an upsert matched on exactly one pair, on `uuid` or `@self.uuid`,
+	 * names an identity; its resolved value is that uuid, as the bulk path
+	 * already uses it for the row id. A caller that decided the uuid beforehand,
+	 * such as a synchronization that records it in a contract before the write,
+	 * must find the object back under it; a random uuid would make the next run
+	 * create it again. An empty or non-uuid value (the caller has none yet) or
+	 * any other match leaves the choice to saveObject().
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan: its match pairs.
+	 * @param array           $json The item's record.
+	 *
+	 * @return string The uuid, or '' when the match names none.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::isValid is a pure validator; there is nothing to inject.
+	 */
+	public function insertUuid(ObjectWritePlan $plan, array $json): string {
+		if (count($plan->pairs) !== 1) {
+			return '';
+		}
+
+		$property = (string)($plan->pairs[0]['property'] ?? '');
+		if (in_array($property, ['uuid', '@self.uuid'], true) === false) {
+			return '';
+		}
+
+		$resolved = $this->template->resolve(value: ($plan->pairs[0]['value'] ?? null), json: $json);
+		if ($resolved['resolved'] !== true || is_scalar($resolved['value']) === false) {
+			return '';
+		}
+
+		$uuid = trim((string)$resolved['value']);
+		if (Uuid::isValid($uuid) === false) {
+			return '';
+		}
+
+		return $uuid;
+	}//end insertUuid()
 
 	/**
 	 * Build the filter set of one item's match.

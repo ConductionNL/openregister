@@ -63,6 +63,13 @@ final class ObjectWriteItem
 	public ?ObjectEntity $matched = null;
 
 	/**
+	 * The uuid an upsert's insert creates the object under, or '' to let the save choose.
+	 *
+	 * @var string
+	 */
+	public string $insertUuid = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $item  The flow item.
