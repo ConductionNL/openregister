@@ -9,3 +9,5 @@
 - 2026-12-07T10:51:57Z START OVERFLOW openregister/or-flow-engine 4.2 branch app-lane/integriq-p1/or-flow-engine
 - 2026-12-07T10:53:46Z PR openregister#13862 (or-flow-engine 4.2 ticked) + #13863 (new change decision-table-dmn-interchange for 4.4), MERGE PLEASE queued
 - 2026-12-07T10:53:46Z START OVERFLOW openregister/decision-table-dmn-interchange build branch app-lane/integriq-p1/decision-table-dmn-interchange-build
+- 2026-12-07T10:56:34Z OVERFLOW openregister/decision-table-dmn-interchange: 1.1 DmnExport built on branch app-lane/integriq-p1/decision-table-dmn-interchange-build (on top of #13863's branch; DmnExportTest 11/11, phpcs+phpstan clean; unit tests need an OCP autoloader via auto_prepend outside a Nextcloud tree). NEXT RUN: 1.2 GET /api/decision-tables/{id}/dmn (read with _rbac true, not DecisionTableStore's system read; mind OR route/OpenAPI gates), 1.3 XSD, then 2.x import. Lease overflow-openregister-decision-table-dmn-interchange kept (240).
+- 2026-12-07T10:56:34Z run end. Open PRs awaiting MERGE PLEASE: integriq#4435 #4436 #4437, .github#1033, openregister#13862 #13863.
