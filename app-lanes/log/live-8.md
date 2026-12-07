@@ -15,3 +15,4 @@
 - 2026-12-07T00:32:24Z END live-8 run 2: learniq#3175 + #3177 merged (WCAG 1.2 ticked: every A/AA criterion recorded; fixes for 1.2.1/1.2.3/1.2.5 in learniq, 3.3.4 + 2.4.5 in nextcloud-vue#3151 MERGE PLEASE), thematiq#3091 merged (20 restricted-set blocker lines). NEXT for learniq/own-conformance-record-passes-wcag-aa: after the -dev holding nextcloud-vue#3151, raise learniq and set nav.pageSearch true (closes 2.1); then 3.1 rows from audit-2026-11-30.md (code task, free for a builder).
 - 2026-12-07T00:33:35Z nextcloud-vue#3151 merged (confirmFinishText only, 23:55Z); page search split into nextcloud-vue#3156 (MERGE PLEASE)
 - 2026-12-07T00:34:01Z MERGED learniq#3178 (task 2.1/audit now name nextcloud-vue#3156 for the page search)
+- 2026-12-07T00:38:38Z nextcloud-vue#3156 merged (page search). learniq: raise to the next -dev holding #3151+#3156 and set nav.pageSearch true to close own-conformance-record-passes-wcag-aa 2.1
