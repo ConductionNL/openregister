@@ -93,3 +93,4 @@
 - 2026-12-07T17:10:06Z larpinq#1262: development merged in (17726464) after #1260 landed; conflict only the renamed key (branch side kept), test:l10n + build --check green, mergeable again.
 - 2026-12-07T17:10:35Z MERGED shillinq#3687 (by the coordinator): shillinq English source em-dash free. [skip ci]
 - 2026-12-07T17:10:39Z MERGED hermiq#2256 (English em-dash keys, first batch of 17) by the coordinator.
+- 2026-12-07T17:11:41Z MERGED portaliq#3993 (by the coordinator): portaliq English source em-dash free. [skip ci]
