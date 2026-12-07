@@ -92,17 +92,17 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
   },
   {
     "key": "date",
-    "label": "Date (YYYY-MM-DD)",
+    "label": "[Date (YYYY-MM-DD)]",
     "value": "date",
   },
   {
     "key": "date-time",
-    "label": "Date time (ISO 8601)",
+    "label": "[Date and time (ISO 8601)]",
     "value": "date-time",
   },
   {
     "key": "time",
-    "label": "Time (HH:MM:SS)",
+    "label": "[Time (HH:MM:SS)]",
     "value": "time",
   },
   {
@@ -122,12 +122,12 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
   },
   {
     "key": "hostname",
-    "label": "Hostname",
+    "label": "[Hostname]",
     "value": "hostname",
   },
   {
     "key": "color",
-    "label": "Color (Hex)",
+    "label": "[Colour (hex)]",
     "value": "color",
   },
 ]

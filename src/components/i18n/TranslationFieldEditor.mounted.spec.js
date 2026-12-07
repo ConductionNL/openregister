@@ -63,7 +63,7 @@ describe('TranslationFieldEditor mounted', () => {
 		const chips = wrapper.findAll('.translation-status-chip')
 		expect(chips.map((c) => c.attributes('title'))).toEqual([
 			'Translation status: Approved (NL)',
-			'Translation status: Machine (AR)',
+			'Translation status: Machine translated (AR)',
 		])
 		expect(chips[0].classes()).toContain('translation-status-chip--approved')
 		expect(chips[0].find('.translation-status-chip__icon').text()).toBe('✓')
