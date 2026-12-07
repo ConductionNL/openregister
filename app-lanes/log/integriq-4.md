@@ -156,3 +156,4 @@ DONE
 - 2026-12-07T02:10:55Z PR OVERFLOW integriq#4420 (plural-lookup-keys-rest: sq lb mk is lv sl, local l10n gates green; merge refused, MERGE PLEASE queued). Not taken: ga mt (counted-noun rules) and rm (library returns form 0 at every count).
 - 2026-12-07T02:14:47Z START OVERFLOW learniq/plural-lookup-keys (45 '_<singular>_::_<plural>_' keys exist only in en and nl; every n() line renders English in the other 23 locales) branch app-lane/integriq-4/plural-lookup-keys-learniq (lease overflow-learniq-plural-lookup-keys)
 - 2026-12-07T02:16:50Z PR OVERFLOW learniq#3183 (plural-lookup-keys: de fr es it; local l10n gates green; merge refused, MERGE PLEASE queued). Still missing the 45 keys: bg da el et fi ga hr hu is lt lv mt nb pl pt ro ru sq tr.
+- 2026-12-07T02:20:53Z PR OVERFLOW learniq#3184 (plural-lookup-keys pass 2: pt nb da fi, stacked on #3183; local green; MERGE PLEASE queued).
