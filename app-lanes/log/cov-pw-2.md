@@ -11,3 +11,4 @@
 - 2026-12-07T10:40:12Z RUN START (renewed lease cov-playwright-dossiq)
 - 2026-12-07T10:41:05Z START dossiq integrations-page-anchors branch app-lane/cov-pw-2/integrations-page-anchors
 - 2026-12-07T10:41:50Z MERGED dossiq#8870 integrations-page-anchors (11/11 + fixme live green twice; gate-19 covered 656 -> 669 of 6592). Needs integriq installed and ci-seed.sh run (e2euser). Unanchored: fresh-instance-claims-nothing (seed configures ZGW/DMN), non-admin API read (Newman), mailbox x2 (needs Nextcloud Mail), required apps (fixme).
+- 2026-12-07T10:45:19Z START dossiq integrations-mailbox branch app-lane/cov-pw-2/integrations-mailbox
