@@ -131,6 +131,11 @@ export default defineConfig({
 		// a single test's `finally`. Its outbound GitHub call is stubbed with
 		// `page.route()`, so admitting it adds no external network dependency.
 		'spec-coverage/features-roadmap-surface.spec.ts',
+		// Admitted 2026-12-07. A source's edit and delete modals
+		// (entity-management-modals). Each test seeds its own source over the
+		// API and afterAll removes them; the one refused save is a stubbed 500
+		// on that single PUT. No `test.skip`, no conditional-assert guards.
+		'spec-coverage/entity-modals-source.spec.ts',
 		// Admitted 2026-12-07. What the Roadmap tab draws from the issues the
 		// proxy returns (order, markdown, sanitiser, label blocklist and
 		// colours). Read-only: no writes at all, and the proxy is stubbed with
