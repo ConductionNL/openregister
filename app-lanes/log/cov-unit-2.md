@@ -6,3 +6,5 @@
 - 2026-12-07T09:30:52Z RUN SUMMARY dossiq phpunit (measured with CI's phpunit.xml + pcov): 74.28% -> 95.49% (108631/113761), risky 2440 -> 0, baseline 69.00 -> 94.99. Next: remaining gaps top files Controller/Support/DrcChunkedUpload (105), Service/EmailArchivalService (84), AppointmentService (68), IntakeFilingActs (62), SubCaseService (61), ZgwDocumentService (59), PublicSurvivorView (50, 0%), DocumentSigningRequester (39, 0%). 28 failing unit tests pre-existing on development (CaseTypeRightsEnforcedAccessTest x13, CaseTypeRuleProjectorTest x3, Settings/* golden/schema tests) - not this lane's.
 - 2026-12-07T09:47:44Z RUN START cov-unit-2 phpunit dossiq (holder cov-unit-2-20261207T094723-ffa25142; took over own lane lease from cov-unit-2-20261207T084721-43da5eb8, previous run's container gone), continuing from 95.49%
 - 2026-12-07T10:00:54Z START phpunit-dossiq-survivor-signing branch app-lane/cov-unit-2/phpunit-dossiq-survivor-signing
+- 2026-12-07T10:03:45Z START phpunit-dossiq-email-archival branch app-lane/cov-unit-2/phpunit-dossiq-email-archival
+- 2026-12-07T10:03:45Z START phpunit-dossiq-appointments branch app-lane/cov-unit-2/phpunit-dossiq-appointments
