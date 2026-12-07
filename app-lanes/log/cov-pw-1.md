@@ -3,3 +3,4 @@
 - 2026-12-07T09:28:39Z START openregister features-roadmap-items branch app-lane/cov-pw-1/features-roadmap-items
 - 2026-12-07T09:29:09Z MERGED openregister#13843 features-roadmap-items (6/6 live green NC34+PG16; gate-19 covered 210 -> 216 of 10869). GAP: roadmap body keeps external https: and data: <img> (nc-vue SAFE_MARKDOWN_DOMPURIFY_CONFIG).
 - 2026-12-07T09:30:46Z PR nextcloud-vue#3209 roadmap-image-policy (MERGE PLEASE queued)
+- 2026-12-07T09:38:44Z START openregister admin-list-views branch app-lane/cov-pw-1/admin-list-views
