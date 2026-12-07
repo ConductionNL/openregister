@@ -92,3 +92,4 @@
 - 2026-12-07T17:10:06Z larpinq#1263: development (#1260 nl values) merged in, conflicts only the two renamed nl keys (branch side kept), l10n gates OK, vitest touched specs green; pushed 7b9d42a8. Still needs #1262 first (or merge alone: it contains #1262). [skip ci]
 - 2026-12-07T17:10:06Z larpinq#1262: development merged in (17726464) after #1260 landed; conflict only the renamed key (branch side kept), test:l10n + build --check green, mergeable again.
 - 2026-12-07T17:10:35Z MERGED shillinq#3687 (by the coordinator): shillinq English source em-dash free. [skip ci]
+- 2026-12-07T17:10:39Z MERGED hermiq#2256 (English em-dash keys, first batch of 17) by the coordinator.
