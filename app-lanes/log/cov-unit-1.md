@@ -1,0 +1,1 @@
+- 2026-12-07T08:42:32Z START phpunit-stackiq-uses-metadata branch app-lane/cov-unit-1/phpunit-stackiq-uses-metadata (stackiq unit lines before 88.82%)
