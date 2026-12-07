@@ -32,3 +32,4 @@ RUNNING 2026-12-07T12:18Z
 MEASURING kvk run 47819141704 (same branch and pins as 47811857316; movie kvk, push=false): read the 'claim:' / 'header' / 'act' lines in the job log (artifacts download is blocked in cloud boxes) to see why the claim does not take.
 - 2026-12-07T12:36Z lease released; next event: run 47819141704 completing (~35 min).
 RUNNING 2026-12-07T12:40Z
+- 2026-12-07T12:46Z run 47819141704 still in progress (started 12:20). Checked dossiq 24745a57: the case page's claim is the CaseDetail header action case-claim (api-call POST /api/case/@objectId/claim, label Claim = nl Oppakken, visibleWhen assignee empty and not final; placement header vs Meer follows the case type's headerActions) plus the claim banner 'Add me as handler' (declaredAction claim-as-handler, shown while @self.can.update is false). Lease released; next event: run 47819141704 completing (~12:55), then read its claim:/header/act lines.
