@@ -360,6 +360,11 @@ class FederatedStoreCatalog {
 		$source = (string)($ref['source'] ?? '');
 
 		if ($this->catalogue->isSourceAllowed(source: $source) === false) {
+			// Refused before the federated install runs, so it is logged here.
+			$this->logger->warning(
+				'[FederatedStore] Refused a bundle install: source is not on the allowlist',
+				['type' => (string)($ref['typeId'] ?? ''), 'source' => $source]
+			);
 			return $this->refusedReport(ref: $ref, source: $source);
 		}
 

@@ -272,6 +272,33 @@ class FederatedStoreCatalogTest extends TestCase {
 	}//end testUntrustedSourceIsRefused()
 
 	/**
+	 * A store install refused for its source is logged, since it never reaches the federated install.
+	 *
+	 * @return void
+	 */
+	public function testARefusedStoreInstallIsLogged(): void {
+		$this->federated->method('isSourceAllowed')->willReturn(false);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused a bundle install'),
+			['type' => 'openregister.configset', 'source' => 'https://github.com/someone/else']
+		);
+		$catalog = new FederatedStoreCatalog(
+			catalogue: new ShareableConfigCatalogue(registry: $this->registry, federated: $this->federated),
+			logger: $logger
+		);
+
+		$catalog->install(
+			ref: [
+				'typeId' => 'openregister.configset',
+				'repo' => 'someone/else',
+				'source' => 'https://github.com/someone/else',
+				'bundle' => ['type' => 'openregister.configset'],
+			]
+		);
+	}//end testARefusedStoreInstallIsLogged()
+
+	/**
 	 * A trusted bundle is applied by the type that owns it.
 	 *
 	 * @return void

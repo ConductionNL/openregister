@@ -71,6 +71,13 @@ class FederationShareServiceTest extends TestCase {
 	private $secureRandom;
 
 	/**
+	 * The logger mock.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $logger;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var FederationShareService
@@ -97,12 +104,13 @@ class FederationShareServiceTest extends TestCase {
 		$this->secureRandom = $this->createMock(ISecureRandom::class);
 
 		$this->secureRandom->method('generate')->willReturn(str_repeat('a', 48));
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new FederationShareService(
 			$this->shareMapper,
 			$this->grantor,
 			$this->secureRandom,
-			$this->createMock(LoggerInterface::class),
+			$this->logger,
 			$this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class),
 			(new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()
 		);
@@ -385,6 +393,90 @@ class FederationShareServiceTest extends TestCase {
 		$this->assertSame($stored, $this->service->setStatus(id: 7, status: 'revoked'));
 		$this->assertSame([$stored], $this->judged);
 	}//end testRevokingAShareWithinTheCallersRightsWrites()
+
+	/**
+	 * Creating a share is logged with who granted what to whom, and never with its token.
+	 *
+	 * @return void
+	 */
+	public function testCreatingAShareIsLoggedWithItsActorAndWithoutItsToken(): void {
+		$this->shareMapper->method('createFromArray')->willReturn(new FederatedShare());
+		$logged = [];
+		$this->logger->expects($this->once())->method('info')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged = ['message' => $message, 'context' => $context];
+			}
+		);
+
+		$this->service->createOutgoingShare(
+			['scope' => 'schema', 'register' => '1', 'schema' => '2', 'permissions' => 'read-write', 'sharedWith' => 'partner@remote.example']
+		);
+
+		$this->assertStringContainsString('Created an outgoing share', $logged['message']);
+		$this->assertSame('alice', $logged['context']['actor']);
+		$this->assertSame('schema', $logged['context']['scope']);
+		$this->assertSame('read-write', $logged['context']['permissions']);
+		$this->assertSame('partner@remote.example', $logged['context']['sharedWith']);
+		$this->assertStringNotContainsString(str_repeat('a', 48), (string)json_encode($logged));
+	}//end testCreatingAShareIsLoggedWithItsActorAndWithoutItsToken()
+
+	/**
+	 * A refused share is logged as a warning naming the caller, and its token is not.
+	 *
+	 * @return void
+	 */
+	public function testARefusedShareIsLogged(): void {
+		$this->refusal = static fn (FederatedShare $share): ?string => 'no right';
+		$logged = [];
+		$this->logger->expects($this->once())->method('warning')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged = ['message' => $message, 'context' => $context];
+			}
+		);
+
+		try {
+			$this->service->createOutgoingShare(['scope' => 'schema', 'schema' => 'zaak', 'permissions' => 'read']);
+			$this->fail('the share was not refused');
+		} catch (NotAuthorizedException $e) {
+			$this->assertStringContainsString('Refused to create a share: no right', $logged['message']);
+			$this->assertSame('alice', $logged['context']['actor']);
+			$this->assertStringNotContainsString(str_repeat('a', 48), (string)json_encode($logged));
+		}
+	}//end testARefusedShareIsLogged()
+
+	/**
+	 * Revoking a share is logged with who revoked it; the stored owner names only the creator.
+	 *
+	 * @return void
+	 */
+	public function testRevokingAShareIsLoggedWithItsActor(): void {
+		$stored = (new FederatedShare())->hydrate(object: ['status' => 'accepted', 'shareToken' => str_repeat('a', 48)]);
+		$this->shareMapper->method('find')->willReturn($stored);
+		$this->shareMapper->method('updateFromArray')->willReturn($stored);
+		$this->logger->expects($this->once())->method('info')->with(
+			$this->stringContains('Changed a share status'),
+			['actor' => 'alice', 'share' => 7, 'status' => 'revoked', 'previous' => 'accepted']
+		);
+
+		$this->service->setStatus(id: 7, status: 'revoked');
+	}//end testRevokingAShareIsLoggedWithItsActor()
+
+	/**
+	 * A refused revoke is logged as a warning naming the caller.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRevokeIsLogged(): void {
+		$this->shareMapper->method('find')->willReturn(new FederatedShare());
+		$this->refusal = static fn (FederatedShare $share): ?string => 'no';
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused to change a share: no'),
+			['actor' => 'alice', 'share' => 7, 'status' => 'revoked']
+		);
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->service->setStatus(id: 7, status: 'revoked');
+	}//end testARefusedRevokeIsLogged()
 
 	/**
 	 * A failing organisation lookup leaves the share without one.

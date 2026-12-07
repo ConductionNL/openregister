@@ -58,6 +58,9 @@ with a credential they did not choose.
   Install **verifies the signature** (a tampered bundle is always refused) and is
   governed by your organisation's trust rules.
 
+Every install, refused install and trust change is written to the Nextcloud log
+with the user who did it; a trust change also lands on the audit trail.
+
 ## Trust and governance (admin)
 
 > **Upgrade note.** After this update, an instance with no trusted keys refuses
