@@ -36,3 +36,4 @@
 - NEEDS-COORDINATOR MERGE PLEASE workspace-demo#236 ([skip ci] squash; one movie.js change). Run ends; lease released. Next run: fetch review/movies-northwind-47810768986, check sign-in and Tom's login at 10 fps; if clean, FOR workspace-demo: op-connect EN.
 - 2026-12-07T11:35Z coordinator: workspace-demo#236=MERGED 29267f2c8e40c208f15204ea144b9150228ba405 [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-07T11:37Z #236 merged as 29267f2c8e40c208f15204ea144b9150228ba405; NEEDS-COORDINATOR cleared. Nothing open. Waiting only on run 47810768986 (review/movies-northwind-47810768986); next run checks it and hands over EN.
+RUNNING 2026-12-07T11:52Z
