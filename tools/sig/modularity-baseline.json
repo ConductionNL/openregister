@@ -19,7 +19,6 @@
   "lib/Service/Aggregation/AggregationRunner.php -> lib/Search/Service/Aggregation/CrossSchemaTarget.php",
   "lib/Service/Aggregation/AggregationRunnerInterface.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
   "lib/Service/File/FolderAccessDenial.php -> lib/Db/AuditTrail.php",
-  "lib/Service/File/FolderManagementHandler.php -> lib/Service/FileHandlerSupportInterface.php",
   "lib/Service/GraphQL/ListAggregations.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
   "lib/Service/GraphQL/ListAggregations.php -> lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php",
   "lib/Service/Object/SaveObject.php -> lib/Db/AuditTrail.php"
@@ -1628,7 +1627,7 @@
   "Compliance": 4903,
   "Configuration": 883,
   "Core": 35503,
-  "Files": 1373,
+  "Files": 1380,
   "Integrations": 18115,
   "Kernel": 10450,
   "Notifications": 1839,
@@ -2206,6 +2205,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12221,
- "total_loc": 537365,
- "violation_degree": 0.0041
+ "total_loc": 537372,
+ "violation_degree": 0.004
 }

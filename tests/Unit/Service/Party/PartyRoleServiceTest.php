@@ -474,6 +474,48 @@ class PartyRoleServiceTest extends TestCase {
 	}//end testReplacingThePrimaryPartyIsRecorded()
 
 	/**
+	 * Making a party primary demotes only the party that was primary: a link that
+	 * was never primary, and the stored row of the new link itself, are not written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	public function testOnlyThePreviousPrimaryPartyIsDemoted(): void {
+		$this->schemaAccepts(kinds: []);
+		$this->partyOfKind(uuid: 'party-b', kind: 'person');
+
+		$previous = $this->storedLink(partyUuid: 'party-a', role: 'aanvrager', primary: true);
+		$bystander = $this->storedLink(partyUuid: 'party-c', role: 'gemachtigde');
+		$sameRow = $this->storedLink(partyUuid: 'party-b', role: 'aanvrager', primary: true);
+		$this->rows = [$bystander, $sameRow, $previous];
+		$this->links->method('findPrimaryParty')->willReturn($previous);
+		$this->writer->method('write')->willReturn($this->storedLink(partyUuid: 'party-b', role: 'aanvrager'));
+		$written = [];
+		$this->links->expects($this->exactly(count: 2))->method('update')->willReturnCallback(
+			static function (ContactLink $row) use (&$written): ContactLink {
+				$written[] = $row;
+
+				return $row;
+			}
+		);
+		$this->audit->method('recordObjectEvent')->willReturn(new AuditTrail());
+
+		$object = new ObjectEntity();
+		$object->setUuid('case-1');
+		$object->setRegister('1');
+		$object->setSchema('7');
+
+		$link = $this->service->replacePrimaryParty(object: $object, partyUuid: 'party-b', role: 'aanvrager');
+
+		$this->assertTrue(condition: $link->getPrimaryParty());
+		$this->assertFalse(condition: $previous->getPrimaryParty());
+		$this->assertFalse(condition: $bystander->getPrimaryParty());
+		$this->assertTrue(condition: $sameRow->getPrimaryParty());
+		$this->assertSame(expected: [$previous, $link], actual: $written);
+	}//end testOnlyThePreviousPrimaryPartyIsDemoted()
+
+	/**
 	 * Taking a party off an object removes only the role named.
 	 *
 	 * @return void

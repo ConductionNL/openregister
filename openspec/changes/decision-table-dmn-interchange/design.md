@@ -34,4 +34,9 @@ evaluator's PRIORITY reads the same declared order, so the list is kept.
 
 `GET /api/decision-tables/{id}/dmn` (read access to the table) and
 `POST /api/decision-tables/import/dmn` (create access in the
-`decision-tables` register). CMMN: `GET /api/case-types/{id}/cmmn`.
+`decision-tables` register). CMMN: `GET /api/cases/{objectUuid}/cmmn`, export
+only: OpenRegister has no case-type entity, a plan is anchored to an object, so
+the export is keyed by that object. `CmmnExport` lives in
+`lib/Service/Case/Interchange/`, outside the case layer's own files, and the
+flow-cases requirement that forbade any CMMN serialisation is MODIFIED to allow
+this one export (Ruben's 7 Dec decision); nothing reads CMMN.

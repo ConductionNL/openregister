@@ -1386,6 +1386,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * The fields the new state sets to a value the old state did not hold.
+	 * A null over an absent or null field is no change.
 	 *
 	 * @param array $oldArray The serialised old state.
 	 * @param array $newArray The serialised new state.
@@ -1397,7 +1398,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private static function setFields(array $oldArray, array $newArray): array {
 		$changed = [];
 		foreach ($newArray as $key => $value) {
-			if ((isset($oldArray[$key]) === false) || ($oldArray[$key] !== $value)) {
+			// Absent and null are the same empty value: a save that writes
+			// null over an unset key, or null over null, changes nothing.
+			if (($oldArray[$key] ?? null) !== $value) {
 				$changed[$key] = ['old' => ($oldArray[$key] ?? null), 'new' => $value];
 			}
 		}
@@ -1418,7 +1421,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private function removedFields(array $oldArray, array $newArray): array {
 		$removed = [];
 		foreach ($oldArray as $key => $value) {
-			if (isset($newArray[$key]) === false) {
+			// A field that was already null is not removed by leaving it out.
+			if ($value !== null && isset($newArray[$key]) === false) {
 				$removed[$key] = ['old' => $value, 'new' => null];
 			}
 		}

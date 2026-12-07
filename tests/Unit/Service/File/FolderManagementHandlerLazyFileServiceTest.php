@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\FileHandlerSupportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -79,13 +79,13 @@ class FolderManagementHandlerLazyFileServiceTest extends TestCase {
 		$account = $this->createMock(IUser::class);
 		$account->method('getUID')->willReturn('openregister');
 
-		$fileService = $this->createMock(FileHandlerSupportInterface::class);
+		$fileService = $this->createMock(FileAccountInterface::class);
 		$fileService->method('getUser')->willReturn($account);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
-			->with(FileHandlerSupportInterface::class)
+			->with(FileAccountInterface::class)
 			->willReturn($fileService);
 
 		$folder = $this->createMock(Folder::class);

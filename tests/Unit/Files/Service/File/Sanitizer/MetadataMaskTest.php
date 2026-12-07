@@ -57,6 +57,7 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoText
  * @covers \OCA\OpenRegister\Files\Service\File\SanitizationReport
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
