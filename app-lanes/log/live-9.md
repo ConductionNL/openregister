@@ -10,3 +10,4 @@ DONE
 DONE
 - 2026-12-07T01:47:25Z START live-9 run 3 (live-9-20261207T014712-60480684): scanning portaliq launchpad pipelinq for live tasks new since run 2 [skip ci]
 - 2026-12-07T01:49:30Z OVERFLOW live-9 run 3: own scope unchanged (external/demo-host only). Taking unleased planninq live e2e from live-7's 01:31Z list: platform-theme-rtl, project-owning-group, project-wiki, and tests 139-244 never run. Leases e2e-planninq-{platform-theme-rtl,project-owning-group,project-wiki,tail-139-244} [skip ci]
+- 2026-12-07T01:54:44Z MERGED thematiq#3092 (by coordinator queue): kvk checklist tokens live; MERGE PLEASE line resolved [skip ci]
