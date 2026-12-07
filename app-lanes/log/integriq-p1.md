@@ -35,3 +35,4 @@
 - 2026-12-07T14:08:56Z run end (session-20261207T133540-intp1). Merged: openregister#13909 #13925 (or-flow-engine archived). Open: #13931 (rbac flip, for review+integrator). integriq scope DONE.
 - 2026-12-07T14:35:28Z OVERFLOW run start (session-20261207T143500-intp1); integriq CLOUD rows + Ruben 7 Dec decisions (#4431 #4432) still merged, nothing new
 - 2026-12-07T14:37:24Z START OVERFLOW design-system/OrFlowSharePanel board amendment (openregister shared-credentials-and-flows 10.2 note: a share grants read/run, never edit) branch app-lane/integriq-p1/or-flow-share-board-amend (lease xrepo-design-system-or-flow-share-board-amend)
+- 2026-12-07T14:38:41Z PR design-system#1432 OVERFLOW OrFlowSharePanel board amendment (Bekijken/Gebruiken), merge refused: MERGE PLEASE queued. Lease released.
