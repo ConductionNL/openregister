@@ -1,0 +1,1 @@
+- 2026-12-07T09:03:04Z START phpunit-dossiq-transitions branch app-lane/cov-unit-2/phpunit-dossiq-transitions (dossiq unit lines before 95.14% (108221/113746), .coverage-baseline 69.00; 28 pre-existing failures on development 84faed27)
