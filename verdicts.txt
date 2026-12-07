@@ -7100,3 +7100,4 @@
 13893 7199b82672630008425a256978aa5354d147d178 APPROVE cloud-or-reviewer: test-only; DeploymentServiceTest 13 and FolderManagementHandlerObjectFolderBookkeepingTest 7 green on the merge with main dce7eb39
 13869 dc5603d76bce14a5ee861e9170e7701090fa96f9 APPROVE cloud-or-reviewer: sbom.cdx.json only; regen-sbom --check passes on the merge (716 components) where main is stale
 10627 6d437e5ffb8d66dd799c80295849a254456b5ec6 APPROVE cloud-or-reviewer: devDependency @stoplight/spectral-cli 6.17.0 -> 6.17.1 (lock entry only) with sbom regenerated; regen-sbom --check current on the merge
+13815 15d100cfb194071efa919502edcc32ca2b69dfe4 APPROVE cloud-or-reviewer: PR-side code identical to approved 9ea5f59f (only component-map/deptrac lines moved with main); merged w/ main 549b888c: phpstan clean, Architecture failure output identical to main's 3 reds, 9 touched test files green
