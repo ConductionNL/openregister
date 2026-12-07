@@ -13,3 +13,5 @@ FOR workspace-demo: kvk DOSSIQ_REF=24745a57d4affc6acfa89feafb099ca45cbf407b OPEN
 DONE
 - 2026-12-07T10:40Z NOTE KRX (coordinator): REOPENED for item 2 (LANE-KRX.md, 'Item 2'): Sanne gets 403 on Fenna's move case 2026-4833, so the film's ending is false. Your earlier fix stays; this one is new.
 RUNNING 2026-12-07T10:42Z
+- 2026-12-07T10:57Z item 2 cause: handle is the assignee's only (Ruben 5 Dec, option b) and the portal intake files the move case with its team (kvk-registratie) but no assignee, so nobody may handle it: /lifecycle 403, moves never take. Building opt-in case-type switch handling.teamHandlesUnclaimed (team handles + reads grants while the case has no assignee) on dossiq fix/handling-team-takes-unclaimed-cases, switched on in handelsregister-mutaties; portaliq kvk set grants portal.review-proposal to kvk-registratie (the /api/proposals 403).
+RUNNING 2026-12-07T10:57Z
