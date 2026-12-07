@@ -77,7 +77,7 @@ class OfficeMediaBurner {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public static function handles(string $mimeType): bool {
+	public function handles(string $mimeType): bool {
 		return isset(self::MEDIA_FOLDERS[$mimeType]);
 	}//end handles()
 

@@ -261,7 +261,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult What happened, or what would happen.
 	 */
 	private function exportRow(WholeSetExportRun $run): BulkActionResult {
-		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID());
+		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID(), object: $run->step->object);
 		if ($refusal !== null) {
 			return $this->refuse(run: $run, refusal: $refusal);
 		}

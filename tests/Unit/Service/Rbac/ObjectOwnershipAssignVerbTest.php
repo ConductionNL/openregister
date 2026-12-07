@@ -643,4 +643,53 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 			fn () => $this->service->releaseToSystem(record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $nameless))
 		);
 	}//end testARecordWithoutUuidCannotBeHandedToTheSystem()
+
+	/**
+	 * A cascade is refused when a child's rules declare no `assign`, although the caller holds it on the parent.
+	 *
+	 * @return void
+	 */
+	public function testACascadeIsRefusedWhenAChildDeclaresNoAssign(): void {
+		$this->signIn('cora', ['coordinators']);
+		$this->permissions->method('resolveAuthorization')->willReturnCallback(
+			static fn (Schema $schema, ?ObjectEntity $object = null): ?array => match ($object?->getUuid()) {
+				'uuid-child' => ['update' => ['coordinators']],
+				default => ['assign' => ['coordinators']],
+			}
+		);
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$this->family(children: ['uuid-1' => [$this->record(uuid: 'uuid-child', owner: 'alice')]]);
+		$this->ownerWriter->expects($this->never())->method('writeOwner');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Only somebody who may assign every related record can assign this record with its related records');
+		$this->assignToCarol(cascade: true);
+	}//end testACascadeIsRefusedWhenAChildDeclaresNoAssign()
+
+	/**
+	 * A claim with its family on a record that had no owner looks up no children: it has no family to carry.
+	 *
+	 * @return void
+	 */
+	public function testAClaimOfAnUnownedRecordLooksUpNoFamily(): void {
+		$this->signIn('dirk');
+		$this->permissions->method('hasPermission')->willReturnCallback(static fn (PermissionAsk $ask): bool => $ask->action === 'update');
+		$this->magicMapper->expects($this->never())->method('findByRelationUsingRelationsColumn');
+		$this->expectNotification();
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
+		$written = [];
+		$this->ownerWriter->method('writeOwner')->willReturnCallback(
+			static function ($table, OwnerAssignment $assignment) use (&$written): void {
+				$written[$assignment->objectUuid] = $assignment->owner;
+			}
+		);
+
+		$this->service->claim(
+			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record('uuid-1', null)),
+			cascade: true
+		);
+
+		$this->assertSame(['uuid-1' => 'dirk'], $written);
+	}//end testAClaimOfAnUnownedRecordLooksUpNoFamily()
+
 }//end class
