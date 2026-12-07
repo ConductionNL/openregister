@@ -5288,6 +5288,9 @@ Service/Dmn/Interchange/DmnExport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImportColumns.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnMappingReport.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
 Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel

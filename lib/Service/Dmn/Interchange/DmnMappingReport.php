@@ -59,6 +59,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * @param string $reason  Why it cannot be imported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function refuse(string $element, string $reason): void {
 		$this->refusals[] = ['element' => $element, 'reason' => $reason];
@@ -71,6 +73,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * @param string $note    What happened.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function note(string $element, string $note): void {
 		$this->notes[] = ['element' => $element, 'note' => $note];
@@ -82,6 +86,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * @param DmnMappingReport $other The report to take from.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function absorb(DmnMappingReport $other): void {
 		array_push($this->refusals, ...$other->refusals());
@@ -92,6 +98,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * Whether anything was refused.
 	 *
 	 * @return bool True when the import must store nothing.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function refused(): bool {
 		return $this->refusals !== [];
@@ -101,6 +109,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * The refusals.
 	 *
 	 * @return array<int, array{element: string, reason: string}>
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function refusals(): array {
 		return $this->refusals;
@@ -110,6 +120,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * The notes.
 	 *
 	 * @return array<int, array{element: string, note: string}>
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function notes(): array {
 		return $this->notes;
@@ -119,6 +131,8 @@ final class DmnMappingReport implements JsonSerializable {
 	 * The report as JSON.
 	 *
 	 * @return array{refusals: array<int, array{element: string, reason: string}>, notes: array<int, array{element: string, note: string}>}
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function jsonSerialize(): array {
 		return ['refusals' => $this->refusals, 'notes' => $this->notes];

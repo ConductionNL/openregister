@@ -1,0 +1,130 @@
+<?php
+
+/**
+ * OpenRegister DmnRoundTripCopy
+ *
+ * The OpenRegister copy an export writes, and whether a decision still matches it.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Dmn\Interchange
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Dmn\Interchange;
+
+use DOMDocument;
+use DOMElement;
+use JsonException;
+use Throwable;
+
+/**
+ * Reads the round-trip copy and compares it with the decision in the file.
+ *
+ * The decision matches its copy when the copy, exported again, gives the same
+ * decision id, name, description and decision table (exclusive C14N, layout
+ * whitespace ignored). A table edited in another modeler no longer does.
+ *
+ * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ */
+final class DmnRoundTripCopy {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param DmnExport   $export Exports the copy again.
+	 * @param DmnElements $dom    DOM reads.
+	 */
+	public function __construct(
+		private readonly DmnExport $export,
+		private readonly DmnElements $dom,
+	) {
+	}//end __construct()
+
+	/**
+	 * The copy in `extensionElements`, when there is one and it decodes.
+	 *
+	 * @param DOMElement $extension The extension elements.
+	 *
+	 * @return array<string, mixed>|null The copy.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function read(DOMElement $extension): ?array {
+		foreach ($this->dom->children(parent: $extension) as $child) {
+			if ($child->namespaceURI !== DmnExport::NS_EXTENSION || $child->localName !== 'table') {
+				continue;
+			}
+
+			try {
+				$copy = json_decode((string)$child->textContent, true, 64, JSON_THROW_ON_ERROR);
+			} catch (JsonException) {
+				return null;
+			}
+
+			if (is_array($copy) === true) {
+				return $copy;
+			}
+		}
+
+		return null;
+	}//end read()
+
+	/**
+	 * Whether the decision in the file is still the one its copy exports to.
+	 *
+	 * @param DOMElement           $decision The decision, parsed without layout whitespace.
+	 * @param array<string, mixed> $copy     The copy.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function matches(DOMElement $decision, array $copy): bool {
+		try {
+			$xml = $this->export->export(table: $copy);
+		} catch (Throwable) {
+			return false;
+		}
+
+		$doc = new DOMDocument();
+		$doc->preserveWhiteSpace = false;
+		$doc->loadXML($xml, LIBXML_NONET);
+		foreach ($this->dom->children(parent: $doc->documentElement) as $child) {
+			if ($child->localName === 'decision') {
+				return $this->canonical(decision: $child) === $this->canonical(decision: $decision);
+			}
+		}
+
+		return false;
+	}//end matches()
+
+	/**
+	 * Id, name, description and the exclusive C14N of the decision table.
+	 *
+	 * @param DOMElement $decision The decision.
+	 *
+	 * @return string The canonical form.
+	 */
+	private function canonical(DOMElement $decision): string {
+		$parts = [$decision->getAttribute('id'), $decision->getAttribute('name')];
+		foreach ($this->dom->children(parent: $decision) as $child) {
+			if ($child->localName === 'description' || $child->localName === 'decisionTable') {
+				$parts[] = (string)$child->C14N(exclusive: true);
+			}
+		}
+
+		return implode("\n", $parts);
+	}//end canonical()
+}//end class

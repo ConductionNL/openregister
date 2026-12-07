@@ -44,10 +44,14 @@ final class DmnImportColumns {
 	 *
 	 * @param DmnMappingReport      $report Takes the refusals.
 	 * @param array<string, string> $types  DMN type names to the evaluator's column types.
+	 * @param DmnElements           $dom    DOM reads.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function __construct(
 		private readonly DmnMappingReport $report,
 		private readonly array $types,
+		private readonly DmnElements $dom,
 	) {
 	}//end __construct()
 
@@ -57,14 +61,16 @@ final class DmnImportColumns {
 	 * @param DOMElement $input The input.
 	 *
 	 * @return array{name: string, type: string} The column.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function input(DOMElement $input): array {
 		$name = trim($input->getAttribute('label'));
 		$type = '';
-		foreach (DmnImport::children(parent: $input) as $child) {
+		foreach ($this->dom->children(parent: $input) as $child) {
 			if ($child->localName === 'inputExpression') {
 				$type = $child->getAttribute('typeRef');
-				$text = $this->text(element: $child);
+				$text = $this->dom->text(element: $child);
 				if ($text !== '') {
 					$name = $text;
 				}
@@ -72,10 +78,10 @@ final class DmnImportColumns {
 				continue;
 			}
 
-			$this->report->refuse(element: DmnImport::named(element: $child), reason: 'Input values and other input constraints are not imported.');
+			$this->report->refuse(element: $this->dom->named(element: $child), reason: 'Input values and other input constraints are not imported.');
 		}
 
-		return ['name' => $name, 'type' => $this->type(typeRef: $type, where: DmnImport::named(element: $input))];
+		return ['name' => $name, 'type' => $this->type(typeRef: $type, where: $this->dom->named(element: $input))];
 	}//end input()
 
 	/**
@@ -84,22 +90,31 @@ final class DmnImportColumns {
 	 * @param DOMElement $output The output.
 	 *
 	 * @return array<string, mixed> The column: name, type and the declared values when there are any.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function output(DOMElement $output): array {
-		$where  = DmnImport::named(element: $output);
+		$where  = $this->dom->named(element: $output);
 		$name   = trim($output->getAttribute('name'));
+		if ($name === '') {
+			$name = trim($output->getAttribute('label'));
+		}
+
 		$column = [
-			'name' => ($name !== '' ? $name : trim($output->getAttribute('label'))),
+			'name' => $name,
 			'type' => $this->type(typeRef: $output->getAttribute('typeRef'), where: $where),
 		];
 
-		foreach (DmnImport::children(parent: $output) as $child) {
+		foreach ($this->dom->children(parent: $output) as $child) {
 			if ($child->localName === 'outputValues') {
-				$column['values'] = $this->literalList(text: $this->text(element: $child), where: $where . ' outputValues');
+				$column['values'] = $this->literalList(text: $this->dom->text(element: $child), where: $where . ' outputValues');
 				continue;
 			}
 
-			$this->report->refuse(element: DmnImport::named(element: $child), reason: 'Default output entries and other output constraints are not imported.');
+			$this->report->refuse(
+				element: $this->dom->named(element: $child),
+				reason: 'Default output entries and other output constraints are not imported.'
+			);
 		}
 
 		return $column;
@@ -113,22 +128,27 @@ final class DmnImportColumns {
 	 * @param array<int, array<string, mixed>>   $outputs The output columns read so far, to name a cell's column.
 	 *
 	 * @return array<string, mixed> The rule: id, inputEntries, outputEntries, and the description when there is one.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function rule(DOMElement $rule, string $key, array $outputs): array {
 		$id     = $this->ruleId(rule: $rule, key: $key);
 		$result = ['id' => $id, 'inputEntries' => [], 'outputEntries' => []];
-		foreach (DmnImport::children(parent: $rule) as $child) {
+		foreach ($this->dom->children(parent: $rule) as $child) {
 			match ($child->localName) {
 				'inputEntry' => $result['inputEntries'][] = $this->inputEntry(
-					text: $this->text(element: $child),
+					text: $this->dom->text(element: $child),
 					where: sprintf('rule %s, input %d', $id, (count($result['inputEntries']) + 1))
 				),
 				'outputEntry' => $result['outputEntries'][] = $this->literal(
-					text: $this->text(element: $child),
+					text: $this->dom->text(element: $child),
 					where: sprintf('rule %s, output %s', $id, (string)($outputs[count($result['outputEntries'])]['name'] ?? count($result['outputEntries'])))
 				),
 				'description' => $result['description'] = trim((string)$child->textContent),
-				default => $this->report->refuse(element: sprintf('rule %s %s', $id, (string)$child->localName), reason: 'Annotation columns and other rule content are not imported.'),
+				default => $this->report->refuse(
+					element: sprintf('rule %s %s', $id, (string)$child->localName),
+					reason: 'Annotation columns and other rule content are not imported.'
+				),
 			};
 		}
 
@@ -179,7 +199,10 @@ final class DmnImportColumns {
 		foreach ($members as $member) {
 			$literal = self::parseLiteral(text: $member);
 			if ($literal['ok'] === false || $literal['value'] === null) {
-				$this->report->refuse(element: $where, reason: sprintf('"%s" is a list of tests; the evaluator only reads a list whose members are all values.', $text));
+				$this->report->refuse(
+					element: $where,
+					reason: sprintf('"%s" is a list of tests; the evaluator only reads a list whose members are all values.', $text)
+				);
 				return $text;
 			}
 		}
@@ -202,7 +225,10 @@ final class DmnImportColumns {
 		}
 
 		if (isset($this->types[$typeRef]) === false) {
-			$this->report->refuse(element: $where . '@typeRef', reason: sprintf('The type %s is not one the evaluator compares (%s).', $typeRef, implode(', ', array_keys($this->types))));
+			$this->report->refuse(
+				element: $where . '@typeRef',
+				reason: sprintf('The type %s is not one the evaluator compares (%s).', $typeRef, implode(', ', array_keys($this->types)))
+			);
 			return 'string';
 		}
 
@@ -216,11 +242,16 @@ final class DmnImportColumns {
 	 * @param string $where The cell, for the refusal.
 	 *
 	 * @return mixed The value.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function literal(string $text, string $where): mixed {
 		$value = self::parseLiteral(text: $text);
 		if ($value['ok'] === false) {
-			$this->report->refuse(element: $where, reason: sprintf('"%s" is FEEL the evaluator cannot run: an output must be a string, number, true, false or null.', $text));
+			$this->report->refuse(
+				element: $where,
+				reason: sprintf('"%s" is FEEL the evaluator cannot run: an output must be a string, number, true, false or null.', $text)
+			);
 			return null;
 		}
 
@@ -259,19 +290,20 @@ final class DmnImportColumns {
 		$depth    = 0;
 		$escaped  = false;
 		foreach (str_split($text) as $char) {
-			if ($inQuotes === true) {
-				$inQuotes = ($escaped === true || $char !== '"');
-				$escaped  = ($escaped === false && $char === '\\');
-			} else if ($char === '"') {
-				$inQuotes = true;
-			} else if ($char === ',' && $depth === 0) {
+			if ($inQuotes === false && $char === ',' && $depth === 0) {
 				$members[] = '';
 				continue;
-			} else {
-				$depth += (int)in_array($char, ['(', '['], true) - (int)in_array($char, [')', ']'], true);
 			}
 
 			$members[array_key_last($members)] .= $char;
+			if ($inQuotes === true) {
+				$inQuotes = ($escaped === true || $char !== '"');
+				$escaped  = ($escaped === false && $char === '\\');
+				continue;
+			}
+
+			$inQuotes = ($char === '"');
+			$depth   += (int)in_array($char, ['(', '['], true) - (int)in_array($char, [')', ']'], true);
 		}
 
 		return array_map('trim', $members);
@@ -283,6 +315,8 @@ final class DmnImportColumns {
 	 * @param string $text The text.
 	 *
 	 * @return array{ok: bool, value: mixed} Whether it is a literal, and its value.
+	 *
+	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public static function parseLiteral(string $text): array {
 		$text = trim($text);
@@ -305,21 +339,4 @@ final class DmnImportColumns {
 
 		return ['ok' => false, 'value' => null];
 	}//end parseLiteral()
-
-	/**
-	 * The trimmed text of an element's `text` child.
-	 *
-	 * @param DOMElement $element The element.
-	 *
-	 * @return string The text, empty when it has none.
-	 */
-	private function text(DOMElement $element): string {
-		foreach (DmnImport::children(parent: $element) as $child) {
-			if ($child->localName === 'text') {
-				return trim((string)$child->textContent);
-			}
-		}
-
-		return '';
-	}//end text()
 }//end class
