@@ -5,3 +5,4 @@
 - 2026-12-07T09:30:46Z PR nextcloud-vue#3209 roadmap-image-policy (MERGE PLEASE queued)
 - 2026-12-07T09:38:44Z START openregister admin-list-views branch app-lane/cov-pw-1/admin-list-views
 - 2026-12-07T09:39:14Z MERGED openregister#13846 admin-list-views (7/7 live green; gate-19 covered 216 -> 224 of 10869)
+- 2026-12-07T09:44:15Z START openregister entity-management-modals branch app-lane/cov-pw-1/entity-management-modals
