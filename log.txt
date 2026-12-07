@@ -8960,3 +8960,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-07T01:55:20Z integrator-20261207T014819-c2cf2c8f NORESULT tree 8d476d66ce: deps failed
 2026-12-07T01:55:46Z session-20261207T014033-10f81610 b-filinq run: sapp#13 + openregister#13627 (OCR text layer replaceable), filinq#2702 closed as superseded [skip ci]
 2026-12-07T02:02:14Z session-20261207T005912-e81058c1 live-pipelinq-1 MERGED pipelinq#4742 (9b449149): contact-moment outcome callbackRequest 'Terugbellen afgesproken' as board (was 'Terugbelverzoek' breaking mid-word); verified live after repair reimport; vitest 5900/5900 [skip ci]
+2026-12-07T02:02:55Z integrator-20261207T014819-c2cf2c8f RED tree 8d476d66ce prs 4 front=ok: Tests: 78857, Assertions: 299574, Failures: 1, Warnings: 1, Deprecations: 4, PHPUnit Depre; first failures: OCA\OpenRegister\Tests\Unit\Db\AreaMapperRegistrarsTest::testEveryBindingIsImplementedByItsClass with data set
