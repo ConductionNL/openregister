@@ -35,7 +35,7 @@ use DOMElement;
  * a number, true, false or null. Anything else (a function call, a path, an
  * arithmetic expression) is refused with the rule and column named.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
  */
 final class DmnImportColumns {
 
@@ -46,7 +46,7 @@ final class DmnImportColumns {
 	 * @param array<string, string> $types  DMN type names to the evaluator's column types.
 	 * @param DmnElements           $dom    DOM reads.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function __construct(
 		private readonly DmnMappingReport $report,
@@ -62,7 +62,7 @@ final class DmnImportColumns {
 	 *
 	 * @return array{name: string, type: string} The column.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function input(DOMElement $input): array {
 		$name = trim($input->getAttribute('label'));
@@ -91,7 +91,7 @@ final class DmnImportColumns {
 	 *
 	 * @return array<string, mixed> The column: name, type and the declared values when there are any.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function output(DOMElement $output): array {
 		$where  = $this->dom->named(element: $output);
@@ -129,7 +129,7 @@ final class DmnImportColumns {
 	 *
 	 * @return array<string, mixed> The rule: id, inputEntries, outputEntries, and the description when there is one.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function rule(DOMElement $rule, string $key, array $outputs): array {
 		$id     = $this->ruleId(rule: $rule, key: $key);
@@ -243,7 +243,7 @@ final class DmnImportColumns {
 	 *
 	 * @return mixed The value.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function literal(string $text, string $where): mixed {
 		$value = self::parseLiteral(text: $text);
@@ -316,7 +316,7 @@ final class DmnImportColumns {
 	 *
 	 * @return array{ok: bool, value: mixed} Whether it is a literal, and its value.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public static function parseLiteral(string $text): array {
 		$text = trim($text);

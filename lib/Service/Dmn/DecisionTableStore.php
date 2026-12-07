@@ -159,7 +159,7 @@ class DecisionTableStore {
 	 *
 	 * @throws UnexpectedValueException When the register cannot be read, or more than one readable table carries the key.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md
 	 */
 	public function findReadable(string $reference): ?array {
 		$reference = trim($reference);
@@ -182,7 +182,7 @@ class DecisionTableStore {
 	 *
 	 * @throws \Exception When the register refuses the write (rights, validation).
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function createAsCaller(array $table): string {
 		// The target goes in the save options: saveObject() does not read it from `@self`,

@@ -46,7 +46,7 @@ use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
  * The result passes through `DecisionTableValidator`, so import refuses exactly
  * what a save refuses. No network, no DTD, no external entities.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
  */
 final class DmnImport {
 
@@ -108,7 +108,7 @@ final class DmnImport {
 	 *
 	 * @return array{table: array<string, mixed>|null, report: DmnMappingReport} The table, null when anything was refused.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function import(string $xml, ?string $decision=null): array {
 		$report = new DmnMappingReport();
