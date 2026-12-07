@@ -5527,3 +5527,4 @@ Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
 Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
 Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
+Service/Calendar/PublicLinkedEvents.php,,Service,,,,,Integrations
