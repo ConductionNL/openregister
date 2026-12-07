@@ -99,3 +99,4 @@
 - 2026-12-07T07:25Z NEEDS-COORDINATOR MERGE PLEASE dossiq#8814 ([skip ci] squash, title "feat(portal): a case hands the portal the appointments marked for the resident (#8814) [skip ci]"): the merge was refused in this box (same for openregister#13807 above). Building the portaliq 'date' note next. RUNNING 2026-12-07T07:25:41Z
 - 2026-12-07T07:29Z KCO: openregister#13807 MERGED c7355daacb9b7570616d7abdc002f0c5fd648e82 [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-07T07:29Z KCO: dossiq#8814 MERGED 6e101424733247fc87cb6cdff17b181d9a64a93d [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-07T07:29Z KPS: progress: building portaliq feat/case-appointments-block (collection key appointments + block type + route /appointments + AppointmentsBlock card with date tile/line/badge + api fetchAppointments + mijn-kvk layout). OR#13807 and dossiq#8814 await the coordinator's merge. RUNNING 2026-12-07T07:29:51Z
