@@ -105,3 +105,4 @@
 - 2026-12-07T01:48:44Z RUN START or-x12 run 11. Open: openregister#13613 #13615 (MERGE PLEASE, mergeable). Trying own merge, then survey. [skip ci]
 - 2026-12-07T01:49:19Z MERGED openregister#13613 (coordinator). Open: #13615 (MERGE PLEASE). [skip ci]
 - 2026-12-07T01:51:21Z openregister#13615: main merged in (by another session, head 338e9204, matches my local merge plus 4 lowercased values); parity + selfcheck ga/pt/sq/tr green. Mergeable, MERGE PLEASE stands. [skip ci]
+- 2026-12-07T01:51:27Z MERGED openregister#13613 (own call, 85fe3723). #13615 went dirty -> main merged in, gates + full jest green; own merge refused -> MERGE PLEASE. [skip ci]
