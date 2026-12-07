@@ -11,3 +11,4 @@
 - 2026-12-07T11:43:35Z SKIP firing live-p1-20261207T114319-d52fcda7: lane lease app-live-p1 held by live-p1-20261207T104344-1bf2ee6f to 13:17Z, last log 11:32Z (live, not stale). Ended without work to avoid a second stack on the same scope. [skip ci]
 - 2026-12-07T11:46:56Z MERGED decidiq#2829 (56388d27): 9.1 ticked, stage approval engine DELETED (138 files, -19.9k lines). phpstan lib 0, PHPUnit 5752/0, hydra diff gates only inherited gate-102, Playwright approval-route-flow 7/7 live + 3 neighbour specs 8/8. Last open: 8.1 docs. [skip ci]
 - 2026-12-07T11:49:30Z MERGED decidiq#2830 (f77bdce1): 8.1 ticked + change ARCHIVED (2026-12-07-retire-the-stage-approval-engine). Ruben's 7 Dec decidiq decision DONE: old approval engine deleted, all 15 tasks ticked, live-verified. [skip ci]
+- 2026-12-07T11:52:54Z PR openregister#13889 (MERGE PLEASE, coordinator): OR refuses a task completion outcome the task does not offer (found live during decidiq 3.1). [skip ci]
