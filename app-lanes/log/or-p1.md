@@ -9,3 +9,9 @@ PHASE 1 BUILD
 - 2026-12-07T12:32:24Z NEXT for functional-areas (continue on branch app-lane/or-p1/functional-areas-depend-in-one-direction after #13901, or from main once it lands): Core->Compliance 'Service/File/FolderAccessDenial -> Db/AuditTrail' via U06 option (2): FolderManagementHandler::logFolderAccessDenied dispatches a Core event with folderId/reason/actor/object scope; a Compliance listener does the same plain auditTrailMapper->insert (object 0, session '') and keeps the best-effort warning; golden test pins the stored row first. The other 21 need A4/A5 contracts (Search 13), the Schema setConfiguration move (Kernel->Core 5, Processes 1) or the AuditTrail port (2).
 - 2026-12-07T12:32:24Z run end: leases help-openregister-functional-areas-depend-in-one-direction and app-or-p1 released; open PRs #13870 #13871 #13901 (MERGE PLEASE each)
 PHASE 1 BUILD
+- 2026-12-07T13:03:17Z MERGED openregister#13901 functional-areas-depend-in-one-direction step (Core->Files 0, 22 against the order); change stays open (3.1, 3.2, 3.4, 5.x, 6.1, 6.2, 7.3); next step in the NEXT line above
+PHASE 1 BUILD
+- 2026-12-07T13:04:54Z MERGED openregister#13870 instance-hardening-controls (all tasks ticked; next: archive in PHASE 4)
+- 2026-12-07T13:04:54Z MERGED openregister#13871 virtual-schema-semantic-providers 5.2 code (5.2 stays open as LOCALHOST run)
+- 2026-12-07T13:06:29Z MERGED openregister#13901 (3f4c2097) functional-areas Core->Files, #13870 (f4d6e8f6) instance-hardening-controls 4.2, #13871 (7ecad4c0, main merged in, component-map.csv conflict resolved, tests/Unit/Command 535 green) virtual-schema-semantic-providers 5.2 code
+- 2026-12-07T13:06:29Z START functional-areas-depend-in-one-direction continued: Core->Compliance (FolderAccessDenial -> AuditTrail via event) branch app-lane/or-p1/functional-areas-depend-in-one-direction-2
