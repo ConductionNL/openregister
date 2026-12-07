@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
