@@ -8,3 +8,5 @@
 - 2026-12-06T23:42:04Z START learniq/own-conformance-record-passes-wcag-aa (run 2) branch app-lane/live-8/own-conformance-record-passes-wcag-aa-2: teacher/learner judgement reruns, structure pass for the 26 criteria without a record
 - 2026-12-07T00:13:12Z LIVE learniq/own-conformance-record-passes-wcag-aa 1.2 ticked (NC34+PG16, OR main, ci-seed+mbo): judgement teacher 190/190 + learner 190/190 0 findings; new wcag-structure.spec.ts admin/teacher/learner 190/190 0 findings; all 50 A/AA criteria recorded; new fails 1.2.1/1.2.3/1.2.5 (fixed: transcript + described version, lesson-video-captions.spec.ts live 1/1), 3.3.4 (fixed via nextcloud-vue#3151, MERGE PLEASE), 2.4.5 open (no page search)
 - 2026-12-07T00:13:12Z MERGED learniq#3175 (73e8aae3)
+- 2026-12-07T00:28:49Z LIVE learniq/own-conformance-record-passes-wcag-aa 2.4.5: CnAppNav page search (nextcloud-vue#3151, nav.pageSearch) checked live as learner with #3151's build in the bundle: 'time' 2 pages found, click navigates and clears, 'zzzz' No page found; learniq sets nav.pageSearch on the raise
+- 2026-12-07T00:28:49Z MERGED learniq#3177 (c8f5f163)
