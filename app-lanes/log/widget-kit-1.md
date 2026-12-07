@@ -21,3 +21,4 @@
 - 2026-12-07T15:05:14Z hydra branch widget-kit-hydra-ticks (hydra#825) updated: 1.8, 1.9 ticked, 2.1/3.1 notes, 4.1 plan
 - 2026-12-07T15:05:14Z NEXT RUN: buildiq 3.1 blocks as kind Blocks; when #3246 is in @dev: bump + live e2e + merge launchpad#3767/#3771, buildiq#2181
 - 2026-12-07T15:11:59Z PR portaliq#3987 (4.1 WidgetPalettePanel = kit CnWidgetPickerModal panel+placeOnClick; groups as kinds, form fields own kind greyed without a form, drag under PALETTE_DRAG_TYPE kept). check:specs green, SFC compiles, e2e selectors moved, not live. Waits: #3246 in @dev + bump + build + live site-widget-palette/site-shared-page-blocks
+- 2026-12-07T15:15:28Z launchpad app-lane/widget-kit-1/widget-kit-launchpad-picker: npm run build green against a local dist of nextcloud-vue#3246 head d2b2bcdc. END of run: launchpad#3767 #3771, buildiq#2181, portaliq#3987 open, all wait on nextcloud-vue#3246 merge + -dev publish; hydra#825 (ticks) open. Lease released.
