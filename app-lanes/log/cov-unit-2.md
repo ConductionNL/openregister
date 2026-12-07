@@ -8,3 +8,11 @@
 - 2026-12-07T10:00:54Z START phpunit-dossiq-survivor-signing branch app-lane/cov-unit-2/phpunit-dossiq-survivor-signing
 - 2026-12-07T10:03:45Z START phpunit-dossiq-email-archival branch app-lane/cov-unit-2/phpunit-dossiq-email-archival
 - 2026-12-07T10:03:45Z START phpunit-dossiq-appointments branch app-lane/cov-unit-2/phpunit-dossiq-appointments
+- 2026-12-07T10:06:44Z MERGED dossiq#8852 phpunit-dossiq-survivor-signing: PublicSurvivorView 0% -> 100%, DocumentSigningRequester 0% -> 97%; lines 95.49% -> 95.57% (108719/113761, full suite CI phpunit.xml + pcov), .coverage-baseline 94.99 -> 95.07
+- 2026-12-07T10:06:44Z MERGED dossiq#8853 phpunit-dossiq-email-archival: EmailArchivalService direct test 99%; lines 95.57% -> 95.64% (+83, coverage union), .coverage-baseline 95.14
+- 2026-12-07T10:06:44Z MERGED dossiq#8854 phpunit-dossiq-appointments: AppointmentService 100%; lines 95.64% -> 95.70% (108870/113761), .coverage-baseline 95.20
+- 2026-12-07T10:08:27Z MERGED dossiq#8856 phpunit-dossiq-small-zero: SupervisionClusterWords and AcknowledgementLetterFiling 0% -> 100%; lines 95.70% -> 95.75% (+60), .coverage-baseline 95.25
+- 2026-12-07T10:10:07Z MERGED dossiq#8857 phpunit-dossiq-intake-filing: IntakeFilingActs 23% -> 99%; lines 95.75% -> 95.81% (+61), .coverage-baseline 95.31
+- 2026-12-07T10:12:03Z MERGED dossiq#8858 phpunit-dossiq-zgw-documents: ZgwDocumentService 37% -> 100%; lines 95.81% -> 95.86% (+59), .coverage-baseline 95.36
+- 2026-12-07T10:12:03Z RUN END cov-unit-2 phpunit dossiq: lines 95.49% -> 95.86% (about 109050/113761; full suite CI phpunit.xml + pcov 95.57% after #8852, then coverage union per PR), .coverage-baseline 94.99 -> 95.36, 6 PRs merged #8852 #8853 #8854 #8856 #8857 #8858. Next: DrcChunkedUpload (105 uncovered; receive() success path reads php://input, needs a seam to test), SubCaseService (61), ConsultationService (53), ContactMomentService (49), TenantBillingService (45), RoleResolverService (41), CaseRelatedFacts (41). PortalInboxChannelTest exists but its class shows 37/44 uncovered: check its @covers. 28 failing unit tests pre-existing on development, unchanged. Lease cov-phpunit-dossiq kept for the next run.
+- 2026-12-07T10:14:12Z MERGED dossiq#8861 phpunit-dossiq-portal-inbox: PortalInboxChannel 16% -> 100%; lines 95.86% -> 95.89% (+37), .coverage-baseline 95.39
