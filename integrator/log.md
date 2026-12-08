@@ -555,3 +555,5 @@
 2026-12-08T12:19:42Z GREEN prs=13598,13607,13639,13659 main=a232c6952b integrator-cloud (tree e4a2555d2e on c16b1f6326 front=skip, floor PASS, checker 64->92, one inherited red ExampleSetTalkStoreBehaviourTest; squashed by hand with sha pins and [skip ci]; main tree == tested tree 1bb77c42)
 2026-12-08T12:37:48Z GREEN prs=13786,13931 main=3b22b946f1 integrator-cloud (prechecked pair, tree 57a4b4065f on a232c6952b front=ok, floor PASS, checker 64->92; squashed by hand with sha pins and [skip ci])
 2026-12-08T12:53:40Z STALE prs=13572,13592,13708,13713 main=3b22b946f1 integrator-cloud (tree 22acb2d226 GREEN front=ok, floor PASS, checker 64->92; main moved to a455a8060f during the run; rebuilding)
+2026-12-08T13:16:38Z GREEN prs=13572,13592,13708,13713 main=3de682d508 integrator-cloud (tree 84c05065a7 on a455a8060f front=ok, floor PASS, checker 64->92; squashed by hand with sha pins and [skip ci]; earlier GREEN tree 22acb2d226 went stale)
+2026-12-08T13:33:51Z NORESULT prs=13753,13837,13857,13868 main=3de682d508 integrator-cloud (tree 5e0db1e8e9 suite green; checker floor did not measure secretscanning; main moved to e31c8a0af4; retrying once)
