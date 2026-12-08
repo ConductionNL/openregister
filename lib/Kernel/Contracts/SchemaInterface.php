@@ -267,30 +267,6 @@ interface SchemaInterface extends JsonSerializable {
 	public function getJsonFields(): array;
 
 	/**
-	 * Validate the authorization structure for RBAC
-	 *
-	 * Validates that the authorization array follows the correct structure:
-	 * - Keys are either CRUD actions (create, read, update, delete) or
-	 *   reserved cascade flags (e.g. inheritFromPublic)
-	 * - Action values must be arrays of group IDs (strings); reserved flag
-	 *   values must be booleans
-	 * - Group IDs must be non-empty strings
-	 *
-	 * Also validates property-level authorization if any properties have authorization defined.
-	 *
-	 * @throws \InvalidArgumentException If the authorization structure is invalid
-	 *
-	 * @return true True if the authorization structure is valid
-	 *
-	 * @psalm-suppress PossiblyUnusedReturnValue
-	 *
-	 * @deprecated Ask the Core `Db\Schema\AuthorizationRulesValidator` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function validateAuthorization(): bool;
-
-
-	/**
 	 * Get all groups that have permission for a specific action
 	 *
 	 * @param string $action The CRUD action to check
@@ -539,6 +515,24 @@ interface SchemaInterface extends JsonSerializable {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void;
+
+	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function authorizationUnchecked(): bool;
+
+	/**
+	 * Record that the Core check accepted the authorization block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedAuthorization(): void;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.

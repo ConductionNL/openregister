@@ -79,6 +79,44 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function settle(Schema $schema): void {
+		$this->settleConfiguration(schema: $schema);
+		$this->settleAuthorization(schema: $schema);
+	}//end settle()
+
+	/**
+	 * Validate a hydrated authorization block against the actions the settled configuration declares.
+	 *
+	 * @param Schema $schema The schema about to be written.
+	 *
+	 * @throws \InvalidArgumentException When the block cannot hold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	private function settleAuthorization(Schema $schema): void {
+		if ($schema->authorizationUnchecked() === false) {
+			return;
+		}
+
+		(new AuthorizationRulesValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
+			authorization: $schema->getAuthorization(),
+			properties: $schema->getProperties()
+		);
+		$schema->acceptCheckedAuthorization();
+	}//end settleAuthorization()
+
+	/**
+	 * Validate the schema's unchecked configuration, if it has one.
+	 *
+	 * @param Schema $schema The schema about to be written.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
+	 * @throws Exception When a directly set configuration is refused.
+	 *
+	 * @return void
+	 */
+	private function settleConfiguration(Schema $schema): void {
 		$unchecked = $schema->uncheckedConfiguration();
 		if ($unchecked === null) {
 			return;
@@ -106,7 +144,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 		}
 
 		$schema->acceptCheckedConfiguration(configuration: self::nullWhenEmpty(validated: $validated), droppedKeys: $validator->droppedKeys());
-	}//end settle()
+	}//end settleConfiguration()
 
 	/**
 	 * A validated configuration, null when nothing in it was kept.
