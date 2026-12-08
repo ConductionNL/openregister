@@ -2632,6 +2632,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/GrantRuleFit[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/GrantServices[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/GrantTerms[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/GrantedPrincipal[.]php$'
@@ -2717,6 +2719,8 @@ deptrac:
           value: 'lib/Service/Rbac/ObjectGrantResolver[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ObjectGrantResolverInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/ObjectGrants[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ObjectGrantsReport[.]php$'
         - type: directory
