@@ -2,3 +2,4 @@
 - 2026-12-08T05:51:56Z START phpunit-decidiq-risky-uses branch app-lane/cov-unit-3/phpunit-decidiq-risky-uses
 - 2026-12-08T05:56:20Z MERGED decidiq#2840 phpunit-decidiq-risky-uses (@uses on 41 test files, stale HeldRouteRequest @uses dropped; risky 92 -> 0, warnings 15 -> 0): 92.90% (34131/36741); .coverage-baseline 80.00 -> 92.40
 - 2026-12-08T05:56:20Z decidiq: 6 helpers on batches b1-b6 (~435 of 2610 uncovered lines each, branches app-lane/cov-unit-3/phpunit-decidiq-b1..b6, development 39d325a)
+- 2026-12-08T06:19:44Z MERGED decidiq#2841 (b5: 24 classes to 100%, 346/435 batch lines, 11 OR declaration stubs; full suite OK 5864 tests; branch alone 93.84%)
