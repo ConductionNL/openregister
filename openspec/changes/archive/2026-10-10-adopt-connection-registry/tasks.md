@@ -17,7 +17,7 @@
 ## 3. Page
 
 - [x] 3.1 `src/manifest.json`: page `connections`, menu entry `Connections` with `query` and `visibleIf`; `src/menu-layout.json` settings foldout.
-- [x] 3.2 `src/services/connectionFormatters.js` and `src/customComponents.js`, passed to `CnAppRoot` from `src/App.vue`.
+- [x] 3.2 `src/customComponents.js`, passed to `CnAppRoot` from `src/App.vue`. (`src/services/connectionFormatters.js` was created here and then removed in the same PR, b0553c4f54, together with the `:formatters` binding; no formatter map is wired.)
 - [x] 3.3 The seven new page strings in all 37 catalogues, `l10n/*.js` regenerated.
 - [x] 3.4 `src/tests/connections-page.spec.js` (jest) and `tests/e2e/connections-page.spec.ts` (written, not run: it needs integriq with the D12 amendments).
 

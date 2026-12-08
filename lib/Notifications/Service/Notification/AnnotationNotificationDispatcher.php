@@ -479,6 +479,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
 	private function fireRule(RuleFiring $firing, string $trigger): void {
 		if ($this->ruleApplies(firing: $firing, trigger: $trigger) === false) {
@@ -523,6 +524,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
 			}
 
+			// A rule with no account recipients still runs the outbound
+			// transports it declares: that is exactly the case where the
+			// integration is the point (#3975 finding 3).
+			$this->runOutboundTransports(firing: $firing);
 			return;
 		}
 

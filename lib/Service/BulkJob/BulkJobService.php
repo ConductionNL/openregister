@@ -102,6 +102,15 @@ class BulkJobService implements BulkJobServiceInterface {
 	public const BATCH_SIZE_DEFAULT = 25;
 
 	/**
+	 * How long a running job may go without a saved batch before it counts as
+	 * stalled. A batch is 25 members by default; 15 minutes is far beyond any
+	 * healthy batch and the background job interval.
+	 *
+	 * @var int
+	 */
+	public const STALLED_AFTER_SECONDS = 900;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BulkJobStore $store The job and member tables, the background queue and the log.
@@ -373,6 +382,14 @@ class BulkJobService implements BulkJobServiceInterface {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function cancel(BulkJob $job): BulkJob {
+		// A stalled job has no runner left to complete the `cancelling`
+		// handshake, so it is cancelled straight through (#3975 finding 5).
+		if (self::isStalled(job: $job, now: new \DateTime()) === true) {
+			$job->setState(BulkJob::STATE_CANCELLED);
+
+			return $this->store->jobMapper->save($job);
+		}
+
 		if ($job->getState() === BulkJob::STATE_RUNNING) {
 			$job->setState(BulkJob::STATE_CANCELLING);
 
@@ -469,7 +486,37 @@ class BulkJobService implements BulkJobServiceInterface {
 	}//end resume()
 
 	/**
+	 * Whether a running job has stopped moving: its worker died mid-run.
+	 *
+	 * Every batch saves the job, which stamps `updated`, so a running job
+	 * whose last save is older than STALLED_AFTER_SECONDS has no runner any
+	 * more. Such a job is in none of the stopped states, so without this it
+	 * could never be retried (#3975 finding 5).
+	 *
+	 * @param BulkJob   $job The job.
+	 * @param \DateTime $now The moment to judge against.
+	 *
+	 * @return bool True when the job is running but has not moved for too long.
+	 *
+	 * @spec openspec/specs/bulk-action-jobs/spec.md
+	 */
+	public static function isStalled(BulkJob $job, \DateTime $now): bool {
+		if ($job->getState() !== BulkJob::STATE_RUNNING) {
+			return false;
+		}
+
+		$updated = $job->getUpdated();
+		if ($updated === null) {
+			return false;
+		}
+
+		return ($now->getTimestamp() - $updated->getTimestamp()) > self::STALLED_AFTER_SECONDS;
+	}//end isStalled()
+
+	/**
 	 * Retry a job that stopped part way, without repeating a member.
+	 *
+	 * A running job that has stalled (see isStalled()) counts as stopped.
 	 *
 	 * @param BulkJob $job The stopped job.
 	 *
@@ -481,8 +528,9 @@ class BulkJobService implements BulkJobServiceInterface {
 	 */
 	public function retry(BulkJob $job): BulkJob {
 		$retryable = [BulkJob::STATE_FAILED, BulkJob::STATE_CANCELLED, BulkJob::STATE_COMPLETED];
+		$stalled   = self::isStalled(job: $job, now: new \DateTime());
 
-		if (in_array($job->getState(), $retryable, true) === false) {
+		if (in_array($job->getState(), $retryable, true) === false && $stalled === false) {
 			throw new BulkJobRefusedException(
 				message: 'Only a job that has stopped can be retried. This one is '.$job->getState().'.',
 				reason: 'not-retryable',
@@ -502,6 +550,12 @@ class BulkJobService implements BulkJobServiceInterface {
 
 		$report = ($job->getReport() ?? []);
 		$report['retries'] = ((int)($report['retries'] ?? 0) + 1);
+		if ($stalled === true) {
+			// The worker died mid-run: say so, so the retry does not read as
+			// a second runner racing the first (#3975 finding 5).
+			$report['stalledRunsRecovered'] = ((int)($report['stalledRunsRecovered'] ?? 0) + 1);
+		}
+
 		$report['skippedAsAlreadyApplied'] = $job->getApplied();
 
 		$job->setReport($report);

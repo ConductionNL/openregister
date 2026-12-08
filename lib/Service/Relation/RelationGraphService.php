@@ -111,6 +111,16 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	private readonly RelationGraphShapes $shapes;
 
 	/**
+	 * The objects this walk already loaded, by uuid; null for one that could
+	 * not be read. One walk asks for the same uuid as a node, again for its
+	 * edges and again for the frontier, so without this a 250-node graph
+	 * costs 500+ single-row reads (#3975 finding 7). Reset per graph().
+	 *
+	 * @var array<string, ObjectEntity|null>
+	 */
+	private array $loaded = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MagicObjectFinderInterface $objectEntityMapper Mapper for object entities.
@@ -175,6 +185,8 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function graph(string $rootUuid, GraphExportOptions $options = new GraphExportOptions()): array {
+		// Every graph reads the objects as they are now, not as an earlier walk saw them.
+		$this->loaded = [];
 		$walk = $this->newWalk(depth: $options->depth, language: $options->language);
 		$this->startAt(walk: $walk, rootUuid: $rootUuid);
 		$this->walkLevels(walk: $walk);
@@ -644,7 +656,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	}//end node()
 
 	/**
-	 * Load one object by uuid, or null when it cannot be read.
+	 * Load one object by uuid, or null when it cannot be read, once per walk.
 	 *
 	 * @param string $uuid The uuid.
 	 *
@@ -653,6 +665,25 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function loadObject(string $uuid): ?ObjectEntity {
+		if (array_key_exists($uuid, $this->loaded) === true) {
+			return $this->loaded[$uuid];
+		}
+
+		$this->loaded[$uuid] = $this->findObject(uuid: $uuid);
+
+		return $this->loaded[$uuid];
+	}//end loadObject()
+
+	/**
+	 * Read one object by uuid from the store, or null when it cannot be read.
+	 *
+	 * @param string $uuid The uuid.
+	 *
+	 * @return ObjectEntity|null The object.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function findObject(string $uuid): ?ObjectEntity {
 		try {
 			return $this->objectEntityMapper->find(identifier: $uuid);
 		} catch (\Exception $e) {
@@ -663,7 +694,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 
 			return null;
 		}
-	}//end loadObject()
+	}//end findObject()
 
 	/**
 	 * The schema an object belongs to, for label resolution.
