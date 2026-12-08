@@ -6,3 +6,8 @@
 - 2026-12-08T12:23:29Z MERGED dossiq#9096 (dexie postbuild guard). DOSSIQ-FIXES batch 5 live checks #4074 + #4076 reproduced, fixed and re-verified live -> dossiq#9100 MERGE PLEASE. [skip ci]
 - 2026-12-08T12:25:58Z instance updated to development 6dec7844 (npm run build green incl. postbuild after #9096); SWEEP d*-h*, i*-r*, s*-z* started (--retries=0). [skip ci]
 - 2026-12-08T12:29:29Z DOSSIQ-FIXES #1361 live-confirmed on OR main 1c91464c (slug register + configured schema id -> SchemaNotInRegisterException) -> dossiq#9113 (schema decides the path), draft until the full PHPUnit compare finishes. [skip ci]
+- 2026-12-08T13:42:35Z (re-written; the 12:44Z-13:39Z pushes were lost to a queue conflict) #1296 federation round trip LIVE between two own instances (:8095/:8096, NC34+PG16, OR main 1c91464c): share, accept, snapshot read, activity, transfer, revoke. APP REDS fixed in dossiq#9127 (REVIEW): remote activity post 500 + remote list empty, remote transfer accept 500 (anonymous token caller hidden by OR RBAC). Federation audit rows never written -> QUESTION.
+- SWEEP d*-h* (development 6dec7844): 113 passed, 4 failed (SANDBOX: no scanner x2, no shillinq, integriq 503), 6 skipped, 11 did not run.
+- SWEEP i*-r*: 206 passed, 15 failed (SANDBOX: integriq x13, decision app x1; kvk-counter = openregister#13993 QUESTION), 17 skipped.
+- SWEEP s*-z*: 160 passed, 9 failed (what-now = fixed by #9108 merged later; rest SANDBOX Woo/scanner/decision app), 10 skipped, 12 did not run. No new app/spec red in d-z.
+- MERGED #9096 #9108; MERGE PLEASE #9100 #9113; REVIEW #9127. Next: SWEEP a*-c* on development d5e4c69c. [skip ci]
