@@ -48,9 +48,8 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCP\Security\Bruteforce\IThrottler;
+use OCA\OpenRegister\Middleware\Support\ConsumerCredentialThrottle;
 use OCP\Security\Bruteforce\MaxDelayReached;
-use Psr\Log\LoggerInterface;
 
 /**
  * Runs the consumer JWT / API-key check on API calls that carry no user.
@@ -65,20 +64,6 @@ class ConsumerCredentialMiddleware extends Middleware {
 	 * @var string
 	 */
 	public const API_KEY_HEADER = 'X-Api-Key';
-
-	/**
-	 * The brute-force action a refused consumer credential counts against.
-	 *
-	 * @var string
-	 */
-	public const THROTTLE_ACTION = 'openregister_consumer_credential';
-
-	/**
-	 * The path fragment that marks a request as part of the API surface.
-	 *
-	 * @var string
-	 */
-	private const API_PATH_MARKER = '/api/';
 
 	/**
 	 * The one body every refused credential gets, so a refusal never says
@@ -103,16 +88,14 @@ class ConsumerCredentialMiddleware extends Middleware {
 	 *
 	 * @param IRequest             $request       The incoming request.
 	 * @param IUserSession         $userSession   Tells whether Nextcloud already authenticated a user.
-	 * @param AuthorizationService $authorization Checks the credential and acts as the consumer's user.
-	 * @param IThrottler           $throttler     Slows down a caller that keeps presenting bad credentials.
-	 * @param LoggerInterface      $logger        Records a throttler that failed.
+	 * @param AuthorizationService       $authorization Checks the credential and acts as the consumer's user.
+	 * @param ConsumerCredentialThrottle $throttle      Slows down an address that keeps presenting bad credentials.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly AuthorizationService $authorization,
-		private readonly IThrottler $throttler,
-		private readonly LoggerInterface $logger,
+		private readonly ConsumerCredentialThrottle $throttle,
 	) {
 	}//end __construct()
 
@@ -134,7 +117,8 @@ class ConsumerCredentialMiddleware extends Middleware {
 	 */
 	public function beforeController($controller, $methodName): void {
 		$this->refusedHere = false;
-		if ($this->isApiRequest() === false || $this->userSession->getUser() !== null) {
+		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
+		if ($onApi === false || $this->userSession->getUser() !== null) {
 			return;
 		}
 
@@ -145,7 +129,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 		}
 
 		$this->refusedHere = true;
-		$this->throttler->sleepDelayOrThrowOnMax(ip: $this->request->getRemoteAddress(), action: self::THROTTLE_ACTION);
+		$this->throttle->holdBack(address: $this->request->getRemoteAddress());
 
 		try {
 			$this->authenticate(jwt: $jwt, apiKey: $apiKey);
@@ -153,7 +137,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 			// A good credential over its grant's limit is not a guess: not counted.
 			throw $overLimit;
 		} catch (AuthenticationException $refused) {
-			$this->countRefusal();
+			$this->throttle->countRefusal(address: $this->request->getRemoteAddress());
 			throw $refused;
 		}
 
@@ -183,13 +167,12 @@ class ConsumerCredentialMiddleware extends Middleware {
 		$this->refusedHere = false;
 		// Checked first: the rate-limit refusal is an AuthenticationException too.
 		if ($exception instanceof TokenRateLimitExceededException) {
-			$details  = $exception->getDetails();
-			$response = new JSONResponse(
+			$details = $exception->getDetails();
+			return new JSONResponse(
 				data: ['error' => $exception->getMessage(), 'details' => $details],
-				statusCode: $exception->getStatusCode()
+				statusCode: $exception->getStatusCode(),
+				headers: ['Retry-After' => (string) ($details['retryAfter'] ?? 60)]
 			);
-			$response->addHeader('Retry-After', (string) ($details['retryAfter'] ?? 60));
-			return $response;
 		}
 
 		if ($exception instanceof AuthenticationException) {
@@ -246,30 +229,4 @@ class ConsumerCredentialMiddleware extends Middleware {
 		return 'Bearer '.$token;
 	}//end bearerJwt()
 
-	/**
-	 * Count one refused credential against the caller's address; a failing throttler only logs.
-	 *
-	 * @return void
-	 */
-	private function countRefusal(): void {
-		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: $this->request->getRemoteAddress());
-		} catch (\Throwable $failure) {
-			$this->logger->warning('[ConsumerCredentialMiddleware] registerAttempt failed: '.$failure->getMessage());
-		}
-	}//end countRefusal()
-
-	/**
-	 * Whether the request is an API call.
-	 *
-	 * @return bool
-	 */
-	private function isApiRequest(): bool {
-		$path = $this->request->getPathInfo();
-		if (is_string($path) === false || $path === '') {
-			return false;
-		}
-
-		return str_contains($path, self::API_PATH_MARKER);
-	}//end isApiRequest()
 }//end class

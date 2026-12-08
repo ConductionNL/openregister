@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
 use OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware;
+use OCA\OpenRegister\Middleware\Support\ConsumerCredentialThrottle;
 use OCA\OpenRegister\Service\AuthorizationService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(ConsumerCredentialMiddleware::class)]
+#[CoversClass(ConsumerCredentialThrottle::class)]
 #[UsesClass(AuthenticationException::class)]
 #[UsesClass(TokenRateLimitExceededException::class)]
 final class ConsumerCredentialMiddlewareTest extends TestCase {
@@ -97,12 +99,12 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ConsumerCredentialMiddleware($request, $session, $this->authorization, $this->throttler, $this->logger);
+		return new ConsumerCredentialMiddleware($request, $session, $this->authorization, new ConsumerCredentialThrottle($this->throttler, $this->logger));
 	}//end middleware()
 
 	public function testABearerJwtOnAnApiCallWithoutAUserIsAuthenticatedAsItsConsumer(): void {
 		$this->throttler->expects($this->once())->method('sleepDelayOrThrowOnMax')
-			->with('10.0.1.7', ConsumerCredentialMiddleware::THROTTLE_ACTION);
+			->with('10.0.1.7', ConsumerCredentialThrottle::ACTION);
 		$this->authorization->expects($this->once())->method('authorizeJwt')->with('Bearer '.self::JWT);
 		$this->authorization->expects($this->never())->method('authorizeApiKey');
 		$this->throttler->expects($this->never())->method('registerAttempt');
@@ -169,7 +171,7 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 		$refusal = new AuthenticationException(message: 'The issuer was not found', details: ['iss' => 'zaaksysteem']);
 		$this->authorization->method('authorizeJwt')->willThrowException($refusal);
 		$this->throttler->expects($this->once())->method('registerAttempt')
-			->with(ConsumerCredentialMiddleware::THROTTLE_ACTION, '10.0.1.7');
+			->with(ConsumerCredentialThrottle::ACTION, '10.0.1.7');
 
 		$middleware = $this->middleware(headers: ['Authorization' => 'Bearer '.self::JWT]);
 		try {
@@ -243,7 +245,7 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 		$this->authorization->method('authorizeApiKey')->willThrowException(new AuthenticationException(message: 'Invalid API key', details: []));
 		$this->throttler->method('registerAttempt')->willThrowException(new RuntimeException('cache down'));
 		$this->logger->expects($this->once())->method('warning')
-			->with('[ConsumerCredentialMiddleware] registerAttempt failed: cache down');
+			->with('[ConsumerCredentialThrottle] registerAttempt failed: cache down');
 
 		$this->expectException(AuthenticationException::class);
 		$this->middleware(headers: ['X-Api-Key' => 'guess'])->beforeController(new \stdClass(), 'index');
