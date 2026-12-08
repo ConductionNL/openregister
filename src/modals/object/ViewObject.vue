@@ -966,6 +966,13 @@ import {
 								</AppTab>
 							</template>
 						</AppTabs>
+						<NcNoteCard
+							v-if="error"
+							type="error"
+							class="note-card"
+							data-testid="view-object-save-error">
+							<p>{{ error }}</p>
+						</NcNoteCard>
 					</div>
 				</div>
 			</div>
@@ -2319,7 +2326,12 @@ export default {
 				this.currentRegister.id,
 			)
 			const data = await objectStore.saveObject(type, dataToSave)
-			if (data) objectStore.setObjectItem(data)
+			if (!data) {
+				// The store answers a refused save with null and keeps the
+				// server's reason (naming the property) until its next request.
+				throw new Error(objectStore.errors?.[type]?.message || t('openregister', 'Failed to save object'))
+			}
+			objectStore.setObjectItem(data)
 			await objectStore.refreshObjectList({
 				register: this.currentRegister.id,
 				schema: this.currentSchema.id,

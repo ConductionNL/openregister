@@ -86,7 +86,7 @@ final class PlaceholderLookup {
 	 *
 	 * @return array<int, string> The grounds, in stored order; empty when there are none.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public function groundsFor(int|string $text): array {
 		return ($this->grounds[trim((string) $text)] ?? []);
@@ -99,7 +99,7 @@ final class PlaceholderLookup {
 	 *
 	 * @return array{form: string, n?: int}|null The form.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public function maskFormFor(string $entityType): ?array {
 		return ($this->maskForms[$entityType] ?? null);
