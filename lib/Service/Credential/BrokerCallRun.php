@@ -105,4 +105,11 @@ final class BrokerCallRun {
 	 * @var array<string, mixed>
 	 */
 	public array $provider = [];
+
+	/**
+	 * Whether the injected token was an exchanged token taken from the cache (client-credentials kind).
+	 *
+	 * @var boolean
+	 */
+	public bool $tokenFromCache = false;
 }//end class
