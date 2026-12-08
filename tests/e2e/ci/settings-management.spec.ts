@@ -11,8 +11,11 @@
  * SettingsServiceTest asserts the facade with its handlers mocked. Here the
  * admin page drives the real controller, facade and handlers on a live
  * instance:
+ * - the Cache tab leaves its "statistics unavailable" state once the figures
+ *   load (it never did: Clear cache stayed disabled);
  * - "Clear cache" with the dialog's default choice asks the server to clear
- *   all caches, the server answers success and the page says so;
+ *   all caches, the server's report names all five and the page says the
+ *   cache was cleared (it used to say "Failed to clear cache");
  * - a mass validation over the objects this spec seeds really re-saves them
  *   and the dialog shows the aggregate statistics the server returned
  *   (processed, successful and failed counts, execution time, memory).
@@ -60,6 +63,9 @@ test.describe('settings management', () => {
 	test('clear cache with the default choice clears every cache', async ({ page }) => {
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 		await page.getByRole('tab', { name: 'Cache' }).click()
+		// Once the figures load, the tab leaves its "unavailable" state.
+		await expect(page.getByText('Cache services', { exact: false }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('Cache statistics unavailable')).toHaveCount(0)
 		const open = page.getByRole('button', { name: 'Clear cache' })
 		await expect(open).toBeEnabled({ timeout: 30_000 })
 		await open.click()
@@ -75,9 +81,12 @@ test.describe('settings management', () => {
 		expect(response.request().postDataJSON()).toEqual({ type: 'all' })
 		expect(response.status()).toBe(200)
 		const body = await response.json()
-		expect(body.success, JSON.stringify(body).slice(0, 300)).toBe(true)
+		// The clear report names every cache it cleared: all five, not one.
+		expect(body.type).toBe('all')
+		expect(Object.keys(body.results).sort()).toEqual(['distributed', 'facet', 'names', 'object', 'schema'])
 
 		await expect(page.getByText('Cache cleared successfully', { exact: true })).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByText(/Failed to clear cache/)).toHaveCount(0)
 		await expect(dialog).toBeHidden()
 	})
 
