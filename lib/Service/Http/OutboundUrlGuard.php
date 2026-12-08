@@ -75,6 +75,28 @@ class OutboundUrlGuard {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
 	public function assertSafe(string $uri, bool $allowPrivate = false): void {
+		$this->checkedAddresses(uri: $uri, allowPrivate: $allowPrivate);
+	}//end assertSafe()
+
+	/**
+	 * Refuse a URI that breaks the rules above, and return the addresses its host was checked at.
+	 *
+	 * The client resolves the host again when it connects, so a caller that
+	 * must reach only the checked addresses pins the connection to these
+	 * ({@see self::pinnedResolve()}).
+	 *
+	 * @param string $uri          Full request URI.
+	 * @param bool   $allowPrivate Skip the address checks (scheme and host stay enforced).
+	 *
+	 * @return list<string> The checked addresses; empty when $allowPrivate skipped the check.
+	 *
+	 * @throws RuntimeException When the URI is refused.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
+	 */
+	public function checkedAddresses(string $uri, bool $allowPrivate = false): array {
 		$parsed = parse_url($uri);
 		if ($parsed === false) {
 			throw new RuntimeException($this->label . ' is not parseable');
@@ -93,7 +115,7 @@ class OutboundUrlGuard {
 		}
 
 		if ($allowPrivate === true) {
-			return;
+			return [];
 		}
 
 		$addresses = $this->addresses->addressesOf(host: $host);
@@ -109,7 +131,51 @@ class OutboundUrlGuard {
 				);
 			}
 		}
-	}//end assertSafe()
+
+		return array_values($addresses);
+	}//end checkedAddresses()
+
+	/**
+	 * The curl `CURLOPT_RESOLVE` entries that pin a URI's host to the addresses it was checked at.
+	 *
+	 * An IP-literal host needs no pin, and no addresses (the check was skipped)
+	 * pin nothing.
+	 *
+	 * @param string       $uri       The request URI.
+	 * @param list<string> $addresses The checked addresses ({@see self::checkedAddresses()}).
+	 *
+	 * @return list<string> One `host:port:addr[,addr]` entry (IPv6 in brackets), or none.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function pinnedResolve(string $uri, array $addresses): array {
+		$parsed = parse_url($uri);
+		$host   = strtolower((string)($parsed['host'] ?? ''));
+		if ($host === '' || $addresses === []
+			|| filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false
+		) {
+			return [];
+		}
+
+		$port = (int)($parsed['port'] ?? 0);
+		if ($port === 0) {
+			$port = 80;
+			if (strtolower((string)($parsed['scheme'] ?? '')) === 'https') {
+				$port = 443;
+			}
+		}
+
+		$pinned = [];
+		foreach ($addresses as $address) {
+			if (str_contains($address, ':') === true) {
+				$address = '[' . $address . ']';
+			}
+
+			$pinned[] = $address;
+		}
+
+		return [$host . ':' . $port . ':' . implode(',', $pinned)];
+	}//end pinnedResolve()
 
 	/**
 	 * Whether a host resolves to an internal address.
