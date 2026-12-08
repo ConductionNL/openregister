@@ -4249,23 +4249,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$qb->executeStatement();
-		$this->objectIndex()?->record(tableName: $tableName, row: $data);
 
 		// Read the generated key from the INSERT itself rather than by selecting
-		// the row back. This used to return void, which is the only reason a
-		// re-read was needed at all: `_id` is the sole database-generated column
-		// on these tables, so throwing it away here forced a SELECT against a
-		// table written milliseconds earlier — Nextcloud's "dirty table reads"
-		// condition, ~5.9 MB of serialised backtrace per object.
+		// the row back: `_id` is the sole database-generated column on these
+		// tables, and a re-read hits Nextcloud's "dirty table reads" condition.
 		//
-		// On PostgreSQL this resolves to lastval(), which is session-scoped
-		// rather than table-scoped. That is exact here for two reasons that must
-		// both hold: these tables carry exactly ONE sequence (`_id` — verified
-		// against information_schema, no other column has a default), and this
-		// call is the very next statement on the same connection. If a second
-		// serial column is ever added to the magic-table shape, this must change
-		// to an explicit RETURNING/sequence read.
-		return (int)$this->db->lastInsertId($tableName);
+		// On PostgreSQL this resolves to lastval() and on MySQL to
+		// LAST_INSERT_ID(), both session-scoped rather than table-scoped. So it
+		// MUST be the very next statement after the INSERT: the object index
+		// below inserts into its own table, and reading after it returned the
+		// index row's id instead of `_id` (the save then reported, and queued
+		// its text extraction under, an id that belongs to another object).
+		$insertedId = (int)$this->db->lastInsertId($tableName);
+		$this->objectIndex()?->record(tableName: $tableName, row: $data);
+
+		return $insertedId;
 	}//end insertObjectInRegisterSchemaTable()
 
 	/**
