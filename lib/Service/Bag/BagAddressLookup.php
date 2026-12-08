@@ -39,19 +39,19 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 final class BagAddressLookup {
 
 	/**
-	 * The register of the BAG addresses.
+	 * The register of the BAG addresses (an alias of BagAddressRecord's).
 	 */
-	public const REGISTER = BagStoredAddress::REGISTER;
+	public const REGISTER = BagAddressRecord::REGISTER;
 
 	/**
-	 * The schema of a BAG address.
+	 * The schema of a BAG address (an alias of BagAddressRecord's).
 	 */
-	public const SCHEMA = BagStoredAddress::SCHEMA;
+	public const SCHEMA = BagAddressRecord::SCHEMA;
 
 	/**
-	 * The status of a withdrawn address.
+	 * The status of a withdrawn address (an alias of BagAddressRecord's).
 	 */
-	public const WITHDRAWN = BagStoredAddress::WITHDRAWN;
+	public const WITHDRAWN = BagAddressRecord::WITHDRAWN;
 
 	/**
 	 * The most addresses one postcode and number can carry in an answer.
@@ -113,7 +113,9 @@ final class BagAddressLookup {
 	}//end find()
 
 	/**
-	 * A postcode as stored (see BagStoredAddress::normalisePostcode).
+	 * A postcode as stored: four digits not starting with 0, then two upper case letters, no space.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string $postcode The postcode.
 	 *
@@ -122,13 +124,16 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is not a Dutch postcode.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normalisePostcode(string $postcode): string {
-		return BagStoredAddress::normalisePostcode(postcode: $postcode);
+		return BagAddressRecord::normalisePostcode(postcode: $postcode);
 	}//end normalisePostcode()
 
 	/**
-	 * A house number as stored (see BagStoredAddress::normaliseNumber).
+	 * A house number as stored: an integer from 1 to 99999.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string $number The number.
 	 *
@@ -137,13 +142,16 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is not a house number.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseNumber(string $number): int {
-		return BagStoredAddress::normaliseNumber(number: $number);
+		return BagAddressRecord::normaliseNumber(number: $number);
 	}//end normaliseNumber()
 
 	/**
-	 * A house letter as stored (see BagStoredAddress::normaliseLetter).
+	 * A house letter as stored: one upper case letter, or null.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string|null $letter The letter.
 	 *
@@ -152,13 +160,16 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is not one letter.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseLetter(?string $letter): ?string {
-		return BagStoredAddress::normaliseLetter(letter: $letter);
+		return BagAddressRecord::normaliseLetter(letter: $letter);
 	}//end normaliseLetter()
 
 	/**
-	 * A house number addition as stored (see BagStoredAddress::normaliseAddition).
+	 * A house number addition as stored: up to four upper case letters or digits, or null.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string|null $addition The addition.
 	 *
@@ -167,9 +178,10 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is longer than four characters or not alphanumeric.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseAddition(?string $addition): ?string {
-		return BagStoredAddress::normaliseAddition(addition: $addition);
+		return BagAddressRecord::normaliseAddition(addition: $addition);
 	}//end normaliseAddition()
 
 	/**

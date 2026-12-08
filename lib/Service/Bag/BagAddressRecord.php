@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister BAG stored address
+ * OpenRegister BAG address record
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,19 +22,22 @@ namespace OCA\OpenRegister\Service\Bag;
 use InvalidArgumentException;
 
 /**
- * A Dutch address the way the bag register stores it: where (register and
- * schema), when it no longer counts (withdrawn), and its parts.
+ * An address as the bag register stores it: where it is stored, the status of
+ * a withdrawn one, and its parts (postcode, house number, letter, addition)
+ * normalised the stored way.
  *
- * Constants and pure functions over a string: no state, no collaborators. The
- * lookup and the bulk loader both read it, so an address is written and found
- * in the same shape.
+ * Constants and pure functions, no state and no collaborators: the lookup and
+ * the bulk loader must store and normalise alike, so both reach these by name
+ * (listed in phpmd.xml StaticAccess). Split out of BagAddressLookup, which
+ * keeps its constants as aliases and delegates its normalisers.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
  * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+ * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
  */
-final class BagStoredAddress {
+final class BagAddressRecord {
 
 	/**
 	 * The register of the BAG addresses.

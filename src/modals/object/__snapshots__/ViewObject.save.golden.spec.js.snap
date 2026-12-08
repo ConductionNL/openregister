@@ -1458,19 +1458,9 @@ exports[`ViewObject.saveObject saves scoped, form, answering empty, refresh fail
       true,
       null,
     ],
-    [
-      "refreshObjectList",
-      {
-        "register": 3,
-        "schema": 9,
-      },
-    ],
-    [
-      "refetchSearchCollection",
-    ],
   ],
   "state": {
-    "error": "null",
+    "error": "Failed to save object",
     "isSaving": false,
     "success": false,
   },
@@ -1499,16 +1489,9 @@ exports[`ViewObject.saveObject saves scoped, form, answering empty, refresh fail
       true,
       null,
     ],
-    [
-      "refreshObjectList",
-      {
-        "register": 3,
-        "schema": 9,
-      },
-    ],
   ],
   "state": {
-    "error": "refresh down",
+    "error": "Failed to save object",
     "isSaving": false,
     "success": false,
   },
@@ -1758,19 +1741,9 @@ exports[`ViewObject.saveObject saves scoped, json, answering empty, refresh fail
       true,
       null,
     ],
-    [
-      "refreshObjectList",
-      {
-        "register": 3,
-        "schema": 9,
-      },
-    ],
-    [
-      "refetchSearchCollection",
-    ],
   ],
   "state": {
-    "error": "null",
+    "error": "Failed to save object",
     "isSaving": false,
     "success": false,
   },
@@ -1799,16 +1772,9 @@ exports[`ViewObject.saveObject saves scoped, json, answering empty, refresh fail
       true,
       null,
     ],
-    [
-      "refreshObjectList",
-      {
-        "register": 3,
-        "schema": 9,
-      },
-    ],
   ],
   "state": {
-    "error": "refresh down",
+    "error": "Failed to save object",
     "isSaving": false,
     "success": false,
   },
@@ -2058,19 +2024,9 @@ exports[`ViewObject.saveObject saves scoped, otherTab, answering empty, refresh 
       true,
       null,
     ],
-    [
-      "refreshObjectList",
-      {
-        "register": 3,
-        "schema": 9,
-      },
-    ],
-    [
-      "refetchSearchCollection",
-    ],
   ],
   "state": {
-    "error": "null",
+    "error": "Failed to save object",
     "isSaving": false,
     "success": false,
   },
@@ -2099,16 +2055,9 @@ exports[`ViewObject.saveObject saves scoped, otherTab, answering empty, refresh 
       true,
       null,
     ],
-    [
-      "refreshObjectList",
-      {
-        "register": 3,
-        "schema": 9,
-      },
-    ],
   ],
   "state": {
-    "error": "refresh down",
+    "error": "Failed to save object",
     "isSaving": false,
     "success": false,
   },

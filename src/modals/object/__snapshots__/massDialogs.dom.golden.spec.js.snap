@@ -71,7 +71,7 @@ exports[`MassDeleteObject markup renders the partlyFailed state 1`] = `
 <slot-default>
 <x-ncnotecard type="success">
 <slot-default>
-<p>Objects successfully deleted</p>
+<p>Objects deleted: 3</p>
 </slot-default>
 </x-ncnotecard>
 <x-ncnotecard type="error">
@@ -239,7 +239,7 @@ exports[`MassDeleteObject markup renders the succeeded state 1`] = `
 <slot-default>
 <x-ncnotecard type="success">
 <slot-default>
-<p>Objects successfully deleted</p>
+<p>Objects deleted: 3</p>
 </slot-default>
 </x-ncnotecard>
 </slot-default>
