@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\ObjectReadAccess;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -39,9 +40,7 @@ class ObjectReadAccessInterfaceReadsTest extends TestCase {
 		return ['unlogged' => ['readableUnlogged'], 'or ambiguous' => ['readableOrAmbiguous']];
 	}//end reads()
 
-	/**
-	 * @dataProvider reads
-	 */
+	#[DataProvider('reads')]
 	public function testTheReadIsDeclaredAsTheClassDeclaresIt(string $method): void {
 		$port  = new ReflectionMethod(ObjectReadAccessInterface::class, $method);
 		$class = new ReflectionMethod(ObjectReadAccess::class, $method);
