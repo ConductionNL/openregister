@@ -32,3 +32,4 @@
 - 2026-12-08T21:49:12Z PR dossiq#9226 (Fixes #5370, decision letters on the full case page). MERGE PLEASE queued. Lease dq-issues-21-5370 RELEASED. [skip ci]
 - 2026-12-08T21:52:21Z PR nextcloud-vue#3391 + dossiq#9227 (Fixes #5329 New case Save draft; dossiq PR waits on the -dev bump). MERGE PLEASE queued. Lease dq-issues-21-5329 RELEASED. [skip ci]
 - 2026-12-08T21:53:27Z #441 in progress on branch app-lane/dossiq-a4/dq-issues-22-441: UseCases (3 pages) translated to nl, pushed. Next: Integrations/*, installation, user-guide. [skip ci]
+- 2026-12-08T21:55:49Z PR dossiq#9228 (Refs #441 part 1: nl installation, UseCases, Integrations). MERGE PLEASE queued. Left on #441: Features (50), user-guide (15), Technical (9), admin (7). Lease dq-issues-22-441 kept for part 2 in this run. [skip ci]
