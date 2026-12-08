@@ -114,6 +114,7 @@ final class SchemaCatalogue {
 	 * @param array<string, mixed> $catalogue The block.
 	 *
 	 * @return array{field: string, message: string}|null The refusal.
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private static function catalogueViolation(array $catalogue): ?array {
 		foreach (['maintainer', 'contact'] as $part) {
@@ -131,7 +132,7 @@ final class SchemaCatalogue {
 		}
 
 		$email = ($catalogue['contact']['email'] ?? null);
-		if ($email !== null && (is_string($email) === false || EmailFormat::isValid(value: $email) === false)) {
+		if ($email !== null && (new EmailFormat())->validate(data: $email) === false) {
 			return self::refusal(field: 'catalogue.contact.email', message: 'catalogue.contact.email must be an e-mail address.');
 		}
 
