@@ -16,6 +16,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -742,10 +743,9 @@ class SearchTrailControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider blankDates
-	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[DataProvider('blankDates')]
 	public function testCleanupTreatsABlankBeforeAsNoDate(string $blank): void {
 		$this->request->method('getParam')
 			->willReturnMap([
