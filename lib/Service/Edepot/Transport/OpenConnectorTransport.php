@@ -24,7 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot\Transport;
 
+use GuzzleHttp\Client;
+use OCA\OpenRegister\Service\Edepot\EdepotSipHandoverEvent;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -33,11 +37,33 @@ use RuntimeException;
  * Creates a synchronization job in OpenConnector with the SIP file as payload.
  * Transfer status is tracked via OpenConnector's call log.
  *
+ * IN-PROCESS FIRST (#1262). Without a `baseUrl` the connector is the one on this
+ * instance, so the package is handed over through {@see EdepotSipHandoverEvent}
+ * and never leaves the PHP process. A `baseUrl` names another instance, which
+ * only HTTP can reach.
+ *
+ * @spec openspec/specs/edepot-transfer/spec.md#requirement-a-connector-on-the-same-instance-gets-the-sip-package-in-process
+ *
  * @psalm-suppress UnusedClass
  */
 class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTransportInterface {
 
 	use SipTransportSteps;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Client                $httpClient      HTTP client, for a connector on another instance.
+	 * @param LoggerInterface       $logger          Logger.
+	 * @param IEventDispatcher|null $eventDispatcher Dispatcher, for a connector on this instance.
+	 */
+	public function __construct(
+		Client $httpClient,
+		LoggerInterface $logger,
+		private readonly ?IEventDispatcher $eventDispatcher = null,
+	) {
+		parent::__construct(httpClient: $httpClient, logger: $logger);
+	}//end __construct()
 	/**
 	 * Send a SIP package via OpenConnector.
 	 *
@@ -56,6 +82,10 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 
 		try {
 			$this->assertSendable(sipFilePath: $sipFilePath, config: $config);
+
+			if ($this->isLocal(config: $config) === true) {
+				return $this->handOverInProcess(sipFilePath: $sipFilePath, sourceId: (string)$config['sourceId']);
+			}
 
 			return $this->jobResult(
 				sourceId: $config['sourceId'],
@@ -79,11 +109,71 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 		try {
 			$this->validateConfig(config: $config);
 
+			if ($this->isLocal(config: $config) === true) {
+				return $this->handover(event: new EdepotSipHandoverEvent(sourceId: (string)$config['sourceId'], payload: null))->getReference() !== null;
+			}
+
 			return $this->probeSource(config: $config);
 		} catch (\Exception $e) {
 			return $this->failedConnectionTest(cause: $e, message: '[OpenConnectorTransport] Connection test failed');
 		}
 	}//end testConnection()
+
+	/**
+	 * Whether the connector is the one on this instance: no `baseUrl` names another one.
+	 *
+	 * @param array<string, mixed> $config The transport config.
+	 *
+	 * @return bool True when the handover stays in process.
+	 */
+	private function isLocal(array $config): bool {
+		return trim((string)($config['baseUrl'] ?? '')) === '';
+	}//end isLocal()
+
+	/**
+	 * Hand the SIP package to the connector on this instance, in process.
+	 *
+	 * @param string $sipFilePath The SIP package path.
+	 * @param string $sourceId    The connector source.
+	 *
+	 * @return TransportResult The accepted transfer, or why it failed.
+	 *
+	 * @throws RuntimeException When no connector on this instance answered, or it refused.
+	 */
+	private function handOverInProcess(string $sipFilePath, string $sourceId): TransportResult {
+		$event = $this->handover(event: new EdepotSipHandoverEvent(sourceId: $sourceId, payload: $this->sipPayload(sipFilePath: $sipFilePath)));
+		if ($event->getRefusal() !== null) {
+			throw new RuntimeException('The connector refused the SIP package: ' . $event->getRefusal());
+		}
+
+		$this->logger->info(
+			message: '[OpenConnectorTransport] SIP package handed over in process',
+			context: ['sourceId' => $sourceId, 'reference' => $event->getReference()]
+		);
+
+		return new TransportResult(transferReference: $event->getReference());
+	}//end handOverInProcess()
+
+	/**
+	 * Dispatch a handover and insist that a connector answered it.
+	 *
+	 * @param EdepotSipHandoverEvent $event The handover or probe.
+	 *
+	 * @return EdepotSipHandoverEvent The answered event.
+	 *
+	 * @throws RuntimeException When no connector on this instance answered.
+	 */
+	private function handover(EdepotSipHandoverEvent $event): EdepotSipHandoverEvent {
+		$this->eventDispatcher?->dispatchTyped($event);
+		if ($event->isAnswered() === false) {
+			throw new RuntimeException(
+				'No connector on this instance took source ' . $event->getSourceId()
+				. '. Install integriq, or set baseUrl to reach a connector on another instance.'
+			);
+		}
+
+		return $event;
+	}//end handover()
 
 	/**
 	 * Ask the connector to push the SIP package through its source.
@@ -94,7 +184,7 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 	 * @return ResponseInterface The connector's answer.
 	 */
 	private function postSynchronization(string $sipFilePath, array $config): ResponseInterface {
-		$baseUrl = rtrim(($config['baseUrl'] ?? 'http://localhost:8080'), '/');
+		$baseUrl = rtrim((string)$config['baseUrl'], '/');
 		$appId = $this->remoteAppId(config: $config);
 
 		return $this->httpClient->post(
@@ -158,7 +248,7 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 	 * @return bool True when the source answered below 400.
 	 */
 	private function probeSource(array $config): bool {
-		$baseUrl = rtrim(($config['baseUrl'] ?? 'http://localhost:8080'), '/');
+		$baseUrl = rtrim((string)$config['baseUrl'], '/');
 		foreach ($this->remoteAppIdCandidates(config: $config) as $appId) {
 			$response = $this->httpClient->get(
 				"{$baseUrl}/index.php/apps/{$appId}/api/sources/{$config['sourceId']}",
