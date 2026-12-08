@@ -51,3 +51,4 @@
 - 2026-12-08T13:41:50Z dossiq#9124 merged by the coordinator before nextcloud-vue#3329 (still open); PR dossiq#9143 hotfix (officeText without {context}) queued URGENT MERGE PLEASE. TODO after #3329 release + bump: restore 'At the office{context}: {value}' in 72-field-inspection.json. [skip ci]
 - 2026-12-08T13:43:32Z MERGED by coordinator: dossiq#9124 (early, hotfix #9143 queued), #9125, #9126. Conflicts after those merges resolved by merging development in: #9142 (registry.js, both handler blocks kept) @33a21035, #9131 @fbf02f69, #9136 @ee7f566f; all open heads merge cleanly with development (git merge-tree). [skip ci]
 - 2026-12-08T13:51:39Z PR dossiq#9147 dq-issues-13 #5322 (milestone progress on case rows). MERGE PLEASE queued. #9141 got its l10n/nl.js build commit. [skip ci]
+- 2026-12-08T13:54:19Z PR nextcloud-vue#3342 + dossiq#9148 dq-issues-13 #5303 (nav activeWhen). MERGE PLEASE queued. [skip ci]
