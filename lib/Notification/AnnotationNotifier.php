@@ -491,11 +491,11 @@ class AnnotationNotifier implements INotifier {
 			);
 		}
 
-		if ($owned === null || $owned === '' || $this->hasPlaceholder(url: $owned) === true) {
+		if ((string)$owned === '' || $this->hasPlaceholder(url: $owned) === true) {
 			return null;
 		}
 
-		if (str_starts_with($owned, 'http://') === true || str_starts_with($owned, 'https://') === true) {
+		if (preg_match('#^https?://#', $owned) === 1) {
 			return $owned;
 		}
 
