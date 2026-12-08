@@ -62,7 +62,15 @@
                 "created": [],
                 "updated": [],
                 "unchanged": [],
-                "errors": [],
+                "errors": [
+                    {
+                        "object": {
+                            "title": "Two"
+                        },
+                        "error": "title is wrong",
+                        "type": "ValidationException"
+                    }
+                ],
                 "warnings": [
                     "Row 1: dropped 1 property the schema does not declare: extra.",
                     "Row 2: dropped 2 properties the schema does not declare: undeclaredA, undeclaredB."

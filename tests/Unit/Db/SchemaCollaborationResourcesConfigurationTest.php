@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Collaboration\ObjectResourceProvider;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,7 @@ class SchemaCollaborationResourcesConfigurationTest extends TestCase {
 	public function testTheOptInIsKept(): void {
 		$schema = new Schema();
 		$schema->setConfiguration([ObjectResourceProvider::CONFIGURATION_KEY => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['collaborationResources' => true], $schema->getConfiguration());
 	}//end testTheOptInIsKept()
@@ -53,6 +55,7 @@ class SchemaCollaborationResourcesConfigurationTest extends TestCase {
 	public function testAnExplicitOptOutIsKept(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['collaborationResources' => false, 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['collaborationResources' => false, 'allowFiles' => true], $schema->getConfiguration());
 	}//end testAnExplicitOptOutIsKept()
@@ -65,6 +68,7 @@ class SchemaCollaborationResourcesConfigurationTest extends TestCase {
 	public function testANonBooleanOptInIsDropped(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['collaborationResources' => 'yes', 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['allowFiles' => true], $schema->getConfiguration());
 	}//end testANonBooleanOptInIsDropped()

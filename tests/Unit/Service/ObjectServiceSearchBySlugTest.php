@@ -401,6 +401,70 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 	}//end testSearchObjectsBySlugRefusesSchemaSlugOutsideTheRegister()
 
 	/**
+	 * A slug register with a NUMERIC schema id (dossiq#1361): apps keep schema
+	 * ids in config and pass them with the register slug. The id resolves inside
+	 * the register, never globally.
+	 *
+	 * @return void
+	 */
+	public function testANumericSchemaIdTheRegisterCarriesResolves(): void {
+		$register = new Register();
+		$register->setId(17);
+		$register->setSlug('dossiq');
+		$register->setSchemas([92, 96]);
+		$schema = new Schema();
+		$schema->setId(92);
+
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->schemaMapper->method('findBySlugInIds')->willReturn(null);
+		$this->schemaMapper
+			->expects($this->once())
+			->method('findInIds')
+			->with($this->equalTo('92'), $this->equalTo([92, 96]))
+			->willReturn($schema);
+		$this->schemaMapper->expects($this->never())->method('find');
+
+		$searched = null;
+		$this->queryHandler
+			->method('searchObjects')
+			->willReturnCallback(
+				static function (array $query) use (&$searched): array {
+					$searched = $query;
+					return [];
+				}
+			);
+
+		$this->service->searchObjectsBySlug(new RegisterSchemaSlugs(register: 'dossiq', schema: '92'), []);
+
+		$this->assertSame(['register' => 17, 'schema' => 92], array_intersect_key($searched['@self'], ['register' => 0, 'schema' => 0]));
+
+	}//end testANumericSchemaIdTheRegisterCarriesResolves()
+
+	/**
+	 * A numeric id the register does NOT carry is still refused, and a slug never
+	 * reaches the id lookup.
+	 *
+	 * @return void
+	 */
+	public function testANumericSchemaIdOutsideTheRegisterIsRefused(): void {
+		$register = new Register();
+		$register->setId(17);
+		$register->setSlug('dossiq');
+		$register->setSchemas([92]);
+
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->schemaMapper->method('findBySlugInIds')->willReturn(null);
+		$this->schemaMapper->expects($this->once())->method('findInIds')->willReturn(null);
+		$this->schemaMapper->method('countBySlug')->willReturn(0);
+		$this->queryHandler->expects($this->never())->method('searchObjects');
+
+		$this->expectException(SchemaNotInRegisterException::class);
+
+		$this->service->searchObjectsBySlug(new RegisterSchemaSlugs(register: 'dossiq', schema: '121'), []);
+
+	}//end testANumericSchemaIdOutsideTheRegisterIsRefused()
+
+	/**
 	 * REQ: A register carrying NO schemas refuses every slug, with a message that
 	 * names the repair command.
 	 *

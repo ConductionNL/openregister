@@ -692,6 +692,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/ApiCall/[^/]*$'
         - type: directory
+          value: 'lib/Db/AuditRecording/[^/]*$'
+        - type: directory
           value: 'lib/Db/AuditTrail/ActionLookupOptions[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/ActionScope[.]php$'

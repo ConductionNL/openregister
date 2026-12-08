@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 
@@ -46,36 +47,36 @@ class SchemaHydrateConfigurationOrderTest extends TestCase {
 	 * @return Schema The schema.
 	 */
 	private static function stored(): Schema {
-		return (new Schema())->hydrate(['title' => 't', 'properties' => ['title' => ['type' => 'string']], 'configuration' => ['objectNameField' => 'title']]);
+		return CheckedSchema::settled((new Schema())->hydrate(['title' => 't', 'properties' => ['title' => ['type' => 'string']], 'configuration' => ['objectNameField' => 'title']]));
 	}
 
 	public function testAWriteOnlyPathToAPropertyAddedInTheSameBodyIsKeptWhenTheConfigurationComesFirst(): void {
-		$schema = self::stored()->hydrate(['configuration' => self::CONFIGURATION, 'properties' => self::PROPERTIES]);
+		$schema = CheckedSchema::settled(self::stored()->hydrate(['configuration' => self::CONFIGURATION, 'properties' => self::PROPERTIES]));
 
 		$this->assertSame(self::CONFIGURATION, $schema->getConfiguration());
 		$this->assertSame(self::PROPERTIES, $schema->getProperties());
 	}
 
 	public function testTheOrderOfTheKeysDoesNotChangeTheOutcome(): void {
-		$configurationFirst = self::stored()->hydrate(['configuration' => self::CONFIGURATION, 'properties' => self::PROPERTIES]);
-		$propertiesFirst    = self::stored()->hydrate(['properties' => self::PROPERTIES, 'configuration' => self::CONFIGURATION]);
+		$configurationFirst = CheckedSchema::settled(self::stored()->hydrate(['configuration' => self::CONFIGURATION, 'properties' => self::PROPERTIES]));
+		$propertiesFirst    = CheckedSchema::settled(self::stored()->hydrate(['properties' => self::PROPERTIES, 'configuration' => self::CONFIGURATION]));
 
 		$this->assertSame($propertiesFirst->getConfiguration(), $configurationFirst->getConfiguration());
 	}
 
 	public function testAPathToAPropertyTheSameBodyRemovesIsRefusedWhicheverComesFirst(): void {
-		$stored = (new Schema())->hydrate(['properties' => self::PROPERTIES, 'configuration' => self::CONFIGURATION]);
+		$stored = CheckedSchema::settled((new Schema())->hydrate(['properties' => self::PROPERTIES, 'configuration' => self::CONFIGURATION]));
 		$this->assertSame(self::CONFIGURATION, $stored->getConfiguration());
 
-		$stored->hydrate(['configuration' => self::CONFIGURATION, 'properties' => ['title' => ['type' => 'string']]]);
+		CheckedSchema::settled($stored->hydrate(['configuration' => self::CONFIGURATION, 'properties' => ['title' => ['type' => 'string']]]));
 
 		$this->assertNull($stored->getConfiguration(), 'checked against the properties this write leaves, as when properties come first');
 	}
 
 	public function testABodyWithoutPropertiesIsCheckedAgainstTheStoredOnes(): void {
-		$stored = (new Schema())->hydrate(['properties' => self::PROPERTIES]);
+		$stored = CheckedSchema::settled((new Schema())->hydrate(['properties' => self::PROPERTIES]));
 
-		$stored->hydrate(['configuration' => self::CONFIGURATION, 'title' => 'renamed']);
+		CheckedSchema::settled($stored->hydrate(['configuration' => self::CONFIGURATION, 'title' => 'renamed']));
 
 		$this->assertSame(self::CONFIGURATION, $stored->getConfiguration());
 		$this->assertSame('renamed', $stored->getTitle());

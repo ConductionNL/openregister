@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\PreviewUrlTemplate;
@@ -84,6 +85,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testASchemaSaveKeepsAValidTemplateAndReadsItBack(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['previewUrl' => self::TEMPLATE, 'exportable' => true]);
+		CheckedSchema::settled($schema);
 
 		self::assertSame(self::TEMPLATE, $schema->getPreviewUrl());
 		self::assertSame(self::TEMPLATE, $schema->getConfiguration()['previewUrl']);
@@ -93,6 +95,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testASchemaSaveDropsABadTemplateAndKeepsTheRest(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['previewUrl' => 'https://site.nl/{slug}', 'exportable' => true]);
+		CheckedSchema::settled($schema);
 
 		self::assertNull($schema->getPreviewUrl());
 		self::assertArrayNotHasKey('previewUrl', $schema->getConfiguration());
@@ -107,6 +110,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testTheTemplateIsReadableThroughTheKernelInterface(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['previewUrl' => self::TEMPLATE]);
+		CheckedSchema::settled($schema);
 
 		$read = static fn (SchemaInterface $s): ?string => $s->getPreviewUrl();
 
