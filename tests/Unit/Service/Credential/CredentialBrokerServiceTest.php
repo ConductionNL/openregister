@@ -424,6 +424,74 @@ class CredentialBrokerServiceTest extends TestCase {
 	}
 
 	/**
+	 * The shipped `generic-private-key` entry, read from the real catalogue file.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shippedPrivateKeyProvider(): array {
+		$file = json_decode((string) file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/credential-providers.json'), true);
+
+		return $file['providers']['generic-private-key'];
+	}
+
+	/**
+	 * The shipped entry is inject-only with nothing to inject and no host to proxy.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThePrivateKeyEntryHasNoAuthSchemeHostOrRules(): void {
+		$provider = $this->shippedPrivateKeyProvider();
+
+		$this->assertTrue($provider['inject_only']);
+		$this->assertSame('generic-private-key', $provider['identifier']);
+		$this->assertArrayNotHasKey('authScheme', $provider);
+		$this->assertArrayNotHasKey('baseUrl', $provider);
+		$this->assertArrayNotHasKey('allowRules', $provider);
+	}
+
+	/**
+	 * Key material an app signs with is resolved app-side as it is stored.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResolveInjectableReturnsAPrivateKeyAsStored(): void {
+		$pem = "-----BEGIN PRIVATE KEY-----\nMIIEvQ\n-----END PRIVATE KEY-----";
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-private-key', 'allowedApps' => ['integriq']],
+			$this->shippedPrivateKeyProvider(),
+			$pem
+		);
+
+		$this->assertSame($pem, $service->resolveInjectable('cred-1', 'integriq'));
+	}
+
+	/**
+	 * A private key is never sent anywhere by the broker: request() refuses it.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRequestRefusesToProxyAPrivateKey(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-private-key', 'allowedApps' => ['integriq']],
+			$this->shippedPrivateKeyProvider(),
+			'PEM'
+		);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$service->request('cred-1', 'integriq', 'GET', '/anything');
+	}
+
+	/**
 	 * A commit COMPARISON is not traversal, and it is the path the safety rail needs.
 	 *
 	 * GitHub's diff endpoint is `/repos/{o}/{r}/compare/{base}...{head}`. The

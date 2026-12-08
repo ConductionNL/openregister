@@ -201,6 +201,7 @@ class CredentialProviderLabelsTest extends TestCase {
 		$this->assertSame('GitHub push naar één repository (fijnmazig token, alleen inhoud)', $titles['github-push']);
 		$this->assertSame('Bluesky (AT Protocol, proefversie)', $titles['bluesky']);
 		$this->assertSame('Algemene API-sleutel (de app voegt hem in)', $titles['generic-apikey']);
+		$this->assertSame('Algemene privésleutel (de app gebruikt hem zelf)', $titles['generic-private-key']);
 
 		foreach ($titles as $id => $title) {
 			$this->assertDoesNotMatchRegularExpression(self::DASH_PATTERN, $title, $id . ': "' . $title . '"');
