@@ -1340,6 +1340,98 @@ milestones = [
         status(200) + t('no records are left', "pm.expect(pm.response.json().results).to.be.an('array').that.is.empty;")),
 ]
 
+# ---- part 17 (cov-newman-4 run 6): a moved term offered to the cases that wait on it, declined and accepted ----
+TF = '/index.php/apps/dossiq/api/case/{{flow_tf_%s}}/term-follow/{{flow_tf_task_%s}}/%s'
+TASKS = '/index.php/apps/openregister/api/tasks?limit=500'
+def tfcode(c, text):
+    return t('the refusal code is ' + c, "pm.expect(pm.response.json().code).to.eql('" + c + "');",
+             "pm.expect(pm.response.json().error).to.eql(" + json.dumps(text) + ");")
+GONE = 'That offer no longer exists.'
+def term_of(var, endvar=None):
+    lines = ["const r = pm.response.json().results;", "pm.expect(r).to.have.lengthOf(1);",
+             "pm.expect(r[0].countExtensions).to.eql(0);", save('flow_tf_term_' + var, 'r[0].id')]
+    if endvar:
+        lines.append(save(endvar, 'r[0].endDateCurrent'))
+    return status(200) + t('the case has its own running term', *lines)
+def offer_task(lines):
+    return ("const all = pm.response.json().results.filter(x => ((x.metadata || {}).dossiq || {}).sourceCase === "
+            "pm.collectionVariables.get('flow_tf_source'));") + "\n" + lines
+termfollow = [
+    req('seed the case others wait on', 'POST', OR + '/case',
+        status(201) + t('stored', "const b = pm.response.json();", save('flow_tf_source', 'b.id')),
+        body={'title': 'Newman flows awaited case', 'caseType': '{{flow_term_type}}', 'assignee': '{{admin_user}}'}),
+    req('seed a first case that waits on it', 'POST', OR + '/case',
+        status(201) + t('stored', "const b = pm.response.json();", save('flow_tf_first', 'b.id')),
+        body={'title': 'Newman flows first waiting case', 'caseType': '{{flow_term_type}}', 'assignee': '{{admin_user}}'}),
+    req('seed a second case that waits on it', 'POST', OR + '/case',
+        status(201) + t('stored', "const b = pm.response.json();", save('flow_tf_second', 'b.id')),
+        body={'title': 'Newman flows second waiting case', 'caseType': '{{flow_term_type}}', 'assignee': '{{admin_user}}'}),
+    req('the first case waits on the awaited case', 'POST', '/index.php/apps/dossiq/api/cases/{{flow_tf_first}}/relations',
+        status(201), body={'targetId': '{{flow_tf_source}}', 'aardRelatie': 'waitsOn'}),
+    req('the second case waits on the awaited case', 'POST', '/index.php/apps/dossiq/api/cases/{{flow_tf_second}}/relations',
+        status(201), body={'targetId': '{{flow_tf_source}}', 'aardRelatie': 'waitsOn'}),
+    req('the awaited case has its running term', 'GET', OR + '/deadlineInstance?case={{flow_tf_source}}',
+        term_of('source', 'flow_tf_source_end')),
+    req('the first waiting case has its running term', 'GET', OR + '/deadlineInstance?case={{flow_tf_first}}',
+        term_of('first', 'flow_tf_first_end')),
+    req('the second waiting case has its running term', 'GET', OR + '/deadlineInstance?case={{flow_tf_second}}',
+        term_of('second', 'flow_tf_second_end')),
+    req('extend the awaited case\'s term by two weeks', 'POST', TI + '/{{flow_tf_term_source}}/extend',
+        status(200) + t('the awaited term moved', "pm.expect(pm.response.json().countExtensions).to.eql(1);"),
+        body={'rationale': 'Expert advice needed', 'newEinddatum': '{{flow_tf_source_new}}'},
+        pre=DAYS_JS + "\npm.collectionVariables.set('flow_tf_source_new', addDays(pm.collectionVariables.get('flow_tf_source_end'), 14));"
+            "\npm.collectionVariables.set('flow_tf_first_new', addDays(pm.collectionVariables.get('flow_tf_first_end'), 14));"),
+    req('each waiting case is offered the same move', 'GET', TASKS,
+        status(200) + t('one open offer of 14 days per waiting case', offer_task('\n'.join([
+            "const of = (c) => all.filter(x => x.objectUuid === pm.collectionVariables.get(c));",
+            "pm.expect(of('flow_tf_first')).to.have.lengthOf(1);",
+            "pm.expect(of('flow_tf_second')).to.have.lengthOf(1);",
+            "for (const x of all) { pm.expect(x.state).to.eql('available'); pm.expect(x.metadata.dossiq.daysImpact).to.eql(14); pm.expect(x.metadata.dossiq.kind).to.eql('term-follow'); }",
+            save('flow_tf_task_first', "of('flow_tf_first')[0].uuid"),
+            save('flow_tf_task_second', "of('flow_tf_second')[0].uuid")])))),
+    req('accepting an offer that does not exist is refused', 'POST',
+        '/index.php/apps/dossiq/api/case/{{flow_tf_first}}/term-follow/' + MISSING + '/accept',
+        status(404) + tfcode('not-a-term-follow-task', GONE), body={}),
+    req('declining an offer that does not exist is refused', 'POST',
+        '/index.php/apps/dossiq/api/case/{{flow_tf_first}}/term-follow/' + MISSING + '/decline',
+        status(404) + tfcode('not-a-term-follow-task', GONE), body={}),
+    req('a non-admin outsider cannot accept the offer', 'POST', TF % ('first', 'first', 'accept'),
+        status(403) + t('the refusal says why', "pm.expect(pm.response.json().error).to.eql('You do not handle this case.');"),
+        who=USER, body={}),
+    req('a non-admin outsider cannot decline the offer', 'POST', TF % ('second', 'second', 'decline'),
+        status(403) + t('the refusal says why', "pm.expect(pm.response.json().error).to.eql('You do not handle this case.');"),
+        who=USER, body={}),
+    req('an anonymous caller cannot accept the offer', 'POST', TF % ('first', 'first', 'accept'),
+        status(401) + t('no term data is returned', "pm.expect(pm.response.json()).to.not.have.property('event');"), who=None, body={}),
+    req('an anonymous caller cannot decline the offer', 'POST', TF % ('second', 'second', 'decline'),
+        status(401) + t('nothing is declined', "pm.expect(pm.response.json()).to.not.have.property('declined');"), who=None, body={}),
+    req('the second waiting case declines the offer', 'POST', TF % ('second', 'second', 'decline'),
+        status(200) + t('the offer is declined', "pm.expect(pm.response.json().declined).to.eql(true);"), body={}),
+    req('a declined offer cannot be declined again', 'POST', TF % ('second', 'second', 'decline'),
+        status(404) + tfcode('not-a-term-follow-task', GONE), body={}),
+    req('a declined offer cannot be accepted afterwards', 'POST', TF % ('second', 'second', 'accept'),
+        status(404) + tfcode('not-a-term-follow-task', GONE), body={}),
+    req('the second waiting case kept its term', 'GET', OR + '/deadlineInstance/{{flow_tf_term_second}}',
+        status(200) + t('end date and count unchanged', "const b = pm.response.json();",
+                        "pm.expect(b.countExtensions).to.eql(0);",
+                        "pm.expect(b.endDateCurrent).to.eql(pm.collectionVariables.get('flow_tf_second_end'));")),
+    req('the first waiting case accepts the offer', 'POST', TF % ('first', 'first', 'accept'),
+        status(200) + t('its own term moves the same two weeks', "const e = pm.response.json().event;",
+                        "pm.expect(e.id).to.eql(pm.collectionVariables.get('flow_tf_term_first'));",
+                        "pm.expect(e.countExtensions).to.eql(1);",
+                        "pm.expect(e.endDateCurrent).to.eql(pm.collectionVariables.get('flow_tf_first_new'));"),
+        body={}),
+    req('an accepted offer cannot be accepted again', 'POST', TF % ('first', 'first', 'accept'),
+        status(404) + tfcode('not-a-term-follow-task', GONE), body={}),
+    req('both offers are settled with their answers', 'GET', TASKS,
+        status(200) + t('accepted and declined, the decline with its comment', offer_task('\n'.join([
+            "const one = (id) => all.find(x => x.uuid === pm.collectionVariables.get(id));",
+            "pm.expect(one('flow_tf_task_first').state).to.eql('completed');",
+            "pm.expect(one('flow_tf_task_first').outcome).to.eql('accepted');",
+            "pm.expect(one('flow_tf_task_second').state).to.eql('completed');",
+            "pm.expect(one('flow_tf_task_second').outcome).to.eql('declined');"])))),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -1365,6 +1457,9 @@ cleanup = [
     req('delete the organisation role', 'DELETE', OR + '/organisatieRol/{{flow_ref_role}}', status(204, 200)),
     req('delete the term opened by hand', 'DELETE', OR + '/deadlineInstance/{{flow_term}}', status(204, 200)),
     req('delete the term the case opened itself', 'DELETE', OR + '/deadlineInstance/{{flow_term_auto}}', status(204, 200)),
+    req('delete the awaited case\'s term', 'DELETE', OR + '/deadlineInstance/{{flow_tf_term_source}}', status(204, 200)),
+    req('delete the first waiting case\'s term', 'DELETE', OR + '/deadlineInstance/{{flow_tf_term_first}}', status(204, 200)),
+    req('delete the second waiting case\'s term', 'DELETE', OR + '/deadlineInstance/{{flow_tf_term_second}}', status(204, 200)),
     req('delete the term definition', 'DELETE', OR + '/deadlineDefinition/{{flow_term_def}}', status(204, 200)),
     req('the term case has no terms left', 'GET', OR + '/deadlineInstance?case={{flow_term_case}}',
         status(200) + t('the term list is empty', "pm.expect(pm.response.json().results).to.be.an('array').that.is.empty;")),
@@ -1399,10 +1494,11 @@ items = [setup,
          {'name': '19 seeded: archive a finished case, restore it, archive it again', 'item': archive},
          {'name': '20 seeded: a case\'s statutory term (opened, paused, resumed, extended, completed)', 'item': terms},
          {'name': '21 seeded: milestones marked, read back and reversed', 'item': milestones},
+         {'name': '22 seeded: a moved term offered to the cases that wait on it, declined and accepted', 'item': termfollow},
          {'name': '98 cleanup', 'item': cleanup}] + teardown
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
