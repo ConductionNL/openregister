@@ -157,6 +157,31 @@ class DependentValueListenerTest extends TestCase {
 	}//end testAnUpdateIsJudgedAgainstTheStoredControllingValue()
 
 	/**
+	 * An object naming no schema is let through, and no schema is looked up:
+	 * there is no table to judge it against.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testAnObjectWithoutASchemaIsLetThroughWithoutALookup(): void {
+		$object = new ObjectEntity();
+		$object->setObject(['zaaktype' => 'bezwaar', 'resultaat' => 'verleend']);
+		$event = new ObjectCreatingEvent($object);
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->expects($this->never())->method('find');
+		$listener = new DependentValueListener(
+			tables: new DependentValueTable(),
+			lookup: $this->eventSchemaLookup($mapper, $this->createMock(LoggerInterface::class))
+		);
+
+		$listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAnObjectWithoutASchemaIsLetThroughWithoutALookup()
+
+	/**
 	 * 🔴 THE REGRESSION OF TASK 5.3, at this gate. A schema declaring no table
 	 * is not refused, and the guard never asks the store anything about it.
 	 *

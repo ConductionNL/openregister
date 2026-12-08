@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenActor;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\AppFramework\Controller;
@@ -416,7 +416,7 @@ class PersonalTokenGrantsController extends Controller {
 		return [
 			'tokenId'  => $tokenId,
 			'label'    => self::labelOf(label: ($record['label'] ?? null)),
-			'actorVia' => PersonalTokenGrantStore::actorId(tokenId: $tokenId),
+			'actorVia' => PersonalTokenActor::idOf(tokenId: $tokenId),
 			'grant'    => $grant,
 			'readable' => ($grant !== null),
 			'issuedBy' => ($record['issuedBy'] ?? null),

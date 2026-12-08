@@ -31,7 +31,8 @@ import re
 import subprocess
 import sys
 
-ROUTES_PHP = r'''$r=require "appinfo/routes.php"; $o=[];
+ROUTES_PHP = r'''spl_autoload_register(function($c){$p="OCA\\OpenRegister\\";if(strncmp($c,$p,strlen($p))===0){$f="lib/".str_replace("\\","/",substr($c,strlen($p))).".php";if(is_file($f)){require $f;}}});
+$r=require "appinfo/routes.php"; $o=[];
 foreach(($r["resources"]??[]) as $n=>$v){$u=$v["url"];$c=strtolower($n);
  foreach([["index","GET",""],["show","GET","/{id}"],["create","POST",""],["update","PUT","/{id}"],["destroy","DELETE","/{id}"]] as $a)
   $o[]=["name"=>"$c#$a[0]","url"=>"/".ltrim($u,"/").$a[2],"verb"=>$a[1],"req"=>[]];}
@@ -47,7 +48,11 @@ def load_routes(repo, routes_path=None):
     if routes_path:
         with open(routes_path) as fh:
             return json.load(fh)
-    return json.loads(subprocess.check_output(['php', '-r', ROUTES_PHP], cwd=repo))
+    # routes.php wraps its list in ApiPathAliases (lib/, loaded by ROUTES_PHP's own autoloader, so
+    # no vendor/ is needed), which serves every /api/ route again under /api/v1/. An alias is the
+    # same controller method, so it is not a route of its own to cover.
+    routes = json.loads(subprocess.check_output(['php', '-r', ROUTES_PHP], cwd=repo))
+    return [r for r in routes if not r['url'].lstrip('/').startswith('api/v1/')]
 
 
 def exclusion_reason(collection):

@@ -41,6 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
@@ -614,7 +615,7 @@ class MagicFacetHandler {
 		// arms. Refuse HERE, before the per-facet queries, whose own catch blocks
 		// would turn the refusal into empty buckets with only a log line.
 		$this->searchHandler?->refuseRelatedRowFilters(query: $query);
-		ReferenceFacetConfig::refuseAcrossSchemas(facetConfig: ($query['_facets'] ?? null));
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: ($query['_facets'] ?? null));
 
 		$facetConfig = $query['_facets'] ?? [];
 		if (empty($facetConfig) === true) {
@@ -1662,7 +1663,7 @@ class MagicFacetHandler {
 			return false;
 		}
 
-		if ($schema->hasPropertyAuthorization() === false) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			// Nothing on this schema is governed at property level, so there is
 			// no question to ask and no handler to resolve.
 			return true;
@@ -1882,9 +1883,8 @@ class MagicFacetHandler {
 	 * @return IQueryBuilder The query, grouped per value.
 	 */
 	private function tableTermsQuery(TableTermsFacet $facet): IQueryBuilder {
-		$queryBuilder = $this->unscopedTermsQuery(facet: $facet);
 		if ($this->searchHandler === null) {
-			return $queryBuilder;
+			return $this->unscopedTermsQuery(facet: $facet);
 		}
 
 		return $this->scopedTermsQuery(facet: $facet);
@@ -2537,18 +2537,9 @@ class MagicFacetHandler {
 		// NOTE: Even though MagicMapper's applyFuzzySearch() includes trigram % operator,
 		// in practice it seems to only use ILIKE. We match the actual behavior for consistency.
 		$platform = $this->db->getDatabasePlatform();
-		// The same accent folding as the search behind the facet, so a facet
-		// count stays equal to the number of results it narrows to.
-		$folding = $this->searchHandler?->searchFolding(query: $facet->baseQuery);
 
 		foreach ($searchableColumns as $column) {
 			if ($this->columnExists(tableName: $facet->tableName, columnName: $column) === false) {
-				continue;
-			}
-
-			if ($folding !== null) {
-				$pattern = (string)$queryBuilder->createNamedParameter('%' . $searchTerm . '%');
-				$orConditions->add($queryBuilder->createFunction($folding->match(quotedColumn: $column, quotedPattern: $pattern, nullSafe: false)));
 				continue;
 			}
 

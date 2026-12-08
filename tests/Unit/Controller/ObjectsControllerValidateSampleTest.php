@@ -27,10 +27,12 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -221,6 +223,37 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertNull($asked);
+	}
+
+	public function testAnUnresolvableRegisterIs404AndAsksNoPermission(): void {
+		$this->permissions->expects($this->never())->method('hasPermission');
+		$service = $this->createMock(ObjectService::class);
+		$service->method('setRegister')->willThrowException(new DoesNotExistException('register nope'));
+		$service->expects($this->never())->method('validateObject');
+
+		$response = $this->controller(['gemeente' => 'Utrecht'])->validateSample('nope', 'sch', $service);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertArrayHasKey('message', $response->getData());
+	}
+
+	public function testAServiceThatCannotValidateIsAnswered500AfterTheRightsAreChecked(): void {
+		// An object service that is not the validating one: the rights are still
+		// asked (a verdict can reveal a unique value), then the request is told
+		// validation is unavailable rather than failing with a type error.
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$register = new Register();
+		$register->setId(1);
+		$service = $this->createMock(ObjectOperationsInterface::class);
+		$service->method('getRegister')->willReturn(1);
+		$service->method('getSchema')->willReturn(2);
+		$service->method('getCurrentRegisterEntity')->willReturn($register);
+		$service->method('getCurrentSchemaEntity')->willReturn($this->schema);
+
+		$response = $this->controller(['gemeente' => 'Utrecht'])->validateSample('reg', 'sch', $service);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['message' => 'Validation is not available.'], $response->getData());
 	}
 
 	public function testTheRouteIsDeclaredBeforeTheObjectWildcardThatWouldSwallowIt(): void {

@@ -322,10 +322,17 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$media = ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
-
-		return $media->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->mediaBurner()->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
 	}//end burnOfficeMedia()
+
+	/**
+	 * The media burner: the injected one, else the default over this service's image burner.
+	 *
+	 * @return OfficeMediaBurner
+	 */
+	private function mediaBurner(): OfficeMediaBurner {
+		return ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
+	}//end mediaBurner()
 
 	/**
 	 * Whether a type is a document whose embedded images this seam burns: DOCX, ODT or PDF.
@@ -337,7 +344,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnsEmbeddedImages(string $mimeType): bool {
-		return OfficeMediaBurner::handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
+		return $this->mediaBurner()->handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
 	}//end burnsEmbeddedImages()
 
 	/**
@@ -364,7 +371,7 @@ class ImageRedactionService {
 			return $this->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 
-		if (OfficeMediaBurner::handles(mimeType: $mimeType) === false) {
+		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s files hold no images this seam burns.', $mimeType));
 		}
 

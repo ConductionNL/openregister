@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -3646,7 +3647,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function restoreMaskedReveals(array $object, ?string $uuid): array
     {
-        if ($uuid === null || $this->currentSchema === null || ExplicitReveal::explicitProperties(schema: $this->currentSchema) === []) {
+        if ($uuid === null || $this->currentSchema === null || ExplicitRevealRules::explicitProperties(schema: $this->currentSchema) === []) {
             return $object;
         }
 
@@ -3668,7 +3669,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             stored: ($existing->getObject() ?? [])
         );
 
-        return ExplicitReveal::restoreMasked(write: $write);
+        return ExplicitRevealRules::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
 
     /**

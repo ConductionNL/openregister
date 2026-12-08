@@ -49,7 +49,12 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	/**
 	 * The appointment fields a fragment may set.
 	 */
-	public const FIELDS = ['object', 'owner', 'calendar', 'summary', 'start', 'end', 'location', 'description', 'attendees'];
+	public const FIELDS = ['object', 'owner', 'calendar', 'summary', 'start', 'end', 'location', 'description', 'attendees', 'public'];
+
+	/**
+	 * The fields of an appointment's `public` block: what the person the object is about reads (calendar-link-public-words).
+	 */
+	public const PUBLIC_FIELDS = ['summary', 'location'];
 
 	/**
 	 * The fields an appointment needs, with what each holds.
@@ -124,6 +129,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 				fn (): string => $this->ownerRefusal(owner: (string) $data['owner'], users: $users),
 				fn (): string => $rules->datesRefusal(data: $data, fields: ['start', 'end']),
 				fn (): string => $this->attendeesRefusal(attendees: ($data['attendees'] ?? [])),
+				fn (): string => $this->publicRefusal(public: ($data['public'] ?? null)),
 			]
 		);
 	}//end refusal()
@@ -219,6 +225,13 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	private function describe(CalendarLink $link, array $data): void {
 		$link->setSummary((string) $data['summary']);
 		$this->setWhenAndWhere(link: $link, data: $data);
+		// Only an appointment with a `public` block is shown to the person the
+		// object is about, in its own words; without one the link stays internal.
+		$public = ($data['public'] ?? null);
+		if (is_array($public) === true) {
+			$link->setPublicSummary($this->textOrNull(value: ($public['summary'] ?? null)));
+			$link->setPublicLocation($this->textOrNull(value: ($public['location'] ?? null)));
+		}
 	}//end describe()
 
 	/**
@@ -485,6 +498,40 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 
 		return new DateTime((string) $value);
 	}//end dateOrNull()
+
+	/**
+	 * Why an appointment's `public` block cannot be used, or '' when it is absent or sound.
+	 *
+	 * @param mixed $public The block: a non-empty `summary` and an optional `location`, both text.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
+	 */
+	private function publicRefusal(mixed $public): string {
+		if ($public === null) {
+			return '';
+		}
+
+		if (is_array($public) === false || array_is_list($public) === true) {
+			return 'an appointment\'s "public" is an object with a "summary" and an optional "location"';
+		}
+
+		$unknown = array_diff(array_keys($public), self::PUBLIC_FIELDS);
+		if ($unknown !== []) {
+			return 'an appointment\'s "public" has an unknown field "'.(string) reset($unknown).'"';
+		}
+
+		if ($this->textOrNull(value: ($public['summary'] ?? null)) === null) {
+			return 'an appointment\'s "public" needs a "summary"';
+		}
+
+		if (isset($public['location']) === true && is_string($public['location']) === false) {
+			return 'an appointment\'s "public" "location" is text';
+		}
+
+		return '';
+	}//end publicRefusal()
 
 	/**
 	 * A non-empty text, or null.

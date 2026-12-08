@@ -986,6 +986,13 @@ class RegisterTest extends TestCase {
 		$this->assertSame([7, 18], $this->register->getSchemas());
 	}
 
+	public function testListsSchemaMatchesValuesNotPositions(): void {
+		$this->register->setSchemas([7, 18]);
+
+		$this->assertTrue($this->register->listsSchema(schemaId: 18));
+		$this->assertFalse($this->register->listsSchema(schemaId: 1));
+	}
+
 	/**
 	 * A numeric-string entry is the SAME membership as its integer form.
 	 *
