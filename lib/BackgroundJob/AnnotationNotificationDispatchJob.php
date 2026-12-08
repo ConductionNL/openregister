@@ -13,9 +13,12 @@
  *
  * Entry payload: `trigger` plus trigger-specific context — `transition`
  * carries {action, from, to}; `updated` carries the pre-update data snapshot
- * (`oldData`), because the old state is unrecoverable once the job runs. New
- * data is NOT snapshotted: the job re-fetches the current object, so
- * conditions always evaluate old-snapshot → current state. Duplicate
+ * (`oldData`), because the old state is unrecoverable once the job runs, and
+ * the fields the update changed (`changes`), so the job rebuilds the data as
+ * that update left it: conditions evaluate each update on its own, as the
+ * inline listener did, and a later update queued before the job runs does not
+ * count as a change of an earlier one. An entry without `changes` falls back
+ * to the current object. Duplicate
  * delivery on at-least-once re-runs is suppressed by the dispatcher's
  * dispatch-log dedup.
  *
@@ -40,6 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
@@ -217,21 +221,29 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 			return;
 		}
 
-		$this->dispatcher->dispatch(object: $object, trigger: 'updated', context: self::changeOf(object: $object, oldData: $oldData));
-		$this->dispatcher->dispatch(object: $object, trigger: 'calculatedChange', context: self::changeOf(object: $object, oldData: $oldData));
+		$change = self::changeOf(object: $object, oldData: $oldData, changes: ($entry['changes'] ?? null));
+		$this->dispatcher->dispatch(object: $object, trigger: 'updated', context: $change);
+		$this->dispatcher->dispatch(object: $object, trigger: 'calculatedChange', context: $change);
 	}//end dispatchUpdated()
 
 	/**
-	 * The old/new context of an update, the new data read from the object now.
+	 * The old/new context of an update.
+	 *
+	 * The new data is the data as this update left it, rebuilt from the
+	 * entry's change set; an entry without one (queued before change sets
+	 * existed) falls back to the object as it is now.
 	 *
 	 * @param ObjectEntity         $object  The live object.
 	 * @param array<string, mixed> $oldData The data before the update.
+	 * @param mixed                $changes The entry's change set, if any.
 	 *
 	 * @return array{_newData: array, _oldData: array}
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
-	private static function changeOf(ObjectEntity $object, array $oldData): array {
+	private static function changeOf(ObjectEntity $object, array $oldData, mixed $changes): array {
 		return [
-			'_newData' => ($object->getObject() ?? []),
+			'_newData' => (UpdatedDataChanges::applyTo(oldData: $oldData, changes: $changes) ?? ($object->getObject() ?? [])),
 			'_oldData' => $oldData,
 		];
 	}//end changeOf()
