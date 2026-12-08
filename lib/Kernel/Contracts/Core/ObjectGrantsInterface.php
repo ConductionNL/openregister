@@ -31,12 +31,22 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
  * What a caller outside Core asks of ownership and grants (core.md section 3.2).
  *
  * Implemented by Service/Rbac/ObjectGrants, a facade over the ownership, sharing,
- * grant resolver, definition write rights, permission catalogue and token grant
- * services that delegates without changing their order, checks or failures.
+ * grant resolver, definition write rights, permission catalogue, organisation special
+ * rights and token grant services that delegates without changing their order, checks or failures.
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
 interface ObjectGrantsInterface {
+
+	/**
+	 * The organisation special right to run an agent, a literal equal to OrganisationSpecialRightsInterface's.
+	 */
+	public const AGENT_USE = 'agent_use';
+
+	/**
+	 * The organisation special right to call a language model, a literal equal to OrganisationSpecialRightsInterface's.
+	 */
+	public const LLM_USE = 'llm_use';
 
 	/**
 	 * Make the caller the owner of a record, and of its children when cascading.
@@ -139,4 +149,17 @@ interface ObjectGrantsInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function tokenGrantRefusal(TokenGrantIssue $issue): ?string;
+
+	/**
+	 * Whether a user may use an organisation special right (such as `llm_use`) in an organisation.
+	 *
+	 * @param string      $right            The special right.
+	 * @param string      $userId           The user.
+	 * @param string|null $organisationUuid The organisation, or null when there is none.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md
+	 */
+	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool;
 }//end interface

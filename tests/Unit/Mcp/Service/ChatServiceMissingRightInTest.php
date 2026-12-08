@@ -40,7 +40,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler;
 use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Mcp\Service\ChatService;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -83,7 +83,7 @@ class ChatServiceMissingRightInTest extends TestCase {
 			$agents->expects($this->once())->method('find')->with($conversation->getAgentId())->willReturn($agent);
 		}
 
-		$rights = $this->createMock(OrganisationSpecialRightsInterface::class);
+		$rights = $this->createMock(ObjectGrantsInterface::class);
 		$rights->method('mayUse')->willReturnCallback(
 			function (string $right, string $userId, ?string $organisationUuid): bool {
 				$this->asked[] = $right . '|' . $userId . '|' . (string)$organisationUuid;
@@ -157,7 +157,7 @@ class ChatServiceMissingRightInTest extends TestCase {
 
 		$missing = $this->service($this->conversation(agentId: 3), $this->agent())->missingRightIn(conversationId: 7, userId: 'bob');
 
-		$this->assertSame(OrganisationSpecialRightsInterface::LLM_USE, $missing);
+		$this->assertSame(ObjectGrantsInterface::LLM_USE, $missing);
 		$this->assertSame(['llm_use|bob|org-conv'], $this->asked);
 	}//end testMissingLlmUseComesFirst()
 
@@ -171,7 +171,7 @@ class ChatServiceMissingRightInTest extends TestCase {
 
 		$missing = $this->service($this->conversation(agentId: 3), $this->agent())->missingRightIn(conversationId: 7, userId: 'carol');
 
-		$this->assertSame(OrganisationSpecialRightsInterface::AGENT_USE, $missing);
+		$this->assertSame(ObjectGrantsInterface::AGENT_USE, $missing);
 		$this->assertSame(['llm_use|carol|org-conv', 'agent_use|carol|org-agent'], $this->asked);
 	}//end testAgentUseIsReadFromTheAgentsOrganisation()
 

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
@@ -32,6 +33,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
+use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
@@ -90,6 +92,13 @@ final class ObjectGrantsTest extends TestCase {
 	private TokenGrantValidator&MockObject $tokens;
 
 	/**
+	 * The organisation special rights.
+	 *
+	 * @var OrganisationSpecialRightsInterface&MockObject
+	 */
+	private OrganisationSpecialRightsInterface&MockObject $specialRights;
+
+	/**
 	 * The facade under test.
 	 *
 	 * @var ObjectGrants
@@ -143,6 +152,17 @@ final class ObjectGrantsTest extends TestCase {
 		$this->assertSame('lapsed', $this->grants->tokenGrantRefusal(issue: $issue));
 	}
 
+	public function testMayUseAsksTheSpecialRightsForThatOrganisation(): void {
+		$this->specialRights->expects($this->once())->method('mayUse')->with('llm_use', 'alice', 'org-1')->willReturn(false);
+
+		$this->assertFalse($this->grants->mayUse(right: ObjectGrantsInterface::LLM_USE, userId: 'alice', organisationUuid: 'org-1'));
+	}
+
+	public function testTheSpecialRightLiteralsEqualTheSpecialRightsService(): void {
+		$this->assertSame(OrganisationSpecialRightsInterface::AGENT_USE, ObjectGrantsInterface::AGENT_USE);
+		$this->assertSame(OrganisationSpecialRightsInterface::LLM_USE, ObjectGrantsInterface::LLM_USE);
+	}
+
 	/**
 	 * An instance of a final value class, built without its constructor: only its identity matters here.
 	 *
@@ -163,13 +183,15 @@ final class ObjectGrantsTest extends TestCase {
 		$this->rights    = $this->createMock(DefinitionWriteRightsInterface::class);
 		$this->catalogue = $this->createMock(PermissionCatalogueInterface::class);
 		$this->tokens    = $this->createMock(TokenGrantValidator::class);
+		$this->specialRights = $this->createMock(OrganisationSpecialRightsInterface::class);
 		$this->grants    = new ObjectGrants(
 			services: new GrantServices(
 				ownership: $this->ownership,
 				sharing: $this->sharing,
 				grants: $this->resolver,
 				definitionRights: $this->rights,
-				catalogue: $this->catalogue
+				catalogue: $this->catalogue,
+				specialRights: $this->specialRights
 			),
 			tokens: $this->tokens
 		);
