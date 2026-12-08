@@ -464,12 +464,18 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * A soft delete leaves the announcement to the mapper's update.
+	 * A soft delete is announced as a delete too, marked soft (#4299).
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
 	 */
-	public function testASoftDeleteDoesNotAnnounceADeletion(): void {
+	public function testASoftDeleteAnnouncesASoftDeletion(): void {
 		$object = $this->createObjectEntity('uuid-soft-event', '2', '5');
 		$events = $this->createMock(IEventDispatcher::class);
-		$events->expects($this->never())->method('dispatchTyped');
+		$events->expects($this->once())->method('dispatchTyped')->with($this->callback(
+			static fn ($event): bool => $event instanceof \OCA\OpenRegister\Event\ObjectDeletedEvent
+				&& $event->isSoft() === true
+				&& $event->getObject()->getUuid() === 'uuid-soft-event'
+		));
 		$handler = new DeleteObject(
 			$this->objectMapper,
 			$this->cacheHandler,

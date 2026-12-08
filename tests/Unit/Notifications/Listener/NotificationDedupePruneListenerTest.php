@@ -74,4 +74,20 @@ class NotificationDedupePruneListenerTest extends TestCase {
 
 		$this->expectNotToPerformAssertions();
 	}//end testSwallowsMapperFailures()
+
+	/**
+	 * A soft-deleted object can be restored: its dedup state stays until the permanent delete.
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function testKeepsTheDedupStateOnASoftDelete(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('aaaa-bbbb-cccc-dddd');
+
+		$mapper = $this->createMock(NotificationDedupeStateMapper::class);
+		$mapper->expects($this->never())->method('deleteByObject');
+
+		$listener = new NotificationDedupePruneListener($mapper, new NullLogger());
+		$listener->handle(new ObjectDeletedEvent($object, soft: true));
+	}//end testKeepsTheDedupStateOnASoftDelete()
 }//end class

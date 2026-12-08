@@ -9,6 +9,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -179,5 +180,53 @@ class AnnotationNotificationListenerTest extends TestCase {
 			],
 			$dispatched
 		);
+	}
+
+	/**
+	 * A delete dispatches `deleted` inline, even with deferral on, with `soft` in the context (#4054).
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 */
+	public function testDeletedEventDispatchesInlineWithTheSoftFlag(): void {
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+		$object = $this->fixtureObject(['title' => 'gone']);
+
+		$this->deferral->expects($this->never())->method('defer');
+		$this->dispatcher->expects($this->once())->method('dispatch')
+			->with($object, 'deleted', ['soft' => true]);
+
+		$this->makeListener()->handle(new ObjectDeletedEvent($object, soft: true));
+	}
+
+	/**
+	 * A permanent delete carries `soft` false.
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 */
+	public function testAPermanentDeleteDispatchesNotSoft(): void {
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+		$object = $this->fixtureObject();
+
+		$this->dispatcher->expects($this->once())->method('dispatch')
+			->with($object, 'deleted', ['soft' => false]);
+
+		$this->makeListener()->handle(new ObjectDeletedEvent($object));
+	}
+
+	/**
+	 * A schema without notification rules fires nothing on delete.
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 */
+	public function testADeleteOnASchemaWithoutRulesFiresNothing(): void {
+		$plain = new Schema();
+		$plain->setId(2);
+		$this->schemaMapper->method('find')->willReturn($plain);
+
+		$this->dispatcher->expects($this->never())->method('dispatch');
+
+		$this->makeListener()->handle(new ObjectDeletedEvent($this->fixtureObject(), soft: true));
 	}
 }

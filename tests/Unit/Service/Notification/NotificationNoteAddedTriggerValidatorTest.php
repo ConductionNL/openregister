@@ -60,4 +60,14 @@ class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 	public function testOtherTriggersStillIgnoreAVisibilityKey(): void {
 		$this->assertSame([], $this->errors(['type' => 'created', 'visibility' => 'nonsense']));
 	}
+
+	/**
+	 * `deleted` is a trigger type of its own, and reserved as an app event (#4054).
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 */
+	public function testADeletedTriggerIsValidAndReserved(): void {
+		$this->assertSame([], $this->errors(['type' => 'deleted']));
+		$this->assertSame(['notification-app-event-reserved'], array_column($this->errors('deleted'), 'code'));
+	}
 }

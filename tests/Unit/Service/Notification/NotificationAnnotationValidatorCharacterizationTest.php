@@ -109,7 +109,7 @@ class NotificationAnnotationValidatorCharacterizationTest extends TestCase {
 			'app-event-reserved'     => self::schema(['r' => self::rule(['trigger' => 'created'])]),
 			'app-event-empty'        => self::schema(['r' => self::rule(['trigger' => ['event' => '']])]),
 			'app-event-in-object'    => self::schema(['r' => self::rule(['trigger' => ['type' => 'nope', 'event' => 'a.b']])]),
-			'bad-trigger-type'       => self::schema(['r' => self::rule(['trigger' => ['type' => 'deleted']])]),
+			'bad-trigger-type'       => self::schema(['r' => self::rule(['trigger' => ['type' => 'removed']])]),
 			'no-trigger'             => self::schema(['r' => self::rule(['trigger' => null])]),
 			'trigger-int'            => self::schema(['r' => self::rule(['trigger' => 5])]),
 			'scheduled-no-interval'  => self::schema(['r' => self::rule(['trigger' => ['type' => 'scheduled']])]),

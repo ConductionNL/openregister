@@ -92,4 +92,23 @@ final class ContentReportRemovalListenerTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		))->handle(new Event());
 	}//end testOtherEventsAreIgnored()
+
+	/**
+	 * A soft delete is no removal yet: the content can be restored (HandlesObjectDeletion).
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function testASoftDeleteIsNoRemovalYet(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('object-uuid');
+
+		$reports = $this->createMock(ContentReportService::class);
+		$reports->expects(self::never())->method('noteRemoval');
+
+		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit->expects(self::never())->method('recordObjectEvent');
+
+		(new ContentReportRemovalListener($reports, $audit, $this->createMock(LoggerInterface::class)))
+			->handle(new ObjectDeletedEvent($object, soft: true));
+	}//end testASoftDeleteIsNoRemovalYet()
 }//end class

@@ -156,4 +156,17 @@ class TranslationProjectionListenerTest extends TestCase {
 
 		$this->makeListener()->handle(new \OCP\EventDispatcher\Event());
 	}
+
+	/**
+	 * A soft-deleted object keeps its projection until the permanent delete.
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function testASoftDeleteKeepsTheProjection(): void {
+		$this->projection->expects($this->never())->method('purge');
+		$this->projection->expects($this->never())->method('project');
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new ObjectDeletedEvent($this->fixtureObject(), soft: true));
+	}
 }

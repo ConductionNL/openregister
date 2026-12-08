@@ -16,7 +16,9 @@
     "declares / inline / transitioned": [
         "dispatch [\"u-1\",\"transition\",{\"action\":\"close\",\"from\":\"open\",\"to\":\"closed\"}]"
     ],
-    "declares / inline / deleted": [],
+    "declares / inline / deleted": [
+        "dispatch [\"u-1\",\"deleted\",{\"soft\":false}]"
+    ],
     "declares / deferred / created": [
         "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"created\"},25,null]"
     ],
@@ -32,7 +34,9 @@
     "declares / deferred / transitioned": [
         "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"transition\",\"action\":\"close\",\"from\":\"open\",\"to\":\"closed\"},25,null]"
     ],
-    "declares / deferred / deleted": [],
+    "declares / deferred / deleted": [
+        "dispatch [\"u-1\",\"deleted\",{\"soft\":false}]"
+    ],
     "declares none / inline / created": [],
     "declares none / inline / updated": [],
     "declares none / inline / updated without old": [],
