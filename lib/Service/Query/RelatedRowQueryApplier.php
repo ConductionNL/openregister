@@ -274,23 +274,160 @@ class RelatedRowQueryApplier {
 			return 'NULL';
 		}
 
+		return $this->joinReferenced(
+			run: $run,
+			join: new RelatedRowFilterTarget(qb: $target->qb, register: $register, organisationScopeFor: $target->organisationScopeFor),
+			filter: $filter,
+			referenced: $referenced,
+			alias: 'rf0',
+			joinType: 'innerJoin'
+		);
+	}//end joinReferenceForFacet()
+
+	/**
+	 * Join the object a reference property points to, for an order on one of its fields.
+	 *
+	 * `_order[<property>.<field>]` orders the queried objects by `<field>` of the
+	 * object `<property>` points to, the way `_extend` reads it. The referenced
+	 * row is LEFT JOINed under the same join, soft-delete exclusion, access
+	 * predicate and organisation scope as a facet over it, so an object whose
+	 * reference is empty, gone or unreadable stays in the list and sorts as if
+	 * the field were empty.
+	 *
+	 * 🔴 REFUSE, DO NOT IGNORE (#3676). A dotted key the order cannot follow
+	 * used to be skipped: a 200, the full set, in an arbitrary order, and a sort
+	 * control that did nothing. It is now a 400 naming the key: a property that
+	 * is no single reference, a field the referenced schema does not declare,
+	 * or a property or field the caller may not read.
+	 *
+	 * @param RelatedRowFilterTarget $target   The outer query (aliased `t`), its register and scope resolver.
+	 * @param Schema                 $schema   The schema being queried.
+	 * @param string                 $property The reference property.
+	 * @param string                 $field    The field of the referenced schema.
+	 * @param string                 $alias    The alias of the joined row, unique within the query.
+	 *
+	 * @return string The SQL expression of the referenced field to order by.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the order cannot follow the key.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	public function joinReferenceForOrder(
+		RelatedRowFilterTarget $target,
+		Schema $schema,
+		string $property,
+		string $field,
+		string $alias
+	): string {
+		$key = sprintf('_order[%s.%s]', $property, $field);
+		try {
+			$parser     = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name));
+			$referenced = $parser->facetTarget(property: $property, field: $field, schema: $schema);
+		} catch (InvalidArgumentException $e) {
+			// The parser names the facet key it was written for; name the order key instead.
+			$reason = (string)preg_replace('/^_facets\[[^\]]*\]\[[^\]]*\]:? */', '', $e->getMessage());
+			throw new RelatedRowFilterNotSupportedException(
+				message: sprintf('%s cannot be ordered on: %s', $key, $reason),
+				code: 0,
+				previous: $e
+			);
+		}
+
+		$filter = $this->shapedForProperty(
+			schema: $schema,
+			filter: new RelatedRowFilter(
+				schema: (string)$referenced->getId(),
+				foreignKey: $property,
+				conditions: [['field' => $field, 'operator' => 'eq', 'value' => null]],
+				direction: RelatedRowFilter::DIRECTION_FORWARD
+			)
+		);
+		if ($filter->throughList === true) {
+			throw new RelatedRowFilterNotSupportedException(
+				message: sprintf('%s cannot be ordered on: \'%s\' holds a list of references.', $key, $property)
+			);
+		}
+
+		if ($this->mayReadProperty(schema: $schema, property: $property) === false
+			|| $this->mayFacetOn(filter: $filter, schema: $referenced) === false
+		) {
+			throw new RelatedRowFilterNotSupportedException(message: sprintf('%s cannot be ordered on.', $key));
+		}
+
+		$engine = (new RelatedRowExistsClause())->engineFor(db: $this->db, logger: $this->logger);
+		$run    = new RelatedRowApplyRun(
+			qb: $target->qb,
+			register: $target->register,
+			organisationScopeFor: $target->organisationScopeFor,
+			engine: $engine
+		);
+		try {
+			$register = $this->registerFor(run: $run, filter: $filter);
+		} catch (InvalidArgumentException $e) {
+			throw new RelatedRowFilterNotSupportedException(
+				message: sprintf('%s cannot be ordered on: %s', $key, $e->getMessage()),
+				code: 0,
+				previous: $e
+			);
+		}
+
+		// No table yet: no referenced row exists, so every object sorts as empty.
+		// Unlike a filter, an order never narrows the list.
+		if ($this->lookups->tableHandler->existsTableForRegisterSchema(register: $register, schema: $referenced) === false) {
+			return 'NULL';
+		}
+
+		return $this->joinReferenced(
+			run: $run,
+			join: new RelatedRowFilterTarget(qb: $target->qb, register: $register, organisationScopeFor: $target->organisationScopeFor),
+			filter: $filter,
+			referenced: $referenced,
+			alias: $alias,
+			joinType: 'leftJoin'
+		);
+	}//end joinReferenceForOrder()
+
+	/**
+	 * Join the referenced row of a forward filter onto the outer query and name its field.
+	 *
+	 * @param RelatedRowApplyRun     $run        The query and engine.
+	 * @param RelatedRowFilterTarget $join       The query and the register the referenced row lives in.
+	 * @param RelatedRowFilter       $filter     The forward filter: reference property and the one field.
+	 * @param Schema                 $referenced The referenced schema.
+	 * @param string                 $alias      The alias of the joined row.
+	 * @param string                 $joinType   'leftJoin' (an order keeps every object) or 'innerJoin' (a facet).
+	 *
+	 * @return string The SQL expression of the filter's field on the joined row.
+	 */
+	private function joinReferenced(
+		RelatedRowApplyRun $run,
+		RelatedRowFilterTarget $join,
+		RelatedRowFilter $filter,
+		Schema $referenced,
+		string $alias,
+		string $joinType
+	): string {
+		$register = $join->register;
 		$source   = new RelatedRowSource(
 			schema: $referenced,
 			tableName: $this->lookups->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $referenced),
-			alias: 'rf0',
-			scope: ($run->organisationScopeFor)($referenced, $register->getId())
+			alias: $alias,
+			scope: ($join->organisationScopeFor)($referenced, $register->getId())
 		);
 		$subquery = $this->subquery(run: $run, source: $source);
 		$clause   = new RelatedRowExistsClause();
 		$joinOn   = $clause->joinOn(filter: $filter, subquery: $subquery);
 		foreach ($joinOn['parameters'] as $name => $value) {
-			$target->qb->setParameter($name, $value);
+			$join->qb->setParameter($name, $value);
 		}
 
-		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']);
+		match ($joinType) {
+			'leftJoin' => $join->qb->leftJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']),
+			default => $join->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']),
+		};
 
-		return $clause->innerFieldExpression(subquery: $subquery, field: $field);
-	}//end joinReferenceForFacet()
+		return $clause->innerFieldExpression(subquery: $subquery, field: $filter->conditions[0]['field']);
+	}//end joinReferenced()
 
 	/**
 	 * Whether the caller may count the referenced objects by the filter's field.

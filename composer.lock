@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "647725f844bad233fe5ce57c52317b47",
+    "content-hash": "315e4172d505eeb207f04d480676bb41",
     "packages": [
         {
             "name": "adbario/php-dot-notation",
@@ -385,12 +385,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/ConductionNL/sapp.git",
-                "reference": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+                "reference": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/610eaf69967b1c53fac49d00355115dd7e052f6b",
-                "reference": "610eaf69967b1c53fac49d00355115dd7e052f6b",
+                "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/305d78a1f5fa29e48d5ad568a420e8922f4387a9",
+                "reference": "305d78a1f5fa29e48d5ad568a420e8922f4387a9",
                 "shasum": ""
             },
             "require": {
@@ -419,6 +419,15 @@
                 "php",
                 "sign",
                 "signature"
+            ],
+            "support": {
+                "source": "https://github.com/ConductionNL/sapp/tree/feat/chained-filter-text-replace"
+            },
+            "funding": [
+                {
+                    "type": "custom",
+                    "url": "https://paypal.me/caralla"
+                }
             ],
             "time": "2026-07-09T14:51:10+00:00"
         },

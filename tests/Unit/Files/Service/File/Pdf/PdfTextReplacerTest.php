@@ -649,4 +649,39 @@ class PdfTextReplacerTest extends TestCase {
 		self::assertStringNotContainsString('woo.contact@zuiddrecht.example', $extracted);
 		self::assertStringNotContainsString('06-12345678', $extracted);
 	}//end testReplaceInLibreOfficeFixture()
+
+	/**
+	 * A scanned page OCR'd by Tesseract 5.3.4 (`tesseract scan.png out pdf`,
+	 * tests/fixtures/pdf/tesseract-ocr-layer.pdf): the recognised text is an
+	 * invisible layer in a Type0 Identity-H GlyphLessFont whose ToUnicode CMap is
+	 * the one range `<0000> <FFFF> <0000>`, one hex TJ operand per word with its
+	 * trailing space or comma. A name, a BSN and an e-mail address leave the text
+	 * layer without residuals. With ddn/sapp 610eaf69 none of them was replaced
+	 * (the wide range was dropped), so the anonymised copy kept all three.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
+	 */
+	public function testReplaceInTesseractOcrTextLayer(): void {
+		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../../fixtures/pdf/tesseract-ocr-layer.pdf');
+
+		$result = $this->replacer->replaceInPdf(
+			pdfBytes: $pdf,
+			plan: new RedactionPlan(
+				substitutions: [
+					'123456782'           => '[BSN: 1]',
+					'j.jansen@example.nl' => '[EMAIL: 2]',
+					'Jansen'              => '[PERSON: 3]',
+				],
+				strict: true
+			)
+		);
+
+		self::assertSame(expected: [], actual: $result->residualEntities);
+		$extracted = (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $result->bytes);
+		self::assertStringNotContainsString(needle: '123456782', haystack: $extracted);
+		self::assertStringNotContainsString(needle: 'jansen', haystack: strtolower(string: $extracted));
+		self::assertStringContainsString(needle: 'Geachte', haystack: $extracted);
+	}//end testReplaceInTesseractOcrTextLayer()
 }//end class

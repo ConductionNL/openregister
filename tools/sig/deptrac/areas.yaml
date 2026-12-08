@@ -43,6 +43,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/Schema/FacetBlockStamp[.]php$'
             - type: directory
+              value: 'lib/Db/Schema/InlineComposition[.]php$'
+            - type: directory
               value: 'lib/Db/Schema/InversedByNormaliser[.]php$'
             - type: directory
               value: 'lib/Db/Schema/NotSuppliedReasons[.]php$'
@@ -60,6 +62,8 @@ deptrac:
               value: 'lib/Db/Schema/SchemaPropertyDocument[.]php$'
             - type: directory
               value: 'lib/Db/Schema/TopLevelAnnotationFold[.]php$'
+            - type: directory
+              value: 'lib/Db/SchemaMapper/ParentReference[.]php$'
             - type: directory
               value: 'lib/Dto/DeepLinkRegistration[.]php$'
             - type: directory
@@ -1154,8 +1158,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/SchemaMapper/IdentityDeclarationCheck[.]php$'
         - type: directory
-          value: 'lib/Db/SchemaMapper/ParentReference[.]php$'
-        - type: directory
           value: 'lib/Db/SchemaMapper/PositionedDeclarationCheck[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/PropertyDeclarationRefusals[.]php$'
@@ -1733,6 +1735,8 @@ deptrac:
           value: 'lib/Service/Object/ExtendTargetReads[.]php$'
         - type: directory
           value: 'lib/Service/Object/ExtendedFieldCheck[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/FacetBucketSum[.]php$'
         - type: directory
           value: 'lib/Service/Object/FacetCacheVersion[.]php$'
         - type: directory
@@ -2632,6 +2636,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/GrantRuleFit[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/GrantServices[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/GrantTerms[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/GrantedPrincipal[.]php$'
@@ -2717,6 +2723,8 @@ deptrac:
           value: 'lib/Service/Rbac/ObjectGrantResolver[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ObjectGrantResolverInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/ObjectGrants[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ObjectGrantsReport[.]php$'
         - type: directory
@@ -3595,6 +3603,8 @@ deptrac:
           value: 'lib/Service/BulkJob/BulkJobService[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobStall[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobStore[.]php$'
         - type: directory

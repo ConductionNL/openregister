@@ -479,6 +479,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
 	private function fireRule(RuleFiring $firing, string $trigger): void {
 		if ($this->ruleApplies(firing: $firing, trigger: $trigger) === false) {
@@ -523,6 +524,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
 			}
 
+			// A rule with no account recipients still runs the outbound
+			// transports it declares: that is exactly the case where the
+			// integration is the point (#3975 finding 3).
+			$this->runOutboundTransports(firing: $firing);
 			return;
 		}
 
@@ -713,7 +718,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			templating: $this->templating(),
 			languages: $this->registerLanguages,
 			appManager: $this->integrations->appManager,
-			logger: $this->logger
+			logger: $this->logger,
+			l10n: $this->rendering->l10n
 		);
 	}//end messages()
 
@@ -2184,13 +2190,18 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * 2-letter language code (`nl`, `en`, …) so the result aligns with
 	 * the per-locale subject map keys. A user without a preference of
 	 * their own reads the instance's `default_language`, as Nextcloud's
-	 * own UI does. Returns null when the IConfig dependency is absent
-	 * (older test fixtures) or when neither is set; callers fall through
-	 * to the default locale fallback chain in `resolveLocalizedSubject()`.
+	 * own UI does. An instance that sets `force_language` speaks that
+	 * language to everybody, whatever a user stored, as Nextcloud's own
+	 * IFactory::getUserLanguage() does. Returns null when the IConfig
+	 * dependency is absent (older test fixtures) or when nothing is set;
+	 * callers fall through to the default locale fallback chain in
+	 * `resolveLocalizedSubject()`.
 	 *
 	 * @param string $uid Nextcloud user identifier.
 	 *
 	 * @return string|null The 2-letter language code, or null when unknown.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function resolveUserLocale(string $uid): ?string {
 		if ($this->audience->config === null) {
@@ -2198,6 +2209,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 		try {
+			$forced = $this->audience->config->getSystemValue('force_language', false);
+			if (is_string($forced) === true && $forced !== '') {
+				return $this->bareLanguage(raw: $forced);
+			}
+
 			$raw = $this->audience->config->getUserValue($uid, 'core', 'lang', '');
 			if ($raw === '') {
 				$raw = $this->audience->config->getSystemValueString('default_language', '');

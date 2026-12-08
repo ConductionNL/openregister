@@ -28,6 +28,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
+use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
@@ -1500,11 +1501,15 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Converts schema to an object representation
 	 *
-	 * Creates a standard object representation of the schema for API use
+	 * Creates a standard object representation of the schema for API use. The `allOf`, `oneOf`
+	 * and `anyOf` subschemas declared inline are carried along, so the validator enforces them;
+	 * entries that name another schema are resolved by SchemaComposition instead.
 	 *
 	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
 	 *
 	 * @return stdClass A standard object representation of the schema
+	 *
+	 * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
 	 */
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
 		$schema = new stdClass();
@@ -1516,6 +1521,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$schema->{'$schema'} = 'https://json-schema.org/draft/2020-12/schema';
 		$schema->{'$id'} = $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid;
 		$schema->properties = (new SchemaPropertyDocument())->render(properties: ($this->properties ?? []));
+		$composition = (new InlineComposition())->keywords(allOf: $this->allOf, oneOf: $this->oneOf, anyOf: $this->anyOf);
+		foreach ($composition as $keyword => $subschemas) {
+			$schema->{$keyword} = $subschemas;
+		}
 
 		return $schema;
 	}//end getSchemaObject()

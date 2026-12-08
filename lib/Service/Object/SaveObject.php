@@ -152,6 +152,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Support\RouteUrlTemplate;
 use LogicException;
 
 /**
@@ -3775,7 +3776,9 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
 	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
-	 * over its arguments; there is nothing to inject.
+	 * over its arguments; there is nothing to inject. RouteUrlTemplate is a stateless helper over its arguments; there is nothing to inject.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function prepareObjectForCreation(
 		ObjectEntity $objectEntity,
@@ -3802,11 +3805,14 @@ class SaveObject implements SaveObjectInterface {
 			$objectEntity->setUuid(Uuid::v4()->toRfc4122());
 		}
 
+		// A new uuid misses the router's URL cache, which would load the whole
+		// route table for it on every create: build it from a cached template.
 		$objectEntity->setUri(
 			$this->urlGenerator->getAbsoluteURL(
-				$this->urlGenerator->linkToRoute(
-					self::URL_PATH_IDENTIFIER,
-					[
+				RouteUrlTemplate::link(
+					urls: $this->urlGenerator,
+					route: self::URL_PATH_IDENTIFIER,
+					params: [
 						'register' => $objectEntity->getRegister(),
 						'schema' => $objectEntity->getSchema(),
 						'id' => $objectEntity->getUuid(),
