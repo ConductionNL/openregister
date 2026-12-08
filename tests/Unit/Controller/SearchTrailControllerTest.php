@@ -742,10 +742,9 @@ class SearchTrailControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider blankDates
-	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('blankDates')]
 	public function testCleanupTreatsABlankBeforeAsNoDate(string $blank): void {
 		$this->request->method('getParam')
 			->willReturnMap([
