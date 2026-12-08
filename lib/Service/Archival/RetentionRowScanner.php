@@ -274,12 +274,14 @@ class RetentionRowScanner {
 	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
 	 */
 	private function magicTableSources(): array {
-		$sources = [];
-		foreach ($this->registers() as $register) {
-			if (($register instanceof Register) === false) {
-				continue;
-			}
+		$registers = array_filter(
+			$this->registers(),
+			static fn (mixed $register): bool => $register instanceof Register
+		);
+		$this->preloadSchemasOf(registers: $registers);
 
+		$sources = [];
+		foreach ($registers as $register) {
 			// The first pair naming a table is the one scanned.
 			foreach ($this->sourcesOfRegister(register: $register) as $source) {
 				$sources[$source['table']] ??= $source;
@@ -288,6 +290,43 @@ class RetentionRowScanner {
 
 		return array_values($sources);
 	}//end magicTableSources()
+
+	/**
+	 * Load the schemas of every register in one read, before the pairs are resolved.
+	 *
+	 * magicTableSource() asks SchemaMapper::find() for each schema id a register
+	 * lists, one query each. preloadFiltered() reads the same entities find()
+	 * would (the organisation filter applied, composition resolved) in one query
+	 * per chunk and remembers them, so those finds answer from memory. An id
+	 * the filter refuses or that does not exist is not remembered: find() reads
+	 * and refuses it exactly as before. A failed bulk read leaves every schema to
+	 * its own find().
+	 *
+	 * @param array<int|string, Register> $registers The registers whose schemas are read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retention-sources-in-one-read/tasks.md
+	 */
+	private function preloadSchemasOf(array $registers): void {
+		$ids = [];
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int) $schemaId] = (int) $schemaId;
+				}
+			}
+		}
+
+		try {
+			$this->schemaMapper->preloadFiltered(ids: array_values($ids));
+		} catch (Exception $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+		}
+	}//end preloadSchemasOf()
 
 	/**
 	 * Every register, unscoped; none when they cannot be enumerated.
