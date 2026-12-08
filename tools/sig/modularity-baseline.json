@@ -301,7 +301,6 @@
   "lib/Db/ProcessingLogReadScope.php",
   "lib/Db/QueryPage.php",
   "lib/Db/Register.php",
-  "lib/Db/Register/RegisterSchemaIds.php",
   "lib/Db/RegisterMapperInterface.php",
   "lib/Db/RegisterSchema.php",
   "lib/Db/RuleRun.php",
@@ -1541,7 +1540,7 @@
   "Core": 35508,
   "Files": 1380,
   "Integrations": 7085,
-  "Kernel": 10496,
+  "Kernel": 10473,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -2118,7 +2117,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12271,
- "total_loc": 538667,
+ "kernel_loc": 12275,
+ "total_loc": 538669,
  "violation_degree": 0.0107
 }
